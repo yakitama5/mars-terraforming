@@ -1,26 +1,18 @@
-# Dear Mars OP 制作フロー（Codex 実装 → Antigravity 全体統括）
+# Dear Mars OP 制作フロー
 
-制作の起点は `origin/develop`。最終更新は 2026-12-06。
+制作の起点は `origin/develop`。最終更新は 2026-12-06。Scene 1・2 は採用済み。
 
-Scene 1（採用版）で確立した **「Codex によるシーン単体 Look-Dev・レンダリング → パッチ＆1080p クリーン版 MP4 共有 → Antigravity による全体統括レビュー＆合流」** の運用を Scene 3〜8 へ展開するためのガイドです。Scene 1・2 は採用済みです。
+次の担当者は [TASKS.md](TASKS.md) を開き、対象シーンの状態、制作ガイド、検証記録をたどる。進捗と次の作業は TASKS に、採用の根拠と成果物の場所は検証記録に残す。
 
 ---
 
-## 1. 役割分担と 1 シーンの基本フロー
+## 1. 1 シーンの基本フロー
 
-1. **Codex（シーン制作・反復 Look-Dev 担当）**
-   - `origin/develop` の最新 HEAD から作業用ブランチ／worktree を作成。
-   - 対象シーンの絵コンテ v4・直前シーン採用版動画・既存コード／Tripo アセットを確認。
-   - Blender 4.5 LTS（Google Colab GPU: L4 推奨／T4 可）でキーフレーム描画 → 絵コンテ上下比較 QA を反復し、「絵コンテと比較して遜色なし／さらに良い」水準までブラッシュアップ。
-   - 合格水準に達したら **1080p（1920×1080）・24fps・全フレーム固有・クレジット表記なしのクリーン版通し MP4** を生成し、全秒の動き・質感・前シーン接続を目視検品。
-   - 成果物 4 点（クリーン MP4・上下比較ボード・Colab コード ZIP・バイナリ合流パッチ）を出力し、**Colab セッションを必ず全終了（アクティブ 0 件確認）** してユーザーへ報告。
-2. **ユーザー（確認・橋渡し）**
-   - Codex の通し動画を確認し、OK なら Codex の共有サマリと成果物パスを Antigravity へ渡す。
-3. **Antigravity（全体統括・品質保証・合流担当）**
-   - バイナリパッチを `git apply --check --binary` → `git apply --binary` で適用前に確認し、`develop` 向けの作業ブランチで検品して合流。
-   - 動画・コード ZIP・作業ツリーの一致確認、前後シーンとの連続性・ルック統一・クレジット管理をチェック。
-   - `docs/opening-previs/TASKS.md` / `docs/project-memory.md` を更新し、コミット＆プッシュして次シーンの土台を確定。
-   - 全 8 シーン確定後、OP 全体の結合・音響／クレジット整理を実施。
+1. `origin/develop` の最新 HEAD から専用の作業用ブランチと worktree を作る。TASKS に起点のコミットを記録し、対象の絵コンテ、前シーン採用動画、既存コードと素材を確認する。
+2. Blender 4.5 LTS と Colab GPU でキーフレームを描画する。絵コンテを上段、描画を下段とした比較ボードと、低解像度の通し試写で担当者が確認する。
+3. 自分の確認と独立した Opus レビューで問題を見つけ、指摘に対応した版を再検証する。合格後に 1080p・24fps・固有フレームのクリーン版を描画し、全尺と前後の接続を目視する。[Opus レビューの手順](scene3_handoff.md#opus-との二重レビュー)
+4. 成果物を保管し、対象の絵コンテフレームとの対応、採用版、取得先、検証結果を記録する。使用した Colab セッションを終了し、`colab --auth=oauth2 sessions` で今回のアクティブが 0 件になったことを確認する。
+5. 採用した変更と記録を `develop` へ取り込み、TASKS の進捗を更新する。全 8 シーンが確定したら OP 全体を結合し、音響とクレジットを整理する。
 
 ---
 
@@ -48,7 +40,7 @@ Scene 1（採用版）で確立した **「Codex によるシーン単体 Look-D
 - **プリミティブ背景禁止**: 単色板・むき出しの球／箱／円錐は禁止。NASA/ESO/Poly Haven（CC0）などの高品質素材、Geometry Nodes、Ocean Modifier、Principled Volume を使う。
 - **素材クレジット方針（Scene 1 で確定）**:
   - 動画ファイル本体には **クレジット文字を焼き込まない（クリーン版）**。
-  - 新規に CC BY 等の外部素材を採用した場合は、**作品名・作者・改変内容・原典 URL・ライセンス** を共有メモへ明記する（OP 全体の最後またはゲーム内クレジット画面に集約するため）。
+  - 新規に CC BY 等の外部素材を採用した場合は、**作品名・作者・改変内容・原典 URL・ライセンス** を検証記録に残す（OP 全体の最後またはゲーム内クレジット画面に集約するため）。
 - **ローカルの追加造形**は [Forma v0.4.2](https://github.com/wrong-nebula/forma/releases/tag/v0.4.2) を使う。
   - Codex は `~/.agents/skills/forma/`、Antigravity は `~/.gemini/config/skills/forma/` の公式 Skill を参照する。ローカルの CLI は `~/.local/bin/forma`。
   - 金具・配管・パネル枠などは `.forma` を編集元にし、`forma eval --strict --out part.glb --render preview.png part.forma` で書き出す。追加部品を Blender に取り込み、実寸・向き・取り付け位置・材質をショットで確認する。
@@ -61,30 +53,25 @@ Scene 1（採用版）で確立した **「Codex によるシーン単体 Look-D
   - 静止画の反復出力先には、`COLAB_SCENE_OUTPUT_DIR` で `.previs_colab_dist/` 配下を指定できる。採用した比較ボードと接続用静止画を制作記録へ残す。
 - **Colab GPU 運用**:
   - 既存の `tools/previs_onecut/v4/run_scene_colab_cli.sh` と `tools/previs_onecut/v4/make_compare_board.py` を活用し、まずは静止画キーフレーム＋絵コンテ上下比較で高速反復する。
-  - 完了時は必ず Colab セッションを終了し、`colab --auth=oauth2 sessions` で **アクティブ 0 件** を確認する。
+  - レンダーに使用した Colab セッションの終了状態を検証記録に残す。
 
 ---
 
-## 4. Antigravity への引き渡し標準フォーマット
+## 4. 成果物と検証記録
 
-各シーン完了時、Codex には以下の 4 点＋共有テキストを出力してもらう：
+| 成果物 | ファイル名と保管先 |
+| --- | --- |
+| クリーン版の通し動画 | `dear_mars_scene<N>_1080p_24fps_clean.mp4`。大容量のマスターは [既存の Dear Mars Drive フォルダ](https://drive.google.com/drive/folders/1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6) を利用し、検証記録に再生リンクを記す。 |
+| 絵コンテとの比較と接続フレーム | `compare_<scene_id>.jpg`、採用キーフレーム PNG、最終フレーム PNG を `docs/opening-previs/v4-qa/<scene_id>/` に収録する。 |
+| 採用版のコード ZIP | `previs_v4_code.zip`。生成した作業ツリー、保存先、SHA-256 を記録する。 |
+| 起点からのバイナリパッチ | `s0<N>_from_base.patch`。着手時の SHA から `git diff --binary` で作り、その基点で `git apply --check --binary` を確認する。 |
 
-1. **通し動画（クリーン版・1080p・24fps）**: `dear_mars_scene<N>_1080p_24fps_clean.mp4`
-2. **絵コンテ上下比較ボード**: `compare_<scene_id>.jpg`（およびキーフレーム PNG）
-3. **採用版 Colab 用コード ZIP**: `previs_v4_code.zip`
-4. **ベース HEAD からの合流パッチ**: `s0<N>_from_base.patch`（`git diff --binary` 生成・`git apply --check --binary` 確認済み）
-5. **共有メモ**:
-   - 変更ファイルと主な改善ポイント
-   - 直前シーン最終フレームとの接続確認結果
-   - 実施した検証／未実施の検証（Colab セッション 0 件確認を含む）
-   - 新規外部素材のクレジット情報（CC0 以外、または記録推奨のもの）
-   - 大容量モデルを外部保管する場合は、そのファイルの配置先とチェックサム
+- **[TASKS.md](TASKS.md)** に状態、基点コミット、直近の結果、次の作業を記す。検証記録ができたら対象シーンの項目からリンクする。
+- **`docs/opening-previs/v4-qa/<scene_id>/review.md`** に採用コミット、前後の接続確認、担当者と Opus の判定、実施・未実施の検証、外部素材の出典・ライセンス・改変、Colab の終了確認を記す。成果物の保存先と SHA-256 もここにそろえる。
+- 大容量の追加モデルは [制作資産の配置と復元](render-inputs.md) に取得先とチェックサムを記録する。承認済みの内容と保管場所を、担当者が同じ資料から確認できるようにする。
 
 ---
 
 ## 5. 次の着手は Scene 3
 
-1. [Scene 3 の絵コンテ Frame 11〜13](storyboard-v4/part2_moon_workshop_launch.md) と [Scene 2 完成動画](https://drive.google.com/file/d/13xR13_L9vwor8ep1e_d2rKfKjqlPPGL5/view?usp=drivesdk) の終端を確認する。
-2. `s03_hunt_moon_sea` の冒頭を Scene 2 終端の構図・向き・光に合わせる。サバンナ・マンモス・狩人を引き継ぐときは、Scene 2 の採用コードとモデルを再利用する。Scene 3 の現行コードは接続を調整するための土台とする。
-3. 地平線の光が満月へ移る見せ方、クレーターが読み取れる月面、波に伸びる月光をキーフレームで比較する。全体の 37.5〜45.5 秒に当たる 192 コマで通しを確認する。
-4. `dear_mars_scene3_1080p_24fps_clean.mp4`、`compare_s03_hunt_moon_sea.jpg`、`previs_v4_code.zip`、`s03_from_base.patch` と共有メモを、前節の形式で引き渡す。
+具体的な演出、Scene 2 の採用素材の復元、Opus の実行方法、コピー用の開始文は [Scene 3 の制作・再開ガイド](scene3_handoff.md) にまとめる。現在地は [TASKS.md](TASKS.md) の Scene 3 を参照する。
