@@ -1,8 +1,79 @@
 # プロジェクトメモリ
 
-更新: 2026-10-26。会話で確認した好み・優先順位と、再開時に必要な現在地の要約。
+更新: 2026-12-03。会話で確認した好み・優先順位と、再開時に必要な現在地の要約。
 企画書は [game-design.md](game-design.md)、判断の履歴は [decisions.md](decisions.md)、
 起動と検証の手順は [development.md](development.md)。後のユーザー指示で変わった場合は、この要約も更新する。
+
+## 2026-12-06: OP Scene 1・2 の採用資産を develop へ
+
+- ユーザー確認で Scene 2 の完成版を確定。11.0〜37.5 秒、1080p・24fps・固有 636 コマ。火星・タイトルからの接続、草を約 5 秒見せる間、足の着地と揺れ、踏み込みで舞う草・砂煙・小石、マンモスを追う狩人 3 人を採用した。
+- 制作の起点は `origin/develop`。絵コンテ正本、描画コード、再利用するテクスチャ、比較と接続資料を管理する。Scene 2 の通し動画は Drive に保管。大容量モデルの配置と復元は [制作資産の配置と復元](opening-previs/render-inputs.md) を参照。
+- 次は Scene 2 終端から Scene 3（Frame 11〜13、37.5〜45.5 秒）へ接続する。現行の全編尺は 89.5 秒。引き渡しと検証の詳細は [OP の TASKS](opening-previs/TASKS.md) を参照。
+
+## 2026-12-03 OP の追加造形に Forma を採用
+
+- ユーザー決定により、OP のローカル追加造形に Forma v0.4.2 を採用し、Codex と Antigravity のユーザーレベルに公式 `forma` Skill を登録した。Blender への受け渡しは [OP 制作フロー](opening-previs/codex_scene_workflow.md) を参照。
+- Mac のネイティブ版で取付金具の生成、4 面プレビュー、GLB 再読込を確認した。既存の Tripo 製 AURORA GLB は形状を読み込めたが非多様体のため厳密検査に失敗した。追加部品はショットに組み込む際に Blender で取り付け位置と材質を検品する。
+
+## 2026-12-03: OP Scene 1 採用版確定（Pass 41＋AURORA Look-Dev＆ESO天の川合流）
+
+- ユーザー決定により、Pass 41 のカメラ・飛行軌道・火星・`Dear Mars` タイトルを土台に、並行 Look-Dev 版（AURORA の機首・湾曲窓・外板＆留め具・金銀 MLI ホイル・エンジン仕上げ、およびカメラ専用レイの淡い天の川パノラマ）を合流した版を **Scene 1 の採用版** として確定した。
+- `codex/opening-storyboard-v4` 作業ツリーにて既存の未コミット変更を保持したまま `s01_from_pass41.patch` を `git apply --check --binary` → `git apply --binary` で適用し、新規5モジュール（`aurora_forebody.py`, `aurora_skin.py`, `aurora_foil.py`, `aurora_finish.py`, `s01_camera_sky.py`）・新規5テクスチャ（`aurora_panels_*.png`, `mli_fold_*.png`）・既存3ファイル（`s01_space_aurora_mars.py`, `aurora_upgrade.py`, `spec.py`）を反映した。
+- **今後の Scene 1 基準パス**:
+  - 採用版 通し動画（1080p・24fps・11秒・全264コマ・左下クレジットなしクリーン版）: [dear_mars_scene1_1080p_24fps_clean.mp4](opening-previs/v4-qa/s01_space_aurora_mars/dear_mars_scene1_1080p_24fps_clean.mp4)
+  - 採用版 Colab 用コード ZIP（作業ツリー全41ファイルと SHA-256 完全一致）: `.previs_colab_dist/previs_v4_code.zip`（再レンダリング時は既存の `tripo_s01_space_aurora_mars.zip` / `tripo_v4_assets.zip` と併用）
+  - 実装コード: `tools/previs_onecut/v4/scenes/s01_space_aurora_mars.py` および上記 AURORA / 空背景モジュール一式
+- **天の川素材のクレジット方針（確定）**:
+  - Scene 1 は左下の表記を外したクリーン版を採用し、素材クレジットは **OP 全体の最後** または **プレイヤーが読めるゲーム内のクレジット画面** に記載する。
+  - 記載情報: `The Milky Way panorama — ESO/S. Brunier（向き・色・明るさを調整）` / 原典 `https://www.eso.org/public/images/eso0932a/` / ライセンス `CC BY 4.0` (`https://creativecommons.org/licenses/by/4.0/`)。
+- **実施／未実施検証と次**: パッチ適用・ZIP内41ファイル SHA-256 完全一致・`TEXTURE_ASSETS` 全15件解決・`py_compile`・採用版 MP4 のメタデータおよび全秒視覚確認を完了（Colab セッション 0 件維持）。アプリ本体（`lib/`, `test/`, `pubspec.yaml`, `assets/`）は非変更のため `bash tools/check.sh` と iOS/Android 検証は未実施。次は Scene 1 のコミット／プッシュ要否を確認し、Scene 2（Frame 05〜10）へ進む。詳細は [TASKS.md](opening-previs/TASKS.md) を参照。
+
+## 2026-12-03: OP Scene 1（Pass 41 / Round 19）Antigravity＋Codex CLI 独立二重レビュー合格
+
+- ユーザーからの Scene 1 改善指示（カメラとロケットの落ち着いた動き・常に火星の手前・宇宙の正しいスケール感・太陽電池パネル直線枠＆濃紺格子・白外装の細目地＆金銀 MLI 折りじわ・白放熱板の溝と区画・3基ノズル開口を覆わない排気・火星質感＆タイトル影調整・絵コンテ基準での Antigravity＋Codex CLI 二重レビュー合格まで継続）を受け、Pass 9〜41（Codex CLI 独立検証 Round 1〜19）を完遂した。
+- **最終成果物（Pass 41・Colab NVIDIA L4 / Blender 4.5.17 LTS OPTIX）**:
+  - 上下比較ボード [compare_s01_space_aurora_mars.jpg](opening-previs/v4-qa/s01_space_aurora_mars/compare_s01_space_aurora_mars.jpg)、静止画4枚（`kf_01..04_s01_space_aurora_mars.png`）、およびフル24fps・全264固有フレーム11秒 HD MP4 [Pass 41 当時のプレビュー](https://github.com/yakitama5/mars-terraforming/blob/4fd932f0bb03acee3879380c103c5eb94fab2733/docs/opening-previs/v4-qa/s01_space_aurora_mars/s01_space_aurora_mars_previs_24fps.mp4)。
+- **二重レビュー結果**: Antigravity 目視確認・Codex CLI Round 19 独立レビューともに **全7項目合格（8/8/9/8/9/8/8）・`VERDICT: PASS`**。Colab GPU セッションは即時終了しアクティブ 0 件を確認済み。
+- **未実施検証と制約**: アプリ本体（`lib/`, `test/`, `pubspec.yaml`, `assets/`）は非変更のため `bash tools/check.sh` と iOS/Android 検証は未実施。次はユーザーの Scene 1 最終承認後にコミット／プッシュし、Scene 2（Frame 05〜10）へ進む。詳細は [TASKS.md](opening-previs/TASKS.md) を参照。
+
+## 2026-12-03: OP Step 4 Pass 2 の描画と検品
+
+- ユーザーの指示どおり、Pass 1 の Colab ノートと Drive アセットを使用した。間隔を空けた3回目の再試行で T4 に接続し、Blender 4.5.17 LTS で素材検品4画像と全32コマを出力した。
+- [Drive の out_v4_p2](https://drive.google.com/drive/folders/1cEktGlZUsMRx2CXYCMX3gGSiC5B6pl3u) の比較ボード4枚を絵コンテと照合した。マンモスの眼球・接地、露出、操縦席の画角などを [TASKS.md](opening-previs/TASKS.md) に記録した。次は Pass 3 の調整とカメラ境界の検証。
+
+## 2026-12-02: OP絵コンテv4（全32コマ）完全確定・不要データ整理＆Tripo Pro 4ステップ制作計画
+
+- **採用方針（確定）**:
+  1. Civilization VI OP 調のスタイライズド 3D CGI（手描き感ある PBR・強い明暗対比・NASA実写なし）で、元の Figma 絵コンテ（`DearMars / node-id=1-46`）に忠実な **全8シーン構成** を組む。
+  2. ユーザー契約済みの **Tripo Pro（月額プラン）** で高品質な PBR 3D モデルを生成し、Colab GPU 実機検証済みの Blender 4.5 + Cycles OPTIX + GPU OIDN 基盤（`tools/previs_onecut/`）へ組み込む 4 ステップ方式で制作する（Step 1: カラー絵コンテ確定【完了】→ Step 2: モデル・背景・環境オブジェクト棚卸し → Step 3: Tripo Pro で 3D モデル生成 → Step 4: Blender/Colab 統合＆0.1秒刻み検品）。
+  3. 絵コンテ画像生成にはローカルの Codex CLI（ChatGPT.app 同梱 `0.171.0` のネイティブ `ImageGen`＋`Figma` 連携）を採用し、個人スキルとして `/Users/yakuran/.agents/skills/codex-cli/SKILL.md` を登録済み（他エージェント向けの横断整理は後日 Codex で実施予定）。
+- **Step 1：絵コンテ v4 全32コマ完成・確定（[マスターガイド](opening-previs/storyboard-v4/README.md)）**:
+  - **ブロック A（Frame 01〜18：厳格な連続ワンカメラ）**:
+    - [Part 1（01〜10）](opening-previs/storyboard-v4/part1_storyboard_10frames.jpg): 星空 → 現実的 36m モジュール式 AURORA（巨大遠心リングなし）→ 火星＆`Dear Mars` タイトル → 火星発火＋同時プルバック → ピカピカ太陽＆青空から地上降下 → マンモス股下通過→カメラ旋回で狩人3人並走。
+    - [Part 2（11〜18）](opening-previs/storyboard-v4/part2_storyboard_11frames.jpg): 狩猟の昼→夜変容（太陽→満月）→ 満月アップ → 月明かりの海 → 窓プルバックで1950年代工房＆フォン・ブラウン着想の欧州系設計者 → NASA一般配置図準拠の完全モノクロ・サターンV単体設計図 → 上昇＋左回転45°の肩越し俯瞰 → 正面真俯瞰 → ロケット軸一致（誤差6px以内）で海岸岬発射場へ実体化。
+  - **ブロック B（Frame 18 ∥ 19 ∥ 20 ∥ 21 ∥ 22：意図的マルチカット打ち上げ）**:
+    - 船内コックピット（反射バイザー全閉・女性/男性体型ペア）→ F-1 エンジン5基極近アップ → 参考動画『ロケットの一生』9:24〜9:45 準拠の垂直ロケットロード → 地球軌道での3段目分離（CSM＋金箔 LM）。
+  - **ブロック C（Frame 22 → 23〜32：連続ワンカメラへ回帰）**:
+    - [Part 3（22〜32）](opening-previs/storyboard-v4/part3_storyboard_11frames.jpg): 同一の CSM＋金箔 LM で宇宙ズームイン（23）→ ズームアウトで月出現（24）→ 着陸＆旗立てワンカット（25–26）→ 金色バイザー＆宇宙服ドアップを時代転換ピボット（27）→ AURORA の台形3面操縦席窓のすぐ外へ引き（28）→ カメラ横を AURORA が追い越し後方へ回り込み（29–30）→ 火星接近（31）→ Part 1 Frame 04 と対になる火星バックの `Dear Mars` ロゴ＆暗転（32）。
+- **Step 2：全8シーン・全32コマの3Dモデル・背景棚卸し＆Tripo用原画シート全27枚生成完了（[棚卸し＆Tripo原画仕様](opening-previs/storyboard-v4/asset_inventory_tripo.md)）**:
+  - Codex CLI 5並列で `docs/opening-previs/tripo-refs/` 配下に全27枚（1664×936 PNG・`#E6E6E6` 単色背景・Aポーズ空手4面図・宇宙船/小物三面図・4Kモノクロ設計図2D・2K国際探査旗2D）＋5コンタクトシートを生成し、全バッチを目視検品済み。
+- **Step 3：Tripo Pro（MCP）全28体3Dモデル生成・リグ・動作QA完了（[ローカル3Dビューア](../tools/previs_onecut/assets/tripo/viewer.html)）**:
+  - **Wave 1（8体＋4リグ＋動画クリップ・ユーザー承認済）**: `ship_aurora_36m.glb`、`char_mammoth_rigged_fixed.glb`（37ボーン；Tripo自動リグの脚誤分類と牙ウェイト漏れを `tools/previs_onecut/scripts/fix_mammoth_weights.mjs` で130,228頂点完全固定＋`gen_mammoth_charge_anim.py` で0.68秒OP疾走ループ生成）、`char_hunter_a/b/c_rigged.glb`（各78ボーン；`make_biped_inplace.py` で水平移動除去＋`retarget_biped_clip.py` でボーンロール差80〜178°を厳密変換し、下半身重なりを解消して8面マルチアングルQA合格）、`prop_prehistoric_spear.glb`、`env_savanna_acacia_a/b.glb`。
+  - **Wave 2（10体＋1リグ・ユーザー承認済「めちゃくちゃいいね！感動した」）**: `char_von_braun_rigged.glb`（78ボーン）、`prop_model_rocket_3_saturn_v.glb`、`prop_f1_engine_bell.glb`、`prop_bankers_lamp.glb`、`prop_model_rocket_1/2.glb`、`prop_workshop_chair.glb`、`prop_workshop_books.glb`、`prop_holddown_clamp.glb`、`prop_apollo_cockpit_chair.glb`。
+  - **Wave 3（10体＋2リグ完了・全プレビュー目視QA済）**: `ship_apollo_csm.glb`、`ship_apollo_lm.glb`、`prop_sivb_spent_stage.glb`、`ship_aurora_cockpit_detail.glb`、`char_astronaut_apollo_female_rigged.glb`（78ボーン）、`char_astronaut_apollo_male_rigged.glb`（78ボーン）、`char_astronaut_mars_future.glb`（2.5M頂点のためTripo自動リグは16分タイムアウト×2回；アポロ男性とAポーズ寸法が2mm精度で一致しFrame 27–28のアップ/着座のみのため、Step 4 Blender側で0クレジットでアーマチュア転写予定）、`env_lunar_boulder_a/b/c.glb`。
+  - **Step 4（Blender 4.5 / Colab T4・L4 統合・進行中）**:
+    - ローカル軽量 Mac への負荷を避けるためローカル Blender MCP は導入せず、Google Colab GPU 上のヘッドレス Blender 4.5 LTS（Cycles OPTIX + GPU OIDN）で実行する方針を確定。
+    - 全28体＋4クリップを `prepare_tripo_for_blender.mjs` で純粋 glTF 2.0（606MB → 240MB / ZIP 155MB）へ変換し、`tools/previs_onecut/v4/`（全8シーン・全32コマ・0クレジット仕上げ4点）と 1クリックノート `render_op_v4_colab.ipynb` を構築して `origin/codex/opening-storyboard-v4` へプッシュ済み。
+    - **Pass 1 完了（Colab Tesla T4 実測）**: `asset_qa` 4面（19.3秒）＋全32コマ静止画（188.2秒）をエラーゼロで描画・目視検品完了（保存先 Drive: `MyDrive/21.App/Dear Mars/3Dモデル/out_v4`）。
+    - **Pass 2 修正実装済み（Colab GPU 接続クールダウン解消待ち）**: 目視QAで見つかった14点（正方形 `moon.jpg` の角回り込み＆月面タイル破綻、マンモス接地＆眼球固定、宇宙飛行士正面向き＆バイザーマスク狭域化＆火星スーツワールド空間ウェイト転写、槍の単一木柄化、Frame 17 垂直設計図＆Frame 18 オープン鉄骨トラス、Frame 19/20 遮蔽解消、Frame 28/29 太陽光補正＆ブルーム）を修正・構文検証・`previs_v4_code.zip` 再ビルド済み。
+    - **Pass 2 再開時の追加指示**: ユーザーは Pass 1 の Colab ノート・素材・既存セルを再利用するよう指示した。Drive のコード ZIP は Pass 2 版に更新済み。前回と同じ T4 は GPU バックエンド割り当て待ち。CLI / MCP の調査結果と実行時のパスは [TASKS.md](opening-previs/TASKS.md) に記録。
+    - **2026-12-03 方針転換（ユーザー確定）：フル 3D 全面刷新・映像順 1 シーンずつ徹底制作へ切替＆Scene 1 Pass 8 到達**:
+      - Pass 2 目視確認にて「プリミティブ背景で全8シーン一括実装した画は絵コンテと別物でチープ」と判断。動画生成 AI（I2V/V2V）は過去に意図した映像へ繋がらなかったため採用せず、**Colab GPU + Blender 4.5 LTS のフル 3D** でやり切る方針を確定。
+      - 公式 `google-colab-cli 0.8.0`（OAuth2 認証済み）＋単一シーン高速反復ハーネス（`run_scene_colab_cli.sh`・`make_compare_board.py`）を導入。さらにユーザーからの「絵コンテと比較して遜色なし！むしろよくなってる！レベルまで質感・光沢・宇宙感・カメラフィルタを改善ループしてほしい（必要なら Tripo クレジット追加・単純作業への Codex CLI 活用も可）」との指示を受け、**Scene 1（Frame 01〜04）を Pass 8 まで徹底改善**。
+      - **Scene 1 Pass 8 到達点**: OIDN 回避の `Env` パス多層着色星空、AURORA 36m の部位別シネマ PBR 刷新（暗色ガンメタルチタン3基ノズル・24K焼金＆鏡面アルミしわ MLI・光沢ネイビー太陽電池・繊細ボリューム排気）、リニア輝度補正＋実 NASA マリネリス峡谷対角配置のマット・テラコッタ火星、Anisotropic Kuwahara 22%＋デュアルブルーム＋3-Way Filmic コンポジタ、`EB Garamond`＋極細影の `Dear Mars` ロゴを完成。次は Scene 1 のユーザー承認後、Scene 2（火星発火→サバンナ草原・マンモス・狩人3人）へ進む。詳細は [TASKS.md](opening-previs/TASKS.md) で管理。
+- **リポジトリ整理・検証状態と制約**:
+  - 過去の不要な試作動画・下書き画像・中間版ディレクトリ（`first-half/`, `pilot/`, `frames/`, `keyframes/`, `source-clips/`, `aurora-redesign/`, `blender-onecut/`, `.previs_colab_dist/`, `docs/opening-previs-plan.md`, 旧 `part2/3_frames_v*`, `tools/previs_onecut/assets` の旧有機モデル）を削除し、`docs/opening-previs/storyboard-v4/`（67MB・32枚＋3ボード＋4仕様書・全127リンク検証済み）と `tools/previs_onecut/`（Tripo GLB 42ファイル計約842MB含む）へ整理した。
+  - アプリ本体（`lib/`, `test/`, `pubspec.yaml`, `assets/`）および既存の未コミット変更は非変更のため、`bash tools/check.sh` と iOS/Android 実機検証は未実施。最終動画レンダリング・0.1秒QAは Step 4（Google Colab T4 + Blender 4.5 LTS）で実施する。
 
 ## 2026-10-26: 都市基盤・即時着手・保有上限・人員管理廃止を採用
 

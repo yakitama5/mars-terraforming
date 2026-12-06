@@ -1,0 +1,462 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-02",
+  "tripo_model_version": "v3.5-20261108",
+  "tripo_rig_version": "v3.0-20260909",
+  "notes": "Mesh GLBs (>5MB) are excluded from git history via .gitignore and synced via local/Google Drive for Colab Blender 4.5 LTS rendering. Tiny animation clips (*_clip.glb, *_inplace.glb) and preview PNGs are tracked in git.",
+  "summary": {
+    "base_3d_models": 28,
+    "tripo_rigs": 7,
+    "tracked_entries": 40,
+    "total_bytes": 842121292
+  },
+  "assets": [
+    {
+      "path": "wave1/ship_aurora_36m.glb",
+      "bytes": 29025460,
+      "sha256": "b81a57c772a5211ebc94d06ec73f3bf853ac583bb4b04fb8574a47c363ab7db7",
+      "vertices": 2521303,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a2350d-c595-7d2a-b521-7486ee4132b2",
+      "quality": "detailed",
+      "role": "36m modular AURORA spacecraft (Frame 02-03, 29-31)"
+    },
+    {
+      "path": "wave1/char_mammoth.glb",
+      "bytes": 29530440,
+      "sha256": "1e4969a8d5df192c658bcefd96bcf0ef32575c4aab8438e4dc4daa755055ee82",
+      "vertices": 2632451,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a23510-a6e7-7893-8d2f-2a1cea6a5c1a",
+      "quality": "detailed",
+      "role": "Woolly mammoth static base mesh"
+    },
+    {
+      "path": "wave1/char_mammoth_rigged.glb",
+      "bytes": 33262572,
+      "sha256": "d243f88bd41d910a57524a4ecb05844db5e6bbc192f59c8fe1f22bd3201f2f96",
+      "vertices": 2632708,
+      "bones": 37,
+      "animations": [],
+      "tripo_model_id": "01a23539-a6c0-7797-a1bc-4e72700fd8f3",
+      "quality": "detailed+quadruped_rig",
+      "role": "Mammoth raw Tripo rig"
+    },
+    {
+      "path": "wave1/char_mammoth_rigged_fixed.glb",
+      "bytes": 37475632,
+      "sha256": "b2110d8d0f51a9736b40edafbc6fa0c6c1914ca75b0501536e5d45249de30968",
+      "vertices": 2632708,
+      "bones": 37,
+      "animations": [],
+      "derived_from": "wave1/char_mammoth_rigged.glb",
+      "script": "tools/previs_onecut/scripts/fix_mammoth_weights.mjs",
+      "role": "Mammoth final rig (130,228 tusk verts locked 100% to Head_2; 71,048 stray weights cleaned)"
+    },
+    {
+      "path": "wave1/char_mammoth_run_clip.glb",
+      "bytes": 32204,
+      "sha256": "d8bcd8fc0bf01cb2b4c0b53f4076dd3ef32a4fe3be4f6c394a05acb05bfacfff",
+      "vertices": 0,
+      "bones": 0,
+      "animations": [
+        "mammoth:charging_gallop_v3"
+      ],
+      "script": "tools/previs_onecut/scripts/gen_mammoth_charge_anim.py",
+      "role": "Custom 0.68s OP charging gallop loop (mammoth:charging_gallop_v3)"
+    },
+    {
+      "path": "wave1/char_hunter_a.glb",
+      "bytes": 28693900,
+      "sha256": "10b313bd2a20b9288e796cbf51ca2af57620f5f33358abc18b362ba0949e18cb",
+      "vertices": 2493965,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a23569-46e2-73a3-855a-b044d69e8120",
+      "quality": "detailed",
+      "role": "Prehistoric hunter A static base"
+    },
+    {
+      "path": "wave1/char_hunter_a_rigged.glb",
+      "bytes": 31005808,
+      "sha256": "4321e41d7aa1df5e42ea65edd524784599a1f9b7cdb33f7fce37c74d7a3c2e17",
+      "vertices": 2494596,
+      "bones": 78,
+      "animations": [],
+      "tripo_model_id": "01a23579-2d88-7ad7-bbb6-1072dc2bc028",
+      "quality": "detailed+biped_rig",
+      "role": "Hunter A 78-bone rig"
+    },
+    {
+      "path": "wave1/char_hunter_run_inplace.glb",
+      "bytes": 102244,
+      "sha256": "630eb275a810c045e6df278e67f31e83e88f7d4b74d4f5c3372b565722f7649f",
+      "vertices": 0,
+      "bones": 78,
+      "animations": [
+        "run"
+      ],
+      "derived_from": "wave1/char_hunter_run_clip.glb",
+      "script": "tools/previs_onecut/scripts/make_biped_inplace.py",
+      "role": "Hunter A in-place run loop (horizontal root drift stripped)"
+    },
+    {
+      "path": "wave1/char_hunter_b.glb",
+      "bytes": 30078352,
+      "sha256": "69860c642fe66f87ecc5618609e44328fd02f00623543c7c9cdd59053dbcb06f",
+      "vertices": 2572944,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a23569-bfcb-7ae7-a145-bf85f14c245b",
+      "quality": "detailed",
+      "role": "Prehistoric hunter B static base"
+    },
+    {
+      "path": "wave1/char_hunter_b_rigged.glb",
+      "bytes": 32375464,
+      "sha256": "ef13056d2eab532a4e1b6689b62abd1b106a4dd8e2a977edb3c8fbb68414d7c0",
+      "vertices": 2573642,
+      "bones": 78,
+      "animations": [],
+      "tripo_model_id": "01a2357c-e537-7aac-ab44-cad0973791bb",
+      "quality": "detailed+biped_rig",
+      "role": "Hunter B 78-bone rig"
+    },
+    {
+      "path": "wave1/char_hunter_b_run_inplace.glb",
+      "bytes": 100732,
+      "sha256": "275a17f99a045e69062a982185dc3669dbdba97a7d50959a064205af2a9fcf52",
+      "vertices": 0,
+      "bones": 78,
+      "animations": [
+        "run"
+      ],
+      "derived_from": "wave1/char_hunter_run_inplace.glb",
+      "script": "tools/previs_onecut/scripts/retarget_biped_clip.py",
+      "role": "Hunter B exact rest-pose retargeted run loop"
+    },
+    {
+      "path": "wave1/char_hunter_c.glb",
+      "bytes": 29270952,
+      "sha256": "4a898d37211c47e611f020b0ac89221b0a83d65c231ee2ecaad9a47061fb442b",
+      "vertices": 2531433,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a23570-c49d-75a4-a71f-bab1045f6670",
+      "quality": "detailed",
+      "role": "Prehistoric hunter C static base"
+    },
+    {
+      "path": "wave1/char_hunter_c_rigged.glb",
+      "bytes": 31399624,
+      "sha256": "38c0575e1e76248692290b6d77d71b09659bf3d006052ce6fb620f712bc212c8",
+      "vertices": 2531978,
+      "bones": 78,
+      "animations": [],
+      "tripo_model_id": "01a23581-3d67-7565-8dab-e3ef4d2f0b53",
+      "quality": "detailed+biped_rig",
+      "role": "Hunter C 78-bone rig"
+    },
+    {
+      "path": "wave1/char_hunter_c_run_inplace.glb",
+      "bytes": 100748,
+      "sha256": "1fc934c1a3abe5c858baf027165b9826e22c86d9cfca1e363925f59a84ac2f88",
+      "vertices": 0,
+      "bones": 78,
+      "animations": [
+        "run"
+      ],
+      "derived_from": "wave1/char_hunter_run_inplace.glb",
+      "script": "tools/previs_onecut/scripts/retarget_biped_clip.py",
+      "role": "Hunter C exact rest-pose retargeted run loop"
+    },
+    {
+      "path": "wave1/prop_prehistoric_spear.glb",
+      "bytes": 7978384,
+      "sha256": "d534dfc05f75991ee805bf7f6d8d4cdcd9b5609dfbbaf4af58da84824b768cfe",
+      "vertices": 391750,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a2356c-b0a3-7ab7-b19a-385045622a0c",
+      "quality": "standard",
+      "role": "Prehistoric flint spear (clean single shaft in Step 4 Blender)"
+    },
+    {
+      "path": "wave1/env_savanna_acacia_a.glb",
+      "bytes": 13655816,
+      "sha256": "0148f2b786cf7073989bfee415dc2a492c11f56a40fce2613fc75be925dac1e8",
+      "vertices": 1031007,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a23572-0e9a-7b0e-b7ce-5a405d5c5842",
+      "quality": "standard",
+      "role": "Savanna acacia tree A"
+    },
+    {
+      "path": "wave1/env_savanna_acacia_b.glb",
+      "bytes": 12887404,
+      "sha256": "9d2b76e49218b56aff4e3d834ab6fc348b4473169bc61b50842c3476044ebbf9",
+      "vertices": 998107,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a23574-7a4f-754d-9c90-d7862162e1c7",
+      "quality": "standard",
+      "role": "Savanna acacia tree B"
+    },
+    {
+      "path": "wave2/char_von_braun.glb",
+      "bytes": 26761200,
+      "sha256": "f17c5e9f0dc2356f52ba69af533d39383ce50fb1d8f25318195cec96bc16a7cf",
+      "vertices": 2456859,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a23594-8efc-73f9-8339-f84e1dcdaeee",
+      "quality": "detailed",
+      "role": "1950s-60s European Caucasian engineer static base"
+    },
+    {
+      "path": "wave2/char_von_braun_rigged.glb",
+      "bytes": 29118024,
+      "sha256": "6975ef2b1d4b2d759b3998a5bc0c8c24b0ef2bde73663410c105941263a89121",
+      "vertices": 2458339,
+      "bones": 78,
+      "animations": [],
+      "tripo_model_id": "01a235e2-1c2d-743f-9cf0-7c721657d1a8",
+      "quality": "detailed+biped_rig",
+      "role": "Engineer 78-bone rig"
+    },
+    {
+      "path": "wave2/prop_model_rocket_3_saturn_v.glb",
+      "bytes": 26626340,
+      "sha256": "0c0a7bdd9f59029a90776eed10a555d750f8074e7a0b87269d3c23ff892823cb",
+      "vertices": 2555281,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a23594-9244-7705-a44c-6d3d00bfad61",
+      "quality": "detailed",
+      "role": "Saturn V model rocket / hero launch vehicle base"
+    },
+    {
+      "path": "wave2/prop_f1_engine_bell.glb",
+      "bytes": 30610784,
+      "sha256": "70b74d1622812ddc62a32e6a1fa5aeb3480d807918177c14a8a4e28942ac16e7",
+      "vertices": 2573379,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a2359d-4162-7c93-9482-5fb34df4b82c",
+      "quality": "detailed",
+      "role": "F-1 rocket engine bell closeup (Frame 20, x5 cluster)"
+    },
+    {
+      "path": "wave2/prop_bankers_lamp.glb",
+      "bytes": 11507292,
+      "sha256": "fea5253060c025edbc15327c7d8ccfbe15d8846fadaa8f47e121651b855bf4d1",
+      "vertices": 1001407,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a23599-a843-7a70-ae83-f9fb3e8ffa1d",
+      "quality": "standard",
+      "role": "Workshop green glass banker's lamp"
+    },
+    {
+      "path": "wave2/prop_model_rocket_1.glb",
+      "bytes": 7681892,
+      "sha256": "01401360b7db3dfd1409ee07ecff753ff82ce9473c52a7a3529529b65c6481f6",
+      "vertices": 555649,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a2359c-8df5-732f-bbfe-c418c75549ee",
+      "quality": "standard",
+      "role": "Workshop early rocket model 1"
+    },
+    {
+      "path": "wave2/prop_model_rocket_2.glb",
+      "bytes": 6494884,
+      "sha256": "a89acd68d1f84853a59b79f82493982a4c8884622127ed4943d7a733b978b781",
+      "vertices": 360321,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a2359e-ada7-79fd-adaf-609ee56af8dd",
+      "quality": "standard",
+      "role": "Workshop mid-era rocket model 2"
+    },
+    {
+      "path": "wave2/prop_workshop_chair.glb",
+      "bytes": 11972040,
+      "sha256": "6920d785d594ac47e76bb4e7d67d5e7c3883ef017499715ef4df68c42f033642",
+      "vertices": 952475,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a2359f-d9a4-7c83-9ffd-3711fa3f0d52",
+      "quality": "standard",
+      "role": "Workshop wooden drafting chair"
+    },
+    {
+      "path": "wave2/prop_workshop_books.glb",
+      "bytes": 13126348,
+      "sha256": "1a14b8c72acf05ed68f6637a66af5e884722e6b2c9d244d65dabc47e2095e7ea",
+      "vertices": 939737,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a235a2-7a79-7cd7-b709-9cc8c74cce19",
+      "quality": "standard",
+      "role": "Workshop leather-bound books"
+    },
+    {
+      "path": "wave2/prop_holddown_clamp.glb",
+      "bytes": 13378396,
+      "sha256": "8141151f0f786dcd9ba5f3adf6b7cd37cca028413d8d7b6efb73ddc8ed7ad386",
+      "vertices": 994642,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a235a3-8014-7f24-b531-7a31c3928b70",
+      "quality": "standard",
+      "role": "Launch pad hold-down clamp"
+    },
+    {
+      "path": "wave2/prop_apollo_cockpit_chair.glb",
+      "bytes": 13699368,
+      "sha256": "4a036b503927446f08c004b7773ad65b26579f69194679f46328a4cd630b65a0",
+      "vertices": 1024052,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a235a5-6515-705a-91e7-9559b4403bec",
+      "quality": "standard",
+      "role": "Apollo command module crew couch (Frame 19)"
+    },
+    {
+      "path": "wave3/ship_apollo_csm.glb",
+      "bytes": 28627728,
+      "sha256": "03ba30b1fc1e2b658672a4af15f4f105ecb13bdc02faf0aa7988175d7996684e",
+      "vertices": 2488360,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a235c3-0be4-7a5f-ba1b-514005cc4b91",
+      "quality": "detailed",
+      "role": "Apollo Command & Service Module (Frame 22-24)"
+    },
+    {
+      "path": "wave3/ship_apollo_lm.glb",
+      "bytes": 29422652,
+      "sha256": "5cd53c656315435c1ab65c4d13c45456139d76c04dd9c6447148b560206866a5",
+      "vertices": 2573832,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a235c3-91ae-7444-94c6-0c564c786911",
+      "quality": "detailed",
+      "role": "Apollo Gold-Foil Lunar Module (Frame 22-26)"
+    },
+    {
+      "path": "wave3/prop_sivb_spent_stage.glb",
+      "bytes": 27967064,
+      "sha256": "43a3b3ed9b7832e5e4162863cb9b7c3089e238582d7e54f494343792456fbba7",
+      "vertices": 2567136,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a235cb-059b-758b-b507-046a86c144c4",
+      "quality": "detailed",
+      "role": "Saturn V S-IVB spent 3rd stage separation (Frame 22)"
+    },
+    {
+      "path": "wave3/ship_aurora_cockpit_detail.glb",
+      "bytes": 27632804,
+      "sha256": "dd454846af62a3fecf598cf79b293962961cde4e7978e2c21686a2cc388cc5be",
+      "vertices": 2448407,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a235ca-6630-7e85-b38e-2680aabd46b6",
+      "quality": "detailed",
+      "role": "AURORA forward 3-panel cockpit detail (Frame 28-29)"
+    },
+    {
+      "path": "wave3/char_astronaut_apollo_female.glb",
+      "bytes": 29020048,
+      "sha256": "46950dc09b2d3c8539aecbe8a9eda6b3959e3b3ee5476a716389ea6cbe920049",
+      "vertices": 2459674,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a235cf-80b7-7be2-a1ce-90bd19040fd8",
+      "quality": "detailed",
+      "role": "Apollo female astronaut static base"
+    },
+    {
+      "path": "wave3/char_astronaut_apollo_female_rigged.glb",
+      "bytes": 31393520,
+      "sha256": "94dc969161fc006a4971a451b9b51e2329bde00d91e950a68778ced3baf5c1bc",
+      "vertices": 2460399,
+      "bones": 78,
+      "animations": [],
+      "tripo_model_id": "01a235e1-b2dc-7cef-bc34-0859a072f8a9",
+      "quality": "detailed+biped_rig",
+      "role": "Apollo female astronaut 78-bone rig"
+    },
+    {
+      "path": "wave3/char_astronaut_apollo_male.glb",
+      "bytes": 29128928,
+      "sha256": "543b71b2f097a646284897ce2033a2600c652d0d18baf54a609556538ef5ecaf",
+      "vertices": 2473931,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a235d3-2878-74fc-bfc3-418f2ef07c9f",
+      "quality": "detailed",
+      "role": "Apollo male astronaut static base"
+    },
+    {
+      "path": "wave3/char_astronaut_apollo_male_rigged.glb",
+      "bytes": 31771948,
+      "sha256": "1e5b1c7c26410fe237e5cf9b983374f6157eb94661859d648facf3b1849b30ff",
+      "vertices": 2474609,
+      "bones": 78,
+      "animations": [],
+      "tripo_model_id": "01a235f2-35e6-73d4-b5a5-560862e88a28",
+      "quality": "detailed+biped_rig",
+      "role": "Apollo male astronaut 78-bone rig"
+    },
+    {
+      "path": "wave3/char_astronaut_mars_future.glb",
+      "bytes": 29488276,
+      "sha256": "5b02fee1c601e1e6b59b16d3859901672af02822cc4a3a3253b459bb745c59fa",
+      "vertices": 2508001,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a235d7-cde2-772d-b449-58b9222ad242",
+      "quality": "detailed",
+      "role": "Future Mars suit astronaut (2.51M verts; transfer Apollo male 78-bone rig in Step 4 Blender)"
+    },
+    {
+      "path": "wave3/env_lunar_boulder_a.glb",
+      "bytes": 13656708,
+      "sha256": "46efd828e801d526ed464d27da0b0da75e9048227002a2c42ff57f372bbd5be1",
+      "vertices": 974222,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a235d7-f32d-7592-8e87-09939ae78ee9",
+      "quality": "standard",
+      "role": "Lunar crater boulder A"
+    },
+    {
+      "path": "wave3/env_lunar_boulder_b.glb",
+      "bytes": 13003172,
+      "sha256": "ac6d759b79add775e702d435ac7d1e37944ff65d5d7456e7d81ccbc63db60ed1",
+      "vertices": 974972,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a235db-499f-7a7f-ac92-72953f1626f9",
+      "quality": "standard",
+      "role": "Lunar crater boulder B"
+    },
+    {
+      "path": "wave3/env_lunar_boulder_c.glb",
+      "bytes": 13056140,
+      "sha256": "e271d89774e1fae4cdbee341bf34b74d8da0021de984b7a7c8b6c4e30c11990c",
+      "vertices": 991693,
+      "bones": 0,
+      "animations": [],
+      "tripo_model_id": "01a235db-55cc-7486-9922-f02efea10b50",
+      "quality": "standard",
+      "role": "Lunar crater boulder C"
+    }
+  ]
+}
