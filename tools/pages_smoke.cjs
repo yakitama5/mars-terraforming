@@ -88,9 +88,10 @@ const developKey = 'mars_terraforming.save.mars-terraforming-develop_development
       await target.getByRole('button', { name: 'ガイド', exact: true }).click();
       await target.getByText('開発ガイド・Tips', { exact: true }).waitFor();
       // The map also has a guide. Select the focusable entry in the open dialog.
-      await target.getByRole('button', { name: /^(?:手引き|6工程の手引き|導入の手順と達成状況を確認)$/ }).and(target.locator('[tabindex="0"]')).click();
-      await target.getByRole('button', { name: '6工程', exact: true }).click();
-      await target.getByText(/^最初の1時間の手引き · \d\/6達成$/).waitFor();
+      await target.getByRole('button', { name: /^(?:手引き|\d+工程の手引き|導入の手順と達成状況を確認)$/ }).and(target.locator('[tabindex="0"]')).click();
+      await target.getByRole('button', { name: /^\d+工程$/ }).click();
+      // Confirm the open roadmap through its last accessible step.
+      await target.getByRole('button', { name: /^(?:\d+ )?火星の居住地区を完成(?:\s|$)/ }).waitFor();
       await target.getByRole('button', { name: '閉じて開発を続ける', exact: true }).click();
       await target.getByRole('button', { name: '閉じる', exact: true }).and(target.locator('[tabindex="0"]')).click();
       await target.getByText('開発ガイド・Tips', { exact: true }).waitFor({ state: 'hidden' });
@@ -166,7 +167,7 @@ const developKey = 'mars_terraforming.save.mars-terraforming-develop_development
     assert.equal(await main.getByRole('button', { name: '開発 +5分' }).count(), 0);
     assert.equal(await develop.getByRole('button', { name: '開発 +5分' }).count(), 1);
     assert.deepEqual(errors, []);
-    result = { result: 'PASS', main: base, develop: developUrl, checks: ['first housing and immediate research tutorial completed through UI on both branches', 'facility-first map placement and cancel on both branches', 'six-step onboarding guide and tutorial completion receipt on both branches', 'guide and notification entries work after offline reload', 'district-11 city foundation UI and no staffing controls', 'population-linked RP reserve limit', 'separate saves and locks', 'main has no time skip', 'develop only advances its own world', 'cache namespaces coexist', 'no hidden precache files', 'both reload offline concurrently'], caches: allCaches };
+    result = { result: 'PASS', main: base, develop: developUrl, checks: ['first housing and immediate research tutorial completed through UI on both branches', 'facility-first map placement and cancel on both branches', 'onboarding roadmap and tutorial completion receipt on both branches', 'guide and notification entries work after offline reload', 'district-11 city foundation UI and no staffing controls', 'population-linked RP reserve limit', 'separate saves and locks', 'main has no time skip', 'develop only advances its own world', 'cache namespaces coexist', 'no hidden precache files', 'both reload offline concurrently'], caches: allCaches };
   } finally {
     try {
       // Restore networking and close the context before waiting for browser exit.
