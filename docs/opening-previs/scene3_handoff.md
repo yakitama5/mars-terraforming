@@ -7,6 +7,7 @@
 ```text
 Dear Mars の OP Scene 3 を再開してください。
 最新の origin/develop の docs/opening-previs/TASKS.md を読み、Scene 3 の制作・再開ガイドに沿って作業してください。
+次の Scene 4 で寄りに映る研究者は、既存モデルを使って先に Tripo で 4K の PBR テクスチャに張り替えてください。ほかの素材も、寄りで質感や造形が不足する場合は Tripo で再生成してください。
 現在地と次の作業は TASKS.md に、Opus レビューの結果と成果物の保存先はガイド指定の検証記録に残してください。
 ```
 
@@ -16,7 +17,7 @@ Dear Mars の OP Scene 3 を再開してください。
 - 対象は `s03_hunt_moon_sea`、絵コンテ Frame 11〜13、全編の 37.5〜45.5 秒。8.0 秒・24fps・192 コマの Block A ワンカメラを制作する。全体の尺とコマ指定は [spec.py](../../tools/previs_onecut/v4/spec.py) で確認する。
 - 絵コンテの構図・色・動きは [Part 2 の Frame 11〜14](storyboard-v4/part2_moon_workshop_launch.md) を確認する。Frame 14 は次の Scene 4 への接続基準にする。
 - Scene 2 の採用動画の最後の 1〜2 秒と最終フレームを照合する。絵コンテの Frame 10 も参照し、実際の入りは採用済み映像に合わせる。[Scene 2 採用動画](https://drive.google.com/file/d/13xR13_L9vwor8ep1e_d2rKfKjqlPPGL5/view?usp=drivesdk) · [最終フレーム](v4-qa/s02_mars_sun_savanna/scene2_last.png) · [Scene 2 上下比較](v4-qa/s02_mars_sun_savanna/compare_s02_mars_sun_savanna.jpg)
-- 実装の起点は [Scene 3 の現行コード](../../tools/previs_onecut/v4/scenes/s03_hunt_moon_sea.py)。対象範囲は Scene 3 の制作と必要な共通処理。制作基準、保護するアプリ領域と素材クレジットは [OP 制作フロー](codex_scene_workflow.md) に従う。
+- 実装の起点は [Scene 3 の現行コード](../../tools/previs_onecut/v4/scenes/s03_hunt_moon_sea.py)。作業範囲は Scene 3 の制作、必要な共通処理、次の Scene 4 の研究者素材の先行準備。制作基準、保護するアプリ領域と素材クレジットは [OP 制作フロー](codex_scene_workflow.md) に従う。
 
 ## 演出と前後の接続
 
@@ -31,6 +32,16 @@ Dear Mars の OP Scene 3 を再開してください。
 3. **Frame 13 の海から Scene 4 へ**
 
    月から穏やかに引き、深い藍の空、水平線、波に途切れながら伸びる銀色の反射を見せる。Blender の Ocean Modifier などで波を立体的に作り、月と海面反射の水平位置を合わせる。月面の向きと薄雲は前のコマから引き継ぐ。Scene 4 の三連窓越しに同じ景色が見えるよう、Scene 3 の最終 PNG とカメラの位置・向き・焦点距離を記録する。[Frame 13](storyboard-v4/part2_frames/frame_13_moonlit_ocean_pullback.png) · [Frame 14](storyboard-v4/part2_frames/frame_14_window_pullback_workshop.png)
+
+## Scene 4 の研究者素材を先行準備
+
+Scene 3 の着手時に、次の Scene 4 で寄りに映るフォン・ブラウン着想の研究者の素材を準備する。製図中の顔と手元、肩越しの画で肌・髪・服の質感が読み取れるようにする。[Frame 15](storyboard-v4/part2_frames/frame_15_engineer_drafting_blueprint.png) · [Frame 16](storyboard-v4/part2_frames/frame_16_camera_rising_over_desk.png)
+
+1. 共通モデル ZIP の `char_von_braun.glb` をベースに、顔立ち・髪型・衣装を引き継いで Tripo で 4K のテクスチャを作る。Tripo Studio MCP では `tripo_texture_model` の `texture_quality="detailed"` を使い、必要に応じて Tripo の PBR マップ生成も行う。[研究者の四面図](tripo-refs/batch_a1_characters/char_von_braun_4view.png) · [共通モデル ZIP の復元手順](render-inputs.md)
+2. 従来版を保全し、既存の UV とリグを維持する。生成で UV が変わった場合は元の UV に焼き直す。Blender に読み込んでベースカラー・粗さ・法線の設定を確認し、Colab に渡す素材でも 4K（4096 px）が維持され、描画に使われることを確かめる。
+3. Frame 15・16 相当の画角・照明をそろえた従来版と 4K 版を絵コンテと比較する。顔や目、髪、布目と艶、製図する手と肩の変形を確認し、Opus にも比較画像を渡す。比較画像、採用判定、テクスチャの解像度、生成元、採用素材の取得先と SHA-256 を検証記録に残す。
+
+ほかの人物・小物・背景も、寄りや見せ場で質感が不足するものは Tripo で 4K の PBR テクスチャを試す。形状やシルエットの不足が残る場合はモデル自体も再生成し、実際の画角で比較して採用を判断する。
 
 ## 素材の復元とColab
 

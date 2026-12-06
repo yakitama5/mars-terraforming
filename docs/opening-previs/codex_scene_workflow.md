@@ -47,6 +47,7 @@
   - 既存 GLB は `load()` で形状を参照できる。元の UV・テクスチャは Blender 側で保持し、既存メッシュが `--strict` を通らない場合は追加部品を別メッシュで組み込む。
   - 既存モデルの質感、草・土煙、照明、カメラ、アニメーションとレンダリングは Blender の工程で仕上げる。
 - **アセット＆コード再現性**:
+  - 寄りや見せ場で質感が不足する素材は Tripo で 4K の PBR テクスチャを試す。形状も不足する場合はモデルを再生成し、絵コンテと同じ画角で従来版と比較して採用を判断する。
   - 新規テクスチャは `tools/previs_onecut/assets/textures_v4/` 等へ配置し、`tools/previs_onecut/v4/spec.py` の `TEXTURE_ASSETS` に登録する。
   - [制作資産の配置と復元](render-inputs.md) を参照して、対象シーンの GLB を揃える。
   - `python3 tools/previs_onecut/v4/colab_bundle_v4.py code --scene <scene_id>` で生成した ZIP を作業ツリーと照合する。
