@@ -32,7 +32,7 @@
 
 - ユーザーからの Scene 1 改善指示（カメラとロケットの落ち着いた動き・常に火星の手前・宇宙の正しいスケール感・太陽電池パネル直線枠＆濃紺格子・白外装の細目地＆金銀 MLI 折りじわ・白放熱板の溝と区画・3基ノズル開口を覆わない排気・火星質感＆タイトル影調整・絵コンテ基準での Antigravity＋Codex CLI 二重レビュー合格まで継続）を受け、Pass 9〜41（Codex CLI 独立検証 Round 1〜19）を完遂した。
 - **最終成果物（Pass 41・Colab NVIDIA L4 / Blender 4.5.17 LTS OPTIX）**:
-  - 上下比較ボード [compare_s01_space_aurora_mars.jpg](opening-previs/v4-qa/s01_space_aurora_mars/compare_s01_space_aurora_mars.jpg)、静止画4枚（`kf_01..04_s01_space_aurora_mars.png`）、およびフル24fps・全264固有フレーム11秒 HD MP4 [Pass 41 当時のプレビュー](https://github.com/yakitama5/mars-terraforming/blob/4fd932f0bb03acee3879380c103c5eb94fab2733/docs/opening-previs/v4-qa/s01_space_aurora_mars/s01_space_aurora_mars_previs_24fps.mp4)。
+  - 上下比較ボード [compare_s01_space_aurora_mars.jpg](opening-previs/v4-qa/s01_space_aurora_mars/compare_s01_space_aurora_mars.jpg)、静止画4枚（`kf_01..04_s01_space_aurora_mars.png`）。当時の通し試写は11秒・24fps・固有264コマ。以後の映像確認には [Scene 1採用動画](opening-previs/v4-qa/s01_space_aurora_mars/dear_mars_scene1_1080p_24fps_clean.mp4) を使う。
 - **二重レビュー結果**: Antigravity 目視確認・Codex CLI Round 19 独立レビューともに **全7項目合格（8/8/9/8/9/8/8）・`VERDICT: PASS`**。Colab GPU セッションは即時終了しアクティブ 0 件を確認済み。
 - **未実施検証と制約**: アプリ本体（`lib/`, `test/`, `pubspec.yaml`, `assets/`）は非変更のため `bash tools/check.sh` と iOS/Android 検証は未実施。次はユーザーの Scene 1 最終承認後にコミット／プッシュし、Scene 2（Frame 05〜10）へ進む。詳細は [TASKS.md](opening-previs/TASKS.md) を参照。
 

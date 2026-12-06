@@ -6,7 +6,7 @@
 
 ## 1. 現実的宇宙船「AURORA（現実設計版）」の固定デザイン仕様
 
-全長 **36 m**、展開翼幅 **22.8 m**、居住筒の直径 **約4.24 m**。船首を `+Y` とする。中央の荷重軸に円筒モジュールを連結した、近未来の有人火星航行船。与圧区画・推進剤区画・推進部を個別に運び、軌道上で連結して付属面を展開する設計として描く。寸法と薄い外装の考え方は `codex/cinematic-opening` の構造資料に合わせる。ArtemisのOrionからドッキング部や機器の収め方、核熱推進（NTR）構想から円筒タンクと船尾推進段の外観を参照する。 [AURORA構造資料](https://github.com/yakitama5/mars_terraforming/blob/c18f69ab6d21eda11f8e6387f0415dbd8bb636a4/docs/cinematic-aurora-structure-v01.md) · [NASA Orion European Service Module](https://www.nasa.gov/reference/european-service-module/) · [NASA Space Nuclear Propulsion](https://www.nasa.gov/space-technology-mission-directorate/tdm/space-nuclear-propulsion/)
+全長 **36 m**、展開翼幅 **22.8 m**、居住筒の直径 **約4.24 m**。船首を `+Y` とする。中央の荷重軸に円筒モジュールを連結した、近未来の有人火星航行船。与圧区画・推進剤区画・推進部を個別に運び、軌道上で連結して付属面を展開する設計として描く。薄い外装と展開部の造形は Scene 1 の採用版を基準とする。ArtemisのOrionからドッキング部や機器の収め方、核熱推進（NTR）構想から円筒タンクと船尾推進段の外観を参照する。 [Scene 1のAURORA造形コード](../../../tools/previs_onecut/v4/aurora_upgrade.py) · [NASA Orion European Service Module](https://www.nasa.gov/reference/european-service-module/) · [NASA Space Nuclear Propulsion](https://www.nasa.gov/space-technology-mission-directorate/tdm/space-nuclear-propulsion/)
 
 | 部位 | 固定する形状・ディテール | 色・質感 |
 | --- | --- | --- |
@@ -18,7 +18,7 @@
 
 Frame 02の楔形は、船尾寄りの斜め後方から見た短縮遠近と画面端での見切れで作る。Frame 03は同じ船を遠ざけ、白い筒・暗い翼・船尾のまとまりを残す。Frame 04は反射点まで縮める。巨大な遠心リング、リング支持スポーク、広いデルタ翼、外付けブースター、ネオン発光や判読できる機体文字は入れない。ドッキング口とモジュール接合部の細い円形部品は機能部品として残す。
 
-Tripo Pro用の形状参照はFrame 02で輪郭と素材の位置を合わせ、側面・上面・後面の直交ビューで部品数と開口を確認する。居住部、タンク、放熱板、太陽電池翼、ベルは分割して読み取れる形状にし、折り畳み用の翼ヒンジを明示する。既存の36 m船を比較用に使える。 [既存の船体生成元](https://github.com/yakitama5/mars_terraforming/blob/c18f69ab6d21eda11f8e6387f0415dbd8bb636a4/tools/cinematic/epic_space.py)
+Tripo Pro用の形状参照はFrame 02で輪郭と素材の位置を合わせ、側面・上面・後面の直交ビューで部品数と開口を確認する。居住部、タンク、放熱板、太陽電池翼、ベルは分割して読み取れる形状にし、折り畳み用の翼ヒンジを明示する。採用済みの36 m船は Scene 1 の航行シーンで確認できる。 [Scene 1採用動画](../v4-qa/s01_space_aurora_mars/dear_mars_scene1_1080p_24fps_clean.mp4)
 
 ## 2. 全10コマ連続絵コンテ表
 
@@ -42,7 +42,7 @@ Tripo Pro用の形状参照はFrame 02で輪郭と素材の位置を合わせ、
 ### 素材の参照先
 
 - 火星カラー・法線は [mars_viking_albedo_4k.jpg](../../../tools/previs_onecut/assets/planets/mars_viking_albedo_4k.jpg) と [mars_mola_normal_2k.png](../../../tools/previs_onecut/assets/planets/mars_mola_normal_2k.png)。天の川の比較用素材は [eso0932a_milky_way.jpg](../../../tools/previs_onecut/assets/cosmos/eso0932a_milky_way.jpg)。
-- 晴空の環境光は既存の `kloofendal_48d_partly_cloudy_puresky` を候補にする。風景の奥行きは旧v4の画像を比較用に使う。 [環境素材の取得スクリプト](../../../tools/previs_onecut/colab/bootstrap_assets.sh) · `旧v4の転換構図` · `旧v4の狩猟構図`
+- 晴空の環境光は既存の `kloofendal_48d_partly_cloudy_puresky` を候補にする。風景の奥行きと狩猟パートの構図は Scene 2 の上下比較で確認する。 [環境素材の取得スクリプト](../../../tools/previs_onecut/colab/bootstrap_assets.sh) · [Scene 2の絵コンテ比較](../v4-qa/s02_mars_sun_savanna/compare_s02_mars_sun_savanna.jpg)
 - 既存の動物・人物素材は、象の歩様、人体のポーズ、革の質感の参考にする。 `象モデル` · `象モデルのライセンス` · `人体ベース` · `革テクスチャ`
 
 ## 3. ChatGPT 画像生成用プロンプト集（Frame 01〜10）
