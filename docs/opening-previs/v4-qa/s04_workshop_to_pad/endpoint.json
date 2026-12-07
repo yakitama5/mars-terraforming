@@ -1,0 +1,49 @@
+{
+  "scene_id": "s04_workshop_to_pad",
+  "block": "A",
+  "transition_out": "hard_cut",
+  "fps": 24,
+  "duration_s": 18.0,
+  "end_frame": 432,
+  "camera_location": [
+    800.0,
+    -262.5694,
+    22.0
+  ],
+  "camera_rotation_quat_wxyz": [
+    0.707107,
+    0.707107,
+    0.0,
+    0.0
+  ],
+  "camera_lens_mm": 36.0,
+  "camera_sensor_width_mm": 36.0,
+  "camera_shift_x": -0.0615,
+  "camera_shift_y": 0.187038,
+  "pad_origin_x": 800.0,
+  "pad_top_z": 20.0,
+  "rocket_height_m": 110.54,
+  "match_cut": {
+    "f17_tip_px_1080p": [
+      1078.09,
+      96.87
+    ],
+    "f17_bot_px_1080p": [
+      1078.09,
+      913.9
+    ],
+    "f18_tip_px_1080p": [
+      1078.08,
+      96.88
+    ],
+    "f18_bot_px_1080p": [
+      1078.08,
+      913.9
+    ],
+    "axis_x_err_px": 0.01,
+    "tip_err_px": 0.01,
+    "bot_err_px": 0.01,
+    "within_6px_target": true
+  },
+  "notes": "Block A continuous one-camera finale. Scene 5 (Block B) begins with a hard cut to F-1 engine ignition / astronaut close-ups."
+}

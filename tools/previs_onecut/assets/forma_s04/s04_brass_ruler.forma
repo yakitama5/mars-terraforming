@@ -1,0 +1,4 @@
+ruler = box(0.038, 0.340, 0.0042, z0=0.0)
+  | bevel(top_rim, 0.0014, segs=1)
+  | cut(cyl(0.004, 0.012, segs=20, at=(0.0, 0.152, 0.002)))
+  | mat("brass_ruler", color=(0.78, 0.58, 0.25), metallic=0.88, roughness=0.32)

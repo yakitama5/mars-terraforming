@@ -51,7 +51,7 @@ SCENE_GLBS = {
         "env_s02_sandstone_shelves.glb",
     ],
     "s04_workshop_to_pad": [
-        "char_von_braun.glb", "prop_bankers_lamp.glb",
+        "char_von_braun_4k.glb", "prop_bankers_lamp.glb",
         "prop_model_rocket_1.glb", "prop_model_rocket_2.glb", "prop_model_rocket_3_saturn_v.glb",
         "prop_workshop_chair.glb", "prop_workshop_books.glb", "prop_holddown_clamp.glb",
     ],
@@ -87,8 +87,46 @@ if ! colab --auth="${AUTH_MODE}" sessions 2>&1 | grep -qw "${SESSION}"; then
 fi
 
 echo "=== [3/5] Upload code & scene GLBs to /content ==="
-colab --auth="${AUTH_MODE}" upload -s "${SESSION}" "${DIST_DIR}/previs_v4_code.zip" "/content/previs_v4_code.zip"
-colab --auth="${AUTH_MODE}" upload -s "${SESSION}" "${SCENE_GLB_ZIP}" "/content/tripo_scene.zip"
+upload_chunked() {
+  local local_file="$1"
+  local remote_path="$2"
+  local fsize
+  fsize=$(stat -f%z "${local_file}" 2>/dev/null || stat -c%s "${local_file}")
+  if (( fsize <= 30000000 )); then
+    colab --auth="${AUTH_MODE}" upload -s "${SESSION}" "${local_file}" "${remote_path}"
+    return 0
+  fi
+  echo "[CHUNKED UPLOAD] $(basename "${local_file}") ($(( fsize / 1048576 )) MB) -> 28 MB parts"
+  local tmpdir="${DIST_DIR}/_chunks_$(basename "${local_file}")"
+  rm -rf "${tmpdir}" && mkdir -p "${tmpdir}"
+  split -b 28m -d "${local_file}" "${tmpdir}/part_"
+  local parts=()
+  for p in "${tmpdir}"/part_*; do
+    local bn
+    bn=$(basename "${p}")
+    colab --auth="${AUTH_MODE}" upload -s "${SESSION}" "${p}" "${remote_path}.${bn}"
+    parts+=("${remote_path}.${bn}")
+  done
+  local join_py="${tmpdir}/join.py"
+  cat > "${join_py}" <<JEOF
+import glob, os, shutil
+parts = sorted(glob.glob('${remote_path}.part_*'))
+with open('${remote_path}', 'wb') as out:
+    for p in parts:
+        with open(p, 'rb') as inp:
+            shutil.copyfileobj(inp, out, 1024 * 1024)
+        os.remove(p)
+print('[REASSEMBLED]', '${remote_path}', os.path.getsize('${remote_path}'))
+JEOF
+  colab --auth="${AUTH_MODE}" exec -s "${SESSION}" --timeout 180 -f "${join_py}"
+  rm -rf "${tmpdir}"
+}
+upload_chunked "${DIST_DIR}/previs_v4_code.zip" "/content/previs_v4_code.zip"
+if [[ "${SKIP_GLB_UPLOAD:-0}" != "1" ]]; then
+  upload_chunked "${SCENE_GLB_ZIP}" "/content/tripo_scene.zip"
+else
+  echo "[SKIP] Reusing cached /content/tripo_scene.zip"
+fi
 
 echo "=== [4/5] Bootstrap Blender 4.5 + fonts/env assets & Render ${SCENE_ID} (${PROFILE}) ==="
 REMOTE_SCRIPT="${DIST_DIR}/_remote_run_${SCENE_ID}.py"

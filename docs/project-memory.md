@@ -1,8 +1,20 @@
 # プロジェクトメモリ
 
-更新は 2026-12-07。制作で確認した好み・優先順位と、再開時に必要な現在地の要約。
+更新は 2026-12-08。制作で確認した好み・優先順位と、再開時に必要な現在地の要約。
 企画書は [game-design.md](game-design.md)、判断の履歴は [decisions.md](decisions.md)、
 起動と検証の手順は [development.md](development.md)。後のユーザー指示で変わった場合は、この要約も更新する。
+
+## 2026-12-08: OP Scene 4 `720p × 12fps` 試写完了・Opus 5.5 R2 `CONDITIONAL PASS`（ユーザー承認待ち／1080p マスター未描画）
+
+- `origin/develop`（`6b44ebf`）起点の専用 worktree（`codex/opening-scene4`、`.previs_colab_dist/worktrees/dear-mars-scene4`）で、Scene 4（`s04_workshop_to_pad`、Frame 14〜18、51.5〜69.5 秒、**18.0 秒 / 432 コマ**、全編現行尺 **101.5 秒 / 2,436 コマ**）のフル 3D 実装と **`720p × 12fps`（`previs_12fps`）確認用通し試写** を完了した。ユーザー方針どおり **`1080p × 24fps` マスターは承認前につき未描画**。詳細は [Scene 4 検証記録](opening-previs/v4-qa/s04_workshop_to_pad/review.md) と [TASKS.md](opening-previs/TASKS.md) を参照。
+- **使用アセットと先行準備**:
+  - 研究者は Scene 3 で Opus 5.5 合格済みの 4K PBR 版 `char_von_braun_4k.glb`（SHA-256 `4925f26b...`）をコピーして読込先を切り替え、2-bone IK で書斎 4 ポーズを構築。
+  - 机上の寄り小物 6 点（マグカップ・計算尺・製図コンパス・方位磁針ケース・真鍮定規・製図鉛筆）を Forma v0.4.2（`--strict` 水密）で新規造形し、`tools/previs_onecut/assets/forma_s04/` に収録。
+  - 次シーン Scene 5（Frame 19・20）向け極近素材 3 体（`prop_f1_engine_bell_4k.glb`・`char_astronaut_apollo_female_4k.glb`・`char_astronaut_apollo_male_4k.glb`）を Tripo Studio MCP で 4K PBR 化し、従来 GLB のジオメトリ/UV/法線/78 ボーン完全一致を検証済み。
+- **検証結果と Opus 5.5 レビュー**:
+  - 試写動画 `dear_mars_scene4_720p_12fps_previs.mp4`（1280×720・12fps・18.0 秒・固有 216/216 コマ・クリーン版・SHA-256 `3b2dd682...`）を Colab Tesla T4（Cycles OPTIX）で描画し、MP4 直接抽出 4 コマ照合・`previs_v4_code.zip` 全 69 ファイル SHA-256 一致・`dry_run` を検証済み。
+  - `claude-opus-5-5` 独立レビュー R1（A・D 指摘）→ R2 で **`CONDITIONAL PASS`（720p ユーザー提示承認）**。F17→F18 マッチカット軸誤差 `0.01px`、`f=331→332` 設計図シーム SSIM `0.9798`（`-0.44%`、D `PASS`）、S03→S04 全体 SSIM `0.9585`（空 `0.9891`）。Colab GPU セッションは終了しアクティブ 0 件を確認済み。
+- **未実施検証と次の判断**: アプリ本体（`lib/`, `test/`, `pubspec.yaml`, `assets/`）およびメインチェックアウトの未コミット変更は非変更のため `bash tools/check.sh` と実機検証は未実施。次はユーザーの 720p 試写確認・フィードバック（S03→S04 月光付け根の光だまり解消・F18 朝焼け強化・人物寄り質感等の反映範囲）を確定し、承認後に `1080p × 24fps` マスター描画へ進む。
 
 ## 2026-12-07: OP Scene 3 採用確定（緩速化 v2: 14.0 秒 / 336 コマ）& Scene 4 研究者 4K PBR 準備完了・`develop` 反映
 

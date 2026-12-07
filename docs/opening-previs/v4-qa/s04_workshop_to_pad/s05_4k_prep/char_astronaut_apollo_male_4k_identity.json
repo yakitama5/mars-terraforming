@@ -1,0 +1,31 @@
+{
+  "legacy_glb": "char_astronaut_apollo_male.glb",
+  "legacy_sha256": "3f33ecaccc78cd130a683dcaac8c8aaf1a62dfaa0c637d2e025b9d06cf4c5166",
+  "output_glb": "char_astronaut_apollo_male_4k.glb",
+  "output_bytes": 24027308,
+  "output_sha256": "8b2b643c1fc9bbcbee2a7c1ee52d5f6d37d0d6e5432dc252e6583e7e8a2baccc",
+  "replaced_textures": {
+    "base_color": {
+      "size": [
+        4096,
+        4096
+      ],
+      "mime": "image/jpeg",
+      "bytes": 2793112
+    },
+    "orm": {
+      "size": [
+        4096,
+        4096
+      ],
+      "mime": "image/png",
+      "bytes": 10239121
+    }
+  },
+  "preserved_bufferviews_identical": true,
+  "preserved_bufferview_count": 4,
+  "accessors_identical": true,
+  "meshes_identical": true,
+  "skins_identical": true,
+  "nodes_identical": true
+}

@@ -31,6 +31,7 @@ if str(PREVIS_ROOT) not in sys.path:
 from v4.spec import (  # noqa: E402
     KEYFRAMES_32,
     S02_MAMMOTH_ASSETS,
+    S04_FORMA_ASSETS,
     SCENE_BY_ID,
     SCENES,
     TEXTURE_ASSETS,
@@ -60,7 +61,7 @@ def sync_v4_textures() -> None:
             print(f"[SYNC] Copied {fname} -> {dst.relative_to(REPO_ROOT)}")
 
 
-def preflight(*, require_tripo: bool, mammoth_assets: tuple[str, ...]) -> None:
+def preflight(*, require_tripo: bool, extra_assets: tuple[str, ...]) -> None:
     sync_v4_textures()
     py_files = sorted(V4_DIR.rglob("*.py"))
     for pf in py_files:
@@ -76,14 +77,14 @@ def preflight(*, require_tripo: bool, mammoth_assets: tuple[str, ...]) -> None:
                 "See docs/opening-previs/render-inputs.md."
             )
         print(f"[GLB] Verified all {len(TRIPO_ASSETS)} Blender-ready GLBs & clips in {tripo_dir}.")
-    if mammoth_assets:
-        missing_mammoth = [rel for rel in mammoth_assets if not (PREVIS_ROOT / rel).is_file()]
-        if missing_mammoth:
+    if extra_assets:
+        missing_extra = [rel for rel in extra_assets if not (PREVIS_ROOT / rel).is_file()]
+        if missing_extra:
             raise FileNotFoundError(
-                f"Missing Scene 2 mammoth assets under {PREVIS_ROOT}: {missing_mammoth}. "
+                f"Missing scene extra assets under {PREVIS_ROOT}: {missing_extra}. "
                 "See docs/opening-previs/render-inputs.md."
             )
-        print("[S02 GLB] Verified the Scene 2 mammoth mesh and matching run clip.")
+        print(f"[EXTRA GLB] Verified {len(extra_assets)} scene-specific asset(s).")
 
     missing_tex = [rel for rel in TEXTURE_ASSETS.values() if not (PREVIS_ROOT / rel).exists()]
     if missing_tex:
@@ -92,7 +93,7 @@ def preflight(*, require_tripo: bool, mammoth_assets: tuple[str, ...]) -> None:
     print(f"[SPEC] {len(SCENES)} scenes, {len(KEYFRAMES_32)} storyboard keyframes verified.")
 
 
-def build_code_zip(mammoth_assets: tuple[str, ...]) -> Path:
+def build_code_zip(extra_assets: tuple[str, ...]) -> Path:
     DIST_DIR.mkdir(parents=True, exist_ok=True)
     out_zip = DIST_DIR / "previs_v4_code.zip"
 
@@ -108,8 +109,8 @@ def build_code_zip(mammoth_assets: tuple[str, ...]) -> Path:
         p = PREVIS_ROOT / "verify" / fname
         if p.exists():
             files.append((p, p.relative_to(REPO_ROOT).as_posix()))
-    # 4. Planetary, cosmos & v4 textures and the scene-specific mammoth.
-    for rel in (*TEXTURE_ASSETS.values(), *mammoth_assets):
+    # 4. Planetary, cosmos & v4 textures and scene-specific extra assets.
+    for rel in (*TEXTURE_ASSETS.values(), *extra_assets):
         p = PREVIS_ROOT / rel
         files.append((p, p.relative_to(REPO_ROOT).as_posix()))
 
@@ -152,10 +153,14 @@ def main() -> None:
         p.error("--scene is only supported with the code action")
 
     include_mammoth = args.action != "assets" and args.scene in (None, "s02_mars_sun_savanna", "s03_hunt_moon_sea")
-    mammoth_assets = S02_MAMMOTH_ASSETS if include_mammoth else ()
-    preflight(require_tripo=args.action != "code", mammoth_assets=mammoth_assets)
+    include_s04_forma = args.action != "assets" and args.scene in (None, "s04_workshop_to_pad")
+    extra_assets: tuple[str, ...] = (
+        *(S02_MAMMOTH_ASSETS if include_mammoth else ()),
+        *(S04_FORMA_ASSETS if include_s04_forma else ()),
+    )
+    preflight(require_tripo=args.action != "code", extra_assets=extra_assets)
     if args.action in ("code", "all"):
-        build_code_zip(mammoth_assets)
+        build_code_zip(extra_assets)
     if args.action in ("assets", "all"):
         build_assets_zip()
 

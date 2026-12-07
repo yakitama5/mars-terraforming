@@ -18,7 +18,9 @@ FPS = 24
 _S02_EXTRA_TIME = S02_DURATION - 13.0
 S03_DURATION = 14.0
 _S03_EXTRA_TIME = S03_DURATION - 8.0
-TOTAL_DURATION_S = 76.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME
+S04_DURATION = 18.0
+_S04_EXTRA_TIME = S04_DURATION - 12.0
+TOTAL_DURATION_S = 76.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME + _S04_EXTRA_TIME
 TOTAL_FRAMES = int(round(TOTAL_DURATION_S * FPS))
 
 BlockId = Literal["A", "B", "C"]
@@ -104,7 +106,7 @@ SCENES: tuple[SceneSpec, ...] = (
         block="A",
         title="Window Pullback -> 1950s Workshop -> Blueprint 45deg Orbit -> Overhead -> Launchpad Materialize",
         start_s=32.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
-        end_s=44.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
+        end_s=44.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME + _S04_EXTRA_TIME,
         storyboard_frames=(14, 15, 16, 17, 18),
         continuous_from_prev=True,
         transition_in="continuous",
@@ -115,8 +117,8 @@ SCENES: tuple[SceneSpec, ...] = (
         scene_id="s05_launch_multicut",
         block="B",
         title="Multi-Cut Launch: Cockpit Pair // 5x F-1 Engines // Coastal Rocket Road // S-IVB Separation",
-        start_s=44.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
-        end_s=54.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
+        start_s=44.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME + _S04_EXTRA_TIME,
+        end_s=54.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME + _S04_EXTRA_TIME,
         storyboard_frames=(19, 20, 21, 22),
         continuous_from_prev=False,
         transition_in="hard_cut",
@@ -127,8 +129,8 @@ SCENES: tuple[SceneSpec, ...] = (
         scene_id="s06_csm_to_moon",
         block="C",
         title="CSM+LM Deep Space Push-In -> Zoom-Out Revealing Cratered Moon",
-        start_s=54.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
-        end_s=60.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
+        start_s=54.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME + _S04_EXTRA_TIME,
+        end_s=60.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME + _S04_EXTRA_TIME,
         storyboard_frames=(23, 24),
         continuous_from_prev=True,
         transition_in="continuous",
@@ -138,8 +140,8 @@ SCENES: tuple[SceneSpec, ...] = (
         scene_id="s07_lunar_landing_visor",
         block="C",
         title="LM Lunar Descent -> Flag Planting Pair -> Gold Visor Extreme Closeup Pivot",
-        start_s=60.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
-        end_s=67.5 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
+        start_s=60.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME + _S04_EXTRA_TIME,
+        end_s=67.5 + _S02_EXTRA_TIME + _S03_EXTRA_TIME + _S04_EXTRA_TIME,
         storyboard_frames=(25, 26, 27),
         continuous_from_prev=True,
         transition_in="continuous",
@@ -149,7 +151,7 @@ SCENES: tuple[SceneSpec, ...] = (
         scene_id="s08_aurora_mars_finale",
         block="C",
         title="AURORA 3-Panel Window Pullout -> Flypast Orbit -> Rear Reveal -> Mars Approach -> Dear Mars Bookend",
-        start_s=67.5 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
+        start_s=67.5 + _S02_EXTRA_TIME + _S03_EXTRA_TIME + _S04_EXTRA_TIME,
         end_s=TOTAL_DURATION_S,
         storyboard_frames=(28, 29, 30, 31, 32),
         continuous_from_prev=True,
@@ -180,11 +182,11 @@ KEYFRAMES_32: tuple[KeyframeSpec, ...] = (
     KeyframeSpec(11, "s03_hunt_moon_sea", "A", 2, 75.0 / 335.0, "11 Dusk Sun->Moon", "part2_frames/frame_11_hunt_dusk_sun_to_moon.png"),
     KeyframeSpec(12, "s03_hunt_moon_sea", "A", 2, 183.0 / 335.0, "12 Full Moon Closeup", "part2_frames/frame_12_full_moon_night_closeup.png"),
     KeyframeSpec(13, "s03_hunt_moon_sea", "A", 2, 315.0 / 335.0, "13 Moonlit Ocean", "part2_frames/frame_13_moonlit_ocean_pullback.png"),
-    KeyframeSpec(14, "s04_workshop_to_pad", "A", 2, 0.12, "14 Workshop Window", "part2_frames/frame_14_window_pullback_workshop.png"),
-    KeyframeSpec(15, "s04_workshop_to_pad", "A", 2, 0.34, "15 Engineer Drafting", "part2_frames/frame_15_engineer_drafting_blueprint.png"),
-    KeyframeSpec(16, "s04_workshop_to_pad", "A", 2, 0.56, "16 45deg Shoulder Orbit", "part2_frames/frame_16_camera_rising_over_desk.png"),
-    KeyframeSpec(17, "s04_workshop_to_pad", "A", 2, 0.76, "17 Blueprint Overhead", "part2_frames/frame_17_white_blueprint_overhead.png"),
-    KeyframeSpec(18, "s04_workshop_to_pad", "A", 2, 0.96, "18 Saturn V on Pad", "part2_frames/frame_18_saturn_v_on_pad.png"),
+    KeyframeSpec(14, "s04_workshop_to_pad", "A", 2, 91.0 / 431.0, "14 Workshop Window", "part2_frames/frame_14_window_pullback_workshop.png"),
+    KeyframeSpec(15, "s04_workshop_to_pad", "A", 2, 171.0 / 431.0, "15 Engineer Drafting", "part2_frames/frame_15_engineer_drafting_blueprint.png"),
+    KeyframeSpec(16, "s04_workshop_to_pad", "A", 2, 255.0 / 431.0, "16 45deg Shoulder Orbit", "part2_frames/frame_16_camera_rising_over_desk.png"),
+    KeyframeSpec(17, "s04_workshop_to_pad", "A", 2, 327.0 / 431.0, "17 Blueprint Overhead", "part2_frames/frame_17_white_blueprint_overhead.png"),
+    KeyframeSpec(18, "s04_workshop_to_pad", "A", 2, 403.0 / 431.0, "18 Saturn V on Pad", "part2_frames/frame_18_saturn_v_on_pad.png"),
     KeyframeSpec(19, "s05_launch_multicut", "B", 2, 0.12, "19 Cockpit Pair", "part2_frames/frame_19_launch_capsule_interior.png"),
     KeyframeSpec(20, "s05_launch_multicut", "B", 2, 0.38, "20 5x F-1 Engines", "part2_frames/frame_20_launch_engine_closeup.png"),
     KeyframeSpec(21, "s05_launch_multicut", "B", 2, 0.64, "21 Rocket Road", "part2_frames/frame_21_launch_rocket_road.png"),
@@ -217,6 +219,7 @@ TRIPO_ASSETS: dict[str, str] = {
     "s02_acacia_b_hero": "env_savanna_acacia_b_hero.glb",
     "s02_sandstone_shelves": "env_s02_sandstone_shelves.glb",
     "von_braun": "char_von_braun.glb",
+    "von_braun_4k": "char_von_braun_4k.glb",
     "saturn_v": "prop_model_rocket_3_saturn_v.glb",
     "f1_engine": "prop_f1_engine_bell.glb",
     "bankers_lamp": "prop_bankers_lamp.glb",
@@ -246,6 +249,16 @@ TRIPO_ASSETS: dict[str, str] = {
 S02_MAMMOTH_ASSETS = (
     "assets/s02_mammoth/char_mammoth_s02_anatomical.glb",
     "assets/s02_mammoth/anim_mammoth_s02_anatomical_run.glb",
+)
+
+# Scene 4 ships its lightweight Forma v0.4.2 desk instrument GLBs with the code bundle.
+S04_FORMA_ASSETS = (
+    "assets/forma_s04/s04_ceramic_mug.glb",
+    "assets/forma_s04/s04_slide_rule.glb",
+    "assets/forma_s04/s04_drafting_compass.glb",
+    "assets/forma_s04/s04_brass_compass_case.glb",
+    "assets/forma_s04/s04_brass_ruler.glb",
+    "assets/forma_s04/s04_drafting_pencil.glb",
 )
 
 # 2D Planetary, Cosmos & Production Textures (relative to tools/previs_onecut/)

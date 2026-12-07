@@ -1,0 +1,7 @@
+shaft = cyl(0.0042, 0.142, segs=6, z0=0.024)
+cone_wood = cone(0.0042, 0.0012, 0.018, z0=0.0065)
+lead = cone(0.0013, 0.0002, 0.007, z0=0.0)
+ferrule = cyl(0.0045, 0.013, segs=16, z0=0.165)
+eraser = cyl(0.0041, 0.009, segs=16, z0=0.177)
+pencil = shaft | add(cone_wood) | add(lead) | add(ferrule) | add(eraser)
+  | mat("wood_pencil", color=(0.86, 0.56, 0.14), metallic=0.05, roughness=0.45)
