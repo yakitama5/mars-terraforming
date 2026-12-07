@@ -151,7 +151,7 @@ def main() -> None:
     if args.scene and args.action != "code":
         p.error("--scene is only supported with the code action")
 
-    include_mammoth = args.action != "assets" and args.scene in (None, "s02_mars_sun_savanna")
+    include_mammoth = args.action != "assets" and args.scene in (None, "s02_mars_sun_savanna", "s03_hunt_moon_sea")
     mammoth_assets = S02_MAMMOTH_ASSETS if include_mammoth else ()
     preflight(require_tripo=args.action != "code", mammoth_assets=mammoth_assets)
     if args.action in ("code", "all"):

@@ -42,10 +42,13 @@ SCENE_GLBS = {
         "env_s02_sandstone_shelves.glb",
     ],
     "s03_hunt_moon_sea": [
-        "char_mammoth.glb", "anim_mammoth_run.glb",
+        "ship_aurora_36m.glb",
         "char_hunter_a.glb", "anim_hunter_a_run.glb",
         "char_hunter_b.glb", "anim_hunter_b_run.glb",
         "char_hunter_c.glb", "anim_hunter_c_run.glb",
+        "prop_prehistoric_spear.glb",
+        "env_savanna_acacia_a_hero.glb", "env_savanna_acacia_b_hero.glb",
+        "env_s02_sandstone_shelves.glb",
     ],
     "s04_workshop_to_pad": [
         "char_von_braun.glb", "prop_bankers_lamp.glb",

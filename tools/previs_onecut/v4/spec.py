@@ -16,7 +16,9 @@ from .s02_timing import SIDE_VIEW, screen_frame
 
 FPS = 24
 _S02_EXTRA_TIME = S02_DURATION - 13.0
-TOTAL_DURATION_S = 76.0 + _S02_EXTRA_TIME
+S03_DURATION = 14.0
+_S03_EXTRA_TIME = S03_DURATION - 8.0
+TOTAL_DURATION_S = 76.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME
 TOTAL_FRAMES = int(round(TOTAL_DURATION_S * FPS))
 
 BlockId = Literal["A", "B", "C"]
@@ -91,7 +93,7 @@ SCENES: tuple[SceneSpec, ...] = (
         block="A",
         title="Savanna Dusk Sun->Full Moon -> Moon Closeup -> Moonlit Ocean Pullback",
         start_s=24.0 + _S02_EXTRA_TIME,
-        end_s=32.0 + _S02_EXTRA_TIME,
+        end_s=32.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
         storyboard_frames=(11, 12, 13),
         continuous_from_prev=True,
         transition_in="continuous",
@@ -101,8 +103,8 @@ SCENES: tuple[SceneSpec, ...] = (
         scene_id="s04_workshop_to_pad",
         block="A",
         title="Window Pullback -> 1950s Workshop -> Blueprint 45deg Orbit -> Overhead -> Launchpad Materialize",
-        start_s=32.0 + _S02_EXTRA_TIME,
-        end_s=44.0 + _S02_EXTRA_TIME,
+        start_s=32.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
+        end_s=44.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
         storyboard_frames=(14, 15, 16, 17, 18),
         continuous_from_prev=True,
         transition_in="continuous",
@@ -113,8 +115,8 @@ SCENES: tuple[SceneSpec, ...] = (
         scene_id="s05_launch_multicut",
         block="B",
         title="Multi-Cut Launch: Cockpit Pair // 5x F-1 Engines // Coastal Rocket Road // S-IVB Separation",
-        start_s=44.0 + _S02_EXTRA_TIME,
-        end_s=54.0 + _S02_EXTRA_TIME,
+        start_s=44.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
+        end_s=54.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
         storyboard_frames=(19, 20, 21, 22),
         continuous_from_prev=False,
         transition_in="hard_cut",
@@ -125,8 +127,8 @@ SCENES: tuple[SceneSpec, ...] = (
         scene_id="s06_csm_to_moon",
         block="C",
         title="CSM+LM Deep Space Push-In -> Zoom-Out Revealing Cratered Moon",
-        start_s=54.0 + _S02_EXTRA_TIME,
-        end_s=60.0 + _S02_EXTRA_TIME,
+        start_s=54.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
+        end_s=60.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
         storyboard_frames=(23, 24),
         continuous_from_prev=True,
         transition_in="continuous",
@@ -136,8 +138,8 @@ SCENES: tuple[SceneSpec, ...] = (
         scene_id="s07_lunar_landing_visor",
         block="C",
         title="LM Lunar Descent -> Flag Planting Pair -> Gold Visor Extreme Closeup Pivot",
-        start_s=60.0 + _S02_EXTRA_TIME,
-        end_s=67.5 + _S02_EXTRA_TIME,
+        start_s=60.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
+        end_s=67.5 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
         storyboard_frames=(25, 26, 27),
         continuous_from_prev=True,
         transition_in="continuous",
@@ -147,7 +149,7 @@ SCENES: tuple[SceneSpec, ...] = (
         scene_id="s08_aurora_mars_finale",
         block="C",
         title="AURORA 3-Panel Window Pullout -> Flypast Orbit -> Rear Reveal -> Mars Approach -> Dear Mars Bookend",
-        start_s=67.5 + _S02_EXTRA_TIME,
+        start_s=67.5 + _S02_EXTRA_TIME + _S03_EXTRA_TIME,
         end_s=TOTAL_DURATION_S,
         storyboard_frames=(28, 29, 30, 31, 32),
         continuous_from_prev=True,
@@ -175,9 +177,9 @@ KEYFRAMES_32: tuple[KeyframeSpec, ...] = (
     KeyframeSpec(9, "s02_mars_sun_savanna", "A", 1, _s02_progress(SIDE_VIEW), "09 Orbit 3 Hunters", "part1_frames/frame_09_camera_orbit_hunters_chase.png"),
     KeyframeSpec(10, "s02_mars_sun_savanna", "A", 1, _s02_progress(480), "10 Wide Savanna Hunt", "part1_frames/frame_10_hunt_wide_pursuit.png"),
     # Part 2 (11-21)
-    KeyframeSpec(11, "s03_hunt_moon_sea", "A", 2, 0.16, "11 Dusk Sun->Moon", "part2_frames/frame_11_hunt_dusk_sun_to_moon.png"),
-    KeyframeSpec(12, "s03_hunt_moon_sea", "A", 2, 0.54, "12 Full Moon Closeup", "part2_frames/frame_12_full_moon_night_closeup.png"),
-    KeyframeSpec(13, "s03_hunt_moon_sea", "A", 2, 0.94, "13 Moonlit Ocean", "part2_frames/frame_13_moonlit_ocean_pullback.png"),
+    KeyframeSpec(11, "s03_hunt_moon_sea", "A", 2, 75.0 / 335.0, "11 Dusk Sun->Moon", "part2_frames/frame_11_hunt_dusk_sun_to_moon.png"),
+    KeyframeSpec(12, "s03_hunt_moon_sea", "A", 2, 183.0 / 335.0, "12 Full Moon Closeup", "part2_frames/frame_12_full_moon_night_closeup.png"),
+    KeyframeSpec(13, "s03_hunt_moon_sea", "A", 2, 315.0 / 335.0, "13 Moonlit Ocean", "part2_frames/frame_13_moonlit_ocean_pullback.png"),
     KeyframeSpec(14, "s04_workshop_to_pad", "A", 2, 0.12, "14 Workshop Window", "part2_frames/frame_14_window_pullback_workshop.png"),
     KeyframeSpec(15, "s04_workshop_to_pad", "A", 2, 0.34, "15 Engineer Drafting", "part2_frames/frame_15_engineer_drafting_blueprint.png"),
     KeyframeSpec(16, "s04_workshop_to_pad", "A", 2, 0.56, "16 45deg Shoulder Orbit", "part2_frames/frame_16_camera_rising_over_desk.png"),

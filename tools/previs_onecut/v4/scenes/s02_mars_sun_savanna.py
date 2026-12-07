@@ -523,11 +523,11 @@ def _day_lights(ridge_receivers, cloud_receivers, actors):
     return sun, rake, softbox, earth, reflection, dust_light, skin_light, hunter_rim
 
 
-def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path | None = None) -> dict[str, Any]:
+def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path | None = None, extend_frames: int = 0) -> dict[str, Any]:
     archive = resolve_tripo_dir(tripo_dir)
     predecessor, camera_start = frozen_endpoint(scene, build_scene1, archive, previs_root)
     scene.frame_start = 1
-    scene.frame_end = SCENE_BY_ID["s02_mars_sun_savanna"].num_frames
+    scene.frame_end = SCENE_BY_ID["s02_mars_sun_savanna"].num_frames + extend_frames
     camera, body = predecessor["camera"], predecessor["mars"]["object"]
     ignite_surface(predecessor["mars"], camera_start[1])
     ignition_corona(body, camera_start[1])
@@ -563,4 +563,13 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         (271,0.151),(302,0.143),(312,0.145),
     ))
     scene.frame_set(1)
-    return {"camera": camera, "mars": predecessor["mars"], "mammoth": actors[0], "hunters": actors[1:]}
+    return {
+        "camera": camera,
+        "mars": predecessor["mars"],
+        "mammoth": actors[0],
+        "hunters": actors[1:],
+        "lights": lights,
+        "landscape": landscape,
+        "ridges": ridges,
+        "clouds": cloud_receivers,
+    }
