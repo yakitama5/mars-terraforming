@@ -1,0 +1,120 @@
+{
+  "legacy_2k": {
+    "label": "legacy_2k",
+    "bones": 78,
+    "meshes": [
+      {
+        "name": "tripo_node_01a23591-01e5-7223-8507-ae9c4d538375",
+        "verts": 111229,
+        "polys": 192861,
+        "unweighted_verts": 0,
+        "pos_sha256": "24040278a93ff8a4b51dcebf52d076f5d212a1cb5cd359ad2c8aa0164550ea8e",
+        "weight_sha256": "d35f42bc024a5def16fa35586ceafc861f7d708ea8cb1b68afb38f8e03bda4ed",
+        "uv_layers": [
+          "UVMap"
+        ],
+        "uv_sha256": "11bdeeda4a3f798d31e743ee6e2a60e60cdbe2d7a013debf892760c7af991d10",
+        "materials": [
+          {
+            "name": "tripo_material_01a23591-01e5-7223-8507-ae9c4d538375",
+            "textures": [
+              {
+                "node": "Image Texture",
+                "image": "Color_01a23591-01e5-7223-8507-ae9c4d538375",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "colorspace": "sRGB",
+                "packed": true
+              },
+              {
+                "node": "Image Texture.001",
+                "image": "ORM_01a23591-01e5-7223-8507-ae9c4d538375",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "colorspace": "Non-Color",
+                "packed": true
+              },
+              {
+                "node": "Image Texture.002",
+                "image": "NormalGL_01a23591-01e5-7223-8507-ae9c4d538375",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "colorspace": "Non-Color",
+                "packed": true
+              }
+            ],
+            "base_color_linked": true,
+            "roughness_linked": true,
+            "metallic_linked": true,
+            "normal_linked": true
+          }
+        ]
+      }
+    ]
+  },
+  "new_4k": {
+    "label": "new_4k",
+    "bones": 78,
+    "meshes": [
+      {
+        "name": "tripo_node_01a23591-01e5-7223-8507-ae9c4d538375",
+        "verts": 111229,
+        "polys": 192861,
+        "unweighted_verts": 0,
+        "pos_sha256": "24040278a93ff8a4b51dcebf52d076f5d212a1cb5cd359ad2c8aa0164550ea8e",
+        "weight_sha256": "d35f42bc024a5def16fa35586ceafc861f7d708ea8cb1b68afb38f8e03bda4ed",
+        "uv_layers": [
+          "UVMap"
+        ],
+        "uv_sha256": "e759fbef3c239133e52a3607f891bd7a9b000e10534deb7f130394f8aa7fe873",
+        "materials": [
+          {
+            "name": "tripo_material_01a23591-01e5-7223-8507-ae9c4d538375",
+            "textures": [
+              {
+                "node": "Image Texture",
+                "image": "Color_01a23591-01e5-7223-8507-ae9c4d538375",
+                "size": [
+                  4096,
+                  4096
+                ],
+                "colorspace": "sRGB",
+                "packed": true
+              },
+              {
+                "node": "Image Texture.001",
+                "image": "ORM_01a23591-01e5-7223-8507-ae9c4d538375",
+                "size": [
+                  4096,
+                  4096
+                ],
+                "colorspace": "Non-Color",
+                "packed": true
+              },
+              {
+                "node": "Image Texture.002",
+                "image": "NormalGL_01a23591-01e5-7223-8507-ae9c4d538375",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "colorspace": "Non-Color",
+                "packed": true
+              }
+            ],
+            "base_color_linked": true,
+            "roughness_linked": true,
+            "metallic_linked": true,
+            "normal_linked": true
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 # Dear Mars オープニングムービー制作タスク（TASKS）
 
-最終更新は 2026-12-06。制作の起点は `origin/develop`。Scene 1・2 は採用済み。次の作業は [Scene 3 の制作・再開ガイド](scene3_handoff.md) から始める。
+最終更新は 2026-12-07。制作の起点は `origin/develop`。Scene 1〜3 は採用済み（全編現行尺 95.5 秒・2,292 コマ）。次の作業は [Scene 4 の制作・再開ガイド](scene4_handoff.md) から始める。
 
 ---
 
@@ -109,12 +109,14 @@
   - Scene 1 の火星とタイトルから、発火・緩やかな降下、約 5 秒間の草の画、マンモスの踏み込みと股下通過、狩人 3 人の追走へつなぐ。踏み込み時の揺れと草・砂煙・小石を調整した。
   - 完成時に Claude Code の `claude-opus-5-5` で小石と通し映像を二重確認し、両方 PASS。Scene 1 終端と Scene 2 冒頭の輝度 SSIM は 0.992561。1 秒ごとの画と踏み込み・追走時の連続コマを目視し、全 636 コマの固有性と 1/24 秒間隔を確認。完成時の Colab はアクティブ 0 件。
   - 動画はクレジットを焼き込まないクリーン版。素材の表記は OP の最後かゲーム内に集約する。[外部素材の出典と改変](v4-qa/s02_mars_sun_savanna/stills-review-relight/scene2_stills_sources.md)
-- [ ] **Scene 3（Frame 11〜13、37.5〜45.5 秒）— 未着手**
-  - 最新の `origin/develop` を起点に、Scene 2 終端から Scene 3 冒頭への接続と Frame 11〜13 のキーフレーム比較を始める。 [制作・再開ガイド](scene3_handoff.md) · [コピペ用の開始文](scene3_handoff.md#コピペ用の開始文)
-  - [ ] Scene 4 の研究者の寄りに備え、Tripo で 4K PBR テクスチャに張り替え、従来版と比較する。ほかにも寄りで質感や造形が不足する素材は Tripo で再生成を試す。[先行準備と検品の手順](scene3_handoff.md#scene-4-の研究者素材を先行準備)
-  - 着手後は、作業ブランチと基点コミット、直近の検証結果、次の作業をここへ記録する。成果物と Opus の判定はガイド所定の検証記録にまとめ、記録へのリンクをここに追加する。
-- [ ] **Scene 4（Frame 14〜18：窓後退→1950年代書斎→設計図45°肩越し→真俯瞰→海岸岬サターンV発射台）**
-  - 密閉木製書斎＆本棚・自然ポーズの設計者・台座切り離し実機サターンV＆精密トラス＆海岸岬
+- [x] **Scene 3（Frame 11〜13、37.5〜51.5 秒）— 2026-12-07 採用確定（緩速化 v2・14.0 秒 / 336 コマ、`develop` 反映済み）**
+  - **作業ブランチ / 基点コミット**: `codex/opening-scene3` / `d78ebdf7f9bca72b73e15821f71939d50a23f313`（`origin/develop`）
+  - **成果物・検証記録**: [Scene 3 検証記録（Opus 結果・SHA-256・外部出典）](v4-qa/s03_hunt_moon_sea/review.md) ／ [絵コンテ上下比較](v4-qa/s03_hunt_moon_sea/compare_s03_hunt_moon_sea.jpg) ／ [16 コマコンタクトシート](v4-qa/s03_hunt_moon_sea/master_contact_sheet_16.jpg) ／ [満月フェードイン確認](v4-qa/s03_hunt_moon_sea/moon_fadein_f48_f72.jpg) ／ [S02 終端→S03 冒頭比較](v4-qa/s03_hunt_moon_sea/compare_s02_end_vs_s03_start.jpg) ／ [S03 終端→Frame 14 比較](v4-qa/s03_hunt_moon_sea/compare_s03_end_vs_s04_f14.jpg) ／ [接続用最終フレーム](v4-qa/s03_hunt_moon_sea/scene3_last.png) ／ [終端カメラメタデータ](v4-qa/s03_hunt_moon_sea/endpoint.json)
+  - **マスター仕様**: 1920×1080・24fps・**14.0 秒・固有 336/336 コマ**・クレジット焼き込みなしクリーン版（`.previs_colab_dist/s03-master/dear_mars_scene3_1080p_24fps_clean.mp4`、21.36 MiB、SHA-256 `df7b3d83...`）。ユーザー要望を反映し、夜への移行を約 2.4 倍（`f=1..76`、太陽 `f=44` 消去→満月 `f=48..76`）、カメラパン＆ズームを約 1.5〜1.7 倍、満月からの海面引きを約 1.7〜1.9 倍（`f=188..316`＋余韻 `f=316..336`）に緩速化。Opus 5.5（`claude-opus-5-5`）で R1→R2→R3 および v2 緩速ゲート全 4 項目 `PASS` を確認済み。Scene 2 終端→Scene 3 冒頭は 1080p 実測で空 SSIM `0.9664`・中央積雲 SSIM `0.9667`（平均輝度差 `-0.0015`）。Colab セッションは終了済み（アクティブ 0 件確認済み）。
+  - [x] **Scene 4 先行準備（研究者 4K PBR 化・Opus 5.5 `PASS`）**: `char_von_braun.glb` のジオメトリ・UV・78 ボーン・法線をビット単位で無改変保持しつつ Tripo Studio MCP で 4K BaseColor/ORM へ張り替えた `char_von_braun_4k.glb`（20.85 MB、SHA-256 `4925f26b...`）を作成。Frame 15/16 比較（[F15/F16](v4-qa/s03_hunt_moon_sea/von_braun_4k_qa/compare_von_braun_f15_f16.jpg) / [寄り・変形](v4-qa/s03_hunt_moon_sea/von_braun_4k_qa/compare_von_braun_closeups.jpg)）とバイナリ同一性証明（[glb_binary_identity.json](v4-qa/s03_hunt_moon_sea/von_braun_4k_qa/glb_binary_identity.json)）で Opus 5.5 `PASS`。
+- [ ] **Scene 4（Frame 14〜18、51.5〜63.5 秒：窓後退→1950年代書斎→設計図45°肩越し→真俯瞰→海岸岬サターンV発射台）— 未着手（次の作業）**
+  - 最新の `origin/develop` を起点に、`scene3_last.png`・`endpoint.json`・`char_von_braun_4k.glb` を使って制作を開始する。[制作・再開ガイド](scene4_handoff.md) · [コピペ用の開始文](scene4_handoff.md#コピペ用の開始文)
+  - 密閉木製書斎＆本棚・自然ポーズの設計者（4K PBR 採用版）・台座切り離し実機サターンV＆精密トラス＆海岸岬を構築し、必要に応じて Scene 5（Frame 19・20）向け極近素材（アポロ宇宙飛行士・F-1 エンジンベル）の 4K PBR 化も先行検証する。
 - [ ] **Scene 5（Frame 19〜22：打ち上げマルチカット）**
   - 密閉アポロ船内・Principled Volume 炎＆煙の F-1 5基＆垂直ロケットロード・NASA 地球弧＆S-IVB 分離
 - [ ] **Scene 6（Frame 23〜24：CSM＋金箔LM ズームイン→ズームアウト月出現）**
@@ -153,7 +155,7 @@
 1. `origin/develop` から対象シーンの worktree を作る。[制作フロー](codex_scene_workflow.md) と直前シーンの完成動画を確認する。
 2. [制作資産の配置と復元](render-inputs.md) に従って対象シーンに必要なモデルを揃える。レンダー用 ZIP は作業ツリーから生成する。
 3. Colab L4 を優先し、絵コンテと静止画を比較する。低解像度の通し試写を作り、担当者の確認と Opus のレビューを通してから 1080p・24fps のマスターを作る。
-4. 前後の接続と成果物を検品し、Colab セッションを終了する。このファイルの進捗と検証記録のリンクを更新する。全編の現行尺は 89.5 秒、24fps で 2,148 コマ。
+4. 前後の接続と成果物を検品し、Colab セッションを終了する。このファイルの進捗と検証記録のリンクを更新する。全編の現行尺は 95.5 秒、24fps で 2,292 コマ。
 
 ### 3-2. 過去の Pass 2 の再現環境
 
@@ -180,3 +182,4 @@
 - 取り込み時に Python 29 ファイルの構文、8 シーン・32 コマのドライラン、映像検品ツールのテスト 10 件を確認した。
 - 共通モデル ZIP は Drive の実データと 32 ファイルを照合した。追加 ZIP の 4 ファイルを合わせ、復元後の SHA-256 照合と作業ツリーからの Scene 2・3 の梱包を確認した。
 - Scene 2 コード ZIP は採用版と同じ 61 ファイル構成で、差分は梱包手順と旧マンモスのカタログ項目の整理。Colab での採用版再レンダーと iOS/Android 実機検証は今回の取り込みでは未実施。
+- 2026-12-07 Scene 3 採用版（v2 緩速化 14.0 秒 / 336 コマ）完走時：Python 31 ファイル構文・`preflight`・`dry_run`・`previs_v4_code.zip` 全 63 ファイル SHA-256 完全一致・`s03_from_base.patch`（33 ファイル）のクリーン基点 `git apply --check --binary`・1080p 固有 336 コマ・Colab アクティブ 0 件を確認済み。アプリ本体非変更のため `bash tools/check.sh` と iOS/Android 実機検証、および Google Drive への手動アップロードは未実施（詳細は [Scene 3 検証記録](v4-qa/s03_hunt_moon_sea/review.md)）。
