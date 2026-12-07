@@ -8,6 +8,7 @@
 Dear Mars の OP Scene 4 を再開してください。
 最新の origin/develop の docs/opening-previs/TASKS.md を読み、Scene 4 の制作・再開ガイド（docs/opening-previs/scene4_handoff.md）に沿って作業してください。
 研究者は Scene 3 で先行準備・Opus 5.5 合格済みの 4K PBR 版（char_von_braun_4k.glb）を使い、書斎小物や次の Scene 5（Frame 19・20）で極近に映る宇宙飛行士・F-1 エンジンベル等も寄りで質感や造形が不足する場合は Tripo で 4K PBR 化または再生成してください。
+なお、こちらの確認・承認が出るまでは 1080p × 24fps のマスターは作成せず、確認用の通し試写は 720p × 12fps（previs_12fps）までで止めて確認を依頼してください（Opus 5.5 レビューとユーザー承認後に 1080p × 24fps マスターを描画する）。
 現在地と次の作業は TASKS.md に、Opus 5.5 のレビュー結果と成果物の保存先はガイド指定の検証記録に残してください。
 ```
 
@@ -70,9 +71,9 @@ COLAB_SCENE_OUTPUT_DIR="$PWD/.previs_colab_dist/s04-review/keyframes" \
 
 ## Opus との二重レビュー
 
-1. Frame 14〜18 の上下比較、Scene 3 終端対 Scene 4 冒頭（窓後退）、および Frame 17→18 マッチカットの機体軸誤差（目標 6px 以内）を担当者が目視・数値確認する。静止画が揃ったら低解像度の通し試写または変化点連続ストリップを作り、全体の動きとカメラ速度を確認する。
+1. Frame 14〜18 の上下比較、Scene 3 終端対 Scene 4 冒頭（窓後退）、および Frame 17→18 マッチカットの機体軸誤差（目標 6px 以内）を担当者が目視・数値確認する。静止画が揃ったら **`720p × 12fps`（`previs_12fps`）** で確認用の通し試写を作り、全体の動きとカメラ速度を確認する。
 2. Claude Code で **`claude-opus-5-5`** を指定する。依頼文には、作業版を照合できる差分またはコミット、絵コンテ PNG（Frame 14〜18）、上下比較ボード、Scene 3 終端→Scene 4 冒頭比較、Frame 16 回り込み＆Frame 17→18 軸合わせの連続コマ、全尺コンタクトシートの絶対パスを入れる。画像を実際に開いて項目別に `PASS` / `REVISE` で判定してもらい、指摘にはコマ番号・時刻・修正案を添える。
-3. `modelUsage` で `claude-opus-5-5` 実行を照合し、判定と確認画像を検証記録に残す。指摘対応後は採用候補を作り直して再レビューし、担当者＋Opus 双方の合格版を 1080p マスター描画へ進める。
+3. `modelUsage` で `claude-opus-5-5` 実行を照合し、判定と確認画像を検証記録に残す。指摘対応後は採用候補を作り直して再レビューし、**担当者＋Opus 5.5 双方の合格後、まずは `720p × 12fps` 試写版をユーザーへ提示して確認・承認を得る**。**ユーザー承認前には `1080p × 24fps` マスターを描画しない**（承認待ちの間は Colab GPU を停止しておく）。
 
 ```bash
 claude -p --model claude-opus-5-5 \
@@ -84,7 +85,7 @@ claude -p --model claude-opus-5-5 \
 
 ## マスターの確認と成果物
 
-- Colab 上で `1920×1080`・`24fps`・全フレーム固有の 1080p クリーン版マスター（クレジット焼き込みなし）を描画する。全尺・境界・窓抜け・肩越し回り込み・図面→実機マッチカットを連続コマで確認する。
+- **重要（マスター着手の条件）**: **ユーザーの確認・承認を得るまでは `1080p × 24fps` を描画しない**。ユーザー確認は **`720p × 12fps`（`previs_12fps`）** の試写版で行い、OK が出てから初めて `1920×1080`・`24fps`・全フレーム固有の 1080p クリーン版マスター（クレジット焼き込みなし）を Colab 上で描画する。全尺・境界・窓抜け・肩越し回り込み・図面→実機マッチカットを連続コマで確認する。
 - 成果物は `dear_mars_scene4_1080p_24fps_clean.mp4`、`compare_s04_workshop_to_pad.jpg` とキーフレーム PNG（`kf_14.png`〜`kf_18.png`）、`s04_f001.png`、`scene4_last.png`、`endpoint.json`、`previs_v4_code.zip`、`s04_from_base.patch`。完成動画や新規 4K モデルは [既存の Dear Mars Drive フォルダ](https://drive.google.com/drive/folders/1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6) を起点にたどれるようにする（ローカル環境から未アップロードの場合はローカルパスと SHA-256 を明記し保管提案として記録）。
 - `colab_bundle_v4.py code --scene s04_workshop_to_pad` で再梱包して作業ツリーと SHA-256 照合・構文検査を通し、基点コミットからのバイナリ差分 `s04_from_base.patch` がクリーンな基点で `git apply --check --binary` を通ることを確認する。
 - 使用した Colab セッションを終了し、`colab --auth=oauth2 sessions` でアクティブ 0 件になったことを確認する。
