@@ -142,7 +142,7 @@ $ colab --auth=oauth2 sessions
 ### 5-3. 未実施の検証・制約・次の判断
 
 - **Flutter アプリ領域**: `lib/`, `test/`, `pubspec.yaml`, `assets/` およびメインチェックアウトの未コミット変更は一切非変更のため、`bash tools/check.sh` および iOS/Android 実機検証は未実施。
-- **Google Drive 保管**: ローカル環境に Google Drive CLI / プラグインが未接続であり、GPU 課金停止を優先して Colab セッションを終了したため、`dear_mars_scene3_1080p_24fps_clean.mp4`（21.36 MiB）と `char_von_braun_4k.glb`（19.89 MiB）の [Dear Mars Drive フォルダ](https://drive.google.com/drive/folders/1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6) へのアップロードは未実施（下表のローカルパスから保管提案中）。
+- **Google Drive 保管**: `dear_mars_scene3_1080p_24fps_clean.mp4`（21.36 MiB）は Scene 2 動画と同じ [Dear Mars Drive フォルダ](https://drive.google.com/drive/folders/1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6) へアップロード済み（[Drive で再生](https://drive.google.com/file/d/1mSGffK7YmDaDrYrTg6KGWJx4MOvWy1H9/view?usp=drivesdk)）。`char_von_braun_4k.glb`（19.89 MiB）はローカルパス保管済み・同フォルダへの保管を提案中。
 - **次の作業**: 本変更を `develop` へ反映済み。別セッションで [Scene 4 の制作・再開ガイド](../../scene4_handoff.md) から **Scene 4（Frame 14〜18）** を開始する。
 
 ---
@@ -151,7 +151,7 @@ $ colab --auth=oauth2 sessions
 
 | ファイル名 | 保存先 / リンク | サイズ (bytes) | SHA-256 |
 | --- | --- | ---: | --- |
-| `dear_mars_scene3_1080p_24fps_clean.mp4` | ローカル: `.previs_colab_dist/s03-master/dear_mars_scene3_1080p_24fps_clean.mp4`（[Drive フォルダ](https://drive.google.com/drive/folders/1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6) へ保管提案中） | 22,399,762 | `df7b3d83166c261ad562e04549fbc525b9540f5981d0e95463f711a890fb203f` |
+| `dear_mars_scene3_1080p_24fps_clean.mp4` | [Drive で再生](https://drive.google.com/file/d/1mSGffK7YmDaDrYrTg6KGWJx4MOvWy1H9/view?usp=drivesdk)（[フォルダ](https://drive.google.com/drive/folders/1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6)） / ローカル: `.previs_colab_dist/s03-master/dear_mars_scene3_1080p_24fps_clean.mp4` | 22,399,762 | `df7b3d83166c261ad562e04549fbc525b9540f5981d0e95463f711a890fb203f` |
 | `char_von_braun_4k.glb` | ローカル: `tools/previs_onecut/assets/tripo_blender/char_von_braun_4k.glb`（[Drive フォルダ](https://drive.google.com/drive/folders/1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6) へ保管提案中） | 20,853,888 | `4925f26b7bacda640a5f93bcc15ec5c00f5c78053a593a56c288fe484f6ce4c4` |
 | `char_von_braun.glb`（従来版保全） | ローカル: `tools/previs_onecut/assets/tripo_blender/char_von_braun.glb`（共通モデル ZIP 由来） | 11,216,208 | `4cdb338a9c1517d353dad7f26224abbed2c52a08350ac0869f7b00a8e8d0c3ac` |
 | `previs_v4_code.zip` | ローカル: `.previs_colab_dist/previs_v4_code.zip`（作業ツリーから再生成可能） | 95,779,432 | `0a94997f026744c1c7b38910515449d023171e1844e78ad25ad8f45748c4fd6d` |

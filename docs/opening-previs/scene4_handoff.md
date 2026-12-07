@@ -16,7 +16,7 @@ Dear Mars の OP Scene 4 を再開してください。
 - 最新の `origin/develop` から専用 worktree と作業ブランチ（例: `codex/opening-scene4`）を作り、着手時のコミットを記録する。既存の未コミット変更は保全する。
 - 対象は `s04_workshop_to_pad`、絵コンテ Frame 14〜18、Block A 連続ワンカメラの最終区間（現行仕様の尺・コマ指定は [spec.py](../../tools/previs_onecut/v4/spec.py) で確認する。緩やかなカメラワークに尺延長が必要な場合は Scene 2・3 と同様に `spec.py` の時間定義を更新して調整してよい）。
 - 絵コンテの構図・色・動きは [Part 2 の Frame 14〜18](storyboard-v4/part2_moon_workshop_launch.md) を確認する。Frame 18 の直後は Block B（Scene 5・Frame 19）への意図的ハードカットとなる。
-- Scene 3 の採用動画の終盤 1〜2 秒、最終フレーム、終端カメラメタデータを照合し、実際の入りは採用済み映像に合わせる。[Scene 3 検証記録](v4-qa/s03_hunt_moon_sea/review.md) · [最終フレーム（scene3_last.png）](v4-qa/s03_hunt_moon_sea/scene3_last.png) · [終端カメラメタデータ（endpoint.json）](v4-qa/s03_hunt_moon_sea/endpoint.json) · [S03 終端 vs Frame 14 比較](v4-qa/s03_hunt_moon_sea/compare_s03_end_vs_s04_f14.jpg)
+- Scene 3 の採用動画の終盤 1〜2 秒、最終フレーム、終端カメラメタデータを照合し、実際の入りは採用済み映像に合わせる。[Scene 3 採用動画](https://drive.google.com/file/d/1mSGffK7YmDaDrYrTg6KGWJx4MOvWy1H9/view?usp=drivesdk) · [Scene 3 検証記録](v4-qa/s03_hunt_moon_sea/review.md) · [最終フレーム（scene3_last.png）](v4-qa/s03_hunt_moon_sea/scene3_last.png) · [終端カメラメタデータ（endpoint.json）](v4-qa/s03_hunt_moon_sea/endpoint.json) · [S03 終端 vs Frame 14 比較](v4-qa/s03_hunt_moon_sea/compare_s03_end_vs_s04_f14.jpg)
 - 実装の起点は [Scene 4 の現行コード](../../tools/previs_onecut/v4/scenes/s04_workshop_to_pad.py)。作業範囲は Scene 4 の制作、必要な共通処理、次の Scene 5 向け極近素材の先行準備。制作基準、保護するアプリ領域と素材クレジットは [OP 制作フロー](codex_scene_workflow.md) に従う。
 
 ## 演出と前後の接続

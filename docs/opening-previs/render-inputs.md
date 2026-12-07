@@ -9,7 +9,7 @@
 | Scene 2 完成動画（92.7 MiB） | Google Drive に保管済み。1080p・24fps・26.5 秒・636 コマ。[Drive で再生](https://drive.google.com/file/d/13xR13_L9vwor8ep1e_d2rKfKjqlPPGL5/view?usp=drivesdk) |
 | 共通モデル ZIP（155.2 MiB） | Google Drive に保管済み。AURORA、狩人、アポロ系、Scene 3 以降の土台を含む 32 ファイル。[tripo_v4_assets.zip](https://drive.google.com/file/d/1EamOCoephe8_kqovzyJ7HRkCkylBawxf/view?usp=drivesdk) |
 | Scene 2 追加モデル ZIP（60.0 MiB） | `dear_mars_op_v4_scene2_models.zip`。採用マンモス、アカシア 2 種、砂岩地形の 4 ファイル。ローカルで作成・照合済み。[既存の Drive フォルダ](https://drive.google.com/drive/folders/1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6) への保管を提案中。 |
-| Scene 3 完成動画（21.4 MiB） | `dear_mars_scene3_1080p_24fps_clean.mp4`。1080p・24fps・14.0 秒・固有 336 コマ・クリーン版（SHA-256: `df7b3d83166c261ad562e04549fbc525b9540f5981d0e95463f711a890fb203f`）。ローカル `.previs_colab_dist/s03-master/` で作成・照合済み。[既存の Drive フォルダ](https://drive.google.com/drive/folders/1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6) への保管を提案中。 |
+| Scene 3 完成動画（21.4 MiB） | Google Drive に保管済み。1080p・24fps・14.0 秒・固有 336 コマ・クリーン版（SHA-256: `df7b3d83166c261ad562e04549fbc525b9540f5981d0e95463f711a890fb203f`）。[Drive で再生](https://drive.google.com/file/d/1mSGffK7YmDaDrYrTg6KGWJx4MOvWy1H9/view?usp=drivesdk) |
 | Scene 4 研究者 4K PBR モデル（19.9 MiB） | `char_von_braun_4k.glb`。従来 2K 版のジオメトリ・UV・78 ボーン・法線を無改変保持し BaseColor/ORM を 4K 化（SHA-256: `4925f26b7bacda640a5f93bcc15ec5c00f5c78053a593a56c288fe484f6ce4c4`）。ローカル `tools/previs_onecut/assets/tripo_blender/` で作成・Opus 5.5 `PASS` 済み。[既存の Drive フォルダ](https://drive.google.com/drive/folders/1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6) への保管を提案中。 |
 
 同じ Mac では Scene 2 の作業ツリーの `~/.codex/worktrees/dear-mars-scene2/mars_terraforming/.previs_colab_dist/opening-develop-handoff/dear_mars_op_v4_scene2_models.zip` が追加モデル ZIP の取得元になる。別端末で復元するときはこの ZIP を使う。Drive に保管した時点で上の表に取得リンクを記す。

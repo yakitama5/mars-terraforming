@@ -10,7 +10,7 @@
 - **ユーザー方針の反映（緩速化 v2）**: 初版 8.0 秒（192 コマ）の見た目・構図は合格としつつ、ユーザー要望「全体のカメラ動作・夜になる速度・満月からの引き速度をもっとゆっくりに」を受けて **14.0 秒（336 コマ）** へ拡張（夜移行 約 2.4 倍・パン/ズーム 約 1.5〜1.7 倍・満月からの海面引き 約 1.7〜1.9 倍緩速化）。今後の Scene 4 以降もこの落ち着いた映画的ペースを基準とする。
 - **Scene 4 研究者 4K PBR（`char_von_braun_4k.glb`）**: 既存 `char_von_braun.glb` を無改変保全しつつ Tripo Studio MCP で 4K BaseColor/ORM を生成・差し替え。glTF バイナリおよび JSON（`accessors/meshes/skins/nodes`）・78 ボーン・法線の完全一致と前腕素肌の縞解消を検証し、Frame 15/16・寄り比較で `claude-opus-5-5` の **`PASS`** を取得した。
 - **Scene 3（`s03_hunt_moon_sea`）**: Scene 2 終端からアクション・草原・空を連続接続（1080p 実測で空 SSIM `0.9664`・中央積雲 SSIM `0.9667`・平均輝度差 `-0.0015`）。`claude-opus-5-5` の R1→R2→R3 および v2 緩速ゲート全 4 項目 `PASS` を経て、Colab T4 で 1080p クリーン版（`dear_mars_scene3_1080p_24fps_clean.mp4`、固有 336/336 コマ、SHA-256 `df7b3d83...`）を描画・検品した。Colab セッションは終了しアクティブ 0 件を確認済み。
-- **未実施検証と次**: アプリ本体（`lib/`, `test/`, `pubspec.yaml`, `assets/`）およびメインチェックアウトの未コミット変更は非変更のため、`bash tools/check.sh` と iOS/Android 実機検証は未実施。Google Drive への動画・4K GLB アップロードは未実施（ローカルパス・SHA-256 を検証記録と [render-inputs.md](opening-previs/render-inputs.md) に記載）。次は別セッションで [Scene 4 制作・再開ガイド](opening-previs/scene4_handoff.md) から **Scene 4（Frame 14〜18）** へ進む。
+- **未実施検証と次**: アプリ本体（`lib/`, `test/`, `pubspec.yaml`, `assets/`）およびメインチェックアウトの未コミット変更は非変更のため、`bash tools/check.sh` と iOS/Android 実機検証は未実施。`dear_mars_scene3_1080p_24fps_clean.mp4` は Scene 2 動画と同じ Google Drive フォルダへ保管済み（`char_von_braun_4k.glb` はローカル保管・Drive 保管提案中、[render-inputs.md](opening-previs/render-inputs.md) 参照）。次は別セッションで [Scene 4 制作・再開ガイド](opening-previs/scene4_handoff.md) から **Scene 4（Frame 14〜18）** へ進む。
 
 ## 2026-12-06: OP Scene 1・2 の採用資産を develop へ
 
