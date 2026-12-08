@@ -1,8 +1,16 @@
 # プロジェクトメモリ
 
-更新は 2026-12-08。制作で確認した好み・優先順位と、再開時に必要な現在地の要約。
+更新は 2026-12-09。制作で確認した好み・優先順位と、再開時に必要な現在地の要約。
 企画書は [game-design.md](game-design.md)、判断の履歴は [decisions.md](decisions.md)、
 起動と検証の手順は [development.md](development.md)。後のユーザー指示で変わった場合は、この要約も更新する。
+
+## 2026-12-09（最新）: Scene 4 4K 小物＋MPFB2 人物抜本刷新（`qa_mpfb_v4`）完了・静止画ユーザー確認待ち
+
+- **ユーザー評価＆方針（最新・過去の Pass 16 `PASS` より優先）**: 11 点の質感指摘（手首・肌・目・髪・服・鉛筆・棚の本・マグ・F18 島と VAB・海・ガラス反射）と Civilization 6 OP リファレンス 3 枚を受け、書斎小物・VAB は **Tripo HD 4K PBR 4 点** で再生成しつつ、人物は Tripo 一体化メッシュの限界を越えるため **MPFB 2.0.18（GPL-3.0 ツール）＋MakeHuman CC0 アセット＋Geometry Nodes 3D ヘア 224,357 本** へ抜本刷新した（旧経路は `S04_CHARACTER=tripo` でロールバック可能に温存）。
+- **オーケストレーションと到達点（`qa_mpfb_v4`）**:
+  - Opus 5.5 による設計＆PoC（`civ6_char_plan.md`）→ Sonnet 5.5 による本実装＆v1〜v3 統合 → Opus 5.5 による 4 サイクルスポット仕上げ（`qa_v4a`〜`v4d`）→ 最終ベスト肩ストラップ連続化＆後頭部髪シルエット調整を経て、Colab T4（Blender 4.5.17 LTS Cycles OPTIX）で全 15 枚フル静止画 QA（`qa_mpfb_v4`）を完了・`docs/opening-previs/v4-qa/s04_workshop_to_pad/` へ反映済み。
+  - 頭髪 97,024 本（50 年代ロマンスグレー・ウェーブ）・ベイビーヘア 1,680 本・3D 眉 3,045 本・前腕/手の甲うぶ毛 122,608 本・分離眼球/まつ毛/涙線/爪・テーラーメイド V ネックヘリンボーンベスト＆平たいネクタイ・腕まくり白シャツ・屋内限定フォグ＆物理 DoF を実装。接地 1〜2 mm・手首屈曲 3.1〜18.0°・鉛筆仰角 51.3〜51.8°・F17→F18 マッチカット `0.0 px` / `SSIM=0.9812` を確認。
+- **検証・終了状態と次の判断**: Colab GPU セッション `dear-mars-s04-stills` は停止し **`No active sessions found on server.`（アクティブ 0 件）** を確認済み。Flutter アプリ（`lib/`, `test/`, `pubspec.yaml`, `assets/`）は非変更のため `bash tools/check.sh` 未実施。動画（`720p × 12fps` / `1080p × 24fps`）はユーザー静止画承認前のため未描画。最終 `qa_mpfb_v4` の独立 `claude-opus-5-5` テキスト監査は Claude Code 5 時間利用枠上限（03:20 リセット）のため未実施（必要に応じリセット後に追補可能）。次はユーザーによる `qa_mpfb_v4` 静止画確認・承認後に `720p × 12fps` 試写動画へ進む。詳細は [Scene 4 検証記録](opening-previs/v4-qa/s04_workshop_to_pad/review.md) と [TASKS.md](opening-previs/TASKS.md) を参照。
 
 ## 2026-12-08: OP Scene 4 静止画全面改修 Pass 16 完了・Opus 5.5 `PASS`（静止画ユーザー承認待ち／動画未再描画）
 
@@ -857,3 +865,10 @@ mainのCI/Pages公開と、公開通常版・試遊版のChromeタイトル試�
 - 文書の件数・研究ID・リンク・差分とアプリ関連ファイルの非変更を確認。
   アプリ変更・数値試走・画面試作・ゲームテスト・両OS検証・コミット・push・追加配信は行っていない。
   次は区画方式・優先施設の採否から、最小構成の数値比較と旧設備の移行対応へ進める。
+
+## Scene 4 人物の MPFB 化（実装済み・静止画確認待ち）
+
+- 指示: Civ6 OP 水準を目指し、人物を MPFB + CC0 の GN ヘア、ベスト、ネクタイ、手指で作り直す。動画はまだ出さない。
+- 実装済み: `s04_character.py`（人物・髪・ベスト・ネクタイ・IK ポーズ）、`mpfb_env.py`、`bootstrap_mpfb.sh`、`S04_CHARACTER=mpfb|tripo`。
+- 最新確認画像: `.previs_colab_dist/qa_mpfb_v3/`（Colab セッション `dear-mars-s04-stills` は維持）。
+- 未解決: 髪が短めでアンダーカット気味、こめかみ前の鬚様の束が荒い、ベストの袖ぐり縁が不揃い、顔が若い、白髪が弱い。

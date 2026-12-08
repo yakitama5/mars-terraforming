@@ -12,6 +12,7 @@ Local coordinate convention inside Workshop_Root:
 from __future__ import annotations
 
 import math
+import os
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +34,7 @@ BP_HEIGHT = BP_WIDTH * 9.0 / 16.0  # 0.5625 m
 BP_ROCKET_AXIS_X_NORM = 0.5615
 BP_ROCKET_TIP_Y_NORM = 0.0897
 BP_ROCKET_BOT_Y_NORM = 0.8462
+S04_HAIR_OFF_FRAME = 332  # hair curves are hidden once the camera is on the pad (> F17 swap)
 
 
 def _make_wood_material(
@@ -231,7 +233,10 @@ def _enhance_bankers_lamp_material(lamp_asset: dict[str, Any]) -> None:
                 shade_glow = mix_colors(nt, "MIX", rim_warm, (0.010, 0.11, 0.022, 1.0), (0.14, 0.36, 0.055, 1.0))
                 emit_col = mix_colors(nt, "MIX", is_green, (0.0, 0.0, 0.0, 1.0), shade_glow)
                 nt.links.new(emit_col, bsdf.inputs["Emission Color"])
-                nt.links.new(math_node(nt, "MULTIPLY", is_green, 0.48), bsdf.inputs["Emission Strength"])
+                # Strictly restrict emerald shade emission to Camera Rays ONLY -> glowing green shade stays vivid on camera
+                # while ZERO bright green bounce light ever tints the engineer's hair crown yellow-green!
+                lp_lamp = nt.nodes.new("ShaderNodeLightPath")
+                nt.links.new(math_node(nt, "MULTIPLY", math_node(nt, "MULTIPLY", is_green, 0.48), lp_lamp.outputs["Is Camera Ray"]), bsdf.inputs["Emission Strength"])
                 r_in = bsdf.inputs["Roughness"]
                 if r_in.is_linked:
                     nt.links.remove(r_in.links[0])
@@ -631,7 +636,11 @@ def _build_von_braun_region_masks_and_expressions(eng: dict[str, Any]) -> dict[s
 
     # Collect bone indices for accurate Skin vs Hair vs Fabric masking (strictly excluding rolled shirt sleeves!)
     head_vg_idx = mesh_obj.vertex_groups["Head"].index if "Head" in mesh_obj.vertex_groups else -1
-    neck_vg_idx = mesh_obj.vertex_groups["Neck"].index if "Neck" in mesh_obj.vertex_groups else -1
+    neck_vgs = {
+        mesh_obj.vertex_groups[n].index
+        for n in ("Neck", "NeckTwist01", "NeckTwist02")
+        if n in mesh_obj.vertex_groups
+    }
     hand_vgs = {
         mesh_obj.vertex_groups[n].index
         for n in ("L_Hand", "R_Hand")
@@ -653,16 +662,20 @@ def _build_von_braun_region_masks_and_expressions(eng: dict[str, Any]) -> dict[s
     r_fore_head = arm.matrix_world @ arm.pose.bones["R_Forearm"].head
     r_hand_head = arm.matrix_world @ arm.pose.bones["R_Hand"].head
 
-    # 1. Paint S04_RegionMask (R=Skin, G=Hair, B=Fabric, A=EyeWetness) AND
-    #          S04_SkinDetail (R=VascularRedness, G=FrownCrease, B=FingernailTint, A=TZoneSpec)
-    attr = mesh.color_attributes.get("S04_RegionMask")
-    if attr is None:
-        attr = mesh.color_attributes.new(name="S04_RegionMask", type="FLOAT_COLOR", domain="POINT")
-    det_attr = mesh.color_attributes.get("S04_SkinDetail")
-    if det_attr is None:
-        det_attr = mesh.color_attributes.new(name="S04_SkinDetail", type="FLOAT_COLOR", domain="POINT")
+    # 1. Create S04_RegionMask, S04_SkinDetail & S04_SkinAnatomy attributes FIRST, then re-fetch after
+    #    all allocations so Blender CustomData reallocations never invalidate Python attribute wrappers!
+    for cname in ("S04_RegionMask", "S04_SkinDetail", "S04_SkinAnatomy"):
+        if mesh.color_attributes.get(cname) is None:
+            mesh.color_attributes.new(name=cname, type="FLOAT_COLOR", domain="POINT")
+    attr = mesh.color_attributes["S04_RegionMask"]
+    det_attr = mesh.color_attributes["S04_SkinDetail"]
+    anat_attr = mesh.color_attributes["S04_SkinAnatomy"]
+    n_verts = len(mesh.vertices)
+    reg_rgba = [0.0] * (n_verts * 4)
+    det_rgba = [0.0] * (n_verts * 4)
+    anat_rgba = [0.0] * (n_verts * 4)
 
-    # Identify fingertip bone tips for subtle fingernail & knuckle redness painting
+    # Identify fingertip & finger-joint bone groups for fingernails, knuckle creases & dorsal hand veins!
     tip_vgs = {
         mesh_obj.vertex_groups[f"{sd}_{fn}3"].index
         for sd in ("L", "R") for fn in ("Thumb", "Index", "Mid", "Ring", "Pinky")
@@ -673,13 +686,21 @@ def _build_von_braun_region_masks_and_expressions(eng: dict[str, Any]) -> dict[s
         for sd in ("L", "R") for fn in ("Index", "Mid", "Ring", "Pinky")
         if f"{sd}_{fn}1" in mesh_obj.vertex_groups
     }
+    midjoint_vgs = {
+        mesh_obj.vertex_groups[f"{sd}_{fn}2"].index
+        for sd in ("L", "R") for fn in ("Thumb", "Index", "Mid", "Ring", "Pinky")
+        if f"{sd}_{fn}2" in mesh_obj.vertex_groups
+    }
 
     def _gauss(val: float, center: float, sigma: float) -> float:
         u = (val - center) / sigma
         return math.exp(-0.5 * u * u)
 
     head_rel_pts: dict[int, Vector] = {}
-    scalp_verts: list[tuple[Vector, Vector, float]] = []  # (world_pos, world_normal, temple_silver)
+    scalp_verts: list[tuple[Vector, Vector, float, float]] = []  # (world_pos, world_normal, temple_silver, hair_edge_depth)
+    brow_verts: list[tuple[Vector, Vector]] = []
+    eye_sample_l: list[Vector] = []
+    eye_sample_r: list[Vector] = []
     mesh_rot3 = mesh_obj.matrix_world.to_3x3().normalized()
 
     for v in mesh.vertices:
@@ -691,10 +712,11 @@ def _build_von_braun_region_masks_and_expressions(eng: dict[str, Any]) -> dict[s
         w_fore = 0.0
         w_tip = 0.0
         w_knk = 0.0
+        w_midj = 0.0
         for g in v.groups:
             if g.group == head_vg_idx:
                 w_head = max(w_head, g.weight)
-            elif g.group == neck_vg_idx:
+            elif g.group in neck_vgs:
                 w_neck = max(w_neck, g.weight)
             if g.group in hand_vgs:
                 w_hand = max(w_hand, g.weight)
@@ -704,6 +726,8 @@ def _build_von_braun_region_masks_and_expressions(eng: dict[str, Any]) -> dict[s
                 w_tip = max(w_tip, g.weight)
             if g.group in knuckle_vgs:
                 w_knk = max(w_knk, g.weight)
+            if g.group in midjoint_vgs:
+                w_midj = max(w_midj, g.weight)
 
         if w_head > 0.25:
             head_rel_pts[v.index] = d
@@ -714,71 +738,201 @@ def _build_von_braun_region_masks_and_expressions(eng: dict[str, Any]) -> dict[s
         frown_c = 0.0
         nail_t = 0.0
         tzone = 0.25
+        anat_vein = 0.0
+        anat_knuckle = 0.0
+        anat_beard = 0.0
+        anat_wrinkle = 0.0
 
         if w_head > 0.20:
-            hair_z_thresh = 0.122 if d.x > 0.055 else (0.056 + 0.66 * max(0.0, d.x)) if d.x > 0.0 else 0.005
-            in_ear = (abs(d.y) > 0.062 and 0.008 <= d.z <= 0.076 and -0.048 <= d.x <= 0.032)
-            if d.z > hair_z_thresh and not in_ear:
-                is_hair = min(1.0, (d.z - hair_z_thresh) / 0.018)
-                if is_hair > 0.58:
-                    # Temple silver-grey streaks (classic distinguished von Braun silver temples!)
-                    temple_silver = _gauss(abs(d.y), 0.068, 0.024) * _gauss(d.z, 0.092, 0.032) * _gauss(d.x, 0.015, 0.045)
-                    scalp_verts.append((p_w.copy(), (mesh_rot3 @ v.normal).normalized(), min(1.0, temple_silver)))
-            if d.x > 0.072 and 0.058 <= d.z <= 0.070 and 0.024 <= abs(d.y) <= 0.038:
+            # Smooth continuous organic hairline curve (ZERO sudden 3cm step discontinuity at d.x=0.055!)
+            hairline_jitter = 0.0055 * math.sin(d.y * 58.0) + 0.0032 * math.cos(d.y * 125.0 + d.x * 40.0)
+            if d.x <= 0.0:
+                hair_z_base = 0.008
+            else:
+                tx_h = min(1.0, max(0.0, d.x / 0.088))
+                hair_z_base = 0.042 + 0.072 * (tx_h * tx_h * (3.0 - 2.0 * tx_h))
+            hair_z_thresh = hair_z_base + hairline_jitter
+            # Include full ear & ear canal recess (up to d.z=0.095!) so ZERO ear vertices ever get hair/fabric bleed!
+            in_ear = (abs(d.y) > 0.044 and 0.000 <= d.z <= 0.095 and -0.055 <= d.x <= 0.032)
+            in_sideburn_hair = (0.052 < abs(d.y) < 0.086 and 0.002 <= d.x <= 0.056 and 0.036 <= d.z <= 0.098)
+            if (d.z > hair_z_thresh or in_sideburn_hair) and not in_ear:
+                if in_sideburn_hair and d.z <= hair_z_thresh:
+                    # Feathered natural sideburn baby hairs growing seamlessly over warm skin (ZERO hard wig cut!)
+                    sb_fade = max(0.0, min(1.0, (d.z - 0.036) / 0.034)) * max(0.0, min(1.0, (0.056 - d.x) / 0.028))
+                    is_hair = 0.0
+                    if sb_fade > 0.08:
+                        scalp_verts.append((p_w.copy(), (mesh_rot3 @ v.normal).normalized(), 0.55, sb_fade * 0.62))
+                else:
+                    # Smooth 4.5cm feathered hairline ramp with tapered baby-hairs right onto forehead & temples!
+                    raw_h = min(1.0, max(0.0, (d.z - hair_z_thresh) / 0.045))
+                    is_hair = max(0.0, (raw_h - 0.52) / 0.48)
+                    if raw_h > 0.06:
+                        temple_silver = _gauss(abs(d.y), 0.066, 0.028) * _gauss(d.z, 0.088, 0.034) * _gauss(d.x, 0.022, 0.048)
+                        scalp_verts.append((p_w.copy(), (mesh_rot3 @ v.normal).normalized(), min(1.0, temple_silver), raw_h))
+            # Collect exact eye-region surface points for real 3D recessed eyeball & cornea placement!
+            if d.x > 0.070 and 0.057 <= d.z <= 0.071 and 0.022 <= abs(d.y) <= 0.040:
                 is_eye = 1.0
-            if d.x > 0.045 and is_hair < 0.4:
-                # Realistic anatomical vascular redness (cheeks, nose tip, ears, lips!)
+                if d.y > 0.0:
+                    eye_sample_l.append(d.copy())
+                else:
+                    eye_sample_r.append(d.copy())
+            # Collect brow-arch points for real 3D Eyebrow Hair Curves!
+            if d.x > 0.076 and 0.077 <= d.z <= 0.086 and 0.011 <= abs(d.y) <= 0.050:
+                brow_verts.append((p_w.copy(), (mesh_rot3 @ v.normal).normalized()))
+            if d.x > 0.042 and is_hair < 0.65:
                 w_cheek = _gauss(d.z, 0.032, 0.022) * _gauss(abs(d.y), 0.046, 0.020)
                 w_nose = _gauss(d.z, 0.033, 0.014) * _gauss(abs(d.y), 0.0, 0.014) * _gauss(d.x, 0.120, 0.020)
                 w_lips = _gauss(d.z, 0.005, 0.009) * _gauss(abs(d.y), 0.0, 0.022) * _gauss(d.x, 0.106, 0.016)
-                vasc_red = min(1.0, 0.55 * w_cheek + 0.72 * w_nose + 0.85 * w_lips)
-                # Glabellar twin vertical frown furrows + nasal-bridge crease + deep brow-socket shadow (for F15/F16!)
+                vasc_red = min(1.0, 0.62 * w_cheek + 0.78 * w_nose + 0.88 * w_lips)
                 w_glab_l = _gauss(d.z, 0.082, 0.012) * _gauss(d.y - 0.007, 0.0, 0.0045)
                 w_glab_r = _gauss(d.z, 0.082, 0.012) * _gauss(d.y + 0.007, 0.0, 0.0045)
                 w_nasal = _gauss(d.z, 0.070, 0.0055) * _gauss(abs(d.y), 0.0, 0.013)
                 w_socket = _gauss(d.z, 0.073, 0.007) * _gauss(abs(d.y), 0.026, 0.014)
                 frown_c = min(1.0, 1.0 * max(w_glab_l, w_glab_r) + 0.75 * w_nasal + 0.55 * w_socket)
-                # Natural T-zone oiliness (smoother specular on forehead, nose bridge & cheekbones!)
                 w_tzone = (
                     _gauss(d.z, 0.100, 0.020) * _gauss(abs(d.y), 0.0, 0.038)
                     + _gauss(d.z, 0.048, 0.022) * _gauss(abs(d.y), 0.0, 0.014)
                     + 0.7 * _gauss(d.z, 0.044, 0.014) * _gauss(abs(d.y), 0.042, 0.016)
                 )
                 tzone = min(1.0, 0.22 + 0.78 * w_tzone)
+                # Subtle cool slate-olive 5-o'clock beard-stubble undertone along jawline, chin & upper lip!
+                w_jaw = _gauss(d.z, -0.018, 0.026) * _gauss(abs(d.y), 0.028, 0.034) * _gauss(d.x, 0.085, 0.032)
+                w_ulip = _gauss(d.z, 0.014, 0.008) * _gauss(abs(d.y), 0.0, 0.024) * _gauss(d.x, 0.106, 0.018)
+                anat_beard = min(1.0, 0.85 * w_jaw + 0.65 * w_ulip)
+                # Facial wrinkle zones (forehead lines, crow's feet, nasolabial folds & under-eye creases!)
+                w_fh = _gauss(d.z, 0.102, 0.016) * _gauss(abs(d.y), 0.0, 0.042)
+                w_crow = _gauss(d.z, 0.064, 0.012) * _gauss(abs(d.y), 0.048, 0.012)
+                w_nlab = _gauss(d.z, 0.022, 0.018) * _gauss(abs(d.y), 0.028, 0.012)
+                anat_wrinkle = min(1.0, 0.95 * w_fh + 0.90 * w_crow + 0.85 * w_nlab)
             elif in_ear:
-                vasc_red = 0.72
+                vasc_red = 0.74
 
         is_skin = 0.0
-        if w_head > 0.25 and is_hair < 0.5:
+        if w_head > 0.05 and abs(d.y) > 0.044 and 0.000 <= d.z <= 0.095 and -0.055 <= d.x <= 0.032:
+            # Force entire ear & ear canal strictly to living skin (ZERO white "earbud" spot in CU2/CU5/kf_15!)
+            is_skin = 1.0
+            is_hair = 0.0
+            vasc_red = max(vasc_red, 0.72)
+        elif w_head > 0.25 and is_hair < 0.75:
             is_skin = 1.0 - is_hair
-        elif w_neck > 0.35 and p_w.z > head_origin.z - 0.085:
+        elif w_neck > 0.25 and p_w.z > head_origin.z - 0.042:
+            # Strictly cover NeckTwist01/02 skin cleanly down to shirt collar edge (ZERO jagged white neck border in CU5!)
             is_skin = 1.0 - is_hair
+            vasc_red = max(vasc_red, 0.28)
         elif w_hand > 0.30:
             is_skin = 1.0
-            # Warm rosy knuckles & fingertip pads + subtle satin fingernails on dorsal distal tips!
-            vasc_red = min(1.0, 0.48 * w_knk + 0.55 * w_tip)
-            if w_tip > 0.65:
-                n_w = (mesh_rot3 @ v.normal).normalized()
-                # Dorsal side of rest-pose fingers is +Y (L) or -Y (R)
-                is_dorsal = (n_w.y > 0.45) if p_w.y >= 0.0 else (n_w.y < -0.45)
-                if is_dorsal:
-                    nail_t = min(1.0, (w_tip - 0.65) / 0.25)
-        elif w_fore > 0.35:
-            if p_w.y >= 0.0:
-                seg = l_hand_head - l_fore_head
-                frac = (p_w - l_fore_head).dot(seg) / max(1e-5, seg.length_squared)
-            else:
-                seg = r_hand_head - r_fore_head
-                frac = (p_w - r_fore_head).dot(seg) / max(1e-5, seg.length_squared)
-            if frac > 0.32:
-                is_skin = min(1.0, (frac - 0.32) / 0.12)
+            n_w = (mesh_rot3 @ v.normal).normalized()
+            is_dorsal = (n_w.y > 0.30) if p_w.y >= 0.0 else (n_w.y < -0.30)
+            # Continuous warm living skin vascular base (0.30) across hand/wrist plus extra warmth on knuckles & tips!
+            vasc_red = min(1.0, 0.30 + 0.34 * w_knk + 0.38 * w_tip + 0.18 * w_midj)
+            # Restrict dorsal veins strictly to back of hand palm-to-knuckle zone (ZERO veins on fingers or forearm!)
+            if is_dorsal and w_tip < 0.05 and w_midj < 0.05:
+                anat_vein = min(1.0, 0.65 * (1.0 - w_knk))
+            if is_dorsal:
+                anat_knuckle = min(1.0, 0.95 * max(w_knk, w_midj))
+            if w_tip > 0.65 and is_dorsal:
+                nail_t = min(1.0, (w_tip - 0.65) / 0.25)
+        elif w_fore > 0.25:
+            # Determine side strictly by bone vertex-group membership and match exact rolled-cuff edge (frac > 0.17 -> 0.24)!
+            is_l_fore = any(
+                mesh_obj.vertex_groups[g.group].name == "L_Forearm" and g.weight > 0.20
+                for g in v.groups
+            )
+            seg = (l_hand_head - l_fore_head) if is_l_fore else (r_hand_head - r_fore_head)
+            base_h = l_fore_head if is_l_fore else r_fore_head
+            frac = (p_w - base_h).dot(seg) / max(1e-5, seg.length_squared)
+            if frac > 0.17:
+                is_skin = min(1.0, (frac - 0.17) / 0.07)
+                # Match hand/wrist warm living vascular tone continuously along the full exposed forearm (ZERO plaster-grey cutoff!)
+                vasc_red = 0.28 * is_skin
+                anat_vein = 0.0
 
-        is_fabric = max(0.0, 1.0 - max(is_skin, is_hair))
-        attr.data[v.index].color = (is_skin, is_hair, is_fabric, is_eye)
-        det_attr.data[v.index].color = (vasc_red, frown_c, nail_t, tzone)
+        # CRITICAL: Use (is_skin + is_hair), NEVER max(is_skin, is_hair), so feathered hairline/ear/neck boundaries
+        # NEVER leak white shirt fabric (is_fabric > 0) into skin-hair transition zones!
+        is_fabric = max(0.0, 1.0 - min(1.0, is_skin + is_hair))
+        i4 = v.index * 4
+        reg_rgba[i4:i4 + 4] = (is_skin, is_hair, is_fabric, is_eye)
+        det_rgba[i4:i4 + 4] = (vasc_red, frown_c, nail_t, tzone)
+        anat_rgba[i4:i4 + 4] = (anat_vein, anat_knuckle, anat_beard, anat_wrinkle)
 
-    # 2. Build Real 3D Combed Hair-Strand Ribbons Deforming Rigidly With the Head Bone!
-    # Replaces clay-like sculpted hair silhouette with ~2,200 fine tapered swept silver-chestnut locks!
+    attr.data.foreach_set("color", reg_rgba)
+    det_attr.data.foreach_set("color", det_rgba)
+    anat_attr.data.foreach_set("color", anat_rgba)
+
+    # 1b. Carve REAL Anatomical Open Eye Sockets + Sculpt Mature Facial Wrinkles Directly onto Basis Mesh!
+    eye_y_abs = 0.031
+    eye_z_c = 0.0655
+    eye_x_front = 0.092
+    if eye_sample_l and eye_sample_r:
+        eye_y_abs = 0.5 * (
+            sum(p.y for p in eye_sample_l) / len(eye_sample_l)
+            - sum(p.y for p in eye_sample_r) / len(eye_sample_r)
+        )
+        all_eye = eye_sample_l + eye_sample_r
+        eye_z_c = sum(p.z for p in all_eye) / len(all_eye)
+        # Measure the OUTERMOST front eyelid surface right at pupil center (98th percentile, NOT recessed inner socket!)
+        center_eye_xs = sorted(
+            p.x for p in all_eye
+            if abs(abs(p.y) - eye_y_abs) < 0.008 and abs(p.z - eye_z_c) < 0.006
+        )
+        if center_eye_xs:
+            eye_x_front = center_eye_xs[min(len(center_eye_xs) - 1, int(0.96 * len(center_eye_xs)))]
+            print(
+                f"[S04 EYES] center_x min={center_eye_xs[0]:.4f} med={center_eye_xs[len(center_eye_xs)//2]:.4f} "
+                f"max={center_eye_xs[-1]:.4f} -> chosen={eye_x_front:.4f} y_abs={eye_y_abs:.4f} z_c={eye_z_c:.4f}",
+                flush=True,
+            )
+        else:
+            xs_eye = sorted(p.x for p in all_eye)
+            eye_x_front = xs_eye[-1]
+            print(f"[S04 EYES] fallback eye_x_front={eye_x_front:.4f} y_abs={eye_y_abs:.4f} z_c={eye_z_c:.4f}", flush=True)
+
+    for vid, d in head_rel_pts.items():
+        if d.x < 0.045:
+            continue
+        disp_b = Vector((0.0, 0.0, 0.0))
+        # Slightly tuck sculpted clay hair volume (-2.6mm) so 32,000 natural Cycles Hair Curves define the true soft silhouette!
+        raw_h_v = 0.0
+        hair_z_base_v = 0.118 if d.x > 0.055 else (0.054 + 0.64 * max(0.0, d.x)) if d.x > 0.0 else 0.005
+        if d.z > hair_z_base_v + 0.015 and not (abs(d.y) > 0.062 and 0.008 <= d.z <= 0.074):
+            raw_h_v = min(1.0, (d.z - (hair_z_base_v + 0.015)) / 0.030)
+            n_loc = (mesh_rot3 @ mesh.vertices[vid].normal).normalized()
+            disp_b -= n_loc * (0.0026 * raw_h_v)
+
+        # Carve genuine WIDE OPEN almond-shaped eye apertures (-18mm deep behind eyeball!) so real 3D layered eyeballs,
+        # vivid steel-blue irises, crisp white sclera & glistening wet corneas are 100% VISIBLE in F14, F15, CU1 & CU2!
+        ey_u = (abs(d.y) - eye_y_abs) / 0.0135
+        ez_u = (d.z - eye_z_c) / 0.0068
+        e_r2 = ey_u * ey_u + ez_u * ez_u
+        if e_r2 < 1.0 and d.x > eye_x_front - 0.025:
+            socket_depth = (1.0 - e_r2) ** 0.45
+            disp_b.x -= 0.020 * socket_depth
+        # Crisp sculpted upper & lower eyelid rims framing the glistening 3D eyeball
+        w_ulid = _gauss(d.z, eye_z_c + 0.0074, 0.0022) * _gauss(abs(d.y), eye_y_abs, 0.0115) * _gauss(d.x, eye_x_front, 0.016)
+        w_llid = _gauss(d.z, eye_z_c - 0.0066, 0.0022) * _gauss(abs(d.y), eye_y_abs, 0.0110) * _gauss(d.x, eye_x_front, 0.016)
+        disp_b.x += 0.0022 * w_ulid + 0.0014 * w_llid
+        # Gentle anatomical facial contour creases (subtle natural relief — ZERO deep clay-cut grooves in CU5!)
+        for fz in (0.093, 0.102, 0.111):
+            w_line = _gauss(d.z, fz, 0.0022) * _gauss(abs(d.y), 0.0, 0.040) * _gauss(d.x, 0.095, 0.024)
+            disp_b.x -= 0.00045 * w_line
+        if 0.000 <= d.z <= 0.045:
+            nl_y = 0.016 + 0.42 * max(0.0, 0.042 - d.z)
+            w_nl = _gauss(abs(d.y), nl_y, 0.0044) * _gauss(d.x, 0.098, 0.022)
+            disp_b.x -= 0.00075 * w_nl
+        w_cf = _gauss(abs(d.y), eye_y_abs + 0.017, 0.0065) * _gauss(d.z, eye_z_c - 0.001, 0.0045) * _gauss(d.x, eye_x_front - 0.006, 0.016)
+        disp_b.x -= 0.00045 * w_cf
+        if disp_b.length > 1e-6:
+            mesh.vertices[vid].co = mesh.vertices[vid].co + (inv_mesh_rot @ disp_b)
+    mesh.update()
+    # Clean smooth normals without modifying Tripo hand/forearm vertex topology
+    # (prevents boundary 1-ring micro-triangle inversions that created black dots in CU4!)
+    set_smooth_shading(mesh_obj, True)
+
+    # 2. Implant REAL 3D Layered Eyeballs (Detailed Iris + Black Pupil + Living Sclera + Wet Specular Corneas) & 3D Eyebrows!
+    eye_objs, cornea_objs = _build_von_braun_real_3d_eyes(eng, arm, head_origin, eye_x_front, eye_y_abs, eye_z_c)
+    brow_obj = _build_von_braun_3d_eyebrows(eng, arm, head_origin, brow_verts)
+
+    # 2b. Build 24,000 Ultra-Fine Graduated Native Hair Curves with Seamless Feathered Hairline (ZERO wig seam!)
     hair_obj = _build_von_braun_hair_strands(eng, mesh_obj, arm, head_origin, scalp_verts)
 
     # 3. Sculpt Real Procedural Facial Expression Shape Keys!
@@ -825,11 +979,11 @@ def _build_von_braun_region_masks_and_expressions(eng: dict[str, Any]) -> dict[s
         w_fh1 = _gauss(d.z, 0.096, 0.0035) * _gauss(abs(d.y), 0.0, 0.032) * _gauss(d.x, 0.095, 0.020)
         w_fh2 = _gauss(d.z, 0.104, 0.0035) * _gauss(abs(d.y), 0.0, 0.028) * _gauss(d.x, 0.095, 0.020)
         disp_w.x -= 0.0018 * (w_fh1 + w_fh2)
-        # OPEN upper eyelids cleanly (+0.0042) under the intensely furrowed brow so eyes & catchlight are clearly visible in CU2!
+        # Calm deeply focused upper eyelids (-0.0030 -> drapes cleanly over top of sapphire iris so ZERO upper sclera shows in CU2/kf_15!)
         w_lid_up = _gauss(d.z, 0.070, 0.007) * _gauss(abs(d.y), 0.031, 0.013) * _gauss(d.x, 0.085, 0.018)
-        disp_w.z += 0.0042 * w_lid_up
+        disp_w.z -= 0.0030 * w_lid_up
         w_lid_lo = _gauss(d.z, 0.058, 0.006) * _gauss(abs(d.y), 0.031, 0.012) * _gauss(d.x, 0.085, 0.018)
-        disp_w.z -= 0.0012 * w_lid_lo
+        disp_w.z += 0.0008 * w_lid_lo
         # Determined firmly set lips & tensed jaw
         w_lips = _gauss(d.z, 0.004, 0.009) * _gauss(abs(d.y), 0.012, 0.018) * _gauss(d.x, 0.106, 0.016)
         disp_w.x -= 0.0022 * w_lips
@@ -840,10 +994,190 @@ def _build_von_braun_region_masks_and_expressions(eng: dict[str, Any]) -> dict[s
     return {
         "mesh_obj": mesh_obj,
         "hair_obj": hair_obj,
+        "brow_obj": brow_obj,
+        "eyes": eye_objs,
+        "corneas": cornea_objs,
         "sk_dream": sk_dream,
         "sk_focus": sk_focus,
-        "corneas": [],
     }
+
+
+def _build_von_braun_real_3d_eyes(
+    eng: dict[str, Any],
+    arm: Any,
+    head_origin: Vector,
+    eye_x_front: float,
+    eye_y_abs: float,
+    eye_z_c: float,
+) -> tuple[list[Any], list[Any]]:
+    """Implant REAL 3D layered eyeballs (living sclera + radial fibrous steel-blue iris + dark limbal ring +
+    jet-black pupil) + wet optical Fresnel cornea shells rigidly parented to Head bone!
+    Eliminates the 'no-eyes mannequin' look completely in F14, F15, CU1 & CU2!
+    """
+    # 1. Eyeball Material (Object space, +X = gaze forward!)
+    # CRITICAL: Subsurface Weight MUST be 0.0 on the 12mm eyeball! (Even 4mm SSS bleeds white sclera straight across
+    # the 3mm jet-black pupil & dark blue iris, washing them into a milky white mannequin sphere!)
+    mat_eye = bpy.data.materials.new("Mat_WS_RealEyeball")
+    mat_eye.use_nodes = True
+    nt = mat_eye.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Roughness"].default_value = 0.36
+    bsdf.inputs["Specular IOR Level"].default_value = 0.06
+    if "Subsurface Weight" in bsdf.inputs:
+        bsdf.inputs["Subsurface Weight"].default_value = 0.0
+
+    obj_c = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(obj_c, sep.inputs["Vector"])
+    # Radial distance in Y-Z plane (generous anatomical 12.6mm iris -> deep expressive sapphire eyes, minimal white sclera!)
+    r2 = math_node(nt, "ADD", math_node(nt, "MULTIPLY", sep.outputs["Y"], sep.outputs["Y"]),
+                   math_node(nt, "MULTIPLY", sep.outputs["Z"], sep.outputs["Z"]))
+    r_norm = math_node(nt, "DIVIDE", math_node(nt, "SQRT", r2, 0.0), 0.0082)
+    is_front = math_node(nt, "GREATER_THAN", sep.outputs["X"], 0.0)
+
+    # Photorealistic Storyboard-grade human eyeball: deep royal-sapphire radial iris (#1E3F8A -> #091838, NOT bright cyan!),
+    # bold dark limbal ring, pure zero-albedo black pupil (r=0.36) & warm off-white sclera!
+    n_fib = noise_texture(nt, obj_c, 260.0, 6.0, 0.72)
+    n_fib.inputs["Distortion"].default_value = 1.8
+    iris_inner = mix_colors(nt, "MIX", n_fib.outputs["Fac"], (0.004, 0.014, 0.082, 1.0), (0.022, 0.068, 0.240, 1.0))
+    iris_col = mix_colors(nt, "MIX", map_texture(nt, r_norm, 0.36, 0.48), (0.12, 0.07, 0.03, 1.0), iris_inner)
+    # Bold dark navy-black limbal ring framing iris outer border (0.55..0.69)
+    limbal = math_node(nt, "MULTIPLY", map_texture(nt, r_norm, 0.55, 0.59), math_node(nt, "SUBTRACT", 1.0, map_texture(nt, r_norm, 0.66, 0.70)))
+    iris_col = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", limbal, 1.0), iris_col, (0.0005, 0.001, 0.004, 1.0))
+    # Pure jet-black pupil center (r < 0.36)
+    in_pupil = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, r_norm, 0.34, 0.38))
+    eye_front_col = mix_colors(nt, "MIX", in_pupil, iris_col, (0.0, 0.0, 0.0, 1.0))
+    # Warm shaded natural off-white sclera (ZERO emission, calm realistic luminance!)
+    sclera_col = mix_colors(nt, "MIX", map_texture(nt, r_norm, 0.72, 0.96), (0.36, 0.33, 0.30, 1.0), (0.28, 0.17, 0.14, 1.0))
+    in_iris = math_node(nt, "MULTIPLY", is_front, math_node(nt, "SUBTRACT", 1.0, map_texture(nt, r_norm, 0.65, 0.70)))
+    final_eye = mix_colors(nt, "MIX", in_iris, sclera_col, eye_front_col)
+    nt.links.new(final_eye, bsdf.inputs["Base Color"])
+    # Subtle emission ONLY on deep sapphire iris ring (0.0 on pupil & sclera) so eyes stay calm & natural, NEVER staring!
+    iris_only_emit = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", in_iris, math_node(nt, "SUBTRACT", 1.0, in_pupil)), (0.0, 0.0, 0.0, 1.0), eye_front_col)
+    nt.links.new(iris_only_emit, bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = 0.09
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+    # 2. Ultra-Clear Optical Cornea Shell (IOR 1.376, ZERO milky haze; ONLY crisp pinpoint corneal catchlight!)
+    mat_cornea = bpy.data.materials.new("Mat_WS_RealCornea")
+    mat_cornea.use_nodes = True
+    cnt = mat_cornea.node_tree
+    cnt.nodes.clear()
+    cout = cnt.nodes.new("ShaderNodeOutputMaterial")
+    fres = cnt.nodes.new("ShaderNodeFresnel")
+    fres.inputs["IOR"].default_value = 1.376
+    ctrans = cnt.nodes.new("ShaderNodeBsdfTransparent")
+    cgloss = cnt.nodes.new("ShaderNodeBsdfGlossy")
+    cgloss.inputs["Roughness"].default_value = 0.014
+    cmix = cnt.nodes.new("ShaderNodeMixShader")
+    cnt.links.new(math_node(cnt, "MULTIPLY", fres.outputs["Fac"], 0.18), cmix.inputs[0])
+    cnt.links.new(ctrans.outputs["BSDF"], cmix.inputs[1])
+    cnt.links.new(cgloss.outputs["BSDF"], cmix.inputs[2])
+    cnt.links.new(cmix.outputs["Shader"], cout.inputs["Surface"])
+
+    head_pb = arm.pose.bones["Head"]
+    bone_tail_world = arm.matrix_world @ head_pb.matrix @ Matrix.Translation((0.0, head_pb.length, 0.0))
+    inv_head = bone_tail_world.inverted()
+
+    eye_objs: list[Any] = []
+    cornea_objs: list[Any] = []
+    for side_tag, y_sign in (("L", +1.0), ("R", -1.0)):
+        # Place eyeball front cleanly nestled in carved socket (+0.8mm forward so iris & pupil shine clearly in CU5!)
+        eye_center_w = head_origin + Vector((eye_x_front - 0.0116, y_sign * eye_y_abs, eye_z_c - 0.0002))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, radius=0.0120, location=(0, 0, 0))
+        eobj = bpy.context.active_object
+        eobj.name = f"WS_Engineer_Eye_{side_tag}"
+        set_smooth_shading(eobj, True)
+        eobj.data.materials.append(mat_eye)
+        eobj.parent = arm
+        eobj.parent_type = "BONE"
+        eobj.parent_bone = "Head"
+        eobj.matrix_parent_inverse = inv_head
+        eobj.matrix_basis = Matrix.Translation(eye_center_w)
+        eng["meshes"].append(eobj)
+        eye_objs.append(eobj)
+
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=16, radius=0.0126, location=(0, 0, 0))
+        cobj = bpy.context.active_object
+        cobj.name = f"WS_Engineer_Cornea_{side_tag}"
+        set_smooth_shading(cobj, True)
+        cobj.visible_shadow = False
+        cobj.data.materials.append(mat_cornea)
+        cobj.parent = eobj
+        cobj.location = (0.0005, 0.0, 0.0)
+        eng["meshes"].append(cobj)
+        cornea_objs.append(cobj)
+    return eye_objs, cornea_objs
+
+
+def _build_von_braun_3d_eyebrows(
+    eng: dict[str, Any],
+    arm: Any,
+    head_origin: Vector,
+    brow_verts: list[tuple[Vector, Vector]],
+) -> Any:
+    """Build 700 fine native Cycles 3D eyebrow hair curves following von Braun's brow arch (replaces painted clay brows!)."""
+    if not brow_verts:
+        return None
+    n_target = 650
+    n_src = len(brow_verts)
+    n_pts = 5
+    positions: list[float] = []
+    radii: list[float] = []
+    for idx in range(n_target):
+        p_w, n_w = brow_verts[(idx * 1009) % n_src]
+        h1 = math.sin(idx * 17.31 + 0.7) * 43758.5453
+        r1 = h1 - math.floor(h1)
+        h2 = math.sin(idx * 63.17 + 2.3) * 43758.5453
+        r2 = h2 - math.floor(h2)
+        d = p_w - head_origin
+        sy = 1.0 if d.y >= 0.0 else -1.0
+        # Eyebrow hairs sweep outward away from glabella and slightly up/down along the brow ridge
+        flow = Vector((-0.18, sy * 0.92, 0.25 * (1.0 - abs(d.y) / 0.055) - 0.14)).normalized()
+        tang = (flow - n_w * flow.dot(n_w)).normalized()
+        side_v = tang.cross(n_w).normalized()
+        root_w = p_w + tang * ((r1 - 0.5) * 0.003) + side_v * ((r2 - 0.5) * 0.003)
+        blen = 0.0062 + 0.0024 * r1
+        rr = 0.00010 + 0.00003 * r2
+        for s in range(n_pts):
+            t = s / (n_pts - 1)
+            pt = root_w + tang * (blen * t) + n_w * (0.0004 * math.sin(t * math.pi) - 0.0003)
+            positions.extend((pt.x, pt.y, pt.z))
+            radii.append(rr * (1.0 - 0.75 * t))
+    curves = bpy.data.hair_curves.new("WS_Engineer_Eyebrows_Data")
+    curves.add_curves([n_pts] * n_target)
+    curves.points.foreach_set("position", positions)
+    curves.points.foreach_set("radius", radii)
+    bobj = bpy.data.objects.new("WS_Engineer_Eyebrows", curves)
+    bpy.context.scene.collection.objects.link(bobj)
+    head_pb = arm.pose.bones["Head"]
+    bone_tail_world = arm.matrix_world @ head_pb.matrix @ Matrix.Translation((0.0, head_pb.length, 0.0))
+    bobj.parent = arm
+    bobj.parent_type = "BONE"
+    bobj.parent_bone = "Head"
+    bobj.matrix_parent_inverse = bone_tail_world.inverted()
+    bobj.matrix_basis = Matrix.Identity(4)
+    mat_b = bpy.data.materials.new("Mat_WS_EngineerEyebrows")
+    mat_b.use_nodes = True
+    bnt = mat_b.node_tree
+    bnt.nodes.clear()
+    bout = bnt.nodes.new("ShaderNodeOutputMaterial")
+    bh = bnt.nodes.new("ShaderNodeBsdfHairPrincipled")
+    bh.parametrization = "MELANIN"
+    if "Melanin" in bh.inputs:
+        bh.inputs["Melanin"].default_value = 0.76
+    if "Melanin Redness" in bh.inputs:
+        bh.inputs["Melanin Redness"].default_value = 0.25
+    if "Roughness" in bh.inputs:
+        bh.inputs["Roughness"].default_value = 0.48
+    if "Coat" in bh.inputs:
+        bh.inputs["Coat"].default_value = 0.0
+    bnt.links.new(bh.outputs["BSDF"], bout.inputs["Surface"])
+    bobj.data.materials.append(mat_b)
+    eng["meshes"].append(bobj)
+    return bobj
 
 
 def _build_von_braun_hair_strands(
@@ -851,28 +1185,25 @@ def _build_von_braun_hair_strands(
     mesh_obj: Any,
     arm: Any,
     head_origin: Vector,
-    scalp_verts: list[tuple[Vector, Vector, float]],
+    scalp_verts: list[tuple[Vector, Vector, float, float]],
 ) -> Any:
-    """Build 6,500 ultra-fine native Blender 4.5 Cycles 3D rounded Hair Curves (radius 0.36mm -> 0.08mm)
-    sweeping smoothly over von Braun's sculpted 1950s hair waves, shaded with real Principled Hair BSDF
-    (Marschner dual-lobe anisotropic specular + natural salt-and-pepper silver temple streaks) and parented
-    100% rigidly to the Head bone! (ZERO flat ribbon/feather/scale artifacts!)
+    """Build 24,000 ultra-fine native Cycles 3D Hair Curves with GRADUATED HAIRLINE BABY-HAIRS & TAPERED SIDEBURNS
+    growing seamlessly out of the skin (ZERO wig/toupee hard edge!)
     """
     if not scalp_verts:
         return None
     bpy.context.view_layer.update()
 
-    # Subsample/jitter ~22,000 ultra-fine silky hair strands smoothly hugging von Braun's sculpted 1950s hair waves!
-    n_target = 22000
+    n_target = 44000
     n_src = len(scalp_verts)
-    n_pts = 7
+    n_pts = 8
 
     positions: list[float] = []
     radii: list[float] = []
     silver_vals: list[float] = []
 
     for idx in range(n_target):
-        p_w, n_w, silver_t = scalp_verts[(idx * 7919) % n_src]
+        p_w, n_w, silver_t, edge_depth = scalp_verts[(idx * 7919) % n_src]
         h1 = math.sin(idx * 12.9898 + 0.3) * 43758.5453
         r1 = h1 - math.floor(h1)
         h2 = math.sin(idx * 78.233 + 1.9) * 43758.5453
@@ -882,11 +1213,11 @@ def _build_von_braun_hair_strands(
 
         d = p_w - head_origin
         side_sign = 1.0 if d.y >= 0.0 else -1.0
-        # Smooth, tightly combed 1950s wave sweeping backward & slightly right (ZERO spiky/wire lift!)
-        if d.z > 0.130:
-            flow_w = Vector((-0.92, -0.30 + 0.08 * (r1 - 0.5), -0.02 - 0.18 * max(0.0, -d.x / 0.10)))
+        # Soft flowing 1950s salt-and-pepper waves sweeping organically over crown, temples & sideburns (ZERO clay helmet!)
+        if d.z > 0.125:
+            flow_w = Vector((-0.90, -0.34 + 0.14 * (r1 - 0.5), 0.08 - 0.22 * max(0.0, -d.x / 0.10)))
         else:
-            flow_w = Vector((-0.92, side_sign * 0.03, -0.36 + 0.08 * (r1 - 0.5)))
+            flow_w = Vector((-0.86, side_sign * 0.05, -0.50 + 0.12 * (r1 - 0.5)))
         tang = flow_w - n_w * flow_w.dot(n_w)
         if tang.length < 1e-4:
             tang = Vector((-1.0, 0.0, 0.0))
@@ -895,25 +1226,25 @@ def _build_von_braun_hair_strands(
         if side_v.length < 1e-4:
             side_v = Vector((0.0, 1.0, 0.0))
 
-        # Tight velvety scalp coverage with silky 0.16mm -> 0.035mm strands hugging the wave contour flush!
-        root_w = p_w + tang * ((r1 - 0.5) * 0.0045) + side_v * ((r2 - 0.5) * 0.0045)
-        base_len = (0.024 + 0.008 * r3) if d.z > 0.118 else (0.015 + 0.006 * r3)
-        lift = 0.0007 if d.z > 0.124 else 0.0004
-        root_r = 0.00016 + 0.00005 * r1
+        grad = max(0.22, min(1.0, edge_depth))
+        root_w = p_w + tang * ((r1 - 0.5) * 0.0065) + side_v * ((r2 - 0.5) * 0.0065) - n_w * 0.0008
+        # Smooth combed 50s waves hugging scalp neatly (ZERO frizzy white cotton/spiky tufts!)
+        base_len = ((0.026 + 0.008 * r3) if d.z > 0.116 else (0.016 + 0.006 * r3)) * grad
+        lift = (0.0010 + 0.0006 * r2 if d.z > 0.120 else 0.0004 + 0.0003 * r2) * (grad * grad)
+        root_r = (0.00015 + 0.00004 * r1) * (0.48 + 0.52 * grad)
 
-        # Distinguished 1950s salt-and-pepper slate grey hair (matching Storyboard F14/F15/F16!)
-        is_silver = 1.0 if (r2 < (0.28 + 0.58 * silver_t)) else 0.0
+        # Distinct temple-only silver strands (~48% at temples so 50s silver temples read unmistakably in F14/F15!)
+        is_silver = 1.0 if (silver_t > 0.10 and r2 < (0.55 * silver_t)) else 0.0
         silver_vals.append(is_silver)
 
         for s in range(n_pts):
             t = s / (n_pts - 1)
-            wave = math.sin(t * math.pi * 1.05 + d.y * 18.0 + r1 * 1.2) * 0.0012 * t
-            # Hug scalp contour seamlessly so tips NEVER poke outward like spikes or wire!
-            arch = math.sin(t * math.pi) * lift - 0.0014 * (t * t) - 0.0008 * (1.0 - t)
+            wave = math.sin(t * math.pi * 1.15 + d.y * 18.0 + r1 * 0.8) * 0.0011 * t * grad
+            arch = math.sin(t * math.pi) * lift - 0.0014 * (t * t) - 0.0005 * (1.0 - t)
             pt = root_w + tang * (base_len * t) + n_w * arch + side_v * wave
             pt.z -= 0.0016 * (t * t)
             positions.extend((pt.x, pt.y, pt.z))
-            radii.append(root_r * (1.0 - 0.78 * (t ** 1.25)))
+            radii.append(root_r * (1.0 - 0.85 * (t ** 1.15)))
 
     curves = bpy.data.hair_curves.new("WS_Engineer_HairCurves_Data")
     curves.add_curves([n_pts] * n_target)
@@ -933,34 +1264,39 @@ def _build_von_braun_hair_strands(
     hair_obj.matrix_parent_inverse = bone_tail_world.inverted()
     hair_obj.matrix_basis = Matrix.Identity(4)
 
-    # Physical Marschner Principled Hair BSDF in DIRECT COLOR mode: cool charcoal-slate + distinguished silver-grey!
-    # (Eliminates warm golden-blond cast under lamp light -> exact Storyboard salt-and-pepper grey!)
+    # Physically accurate Melanin Marschner Hair BSDF: rich dark brown (Melanin=0.72, Redness=0.30) + subtle silver ONLY at temples (Melanin=0.14), Coat=0.0!
+    # Eliminates blown-out white crown cotton & uniform grey F16 streaks 100%!
     mat_h = bpy.data.materials.new("Mat_WS_EngineerPrincipledHair")
     mat_h.use_nodes = True
     nt = mat_h.node_tree
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     hbsdf = nt.nodes.new("ShaderNodeBsdfHairPrincipled")
-    hbsdf.parametrization = "COLOR"
+    hbsdf.parametrization = "MELANIN"
     if hasattr(hbsdf, "model"):
         hbsdf.model = "CHIANG"
 
     a_silv = nt.nodes.new("ShaderNodeAttribute")
     a_silv.attribute_name = "S04_HairSilver"
     hinfo = nt.nodes.new("ShaderNodeHairInfo")
-    # Combine per-strand silver-at-temples attribute with subtle per-strand hair randomness
-    silv_var = math_node(
-        nt,
-        "ADD",
-        a_silv.outputs["Fac"],
-        math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", hinfo.outputs["Random"], 0.5), 0.18),
+    mel_base = math_node(
+        nt, "ADD", 0.82,
+        math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", hinfo.outputs["Random"], 0.5), 0.10),
     )
-    hair_col = mix_colors(nt, "MIX", silv_var, (0.042, 0.045, 0.052, 1.0), (0.22, 0.24, 0.28, 1.0))
-    nt.links.new(hair_col, hbsdf.inputs["Color"])
+    # Distinct silver-grey temples (Melanin=0.06 -> unmistakably readable 50s silver temples in CU1, CU5 & kf_15!)
+    mel_final = math_node(
+        nt, "ADD",
+        math_node(nt, "MULTIPLY", mel_base, math_node(nt, "SUBTRACT", 1.0, a_silv.outputs["Fac"])),
+        math_node(nt, "MULTIPLY", a_silv.outputs["Fac"], 0.06),
+    )
+    if "Melanin" in hbsdf.inputs:
+        nt.links.new(mel_final, hbsdf.inputs["Melanin"])
+    if "Melanin Redness" in hbsdf.inputs:
+        hbsdf.inputs["Melanin Redness"].default_value = 0.34
     if "Roughness" in hbsdf.inputs:
-        hbsdf.inputs["Roughness"].default_value = 0.45
+        hbsdf.inputs["Roughness"].default_value = 0.34
     if "Radial Roughness" in hbsdf.inputs:
-        hbsdf.inputs["Radial Roughness"].default_value = 0.54
+        hbsdf.inputs["Radial Roughness"].default_value = 0.44
     if "Coat" in hbsdf.inputs:
         hbsdf.inputs["Coat"].default_value = 0.0
     if "Random Roughness" in hbsdf.inputs:
@@ -981,7 +1317,12 @@ def _calibrate_von_braun_cinema_shader(eng: dict[str, Any]) -> dict[str, Any]:
     """
     frown_nodes: list[Any] = []
     for obj in eng["meshes"]:
-        if obj.name.startswith("Icosphere") or obj.type == "CURVES":
+        if (
+            obj.name.startswith("Icosphere")
+            or obj.name.startswith("WS_Engineer_Eye")
+            or obj.name.startswith("WS_Engineer_Cornea")
+            or obj.type == "CURVES"
+        ):
             continue
         for mat in obj.data.materials:
             if not mat or not mat.use_nodes:
@@ -1015,127 +1356,244 @@ def _calibrate_von_braun_cinema_shader(eng: dict[str, Any]) -> dict[str, Any]:
             frown_nodes.append(frown_weight.outputs[0])
 
             obj_pos = nt.nodes.new("ShaderNodeTexCoord").outputs["Generated"]
-            n_mottle_lo = noise_texture(nt, obj_pos, 18.0, 5.0, 0.58)
-            n_mottle_hi = noise_texture(nt, obj_pos, 95.0, 6.0, 0.62)
+            vanat = nt.nodes.new("ShaderNodeVertexColor")
+            vanat.layer_name = "S04_SkinAnatomy"
+            sep_a = nt.nodes.new("ShaderNodeSeparateColor")
+            nt.links.new(vanat.outputs["Color"], sep_a.inputs["Color"])
+            a_vein = sep_a.outputs["Red"]
+            a_knuckle = sep_a.outputs["Green"]
+            a_beard = sep_a.outputs["Blue"]
+            a_wrinkle = vanat.outputs["Alpha"]
 
-            # Cavity & fold Ambient Occlusion (carves realistic shadows between fingers, knuckles, eyelids, under chin & shirt folds!)
+            n_mottle_lo = noise_texture(nt, obj_pos, 32.0, 6.0, 0.62)
+            n_mottle_hi = noise_texture(nt, obj_pos, 180.0, 7.0, 0.66)
+
+            # Ultra-fine delicate dorsal hand veins ONLY (narrow crisp threads -> ZERO blue bruises or ink smudges on hands!)
+            vein_wave = nt.nodes.new("ShaderNodeTexWave")
+            vein_wave.wave_type = "BANDS"
+            vein_wave.bands_direction = "Z"
+            vein_wave.inputs["Scale"].default_value = 34.0
+            vein_wave.inputs["Distortion"].default_value = 4.2
+            vein_wave.inputs["Detail"].default_value = 2.0
+            vein_wave.inputs["Detail Scale"].default_value = 1.2
+            nt.links.new(obj_pos, vein_wave.inputs["Vector"])
+            vein_mask_n = noise_texture(nt, obj_pos, 18.0, 3.0, 0.55)
+            vein_line = math_node(
+                nt, "MULTIPLY", a_vein,
+                math_node(nt, "MULTIPLY", map_texture(nt, vein_wave.outputs["Fac"], 0.92, 0.985), map_texture(nt, vein_mask_n.outputs["Fac"], 0.45, 0.72)),
+            )
+
+            # Delicate anatomical transverse knuckle & facial skin-fold creases (soft supple human skin, NOT carved ridges!)
+            knk_wave = nt.nodes.new("ShaderNodeTexWave")
+            knk_wave.wave_type = "BANDS"
+            knk_wave.bands_direction = "Y"
+            knk_wave.inputs["Scale"].default_value = 125.0
+            knk_wave.inputs["Distortion"].default_value = 2.6
+            knk_wave.inputs["Detail"].default_value = 3.0
+            nt.links.new(obj_pos, knk_wave.inputs["Vector"])
+            knk_crease = math_node(nt, "MULTIPLY", a_knuckle, map_texture(nt, knk_wave.outputs["Fac"], 0.62, 0.92))
+
+            face_wave = nt.nodes.new("ShaderNodeTexWave")
+            face_wave.wave_type = "BANDS"
+            face_wave.bands_direction = "Z"
+            face_wave.inputs["Scale"].default_value = 115.0
+            face_wave.inputs["Distortion"].default_value = 2.4
+            face_wave.inputs["Detail"].default_value = 3.0
+            nt.links.new(obj_pos, face_wave.inputs["Vector"])
+            face_crease = math_node(nt, "MULTIPLY", a_wrinkle, map_texture(nt, face_wave.outputs["Fac"], 0.58, 0.90))
+
+            # Cavity & fold Ambient Occlusion (carves unmistakable shadows between fingers, knuckles, eyelids, under chin!)
             ao_skin = nt.nodes.new("ShaderNodeAmbientOcclusion")
-            ao_skin.samples = 8
-            ao_skin.inputs["Distance"].default_value = 0.024
+            ao_skin.samples = 12
+            ao_skin.inputs["Distance"].default_value = 0.018
             ao_fab = nt.nodes.new("ShaderNodeAmbientOcclusion")
             ao_fab.samples = 8
             ao_fab.inputs["Distance"].default_value = 0.070
 
-            # 1. Rich organic chiaroscuro Base Color calibration
+            # 1. Mature Photorealistic 50-Year-Old Human Skin Calibration (CU5 88mm-grade pore, melanin, vein & age character!)
+            tweed_pat = 0.0
+            is_vest_dark = 0.0
             bc_in = bsdf.inputs["Base Color"]
             if bc_in.is_linked:
                 orig_bc = bc_in.links[0].from_socket
                 nt.links.remove(bc_in.links[0])
 
-                # Strongly lift pitch-black baked ear-concha shadows in Tripo albedo toward warm translucent skin (ZERO black ear hole!)
-                orig_skin_lifted = mix_colors(nt, "LIGHTEN", 1.0, orig_bc, (0.30, 0.155, 0.105, 1.0))
+                # Smooth, seamless replacement of any grey/white cuff/temple pixels into clean warm skin (NO hard patch seams in CU1/CU4/kf_16!)
+                sep_obc = nt.nodes.new("ShaderNodeSeparateColor")
+                nt.links.new(orig_bc, sep_obc.inputs["Color"])
+                rg_diff = math_node(nt, "SUBTRACT", sep_obc.outputs["Red"], sep_obc.outputs["Green"])
+                is_low_sat = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, rg_diff, 0.030, 0.140))
+                # Softly normalize raw Tripo bake outliers (dark spots & white cuff bleed) on hands/forearms & temples into smooth living skin!
+                orig_skin_clean = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", is_low_sat, 0.85), orig_bc, (0.38, 0.22, 0.15, 1.0))
+                # Clamp out dark baked speckling/lumps & cuff bleed in raw Tripo texture on hands & forearms (clean unified warm skin!)
+                is_hand_arm = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, d_tzone, 0.28, 0.42))
+                orig_skin_clean = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", is_hand_arm, 0.92), orig_skin_clean, (0.44, 0.23, 0.14, 1.0))
 
-                # Skin: rich natural warm tone with micro-variation, vascular flush & warm translucent SSS!
+                # Natural restrained photorealistic 50-year-old human skin (rich living warmth, ZERO grey plaster desaturation!)
                 hsv_skin = nt.nodes.new("ShaderNodeHueSaturation")
-                hsv_skin.inputs["Hue"].default_value = 0.502
-                hsv_skin.inputs["Saturation"].default_value = 0.92
-                hsv_skin.inputs["Value"].default_value = 0.68
-                nt.links.new(orig_skin_lifted, hsv_skin.inputs["Color"])
+                hsv_skin.inputs["Hue"].default_value = 0.498
+                hsv_skin.inputs["Saturation"].default_value = 0.68
+                hsv_skin.inputs["Value"].default_value = 0.48
+                nt.links.new(orig_skin_clean, hsv_skin.inputs["Color"])
 
-                # Multi-frequency organic epidermal color variation (subtle warm/cool freckles & capillaries, ZERO plastic wax!)
-                mottle_col = mix_colors(nt, "MIX", n_mottle_hi.outputs["Fac"], (0.88, 0.85, 0.85, 1.0), (1.10, 0.95, 0.88, 1.0))
-                skin_c = mix_colors(nt, "MULTIPLY", 0.44, hsv_skin.outputs["Color"], mottle_col)
-                # Natural rosy hemoglobin warmth on cheeks, nose tip, ears, lips, knuckles & fingertips
-                skin_c = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", d_vasc, 0.48), skin_c, (0.52, 0.14, 0.088, 1.0))
-                # Subtle pale pinkish-ivory satin fingernails on dorsal distal fingertips
-                skin_c = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", d_nail, 0.56), skin_c, (0.56, 0.40, 0.34, 1.0))
-                # Animated glabellar frown & brow-socket darkening (0.0 in F14 -> 1.0 in F15/F16!)
+                # Photorealistic 50-year-old multi-zone skin albedo (smooth organic mottling, rosy cheek/nose/knuckle warmth,
+                # cool slate-blue beard shadow, subtle dorsal hand veins — ZERO dark Voronoi spots on hands in CU4!)
+                n_sallow = noise_texture(nt, obj_pos, 14.0, 5.0, 0.60)
+                n_cap = noise_texture(nt, obj_pos, 48.0, 6.0, 0.64)
+                mottle_lo = mix_colors(nt, "MIX", n_sallow.outputs["Fac"], (0.76, 0.72, 0.62, 1.0), (1.12, 0.96, 0.86, 1.0))
+                mottle_hi = mix_colors(nt, "MIX", n_cap.outputs["Fac"], (0.84, 0.78, 0.74, 1.0), (1.10, 0.98, 0.92, 1.0))
+                skin_c = mix_colors(nt, "MULTIPLY", 0.65, hsv_skin.outputs["Color"], mottle_lo)
+                skin_c = mix_colors(nt, "MULTIPLY", 0.45, skin_c, mottle_hi)
+                # Distinct rosy hemoglobin blush on cheeks, nose tip, ears, lips, knuckles & fingertips
+                skin_c = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", d_vasc, 0.56), skin_c, (0.46, 0.085, 0.060, 1.0))
+                # Distinct cool slate-blue 5-o'clock beard shadow along jawline, chin & upper lip!
+                skin_c = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", a_beard, 0.48), skin_c, (0.09, 0.12, 0.16, 1.0))
+                # Subtle whisper-thin desaturated dorsal hand veins ONLY (Multiply 0.14 -> natural anatomy, ZERO smudges!)
+                vein_tint = mix_colors(nt, "MIX", vein_line, (1.0, 1.0, 1.0, 1.0), (0.76, 0.78, 0.85, 1.0))
+                skin_c = mix_colors(nt, "MULTIPLY", 0.16, skin_c, vein_tint)
+                # Subtle facial age-fold shading ONLY (ZERO dark stripes on hands/fingers!)
+                skin_c = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", face_crease, 0.16), skin_c, (0.16, 0.085, 0.062, 1.0))
+                # Clean subtle pinkish-ivory fingernails visually separated from finger skin
+                skin_c = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", d_nail, 0.45), skin_c, (0.44, 0.30, 0.26, 1.0))
+                # Animated glabellar frown & subtle sallow orbital eye-socket depth shading
                 frown_mask = math_node(nt, "MULTIPLY", d_frown, frown_weight.outputs[0])
-                skin_c = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", frown_mask, 0.54), skin_c, (0.16, 0.062, 0.040, 1.0))
-                # Warm reddish-brown crevice AO floor (0.58 minimum -> ZERO black ear cavity, crisp subtle joint folds!)
-                ao_warm = mix_colors(nt, "MIX", ao_skin.outputs["AO"], (0.58, 0.32, 0.22, 1.0), (1.0, 1.0, 1.0, 1.0))
-                skin_c = mix_colors(nt, "MULTIPLY", 0.46, skin_c, ao_warm)
+                skin_c = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", frown_mask, 0.68), skin_c, (0.09, 0.048, 0.030, 1.0))
+                # Crisp warm crevice AO separating fingers, knuckles, eyelids & ear folds (restrained on forearm to avoid dark blotches!)
+                ao_warm = mix_colors(nt, "MIX", ao_skin.outputs["AO"], (0.20, 0.09, 0.06, 1.0), (1.0, 1.0, 1.0, 1.0))
+                skin_c = mix_colors(nt, "MULTIPLY", 0.80, skin_c, ao_warm)
 
-                # Cool charcoal-slate under-scalp beneath the 16,000 silky silver-grey Cycles Hair Curves
+                # Deep warm dark-brown under-scalp matching the 50s wavy brown Cycles Hair Curves!
                 hsv_hair = nt.nodes.new("ShaderNodeHueSaturation")
-                hsv_hair.inputs["Hue"].default_value = 0.50
-                hsv_hair.inputs["Saturation"].default_value = 0.18
-                hsv_hair.inputs["Value"].default_value = 0.28
+                hsv_hair.inputs["Hue"].default_value = 0.49
+                hsv_hair.inputs["Saturation"].default_value = 0.45
+                hsv_hair.inputs["Value"].default_value = 0.10
                 nt.links.new(orig_bc, hsv_hair.inputs["Color"])
 
-                # Crisp matte shirt & tweed vest (Value=0.64 + strong fold AO prevents white sleeve blowout in F16!)
+                # Clean matte woven cotton shirt + NOISE-FREE authentic herringbone tweed vest (eliminates white vest speckles 100%!)
                 hsv_fab = nt.nodes.new("ShaderNodeHueSaturation")
                 hsv_fab.inputs["Hue"].default_value = 0.50
-                hsv_fab.inputs["Saturation"].default_value = 0.88
-                hsv_fab.inputs["Value"].default_value = 0.64
+                hsv_fab.inputs["Saturation"].default_value = 0.78
+                hsv_fab.inputs["Value"].default_value = 0.56
                 nt.links.new(orig_bc, hsv_fab.inputs["Color"])
-                fab_c = mix_colors(nt, "MULTIPLY", 0.72, hsv_fab.outputs["Color"], ao_fab.outputs["AO"])
+                # Deep Storyboard-accurate charcoal-brown herringbone tweed (coarser scale 55/115 -> ZERO moire aliasing in CU2!)
+                sep_tw = nt.nodes.new("ShaderNodeSeparateXYZ")
+                nt.links.new(obj_pos, sep_tw.inputs["Vector"])
+                tw_col_w = nt.nodes.new("ShaderNodeTexWave")
+                tw_col_w.wave_type = "BANDS"
+                tw_col_w.bands_direction = "X"
+                tw_col_w.inputs["Scale"].default_value = 55.0
+                nt.links.new(obj_pos, tw_col_w.inputs["Vector"])
+                tw_diag_a = nt.nodes.new("ShaderNodeTexWave")
+                tw_diag_a.wave_type = "BANDS"
+                tw_diag_a.bands_direction = "DIAGONAL"
+                tw_diag_a.inputs["Scale"].default_value = 115.0
+                tw_diag_a.inputs["Distortion"].default_value = 0.35
+                nt.links.new(obj_pos, tw_diag_a.inputs["Vector"])
+                tw_zig = nt.nodes.new("ShaderNodeCombineXYZ")
+                nt.links.new(math_node(nt, "MULTIPLY", sep_tw.outputs["X"], -1.0), tw_zig.inputs["X"])
+                nt.links.new(sep_tw.outputs["Y"], tw_zig.inputs["Y"])
+                nt.links.new(sep_tw.outputs["Z"], tw_zig.inputs["Z"])
+                tw_diag_b = nt.nodes.new("ShaderNodeTexWave")
+                tw_diag_b.wave_type = "BANDS"
+                tw_diag_b.bands_direction = "DIAGONAL"
+                tw_diag_b.inputs["Scale"].default_value = 115.0
+                tw_diag_b.inputs["Distortion"].default_value = 0.35
+                nt.links.new(tw_zig.outputs["Vector"], tw_diag_b.inputs["Vector"])
+                tw_col_mask = math_node(nt, "GREATER_THAN", tw_col_w.outputs["Fac"], 0.5)
+                tw_herring = math_node(
+                    nt, "ADD",
+                    math_node(nt, "MULTIPLY", tw_diag_a.outputs["Fac"], tw_col_mask),
+                    math_node(nt, "MULTIPLY", tw_diag_b.outputs["Fac"], math_node(nt, "SUBTRACT", 1.0, tw_col_mask)),
+                )
+                tw_slub = noise_texture(nt, obj_pos, 240.0, 5.0, 0.62)
+                tweed_pat = math_node(nt, "ADD", math_node(nt, "MULTIPLY", tw_herring, 0.72), math_node(nt, "MULTIPLY", tw_slub.outputs["Fac"], 0.28))
+                sep_fab = nt.nodes.new("ShaderNodeSeparateColor")
+                nt.links.new(orig_bc, sep_fab.inputs["Color"])
+                is_vest_dark = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, sep_fab.outputs["Red"], 0.44, 0.62))
+                # Rich dark Storyboard charcoal-brown herringbone tweed (deep espresso-brown wool, ZERO pale grey sheen!)
+                tweed_clean = mix_colors(nt, "MIX", tweed_pat, (0.014, 0.008, 0.005, 1.0), (0.040, 0.025, 0.015, 1.0))
+                vest_blended = mix_colors(nt, "MIX", 0.98, hsv_fab.outputs["Color"], tweed_clean)
+                shirt_clean = mix_colors(nt, "MIX", 0.96, hsv_fab.outputs["Color"], (0.60, 0.56, 0.50, 1.0))
+                fab_weave_mod = mix_colors(nt, "MIX", is_vest_dark, shirt_clean, vest_blended)
+                # Restrained fabric AO (0.42) so ZERO dark blotches or crease specks appear on white shirt or lower vest!
+                fab_c = mix_colors(nt, "MULTIPLY", 0.42, fab_weave_mod, ao_fab.outputs["AO"])
 
-                bc1 = mix_colors(nt, "MIX", m_skin, fab_c, skin_c)
-                bc_final = mix_colors(nt, "MIX", m_hair, bc1, hsv_hair.outputs["Color"])
+                # Exact normalized 3-region blend: when m_fab == 0 (all skin/hair & feathered hairline/ear borders),
+                # ZERO white shirt fab_c can EVER leak into ear canals, sideburns, or hairline!
+                sh_sum = math_node(nt, "MAXIMUM", math_node(nt, "ADD", m_skin, m_hair), 1e-4)
+                hair_ratio = math_node(nt, "DIVIDE", m_hair, sh_sum)
+                skin_hair_c = mix_colors(nt, "MIX", hair_ratio, skin_c, hsv_hair.outputs["Color"])
+                bc_final = mix_colors(nt, "MIX", m_fab, skin_hair_c, fab_c)
                 nt.links.new(bc_final, bc_in)
 
-            # 2. Spatially varying Roughness (T-zone oily ~0.34 vs matte cheeks/arms ~0.56 + fine pore variation; matte fabric 0.90!)
+            # 2. High-Contrast Realistic Human Skin Roughness (glossy sebum T-zone 0.28 vs satin cheeks/arms 0.54 -> eliminates uniform clay sheen!)
             r_in = bsdf.inputs["Roughness"]
             if r_in.is_linked:
                 nt.links.remove(r_in.links[0])
-            r_skin_base = math_node(nt, "SUBTRACT", 0.58, math_node(nt, "MULTIPLY", d_tzone, 0.22))
-            r_skin_var = math_node(nt, "ADD", r_skin_base, math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", n_mottle_hi.outputs["Fac"], 0.5), 0.14))
-            # Nails slightly smoother (0.28)
-            r_skin = math_node(nt, "SUBTRACT", r_skin_var, math_node(nt, "MULTIPLY", d_nail, 0.20))
-            r_sh = math_node(nt, "ADD", math_node(nt, "MULTIPLY", m_skin, r_skin), math_node(nt, "MULTIPLY", m_hair, 0.78))
-            r_all = math_node(nt, "ADD", r_sh, math_node(nt, "MULTIPLY", m_fab, 0.90))
+            r_skin_base = math_node(nt, "SUBTRACT", 0.54, math_node(nt, "MULTIPLY", d_tzone, 0.26))
+            r_skin_var = math_node(nt, "ADD", r_skin_base, math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", n_cap.outputs["Fac"], 0.5), 0.16))
+            r_skin = math_node(nt, "SUBTRACT", r_skin_var, math_node(nt, "MULTIPLY", d_nail, 0.26))
+            r_sh = math_node(nt, "ADD", math_node(nt, "MULTIPLY", m_skin, r_skin), math_node(nt, "MULTIPLY", m_hair, 0.88))
+            r_all = math_node(nt, "ADD", r_sh, math_node(nt, "MULTIPLY", m_fab, 0.96))
             r_eye = math_node(nt, "MULTIPLY", r_all, math_node(nt, "SUBTRACT", 1.0, math_node(nt, "MULTIPLY", m_eye, 0.92)))
             nt.links.new(r_eye, r_in)
 
-            bsdf.inputs["Specular IOR Level"].default_value = 0.36
+            # Physical skin specular (0.52) catching crisp T-zone highlights vs pure matte cloth (0.01)
+            nt.links.new(math_node(nt, "ADD", math_node(nt, "MULTIPLY", m_skin, 0.52), math_node(nt, "MULTIPLY", m_fab, 0.01)), bsdf.inputs["Specular IOR Level"])
 
-            # 3. Living Random Walk SSS strictly on Skin (0.48 with deeper warm red radius = glowing ears, nostrils & living skin!)
+            # 3. Physically Accurate Random Walk SSS (Weight=0.22, Scale=0.0055, Radius=(1.0, 0.40, 0.25) -> supple living skin!)
             if "Subsurface Weight" in bsdf.inputs:
                 if hasattr(bsdf, "subsurface_method"):
                     bsdf.subsurface_method = "RANDOM_WALK"
-                nt.links.new(math_node(nt, "MULTIPLY", m_skin, 0.48), bsdf.inputs["Subsurface Weight"])
+                nt.links.new(math_node(nt, "MULTIPLY", m_skin, 0.22), bsdf.inputs["Subsurface Weight"])
             if "Subsurface Scale" in bsdf.inputs:
-                bsdf.inputs["Subsurface Scale"].default_value = 0.018
+                bsdf.inputs["Subsurface Scale"].default_value = 0.0055
             if "Subsurface Radius" in bsdf.inputs:
-                bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.40, 0.22)
+                bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.40, 0.25)
 
             if "Anisotropic" in bsdf.inputs:
                 nt.links.new(math_node(nt, "MULTIPLY", m_hair, 0.45), bsdf.inputs["Anisotropic"])
             if "Sheen Weight" in bsdf.inputs:
-                sheen_w = math_node(nt, "ADD", math_node(nt, "MULTIPLY", m_fab, 0.78), math_node(nt, "MULTIPLY", m_skin, 0.06))
+                # Keep Sheen 0.0 on dark vest so white sheen never washes charcoal-brown wool into pale grey!
+                sheen_w = math_node(nt, "MULTIPLY", m_skin, 0.04)
                 nt.links.new(sheen_w, bsdf.inputs["Sheen Weight"])
             if "Coat Weight" in bsdf.inputs:
-                # Glossy wet catchlight on eyes + natural sebum oil sheen on forehead/nose T-zone + satin fingernails!
-                tzone_sebum = math_node(nt, "MULTIPLY", math_node(nt, "MULTIPLY", m_skin, d_tzone), 0.16)
-                coat_w = math_node(nt, "MAXIMUM", math_node(nt, "MULTIPLY", m_eye, 1.0), math_node(nt, "MAXIMUM", math_node(nt, "MULTIPLY", d_nail, 0.42), tzone_sebum))
+                tzone_sebum = math_node(nt, "MULTIPLY", math_node(nt, "MULTIPLY", m_skin, d_tzone), 0.24)
+                coat_w = math_node(nt, "MAXIMUM", math_node(nt, "MULTIPLY", m_eye, 1.0), math_node(nt, "MAXIMUM", math_node(nt, "MULTIPLY", d_nail, 0.60), tzone_sebum))
                 nt.links.new(coat_w, bsdf.inputs["Coat Weight"])
-                bsdf.inputs["Coat Roughness"].default_value = 0.24
+                bsdf.inputs["Coat Roughness"].default_value = 0.22
 
-            # 4. High-Resolution Multi-Region Micro-Bump (true 1.2mm skin pores + knuckle/tendon folds + fine 1.6mm wool tweed weave!)
-            n_pore = noise_texture(nt, obj_pos, 1350.0, 6.0, 0.66)
-            n_crease = noise_texture(nt, obj_pos, 260.0, 5.0, 0.62)
-            n_fab = noise_texture(nt, obj_pos, 1150.0, 6.0, 0.72)
+            # 4. Delicate Zone-Masked Real-Scale Skin Pores (masked strongest on nose/cheeks/forehead d_tzone -> ZERO uniform crumpled clay!)
+            vor_pore = nt.nodes.new("ShaderNodeTexVoronoi")
+            vor_pore.feature = "F1"
+            vor_pore.inputs["Scale"].default_value = 520.0
+            nt.links.new(obj_pos, vor_pore.inputs["Vector"])
+            n_pore = noise_texture(nt, obj_pos, 260.0, 7.0, 0.66)
 
-            skin_h = math_node(
-                nt, "ADD",
-                math_node(nt, "MULTIPLY", n_pore.outputs["Fac"], 0.48),
-                math_node(nt, "MULTIPLY", n_crease.outputs["Fac"], 0.34),
+            # Soft, natural micro-skin relief (subtle pores on face T-zone; ultra-smooth supple hands & forearms -> ZERO plaster lumps!)
+            pore_zone_w = math_node(nt, "ADD", 0.08, math_node(nt, "MULTIPLY", d_tzone, 0.92))
+            skin_micro = math_node(
+                nt, "MULTIPLY", pore_zone_w,
+                math_node(nt, "ADD", math_node(nt, "MULTIPLY", vor_pore.outputs["Distance"], 0.55),
+                          math_node(nt, "MULTIPLY", n_pore.outputs["Fac"], 0.45)),
             )
+            # Ultra-gentle dorsal vein relief (+0.04) & ZERO clay-groove knuckle cutouts so fingers look supple & smooth in CU3!
+            skin_anat = math_node(nt, "MULTIPLY", vein_line, 0.04)
+            skin_h = math_node(nt, "ADD", skin_micro, skin_anat)
             h_comb = math_node(
                 nt, "ADD",
                 math_node(nt, "MULTIPLY", skin_h, m_skin),
-                math_node(nt, "MULTIPLY", n_fab.outputs["Fac"], math_node(nt, "MULTIPLY", m_fab, 0.36)),
+                math_node(nt, "MULTIPLY", tweed_pat, math_node(nt, "MULTIPLY", math_node(nt, "MULTIPLY", m_fab, is_vest_dark), 0.45)),
             )
 
             norm_in = bsdf.inputs["Normal"]
             base_norm = norm_in.links[0].from_socket if norm_in.is_linked else None
             for node in nt.nodes:
                 if node.type == "NORMAL_MAP":
-                    node.inputs["Strength"].default_value = 0.56
+                    node.inputs["Strength"].default_value = 0.0
             bump = nt.nodes.new("ShaderNodeBump")
-            bump.inputs["Strength"].default_value = 0.58
-            bump.inputs["Distance"].default_value = 0.0018
+            bump.inputs["Strength"].default_value = 0.26
+            bump.inputs["Distance"].default_value = 0.00055
             nt.links.new(h_comb, bump.inputs["Height"])
             if base_norm is not None:
                 nt.links.new(base_norm, bump.inputs["Normal"])
@@ -1192,6 +1650,22 @@ def _pose_engineer_frame(
         pelv_w + eng_fwd * 0.45 - eng_left * 0.16 + Vector((0.0, 0.0, -0.05)),
     )
 
+    def _clamp_dir_to_forearm(side: str, desired_dir: Vector, max_bend_deg: float = 22.0) -> Vector:
+        """Anatomical wrist guard: prevents unnatural 'broken wrist' kinks by clamping hand direction within max_bend_deg of forearm!"""
+        bpy.context.view_layer.update()
+        f_pb = arm.pose.bones[f"{side}_Forearm"]
+        h_pb = arm.pose.bones[f"{side}_Hand"]
+        fore_dir = ((arm.matrix_world @ h_pb.head) - (arm.matrix_world @ f_pb.head)).normalized()
+        want = desired_dir.normalized()
+        dot_v = max(-1.0, min(1.0, fore_dir.dot(want)))
+        ang = math.degrees(math.acos(dot_v))
+        if ang <= max_bend_deg or ang < 1e-3:
+            return want
+        axis = fore_dir.cross(want)
+        if axis.length < 1e-5:
+            return fore_dir
+        return (Quaternion(axis.normalized(), math.radians(max_bend_deg)) @ fore_dir).normalized()
+
     def _solve_clamped_arm(
         side: str,
         wrist_target: Vector,
@@ -1202,17 +1676,17 @@ def _pose_engineer_frame(
         min_z_surface: float,
         *,
         settle_down: bool = True,
+        max_wrist_deg: float = 17.0,
     ) -> Vector:
-        """Bidirectional physical contact solver: lifts if clipping (< min_z_surface) AND lowers if floating
-        (> min_z_surface + 0.0018) so hands physically kiss the desk/blueprint within 0.5-1.8mm and cast real contact shadows!
-        """
+        """Bidirectional physical contact solver + strict anatomical wrist-angle guard (<= 17 deg -> ZERO broken wrists!)."""
         t = wrist_target.copy()
         for _ in range(7):
             _solve_2bone_ik_world(
                 arm, f"{side}_Upperarm", f"{side}_Forearm", f"{side}_Hand",
                 t, pole_w, forearm_palm_hint=palm_dir, side=side,
             )
-            _orient_hand_world(arm, side, finger_dir, palm_dir)
+            safe_fdir = _clamp_dir_to_forearm(side, finger_dir, max_bend_deg=max_wrist_deg)
+            _orient_hand_world(arm, side, safe_fdir, palm_dir)
             finger_fn()
             bpy.context.view_layer.update()
             mz = _min_hand_mesh_z(mesh_obj, side, include_forearm=False)
@@ -1304,6 +1778,7 @@ def _pose_engineer_frame(
             "R", wrist_init, elbow_pole,
             finger_dir=finger_dir, palm_dir=palm_dir,
             finger_fn=_tripod_fingers, min_z_surface=bp_top_z + 0.001, settle_down=True,
+            max_wrist_deg=16.0,
         )
         bpy.context.view_layer.update()
 
@@ -1317,17 +1792,16 @@ def _pose_engineer_frame(
         r_idx_knuckle = arm.matrix_world @ arm.pose.bones["R_Index1"].head
         r_thb_mid = arm.matrix_world @ arm.pose.bones["R_Thumb2"].head
 
-        # Place pencil barrel DIRECTLY between Index tip, Thumb tip & Mid side with 2.4-3.2cm of exposed tip kissing paper!
+        # Place pencil barrel cleanly with 4.2cm of exposed sharpened cedar wood cone & black graphite tip ahead of index finger!
         pinch_pt = 0.44 * idx_tip + 0.24 * mid_side + 0.32 * r_thb_tip + palm_w * 0.003
-        # Ensure pinch_pt sits cleanly ~2.4cm above paper so the tapered cedar cone & black graphite tip are 100% VISIBLE!
-        if pinch_pt.z < bp_top_z + 0.022:
-            pinch_pt.z = bp_top_z + 0.022
+        if pinch_pt.z < bp_top_z + 0.036:
+            pinch_pt.z = bp_top_z + 0.036
         web_pt = 0.52 * r_idx_knuckle + 0.48 * r_thb_mid + radial_w * 0.026 + dorsal_w * 0.010
         shaft_dir = (web_pt - pinch_pt).normalized()
         if preferred_shaft_dir is not None:
             shaft_dir = (shaft_dir * 0.14 + preferred_shaft_dir.normalized() * 0.86).normalized()
         t_paper = (pinch_pt.z - (bp_top_z + 0.0002)) / max(0.35, shaft_dir.z)
-        t_paper = max(0.024, min(0.052, t_paper))
+        t_paper = max(0.040, min(0.062, t_paper))
         tip_pos = pinch_pt - shaft_dir * t_paper
         tip_pos.z = bp_top_z + 0.0002
         print(
@@ -1362,13 +1836,16 @@ def _pose_engineer_frame(
             flush=True,
         )
 
-        # Distinct clenched thoughtful FIST positioned cleanly FORWARD under chin tip (1.8cm clear of throat, showing 3 stepped knuckles!)
-        chin_under = head_pos + face_fwd * 0.094 - face_up * 0.056
-        l_wrist = chin_under - Vector((0.0, 0.0, 0.068)) + face_left * 0.030 - face_fwd * 0.008
-        l_elbow_pole = Vector((0.36, 0.30, DESK_TOP_Z - 0.14))
+        # Distinct clenched thoughtful FIST tucked slightly lower under chin tip so lips & chin profile stay cleanly visible!
+        chin_under = head_pos + face_fwd * 0.090 - face_up * 0.070
+        l_wrist = chin_under - Vector((0.0, 0.0, 0.068)) + face_left * 0.024 - face_fwd * 0.006
+        l_elbow_pole = Vector((0.39, 0.41, DESK_TOP_Z - 0.10))
 
         def _f14_left_fist() -> None:
-            # Stepped 3-knuckle clenched fist profile clearly separated from chin & neck!
+            # Stepped 3-knuckle clenched fist profile (slightly scaled 0.90 to match natural head-to-fist proportion!)
+            lh_pb = arm.pose.bones.get("L_Hand")
+            if lh_pb is not None:
+                lh_pb.scale = (0.90, 0.90, 0.90)
             for f, c, sp in (
                 ("Index", (88, 104, 86), 3.0),
                 ("Mid", (96, 108, 90), 0.0),
@@ -1380,15 +1857,15 @@ def _pose_engineer_frame(
 
         _solve_clamped_arm(
             "L", l_wrist, l_elbow_pole,
-            finger_dir=(face_left * 0.55 - face_fwd * 0.65 + face_up * 0.52).normalized(),
-            palm_dir=(-face_fwd * 0.72 - face_left * 0.68).normalized(),
+            finger_dir=(face_up * 0.80 + face_left * 0.34 - face_fwd * 0.24).normalized(),
+            palm_dir=(-face_fwd * 0.78 - face_left * 0.56).normalized(),
             finger_fn=_f14_left_fist,
-            min_z_surface=DESK_TOP_Z + 0.001, settle_down=False,
+            min_z_surface=DESK_TOP_Z + 0.001, settle_down=False, max_wrist_deg=15.0,
         )
 
-        # Right forearm & relaxed open hand resting comfortably BENT beside blueprint (natural arm length, NOT stretched!)
-        r_wrist = Vector((0.23, 0.48, DESK_TOP_Z + 0.022))
-        r_pole = Vector((0.52, 0.72, DESK_TOP_Z + 0.06))
+        # Right forearm & relaxed open hand resting comfortably BENT beside blueprint (straight wrist!)
+        r_wrist = Vector((0.23, 0.48, DESK_TOP_Z + 0.018))
+        r_pole = Vector((0.52, 0.68, DESK_TOP_Z + 0.035))
 
         def _f14_right_rest() -> None:
             for f, c, sp in (
@@ -1402,10 +1879,10 @@ def _pose_engineer_frame(
 
         _solve_clamped_arm(
             "R", r_wrist, r_pole,
-            finger_dir=Vector((-0.96, 0.14, -0.02)).normalized(),
+            finger_dir=Vector((-0.94, 0.28, -0.02)).normalized(),
             palm_dir=Vector((0.0, 0.0, -1.0)),
             finger_fn=_f14_right_rest,
-            min_z_surface=DESK_TOP_Z + 0.001, settle_down=True,
+            min_z_surface=DESK_TOP_Z + 0.001, settle_down=True, max_wrist_deg=15.0,
         )
 
     elif mode == "drafting_f15":
@@ -1430,22 +1907,20 @@ def _pose_engineer_frame(
                 _curl_finger_local(arm, "L", f, *c, splay_deg=sp)
             _flatten_thumb_dorsal(arm, "L")
 
-        # Frame 15 (Storyboard F15): UNOBSTRUCTED 3-FINGER TRIPOD GRIP!
-        # Right hand grips slanted ~50 deg yellow pencil on the LEFT/ROCKET side of the vertical antique brass ruler
-        # (X ~ +0.18, completely unobstructed from camera!), while Left hand rests FLAT strictly to the RIGHT
-        # (wrist X=+0.43, fingertips X >= +0.28 -> 15cm clear of camera-to-pencil sightline — ZERO occlusion!).
+        # Frame 15 (Storyboard F15): UNOBSTRUCTED 3-FINGER TRIPOD GRIP with STRAIGHT anatomical wrists!
+        # Lowered elbow poles (+0.045..+0.055) let both forearms glide smoothly into the hands without downward wrist kinks!
         _solve_clamped_arm(
-            "L", Vector((0.43, 0.30, bp_top_z + 0.018)), Vector((0.64, 0.12, DESK_TOP_Z + 0.10)),
-            finger_dir=Vector((-0.82, 0.56, -0.02)).normalized(),
+            "L", Vector((0.43, 0.30, bp_top_z + 0.016)), Vector((0.64, 0.14, DESK_TOP_Z + 0.045)),
+            finger_dir=Vector((-0.82, 0.57, -0.04)).normalized(),
             palm_dir=Vector((0.0, 0.0, -1.0)),
             finger_fn=_f15_left_flat,
-            min_z_surface=bp_top_z + 0.0005, settle_down=True,
+            min_z_surface=bp_top_z + 0.0005, settle_down=True, max_wrist_deg=15.0,
         )
         pencil_pose = _solve_natural_drafting_right(
-            wrist_init=Vector((0.18, 0.55, bp_top_z + 0.036)),
-            elbow_pole=Vector((0.50, 0.80, DESK_TOP_Z + 0.14)),
-            finger_dir=Vector((-0.78, -0.50, -0.37)).normalized(),
-            palm_dir=Vector((-0.28, -0.62, -0.73)).normalized(),
+            wrist_init=Vector((0.18, 0.54, bp_top_z + 0.032)),
+            elbow_pole=Vector((0.52, 0.76, DESK_TOP_Z + 0.055)),
+            finger_dir=Vector((-0.84, -0.50, -0.20)).normalized(),
+            palm_dir=Vector((-0.26, -0.60, -0.76)).normalized(),
             bp_top_z=bp_top_z,
             preferred_shaft_dir=Vector((0.64, 0.16, 0.75)).normalized(),
         )
@@ -1462,29 +1937,34 @@ def _pose_engineer_frame(
         _aim_head_world((look_pt16 - head_w16).normalized(), roll_deg=1.5, neck_share=0.40)
 
         def _f16_left_flat() -> None:
+            # Relaxed, gracefully closed fingers steadying the paper (ZERO wide starfish splay!)
             for f, c, sp in (
-                ("Index", (5, 7, 3), 5.0),
-                ("Mid", (6, 8, 4), 1.5),
-                ("Ring", (8, 10, 5), -2.0),
-                ("Pinky", (10, 11, 6), -4.5),
+                ("Index", (6, 8, 4), 2.0),
+                ("Mid", (7, 9, 4), 0.5),
+                ("Ring", (9, 11, 5), -1.0),
+                ("Pinky", (11, 12, 6), -2.5),
             ):
                 _curl_finger_local(arm, "L", f, *c, splay_deg=sp)
+                for seg_i in (1, 2, 3):
+                    fpb = arm.pose.bones.get(f"L_{f}{seg_i}")
+                    if fpb is not None:
+                        fpb.scale = (0.86, 0.96, 0.86)
             _flatten_thumb_dorsal(arm, "L")
 
-        # Place left hand cleanly on lower-left paper margin (X ~ -0.14, Y ~ 0.22) so S-IC & STA 0.0 stay 100% UNOBSTRUCTED!
+        # Place left hand cleanly on lower-left paper margin (off STA 0.0!) with straight flat anatomical wrist!
         _solve_clamped_arm(
-            "L", Vector((-0.02, 0.16, bp_top_z + 0.018)), Vector((0.40, 0.04, DESK_TOP_Z + 0.10)),
-            finger_dir=Vector((-0.82, 0.56, -0.02)).normalized(),
+            "L", Vector((0.06, 0.09, bp_top_z + 0.016)), Vector((0.46, 0.00, DESK_TOP_Z + 0.045)),
+            finger_dir=Vector((-0.94, 0.33, -0.04)).normalized(),
             palm_dir=Vector((0.0, 0.0, -1.0)),
             finger_fn=_f16_left_flat,
-            min_z_surface=bp_top_z + 0.0005, settle_down=True,
+            min_z_surface=bp_top_z + 0.0005, settle_down=True, max_wrist_deg=15.0,
         )
-        # Shift drafting right hand slightly lower-right in F16 so S-II / STA 3458.0 / STA 2184.0 labels stay 100% UNOBSTRUCTED!
+        # Position drafting right hand & ruler cleanly to right of STA 2184.0 / STA 0.0 so ZERO blueprint labels are clipped!
         pencil_pose = _solve_natural_drafting_right(
-            wrist_init=Vector((0.28, 0.44, bp_top_z + 0.036)),
-            elbow_pole=Vector((0.56, 0.72, DESK_TOP_Z + 0.14)),
-            finger_dir=Vector((-0.78, -0.48, -0.39)).normalized(),
-            palm_dir=Vector((-0.28, -0.66, -0.70)).normalized(),
+            wrist_init=Vector((0.32, 0.44, bp_top_z + 0.032)),
+            elbow_pole=Vector((0.60, 0.70, DESK_TOP_Z + 0.055)),
+            finger_dir=Vector((-0.83, -0.52, -0.20)).normalized(),
+            palm_dir=Vector((-0.26, -0.62, -0.74)).normalized(),
             bp_top_z=bp_top_z,
             preferred_shaft_dir=Vector((0.60, 0.22, 0.77)).normalized(),
         )
@@ -1521,10 +2001,22 @@ def _pose_engineer_frame(
     bpy.context.view_layer.update()
     _keyframe_all_pose_bones(arm, frame)
 
-    # Report exact anti-clipping verification!
+    # Report exact anti-clipping & anatomical wrist-angle verification!
     mz_l = _min_hand_mesh_z(mesh_obj, "L", include_forearm=False)
     mz_r = _min_hand_mesh_z(mesh_obj, "R", include_forearm=False)
-    print(f"[S04 POSE {mode:14s}] f={frame:03d} minZ_L={mz_l:.4f} minZ_R={mz_r:.4f} (desk={DESK_TOP_Z:.3f})", flush=True)
+    def _wrist_bend_deg(side: str) -> float:
+        f_pb = arm.pose.bones[f"{side}_Forearm"]
+        h_pb = arm.pose.bones[f"{side}_Hand"]
+        m_pb = arm.pose.bones[f"{side}_Mid1"]
+        v_fore = ((arm.matrix_world @ h_pb.head) - (arm.matrix_world @ f_pb.head)).normalized()
+        v_hand = ((arm.matrix_world @ m_pb.head) - (arm.matrix_world @ h_pb.head)).normalized()
+        return math.degrees(math.acos(max(-1.0, min(1.0, v_fore.dot(v_hand)))))
+    wb_l, wb_r = _wrist_bend_deg("L"), _wrist_bend_deg("R")
+    print(
+        f"[S04 POSE {mode:14s}] f={frame:03d} minZ_L={mz_l:.4f} minZ_R={mz_r:.4f} (desk={DESK_TOP_Z:.3f}) "
+        f"[S04 WRIST] L_bend={wb_l:.1f}deg R_bend={wb_r:.1f}deg",
+        flush=True,
+    )
 
     out_info: dict[str, Any] = {
         "head": (arm.matrix_world @ arm.pose.bones["Head"].head).copy(),
@@ -1572,7 +2064,7 @@ def build_workshop(
     )
     mat_desk_top = _make_wood_material(
         "Mat_WS_MahoganyDesk", (0.048, 0.015, 0.005), (0.145, 0.046, 0.014),
-        roughness=0.22, grain_scale=4.2, bump_strength=0.045, coat=0.68, coat_roughness=0.14,
+        roughness=0.28, grain_scale=4.2, bump_strength=0.055, coat=0.42, coat_roughness=0.26,
     )
     mat_floor = _make_wood_material("Mat_WS_Floor", (0.025, 0.011, 0.004), (0.060, 0.026, 0.010), roughness=0.50, grain_scale=3.5, coat=0.12)
     mat_wall_plaster = _make_pbr_solid("Mat_WS_WallPlaster", (0.048, 0.036, 0.026), roughness=0.84, noise_scale=12.0, bump_strength=0.06)
@@ -1684,7 +2176,52 @@ def build_workshop(
     _add_box("WS_Win_JambL", ws_root, (-1.53, y_win - 0.02, 0.5 * (z_sill + z_head)), (0.09, 0.22, z_head - z_sill), mat_walnut, bevel_w=0.004)
     _add_box("WS_Win_JambR", ws_root, (+1.53, y_win - 0.02, 0.5 * (z_sill + z_head)), (0.09, 0.22, z_head - z_sill), mat_walnut, bevel_w=0.004)
 
-    # --- 2. Left Wooden Bookshelf (9 o'clock, holding 3 rocket models & antique leather books) ---
+    # --- 1b. Realistic Architectural Triple Study Window Glass Panes (Warm interior Fresnel reflections!) ---
+    # Hidden for f < 36 while camera pulls smoothly through the open window from Scene 3 ocean; enabled f >= 36!
+    mat_win_glass = bpy.data.materials.new("Mat_WS_WindowGlass")
+    mat_win_glass.use_nodes = True
+    gnt = mat_win_glass.node_tree
+    gnt.nodes.clear()
+    gout = gnt.nodes.new("ShaderNodeOutputMaterial")
+    g_transp = gnt.nodes.new("ShaderNodeBsdfTransparent")
+    g_transp.inputs["Color"].default_value = (0.98, 0.99, 1.0, 1.0)
+    g_gloss = gnt.nodes.new("ShaderNodeBsdfGlossy")
+    g_gloss.inputs["Color"].default_value = (1.0, 0.96, 0.90, 1.0)
+    g_gloss.inputs["Roughness"].default_value = 0.018
+    # Subtle antique hand-blown window pane waviness so interior lamp & study woodwork reflect authentically!
+    g_pos = gnt.nodes.new("ShaderNodeNewGeometry").outputs["Position"]
+    g_wave = noise_texture(gnt, g_pos, 1.8, 3.0, 0.45)
+    g_bump = gnt.nodes.new("ShaderNodeBump")
+    g_bump.inputs["Strength"].default_value = 0.016
+    g_bump.inputs["Distance"].default_value = 0.003
+    gnt.links.new(g_wave.outputs["Fac"], g_bump.inputs["Height"])
+    gnt.links.new(g_bump.outputs["Normal"], g_gloss.inputs["Normal"])
+    # Crisp authentic architectural window glass reflection (~5.5% base + Fresnel glazing sheen -> unmistakable glass panes, ZERO ghost man!)
+    g_fres = gnt.nodes.new("ShaderNodeFresnel")
+    g_fres.inputs["IOR"].default_value = 1.52
+    gnt.links.new(g_bump.outputs["Normal"], g_fres.inputs["Normal"])
+    refl_fac = math_node(gnt, "MAXIMUM", 0.055, math_node(gnt, "MULTIPLY", g_fres.outputs["Fac"], 0.36))
+    g_mix = gnt.nodes.new("ShaderNodeMixShader")
+    gnt.links.new(refl_fac, g_mix.inputs[0])
+    gnt.links.new(g_transp.outputs["BSDF"], g_mix.inputs[1])
+    gnt.links.new(g_gloss.outputs["BSDF"], g_mix.inputs[2])
+    gnt.links.new(g_mix.outputs["Shader"], gout.inputs["Surface"])
+
+    win_glass_objs: list[Any] = []
+    for p_idx, (px, pw) in enumerate(((-1.155, 0.66), (0.0, 1.46), (+1.155, 0.66))):
+        bpy.ops.mesh.primitive_plane_add(size=1.0, location=(px, y_win + 0.02, 0.5 * (z_sill + z_head)))
+        gp = bpy.context.active_object
+        gp.name = f"WS_WindowGlass_{p_idx}"
+        gp.scale = (pw, z_head - z_sill, 1.0)
+        gp.rotation_euler = (math.radians(90.0), 0.0, 0.0)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        gp.data.materials.append(mat_win_glass)
+        gp.visible_shadow = False
+        gp.parent = ws_root
+        set_keys(gp, "hide_render", ((1, True), (35, True), (36, False), (frames["f_end"], False)))
+        win_glass_objs.append(gp)
+
+    # --- 2. Left Wooden Bookshelf (9 o'clock, holding 3 rocket models & Tripo 4K PBR Antique Leather Books!) ---
     shelf_x = -1.18
     _add_box("WS_Shelf_Back", ws_root, (shelf_x - 0.22, 1.08, 1.40), (0.05, 1.18, 2.75), mat_walnut, bevel_w=0.003)
     _add_box("WS_Shelf_SideN", ws_root, (shelf_x, 1.64, 1.40), (0.48, 0.05, 2.75), mat_walnut, bevel_w=0.004)
@@ -1692,44 +2229,109 @@ def build_workshop(
     for s_idx, sz in enumerate((0.82, 1.24, 1.88, 2.34)):
         _add_box(f"WS_Shelf_Board_{s_idx}", ws_root, (shelf_x + 0.02, 1.07, sz), (0.46, 1.10, 0.036), mat_walnut, bevel_w=0.004)
 
-    book_palette = (
-        (0.16, 0.055, 0.022), (0.08, 0.05, 0.024), (0.20, 0.075, 0.028),
-        (0.05, 0.075, 0.040), (0.12, 0.038, 0.018),
+    # Load Tripo HD v3.5 4K PBR antique embossed leather books row ONCE, harmonize its leather palette to match
+    # the rich aged brown/burgundy/gilt desk books (`workshop_books`), & instance cleanly across left & right shelves!
+    book_row_src = load_tripo_asset(
+        "shelf_books_row_4k", name="WS_Tripo_BooksRow_Master",
+        target_height=0.28, ground_z=True, center_xy=True, tripo_dir=tripo_dir,
     )
-    book_mats = [_make_pbr_solid(f"Mat_WS_BookSpine_{i}", c, roughness=0.58, noise_scale=35.0, bump_strength=0.05) for i, c in enumerate(book_palette)]
-    for shelf_z, y_start, count in ((0.84, 0.56, 14), (1.26, 0.56, 6), (1.90, 0.56, 14)):
-        cur_y = y_start
-        for bi in range(count):
-            bw = 0.032 + (bi % 3) * 0.009
-            bh = 0.24 + ((bi * 7) % 5) * 0.022
-            bd = 0.19 + (bi % 2) * 0.02
-            _add_box(
-                f"WS_Book_{int(shelf_z*100)}_{bi}", ws_root,
-                (shelf_x - 0.05, cur_y + bw * 0.5, shelf_z + bh * 0.5 + 0.018),
-                (bd, bw - 0.003, bh),
-                book_mats[(bi + int(shelf_z * 10)) % len(book_mats)],
-                bevel_w=0.0025,
-            )
-            cur_y += bw
+    book_row_src["root"].parent = ws_root
+    # Harmonize primary red/green/blue book covers into cohesive 1950s aged antique mahogany/oxblood/olive leather + gleaming gold bands!
+    for bm_obj in book_row_src["meshes"]:
+        for bmat in bm_obj.data.materials:
+            if not bmat or not bmat.use_nodes:
+                continue
+            bnt_bk = bmat.node_tree
+            bbsdf_bk = next((n for n in bnt_bk.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if bbsdf_bk is None:
+                continue
+            bc_bk = bbsdf_bk.inputs["Base Color"]
+            if bc_bk.is_linked:
+                orig_bk = bc_bk.links[0].from_socket
+                bnt_bk.links.remove(bc_bk.links[0])
+                hsv_bk = bnt_bk.nodes.new("ShaderNodeHueSaturation")
+                hsv_bk.inputs["Hue"].default_value = 0.49
+                hsv_bk.inputs["Saturation"].default_value = 0.85
+                hsv_bk.inputs["Value"].default_value = 0.44
+                bnt_bk.links.new(orig_bk, hsv_bk.inputs["Color"])
+                aged_bk = mix_colors(bnt_bk, "MULTIPLY", 0.65, hsv_bk.outputs["Color"], (0.62, 0.40, 0.20, 1.0))
+                # Subtle antique brown/burgundy/olive leather + 2 refined gilt-tooling bands (NOT striped boxes!)
+                bk_gen = bnt_bk.nodes.new("ShaderNodeTexCoord").outputs["Generated"]
+                bk_sep = bnt_bk.nodes.new("ShaderNodeSeparateXYZ")
+                bnt_bk.links.new(bk_gen, bk_sep.inputs["Vector"])
+                gilt_hi = math_node(bnt_bk, "SUBTRACT", 1.0, map_texture(bnt_bk, math_node(bnt_bk, "ABSOLUTE", math_node(bnt_bk, "SUBTRACT", bk_sep.outputs["Z"], 0.80), 0.0), 0.012, 0.022))
+                gilt_lo = math_node(bnt_bk, "SUBTRACT", 1.0, map_texture(bnt_bk, math_node(bnt_bk, "ABSOLUTE", math_node(bnt_bk, "SUBTRACT", bk_sep.outputs["Z"], 0.22), 0.0), 0.012, 0.022))
+                is_gilt = math_node(bnt_bk, "MAXIMUM", gilt_hi, gilt_lo)
+                aged_gilt = mix_colors(bnt_bk, "MIX", math_node(bnt_bk, "MULTIPLY", is_gilt, 0.82), aged_bk, (0.82, 0.60, 0.18, 1.0))
+                bnt_bk.links.new(aged_gilt, bc_bk)
+                bnt_bk.links.new(math_node(bnt_bk, "MULTIPLY", is_gilt, 0.85), bbsdf_bk.inputs["Metallic"])
+            bbsdf_bk.inputs["Roughness"].default_value = 0.36
+            if "Coat Weight" in bbsdf_bk.inputs:
+                bbsdf_bk.inputs["Coat Weight"].default_value = 0.25
+                bbsdf_bk.inputs["Coat Roughness"].default_value = 0.28
+            for nd_bk in bnt_bk.nodes:
+                if nd_bk.type == "NORMAL_MAP":
+                    nd_bk.inputs["Strength"].default_value = 1.45
+    # Auto-detect book row width axis vs depth axis so gold-embossed spines ALWAYS face cleanly into the study room!
+    bpy.context.view_layer.update()
+    br_pts = [
+        book_row_src["root"].matrix_world.inverted() @ (m.matrix_world @ v.co)
+        for m in book_row_src["meshes"]
+        for v in m.data.vertices
+    ]
+    br_dx = (max(p.x for p in br_pts) - min(p.x for p in br_pts)) if br_pts else 0.44
+    br_dy = (max(p.y for p in br_pts) - min(p.y for p in br_pts)) if br_pts else 0.20
+    row_is_x = br_dx >= br_dy
+    row_len = max(br_dx, br_dy)
+    print(f"[S04 BOOKS4K] row_dims=({br_dx:.3f},{br_dy:.3f}) row_is_x={row_is_x} row_len={row_len:.3f}", flush=True)
 
-    # --- 2b. Right Study Wall Architecture (wainscoting, right mahogany bookshelf edge & framed lunar chart!) ---
-    # Eliminates blank dark wall behind the engineer in F14/F15!
+    def _spawn_book_row(
+        name: str,
+        loc: tuple[float, float, float],
+        rot_z_deg: float,
+        scale_xyz: tuple[float, float, float] = (1.0, 1.0, 1.0),
+    ) -> Any:
+        inst_root = bpy.data.objects.new(name, None)
+        bpy.context.scene.collection.objects.link(inst_root)
+        inst_root.parent = ws_root
+        inst_root.location = loc
+        inst_root.rotation_euler = (0.0, 0.0, math.radians(rot_z_deg))
+        inst_root.scale = scale_xyz
+        for mi, src_m in enumerate(book_row_src["meshes"]):
+            dup = bpy.data.objects.new(f"{name}_M{mi}", src_m.data)
+            bpy.context.scene.collection.objects.link(dup)
+            dup.parent = inst_root
+            dup.matrix_local = src_m.matrix_local.copy()
+        return inst_root
+
+    # Hide master template out of frame after cloning lightweight shared-mesh instances
+    book_row_src["root"].location = (0.0, 0.0, -50.0)
+    book_row_src["root"].hide_render = True
+    for sm in book_row_src["meshes"]:
+        sm.hide_render = True
+
+    # Pass 17/18 visual verification proved: prop_shelf_books_row_4k.glb has row length along Y (row_is_x=False)
+    # with ALL 9 colorful crimson/forest/navy/tan gold-embossed leather spines facing +X at rot_z = 0.0!
+    # Place forward near shelf front edge (shelf_x + 0.09) so warm shelf accent light illuminates every gold-tooled spine!
+    left_rot = 90.0 if row_is_x else 0.0
+    _spawn_book_row("WS_LeftBooks_Lo_A", (shelf_x + 0.09, 0.78, 0.838), left_rot, (1.05, 1.06, 1.04))
+    _spawn_book_row("WS_LeftBooks_Lo_B", (shelf_x + 0.09, 1.30, 0.838), left_rot, (1.05, -1.04, 0.98))
+    _spawn_book_row("WS_LeftBooks_Mid_A", (shelf_x + 0.06, 0.64, 1.258), left_rot, (0.98, 0.56, 0.94))
+    _spawn_book_row("WS_LeftBooks_Hi_A", (shelf_x + 0.09, 0.78, 1.898), left_rot, (1.05, -1.04, 0.98))
+    _spawn_book_row("WS_LeftBooks_Hi_B", (shelf_x + 0.09, 1.30, 1.898), left_rot, (1.05, 1.06, 1.04))
+
+    # --- 2b. Right Study Wall Architecture (wainscoting, right mahogany bookshelf with 4K leather books & framed lunar chart!) ---
     _add_box("WS_RightWall_BookcaseBack", ws_root, (1.84, 1.48, 1.45), (0.58, 0.10, 2.65), mat_walnut, bevel_w=0.004)
     _add_box("WS_RightWall_BookcaseSideL", ws_root, (1.56, 1.38, 1.45), (0.05, 0.34, 2.65), mat_walnut, bevel_w=0.004)
+    right_rot = 0.0 if row_is_x else -90.0
     for r_idx, rsz in enumerate((0.92, 1.30, 1.68, 2.06)):
         _add_box(f"WS_RightShelf_Board_{r_idx}", ws_root, (1.84, 1.38, rsz), (0.54, 0.32, 0.035), mat_walnut, bevel_w=0.003)
-        cur_x = 1.60
-        for rbi in range(11):
-            rbw = 0.036 + (rbi % 3) * 0.008
-            rbh = 0.23 + ((rbi * 5 + r_idx) % 4) * 0.024
-            _add_box(
-                f"WS_RightBook_{r_idx}_{rbi}", ws_root,
-                (cur_x + rbw * 0.5, 1.38, rsz + rbh * 0.5 + 0.018),
-                (rbw - 0.003, 0.20, rbh),
-                book_mats[(rbi + r_idx * 2) % len(book_mats)],
-                bevel_w=0.002,
-            )
-            cur_x += rbw
+        flip_s = -1.0 if (r_idx % 2 == 1) else 1.0
+        _spawn_book_row(
+            f"WS_RightBooks4K_{r_idx}", (1.83, 1.31, rsz + 0.018),
+            right_rot,
+            (1.02, flip_s * 1.02, 0.96 + (r_idx % 2) * 0.06),
+        )
     # Mounted SOLIDLY on the right walnut wall (X = 1.88, outside window jamb at +1.53 — NEVER floating in the window pane!)
     _add_box("WS_RightFrame_Outer", ws_root, (1.88, y_win - 0.14, 1.72), (0.44, 0.03, 0.56), mat_brass, bevel_w=0.003)
     _add_box("WS_RightFrame_Mat", ws_root, (1.88, y_win - 0.155, 1.72), (0.38, 0.012, 0.50), _make_orbit_sketch_material(), bevel_w=0.0)
@@ -1764,14 +2366,19 @@ def build_workshop(
     lamp_loc = (-0.70, 0.62, DESK_TOP_Z)
     lamp = load_tripo_asset("bankers_lamp", name="WS_Bankers_Lamp", target_height=0.38, ground_z=True, center_xy=True, tripo_dir=tripo_dir)
     _enhance_bankers_lamp_material(lamp)
+    # Prevent green glass lamp shade from bouncing olive-green diffuse/glossy tint onto the engineer's hair crown!
+    for lm_obj in lamp["meshes"]:
+        lm_obj.visible_diffuse = False
+        lm_obj.visible_glossy = False
     lamp["root"].parent = ws_root
     lamp["root"].location = lamp_loc
     lamp["root"].rotation_euler = (0.0, 0.0, math.radians(-38.0))
 
-    # Visible warm glowing tungsten bulb nestled directly under the emerald glass shade!
+    # Visible warm glowing tungsten bulb nestled under emerald glass shade (hidden from distant window glass glossy dot!)
     bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=12, radius=0.024, location=(lamp_loc[0] + 0.02, lamp_loc[1] - 0.01, DESK_TOP_Z + 0.275))
     bulb = bpy.context.active_object
     bulb.name = "WS_Lamp_GlowingBulb"
+    bulb.visible_glossy = False
     bulb.parent = ws_root
     mat_bulb = bpy.data.materials.new("Mat_WS_LampBulb")
     mat_bulb.use_nodes = True
@@ -1806,14 +2413,25 @@ def build_workshop(
     chair["root"].location = (0.76, 0.40, 0.0)
     chair["root"].rotation_euler = (0.0, 0.0, math.radians(164.0))
 
-    # --- 6. Forma v0.4.2 Watertight Close-Up Desk Instruments ---
+    # --- 6. Hero Tripo 4K PBR Mug & Pencil + Forma Brass Instruments + Compass Crystal Lens ---
     forma_dir = (previs_root or Path(__file__).resolve().parent.parent) / "assets" / "forma_s04"
-    # Rotate ceramic mug to +52 deg so its curved Forma handle is clearly visible in F14 & F16!
-    mug_obj = _import_forma_glb(
-        forma_dir / "s04_ceramic_mug.glb", "WS_Forma_Mug", ws_root,
-        (-0.76, 0.40, DESK_TOP_Z), rot_deg=(0.0, 0.0, 52.0), scale=1.08, material=mat_ceramic,
+    # Tripo HD v3.5 4K PBR hand-thrown vintage ceramic coffee mug (handle rotated cleanly in profile + coffee visible in F14 & F16!)
+    mug_info = load_tripo_asset(
+        "vintage_mug_4k", name="WS_Tripo_Mug4K",
+        target_height=0.104, ground_z=True, center_xy=True, tripo_dir=tripo_dir,
     )
-    bpy.ops.mesh.primitive_cylinder_add(vertices=28, radius=0.040, depth=0.004, location=(-0.76, 0.40, DESK_TOP_Z + 0.084))
+    mug_obj = mug_info["root"]
+    mug_obj.parent = ws_root
+    mug_obj.location = (-0.72, 0.44, DESK_TOP_Z)
+    mug_obj.rotation_euler = (0.0, 0.0, math.radians(-18.0))
+    for mm in mug_info["meshes"]:
+        for mmat in mm.data.materials:
+            if mmat and mmat.use_nodes:
+                mbsdf = next((n for n in mmat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+                if mbsdf is not None and "Coat Weight" in mbsdf.inputs:
+                    mbsdf.inputs["Coat Weight"].default_value = 0.62
+                    mbsdf.inputs["Coat Roughness"].default_value = 0.14
+    bpy.ops.mesh.primitive_cylinder_add(vertices=28, radius=0.036, depth=0.003, location=(-0.72, 0.44, DESK_TOP_Z + 0.095))
     coffee = bpy.context.active_object
     coffee.name = "WS_Mug_Coffee"
     coffee.data.materials.append(mat_coffee)
@@ -1832,15 +2450,128 @@ def build_workshop(
         forma_dir / "s04_brass_compass_case.glb", "WS_Forma_CompassCase", ws_root,
         (0.14, 0.90, DESK_TOP_Z), rot_deg=(0.0, 0.0, 18.0), scale=1.12, material=mat_brass,
     )
+    # Detailed Vintage Compass Rose Dial + Magnetic Needle + Gleaming Convex Crystal Glass Dome!
+    bpy.ops.mesh.primitive_cylinder_add(vertices=36, radius=0.032, depth=0.002, location=(0.14, 0.90, DESK_TOP_Z + 0.011))
+    cdial = bpy.context.active_object
+    cdial.name = "WS_Compass_Dial"
+    cdial.parent = ws_root
+    mat_cdial = bpy.data.materials.new("Mat_WS_CompassDial")
+    mat_cdial.use_nodes = True
+    dnt = mat_cdial.node_tree
+    dnt.nodes.clear()
+    dout = dnt.nodes.new("ShaderNodeOutputMaterial")
+    dbsdf = dnt.nodes.new("ShaderNodeBsdfPrincipled")
+    dbsdf.inputs["Roughness"].default_value = 0.35
+    dobj = dnt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    dsep = dnt.nodes.new("ShaderNodeSeparateXYZ")
+    dnt.links.new(dobj, dsep.inputs["Vector"])
+    dr = math_node(dnt, "SQRT", math_node(dnt, "ADD", math_node(dnt, "MULTIPLY", dsep.outputs["X"], dsep.outputs["X"]), math_node(dnt, "MULTIPLY", dsep.outputs["Y"], dsep.outputs["Y"])), 0.0)
+    d_ring = math_node(dnt, "MULTIPLY", map_texture(dnt, dr, 0.023, 0.0245), math_node(dnt, "SUBTRACT", 1.0, map_texture(dnt, dr, 0.029, 0.0305)))
+    d_cross = math_node(dnt, "MAXIMUM", math_node(dnt, "LESS_THAN", math_node(dnt, "ABSOLUTE", dsep.outputs["X"], 0.0), 0.0014), math_node(dnt, "LESS_THAN", math_node(dnt, "ABSOLUTE", dsep.outputs["Y"], 0.0), 0.0014))
+    d_ink = math_node(dnt, "MAXIMUM", d_ring, math_node(dnt, "MULTIPLY", d_cross, math_node(dnt, "SUBTRACT", 1.0, map_texture(dnt, dr, 0.026, 0.028))))
+    d_col = mix_colors(dnt, "MIX", d_ink, (0.76, 0.68, 0.50, 1.0), (0.06, 0.04, 0.03, 1.0))
+    dnt.links.new(d_col, dbsdf.inputs["Base Color"])
+    dnt.links.new(dbsdf.outputs["BSDF"], dout.inputs["Surface"])
+    cdial.data.materials.append(mat_cdial)
+
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.14, 0.90, DESK_TOP_Z + 0.0135))
+    cneedle = bpy.context.active_object
+    cneedle.name = "WS_Compass_Needle"
+    cneedle.scale = (0.044, 0.0032, 0.0012)
+    cneedle.rotation_euler = (0.0, 0.0, math.radians(32.0))
+    cneedle.data.materials.append(_make_pbr_solid("Mat_WS_CompassNeedle", (0.58, 0.06, 0.04), roughness=0.22, metallic=0.82))
+    cneedle.parent = ws_root
+
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=0.033, location=(0.14, 0.90, DESK_TOP_Z + 0.013))
+    cglass = bpy.context.active_object
+    cglass.name = "WS_Compass_CrystalGlass"
+    cglass.scale = (1.0, 1.0, 0.16)
+    set_smooth_shading(cglass, True)
+    cglass.visible_shadow = False
+    cglass.parent = ws_root
+    mat_cglass = bpy.data.materials.new("Mat_WS_CompassCrystal")
+    mat_cglass.use_nodes = True
+    cgnt = mat_cglass.node_tree
+    cgnt.nodes.clear()
+    cgout = cgnt.nodes.new("ShaderNodeOutputMaterial")
+    cg_fres = cgnt.nodes.new("ShaderNodeFresnel")
+    cg_fres.inputs["IOR"].default_value = 1.54
+    cg_t = cgnt.nodes.new("ShaderNodeBsdfTransparent")
+    cg_g = cgnt.nodes.new("ShaderNodeBsdfGlossy")
+    cg_g.inputs["Roughness"].default_value = 0.010
+    cg_m = cgnt.nodes.new("ShaderNodeMixShader")
+    cgnt.links.new(math_node(cgnt, "MAXIMUM", 0.16, math_node(cgnt, "MULTIPLY", cg_fres.outputs["Fac"], 0.72)), cg_m.inputs[0])
+    cgnt.links.new(cg_t.outputs["BSDF"], cg_m.inputs[1])
+    cgnt.links.new(cg_g.outputs["BSDF"], cg_m.inputs[2])
+    cgnt.links.new(cg_m.outputs["Shader"], cgout.inputs["Surface"])
+    cglass.data.materials.append(mat_cglass)
 
     ruler_obj = _import_forma_glb(
         forma_dir / "s04_brass_ruler.glb", "WS_Forma_BrassRuler", ws_root,
         (0.20, 0.44, DESK_TOP_Z + 0.004), rot_deg=(0.0, 0.0, -10.0), scale=1.34, material=mat_brass_ruler,
     )
-    pencil_obj = _import_forma_glb(
-        forma_dir / "s04_drafting_pencil.glb", "WS_Forma_Pencil", ws_root,
-        (0.24, 0.50, DESK_TOP_Z + 0.010), rot_deg=(90.0, 0.0, -12.0), scale=1.22, material=mat_pencil_wood,
+
+    # Tripo HD v3.5 4K PBR Wooden Drafting Pencil: auto-aligned so sharpened graphite tip = local (0,0,0) & shaft = +Z (18.5cm)!
+    penc_info = load_tripo_asset(
+        "drafting_pencil_4k", name="WS_Tripo_Pencil4K_Load",
+        target_height=None, ground_z=False, center_xy=False, tripo_dir=tripo_dir,
     )
+    pencil_obj = penc_info["root"]
+    pencil_obj.name = "WS_Tripo_Pencil4K"
+    pencil_obj.parent = ws_root
+    bpy.context.view_layer.update()
+    # Normalize every mesh vertex directly into exact canonical pencil space: tip at (0,0,0), shaft along +Z (0.185m), slender 8.6mm barrel!
+    all_pverts: list[Vector] = []
+    for pm in penc_info["meshes"]:
+        mw = pencil_obj.matrix_world.inverted() @ pm.matrix_world
+        for v in pm.data.vertices:
+            all_pverts.append(mw @ v.co)
+    if all_pverts:
+        mins = Vector((min(p.x for p in all_pverts), min(p.y for p in all_pverts), min(p.z for p in all_pverts)))
+        maxs = Vector((max(p.x for p in all_pverts), max(p.y for p in all_pverts), max(p.z for p in all_pverts)))
+        ext = maxs - mins
+        if ext.x >= ext.y and ext.x >= ext.z:
+            rot_align = Euler((0.0, math.radians(-90.0), 0.0), "XYZ").to_matrix().to_4x4()
+        elif ext.y >= ext.x and ext.y >= ext.z:
+            rot_align = Euler((math.radians(90.0), 0.0, 0.0), "XYZ").to_matrix().to_4x4()
+        else:
+            rot_align = Matrix.Identity(4)
+        p_rot = [rot_align @ p for p in all_pverts]
+        z_lo = min(p.z for p in p_rot)
+        z_hi = max(p.z for p in p_rot)
+        z_len = max(1e-5, z_hi - z_lo)
+        cx_mid = 0.5 * (min(p.x for p in p_rot) + max(p.x for p in p_rot))
+        cy_mid = 0.5 * (min(p.y for p in p_rot) + max(p.y for p in p_rot))
+        r_lo = [math.hypot(p.x - cx_mid, p.y - cy_mid) for p in p_rot if p.z <= z_lo + 0.10 * z_len]
+        r_hi = [math.hypot(p.x - cx_mid, p.y - cy_mid) for p in p_rot if p.z >= z_hi - 0.10 * z_len]
+        mean_lo = sum(r_lo) / max(1, len(r_lo))
+        mean_hi = sum(r_hi) / max(1, len(r_hi))
+        flip_z = Matrix.Rotation(math.pi, 4, "X") if (mean_hi < mean_lo) else Matrix.Identity(4)
+        p_rot2 = [flip_z @ p for p in p_rot]
+        z_min2 = min(p.z for p in p_rot2)
+        z_max2 = max(p.z for p in p_rot2)
+        cx2 = 0.5 * (min(p.x for p in p_rot2) + max(p.x for p in p_rot2))
+        cy2 = 0.5 * (min(p.y for p in p_rot2) + max(p.y for p in p_rot2))
+        r_mid = [math.hypot(p.x - cx2, p.y - cy2) for p in p_rot2 if (z_min2 + 0.25 * z_len) <= p.z <= (z_min2 + 0.75 * z_len)]
+        barrel_diam = 2.0 * (sum(r_mid) / max(1, len(r_mid))) if r_mid else (z_len * 0.10)
+        sz_target = 0.185 / max(1e-5, z_max2 - z_min2)
+        sxy_target = 0.0086 / max(1e-5, barrel_diam)
+        norm_mat = (
+            Matrix.Diagonal((sxy_target, sxy_target, sz_target, 1.0))
+            @ Matrix.Translation((-cx2, -cy2, -z_min2))
+            @ flip_z
+            @ rot_align
+        )
+        for pm in penc_info["meshes"]:
+            mw = pencil_obj.matrix_world.inverted() @ pm.matrix_world
+            full_m = norm_mat @ mw
+            pm.matrix_local = Matrix.Identity(4)
+            pm.data.transform(full_m)
+            pm.data.update()
+        print(
+            f"[S04 PENCIL4K] aligned tip=(0,0,0) len=0.185m diam=8.6mm (r_lo={mean_lo:.4f} r_hi={mean_hi:.4f} flipped={mean_hi < mean_lo})",
+            flush=True,
+        )
 
     f_14 = frames["f14"]
     f_15 = frames["f15"]
@@ -1848,52 +2579,107 @@ def build_workshop(
     f_17 = frames["f17"]
     f_end = frames["f_end"]
 
-    # --- 7. 4K PBR Engineer (char_von_braun_4k.glb) + 3D Combed Hair + Facial Expressions + Multi-Region PBR ---
-    eng = load_tripo_asset("von_braun_4k", name="WS_Engineer_VonBraun4K", target_height=None, ground_z=False, center_xy=True, tripo_dir=tripo_dir)
-    _normalize_skinned_height(eng, 1.78)
-    expr_info = _build_von_braun_region_masks_and_expressions(eng)
-    shader_info = _calibrate_von_braun_cinema_shader(eng)
-
-    # Seat engineer cleanly OUTSIDE the right edge of the desk (X_desk_max = +0.52, engineer at X = +0.64 -> ZERO waist-desk clipping!)
-    eng["root"].parent = ws_root
-    eng["root"].rotation_euler = (0.0, 0.0, math.radians(164.0))
-    eng["root"].location = (0.64, 0.44, 0.0)
-    bpy.context.view_layer.update()
-
-    # Animate procedural facial expressions & glabellar frown crease shadows: Dreaming (F14) -> Deeply Furrowed Focus (F15/F16)!
-    if expr_info:
-        set_keys(expr_info["sk_dream"], "value", ((1, 1.0), (f_14 + 10, 1.0), (f_15 - 12, 0.0), (f_end, 0.0)))
-        set_keys(expr_info["sk_focus"], "value", ((1, 0.0), (f_14 + 12, 0.0), (f_15 - 6, 1.0), (f_16 + 16, 1.0), (f_17 - 10, 0.35), (f_end, 0.35)))
-    for fw in shader_info.get("frown_weights", ()):
-        set_keys(fw, "default_value", ((1, 0.0), (f_14 + 12, 0.0), (f_15 - 6, 1.0), (f_16 + 16, 1.0), (f_17 - 10, 0.25), (f_end, 0.25)))
-
-    arm = eng["armature"]
-    mesh_obj = expr_info.get("mesh_obj")
-    p15_info: dict[str, Vector] = {}
-    p16_info: dict[str, Vector] = {}
+    # --- 7. Engineer: MPFB 2 (CC0) + Geometry-Nodes hair [S04_CHARACTER=mpfb, default] / legacy Tripo 4K GLB [S04_CHARACTER=tripo] ---
+    char_mode = os.environ.get("S04_CHARACTER", "mpfb").strip().lower()
+    er: Any = None
+    p15_info: dict[str, Any] = {}
+    p16_info: dict[str, Any] = {}
     # Full Moon direction in Workshop local space (+Y = MOON_AZIMUTH, el = +7.6 deg, distant at 480m!)
     moon_local_target = Vector((0.0, 480.0 * math.cos(math.radians(7.6)), 1.62 + 480.0 * math.sin(math.radians(7.6))))
+    if char_mode == "mpfb":
+        from .s04_character import PoseContext, build_engineer, place_engineer, pose_engineer_frame
 
-    if arm is not None and mesh_obj is not None:
-        hip_pb = arm.pose.bones.get("L_Thigh") or arm.pose.bones.get("Pelvis")
-        hip_z0 = (arm.matrix_world @ hip_pb.head).z
-        eng["root"].location.z += (0.58 - hip_z0)
-        bpy.context.view_layer.update()
-
-        _pose_engineer_frame(arm, mesh_obj, mode="contemplating", frame=1, moon_target_local=moon_local_target)
-        _pose_engineer_frame(arm, mesh_obj, mode="contemplating", frame=f_14 + 8, moon_target_local=moon_local_target)
-        p15_info = _pose_engineer_frame(arm, mesh_obj, mode="drafting_f15", frame=f_15, moon_target_local=moon_local_target)
-        p16_info = _pose_engineer_frame(arm, mesh_obj, mode="drafting_f16", frame=f_16, moon_target_local=moon_local_target)
-        _pose_engineer_frame(arm, mesh_obj, mode="retract_f17", frame=f_17 - 12, moon_target_local=moon_local_target)
-        _pose_engineer_frame(arm, mesh_obj, mode="retract_f17", frame=f_end, moon_target_local=moon_local_target)
-        # Slide chair & engineer back 22cm as he steps back for Frame 17 overhead -> 100% clean blueprint edge!
-        base_z_eng = float(eng["root"].location.z)
-        set_keys(eng["root"], "location", (
+        er = build_engineer(parent=ws_root)
+        place_engineer(er, location=(0.64, 0.44, 0.0), yaw_deg=254.0)
+        pctx = PoseContext(
+            desk_z=DESK_TOP_Z, bp_top_z=BP_CENTER[2] + 0.001,
+            moon_dir=Vector((-0.78, 0.56, 0.25)),
+            look15=Vector((0.12, 0.46, BP_CENTER[2] + 0.001)), look16=Vector((0.12, 0.44, BP_CENTER[2] + 0.001)),
+        )
+        pose_engineer_frame(er, mode="contemplating", frame=[1, f_14 + 8], ctx=pctx)
+        p15_info = pose_engineer_frame(er, mode="drafting_f15", frame=f_15, ctx=pctx)
+        p16_info = pose_engineer_frame(er, mode="drafting_f16", frame=f_16, ctx=pctx)
+        pose_engineer_frame(er, mode="retract_f17", frame=[f_17 - 12, f_end], ctx=pctx)
+        # keep the window glass free of ANY engineer reflection (incl. the eyeballs: their EyeCatch-lit corneas showed up as
+        # two tiny white dots in the F14 glass). Camera-ray catchlights on the cornea are unaffected by visible_glossy.
+        for m_eng in list(er.meshes) + list(er.hair):
+            m_eng.visible_glossy = False
+        base_z_eng = float(er.rig.location.z)
+        set_keys(er.rig, "location", (
             (1, (0.64, 0.44, base_z_eng)),
             (f_16 + 8, (0.64, 0.44, base_z_eng)),
             (f_17 - 12, (0.88, 0.44, base_z_eng)),
             (f_end, (0.88, 0.44, base_z_eng)),
         ))
+        # hair is only needed while the engineer is in frame (saves RAM/time on the F18 pad shots)
+        for h in er.hair:
+            set_keys(h, "hide_render", ((1, False), (S04_HAIR_OFF_FRAME - 1, False), (S04_HAIR_OFF_FRAME, True), (f_end, True)))
+        eng = {"root": er.rig, "armature": er.rig, "meshes": list(er.meshes)}
+        expr_info = {"mesh_obj": er.body, "corneas": [er.eyes], "eyes": []}
+        shader_info = {}
+        arm = er.rig
+        mesh_obj = er.body
+    else:
+        eng = load_tripo_asset("von_braun_4k", name="WS_Engineer_VonBraun4K", target_height=None, ground_z=False, center_xy=True, tripo_dir=tripo_dir)
+        _normalize_skinned_height(eng, 1.78)
+        expr_info = _build_von_braun_region_masks_and_expressions(eng)
+        shader_info = _calibrate_von_braun_cinema_shader(eng)
+
+        # Keep engineer's body hidden from window glass glossy reflection to eliminate ghost overlay on Moon/Sea
+        for m_eng in eng["meshes"]:
+            if m_eng.name.startswith("WS_Engineer_Eye") or m_eng.name.startswith("WS_Engineer_Cornea"):
+                continue
+            m_eng.visible_glossy = False
+        eng["root"].parent = ws_root
+        eng["root"].rotation_euler = (0.0, 0.0, math.radians(164.0))
+        eng["root"].location = (0.64, 0.44, 0.0)
+        bpy.context.view_layer.update()
+
+        # Animate procedural facial expressions, 3D eyeball gaze & glabellar frown crease shadows!
+        if expr_info:
+            set_keys(expr_info["sk_dream"], "value", ((1, 1.0), (f_14 + 10, 1.0), (f_15 - 12, 0.0), (f_end, 0.0)))
+            set_keys(expr_info["sk_focus"], "value", ((1, 0.0), (f_14 + 12, 0.0), (f_15 - 6, 1.0), (f_16 + 16, 1.0), (f_17 - 10, 0.35), (f_end, 0.35)))
+            # Living 3D eyeball gaze (engineer faces +X_local, camera is on +Y_local left-front side!):
+            #   F14: looking up toward Moon (-4 deg pitch, +10 deg yaw)
+            #   F15/F16: looking cleanly down at blueprint (+8.5 deg pitch, +18 deg yaw) so vivid sapphire iris, dark limbal ring & black pupil sit DEAD-CENTER in CU5 & kf_15!
+            for eobj in expr_info.get("eyes", ()):
+                set_keys(eobj, "rotation_euler", (
+                    (1, (0.0, math.radians(-4.0), math.radians(+10.0))),
+                    (f_14 + 8, (0.0, math.radians(-4.0), math.radians(+10.0))),
+                    (f_15 - 4, (0.0, math.radians(+8.5), math.radians(+18.0))),
+                    (f_16 + 16, (0.0, math.radians(+8.5), math.radians(+18.0))),
+                    (f_end, (0.0, math.radians(0.0), 0.0)),
+                ))
+        for fw in shader_info.get("frown_weights", ()):
+            set_keys(fw, "default_value", ((1, 0.0), (f_14 + 12, 0.0), (f_15 - 6, 1.0), (f_16 + 16, 1.0), (f_17 - 10, 0.25), (f_end, 0.25)))
+
+        arm = eng["armature"]
+        mesh_obj = expr_info.get("mesh_obj")
+        p15_info: dict[str, Vector] = {}
+        p16_info: dict[str, Vector] = {}
+        # Full Moon direction in Workshop local space (+Y = MOON_AZIMUTH, el = +7.6 deg, distant at 480m!)
+        moon_local_target = Vector((0.0, 480.0 * math.cos(math.radians(7.6)), 1.62 + 480.0 * math.sin(math.radians(7.6))))
+
+        if arm is not None and mesh_obj is not None:
+            hip_pb = arm.pose.bones.get("L_Thigh") or arm.pose.bones.get("Pelvis")
+            hip_z0 = (arm.matrix_world @ hip_pb.head).z
+            eng["root"].location.z += (0.58 - hip_z0)
+            bpy.context.view_layer.update()
+
+            _pose_engineer_frame(arm, mesh_obj, mode="contemplating", frame=1, moon_target_local=moon_local_target)
+            _pose_engineer_frame(arm, mesh_obj, mode="contemplating", frame=f_14 + 8, moon_target_local=moon_local_target)
+            p15_info = _pose_engineer_frame(arm, mesh_obj, mode="drafting_f15", frame=f_15, moon_target_local=moon_local_target)
+            p16_info = _pose_engineer_frame(arm, mesh_obj, mode="drafting_f16", frame=f_16, moon_target_local=moon_local_target)
+            _pose_engineer_frame(arm, mesh_obj, mode="retract_f17", frame=f_17 - 12, moon_target_local=moon_local_target)
+            _pose_engineer_frame(arm, mesh_obj, mode="retract_f17", frame=f_end, moon_target_local=moon_local_target)
+            # Slide chair & engineer back 22cm as he steps back for Frame 17 overhead -> 100% clean blueprint edge!
+            base_z_eng = float(eng["root"].location.z)
+            set_keys(eng["root"], "location", (
+                (1, (0.64, 0.44, base_z_eng)),
+                (f_16 + 8, (0.64, 0.44, base_z_eng)),
+                (f_17 - 12, (0.88, 0.44, base_z_eng)),
+                (f_end, (0.88, 0.44, base_z_eng)),
+            ))
 
     # Align brass ruler & drafting pencil DIRECTLY to the engineer's exact posed tripod grip coordinates!
     def _key_prop(obj: Any, frame: int, loc: tuple[float, float, float] | Vector, rot_eul: tuple[float, float, float] | Euler) -> None:
@@ -1913,7 +2699,7 @@ def build_workshop(
     _key_prop(ruler_obj, 1, (0.42, 0.88, DESK_TOP_Z + 0.004), Euler((0.0, 0.0, math.radians(74.0))))
     _key_prop(ruler_obj, f_14 + 10, (0.42, 0.88, DESK_TOP_Z + 0.004), Euler((0.0, 0.0, math.radians(74.0))))
     _key_prop(ruler_obj, f_15, (tip15.x + 0.022, tip15.y - 0.030, bp_top_z + 0.0002), Euler((0.0, 0.0, math.radians(-6.0))))
-    _key_prop(ruler_obj, f_16, (tip16.x + 0.024, tip16.y - 0.005, bp_top_z + 0.0002), Euler((0.0, 0.0, math.radians(-6.0))))
+    _key_prop(ruler_obj, f_16, (tip16.x + 0.018, tip16.y + 0.025, bp_top_z + 0.0002), Euler((0.0, 0.0, math.radians(-6.0))))
     _key_prop(ruler_obj, f_17 - 12, (0.58, 0.86, DESK_TOP_Z + 0.004), Euler((0.0, 0.0, math.radians(12.0))))
     _key_prop(ruler_obj, f_end, (0.58, 0.86, DESK_TOP_Z + 0.004), Euler((0.0, 0.0, math.radians(12.0))))
 
@@ -1924,13 +2710,52 @@ def build_workshop(
     _key_prop(pencil_obj, f_17 - 10, (0.60, 0.78, DESK_TOP_Z + 0.008), Euler((math.radians(90.0), 0.0, math.radians(24.0))))
     _key_prop(pencil_obj, f_end, (0.60, 0.78, DESK_TOP_Z + 0.008), Euler((math.radians(90.0), 0.0, math.radians(24.0))))
 
+    # Indoor-only volumetric haze (density keyed to 0 BEFORE the F17->F18 swap so the match-cut/sea/VAB never see it)
+    fog_density_node = None
+    if er is not None:
+        fog_me = bpy.data.meshes.new("WS_AtmosFog_mesh")
+        fbm = bmesh.new()
+        bmesh.ops.create_cube(fbm, size=1.0)
+        fbm.to_mesh(fog_me)
+        fbm.free()
+        fog_obj = bpy.data.objects.new("WS_AtmosFog", fog_me)
+        bpy.context.scene.collection.objects.link(fog_obj)
+        fog_obj.parent = ws_root
+        fog_obj.location = (0.0, 0.45, 1.30)
+        fog_obj.scale = (2.6, 2.4, 2.2)
+        fm = bpy.data.materials.new("WS_AtmosFog_Mat")
+        fm.use_nodes = True
+        fnt = fm.node_tree
+        fnt.nodes.clear()
+        fo = fnt.nodes.new("ShaderNodeOutputMaterial")
+        pv = fnt.nodes.new("ShaderNodeVolumePrincipled")
+        pv.inputs["Density"].default_value = 0.005
+        pv.inputs["Anisotropy"].default_value = 0.55
+        fnt.links.new(pv.outputs[0], fo.inputs["Volume"])
+        fog_me.materials.append(fm)
+        fog_obj.visible_shadow = False
+        fog_obj.visible_glossy = False
+        fog_density_node = pv.inputs["Density"]
+        set_keys(fog_density_node, "default_value", ((1, 0.0), (f_14 - 10, 0.005), (f_16 + 8, 0.005), (f_17 - 18, 0.0), (f_end, 0.0)))
+        set_keys(fog_obj, "hide_render", ((1, False), (f_17 - 17, False), (f_17 - 16, True), (f_end, True)))
+
     def _collect_descendants(obj: Any) -> None:
-        if obj.type in ("MESH", "CURVES") and obj.name not in ws_col.objects:
+        if obj.type in ("MESH", "CURVES", "CURVE") and obj.name not in ws_col.objects:
             ws_col.objects.link(obj)
         for ch in obj.children:
             _collect_descendants(ch)
 
     _collect_descendants(ws_root)
+
+    focus_target = None
+    if er is not None:
+        focus_target = bpy.data.objects.new("WS_FocusTarget", None)
+        bpy.context.scene.collection.objects.link(focus_target)
+        focus_target.parent = er.rig
+        focus_target.parent_type = "BONE"
+        focus_target.parent_bone = "head"
+        bpy.context.view_layer.update()
+        focus_target.matrix_world = Matrix.Translation(er.rig.matrix_world @ er.rig.pose.bones["eye.L"].head)
 
     # --- 8. Sculptural Two-Tone Chiaroscuro Study Lighting (Warm Lamp Key + Crisp Cool Moonlight Rim!) ---
     lights: list[Any] = []
@@ -1945,12 +2770,12 @@ def build_workshop(
     l_lamp_down.data.spot_blend = 0.78
     lights.append(l_lamp_down)
 
-    # 8b. Sculptural warm golden side key from the banker's lamp carving engineer's left profile, brow, cheek & hands!
+    # 8b. Sculptural warm-tungsten Rembrandt key from banker's lamp (natural skin color separation, ZERO orange monochrome saturation!)
     l_lamp_key = add_light(
         "WS_Light_LampFaceKey", "AREA",
-        (lamp_loc[0] + 0.16, lamp_loc[1] - 0.14, DESK_TOP_Z + 0.29),
-        energy=24.0, color=(1.0, 0.56, 0.18),
-        target=(0.50, 0.44, 1.24), size=0.32,
+        (lamp_loc[0] + 0.18, lamp_loc[1] - 0.20, DESK_TOP_Z + 0.50),
+        energy=8.5, color=(1.0, 0.66, 0.34),
+        target=(0.50, 0.44, 1.18), size=0.18,
     )
     lights.append(l_lamp_key)
 
@@ -1963,31 +2788,31 @@ def build_workshop(
     )
     lights.append(l_bounce)
 
-    # 8d. Warm museum accent grazing the 3 rocket models & leather spines on the left mahogany bookshelf
+    # 8d. Bright warm museum accent grazing BOTH the 3 shelf rocket models AND the 4K embossed leather books right below them!
     l_shelf = add_light(
         "WS_Light_ShelfModels", "AREA",
-        (-0.56, 1.12, 1.54),
-        energy=13.5, color=(1.0, 0.66, 0.28),
-        target=(-1.10, 1.12, 1.46), size=0.45,
+        (-0.44, 0.90, 1.32),
+        energy=32.0, color=(1.0, 0.72, 0.34),
+        target=(-1.12, 1.02, 1.06), size=0.62,
     )
     lights.append(l_shelf)
 
-    # 8e. Cool silver-blue moonlight pouring inward from the triple window onto desk, face & right wall!
+    # 8e. Restrained silvery-blue moonlight from triple window (soft desaturated moon tint -> NEVER turns warm forearm skin plaster-grey via complementary cancellation!)
     l_moon_win = add_light(
         "WS_Light_WindowMoon", "AREA",
         (0.05, 1.52, 1.94),
-        energy=44.0, color=(0.36, 0.68, 1.0),
+        energy=44.0, color=(0.64, 0.78, 0.98),
         target=(0.44, 0.46, 1.14), size=1.10,
     )
     if hasattr(l_moon_win.data, "spread"):
         l_moon_win.data.spread = math.radians(74.0)
     lights.append(l_moon_win)
 
-    # 8f. Crisp silver-blue moonlight rim spotlight carving engineer's 3D hair strands, nose bridge, forehead & shoulder!
+    # 8f. Crisp neutral-silver moonlight rim spotlight carving engineer's 3D hair waves (ZERO olive-green blue+yellow tint!)
     l_hair_rim = add_light(
         "WS_Light_HairRim", "SPOT",
         (0.22, 1.54, 1.96),
-        energy=88.0, color=(0.48, 0.78, 1.0),
+        energy=88.0, color=(0.86, 0.90, 1.0),
         target=(0.52, 0.44, 1.32), size=0.14,
     )
     l_hair_rim.data.spot_size = math.radians(46.0)
@@ -2014,6 +2839,17 @@ def build_workshop(
     l_dawn_bp.data.use_shadow = False
     lights.append(l_dawn_bp)
 
+    # 8i. Soft gentle warm-neutral T-zone skin sheen (ZERO cold white glare bleaching right forearm in kf_15/kf_16!)
+    l_skin_sheen = add_light(
+        "WS_Light_SkinSheen", "AREA",
+        (-0.18, 0.72, 1.56),
+        energy=2.2, color=(1.0, 0.88, 0.76),
+        target=(0.50, 0.44, 1.24), size=0.45,
+    )
+    if hasattr(l_skin_sheen.data, "spread"):
+        l_skin_sheen.data.spread = math.radians(90.0)
+    lights.append(l_skin_sheen)
+
     # Subtle desk-level warm eye catchlight fill so engineer's open eyes & iris catch a living pinpoint glint in F15/CU2!
     l_eye_catch = add_light(
         "WS_Light_EyeCatch", "AREA",
@@ -2024,19 +2860,69 @@ def build_workshop(
     l_eye_catch.data.use_shadow = False
     lights.append(l_eye_catch)
 
+    # Cool rim on the drafting hands (Civ6 ref3 finger SSS edge); receivers = engineer body only
+    l_hand_rim = None
+    if er is not None:
+        l_hand_rim = add_light(
+            "WS_Light_HandRim", "SPOT",
+            (0.95, 1.05, DESK_TOP_Z + 0.50),
+            energy=90.0, color=(0.58, 0.72, 1.0),
+            target=(0.20, 0.50, DESK_TOP_Z), size=0.05,
+        )
+        l_hand_rim.data.spot_size = math.radians(40.0)
+        l_hand_rim.data.spot_blend = 0.6
+        lights.append(l_hand_rim)
+
     for lt in lights:
         lt.parent = ws_root
         lt.light_linking.receiver_collection = ws_col
+        # Hide ALL studio fill area lights from glossy window/desk reflections -> ZERO grey square, ZERO bright bar, ZERO desk hotspot!
+        lt.visible_camera = False
+        lt.visible_glossy = False
+    # Dedicated SKIN-ONLY Specular Sheen Light Linking (carves living T-zone pore highlights on forehead/nose/cheeks
+    # while being 100.0% physically invisible to window glass -> ZERO reflection artifacts!)
+    skin_sheen_col = bpy.data.collections.new("S04_SkinSheen_Receivers")
+    bpy.context.scene.collection.children.link(skin_sheen_col)
+    if mesh_obj is not None and mesh_obj.name not in skin_sheen_col.objects:
+        skin_sheen_col.objects.link(mesh_obj)
+    l_skin_sheen.light_linking.receiver_collection = skin_sheen_col
+    l_skin_sheen.visible_glossy = True
 
-    # Calibrated study lights: warm lamp key + restrained hair rim (ZERO blown-out white streaks in F16!)
-    set_keys(l_lamp_down.data, "energy", ((1, 22.0), (f_15, 20.0), (f_16, 17.5), (f_17 - 16, 2.0), (f_17, 0.2), (f_end, 0.2)))
-    set_keys(l_lamp_key.data, "energy", ((1, 22.0), (f_15, 18.0), (f_16, 12.0), (f_17 - 16, 1.5), (f_17, 0.1), (f_end, 0.1)))
-    set_keys(l_bounce.data, "energy", ((1, 4.6), (f_15, 4.4), (f_16, 2.8), (f_17 - 16, 0.5), (f_17, 0.1), (f_end, 0.1)))
-    set_keys(l_eye_catch.data, "energy", ((1, 2.2), (f_14, 2.4), (f_15, 2.8), (f_16, 0.8), (f_17 - 16, 0.0), (f_end, 0.0)))
-    set_keys(l_shelf.data, "energy", ((1, 13.5), (f_16, 13.0), (f_17 - 16, 1.5), (f_17, 0.1), (f_end, 0.1)))
-    set_keys(l_moon_win.data, "energy", ((1, 36.0), (f_15, 30.0), (f_16, 14.0), (f_17 - 16, 3.0), (f_17, 0.2), (f_end, 0.2)))
-    set_keys(l_hair_rim.data, "energy", ((1, 22.0), (f_15, 18.0), (f_16, 6.0), (f_17 - 16, 0.5), (f_17, 0.0), (f_end, 0.0)))
-    set_keys(l_room_warm.data, "energy", ((1, 8.5), (f_16, 6.0), (f_17 - 16, 1.0), (f_17, 0.0), (f_end, 0.0)))
+    if l_hand_rim is not None:
+        hand_rim_col = bpy.data.collections.new("S04_HandRim_Receivers")
+        bpy.context.scene.collection.children.link(hand_rim_col)
+        hand_rim_col.objects.link(er.body)
+        l_hand_rim.light_linking.receiver_collection = hand_rim_col
+        set_keys(l_hand_rim.data, "energy", ((1, 50.0), (f_14, 60.0), (f_15, 120.0), (f_16, 105.0), (f_17 - 16, 0.1), (f_17, 0.0), (f_end, 0.0)))
+
+    # Dedicated CORNEA-ONLY Light Linking Collection: l_eye_catch creates a single jewel-like corneal specular catchlight
+    # while NEVER illuminating the diffuse sclera (ZERO blown-out glowing white eyes!) and NEVER hitting window glass!
+    eye_catch_col = bpy.data.collections.new("S04_EyeCatch_Receivers")
+    bpy.context.scene.collection.children.link(eye_catch_col)
+    for eo in list(expr_info.get("corneas", ())):
+        if eo.name not in eye_catch_col.objects:
+            eye_catch_col.objects.link(eo)
+    l_eye_catch.light_linking.receiver_collection = eye_catch_col
+    l_eye_catch.visible_glossy = True
+    l_eye_catch.location = (0.10, 0.08, 1.20)
+    l_eye_catch.data.size = 0.024
+    l_eye_catch.data.energy = 14.0
+
+    # Calibrated chiaroscuro study lights matching Storyboard F14/F15/F16 (rich warm shadows, ZERO blown-out pink/orange face or white crown!)
+    set_keys(l_lamp_down.data, "energy", ((1, 22.0), (f_15, 19.0), (f_16, 20.0), (f_17 - 16, 2.0), (f_17, 0.2), (f_end, 0.2)))
+    # face key ~45% lower than Pass-v3 (no blown-out lamp-side cheek) and raised above eye level so cheekbones, orbits,
+    # nose bridge and nasolabial folds get sculptural shadows; fills reduced for Civ6 ref1/ref2 chiaroscuro.
+    set_keys(l_lamp_key.data, "energy", ((1, 8.5), (f_15, 8.0), (f_16, 9.5), (f_17 - 16, 1.0), (f_17, 0.1), (f_end, 0.1)))
+    set_keys(l_bounce.data, "energy", ((1, 2.2), (f_15, 2.2), (f_16, 2.6), (f_17 - 16, 0.4), (f_17, 0.1), (f_end, 0.1)))
+    set_keys(l_eye_catch.data, "energy", ((1, 12.0), (f_14, 16.0), (f_15, 24.0), (f_16, 6.0), (f_17 - 16, 0.0), (f_end, 0.0)))
+    set_keys(l_skin_sheen.data, "energy", ((1, 2.4), (f_15, 2.2), (f_16, 0.6), (f_17 - 16, 0.1), (f_17, 0.0), (f_end, 0.0)))
+    set_keys(l_shelf.data, "energy", ((1, 44.0), (f_16, 36.0), (f_17 - 16, 2.0), (f_17, 0.1), (f_end, 0.1)))
+    set_keys(l_moon_win.data, "energy", ((1, 20.0), (f_15, 8.5), (f_16, 2.2), (f_17 - 16, 1.0), (f_17, 0.2), (f_end, 0.2)))
+    if er is not None:
+        set_keys(l_hair_rim.data, "energy", ((1, 300.0), (f_15, 420.0), (f_16, 300.0), (f_17 - 16, 1.0), (f_17, 0.0), (f_end, 0.0)))
+    else:
+        set_keys(l_hair_rim.data, "energy", ((1, 2.8), (f_15, 2.8), (f_16, 1.4), (f_17 - 16, 0.1), (f_17, 0.0), (f_end, 0.0)))
+    set_keys(l_room_warm.data, "energy", ((1, 6.0), (f_16, 4.5), (f_17 - 16, 1.0), (f_17, 0.0), (f_end, 0.0)))
 
     set_keys(bp_mat_info["dawn_wash"], "default_value", (
         (1, 0.0), (f_16, 0.0), (f_17 - 24, 0.20), (f_17, 0.72), (f_17 + 8, 0.90), (f_end, 0.90),
@@ -2060,4 +2946,6 @@ def build_workshop(
         "ruler": ruler_obj,
         "pencil": pencil_obj,
         "lights": lights,
+        "focus_target": focus_target,
+        "character": er,
     }

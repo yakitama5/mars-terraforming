@@ -54,6 +54,8 @@ SCENE_GLBS = {
         "char_von_braun_4k.glb", "prop_bankers_lamp.glb",
         "prop_model_rocket_1.glb", "prop_model_rocket_2.glb", "prop_model_rocket_3_saturn_v.glb",
         "prop_workshop_chair.glb", "prop_workshop_books.glb", "prop_holddown_clamp.glb",
+        "prop_drafting_pencil_4k.glb", "prop_shelf_books_row_4k.glb",
+        "prop_vintage_mug_4k.glb", "prop_vab_complex_4k.glb",
     ],
     "s05_launch_multicut": [
         "prop_apollo_cockpit_chair.glb", "char_astronaut_apollo_female.glb", "char_astronaut_apollo_male.glb",
@@ -167,6 +169,8 @@ def run_live(cmd):
     if rc != 0:
         raise subprocess.CalledProcessError(rc, cmd)
 
+import os
+os.environ["S04_CHARACTER"] = "${S04_CHARACTER:-mpfb}"
 WORKSPACE = Path("/content/mars_v4")
 OUT_DIR = Path("/content/out_scene")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -193,6 +197,10 @@ if "${SCENE_ID}" not in ("s01_space_aurora_mars", "s02_mars_sun_savanna") and no
     if env_script.exists():
         run_live(["bash", str(env_script), "/content/v4_env_cache"])
         Path("/content/v4_env_cache/.ready").write_text("ok")
+
+# Scene 4 researcher: MPFB 2.0.18 + MakeHuman CC0 assets (SHA-256 pinned; skipped when S04_CHARACTER=tripo)
+if "${SCENE_ID}" == "s04_workshop_to_pad" and "${S04_CHARACTER:-mpfb}" != "tripo" and not Path("/content/v4_env_cache/mpfb/.ready").exists():
+    run_live(["bash", str(WORKSPACE / "tools/previs_onecut/colab/bootstrap_mpfb.sh"), "/content/v4_env_cache/mpfb"])
 
 run_live([
     "/opt/blender-4.5/blender", "--background", "--factory-startup", "--python-exit-code", "1",

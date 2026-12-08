@@ -264,13 +264,23 @@ def _build_s04_world(scene: Any) -> dict[str, Any]:
     tree.links.new(dawn_final, bg_dawn_cam.inputs["Color"])
     bg_dawn_cam.inputs["Strength"].default_value = 1.0
 
+    # Let sunrise sky, glowing sun disc & apricot-rimmed clouds reflect crisply onto the physical F18 Atlantic Ocean!
+    bg_dawn_glossy = tree.nodes.new("ShaderNodeBackground")
+    tree.links.new(dawn_final, bg_dawn_glossy.inputs["Color"])
+    bg_dawn_glossy.inputs["Strength"].default_value = 0.88
+
     bg_dawn_amb = tree.nodes.new("ShaderNodeBackground")
     bg_dawn_amb.inputs["Color"].default_value = (0.06, 0.15, 0.44, 1.0)
     bg_dawn_amb.inputs["Strength"].default_value = 0.24
 
+    dawn_non_cam = tree.nodes.new("ShaderNodeMixShader")
+    tree.links.new(is_glossy, dawn_non_cam.inputs[0])
+    tree.links.new(bg_dawn_amb.outputs["Background"], dawn_non_cam.inputs[1])
+    tree.links.new(bg_dawn_glossy.outputs["Background"], dawn_non_cam.inputs[2])
+
     dawn_shader = tree.nodes.new("ShaderNodeMixShader")
     tree.links.new(is_cam, dawn_shader.inputs[0])
-    tree.links.new(bg_dawn_amb.outputs["Background"], dawn_shader.inputs[1])
+    tree.links.new(dawn_non_cam.outputs["Shader"], dawn_shader.inputs[1])
     tree.links.new(bg_dawn_cam.outputs["Background"], dawn_shader.inputs[2])
 
     # Master Night -> Sunrise world switch (clean step between f=331 and f=332 while blueprint overlay is 100% opaque!)
@@ -378,32 +388,38 @@ def _build_camera_blueprint_dissolve_overlay(
     prog.label = "Materialize_Progress"
     prog.outputs[0].default_value = 0.0  # 0.0 = 100% blueprint paper, 1.0 = 100% real sunrise launchpad
 
-    edge = math_node(nt, "SUBTRACT", math_node(nt, "SUBTRACT", 1.15, wave_pos), math_node(nt, "MULTIPLY", prog.outputs[0], 1.92))
-    paper_alpha = map_texture(nt, edge, 0.0, 0.44)
+    # Clean, dust-free 4-stage blueprint-to-3D materialization:
+    #   f=344 (prog=0.30): upper/outer fibrous paper peels smoothly revealing sunrise sky while rocket drawing stays solid
+    #   f=351 (prog=0.54): ZERO background ghosts or dusty pad smudge; ONLY crisp Saturn V ink contours morph cleanly into 3D aluminum
+    #   f=358 (prog=0.84): crisp 96%+ materialized 3D Saturn V & launchpad (ZERO semi-transparent ghost rocket!)
+    edge = math_node(nt, "SUBTRACT", math_node(nt, "SUBTRACT", 1.12, wave_pos), math_node(nt, "MULTIPLY", prog.outputs[0], 2.05))
+    paper_alpha = map_texture(nt, edge, 0.0, 0.34)
     frontier = math_node(nt, "MULTIPLY", paper_alpha, math_node(nt, "SUBTRACT", 1.0, paper_alpha))
-    paper_lit = mix_colors(nt, "ADD", 1.0, paper_base, vector_node(nt, "SCALE", (0.78, 0.46, 0.14), math_node(nt, "MULTIPLY", frontier, 1.35)))
+    paper_lit = mix_colors(nt, "ADD", 1.0, paper_base, vector_node(nt, "SCALE", (0.45, 0.26, 0.08), math_node(nt, "MULTIPLY", frontier, 1.0)))
 
-    # Strict rocket-only silhouette column (dx_axis < 0.030 -> 0 by 0.042, Y in [0.16..0.92]) so ZERO leader-line stubs
-    # and ZERO dark soot smudge under the launchpad ever appear, while 50/50 ink-to-3D Saturn V morph shines at f=351!
     rgb2bw = nt.nodes.new("ShaderNodeRGBToBW")
     nt.links.new(bp_col, rgb2bw.inputs["Color"])
-    ink_mask = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, rgb2bw.outputs["Val"], 0.25, 0.68))
+    ink_mask = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, rgb2bw.outputs["Val"], 0.28, 0.68))
     y_in_rocket = math_node(
         nt, "MULTIPLY",
         map_texture(nt, sep.outputs["Y"], 0.145, 0.165),
         math_node(nt, "SUBTRACT", 1.0, map_texture(nt, sep.outputs["Y"], 0.905, 0.930)),
     )
-    rocket_zone = math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", 1.0, map_texture(nt, dx_axis, 0.028, 0.040)), y_in_rocket)
-    ink_fade_outer = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, prog.outputs[0], 0.18, 0.42))
-    ink_fade_rocket = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, prog.outputs[0], 0.52, 0.92))
+    rocket_zone = math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", 1.0, map_texture(nt, dx_axis, 0.030, 0.044)), y_in_rocket)
+    # Outer cross-sections & text clear cleanly by prog=0.38 (ZERO floating diagram ghosts in sky at f=351!)
+    ink_fade_outer = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, prog.outputs[0], 0.18, 0.38))
+    # Rocket ink lines stay crisp through f=351 and finish dissolving briskly by f=358 (ZERO prolonged ghosting!)
+    ink_fade_rocket = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, prog.outputs[0], 0.50, 0.80))
     ink_fade = math_node(nt, "ADD",
                          math_node(nt, "MULTIPLY", ink_fade_outer, math_node(nt, "SUBTRACT", 1.0, rocket_zone)),
                          math_node(nt, "MULTIPLY", ink_fade_rocket, rocket_zone))
+    ink_glow_col = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", ink_mask, map_texture(nt, prog.outputs[0], 0.34, 0.62)),
+                              paper_lit, (0.36, 0.22, 0.08, 1.0))
     ink_alpha = math_node(nt, "MULTIPLY", ink_mask, ink_fade)
-    final_alpha = math_node(nt, "MAXIMUM", paper_alpha, math_node(nt, "MULTIPLY", ink_alpha, 0.94))
+    final_alpha = math_node(nt, "MAXIMUM", paper_alpha, math_node(nt, "MULTIPLY", ink_alpha, 0.96))
 
     emit = nt.nodes.new("ShaderNodeEmission")
-    nt.links.new(paper_lit, emit.inputs["Color"])
+    nt.links.new(ink_glow_col, emit.inputs["Color"])
     emit.inputs["Strength"].default_value = 3.18
 
     transp = nt.nodes.new("ShaderNodeBsdfTransparent")
@@ -414,14 +430,9 @@ def _build_camera_blueprint_dissolve_overlay(
     nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
     ov.data.materials.append(mat)
 
-    # Calibrated 2.08s organic transition (f=332..382):
-    #   f=344 -> prog=0.26 (gentle cotton fibrous paper melt, ZERO orange LUT ghost)
-    #   f=351 -> prog=0.52 (TRUE 50/50 Ink-to-3D Saturn V morph!)
-    #   f=358 -> prog=0.76 (delicate lingering rocket ink melting into sunlit 3D aluminum!)
-    #   f=372 -> prog=0.98..1.00 (100% pure Frame 18!)
     set_keys(ov, "hide_render", ((1, True), (f_switch - 1, True), (f_switch, False), (f_mat_end, False), (f_mat_end + 1, True), (f_end, True)))
     set_keys(prog.outputs[0], "default_value", (
-        (1, 0.0), (f_switch, 0.0), (f_switch + 12, 0.26), (f_switch + 19, 0.52), (f_switch + 26, 0.76), (f_mat_end, 1.0), (f_end, 1.0),
+        (1, 0.0), (f_switch, 0.0), (f_switch + 12, 0.30), (f_switch + 19, 0.56), (f_switch + 26, 0.86), (f_mat_end, 1.0), (f_end, 1.0),
     ))
     return {"object": ov, "progress": prog.outputs[0]}
 
@@ -557,12 +568,26 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     oc_mod.keyframe_insert("time", frame=1)
     oc_mod.time = 1.0 + (160.0 / 24.0) + (S04_F_SWITCH / 24.0)
     oc_mod.keyframe_insert("time", frame=S04_F_SWITCH)
+    # Sculpted 3D Ocean Modifier wave swells (1.15 -> 1.62 after f=20, preserving exact f=1..16 Scene 3 seam!)
+    # Keeps sky/side fills restrained (ZERO white cow-spots!) while giving rich 3D moonlight wave relief!
+    for kf_f, ws_v in ((1, 1.15), (20, 1.15), (72, 1.62), (S04_F_SWITCH, 1.62)):
+        oc_mod.wave_scale = ws_v
+        oc_mod.keyframe_insert("wave_scale", frame=kf_f)
 
-    # Match Scene 3's exact moonlight glint energy (calibrated for seamless ocean reflection continuity at f=1!)
-    set_keys(ocean["glint_light"].data, "energy", ((1, 1.56), (16, 1.56), (72, 1.82), (f_end, 1.82)))
-    ocean["sky_fill"].data.energy = 0.36
+    set_keys(ocean["glint_light"].data, "energy", ((1, 1.56), (16, 1.56), (72, 2.38), (f_end, 2.38)))
+    set_keys(ocean["sky_fill"].data, "energy", ((1, 0.36), (16, 0.36), (72, 0.44), (f_end, 0.44)))
     for sl in ocean["side_fills"]:
-        sl.data.energy = 0.21
+        set_keys(sl.data, "energy", ((1, 0.21), (16, 0.21), (72, 0.26), (f_end, 0.26)))
+    oc_mat = ocean["ocean"].data.materials[0] if ocean["ocean"].data.materials else None
+    if oc_mat and oc_mat.use_nodes:
+        for nd in oc_mat.node_tree.nodes:
+            if nd.type == "BUMP":
+                set_keys(nd.inputs["Strength"], "default_value", ((1, 0.72), (24, 0.72), (72, 1.15), (S04_F_SWITCH, 1.15)))
+            elif nd.type == "BSDF_PRINCIPLED":
+                if "Coat Weight" in nd.inputs:
+                    set_keys(nd.inputs["Coat Weight"], "default_value", ((1, 0.42), (24, 0.42), (72, 0.50), (S04_F_SWITCH, 0.50)))
+                if "Coat Roughness" in nd.inputs:
+                    set_keys(nd.inputs["Coat Roughness"], "default_value", ((1, 0.045), (24, 0.045), (72, 0.052), (S04_F_SWITCH, 0.052)))
 
     # Hide nighttime moon/ocean cleanly when launchpad takes over
     for o in (moon["moon"], moon["halo"], cirrus["object"], ocean["ocean"]):
@@ -600,6 +625,15 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     cam = create_camera("Cam_S04", lens=S03_CAM_LENS, clip_start=0.05, clip_end=25000.0)
     cam.rotation_mode = "QUATERNION"
 
+    # Physical shallow depth of field on the engineer (F14-F16 only). Switched OFF well before the F17 overhead so the
+    # F17 -> F18 match-cut (SSIM >= 0.98) and the whole pad sequence stay tack sharp.
+    _focus = ws.get("focus_target")
+    if _focus is not None:
+        cam.data.dof.use_dof = True
+        cam.data.dof.focus_object = _focus
+        set_keys(cam.data.dof, "aperture_fstop", ((1, 64.0), (S04_F_14 - 20, 16.0), (S04_F_14, 3.6), (S04_F_16, 3.2), (S04_F_17 - 40, 4.5)))
+        set_keys(cam.data.dof, "use_dof", ((1, True), (S04_F_17 - 40, True), (S04_F_17 - 39, False), (f_end, False)))
+
     # Compute exact workshop local camera keypoints (Stills Pass 9: exact Storyboard F14, tighter F15, high vertical-sheet F16!)
     # F14: Intimate study framing — engineer in dignified UPRIGHT LEFT PROFILE gazing UP at Full Moon,
     # grounded left elbow on mahogany desk, triple window center, 3 rockets + lamp + mug handle left!
@@ -615,13 +649,13 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     q_f15 = (t_f15 - p_f15).to_track_quat("-Z", "Y")
     l_f15 = 28.0
 
-    # F16: TIGHT Steep High Diagonal View filling >55% of frame with blueprint (ZERO wasted foreground desk, ZERO top window glare smear!):
-    # Blueprint rocket tilts ~28 deg UP-LEFT, antique emerald lamp + mug + engraved slide rule + compass hug left edge,
-    # engineer & hands frame right edge with ALL Saturn V labels & title block cleanly legible!
-    p_f16 = _ws_to_world((-0.24, -0.10, 1.54))
-    t_f16 = _ws_to_world((-0.08, 0.46, DESK_TOP_Z + 0.03))
+    # F16: Refined Over-the-Right-Shoulder 45-degree Hero Orbit matching Storyboard F16:
+    # Engineer's wavy hair & right shoulder frame ~20% right foreground (clean & uncrowded!), blueprint fills center diagonally
+    # (ALL labels, title block & sharpened drafting pencil tip crisp!), green lamp + coffee mug + slide rule + compass frame upper-left!
+    p_f16 = _ws_to_world((0.58, -0.10, 1.62))
+    t_f16 = _ws_to_world((-0.18, 0.50, DESK_TOP_Z + 0.02))
     q_f16 = (t_f16 - p_f16).to_track_quat("-Z", "Y")
-    l_f16 = 29.0
+    l_f16 = 27.5
 
     # F17: Exact 90-degree overhead centered on Blueprint_Sheet so 16:9 sheet fills 100.0% of viewport!
     l_f17 = 50.0

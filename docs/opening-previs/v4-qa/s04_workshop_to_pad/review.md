@@ -173,3 +173,43 @@ Pass 16 は総合 **`PASS`** だが、以下 3 点は「完全解消には未到
 | Scene 5 先行 F-1 ベル 4K PBR | `tools/previs_onecut/assets/tripo_blender/prop_f1_engine_bell_4k.glb` | 26,216,712 B | `4959139d97cd134bc90a5493829c7f9cb802e0d038bfa74397cf80d9589ded5b` |
 | Scene 5 先行 アポロ女性 4K PBR | `tools/previs_onecut/assets/tripo_blender/char_astronaut_apollo_female_4k.glb` | 26,033,900 B | `3eb8394931d237cc3a76cbc98e25e17fdb378a0d8cfc79be966204f03de2eea3` |
 | Scene 5 先行 アポロ男性 4K PBR | `tools/previs_onecut/assets/tripo_blender/char_astronaut_apollo_male_4k.glb` | 24,027,308 B | `8b2b643c1fc9bbcbee2a7c1ee52d5f6d37d0d6e5432dc252e6583e7e8a2baccc` |
+
+## 8. ユーザー 11 点指摘＆Civilization 6 OP リファレンス反映：4K 小物刷新＋MPFB2 人物抜本刷新（Pass 17〜33 → MPFB v1〜v4）
+
+### 8-1. 4K Tripo 新規小物（v3.5-20261108 HD・展開済み）
+
+書斎小物と F18 遠景の質感強化のため、以下 4 点を Tripo HD 4K PBR として新規生成・meshopt 展開し、`s04_workshop.py` / `s04_launchpad.py` へ組み込んだ（`tools/previs_onecut/assets/tripo_blender/`）。
+
+| アセット | Tripo `model_id` | SHA-256 |
+| --- | --- | --- |
+| `prop_drafting_pencil_4k.glb` | `01a2545d-0e1e-7b5e-a874-b0e796dab875` | `d0768a0eee2cd7957157ad58fc203015678125278f44af05d287b7e77dc3d2b4` |
+| `prop_shelf_books_row_4k.glb` | `01a2545e-aedd-7915-ab41-531e2ce81c24` | `6506b89ccbdabaf55570c1de867d20fb1439c658dba957c1d5e0493a5f` |
+| `prop_vintage_mug_4k.glb` | `01a2545e-b91d-71c8-8631-cbc456647046` | `a5e50089c47d326c7c8d0b36b1847edb91eaa0730726ec9905f6ddbaf167b04d` |
+| `prop_vab_complex_4k.glb` | `01a25461-3d50-74ab-9fe1-3f8cb85f1518` | `2349ad2b483f1a3efd446d291a3ab2ed72241ee1ce6f25d032b06178e4b74579` |
+
+### 8-2. MPFB2（MakeHuman）＋CC0＋Geometry Nodes Hair への人物抜本刷新（v1 → v4 最終静止画）
+
+- **背景**: Pass 32 の独立 `claude-opus-5-5` レビューで小物・海・VAB・鏡/反射・手首・マッチカットの 8 項目が `OK` に達した一方、ユーザーより「ズームすると人物モデルが Civilization 6 OP と比べてチープ」との指摘および 3 枚のリファレンス提示を受けた。Tripo 一体化メッシュ（`char_von_braun_4k.glb`）のトポロジー限界を越えるため、**MPFB 2.0.18（GPL-3.0 ツール）＋MakeHuman 公式 CC0 アセット**へ抜本刷新した（旧経路は `S04_CHARACTER=tripo` でロールバック可能に温存）。
+- **オーケストレーション履歴**:
+  1. **Claude Opus 5.5（設計＆PoC1〜6）**: Colab T4（Blender 4.5.17 LTS）上で MPFB 2.0.18・CC0 アセット・Curves ホスト GN 毛髪・163 ボーン IK の一気通貫を実証し、`.previs_colab_dist/civ6_char_plan.md` を作成。
+  2. **Claude Sonnet 5.5（本実装・`qa_mpfb_v1`〜`v3`）**: `colab/bootstrap_mpfb.sh`, `v4/mpfb_env.py`, `v4/s04_character.py`, `v4/s04_character_qa.py` を実装し `s04_workshop.py` / `run_scene_colab_cli.sh` へ統合。手元（爪・うぶ毛・4K 鉛筆三指グリップ）・目元（まつ毛・まぶた・涙線）・屋内霧・DoF を実装。
+  3. **Claude Opus 5.5（スポット仕上げ `qa_v4a`〜`v4d`）＋最終修正（`qa_mpfb_v4`）**: 刈り上げ・孤立もみあげを解消し 50 年代ロマンスグレー・ウェーブヘア（頭髪 97,024 本・ベイビーヘア 1,680 本・3D 眉 3,045 本・前腕/手の甲うぶ毛 122,608 本、計 **224,357 本**）と 50 代の額ジワ・彫りの深い顔・平たいネクタイ結び目を仕上げた。さらに `f_top` 水平カットによるベスト肩ストラップ断絶と後頭部髪ボリュームを修正し、`qa_mpfb_v4` 全 15 枚を Colab T4（Cycles OPTIX・キーフレーム 48 spp / CU1–5 128 spp + ACCURATE OIDN）でレンダリング・全画像目視検品済み。
+- **最新成果物（`docs/opening-previs/v4-qa/s04_workshop_to_pad/` に反映済み）**:
+  - 絵コンテ上下比較: `compare_s04_workshop_to_pad.jpg`
+  - 6 面極近接写ボード（F14 顔/顎拳・F15 顔/手・F15 鉛筆三指・F16 手/うぶ毛/定規・F15 88mm 目/耳/生え際/ベスト・F18 VAB/海）: `board_closeups.jpg`
+  - F17→F18 遷移 6 段階ボード: `board_transition.jpg`
+  - 個別キーフレーム: `kf_14_s04_workshop_to_pad.png` 〜 `kf_18_s04_workshop_to_pad.png`
+- **実測メトリクス（`qa_mpfb_v4`）**:
+  - 人物ビルド時間: `24.1s`（シーン全体 `54.1s`）
+  - 接地 `minZ_L / minZ_R`（紙面 `0.7835`）: F14 `1.1115 / 0.7845`、F15 `0.7847 / 0.7856`（+1.2〜2.1 mm）、F16 `0.7844 / 0.7848`（+0.9〜1.3 mm）
+  - 手首屈曲角: F14 `L15.0° / R18.0°`、F15 `L3.1° / R16.0°`、F16 `L15.0° / R16.0°`、F17 `L17.0° / R17.0°`
+  - 鉛筆仰角: F15 `51.8°`、F16 `51.3°`（三指グリップ・貫通 0）
+  - F17→F18 マッチカット: `axis_x_err_px = 0.0`、`tip_err_px = 0.0`、`bot_err_px = 0.0`、`f331→f332 SSIM = 0.9812`
+- **Colab GPU 終了確認**: `colab --auth=oauth2 stop -s dear-mars-s04-stills` → `colab --auth=oauth2 sessions` にて **`No active sessions found on server.`（アクティブ 0 件）** を確認済み。
+- **実施／未実施の検証・制約**:
+  - 実施済み: `py_compile`（36 本通過）、`colab_bundle_v4.py --scene s04_workshop_to_pad code`（62.41 MB・73 ファイル・6 Forma GLB・25 テクスチャ確認）、`qa_mpfb_v4` 全 15 枚レンダリングおよびオーケストレーターによる全枚目視監修、Colab GPU 停止確認。
+  - 未実施:
+    1. `qa_mpfb_v4` 単体に対する独立 `claude-opus-5-5` テキスト最終監査（Claude Code の 5 時間利用枠上限に 00:57 到達・03:20 リセットのため未実施。必要に応じリセット後に追補可能）。
+    2. **`720p × 12fps` 通し試写動画および `1080p × 24fps` マスター描画**（ユーザーによる静止画承認前のため意図的に未実施）。
+    3. `bash tools/check.sh` および iOS/Android 実機検証（Flutter アプリ `lib/`, `test/`, `pubspec.yaml`, `assets/` は非変更のため未実施）。
+- **次の判断**: ユーザーに `qa_mpfb_v4` 静止画（比較ボード・6 面クローズアップ・遷移・各キーフレーム）をご確認・承認いただき、承認後に `720p × 12fps` 通し試写動画の描画へ進む（追加の微調整要望があれば静止画段階で反映）。
