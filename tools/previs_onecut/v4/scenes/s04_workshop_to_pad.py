@@ -57,7 +57,7 @@ S04_F_15 = 172      # 7.13s: Engineer leaning forward drafting Saturn V (Frame 1
 S04_F_16 = 256      # 10.63s: 45deg counterclockwise shoulder-over-desk orbit (Frame 16)
 S04_F_17 = 328      # 13.63s: 90deg overhead Saturn V blueprint + hands departing + dawn glow (Frame 17)
 S04_F_SWITCH = 332  # 13.79s: Camera swaps to launchpad behind 100%-opaque camera-locked blueprint overlay
-S04_F_MAT_END = 368 # 15.29s: Optical blueprint-to-real-rocket materialization finishes cleanly
+S04_F_MAT_END = 382 # 15.88s: Organic 2.08s two-stage dawn-bloom & ink-to-structure materialization complete
 S04_F_18 = 404      # 16.79s: Sunrise coastal cape & Saturn V hero hold (Frame 18)
 S04_F_END = SCENE_BY_ID["s04_workshop_to_pad"].num_frames  # 432 frames (18.0s)
 
@@ -120,13 +120,13 @@ def _build_s04_world(scene: Any) -> dict[str, Any]:
     n_cir1 = noise_texture(tree, c_vec.outputs["Vector"], 2.9, 7.0, 0.66)
     n_cir1.inputs["Distortion"].default_value = 1.65
     n_cir2 = noise_texture(tree, c_vec.outputs["Vector"], 7.6, 5.0, 0.62)
-    cir_wisp = math_node(tree, "MULTIPLY", map_texture(tree, n_cir1.outputs["Fac"], 0.52, 0.84),
-                         map_texture(tree, n_cir2.outputs["Fac"], 0.36, 0.80))
-    above_horizon = math_node(tree, "MULTIPLY", map_texture(tree, zenith, 0.025, 0.11),
-                              math_node(tree, "SUBTRACT", 1.0, map_texture(tree, zenith, 0.45, 0.78)))
+    cir_wisp = math_node(tree, "MULTIPLY", map_texture(tree, n_cir1.outputs["Fac"], 0.44, 0.78),
+                         map_texture(tree, n_cir2.outputs["Fac"], 0.30, 0.76))
+    above_horizon = math_node(tree, "MULTIPLY", map_texture(tree, zenith, 0.020, 0.10),
+                              math_node(tree, "SUBTRACT", 1.0, map_texture(tree, zenith, 0.48, 0.80)))
     cir_density = math_node(tree, "MULTIPLY", cir_wisp, above_horizon)
-    cir_light = math_node(tree, "ADD", 0.14, math_node(tree, "MULTIPLY", moon_scatter, 1.35))
-    cir_contrib = vector_node(tree, "SCALE", (0.14, 0.23, 0.40), math_node(tree, "MULTIPLY", cir_density, cir_light))
+    cir_light = math_node(tree, "ADD", 0.24, math_node(tree, "MULTIPLY", moon_scatter, 1.85))
+    cir_contrib = vector_node(tree, "SCALE", (0.20, 0.32, 0.54), math_node(tree, "MULTIPLY", cir_density, cir_light))
 
     # Crisp pinprick stars
     def _star_layer(scale: float, keep_thresh: float, r_in: float, r_out: float, intensity: float) -> Any:
@@ -168,7 +168,7 @@ def _build_s04_world(scene: Any) -> dict[str, Any]:
     tree.links.new(night_non_cam.outputs["Shader"], night_shader.inputs[1])
     tree.links.new(bg_night_cam.outputs["Background"], night_shader.inputs[2])
 
-    # ==================== PHASE 2: STORYBOARD FRAME 18 SUNRISE SKY ====================
+    # ==================== PHASE 2: STORYBOARD FRAME 18 GOLDEN SUNRISE SKY ====================
     # Frame 18 camera faces +Y, right is +X, up is +Z!
     sep_ray = tree.nodes.new("ShaderNodeSeparateXYZ")
     tree.links.new(sky_ray, sep_ray.inputs["Vector"])
@@ -176,73 +176,97 @@ def _build_s04_world(scene: Any) -> dict[str, Any]:
     ry = sep_ray.outputs["Y"]
     rz = sep_ray.outputs["Z"]
 
-    # Rich golden-apricot sunrise horizon sweeping upward into warm morning sky & cobalt upper-left zenith!
-    dawn_z = map_texture(tree, rz, -0.01, 0.44)
+    # Continuous smooth Rayleigh/Mie sunrise sky gradient: crisp deep morning royal blue aloft + warm golden dawn horizon!
+    dawn_z = map_texture(tree, rz, -0.01, 0.56)
     dawn_base = ramp_texture(tree, dawn_z, (
-        (0.00, (1.28, 0.62, 0.22)),    # radiant golden-amber sunrise horizon
-        (0.14, (0.86, 0.56, 0.42)),    # warm apricot-rose dawn belt
-        (0.32, (0.14, 0.28, 0.60)),    # luminous morning cerulean
-        (0.64, (0.025, 0.12, 0.42)),   # crisp dawn cobalt
-        (1.00, (0.008, 0.055, 0.26)),  # deep royal zenith
+        (0.00, (1.24, 0.52, 0.16)),    # crisp warm golden horizon
+        (0.08, (0.58, 0.38, 0.28)),    # smooth atmospheric apricot-to-cerulean transition (ZERO hard step!)
+        (0.20, (0.08, 0.25, 0.66)),    # vivid morning cerulean blue
+        (0.46, (0.012, 0.10, 0.48)),   # deep royal cobalt blue (matches Storyboard F18!)
+        (1.00, (0.003, 0.026, 0.22)),  # deep morning zenith blue
     ), "B_SPLINE")
 
-    # Warm sunrise sun glow fanning broadly from upper-right (matching Storyboard Frame 18's golden dawn atmosphere!)
-    sun_dir = Vector((0.58, 0.72, 0.36)).normalized()
+    # Radiant upper-right sunrise burst & subtle diagonal sun-rays (matching Storyboard F18!)
+    sun_dir = Vector((0.62, 0.68, 0.38)).normalized()
     dist_sun = vector_node(tree, "DISTANCE", sky_ray, tuple(sun_dir))
-    sun_halo_broad = math_node(tree, "EXPONENT", math_node(tree, "MULTIPLY", math_node(tree, "MULTIPLY", dist_sun, dist_sun), -3.2), 0.0)
     sun_halo_wide = math_node(tree, "EXPONENT", math_node(tree, "MULTIPLY", math_node(tree, "MULTIPLY", dist_sun, dist_sun), -10.5), 0.0)
     sun_halo_core = math_node(tree, "EXPONENT", math_node(tree, "MULTIPLY", math_node(tree, "MULTIPLY", dist_sun, dist_sun), -42.0), 0.0)
-    right_low = math_node(tree, "MULTIPLY", map_texture(tree, rx, -0.10, 0.65),
-                          math_node(tree, "SUBTRACT", 1.0, map_texture(tree, rz, 0.04, 0.34)))
+    right_low = math_node(tree, "MULTIPLY", map_texture(tree, rx, 0.08, 0.72),
+                          math_node(tree, "SUBTRACT", 1.0, map_texture(tree, rz, 0.04, 0.30)))
 
-    dawn_col = mix_colors(tree, "ADD", 1.0, dawn_base, vector_node(tree, "SCALE", (0.72, 0.36, 0.10), math_node(tree, "MULTIPLY", right_low, 0.75)))
-    dawn_col = mix_colors(tree, "ADD", 1.0, dawn_col, vector_node(tree, "SCALE", (0.58, 0.30, 0.10), math_node(tree, "MULTIPLY", sun_halo_broad, 0.62)))
-    dawn_col = mix_colors(tree, "ADD", 1.0, dawn_col, vector_node(tree, "SCALE", (1.35, 0.76, 0.28), math_node(tree, "MULTIPLY", sun_halo_wide, 0.85)))
-    dawn_col = mix_colors(tree, "ADD", 1.0, dawn_col, vector_node(tree, "SCALE", (4.0, 2.6, 1.3), math_node(tree, "MULTIPLY", sun_halo_core, 1.65)))
+    dawn_col = mix_colors(tree, "ADD", 1.0, dawn_base, vector_node(tree, "SCALE", (0.58, 0.26, 0.08), math_node(tree, "MULTIPLY", right_low, 0.52)))
+    dawn_col = mix_colors(tree, "ADD", 1.0, dawn_col, vector_node(tree, "SCALE", (1.35, 0.68, 0.22), math_node(tree, "MULTIPLY", sun_halo_wide, 0.85)))
+    dawn_col = mix_colors(tree, "ADD", 1.0, dawn_col, vector_node(tree, "SCALE", (4.2, 2.3, 0.88), math_node(tree, "MULTIPLY", sun_halo_core, 1.65)))
 
-    # Layer 1: Delicate golden-peach feathery dawn cirrus wisps (lighter, more organic than heavy streaks!)
-    dc_vec = tree.nodes.new("ShaderNodeCombineXYZ")
-    ru_d = math_node(tree, "ADD", math_node(tree, "MULTIPLY", rx, 0.88), math_node(tree, "MULTIPLY", rz, -0.47))
-    rv_d = math_node(tree, "ADD", math_node(tree, "MULTIPLY", rx, 0.47), math_node(tree, "MULTIPLY", rz, 0.88))
-    tree.links.new(math_node(tree, "MULTIPLY", ru_d, 2.0), dc_vec.inputs["X"])
-    tree.links.new(math_node(tree, "MULTIPLY", rv_d, 8.2), dc_vec.inputs["Y"])
-    tree.links.new(math_node(tree, "MULTIPLY", ry, 1.4), dc_vec.inputs["Z"])
+    # Photorealistic perspective-projected backlit sunrise clouds + wispy high cirrus (matching Storyboard F18!)
+    z_persp = math_node(tree, "ADD", math_node(tree, "MAXIMUM", rz, 0.018), 0.14)
+    cu = math_node(tree, "DIVIDE", rx, z_persp)
+    cv = math_node(tree, "DIVIDE", ry, z_persp)
 
-    dn1 = noise_texture(tree, dc_vec.outputs["Vector"], 2.8, 7.0, 0.66)
-    dn1.inputs["Distortion"].default_value = 1.55
-    dn2 = noise_texture(tree, dc_vec.outputs["Vector"], 7.5, 5.0, 0.60)
-    d_wisp = math_node(tree, "MULTIPLY", map_texture(tree, dn1.outputs["Fac"], 0.48, 0.80),
-                       map_texture(tree, dn2.outputs["Fac"], 0.34, 0.76))
-    d_band = math_node(tree, "MULTIPLY", map_texture(tree, rz, 0.02, 0.10),
-                       math_node(tree, "SUBTRACT", 1.0, map_texture(tree, rz, 0.42, 0.64)))
-    cirrus_alpha = math_node(tree, "MULTIPLY", math_node(tree, "MULTIPLY", d_wisp, d_band), 0.58)
+    # Diagonal wind-swept coordinates for Layer 1: dramatic self-shadowed golden-lit stratocumulus streets across sky!
+    u_rot = math_node(tree, "ADD", math_node(tree, "MULTIPLY", cu, 0.62), math_node(tree, "MULTIPLY", cv, 0.32))
+    v_rot = math_node(tree, "SUBTRACT", math_node(tree, "MULTIPLY", cv, 0.52), math_node(tree, "MULTIPLY", cu, 0.26))
+    c_pos0 = tree.nodes.new("ShaderNodeCombineXYZ")
+    tree.links.new(u_rot, c_pos0.inputs["X"])
+    tree.links.new(v_rot, c_pos0.inputs["Y"])
+    tree.links.new(math_node(tree, "MULTIPLY", rz, 1.2), c_pos0.inputs["Z"])
 
-    # Layer 2: Low sunlit golden-peach dawn horizon cloud puffs along the horizon belt!
-    lc_vec = tree.nodes.new("ShaderNodeCombineXYZ")
-    tree.links.new(math_node(tree, "MULTIPLY", rx, 3.8), lc_vec.inputs["X"])
-    tree.links.new(math_node(tree, "MULTIPLY", rz, 20.0), lc_vec.inputs["Y"])
-    tree.links.new(math_node(tree, "MULTIPLY", ry, 1.5), lc_vec.inputs["Z"])
-    ln1 = noise_texture(tree, lc_vec.outputs["Vector"], 2.4, 6.0, 0.64)
-    ln1.inputs["Distortion"].default_value = 0.85
-    low_band = math_node(tree, "MULTIPLY", map_texture(tree, rz, 0.005, 0.025),
-                         math_node(tree, "SUBTRACT", 1.0, map_texture(tree, rz, 0.11, 0.22)))
-    low_cloud_alpha = math_node(tree, "MULTIPLY", map_texture(tree, ln1.outputs["Fac"], 0.44, 0.76), low_band)
+    # Sun-offset sample (shifted toward upper-right sunrise sun) for crisp 3D backlit silver/gold lining + cool cloud shadow!
+    c_pos_sun = tree.nodes.new("ShaderNodeCombineXYZ")
+    tree.links.new(math_node(tree, "ADD", u_rot, 0.19), c_pos_sun.inputs["X"])
+    tree.links.new(math_node(tree, "ADD", v_rot, 0.08), c_pos_sun.inputs["Y"])
+    tree.links.new(math_node(tree, "MULTIPLY", rz, 1.2), c_pos_sun.inputs["Z"])
 
-    cirrus_col = mix_colors(tree, "MIX", math_node(tree, "MAXIMUM", right_low, sun_halo_broad),
-                            (1.05, 0.84, 0.68, 1.0), (1.65, 1.02, 0.50, 1.0))
-    low_cloud_col = mix_colors(tree, "MIX", map_texture(tree, rx, -0.45, 0.55),
-                               (1.22, 0.78, 0.46, 1.0), (1.75, 1.05, 0.48, 1.0))
+    n_cum0 = noise_texture(tree, c_pos0.outputs["Vector"], 0.95, 9.0, 0.68)
+    n_cum0.inputs["Distortion"].default_value = 0.62
+    n_cum_hi = noise_texture(tree, c_pos0.outputs["Vector"], 3.2, 6.0, 0.68)
+    n_cum_sun = noise_texture(tree, c_pos_sun.outputs["Vector"], 0.95, 7.0, 0.66)
+    n_cum_sun.inputs["Distortion"].default_value = 0.62
 
-    dawn_final = mix_colors(tree, "MIX", cirrus_alpha, dawn_col, cirrus_col)
-    dawn_final = mix_colors(tree, "MIX", math_node(tree, "MULTIPLY", low_cloud_alpha, 0.88), dawn_final, low_cloud_col)
+    raw_d0 = math_node(tree, "ADD", math_node(tree, "MULTIPLY", n_cum0.outputs["Fac"], 0.72), math_node(tree, "MULTIPLY", n_cum_hi.outputs["Fac"], 0.28))
+    # Lower-sky backlit golden-apricot sunrise cloud streets (fills y300-520 with rich volumetric texture — ZERO flat peach band!)
+    cum_band = math_node(
+        tree, "MULTIPLY",
+        map_texture(tree, rz, 0.008, 0.042),
+        math_node(tree, "SUBTRACT", 1.0, map_texture(tree, rz, 0.26, 0.48)),
+    )
+    cum_alpha = math_node(tree, "MULTIPLY", map_texture(tree, raw_d0, 0.44, 0.72), math_node(tree, "MULTIPLY", cum_band, 0.86))
+
+    # Rich backlit sunrise cloud shading: glowing golden-amber undersides & rims + atmospheric periwinkle cloud cores!
+    sun_edge = map_texture(tree, math_node(tree, "SUBTRACT", n_cum0.outputs["Fac"], n_cum_sun.outputs["Fac"]), -0.10, 0.13)
+    low_rim = math_node(tree, "SUBTRACT", 1.0, map_texture(tree, rz, 0.04, 0.26))
+    lit_fac = map_texture(
+        tree,
+        math_node(tree, "ADD", math_node(tree, "MULTIPLY", sun_edge, 0.65), math_node(tree, "MULTIPLY", math_node(tree, "MAXIMUM", low_rim, math_node(tree, "MAXIMUM", right_low, sun_halo_wide)), 0.56)),
+        0.12, 0.88,
+    )
+    cum_col = mix_colors(tree, "MIX", lit_fac, (0.18, 0.28, 0.54, 1.0), (1.68, 0.82, 0.28, 1.0))
+    cum_col = mix_colors(tree, "MIX", math_node(tree, "MULTIPLY", sun_halo_wide, lit_fac), cum_col, (2.10, 1.38, 0.68, 1.0))
+    dawn_with_cum = mix_colors(tree, "MIX", cum_alpha, dawn_col, cum_col)
+
+    # Layer 2: Sweeping backlit golden-white high-altitude cirrus fanning dramatically across upper blue sky!
+    c_pos1 = tree.nodes.new("ShaderNodeCombineXYZ")
+    tree.links.new(math_node(tree, "MULTIPLY", cu, 0.48), c_pos1.inputs["X"])
+    tree.links.new(math_node(tree, "MULTIPLY", cv, 0.24), c_pos1.inputs["Y"])
+    tree.links.new(math_node(tree, "MULTIPLY", rz, 2.0), c_pos1.inputs["Z"])
+    cn1 = noise_texture(tree, c_pos1.outputs["Vector"], 1.75, 8.0, 0.68)
+    cn1.inputs["Distortion"].default_value = 1.05
+    cir_band = math_node(
+        tree, "MULTIPLY",
+        map_texture(tree, rz, 0.08, 0.18),
+        math_node(tree, "SUBTRACT", 1.0, map_texture(tree, rz, 0.46, 0.72)),
+    )
+    cir_alpha = math_node(tree, "MULTIPLY", math_node(tree, "MULTIPLY", map_texture(tree, cn1.outputs["Fac"], 0.48, 0.76), cir_band), 0.62)
+    cir_col = mix_colors(tree, "MIX", math_node(tree, "MAXIMUM", right_low, sun_halo_wide), (1.10, 0.88, 0.76, 1.0), (1.78, 1.12, 0.52, 1.0))
+    dawn_final = mix_colors(tree, "MIX", cir_alpha, dawn_with_cum, cir_col)
 
     bg_dawn_cam = tree.nodes.new("ShaderNodeBackground")
     tree.links.new(dawn_final, bg_dawn_cam.inputs["Color"])
     bg_dawn_cam.inputs["Strength"].default_value = 1.0
 
     bg_dawn_amb = tree.nodes.new("ShaderNodeBackground")
-    bg_dawn_amb.inputs["Color"].default_value = (0.14, 0.28, 0.58, 1.0)
-    bg_dawn_amb.inputs["Strength"].default_value = 0.55
+    bg_dawn_amb.inputs["Color"].default_value = (0.06, 0.15, 0.44, 1.0)
+    bg_dawn_amb.inputs["Strength"].default_value = 0.24
 
     dawn_shader = tree.nodes.new("ShaderNodeMixShader")
     tree.links.new(is_cam, dawn_shader.inputs[0])
@@ -319,45 +343,68 @@ def _build_camera_blueprint_dissolve_overlay(
 
     # Calibrated to match Frame 17 (f=328..331) 3D illuminated blueprint parchment & crisp sepia ink seamlessly!
     gamma_ov = nt.nodes.new("ShaderNodeGamma")
-    gamma_ov.inputs["Gamma"].default_value = 1.48
+    gamma_ov.inputs["Gamma"].default_value = 1.85
     nt.links.new(bp_col, gamma_ov.inputs["Color"])
     bc_ov = nt.nodes.new("ShaderNodeBrightContrast")
-    bc_ov.inputs["Bright"].default_value = -0.04
-    bc_ov.inputs["Contrast"].default_value = 0.16
+    bc_ov.inputs["Bright"].default_value = -0.05
+    bc_ov.inputs["Contrast"].default_value = 0.22
     nt.links.new(gamma_ov.outputs["Color"], bc_ov.inputs["Color"])
-    # Exact physical product of WS_Blueprint_Sheet warm_paper (0.94, 0.76, 0.50) * WS_Light_DawnBlueprint (1.0, 0.80, 0.46)
-    warm = mix_colors(nt, "MULTIPLY", 1.0, bc_ov.outputs["Color"], (0.94, 0.62, 0.28, 1.0))
-    # Calibrated warm sepia ink floor matching diffuse+specular paper reflection under WS_Light_DawnBlueprint (~[0.29, 0.20, 0.06])
-    warm_lifted = mix_colors(nt, "ADD", 1.0, warm, (0.021, 0.011, 0.0028, 1.0))
+    warm = mix_colors(nt, "MULTIPLY", 1.0, bc_ov.outputs["Color"], (0.64, 0.40, 0.17, 1.0))
+    warm_lifted = mix_colors(nt, "ADD", 1.0, warm, (0.012, 0.006, 0.0018, 1.0))
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(uv, sep.inputs["Vector"])
-    ur_grad = math_node(nt, "POWER", math_node(nt, "MULTIPLY", map_texture(nt, sep.outputs["X"], 0.42, 1.0),
-                                               map_texture(nt, sep.outputs["Y"], 0.42, 1.0)), 1.65)
-    paper_lit = mix_colors(nt, "ADD", 1.0, warm_lifted, vector_node(nt, "SCALE", (0.36, 0.24, 0.12), ur_grad))
+    ur_grad = math_node(nt, "POWER", math_node(nt, "MULTIPLY", map_texture(nt, sep.outputs["X"], 0.40, 1.0),
+                                               map_texture(nt, sep.outputs["Y"], 0.40, 1.0)), 1.65)
+    paper_base = mix_colors(nt, "ADD", 1.0, warm_lifted, vector_node(nt, "SCALE", (0.30, 0.19, 0.09), ur_grad))
 
-    # Organic dawn-wave dissolve mask (peels cleanly from upper-right dawn light across the page with ZERO residual smudge!)
-    n_dis = noise_texture(nt, uv, 14.0, 6.0, 0.62)
-    wave_pos = math_node(nt, "ADD",
-                         math_node(nt, "MULTIPLY", math_node(nt, "ADD", sep.outputs["X"], sep.outputs["Y"]), 0.34),
-                         math_node(nt, "MULTIPLY", n_dis.outputs["Fac"], 0.26))
+    # Fine fibrous cotton drafting paper grain melt (NO blotchy cloud overlay or premature bottom ground leak at f=344!)
+    n_dis = noise_texture(nt, uv, 36.0, 8.0, 0.74)
+    n_fine = noise_texture(nt, uv, 140.0, 6.0, 0.78)
+    dx_axis = math_node(nt, "ABSOLUTE", math_node(nt, "SUBTRACT", sep.outputs["X"], BP_ROCKET_AXIS_X_NORM), 0.0)
+    fiber_pattern = math_node(
+        nt, "ADD",
+        math_node(nt, "MULTIPLY", n_dis.outputs["Fac"], 0.32),
+        math_node(nt, "MULTIPLY", n_fine.outputs["Fac"], 0.20),
+    )
+    # Dissolve slightly faster in upper sky (high Y) than lower ground so bottom paper melts gracefully after sky!
+    sky_first = math_node(nt, "MULTIPLY", sep.outputs["Y"], 0.24)
+    wave_pos = math_node(
+        nt, "ADD",
+        math_node(nt, "ADD", math_node(nt, "MULTIPLY", dx_axis, 0.26), sky_first),
+        fiber_pattern,
+    )
 
     prog = nt.nodes.new("ShaderNodeValue")
     prog.label = "Materialize_Progress"
     prog.outputs[0].default_value = 0.0  # 0.0 = 100% blueprint paper, 1.0 = 100% real sunrise launchpad
 
-    # Clean feather mask so paper completely clears across all 4 corners well before f_mat_end
-    edge = math_node(nt, "SUBTRACT", math_node(nt, "SUBTRACT", 1.15, wave_pos), math_node(nt, "MULTIPLY", prog.outputs[0], 1.65))
-    alpha = map_texture(nt, edge, 0.0, 0.32)
-    # Keep dark Saturn V ink lines lingering slightly longer so the blueprint drawing visually morphs into the real rocket!
+    edge = math_node(nt, "SUBTRACT", math_node(nt, "SUBTRACT", 1.15, wave_pos), math_node(nt, "MULTIPLY", prog.outputs[0], 1.92))
+    paper_alpha = map_texture(nt, edge, 0.0, 0.44)
+    frontier = math_node(nt, "MULTIPLY", paper_alpha, math_node(nt, "SUBTRACT", 1.0, paper_alpha))
+    paper_lit = mix_colors(nt, "ADD", 1.0, paper_base, vector_node(nt, "SCALE", (0.78, 0.46, 0.14), math_node(nt, "MULTIPLY", frontier, 1.35)))
+
+    # Strict rocket-only silhouette column (dx_axis < 0.030 -> 0 by 0.042, Y in [0.16..0.92]) so ZERO leader-line stubs
+    # and ZERO dark soot smudge under the launchpad ever appear, while 50/50 ink-to-3D Saturn V morph shines at f=351!
     rgb2bw = nt.nodes.new("ShaderNodeRGBToBW")
     nt.links.new(bp_col, rgb2bw.inputs["Color"])
-    ink_mask = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, rgb2bw.outputs["Val"], 0.25, 0.65))
-    ink_alpha = math_node(nt, "MULTIPLY", ink_mask, math_node(nt, "SUBTRACT", 1.0, map_texture(nt, prog.outputs[0], 0.28, 0.86)))
-    final_alpha = math_node(nt, "MAXIMUM", alpha, math_node(nt, "MULTIPLY", ink_alpha, 0.68))
+    ink_mask = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, rgb2bw.outputs["Val"], 0.25, 0.68))
+    y_in_rocket = math_node(
+        nt, "MULTIPLY",
+        map_texture(nt, sep.outputs["Y"], 0.145, 0.165),
+        math_node(nt, "SUBTRACT", 1.0, map_texture(nt, sep.outputs["Y"], 0.905, 0.930)),
+    )
+    rocket_zone = math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", 1.0, map_texture(nt, dx_axis, 0.028, 0.040)), y_in_rocket)
+    ink_fade_outer = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, prog.outputs[0], 0.18, 0.42))
+    ink_fade_rocket = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, prog.outputs[0], 0.52, 0.92))
+    ink_fade = math_node(nt, "ADD",
+                         math_node(nt, "MULTIPLY", ink_fade_outer, math_node(nt, "SUBTRACT", 1.0, rocket_zone)),
+                         math_node(nt, "MULTIPLY", ink_fade_rocket, rocket_zone))
+    ink_alpha = math_node(nt, "MULTIPLY", ink_mask, ink_fade)
+    final_alpha = math_node(nt, "MAXIMUM", paper_alpha, math_node(nt, "MULTIPLY", ink_alpha, 0.94))
 
     emit = nt.nodes.new("ShaderNodeEmission")
     nt.links.new(paper_lit, emit.inputs["Color"])
-    emit.inputs["Strength"].default_value = 3.30
+    emit.inputs["Strength"].default_value = 3.18
 
     transp = nt.nodes.new("ShaderNodeBsdfTransparent")
     mix = nt.nodes.new("ShaderNodeMixShader")
@@ -367,10 +414,14 @@ def _build_camera_blueprint_dissolve_overlay(
     nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
     ov.data.materials.append(mat)
 
-    # Only visible during f_switch .. f_mat_end
+    # Calibrated 2.08s organic transition (f=332..382):
+    #   f=344 -> prog=0.26 (gentle cotton fibrous paper melt, ZERO orange LUT ghost)
+    #   f=351 -> prog=0.52 (TRUE 50/50 Ink-to-3D Saturn V morph!)
+    #   f=358 -> prog=0.76 (delicate lingering rocket ink melting into sunlit 3D aluminum!)
+    #   f=372 -> prog=0.98..1.00 (100% pure Frame 18!)
     set_keys(ov, "hide_render", ((1, True), (f_switch - 1, True), (f_switch, False), (f_mat_end, False), (f_mat_end + 1, True), (f_end, True)))
     set_keys(prog.outputs[0], "default_value", (
-        (1, 0.0), (f_switch, 0.0), (f_switch + 6, 0.16), (f_switch + 16, 0.58), (f_switch + 24, 0.94), (f_switch + 28, 1.0), (f_end, 1.0),
+        (1, 0.0), (f_switch, 0.0), (f_switch + 12, 0.26), (f_switch + 19, 0.52), (f_switch + 26, 0.76), (f_mat_end, 1.0), (f_end, 1.0),
     ))
     return {"object": ov, "progress": prog.outputs[0]}
 
@@ -462,8 +513,8 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     scene.frame_start = f0
     scene.frame_end = f_end
     scene.cycles.transparent_max_bounces = 8
-    scene.cycles.sample_clamp_direct = 13.0
-    scene.cycles.sample_clamp_indirect = 6.0
+    scene.cycles.sample_clamp_direct = 7.0
+    scene.cycles.sample_clamp_indirect = 2.5
     scene.render.use_motion_blur = True
     scene.render.motion_blur_shutter = 0.08
     # Match Scene 3's exact exposure (+0.12 inherited from Scene 1/2/3) at f=1, easing gently to 0.0 by f=72!
@@ -549,28 +600,28 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     cam = create_camera("Cam_S04", lens=S03_CAM_LENS, clip_start=0.05, clip_end=25000.0)
     cam.rotation_mode = "QUATERNION"
 
-    # Compute exact workshop local camera keypoints (Pass 2: matched cleanly to Storyboard F14-17!)
-    # F14: Slightly wider & lower so desk instruments (mug, slide rule, compass, blueprint), 3 shelf rockets,
-    # green lamp, triple window + Full Moon + silver sea, and contemplating engineer all frame cleanly!
-    p_f14 = _ws_to_world((0.00, -1.16, 1.34))
-    t_f14 = _ws_to_world((0.00, 1.55, 1.24))
+    # Compute exact workshop local camera keypoints (Stills Pass 9: exact Storyboard F14, tighter F15, high vertical-sheet F16!)
+    # F14: Intimate study framing — engineer in dignified UPRIGHT LEFT PROFILE gazing UP at Full Moon,
+    # grounded left elbow on mahogany desk, triple window center, 3 rockets + lamp + mug handle left!
+    p_f14 = _ws_to_world((-0.10, -0.94, 1.24))
+    t_f14 = _ws_to_world((0.00, 1.55, 1.18))
     q_f14 = (t_f14 - p_f14).to_track_quat("-Z", "Y")
-    l_f14 = 24.5
+    l_f14 = 25.5
 
-    # F15: Framing drafting engineer (right), full Saturn V blueprint + ruler + pencil (center),
-    # green lamp + mug + slide rule + 3 shelf rockets (left), AND full uncropped Moon in center window!
-    p_f15 = _ws_to_world((0.02, -0.82, 1.28))
-    t_f15 = _ws_to_world((0.02, 1.15, 1.04))
+    # F15: Heroic Medium Close-Up matching Storyboard F15 — glowing emerald banker's lamp & shelf edge left,
+    # prominent sculpted face + furrowed brow right, unobstructed 48deg tripod grip & vertical brass ruler!
+    p_f15 = _ws_to_world((-0.08, -0.58, 1.19))
+    t_f15 = _ws_to_world((0.02, 1.05, 1.00))
     q_f15 = (t_f15 - p_f15).to_track_quat("-Z", "Y")
-    l_f15 = 25.5
+    l_f15 = 28.0
 
-    # F16: Rise & orbit counterclockwise to tight 4:30 over engineer's left shoulder (~51 deg pitch down):
-    # Blueprint dominates diagonal center, green lamp & mug top-left, window sill + silver moonlit ocean top-right,
-    # engineer's head & left shoulder bottom-right!
-    p_f16 = _ws_to_world((0.94, -0.10, 1.48))
-    t_f16 = _ws_to_world((-0.12, 0.62, DESK_TOP_Z + 0.03))
+    # F16: TIGHT Steep High Diagonal View filling >55% of frame with blueprint (ZERO wasted foreground desk, ZERO top window glare smear!):
+    # Blueprint rocket tilts ~28 deg UP-LEFT, antique emerald lamp + mug + engraved slide rule + compass hug left edge,
+    # engineer & hands frame right edge with ALL Saturn V labels & title block cleanly legible!
+    p_f16 = _ws_to_world((-0.24, -0.10, 1.54))
+    t_f16 = _ws_to_world((-0.08, 0.46, DESK_TOP_Z + 0.03))
     q_f16 = (t_f16 - p_f16).to_track_quat("-Z", "Y")
-    l_f16 = 31.0
+    l_f16 = 29.0
 
     # F17: Exact 90-degree overhead centered on Blueprint_Sheet so 16:9 sheet fills 100.0% of viewport!
     l_f17 = 50.0
@@ -585,16 +636,16 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         (cam_x_w.z, cam_y_w.z, cam_z_w.z),
     )).to_quaternion()
 
-    # F18: Heroic low-angle coastal dune camera (Z = PAD_TOP_Z + 2.0m = 22.0m) with architectural vertical shift!
-    # Places the ocean horizon right at the concrete pad deck (~83% down from top, matching Storyboard F18!)
-    # while keeping Saturn V 100% plumb vertical AND locked to <0.1px match-cut accuracy with Frame 17!
+    # F18: Elevated Coastal Horizon Hero Camera (Z = 34.0m) with EXACT architectural vertical perspective-control shift!
+    # Opens up the sweeping golden dunes, bold S-curve asphalt road, curved sandy beach & breaking white surf below
+    # the launchpad (matching Storyboard F18!) while keeping Saturn V 100% plumb vertical AND locked to 0.00px match-cut!
     l_f18 = 36.0
     sensor_w = 36.0
     sensor_h = sensor_w * (9.0 / 16.0)  # 20.25mm
     frac_h = BP_ROCKET_BOT_Y_NORM - BP_ROCKET_TIP_Y_NORM  # 0.7565
     d_pad = SATURN_V_HEIGHT * (l_f18 / sensor_h) / frac_h  # ~259.78m
     z_mid = PAD_TOP_Z + SATURN_V_HEIGHT * 0.5
-    z_cam_f18 = PAD_TOP_Z + 2.0  # 22.0m above sea level -> majestic low horizon at pad deck!
+    z_cam_f18 = PAD_TOP_Z + 19.0  # 39.0m elevation -> reveals sweeping dunes, curving S-road, curved beach & breaking waves!
     p_f18_exact = Vector((PAD_ORIGIN_X, PAD_ORIGIN_Y - d_pad, z_cam_f18))
     q_f18 = Vector((0.0, 1.0, 0.0)).to_track_quat("-Z", "Y")
     shift_x_f18 = -(BP_ROCKET_AXIS_X_NORM - 0.5)

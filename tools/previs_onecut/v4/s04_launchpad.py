@@ -41,43 +41,70 @@ def _make_concrete_material() -> Any:
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Specular IOR Level"].default_value = 0.22
+    bsdf.inputs["Specular IOR Level"].default_value = 0.24
 
     pos = nt.nodes.new("ShaderNodeNewGeometry").outputs["Position"]
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(pos, sep.inputs["Vector"])
 
-    n_macro = noise_texture(nt, pos, 0.07, 6.0, 0.65)
-    n_micro = noise_texture(nt, pos, 0.55, 7.0, 0.62)
+    n_macro = noise_texture(nt, pos, 0.055, 7.0, 0.68)
+    n_micro = noise_texture(nt, pos, 0.62, 8.0, 0.65)
     streak_vec = nt.nodes.new("ShaderNodeVectorMath")
     streak_vec.operation = "MULTIPLY"
-    streak_vec.inputs[1].default_value = (0.38, 0.38, 0.04)
+    streak_vec.inputs[1].default_value = (0.45, 0.45, 0.032)
     nt.links.new(pos, streak_vec.inputs[0])
-    n_streak = noise_texture(nt, streak_vec.outputs["Vector"], 1.0, 5.0, 0.6)
+    n_streak = noise_texture(nt, streak_vec.outputs["Vector"], 1.0, 6.0, 0.65)
+
+    # Poured concrete panel seam lines (eliminates flat grey box look!)
+    brick = nt.nodes.new("ShaderNodeTexBrick")
+    brick.offset = 0.0
+    brick.inputs["Scale"].default_value = 0.16
+    brick.inputs["Mortar Size"].default_value = 0.018
+    brick.inputs["Mortar Smooth"].default_value = 0.25
+    brick.inputs["Color1"].default_value = (1.0, 1.0, 1.0, 1.0)
+    brick.inputs["Color2"].default_value = (0.86, 0.85, 0.82, 1.0)
+    brick.inputs["Mortar"].default_value = (0.25, 0.23, 0.20, 1.0)
+    nt.links.new(pos, brick.inputs["Vector"])
 
     base = ramp_texture(nt, n_macro.outputs["Fac"], (
-        (0.22, (0.20, 0.19, 0.175)),
-        (0.55, (0.34, 0.32, 0.295)),
-        (0.84, (0.48, 0.45, 0.41)),
+        (0.18, (0.14, 0.135, 0.125)),
+        (0.52, (0.28, 0.26, 0.235)),
+        (0.84, (0.44, 0.40, 0.36)),
     ), "B_SPLINE")
+    # Heavy industrial rust & soot drainage streaks down walls & around flame trench
     rust_mask = math_node(
         nt, "MULTIPLY",
-        map_texture(nt, n_streak.outputs["Fac"], 0.48, 0.78),
-        math_node(nt, "SUBTRACT", 1.0, map_texture(nt, sep.outputs["Z"], 2.0, 18.0)),
+        map_texture(nt, n_streak.outputs["Fac"], 0.42, 0.74),
+        math_node(nt, "SUBTRACT", 1.0, map_texture(nt, sep.outputs["Z"], 1.0, 19.5)),
     )
-    col = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", rust_mask, 0.68), base, (0.32, 0.16, 0.065, 1.0))
-    col = mix_colors(nt, "MULTIPLY", 0.24, col, n_micro.outputs["Color"])
+    soot_mask = math_node(
+        nt, "MULTIPLY",
+        map_texture(nt, n_macro.outputs["Fac"], 0.50, 0.82),
+        math_node(nt, "SUBTRACT", 1.0, map_texture(nt, sep.outputs["Z"], 0.0, 12.0)),
+    )
+    col = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", rust_mask, 0.82), base, (0.26, 0.12, 0.045, 1.0))
+    col = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", soot_mask, 0.55), col, (0.045, 0.042, 0.040, 1.0))
+    col = mix_colors(nt, "MULTIPLY", 0.45, col, brick.outputs["Color"])
+    col = mix_colors(nt, "MULTIPLY", 0.30, col, n_micro.outputs["Color"])
+
+    # Heavy architectural Ambient Occlusion darkening every buttress, ledge, & trench corner!
+    ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+    ao.samples = 8
+    ao.inputs["Distance"].default_value = 5.5
+    col = mix_colors(nt, "MULTIPLY", 0.72, col, ao.outputs["AO"])
     nt.links.new(col, bsdf.inputs["Base Color"])
 
-    rough = math_node(nt, "ADD", 0.74, math_node(nt, "MULTIPLY", n_micro.outputs["Fac"], 0.20))
+    rough = math_node(nt, "ADD", 0.72, math_node(nt, "MULTIPLY", n_micro.outputs["Fac"], 0.24))
     nt.links.new(rough, bsdf.inputs["Roughness"])
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.32
-    bump.inputs["Distance"].default_value = 0.09
+    bump.inputs["Strength"].default_value = 0.88
+    bump.inputs["Distance"].default_value = 0.24
     nt.links.new(
-        math_node(nt, "ADD", math_node(nt, "MULTIPLY", n_macro.outputs["Fac"], 0.5),
-                  math_node(nt, "MULTIPLY", n_micro.outputs["Fac"], 0.5)),
+        math_node(nt, "ADD",
+                  math_node(nt, "MULTIPLY", n_macro.outputs["Fac"], 0.42),
+                  math_node(nt, "ADD", math_node(nt, "MULTIPLY", n_micro.outputs["Fac"], 0.38),
+                            math_node(nt, "MULTIPLY", brick.outputs["Fac"], 0.20))),
         bump.inputs["Height"],
     )
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
@@ -117,8 +144,8 @@ def _make_lut_red_material() -> Any:
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Metallic"].default_value = 0.38
-    bsdf.inputs["Specular IOR Level"].default_value = 0.55
+    bsdf.inputs["Metallic"].default_value = 0.24
+    bsdf.inputs["Specular IOR Level"].default_value = 0.38
 
     pos = nt.nodes.new("ShaderNodeNewGeometry").outputs["Position"]
     n = noise_texture(nt, pos, 0.25, 6.0, 0.6)
@@ -128,7 +155,7 @@ def _make_lut_red_material() -> Any:
         (0.86, (0.90, 0.145, 0.042)),
     ), "B_SPLINE")
     nt.links.new(col, bsdf.inputs["Base Color"])
-    nt.links.new(math_node(nt, "ADD", 0.32, math_node(nt, "MULTIPLY", n.outputs["Fac"], 0.18)), bsdf.inputs["Roughness"])
+    nt.links.new(math_node(nt, "ADD", 0.44, math_node(nt, "MULTIPLY", n.outputs["Fac"], 0.16)), bsdf.inputs["Roughness"])
     bump = nt.nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.12
     bump.inputs["Distance"].default_value = 0.02
@@ -171,11 +198,11 @@ def _bm_add_plate(bm: Any, center: Vector, size_xyz: tuple[float, float, float])
 def _build_red_lut_tower(parent: Any, pad_x: float, pad_y: float, pad_z: float, saturn_x: float) -> list[Any]:
     mat_red = _make_lut_red_material()
 
-    # Spacing matching Storyboard Frame 18: crisp gap between red LUT & Saturn V
-    tx = saturn_x - 31.5
+    # Monumental Apollo LC-39A square-section red steel LUT matching Storyboard Frame 18 (broad 14.4m x 14.4m truss!)
+    tx = saturn_x - 32.5
     ty = pad_y + 1.5
-    half_w = 5.5
-    half_d = 5.5
+    half_w = 7.2
+    half_d = 7.2
     num_levels = 17
     level_h = 5.8
     tower_h = num_levels * level_h
@@ -183,7 +210,7 @@ def _build_red_lut_tower(parent: Any, pad_x: float, pad_y: float, pad_z: float, 
     bm = bmesh.new()
 
     def _corner(lvl_z: float, sx: int, sy: int) -> Vector:
-        flare = 1.40 if lvl_z < 1.0 else (1.18 if lvl_z < level_h * 1.5 else 1.0)
+        flare = 1.32 if lvl_z < 1.0 else (1.14 if lvl_z < level_h * 1.5 else 1.0)
         return Vector((tx + sx * half_w * flare, ty + sy * half_d * flare, pad_z + lvl_z))
 
     corners = ((-1, -1), (1, -1), (1, 1), (-1, 1))
@@ -194,66 +221,71 @@ def _build_red_lut_tower(parent: Any, pad_x: float, pad_y: float, pad_z: float, 
         pts1 = [_corner(z1, sx, sy) for sx, sy in corners]
 
         for k in range(4):
-            _bm_add_box(bm, pts0[k], pts1[k], 0.90 if i < 2 else 0.72)
+            _bm_add_box(bm, pts0[k], pts1[k], 1.24 if i < 2 else 0.98)
 
         for k in range(4):
             kn = (k + 1) % 4
-            _bm_add_box(bm, pts1[k], pts1[kn], 0.50)
-            _bm_add_box(bm, pts0[k], pts1[kn], 0.34)
-            _bm_add_box(bm, pts0[kn], pts1[k], 0.34)
+            _bm_add_box(bm, pts1[k], pts1[kn], 0.68)
+            _bm_add_box(bm, pts0[k], pts1[kn], 0.44)
+            _bm_add_box(bm, pts0[kn], pts1[k], 0.44)
 
-        _bm_add_plate(bm, Vector((tx, ty, pad_z + z1)), (half_w * 2.08, half_d * 2.08, 0.28))
+        _bm_add_plate(bm, Vector((tx, ty, pad_z + z1)), (half_w * 2.12, half_d * 2.12, 0.44))
         for k in range(4):
             kn = (k + 1) % 4
-            _bm_add_box(bm, pts1[k] + Vector((0, 0, 1.05)), pts1[kn] + Vector((0, 0, 1.05)), 0.14)
+            _bm_add_box(bm, pts1[k] + Vector((0, 0, 1.15)), pts1[kn] + Vector((0, 0, 1.15)), 0.18)
 
-    core_w = 2.0
+    core_w = 2.8
     for sx, sy in corners:
         _bm_add_box(bm, Vector((tx + sx * core_w, ty + sy * core_w, pad_z)),
-                    Vector((tx + sx * core_w, ty + sy * core_w, pad_z + tower_h)), 0.38)
+                    Vector((tx + sx * core_w, ty + sy * core_w, pad_z + tower_h)), 0.52)
     for i in range(0, num_levels, 2):
         zz = pad_z + (i + 1) * level_h
-        _bm_add_plate(bm, Vector((tx, ty, zz)), (core_w * 2.2, core_w * 2.2, 0.24))
+        _bm_add_plate(bm, Vector((tx, ty, zz)), (core_w * 2.3, core_w * 2.3, 0.34))
 
     top_z = pad_z + tower_h
-    _bm_add_plate(bm, Vector((tx, ty, top_z + 0.4)), (half_w * 2.35, half_d * 2.35, 0.68))
+    _bm_add_plate(bm, Vector((tx, ty, top_z + 0.5)), (half_w * 2.38, half_d * 2.38, 0.92))
+    # Substantial LC-39A hammerhead crane machinery house on top deck!
+    _bm_add_plate(bm, Vector((tx - 1.2, ty, top_z + 3.2)), (half_w * 1.45, half_d * 1.35, 4.4))
+    _bm_add_plate(bm, Vector((tx + 2.5, ty, top_z + 5.8)), (half_w * 2.55, 2.8, 1.4))
     for k in range(4):
         kn = (k + 1) % 4
-        p0 = Vector((tx + corners[k][0] * half_w * 1.14, ty + corners[k][1] * half_d * 1.14, top_z + 2.2))
-        p1 = Vector((tx + corners[kn][0] * half_w * 1.14, ty + corners[kn][1] * half_d * 1.14, top_z + 2.2))
-        _bm_add_box(bm, p0, p1, 0.20)
-        _bm_add_box(bm, p0 - Vector((0, 0, 1.8)), p0, 0.20)
+        p0 = Vector((tx + corners[k][0] * half_w * 1.16, ty + corners[k][1] * half_d * 1.16, top_z + 2.4))
+        p1 = Vector((tx + corners[kn][0] * half_w * 1.16, ty + corners[kn][1] * half_d * 1.16, top_z + 2.4))
+        _bm_add_box(bm, p0, p1, 0.26)
+        _bm_add_box(bm, p0 - Vector((0, 0, 1.9)), p0, 0.26)
 
-    mast_x = tx + 2.2
-    _bm_add_box(bm, Vector((mast_x, ty, top_z)), Vector((mast_x, ty, top_z + 18.5)), 0.58)
-    _bm_add_box(bm, Vector((mast_x, ty, top_z + 8.0)), Vector((mast_x, ty, top_z + 22.5)), 0.28)
-    for sx in (-2.0, 2.0):
-        _bm_add_box(bm, Vector((mast_x + sx, ty, top_z + 0.5)), Vector((mast_x, ty, top_z + 7.5)), 0.28)
+    mast_x = tx + 2.6
+    _bm_add_box(bm, Vector((mast_x, ty, top_z)), Vector((mast_x, ty, top_z + 18.5)), 0.68)
+    _bm_add_box(bm, Vector((mast_x, ty, top_z + 8.0)), Vector((mast_x, ty, top_z + 22.5)), 0.34)
+    for sx in (-2.4, 2.4):
+        _bm_add_box(bm, Vector((mast_x + sx, ty, top_z + 0.5)), Vector((mast_x, ty, top_z + 8.2)), 0.34)
 
-    # 3 Truss Swing Arms positioned matching Frame 18 (lower, mid, upper!)
+    # 3 Heavy Boxed 3D Truss Swing Arms + Service Enclosures matching Frame 18 (lower, mid, upper!)
     for arm_z, rocket_r in ((36.5, 6.2), (62.5, 5.4), (87.5, 3.8)):
         z_abs = pad_z + arm_z
         x_start = tx + half_w
-        x_end = saturn_x - rocket_r - 1.1
+        x_end = saturn_x - rocket_r - 0.9
         arm_len = x_end - x_start
         bays = 5
-        arm_h = 2.8
-        arm_d = 1.8
+        arm_h = 3.6
+        arm_d = 2.6
         for dy in (-arm_d * 0.5, arm_d * 0.5):
-            _bm_add_box(bm, Vector((x_start, ty + dy, z_abs)), Vector((x_end, ty + dy, z_abs)), 0.36)
-            _bm_add_box(bm, Vector((x_start, ty + dy, z_abs + arm_h)), Vector((x_end, ty + dy, z_abs + arm_h)), 0.36)
+            _bm_add_box(bm, Vector((x_start, ty + dy, z_abs)), Vector((x_end, ty + dy, z_abs)), 0.48)
+            _bm_add_box(bm, Vector((x_start, ty + dy, z_abs + arm_h)), Vector((x_end, ty + dy, z_abs + arm_h)), 0.48)
             for b in range(bays):
                 xa = x_start + arm_len * (b / bays)
                 xb = x_start + arm_len * ((b + 1) / bays)
-                _bm_add_box(bm, Vector((xa, ty + dy, z_abs)), Vector((xa, ty + dy, z_abs + arm_h)), 0.24)
+                _bm_add_box(bm, Vector((xa, ty + dy, z_abs)), Vector((xa, ty + dy, z_abs + arm_h)), 0.34)
                 if b % 2 == 0:
-                    _bm_add_box(bm, Vector((xa, ty + dy, z_abs)), Vector((xb, ty + dy, z_abs + arm_h)), 0.24)
+                    _bm_add_box(bm, Vector((xa, ty + dy, z_abs)), Vector((xb, ty + dy, z_abs + arm_h)), 0.32)
                 else:
-                    _bm_add_box(bm, Vector((xa, ty + dy, z_abs + arm_h)), Vector((xb, ty + dy, z_abs)), 0.24)
-            _bm_add_box(bm, Vector((x_end, ty + dy, z_abs)), Vector((x_end, ty + dy, z_abs + arm_h)), 0.28)
-        _bm_add_box(bm, Vector((x_start, ty - 0.85, z_abs - 4.8)), Vector((x_start + arm_len * 0.44, ty - 0.85, z_abs)), 0.32)
-        _bm_add_box(bm, Vector((x_start, ty + 0.85, z_abs - 4.8)), Vector((x_start + arm_len * 0.44, ty + 0.85, z_abs)), 0.32)
-        _bm_add_plate(bm, Vector((x_end + 0.5, ty, z_abs + arm_h * 0.5)), (1.1, arm_d * 1.25, arm_h * 1.15))
+                    _bm_add_box(bm, Vector((xa, ty + dy, z_abs + arm_h)), Vector((xb, ty + dy, z_abs)), 0.32)
+            _bm_add_box(bm, Vector((x_end, ty + dy, z_abs)), Vector((x_end, ty + dy, z_abs + arm_h)), 0.38)
+        # Top/bottom walkway floor + heavy umbilical hinge bracket & service head!
+        _bm_add_plate(bm, Vector((0.5 * (x_start + x_end), ty, z_abs + 0.18)), (arm_len, arm_d * 1.05, 0.36))
+        _bm_add_box(bm, Vector((x_start, ty - 1.1, z_abs - 5.2)), Vector((x_start + arm_len * 0.46, ty - 1.1, z_abs)), 0.42)
+        _bm_add_box(bm, Vector((x_start, ty + 1.1, z_abs - 5.2)), Vector((x_start + arm_len * 0.46, ty + 1.1, z_abs)), 0.42)
+        _bm_add_plate(bm, Vector((x_end + 0.6, ty, z_abs + arm_h * 0.5)), (1.6, arm_d * 1.35, arm_h * 1.25))
 
     mesh = bpy.data.meshes.new("S04_Red_LUT_Mesh")
     bm.to_mesh(mesh)
@@ -335,8 +367,9 @@ def _build_concrete_pad_structure(parent: Any, ox: float, oy: float, pad_z: floa
     _box("Pad_Pipe_R_H", (pad_cx + 34.0, front_y - 1.8, pad_z - 4.8), (22.0, 1.15, 1.15), mat_pipe)
     _box("Pad_Pipe_R_V", (pad_cx + 44.5, front_y - 1.8, pad_z * 0.42), (1.15, 1.15, pad_z * 0.70), mat_pipe)
 
-    # Diagonal exterior concrete access staircase climbing left face
-    _box("Pad_Stairs_L", (pad_cx - 21.0, front_y - 1.6, pad_z * 0.48), (18.0, 2.2, 1.2), mat_pipe, rot_deg=(0, -34.0, 0))
+    # Clean recessed industrial bulkhead alcove on left concrete face (deleted stray slanted board Pad_Stairs_L!)
+    _box("Pad_Alcove_L", (pad_cx - 32.0, front_y - 0.8, pad_z * 0.36), (11.0, 1.8, 7.0), mat_trench)
+    _box("Pad_Alcove_R", (pad_cx + 34.0, front_y - 0.8, pad_z * 0.36), (11.0, 1.8, 7.0), mat_trench)
 
     # Yellow safety handrail along upper pad edge
     _box("Pad_Rail_Top", (pad_cx, front_y - 0.5, pad_z + 1.5), (118.0, 0.24, 0.24), mat_rail)
@@ -347,16 +380,16 @@ def _build_concrete_pad_structure(parent: Any, ox: float, oy: float, pad_z: floa
     # Utility sheds on left deck
     _box("Pad_UtilityBox_L", (pad_cx - 46.0, oy - 16.0, pad_z + 2.2), (7.5, 5.2, 4.4), mat_pipe)
 
-    # 4 Hold-Down Clamps surrounding Saturn V engine skirt
+    # 4 Hold-Down Clamps tucked cleanly beside Saturn V skirt (4.2m height -> F-1 engine bells & 4 delta fins 100% VISIBLE!)
     for i in range(4):
         ang = i * (math.pi * 0.5) + math.pi * 0.25
-        cl = load_tripo_asset("holddown_clamp", name=f"Pad_Clamp_{i}", target_height=6.8, tripo_dir=tripo_dir)
+        cl = load_tripo_asset("holddown_clamp", name=f"Pad_Clamp_{i}", target_height=4.2, tripo_dir=tripo_dir)
         cl["root"].parent = parent
-        cl["root"].location = (ox + math.cos(ang) * 8.0, oy + math.sin(ang) * 8.0, pad_z)
+        cl["root"].location = (ox + math.cos(ang) * 9.8, oy + math.sin(ang) * 9.8, pad_z)
         cl["root"].rotation_euler = (0.0, 0.0, ang + math.pi)
         objs.append(cl["root"])
 
-    # 6 Perimeter floodlight masts
+    # 4 Outer Perimeter Floodlight Masts placed strictly on left & right outer flanks (NEVER blocking Saturn V F-1 bells or fins!)
     mat_lamp = bpy.data.materials.new("Mat_S04_MastLamp")
     mat_lamp.use_nodes = True
     lnt = mat_lamp.node_tree
@@ -368,12 +401,10 @@ def _build_concrete_pad_structure(parent: Any, ox: float, oy: float, pad_z: floa
     lnt.links.new(lemit.outputs["Emission"], lout.inputs["Surface"])
 
     mast_coords = (
-        (pad_cx - 56.0, front_y + 1.0, 21.0),
-        (pad_cx - 42.0, front_y + 1.0, 15.0),
-        (pad_cx + 16.0, front_y + 1.0, 15.0),
-        (pad_cx + 30.0, front_y + 1.0, 15.0),
-        (pad_cx + 46.0, front_y + 1.0, 15.5),
-        (pad_cx + 56.0, front_y + 1.0, 22.0),
+        (pad_cx - 56.0, front_y + 1.0, 20.0),
+        (pad_cx - 43.0, front_y + 1.0, 15.0),
+        (pad_cx + 38.0, front_y + 1.0, 15.0),
+        (pad_cx + 55.0, front_y + 1.0, 21.0),
     )
     for idx, (mx, my, mh) in enumerate(mast_coords):
         _box(f"Pad_Mast_{idx}", (mx, my, pad_z + mh * 0.5), (0.44, 0.44, mh), mat_pipe)
@@ -383,128 +414,290 @@ def _build_concrete_pad_structure(parent: Any, ox: float, oy: float, pad_z: floa
     return objs
 
 
+def _make_saturn_aerospace_materials() -> dict[str, Any]:
+    """Precision aerospace PBR materials for the 1:1 F17-matched 110.54m Saturn V."""
+    # 1. Sunlit Aerospace White Aluminum Hull (panel seams + subtle rivet sheen + gentle AO!)
+    mat_w = bpy.data.materials.new("Mat_S04_SaturnV_White")
+    mat_w.use_nodes = True
+    nt = mat_w.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Metallic"].default_value = 0.08
+    bsdf.inputs["Roughness"].default_value = 0.34
+    bsdf.inputs["Specular IOR Level"].default_value = 0.52
+    if "Coat Weight" in bsdf.inputs:
+        bsdf.inputs["Coat Weight"].default_value = 0.22
+        bsdf.inputs["Coat Roughness"].default_value = 0.26
+    pos = nt.nodes.new("ShaderNodeNewGeometry").outputs["Position"]
+    n_p = noise_texture(nt, pos, 0.45, 7.0, 0.65)
+    n_grime = noise_texture(nt, pos, 0.14, 6.0, 0.62)
+    brick = nt.nodes.new("ShaderNodeTexBrick")
+    brick.offset = 0.0
+    brick.inputs["Scale"].default_value = 0.36
+    brick.inputs["Mortar Size"].default_value = 0.020
+    brick.inputs["Mortar Smooth"].default_value = 0.18
+    brick.inputs["Color1"].default_value = (0.94, 0.93, 0.91, 1.0)
+    brick.inputs["Color2"].default_value = (0.82, 0.815, 0.80, 1.0)
+    brick.inputs["Mortar"].default_value = (0.28, 0.29, 0.31, 1.0)
+    nt.links.new(pos, brick.inputs["Vector"])
+    ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+    ao.samples = 8
+    ao.inputs["Distance"].default_value = 4.6
+    col_w = mix_colors(nt, "MULTIPLY", 0.56, brick.outputs["Color"], ao.outputs["AO"])
+    col_w = mix_colors(nt, "MULTIPLY", 0.24, col_w, mix_colors(nt, "MIX", n_grime.outputs["Fac"], (0.80, 0.78, 0.76, 1.0), (1.0, 1.0, 1.0, 1.0)))
+    nt.links.new(col_w, bsdf.inputs["Base Color"])
+    nt.links.new(math_node(nt, "ADD", 0.26, math_node(nt, "MULTIPLY", n_p.outputs["Fac"], 0.24)), bsdf.inputs["Roughness"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.32
+    bump.inputs["Distance"].default_value = 0.05
+    nt.links.new(math_node(nt, "ADD", math_node(nt, "MULTIPLY", brick.outputs["Fac"], 0.65), math_node(nt, "MULTIPLY", n_p.outputs["Fac"], 0.35)), bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+    # 2. Iconic Deep Matte Carbon-Black NASA Roll Pattern Paint
+    mat_b = bpy.data.materials.new("Mat_S04_SaturnV_Black")
+    mat_b.use_nodes = True
+    ntb = mat_b.node_tree
+    ntb.nodes.clear()
+    outb = ntb.nodes.new("ShaderNodeOutputMaterial")
+    bsdfb = ntb.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdfb.inputs["Base Color"].default_value = (0.016, 0.018, 0.022, 1.0)
+    bsdfb.inputs["Metallic"].default_value = 0.12
+    bsdfb.inputs["Roughness"].default_value = 0.42
+    bsdfb.inputs["Specular IOR Level"].default_value = 0.40
+    ntb.links.new(bsdfb.outputs["BSDF"], outb.inputs["Surface"])
+
+    # 3. Brushed Titanium / Silver Service Module & Interstage Metal
+    mat_m = _make_metal_material("Mat_S04_SaturnV_Metal", (0.58, 0.60, 0.64), roughness=0.30, metallic=0.88)
+    # 4. Dark Heat-Tempered F-1 Engine Nozzle Gunmetal
+    mat_e = _make_metal_material("Mat_S04_SaturnV_Engine", (0.14, 0.135, 0.13), roughness=0.38, metallic=0.85)
+    # 5. Subtle NASA Red Accent Band
+    mat_r = _make_metal_material("Mat_S04_SaturnV_Red", (0.72, 0.08, 0.05), roughness=0.36, metallic=0.10)
+    return {"white": mat_w, "black": mat_b, "metal": mat_m, "engine": mat_e, "red": mat_r}
+
+
 def _load_trimmed_saturn_v(parent: Any, ox: float, oy: float, pad_z: float, tripo_dir: Path | None) -> dict[str, Any]:
-    """Load detailed Tripo Saturn V, trim wooden display pedestal via bmesh, normalize to exact 110.54m,
-    and calibrate crisp white aerospace skin + deep black roll pattern contrast.
+    """Build a razor-sharp, precision-engineered 110.54m NASA Apollo Saturn V matching Frame 17 Blueprint
+    station-by-station (STA 0.0 -> S-IC vertical black roll columns + 3D wedge fins + 5 F-1 bells ->
+    S-IC/S-II black interstage -> S-II collar -> S-II/S-IVB black tapered frustum -> S-IVB + black IU ->
+    SLA cone -> metallic Service Module -> Command Module -> 4-strut LES lattice tower & needle spire!).
     """
-    sat = load_tripo_asset("saturn_v", name="S04_SaturnV_Hero", target_height=None, ground_z=False, center_xy=False, tripo_dir=tripo_dir)
+    mats = _make_saturn_aerospace_materials()
+    H = SATURN_V_HEIGHT  # 110.54m
+
+    root = bpy.data.objects.new("S04_SaturnV_Hero", None)
+    bpy.context.scene.collection.objects.link(root)
+    root.location = (ox, oy, pad_z)
+    root.parent = parent
+
+    bm = bmesh.new()
+    # Material slot indices: 0=white, 1=black, 2=metal, 3=engine, 4=red
+
+    def _add_frustum(
+        z0: float,
+        z1: float,
+        r0: float,
+        r1: float,
+        mat_idx: int,
+        segs: int = 48,
+        pattern: str = "solid",
+    ) -> None:
+        ring0 = [bm.verts.new(Vector((r0 * math.cos(2 * math.pi * i / segs), r0 * math.sin(2 * math.pi * i / segs), z0))) for i in range(segs)]
+        ring1 = [bm.verts.new(Vector((r1 * math.cos(2 * math.pi * i / segs), r1 * math.sin(2 * math.pi * i / segs), z1))) for i in range(segs)]
+        for i in range(segs):
+            inext = (i + 1) % segs
+            f = bm.faces.new((ring0[i], ring0[inext], ring1[inext], ring1[i]))
+            f.smooth = True
+            ang = 2 * math.pi * (i + 0.5) / segs
+            cx = math.cos(ang)
+            if pattern == "sic_columns":
+                # EXACT F17 Blueprint S-IC twin bold vertical black columns (z=10.2..27.6m):
+                # White center column |cx| < 0.24, TWO BOLD BLACK COLUMNS 0.24 <= |cx| <= 0.78!
+                f.material_index = 1 if (0.24 <= abs(cx) <= 0.78) else 0
+            elif pattern == "sii_checker":
+                # EXACT F17 Blueprint S-II vertical checkerboard roll band (z=52.0..61.5m):
+                # Measured ASCII slice: | ###.   ######     ### # |
+                # Center black column |cx| < 0.30 + outer black columns |cx| > 0.76, crisp white in between!
+                f.material_index = 1 if (abs(cx) < 0.30 or abs(cx) > 0.76) else 0
+            else:
+                f.material_index = mat_idx
+
+    def _add_ring_collar(z_mid: float, r_in: float, r_out: float, h_band: float, mat_idx: int, segs: int = 48) -> None:
+        _add_frustum(z_mid - h_band * 0.5, z_mid + h_band * 0.5, r_out, r_out, mat_idx, segs=segs)
+        for zc, flip in ((z_mid - h_band * 0.5, True), (z_mid + h_band * 0.5, False)):
+            ri = [bm.verts.new(Vector((r_in * math.cos(2 * math.pi * i / segs), r_in * math.sin(2 * math.pi * i / segs), zc))) for i in range(segs)]
+            ro = [bm.verts.new(Vector((r_out * math.cos(2 * math.pi * i / segs), r_out * math.sin(2 * math.pi * i / segs), zc))) for i in range(segs)]
+            for i in range(segs):
+                inext = (i + 1) % segs
+                verts = (ro[i], ri[i], ri[inext], ro[inext]) if flip else (ri[i], ro[i], ro[inext], ri[inext])
+                f = bm.faces.new(verts)
+                f.material_index = mat_idx
+
+    # --- 1. 5 Monumental Sculpted F-1 Engine Bells + Turbopump Exhaust Rings (Z = 0.0 .. 4.6m) ---
+    bell_offsets = ((0.0, 0.0), (3.95, 0.0), (-3.95, 0.0), (0.0, 3.95), (0.0, -3.95))
+    for bx, by in bell_offsets:
+        segs_e = 28
+        prof = ((0.0, 2.08), (0.7, 1.92), (1.6, 1.62), (2.7, 1.24), (3.7, 0.88), (4.6, 1.05))
+        rings = []
+        for zp, rp in prof:
+            rings.append([bm.verts.new(Vector((bx + rp * math.cos(2 * math.pi * i / segs_e), by + rp * math.sin(2 * math.pi * i / segs_e), zp))) for i in range(segs_e)])
+        for k in range(len(rings) - 1):
+            for i in range(segs_e):
+                inext = (i + 1) % segs_e
+                f = bm.faces.new((rings[k][i], rings[k][inext], rings[k + 1][inext], rings[k + 1][i]))
+                f.smooth = True
+                f.material_index = 3
+        # Distinct circumferential turbopump exhaust manifold band around each F-1 nozzle!
+        _add_ring_collar(1.55, 1.55, 1.76, 0.32, 2, segs=24) if (bx == 0.0 and by == 0.0) else None
+
+    # --- 2. S-IC Stage (Continuous bold twin black vertical columns straight down to fin roots — ZERO broken 'i' gap!) ---
+    _add_frustum(4.2, 6.2, 5.14, 5.06, 1)                           # Dark black lower thrust skirt (z=0.04..0.056)
+    _add_frustum(6.2, 27.6, 5.06, 5.03, 0, pattern="sic_columns")   # Continuous twin bold black S-IC columns (ZERO white break!)
+    _add_frustum(27.6, 52.0, 5.03, 5.03, 0)                      # Pure crisp white upper S-IC + lower S-II (z=0.25..0.47!)
+    _add_ring_collar(42.0, 5.03, 5.14, 0.42, 0)                  # Subtle white stage-separation structural ring
+    for ang_deg in (45.0, 135.0, 225.0, 315.0):
+        a = math.radians(ang_deg)
+        ca, sa = math.cos(a), math.sin(a)
+        mat_t = Matrix.Translation((ca * 5.08, sa * 5.08, 28.0)) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Diagonal((0.52, 0.62, 42.0, 1.0))
+        ret = bmesh.ops.create_cube(bm, size=1.0, matrix=mat_t)
+        for v in ret["verts"]:
+            for f in v.link_faces:
+                f.material_index = 0
+
+    # 4 Monumental 3D Aerodynamic Beveled Wedge Delta Fins + Engine Fairing Shrouds (matching real Apollo Saturn V!)
+    for ang_deg in (0.0, 90.0, 180.0, 270.0):
+        a = math.radians(ang_deg)
+        rot_m = Matrix.Rotation(a, 4, "Z")
+        pod_m = rot_m @ Matrix.Translation((5.65, 0.0, 8.2)) @ Matrix.Diagonal((2.35, 2.05, 8.6, 1.0))
+        ret_p = bmesh.ops.create_cube(bm, size=1.0, matrix=pod_m)
+        for v in ret_p["verts"]:
+            for f in v.link_faces:
+                f.material_index = 0 if (v.co.z > 8.6) else 1
+        pts_l = [
+            Vector((5.10, -0.92, 4.1)), Vector((10.10, -0.16, 4.4)),
+            Vector((10.10, -0.16, 6.8)), Vector((5.10, -0.76, 14.2)),
+        ]
+        pts_r = [
+            Vector((5.10, +0.92, 4.1)), Vector((10.10, +0.16, 4.4)),
+            Vector((10.10, +0.16, 6.8)), Vector((5.10, +0.76, 14.2)),
+        ]
+        vl = [bm.verts.new(rot_m @ p) for p in pts_l]
+        vr = [bm.verts.new(rot_m @ p) for p in pts_r]
+        for f in (
+            bm.faces.new((vl[0], vl[1], vl[2], vl[3])),
+            bm.faces.new((vr[3], vr[2], vr[1], vr[0])),
+            bm.faces.new((vl[0], vr[0], vr[1], vl[1])),
+            bm.faces.new((vl[1], vr[1], vr[2], vl[2])),
+            bm.faces.new((vl[2], vr[2], vr[3], vl[3])),
+        ):
+            f.material_index = 1
+
+    # --- 3. EXACT F17 S-II Vertical Checkerboard Roll Band (Z = 52.0 .. 61.5m, z=0.47..0.56!) ---
+    _add_frustum(52.0, 61.5, 5.05, 5.05, 0, pattern="sii_checker")
+    _add_ring_collar(52.1, 5.03, 5.16, 0.35, 1)
+    _add_ring_collar(61.4, 5.03, 5.16, 0.35, 1)
+
+    # --- 4. Pure White S-II Upper Tank (Z = 61.5 .. 76.0m, z=0.56..0.69) ---
+    _add_frustum(61.5, 76.0, 5.03, 5.03, 0)
+    _add_ring_collar(69.0, 5.03, 5.14, 0.30, 0)
+
+    # --- 5. EXACT F17 Solid Matte-Black Tapered Interstage Frustum (Z = 76.0 .. 82.8m, z=0.69..0.75!) ---
+    _add_frustum(76.0, 82.8, 5.03, 3.45, 1)
+    _add_ring_collar(82.7, 3.42, 3.55, 0.35, 1)
+
+    # --- 6. Pure White S-IVB + SLA Adapter (Z = 82.8 .. 92.2m, z=0.75..0.835) ---
+    _add_frustum(82.8, 87.5, 3.45, 3.45, 0)
+    _add_frustum(87.5, 92.2, 3.45, 2.40, 0)
+
+    # --- 7. EXACT F17 Dark IU / Service Module Band (Z = 92.2 .. 96.6m, z=0.835..0.875!) ---
+    _add_frustum(92.2, 96.6, 2.40, 1.98, 1)
+    _add_ring_collar(96.5, 1.94, 2.04, 0.25, 2)
+
+    # --- 8. Apollo Command Module White Cone (Z = 96.6 .. 104.2m) + LES Lattice Tower & Spire (Z = 104.2 .. 110.54m) ---
+    _add_frustum(96.6, 100.5, 1.98, 1.96, 2)
+    _add_frustum(100.5, 104.2, 1.96, 0.48, 0)
+    for i in range(4):
+        a = i * (math.pi * 0.5) + math.pi * 0.25
+        p0 = Vector((math.cos(a) * 1.10, math.sin(a) * 1.10, 102.6))
+        p1 = Vector((math.cos(a) * 0.38, math.sin(a) * 0.38, 106.2))
+        v_s = p1 - p0
+        q_s = v_s.normalized().to_track_quat("Z", "Y")
+        ms = Matrix.Translation(0.5 * (p0 + p1)) @ q_s.to_matrix().to_4x4() @ Matrix.Diagonal((0.14, 0.14, v_s.length, 1.0))
+        ret = bmesh.ops.create_cube(bm, size=1.0, matrix=ms)
+        for v in ret["verts"]:
+            for f in v.link_faces:
+                f.material_index = 2
+    _add_frustum(105.8, 109.2, 0.40, 0.32, 0)
+    _add_frustum(109.2, H, 0.32, 0.04, 0)
+
+    mesh = bpy.data.meshes.new("S04_SaturnV_Precision_Mesh")
+    bm.to_mesh(mesh)
+    bm.free()
+
+    sat_obj = bpy.data.objects.new("S04_SaturnV_Body", mesh)
+    bpy.context.scene.collection.objects.link(sat_obj)
+    for m_key in ("white", "black", "metal", "engine", "red"):
+        sat_obj.data.materials.append(mats[m_key])
+    # Heroic Storyboard F18 diameter (~5.8% screen width vs skinny 4%, keeping exact 110.54m Z height & 0.00px match-cut!)
+    sat_obj.scale = (1.30, 1.30, 1.0)
+    sat_obj.parent = root
+
     bpy.context.view_layer.update()
-
-    for m_obj in sat["meshes"]:
-        bpy.context.view_layer.update()
-        zs = [(m_obj.matrix_world @ Vector(c)).z for c in m_obj.bound_box]
-        z_min, z_max = min(zs), max(zs)
-        h_raw = z_max - z_min
-        if h_raw < 1e-4:
-            continue
-        cut_z_world = z_min + h_raw * 0.068
-        bm = bmesh.new()
-        bm.from_mesh(m_obj.data)
-        mw = m_obj.matrix_world
-        del_verts = [v for v in bm.verts if (mw @ v.co).z < cut_z_world]
-        if del_verts:
-            bmesh.ops.delete(bm, geom=del_verts, context="VERTS")
-            bm.to_mesh(m_obj.data)
-            m_obj.data.update()
-        bm.free()
-        print(f"[S04 SATURN V] Trimmed {len(del_verts)} wooden pedestal vertices below z_norm=0.068", flush=True)
-
-        for mat in m_obj.data.materials:
-            if not mat or not mat.use_nodes:
-                continue
-            nt = mat.node_tree
-            bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
-            if bsdf is None:
-                continue
-            bc_in = bsdf.inputs["Base Color"]
-            if bc_in.is_linked:
-                src = bc_in.links[0].from_socket
-                nt.links.remove(bc_in.links[0])
-                # Deepen blacks & keep sunlit white slightly warm-crisp so cylindrical form reads sculpturally!
-                gamma = nt.nodes.new("ShaderNodeGamma")
-                gamma.inputs["Gamma"].default_value = 1.32
-                nt.links.new(src, gamma.inputs["Color"])
-                hsv = nt.nodes.new("ShaderNodeHueSaturation")
-                hsv.inputs["Saturation"].default_value = 0.42
-                hsv.inputs["Value"].default_value = 1.05
-                nt.links.new(gamma.outputs["Color"], hsv.inputs["Color"])
-                bcon = nt.nodes.new("ShaderNodeBrightContrast")
-                bcon.inputs["Bright"].default_value = -0.02
-                bcon.inputs["Contrast"].default_value = 0.22
-                nt.links.new(hsv.outputs["Color"], bcon.inputs["Color"])
-                nt.links.new(bcon.outputs["Color"], bc_in)
-
-    bpy.context.view_layer.update()
-    xs, ys, zs = [], [], []
-    for m_obj in sat["meshes"]:
-        for v in m_obj.data.vertices:
-            wc = m_obj.matrix_world @ v.co
-            xs.append(wc.x)
-            ys.append(wc.y)
-            zs.append(wc.z)
-    h_now = max(zs) - min(zs)
-    scale_f = SATURN_V_HEIGHT / max(h_now, 1e-4)
-    sat["root"].scale = tuple(c * scale_f for c in sat["root"].scale)
-    bpy.context.view_layer.update()
-
-    xs2, ys2, zs2 = [], [], []
-    for m_obj in sat["meshes"]:
-        for v in m_obj.data.vertices:
-            wc = m_obj.matrix_world @ v.co
-            xs2.append(wc.x)
-            ys2.append(wc.y)
-            zs2.append(wc.z)
-    cx = 0.5 * (min(xs2) + max(xs2))
-    cy = 0.5 * (min(ys2) + max(ys2))
-    z0 = min(zs2)
-    sat["root"].location = (ox - cx, oy - cy, pad_z - z0)
-    sat["root"].rotation_euler = (0.0, 0.0, math.radians(-18.0))
-    sat["root"].parent = parent
-    bpy.context.view_layer.update()
-
-    zs3 = [(m_obj.matrix_world @ v.co).z for m_obj in sat["meshes"] for v in m_obj.data.vertices]
-    print(f"[S04 SATURN V] Final world Z=[{min(zs3):.2f}, {max(zs3):.2f}] (H={max(zs3)-min(zs3):.2f}m)", flush=True)
-    return sat
+    zs3 = [(sat_obj.matrix_world @ v.co).z for v in sat_obj.data.vertices]
+    print(f"[S04 SATURN V] Precision 1:1 Blueprint Rocket world Z=[{min(zs3):.2f}, {max(zs3):.2f}] (H={max(zs3)-min(zs3):.2f}m)", flush=True)
+    return {"root": root, "meshes": [sat_obj]}
 
 
 def _dune_height(lx: float, ly: float) -> float:
-    """Analytical coastal cape terrain height function tuned for low-angle Z=22m hero Framing (Frame 18)."""
+    """Analytical coastal cape terrain height function tuned for Storyboard Frame 18:
+    - Continuous rolling sunlit coastal dunes sweeping cleanly across the ENTIRE foreground & left midground (ly < +165)
+      so ZERO striped blue boat-ramp bay cuts into the left side of the launchpad!
+    - Graceful sandy coastal beach curving naturally into the morning ocean BEYOND ly > +165 (left) and ly > +90 (right)
+    - Distant sunlit coastal headland on far-left (for VAB) and far-right horizon
+    """
     z = -6.0
-    # Foreground coastal dunes cradling the bottom of Frame 18 (Z ~ 4..10m so grass dunes frame the pad base!)
-    if ly < 90.0:
-        pen_r = math.hypot((lx + 15.0) / 260.0, (ly + 115.0) / 225.0)
-        if pen_r < 1.38:
-            h_pen = max(0.0, 1.0 - (pen_r / 1.38) ** 2) * 11.0
-            dune = (math.sin(lx * 0.042) * math.cos(ly * 0.052) + 0.55 * math.sin((lx * 0.09 - ly * 0.07))) * 2.1
-            z = max(z, h_pen + dune - 1.0)
-    # Left sweeping crescent coastline peninsula curving out toward distant VAB (lx ~ -440, ly ~ +680)
-    if ly < 840.0:
-        t_bay = max(0.0, min(1.0, (ly + 120.0) / 760.0))
-        shore_x = -135.0 - 115.0 * math.sin(t_bay * math.pi) - 0.14 * max(0.0, ly + 120.0)
-        if lx < shore_x + 28.0:
-            inland = max(0.0, (shore_x + 28.0 - lx) / 140.0)
-            h_coast = min(1.0, inland ** 0.85) * 10.5 + math.sin(lx * 0.024 + ly * 0.022) * 2.0
-            z = max(z, h_coast - 1.2)
-    # Far-right low coastal headland & barrier islands on horizon (matching Frame 18 right edge!)
-    d_isl = math.hypot((lx - 370.0) / 220.0, (ly - 580.0) / 95.0)
-    if d_isl < 1.0:
-        z = max(z, (1.0 - d_isl * d_isl) * 18.0 - 0.6)
-    # Concrete pad apron
+    # 1. Broad continuous foreground coastal cape & rolling golden-green dunes (X in [-450..+320], Y in [-280..+165])
+    if ly < 210.0:
+        # Smoothly taper dune plain into the curved sandy shoreline beyond ly > +125 (left) and ly > +75 (right)
+        shore_y = 148.0 - 0.16 * max(-260.0, min(260.0, lx)) + 32.0 * math.sin(lx * 0.008)
+        u_shore = max(0.0, min(1.0, (shore_y - ly) / 95.0))
+        u_s = u_shore * u_shore * (3.0 - 2.0 * u_shore)
+        # Rolling sculpted dunes flanking left & right foreground + natural low swale in front of flame trench
+        flank_l = math.exp(-((lx + 150.0) / 88.0) ** 2) * math.exp(-((ly + 82.0) / 92.0) ** 2) * 8.2
+        flank_r = math.exp(-((lx - 128.0) / 76.0) ** 2) * math.exp(-((ly + 88.0) / 88.0) ** 2) * 8.6
+        dune = (math.sin(lx * 0.044) * math.cos(ly * 0.050) + 0.65 * math.sin(lx * 0.088 - ly * 0.070)) * 2.5
+        trench_dip = math.exp(-((lx + 4.0) / 62.0) ** 2) * math.exp(-((ly + 65.0) / 62.0) ** 2) * 4.8
+        h_plain = -3.8 + u_s * (10.8 + flank_l + flank_r + dune - trench_dip)
+        z = max(z, h_plain)
+    # 2. Far-left distant Cape Canaveral headland peninsula (hosting atmospheric distant VAB & telemetry tower!)
+    d_vab_pen = math.hypot((lx + 480.0) / 280.0, (ly - 880.0) / 420.0)
+    if d_vab_pen < 1.35:
+        u_v = max(0.0, 1.0 - d_vab_pen / 1.35)
+        u_vs = u_v * u_v * (3.0 - 2.0 * u_v)
+        z = max(z, -3.5 + u_vs * 13.5)
+    # 3. Far-right sweeping golden-lit coastal headland & barrier spit
+    d_isl = math.hypot((lx - 320.0) / 235.0, (ly - 490.0) / 140.0)
+    if d_isl < 1.35:
+        u_r = max(0.0, 1.0 - d_isl / 1.35)
+        u_rs = u_r * u_r * (3.0 - 2.0 * u_r)
+        z = max(z, -3.5 + u_rs * 18.5)
+    # 4. Concrete pad apron
     d_pad = math.hypot((lx + 12.0) / 82.0, ly / 46.0)
     if d_pad < 1.0:
-        z = max(z, 0.5)
+        z = max(z, 0.8)
     return z
 
 
 def _add_foreground_coastal_grass(parent: Any, cape_obj: Any, ox: float, oy: float) -> Any:
     """Geometry Nodes coastal sea-oats & dune grass scattered across foreground dunes (zero flat plastic!)."""
-    # Create a small multi-blade coastal grass tuft template hidden underground
+    # Create a natural windswept coastal sea-oats & dune grass cluster (instanced in ORIGINAL space right on dunes!)
     bm = bmesh.new()
-    for bi in range(7):
-        ang = bi * (2.0 * math.pi / 7.0) + 0.25
-        lean = 0.60 + (bi % 3) * 0.25
-        h = 2.8 + (bi % 4) * 0.75
-        w = 0.34
+    for bi in range(9):
+        ang = bi * (2.0 * math.pi / 9.0) + 0.18
+        lean = 0.42 + (bi % 3) * 0.18
+        h = 0.85 + (bi % 4) * 0.30
+        w = 0.22
         ca, sa = math.cos(ang), math.sin(ang)
         px, py = -sa * w, ca * w
         v0 = bm.verts.new(Vector((-px, -py, 0.0)))
@@ -529,31 +722,31 @@ def _add_foreground_coastal_grass(parent: Any, cape_obj: Any, ox: float, oy: flo
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Roughness"].default_value = 0.72
+    bsdf.inputs["Roughness"].default_value = 0.68
     if "Subsurface Weight" in bsdf.inputs:
-        bsdf.inputs["Subsurface Weight"].default_value = 0.18
+        bsdf.inputs["Subsurface Weight"].default_value = 0.28
     pos = nt.nodes.new("ShaderNodeNewGeometry").outputs["Position"]
-    n = noise_texture(nt, pos, 0.06, 4.0, 0.6)
+    n = noise_texture(nt, pos, 0.032, 5.0, 0.65)
+    # Rich coastal scrub color variety: deep shaded sea-grape green, warm olive sea-oats, & sunlit straw-gold tips!
     col = ramp_texture(nt, n.outputs["Fac"], (
-        (0.20, (0.075, 0.125, 0.025)),
-        (0.55, (0.19, 0.22, 0.045)),
-        (0.85, (0.38, 0.30, 0.072)),
+        (0.22, (0.045, 0.095, 0.022)),
+        (0.55, (0.165, 0.21, 0.044)),
+        (0.84, (0.48, 0.36, 0.105)),
     ), "B_SPLINE")
     nt.links.new(col, bsdf.inputs["Base Color"])
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     tuft.data.materials.append(mat_g)
 
-    # Create dedicated foreground dune strip mesh (Y in [-245..-22], X in [-240..+240]) for fast dense grass scatter!
+    # Create lush rolling coastal dune grass strip covering BOTH foreground AND left/right coastal dunes (Y in [-240..+120]!)
     bm_s = bmesh.new()
-    nx, ny = 64, 34
+    nx, ny = 84, 52
     grid = []
     for iy in range(ny + 1):
         row = []
-        ly = -245.0 + (iy / ny) * 222.0
+        ly = -240.0 + (iy / ny) * 360.0
         for ix in range(nx + 1):
-            lx = -240.0 + (ix / nx) * 480.0
+            lx = -310.0 + (ix / nx) * 600.0
             lz = _dune_height(lx, ly)
-            # Keep grass strictly above beach level and outside concrete pad & road!
             row.append(bm_s.verts.new(Vector((lx, ly, lz))))
         grid.append(row)
     for iy in range(ny):
@@ -562,10 +755,30 @@ def _add_foreground_coastal_grass(parent: Any, cape_obj: Any, ox: float, oy: flo
             cx = 0.25 * (v00.co.x + v10.co.x + v11.co.x + v01.co.x)
             cy = 0.25 * (v00.co.y + v10.co.y + v11.co.y + v01.co.y)
             cz = 0.25 * (v00.co.z + v10.co.z + v11.co.z + v01.co.z)
-            # Skip concrete pad interior and underwater areas
+            # Skip concrete pad interior, underwater areas, and curving asphalt access road!
             if cz < 2.2:
                 continue
-            if abs(cx + 12.0) < 62.0 and cy > -38.0:
+            if abs(cx + 12.0) < 74.0 and abs(cy) < 42.0:
+                continue
+            # Keep curving access road + clean sandy shoulder clear of grass blades!
+            road_pts_chk = (
+                (-230.0, -145.0), (-180.0, -108.0), (-142.0, -68.0),
+                (-158.0, -20.0), (-132.0, 18.0), (-92.0, 12.0), (-68.0, 2.0),
+            )
+            near_road = False
+            for ri in range(len(road_pts_chk) - 1):
+                ax, ay = road_pts_chk[ri]
+                bx, by = road_pts_chk[ri + 1]
+                abx, aby = bx - ax, by - ay
+                ab2 = max(1e-6, abx * abx + aby * aby)
+                tr = max(0.0, min(1.0, ((cx - ax) * abx + (cy - ay) * aby) / ab2))
+                if math.hypot(cx - (ax + abx * tr), cy - (ay + aby * tr)) < 14.5:
+                    near_road = True
+                    break
+            if near_road:
+                continue
+            clump_val = math.sin(cx * 0.055 + cy * 0.038) * math.cos(cx * 0.032 - cy * 0.062)
+            if clump_val < -0.35:
                 continue
             bm_s.faces.new((v00, v10, v11, v01))
     m_strip = bpy.data.meshes.new("S04_GrassEmitter_Mesh")
@@ -586,23 +799,24 @@ def _add_foreground_coastal_grass(parent: Any, cape_obj: Any, ox: float, oy: flo
     n_out = ng.nodes.new("NodeGroupOutput")
     dist = ng.nodes.new("GeometryNodeDistributePointsOnFaces")
     dist.distribute_method = "POISSON"
-    dist.inputs["Distance Min"].default_value = 1.45
-    dist.inputs["Density Max"].default_value = 0.45
+    dist.inputs["Distance Min"].default_value = 0.48
+    dist.inputs["Density Max"].default_value = 2.40
     dist.inputs["Seed"].default_value = 42
 
     obj_info = ng.nodes.new("GeometryNodeObjectInfo")
     obj_info.inputs["Object"].default_value = tuft
-    obj_info.transform_space = "RELATIVE"
+    # ORIGINAL space keeps instance origin at (0,0,0) so tufts sit RIGHT ON the dune surface (NOT -80m underground!)
+    obj_info.transform_space = "ORIGINAL"
 
     r_rot = ng.nodes.new("FunctionNodeRandomValue")
     r_rot.data_type = "FLOAT_VECTOR"
-    r_rot.inputs["Min"].default_value = (-0.12, -0.12, 0.0)
-    r_rot.inputs["Max"].default_value = (0.12, 0.12, 6.283)
+    r_rot.inputs["Min"].default_value = (-0.15, -0.15, 0.0)
+    r_rot.inputs["Max"].default_value = (0.15, 0.15, 6.283)
 
     r_scl = ng.nodes.new("FunctionNodeRandomValue")
     r_scl.data_type = "FLOAT"
-    r_scl.inputs["Min"].default_value = 0.65
-    r_scl.inputs["Max"].default_value = 1.45
+    r_scl.inputs["Min"].default_value = 0.70
+    r_scl.inputs["Max"].default_value = 1.35
 
     inst = ng.nodes.new("GeometryNodeInstanceOnPoints")
     ng.links.new(n_in.outputs["Geometry"], dist.inputs["Mesh"])
@@ -617,10 +831,11 @@ def _add_foreground_coastal_grass(parent: Any, cape_obj: Any, ox: float, oy: flo
 def _build_coastal_landscape(parent: Any, ox: float, oy: float) -> list[Any]:
     objs: list[Any] = []
 
-    # --- 1. Deep Cobalt-Ultramarine Morning Sea with Multi-Band Breaking White Surf! ---
-    bpy.ops.mesh.primitive_plane_add(size=8000.0, location=(ox, oy + 2600.0, 0.0))
+    # --- 1. Deep Cobalt-Ultramarine Morning Sea with Real Subdivided Ocean Swells & Multi-Band Breaking White Surf! ---
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=96, y_subdivisions=96, size=8000.0, location=(ox, oy + 2600.0, 0.0))
     sea = bpy.context.active_object
     sea.name = "Pad_MorningSea"
+    set_smooth_shading(sea, True)
     mat_sea = bpy.data.materials.new("Mat_S04_MorningSea")
     mat_sea.use_nodes = True
     nt = mat_sea.node_tree
@@ -628,57 +843,48 @@ def _build_coastal_landscape(parent: Any, ox: float, oy: float) -> list[Any]:
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     bsdf.inputs["IOR"].default_value = 1.333
-    # Keep specular moderate & roughness crisp so sea stays DEEP COBALT BLUE rather than grey sky mirror!
+    # Rich textured turquoise-cobalt morning ocean with crisp waves & ZERO pale grey mirror-slab reflection!
     bsdf.inputs["Specular IOR Level"].default_value = 0.34
-    bsdf.inputs["Roughness"].default_value = 0.24
+    bsdf.inputs["Roughness"].default_value = 0.28
 
     pos = nt.nodes.new("ShaderNodeNewGeometry").outputs["Position"]
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(pos, sep.inputs["Vector"])
 
-    # Horizontal ocean swell ripples
     w_vec = nt.nodes.new("ShaderNodeVectorMath")
     w_vec.operation = "MULTIPLY"
-    w_vec.inputs[1].default_value = (0.025, 0.14, 0.04)
+    w_vec.inputs[1].default_value = (0.04, 0.24, 0.05)
     nt.links.new(pos, w_vec.inputs[0])
-    n_wave = noise_texture(nt, w_vec.outputs["Vector"], 1.0, 7.0, 0.68)
-    n_foam = noise_texture(nt, pos, 0.032, 5.0, 0.62)
+    n_wave = noise_texture(nt, w_vec.outputs["Vector"], 1.4, 8.0, 0.72)
+    n_ripple = noise_texture(nt, w_vec.outputs["Vector"], 5.8, 6.0, 0.68)
+    n_foam = noise_texture(nt, pos, 0.085, 7.0, 0.68)
 
     dx = math_node(nt, "SUBTRACT", sep.outputs["X"], ox)
     dy = math_node(nt, "SUBTRACT", sep.outputs["Y"], oy)
-    # Strictly localize white breaking surf to the coastal crescent bay (Y in [-120..+520]) so ZERO straight lines ever stretch to horizon!
-    bay_y_env = math_node(
-        nt, "MULTIPLY",
-        map_texture(nt, dy, -140.0, -30.0),
-        math_node(nt, "SUBTRACT", 1.0, map_texture(nt, dy, 380.0, 560.0)),
-    )
-    shore_l_est = math_node(nt, "SUBTRACT", -175.0, math_node(nt, "MULTIPLY", dy, 0.24))
-    d_left = math_node(nt, "ABSOLUTE", math_node(nt, "SUBTRACT", dx, shore_l_est), 0.0)
-    surf_l1 = math_node(nt, "MULTIPLY", bay_y_env, math_node(nt, "SUBTRACT", 1.0, map_texture(nt, d_left, 4.0, 26.0)))
-    surf_l2 = math_node(nt, "MULTIPLY", bay_y_env, math_node(nt, "SUBTRACT", 1.0, map_texture(nt, math_node(nt, "ABSOLUTE", math_node(nt, "SUBTRACT", d_left, 34.0), 0.0), 2.0, 12.0)))
-    # Right cove breaking surf strictly near right foreground cape (X > 95, Y in [-80..+120])
-    d_right = math_node(nt, "ABSOLUTE", math_node(nt, "SUBTRACT", dy, -15.0), 0.0)
-    right_zone = math_node(nt, "MULTIPLY", map_texture(nt, dx, 95.0, 175.0), math_node(nt, "SUBTRACT", 1.0, map_texture(nt, dy, 60.0, 160.0)))
-    surf_r = math_node(nt, "MULTIPLY", right_zone, math_node(nt, "SUBTRACT", 1.0, map_texture(nt, d_right, 4.0, 24.0)))
+    # Delicate thin white ocean surf strictly kissing the outer sandy shoreline (ly ~ 140..175 left, ~80..115 right) — ZERO striped slab!
+    shore_y_est = math_node(nt, "SUBTRACT", 152.0, math_node(nt, "MULTIPLY", dx, 0.16))
+    d_shore = math_node(nt, "ABSOLUTE", math_node(nt, "SUBTRACT", dy, shore_y_est), 0.0)
+    surf_zone = map_texture(nt, dy, 65.0, 115.0)
+    surf_1 = math_node(nt, "MULTIPLY", surf_zone, math_node(nt, "SUBTRACT", 1.0, map_texture(nt, d_shore, 1.0, 7.5)))
+    surf_2 = math_node(nt, "MULTIPLY", surf_zone, math_node(nt, "SUBTRACT", 1.0, map_texture(nt, math_node(nt, "ABSOLUTE", math_node(nt, "SUBTRACT", d_shore, 18.0), 0.0), 1.0, 4.5)))
+    surf_raw = math_node(nt, "MAXIMUM", surf_1, surf_2)
+    surf_mask = math_node(nt, "MULTIPLY", surf_raw, map_texture(nt, n_foam.outputs["Fac"], 0.44, 0.72))
 
-    surf_raw = math_node(nt, "MAXIMUM", math_node(nt, "MAXIMUM", surf_l1, surf_l2), surf_r)
-    surf_mask = math_node(nt, "MULTIPLY", surf_raw, map_texture(nt, n_foam.outputs["Fac"], 0.36, 0.68))
-
-    # Rich Civ VI deep cobalt-ultramarine water palette (with subtle emission floor so shadows stay rich blue!)
-    deep_sea = ramp_texture(nt, n_wave.outputs["Fac"], (
-        (0.18, (0.005, 0.042, 0.165)),
-        (0.55, (0.010, 0.088, 0.295)),
-        (0.86, (0.032, 0.175, 0.440)),
+    deep_sea = ramp_texture(nt, math_node(nt, "ADD", math_node(nt, "MULTIPLY", n_wave.outputs["Fac"], 0.56), math_node(nt, "MULTIPLY", n_ripple.outputs["Fac"], 0.44)), (
+        (0.14, (0.004, 0.038, 0.165)),
+        (0.46, (0.016, 0.115, 0.340)),
+        (0.76, (0.072, 0.240, 0.480)),
+        (0.92, (0.48, 0.58, 0.68)),
     ), "B_SPLINE")
-    sea_col = mix_colors(nt, "MIX", surf_mask, deep_sea, (0.88, 0.94, 1.0, 1.0))
+    sea_col = mix_colors(nt, "MIX", surf_mask, deep_sea, (0.98, 0.95, 0.90, 1.0))
     nt.links.new(sea_col, bsdf.inputs["Base Color"])
     nt.links.new(sea_col, bsdf.inputs["Emission Color"])
-    bsdf.inputs["Emission Strength"].default_value = 0.24
+    bsdf.inputs["Emission Strength"].default_value = 0.14
 
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.65
-    bump.inputs["Distance"].default_value = 0.35
-    nt.links.new(n_wave.outputs["Fac"], bump.inputs["Height"])
+    bump.inputs["Strength"].default_value = 1.45
+    bump.inputs["Distance"].default_value = 0.90
+    nt.links.new(math_node(nt, "ADD", math_node(nt, "MULTIPLY", n_wave.outputs["Fac"], 0.65), math_node(nt, "MULTIPLY", n_ripple.outputs["Fac"], 0.35)), bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     sea.data.materials.append(mat_sea)
@@ -714,18 +920,18 @@ def _build_coastal_landscape(parent: Any, ox: float, oy: float) -> list[Any]:
     n_grass = noise_texture(nt, pos, 0.055, 6.0, 0.65)
     n_tuft = noise_texture(nt, pos, 0.42, 7.0, 0.68)
 
-    # Warm sunlit sandy beach along shoreline (Z < 2.4m), golden-olive dunes & lush scrub above!
+    # Brighten sunlit golden sandy beach along shoreline (Z < 3.6m) & warm sand dune paths!
     sand_col = ramp_texture(nt, n_tuft.outputs["Fac"], (
-        (0.20, (0.58, 0.47, 0.30)),
-        (0.75, (0.82, 0.70, 0.50)),
+        (0.20, (0.72, 0.58, 0.36)),
+        (0.75, (0.94, 0.80, 0.56)),
     ))
     grass_col = ramp_texture(nt, n_grass.outputs["Fac"], (
-        (0.20, (0.048, 0.092, 0.020)),
-        (0.55, (0.125, 0.175, 0.036)),
-        (0.84, (0.26, 0.22, 0.058)),
+        (0.20, (0.068, 0.125, 0.024)),
+        (0.55, (0.175, 0.225, 0.044)),
+        (0.84, (0.38, 0.31, 0.082)),
     ), "B_SPLINE")
-    sand_blend = map_texture(nt, sep.outputs["Z"], 0.6, 3.2)
-    grass_sand_mix = math_node(nt, "MULTIPLY", sand_blend, map_texture(nt, n_grass.outputs["Fac"], 0.18, 0.50))
+    sand_blend = map_texture(nt, sep.outputs["Z"], 1.4, 4.4)
+    grass_sand_mix = math_node(nt, "MULTIPLY", sand_blend, map_texture(nt, n_grass.outputs["Fac"], 0.32, 0.66))
     col = mix_colors(nt, "MIX", grass_sand_mix, sand_col, grass_col)
     nt.links.new(col, bsdf.inputs["Base Color"])
 
@@ -742,24 +948,33 @@ def _build_coastal_landscape(parent: Any, ox: float, oy: float) -> list[Any]:
     # Scatter Geometry Nodes coastal grass over foreground dunes!
     objs.append(_add_foreground_coastal_grass(parent, cape, ox, oy))
 
-    # --- 3. Winding 2-Lane Asphalt Access Road with Yellow Centerline & White Edge Stripes! ---
-    road_pts = (
-        (-182.0, -242.0),
-        (-152.0, -195.0),
-        (-125.0, -152.0),
-        (-106.0, -112.0),
-        (-98.0, -72.0),
-        (-94.0, -34.0),
-        (-76.0, -8.0),
+    # --- 3. Prominent Ground-Hugging S-Curve 2-Lane Coastal Highway sweeping from lower-left dunes to launchpad! ---
+    ctrl_pts = (
+        (-230.0, -145.0),
+        (-180.0, -108.0),
+        (-142.0, -68.0),
+        (-158.0, -20.0),
+        (-132.0, 18.0),
+        (-92.0, 12.0),
+        (-68.0, 2.0),
     )
+    # Subdivide spline into 30 dense ground-conforming samples so road hugs every dune contour smoothly!
+    road_pts: list[tuple[float, float]] = []
+    for i in range(len(ctrl_pts) - 1):
+        ax, ay = ctrl_pts[i]
+        bx, by = ctrl_pts[i + 1]
+        steps = 6
+        for k in range(steps):
+            t = k / steps
+            road_pts.append((ax + (bx - ax) * t, ay + (by - ay) * t))
+    road_pts.append(ctrl_pts[-1])
+
     bm_r = bmesh.new()
     uv_layer = bm_r.loops.layers.uv.new("UVMap")
-    road_w = 10.0
+    road_w = 15.0
     prev_l = prev_r = None
     cum_u = 0.0
     for idx, (rx, ry) in enumerate(road_pts):
-        rz = _dune_height(rx, ry) + 0.55
-        p = Vector((ox + rx, oy + ry, rz))
         if idx < len(road_pts) - 1:
             nx_p, ny_p = road_pts[idx + 1]
             tangent = Vector((nx_p - rx, ny_p - ry, 0.0)).normalized()
@@ -767,8 +982,11 @@ def _build_coastal_landscape(parent: Any, ox: float, oy: float) -> list[Any]:
             px_p, py_p = road_pts[idx - 1]
             tangent = Vector((rx - px_p, ry - py_p, 0.0)).normalized()
         side = Vector((-tangent.y, tangent.x, 0.0)).normalized()
-        vl = bm_r.verts.new(p - side * (road_w * 0.5))
-        vr = bm_r.verts.new(p + side * (road_w * 0.5))
+        lx_p, ly_p = rx - side.x * (road_w * 0.5), ry - side.y * (road_w * 0.5)
+        rx_p, ry_p = rx + side.x * (road_w * 0.5), ry + side.y * (road_w * 0.5)
+        # Conform BOTH left & right road edges tightly (+0.22m) to exact local dune terrain height (ZERO floating slab!)
+        vl = bm_r.verts.new(Vector((ox + lx_p, oy + ly_p, max(0.8, _dune_height(lx_p, ly_p)) + 0.22)))
+        vr = bm_r.verts.new(Vector((ox + rx_p, oy + ry_p, max(0.8, _dune_height(rx_p, ry_p)) + 0.22)))
         if prev_l is not None:
             f = bm_r.faces.new((prev_l, prev_r, vr, vl))
             u0, u1 = cum_u - 1.0, cum_u
@@ -790,50 +1008,65 @@ def _build_coastal_landscape(parent: Any, ox: float, oy: float) -> list[Any]:
     rnt.nodes.clear()
     rout = rnt.nodes.new("ShaderNodeOutputMaterial")
     rbsdf = rnt.nodes.new("ShaderNodeBsdfPrincipled")
-    rbsdf.inputs["Roughness"].default_value = 0.80
+    rbsdf.inputs["Roughness"].default_value = 0.84
     ruv = rnt.nodes.new("ShaderNodeTexCoord").outputs["UV"]
     rsep = rnt.nodes.new("ShaderNodeSeparateXYZ")
     rnt.links.new(ruv, rsep.inputs["Vector"])
-    # Yellow centerline at u=0.5 & white edge lines at u=0.08, u=0.92
-    center_line = math_node(rnt, "LESS_THAN", math_node(rnt, "ABSOLUTE", math_node(rnt, "SUBTRACT", rsep.outputs["X"], 0.5), 0.0), 0.030)
-    edge_l = math_node(rnt, "LESS_THAN", math_node(rnt, "ABSOLUTE", math_node(rnt, "SUBTRACT", rsep.outputs["X"], 0.08), 0.0), 0.022)
-    edge_r = math_node(rnt, "LESS_THAN", math_node(rnt, "ABSOLUTE", math_node(rnt, "SUBTRACT", rsep.outputs["X"], 0.92), 0.0), 0.022)
-    rcol = mix_colors(rnt, "MIX", center_line, (0.14, 0.145, 0.16, 1.0), (0.85, 0.65, 0.16, 1.0))
-    rcol = mix_colors(rnt, "MIX", math_node(rnt, "MAXIMUM", edge_l, edge_r), rcol, (0.76, 0.78, 0.80, 1.0))
+    # High-contrast dark asphalt road with bright sunlit yellow centerline & crisp white shoulders (unmistakable S-curve!)
+    center_line = math_node(rnt, "LESS_THAN", math_node(rnt, "ABSOLUTE", math_node(rnt, "SUBTRACT", rsep.outputs["X"], 0.5), 0.0), 0.042)
+    edge_l = math_node(rnt, "LESS_THAN", math_node(rnt, "ABSOLUTE", math_node(rnt, "SUBTRACT", rsep.outputs["X"], 0.08), 0.0), 0.040)
+    edge_r = math_node(rnt, "LESS_THAN", math_node(rnt, "ABSOLUTE", math_node(rnt, "SUBTRACT", rsep.outputs["X"], 0.92), 0.0), 0.040)
+    rcol = mix_colors(rnt, "MIX", center_line, (0.11, 0.12, 0.14, 1.0), (0.98, 0.78, 0.16, 1.0))
+    rcol = mix_colors(rnt, "MIX", math_node(rnt, "MAXIMUM", edge_l, edge_r), rcol, (0.96, 0.96, 0.94, 1.0))
     rnt.links.new(rcol, rbsdf.inputs["Base Color"])
     rnt.links.new(rbsdf.outputs["BSDF"], rout.inputs["Surface"])
     road_obj.data.materials.append(mat_road)
     road_obj.parent = parent
     objs.append(road_obj)
 
-    # --- 4. Distant Far-Left Cape Landmarks (on dry coastal peninsula matching Frame 18 & Frame 21!) ---
-    mat_vab = _make_metal_material("Mat_S04_VAB_White", (0.82, 0.85, 0.89), roughness=0.55, metallic=0.05)
-    mat_vab_stripe = _make_metal_material("Mat_S04_VAB_DarkStripe", (0.18, 0.24, 0.34), roughness=0.62, metallic=0.10)
-    vab_lx, vab_ly = -450.0, 720.0
-    vab_ground = max(4.0, _dune_height(vab_lx, vab_ly))
-    vab_x, vab_y, vab_z = ox + vab_lx, oy + vab_ly, vab_ground + 10.5
+    # --- 4. Distant Far-Left Cape Landmarks (Atmospheric aerial-perspective NASA VAB + Launch Control + telemetry!) ---
+    mat_vab = _make_metal_material("Mat_S04_VAB_White", (0.64, 0.68, 0.78), roughness=0.68, metallic=0.04)
+    mat_vab_stripe = _make_metal_material("Mat_S04_VAB_DarkStripe", (0.24, 0.30, 0.44), roughness=0.72, metallic=0.08)
+    vab_lx, vab_ly = -565.0, 1180.0
+    vab_ground = max(2.5, _dune_height(vab_lx, vab_ly))
+    vab_h = 46.0
+    vab_x, vab_y, vab_z = ox + vab_lx, oy + vab_ly, vab_ground + vab_h * 0.5
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(vab_x, vab_y, vab_z))
     vab = bpy.context.active_object
     vab.name = "Pad_VAB_Building"
-    vab.scale = (19.0, 16.0, 21.0)
+    vab.scale = (38.0, 28.0, vab_h)
     vab.data.materials.append(mat_vab)
     vab.parent = parent
     objs.append(vab)
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(vab_x + 2.2, vab_y - 8.4, vab_z))
-    vab_door = bpy.context.active_object
-    vab_door.name = "Pad_VAB_BayDoor"
-    vab_door.scale = (4.2, 0.8, 18.0)
-    vab_door.data.materials.append(mat_vab_stripe)
-    vab_door.parent = parent
-    objs.append(vab_door)
+    for s_idx, (sx, sw, sh) in enumerate(((-10.5, 2.8, 42.0), (0.0, 7.6, 40.0), (10.5, 2.8, 42.0))):
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(vab_x + sx, vab_y - 14.5, vab_z))
+        vs = bpy.context.active_object
+        vs.name = f"Pad_VAB_Stripe_{s_idx}"
+        vs.scale = (sw, 1.2, sh)
+        vs.data.materials.append(mat_vab_stripe)
+        vs.parent = parent
+        objs.append(vs)
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(vab_x, vab_y - 14.4, vab_ground + vab_h - 2.6))
+    vab_band = bpy.context.active_object
+    vab_band.name = "Pad_VAB_RoofBand"
+    vab_band.scale = (38.6, 1.4, 3.2)
+    vab_band.data.materials.append(mat_vab_stripe)
+    vab_band.parent = parent
+    objs.append(vab_band)
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(vab_x - 24.0, vab_y + 3.0, vab_ground + 12.0))
+    vab_low = bpy.context.active_object
+    vab_low.name = "Pad_VAB_LowBay"
+    vab_low.scale = (16.0, 22.0, 24.0)
+    vab_low.data.materials.append(mat_vab)
+    vab_low.parent = parent
+    objs.append(vab_low)
 
-    # Red-and-white striped telemetry tower standing cleanly on the left coastal spit!
-    mat_tel_red = _make_metal_material("Mat_S04_TelRed", (0.78, 0.14, 0.08), roughness=0.48, metallic=0.22)
-    tel_lx, tel_ly = -335.0, 560.0
-    tel_ground = max(3.0, _dune_height(tel_lx, tel_ly))
+    mat_tel_red = _make_metal_material("Mat_S04_TelRed", (0.76, 0.28, 0.24), roughness=0.58, metallic=0.16)
+    tel_lx, tel_ly = -470.0, 1020.0
+    tel_ground = max(2.0, _dune_height(tel_lx, tel_ly))
     tel_x, tel_y = ox + tel_lx, oy + tel_ly
-    for seg in range(6):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=1.5 - seg * 0.14, depth=5.0, location=(tel_x, tel_y, tel_ground + 2.5 + seg * 5.0))
+    for seg in range(7):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=1.35 - seg * 0.10, depth=5.4, location=(tel_x, tel_y, tel_ground + 2.7 + seg * 5.4))
         ts = bpy.context.active_object
         ts.name = f"Pad_TelemetrySeg_{seg}"
         ts.data.materials.append(mat_tel_red if seg % 2 == 0 else mat_vab)
@@ -864,24 +1097,34 @@ def build_coastal_launchpad(*, tripo_dir: Path | None) -> dict[str, Any]:
 
     _collect(pad_root)
 
-    # Dramatic golden sunrise raking from UPPER-RIGHT (matching Storyboard Frame 18 sunlight & shadow side!)
+    # Dramatic LOW-ANGLE (11 deg!) golden sunrise raking from UPPER-RIGHT:
+    # Blazing warm amber-gold highlights on right flank of Saturn V & LUT + long sculptural shadows across concrete & dunes!
     sun_key = add_light(
         "Pad_Sun_SunriseKey", "SUN",
-        (PAD_ORIGIN_X + 320.0, PAD_ORIGIN_Y - 110.0, 115.0),
-        energy=6.5, color=(1.0, 0.76, 0.46),
-        target=(PAD_ORIGIN_X, PAD_ORIGIN_Y, PAD_TOP_Z + 48.0),
-        angle_deg=1.1,
+        (PAD_ORIGIN_X + 440.0, PAD_ORIGIN_Y - 115.0, 84.0),
+        energy=14.0, color=(1.0, 0.52, 0.18),
+        target=(PAD_ORIGIN_X, PAD_ORIGIN_Y, PAD_TOP_Z + 38.0),
+        angle_deg=0.60,
     )
-    # Cool cobalt morning sky fill on the left shadow flank of Saturn V & concrete trench
+    # Restrained cool cobalt sky fill so shadow side of Saturn V & concrete stays richly twilight-blue (high warm/cool contrast!)
     sky_fill = add_light(
         "Pad_Sun_CobaltSkyFill", "SUN",
         (PAD_ORIGIN_X - 240.0, PAD_ORIGIN_Y - 120.0, 260.0),
-        energy=1.15, color=(0.30, 0.56, 1.0),
+        energy=0.42, color=(0.18, 0.42, 1.0),
         target=(PAD_ORIGIN_X, PAD_ORIGIN_Y, PAD_TOP_Z + 35.0),
-        angle_deg=28.0,
+        angle_deg=36.0,
+    )
+    # Restrained warm sunrise bounce fill so concrete pad glows warmly while Saturn V keeps strong warm/cool cylindrical contrast!
+    dawn_bounce = add_light(
+        "Pad_Sun_WarmBounce", "SUN",
+        (PAD_ORIGIN_X + 180.0, PAD_ORIGIN_Y - 290.0, 72.0),
+        energy=0.55, color=(1.0, 0.72, 0.42),
+        target=(PAD_ORIGIN_X, PAD_ORIGIN_Y - 20.0, PAD_TOP_Z * 0.5),
+        angle_deg=24.0,
     )
     sun_key.light_linking.receiver_collection = pad_col
     sky_fill.light_linking.receiver_collection = pad_col
+    dawn_bounce.light_linking.receiver_collection = pad_col
 
     return {
         "root": pad_root,
@@ -890,7 +1133,7 @@ def build_coastal_launchpad(*, tripo_dir: Path | None) -> dict[str, Any]:
         "lut_objects": lut_objs,
         "pad_objects": pad_objs,
         "landscape_objects": land_objs,
-        "lights": [sun_key, sky_fill],
+        "lights": [sun_key, sky_fill, dawn_bounce],
         "origin_x": PAD_ORIGIN_X,
         "origin_y": PAD_ORIGIN_Y,
         "pad_top_z": PAD_TOP_Z,

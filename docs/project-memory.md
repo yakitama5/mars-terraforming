@@ -4,7 +4,16 @@
 企画書は [game-design.md](game-design.md)、判断の履歴は [decisions.md](decisions.md)、
 起動と検証の手順は [development.md](development.md)。後のユーザー指示で変わった場合は、この要約も更新する。
 
-## 2026-12-08: OP Scene 4 `720p × 12fps` 試写完了・Opus 5.5 R2 `CONDITIONAL PASS`（ユーザー承認待ち／1080p マスター未描画）
+## 2026-12-08: OP Scene 4 静止画全面改修 Pass 16 完了・Opus 5.5 `PASS`（静止画ユーザー承認待ち／動画未再描画）
+
+- 旧 720p 試写に対するユーザー指摘 6 点（人物のチープさ・ペンを持つ手と机めり込み・頬杖時の月視線・表情差不足・設計図の向き・F17→F18 遷移の自然さ）および「まずは動画ではなく各静止画レベルで絵コンテ比較しながら Opus 合格まで改善ループする」方針を受け、`codex/opening-scene4` worktree で **静止画優先ループ Pass 1〜16**（Colab Tesla T4 / Blender 4.5.17 LTS Cycles OPTIX）を完遂した。詳細は [Scene 4 検証記録](opening-previs/v4-qa/s04_workshop_to_pad/review.md) と [TASKS.md](opening-previs/TASKS.md) を参照。
+- **Pass 16 主な改修結果と Opus 5.5 判定**:
+  - 22,000 本のネイティブ Blender 4.5 `CURVES` 銀髪混じりヘアー・細密ヘリンボーンツイード・Random Walk SSS（0.48）＆耳孔黒潰れ解消・双方向物理手接地（1〜2mm）・F14 握り拳＆`+14.6°`月見上げ・F14 対 F15 表情差・F16 29mm 対角俯瞰（図面占有率約 60%）・F17 ストレイゼロ（`SSIM=0.9841`）・`0.00px` マッチカット 1.30 倍 Saturn V（連続 S-IC 黒縦帯＋F-1 ベル 5 基＆フィン 4 枚露出）＋14.4m 重厚角断面赤 LUT＋連続緑砂丘を実装。
+  - 独立 `claude-opus-5-5` 厳格レビュー（絵コンテ v4 全 5 枚＋Pass 16 比較ボード・極近接写 4 面・遷移 6 段階・個別キーフレーム 5 枚の計 13 枚照合）で **総合 `PASS`（FAIL 0 件：Item 3・7・10 `PASS`、他 7 項目 `MINOR`）** を取得。Colab GPU セッションは終了しアクティブ 0 件を確認済み。
+  - コード ZIP（`previs_v4_code.zip`・62.36 MB・69 ファイル）を再ビルドし、改修 3 ファイルの SHA-256 完全一致と `run_v4.py --mode dry_run` を検証済み。
+- **未実施検証と次の判断**: Pass 16 版での `720p × 12fps` 試写動画および `1080p × 24fps` マスター描画はユーザーによる静止画承認前のため未実施。アプリ本体（`lib/`, `test/`, `pubspec.yaml`, `assets/`）およびメインチェックアウトの未コミット変更は非変更のため `bash tools/check.sh` と実機検証は未実施。次はユーザーによる Pass 16 静止画・接写・遷移ボードの確認・承認（必要に応じて Opus 指摘の非ブロッキング細部の追加調整）を受け、承認後に `720p × 12fps` 試写動画へ進む。
+
+## 2026-12-08（前段・差し戻し前）: OP Scene 4 初回 `720p × 12fps` 試写完了・Opus 5.5 R2 `CONDITIONAL PASS`
 
 - `origin/develop`（`6b44ebf`）起点の専用 worktree（`codex/opening-scene4`、`.previs_colab_dist/worktrees/dear-mars-scene4`）で、Scene 4（`s04_workshop_to_pad`、Frame 14〜18、51.5〜69.5 秒、**18.0 秒 / 432 コマ**、全編現行尺 **101.5 秒 / 2,436 コマ**）のフル 3D 実装と **`720p × 12fps`（`previs_12fps`）確認用通し試写** を完了した。ユーザー方針どおり **`1080p × 24fps` マスターは承認前につき未描画**。詳細は [Scene 4 検証記録](opening-previs/v4-qa/s04_workshop_to_pad/review.md) と [TASKS.md](opening-previs/TASKS.md) を参照。
 - **使用アセットと先行準備**:
