@@ -2,7 +2,52 @@
 
 [OP の TASKS](TASKS.md) の Scene 4 から着手する。制作状況と次の作業は TASKS に記録し、検証結果や成果物は本書の記録手順に沿って残す。
 
-## コピペ用の開始文
+## 2026-12-09 現在地と再開手順（別エージェント即再開ガイド）
+
+> この節が最新。以下の旧「コピペ用の開始文」は初回着手時のもので、研究者モデルは `char_von_braun_4k.glb` ではなく **ユーザー作成の `char_von_braun_v40`** を使う。
+
+### 現在地
+
+- 最新の静止画は `qa_v40_1`（全 15 枚、[検証記録](v4-qa/s04_workshop_to_pad/review.md)）。ユーザー評価は「かなり良くなってる」。動画（`720p × 12fps` / `1080p × 24fps`）は**まだ描画しない**（静止画承認待ち）。
+- 研究者モデル: `S04_CHARACTER=v40`（既定）。読込・シェーダーは `tools/previs_onecut/v4/s04_von_braun_v40.py`。
+  - 素材の入手元は [Google Drive char_von_braun_v40](https://drive.google.com/drive/folders/1ZUwUcHhsfcce2ugRGmSERkrG45wSk8lp)（FBX＋65 ボーンのリグ＋`.fbm/` 内の 8K RGB と 4K Normal / Roughness / Metallic）。Git 管理外なので `tools/previs_onecut/assets/tripo_blender/char_von_braun_v40/` に配置する。
+  - FBX SHA-256: `6abaa6385fec4377d93622713c288c3a957b3c79c94350a830a52313fd5c8075`
+- **MPFB2 版の研究者は破棄済み**（`S04_CHARACTER=mpfb` に戻さない）。人物の造形・顔・髪・服・構図は絵コンテ v4（`frame_14..18.png`）が正。Civilization VI OP の参考画像は肌・材質・色調・明暗の参考に限る。
+- Tripo 新規素材（Git 管理外。ローカルにない場合は Tripo Studio から再取得する）:
+  - 鉛筆 v2: task `01a2593f-7ac3-76b9-a6c5-a4442ef1916d` / model `01a25940-aaa7-7e44-a280-27740c9ded2b` → `prop_drafting_pencil_v2_4k.glb`（SHA-256 `9baeae622667defc84b445a0aab2d6495c19b8322b521de70113905ff2cbfe47`）。**軸の下側に金色の小さな突起が 4 つ出る不具合あり**（プロンプトの「金箔の刻印」が原因）。刻印の指定を外して再生成する。
+  - 赤い発射塔（LUT）: task `01a2593f-7df4-71e3-b307-56cb8e572a0d` / model `01a25942-4f2c-7a33-b128-ddee8ff0962e`（生成成功、**未検品・未展開**）。
+  - meshopt 圧縮の GLB は `npx -y @gltf-transform/cli dequantize in.glb out.glb` で展開する（出力名は必ず `.glb`）。
+- Claude Code の 5 時間上限は 17:00 JST に解除済みの見込み。
+
+### 残作業（ユーザー指摘 2026-12-09、この順で実施）
+
+1. **F14 の頬杖とカメラワーク**: 頬杖は肘を机につくイメージ。寄りなら違和感がないので、肘が机についていなくても不自然に見えないカメラワーク・構図に直す（Scene 3 からの接続 `f=1..16` は崩さない）。
+2. **もみあげ・髪と頭の境界**（`CU1` / `CU2`）の違和感をなくす。
+3. **毛束感**: `v40` の波打つシルエットを保ったまま毛束感を出す（外へ突き出るトゲ状の毛束は禁止。過去の失敗例）。
+4. **表情とまばたき**: 動きに合わせて細かな表情変化とまばたきを入れる（F14 で思索 → 視線移動とまばたき → F15〜F16 で製図に集中）。
+5. **鉛筆と赤い発射塔を Tripo で作り直して差し替える**: 鉛筆は F15 / F16、発射塔は F18 に配置。F17→F18 のマッチカットは `0.0 px`・`SSIM >= 0.98` を維持する。
+
+その後、全 15 枚の静止画 `qa_v40_2` を Colab T4 で描画し、Opus 5.5（`effort=max`）で独立レビュー → 合格したらユーザーに静止画で確認を依頼する。承認後に `720p × 12fps` 試写、さらに承認後に `1080p × 24fps` マスターを描画する。
+
+### 体制と注意
+
+- 実装は Claude Sonnet 5.5（`claude -p --model claude-sonnet-5-5 --effort max`）、レビューは Claude Opus 5.5（`--effort max`）。統括エージェントが監修する。
+- Colab は `colab upload` と `colab exec -f script.py` を分けて実行する。作業を区切るときは GPU セッションを必ず停止し、`No active sessions found on server.` を確認する。
+- Flutter 領域（`lib/`, `test/`, `pubspec.yaml`, `assets/`）とルートの作業ツリーにある未コミット変更には触れない。
+
+### 新しいエージェント向けのコピペ用の開始文
+
+```text
+Dear Mars の OP Scene 4 を再開してください。
+最新の origin/develop を起点に、docs/opening-previs/scene4_handoff.md の「2026-12-09 現在地と再開手順」と docs/opening-previs/TASKS.md を読んでから作業してください。
+研究者はユーザー作成の char_von_braun_v40（Google Drive: https://drive.google.com/drive/folders/1ZUwUcHhsfcce2ugRGmSERkrG45wSk8lp、S04_CHARACTER=v40）を使ってください。MPFB2 版には戻さないこと。
+人物の造形・構図は絵コンテ v4 が正で、Civilization VI OP は肌・材質・色調・明暗の参考に限ります。
+残作業 5 件（F14 のカメラワーク、もみあげの境界、毛束感、表情とまばたき、Tripo で鉛筆と赤い発射塔を作り直して差し替え）を、実装は Claude Sonnet 5.5（effort max）、レビューは Claude Opus 5.5（effort max）に任せ、あなたは統括と監修をしてください。
+まず全 15 枚の静止画（qa_v40_2）で確認を依頼してください。ユーザーの承認が出るまで 720p × 12fps の試写も 1080p × 24fps のマスターも描画しないこと。
+現在地は TASKS.md に、レビュー結果と成果物は v4-qa/s04_workshop_to_pad/review.md に残してください。会話と記録は日本語でお願いします。
+```
+
+## コピペ用の開始文（初回着手時・旧）
 
 ```text
 Dear Mars の OP Scene 4 を再開してください。
