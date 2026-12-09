@@ -4,7 +4,16 @@
 企画書は [game-design.md](game-design.md)、判断の履歴は [decisions.md](decisions.md)、
 起動と検証の手順は [development.md](development.md)。後のユーザー指示で変わった場合は、この要約も更新する。
 
-## 2026-12-09（最新）: Scene 4 4K 小物＋MPFB2 人物抜本刷新（`qa_mpfb_v4`）完了・静止画ユーザー確認待ち
+## 2026-12-09（最新・確定方針）: Scene 4 ユーザー作成 `char_von_braun_v40`（FBX＋8K RGB＋4K PBR）統合＆窓外の夜海抜本刷新（`qa_v40_1`）完了
+
+- **ユーザー評価＆確定方針（過去の MPFB2 案を撤回し最優先）**:
+  - MPFB2（`qa_mpfb_v4`）は絵コンテの人物像から大きく乖離し大幅に悪化。「Tripo の時の方がよかった」「構成や人物のパーツ・顔立ち・服装は **絵コンテ v4 を絶対基準** とし、Civilization 6 OP の 3 枚はあくまで **肌・目・髪・手・陰影の質感と色感のリファレンス** として使うこと」。
+  - ユーザー自身が Tripo Studio で Blender 向けに再作成・リグ付与した **`char_von_braun_v40`（Google Drive `1ZUwUcHhsfcce2ugRGmSERkrG45wSk8lp`、FBX 27K 頂点・65 ボーン＋8K RGB＋4K Normal/Roughness/Metallic）** を受領・統合（`tools/previs_onecut/v4/s04_von_braun_v40.py`、`S04_CHARACTER=v40` 既定）。
+  - **水の質感**: 打ち上げ台（F18）の海は好評維持しつつ、**窓から見える夜の海（F14 / F15）** を Scene 4 専用夜海（`f=1..16` Scene 3 シーム維持）へ刷新し、絵コンテ準拠の深い濃紺＋水平さざ波＋砕ける銀白色の月光の道を実現。本棚上段の本干渉も解消。
+  - **体制＆到達点（`qa_v40_1`）**: Sonnet 5.5（`effort=max`）が `v40` の実測統合・スポット 8 回以上のライト＆脇リム除去調整を完遂し、全 15 枚フル静止画 QA（`qa_v40_1`）を Colab T4 で描画・`docs/opening-previs/v4-qa/s04_workshop_to_pad/` へ反映済み。手首屈曲 **1.3〜15.4°**・接地 **1 mm**・鉛筆仰角 **51.5〜51.9°**・マッチカット **`0.0 px` / `SSIM=0.9809`**。Colab GPU セッションは停止し **`No active sessions found on server.`（アクティブ 0 件）** を確認済み。
+  - **未実施検証と次の判断**: `qa_v40_1` に対する独立 `claude-opus-5-5`（`effort=max`）レビューは Claude Code 5 時間利用枠上限（17:00 リセット）のため未実施（17:00 以降に実施可能）。動画（`720p × 12fps` / `1080p × 24fps`）はユーザー静止画承認前のため未描画。Flutter アプリ非変更のため `bash tools/check.sh` 未実施。次はユーザー確認および 17:00 以降の Opus 5.5 max レビューへ進む。詳細は [Scene 4 検証記録](opening-previs/v4-qa/s04_workshop_to_pad/review.md) と [TASKS.md](opening-previs/TASKS.md) を参照。
+
+## 2026-12-09（撤回済み履歴）: Scene 4 MPFB2 人物刷新（`qa_mpfb_v4`）— 絵コンテ乖離により不採用
 
 - **ユーザー評価＆方針（最新・過去の Pass 16 `PASS` より優先）**: 11 点の質感指摘（手首・肌・目・髪・服・鉛筆・棚の本・マグ・F18 島と VAB・海・ガラス反射）と Civilization 6 OP リファレンス 3 枚を受け、書斎小物・VAB は **Tripo HD 4K PBR 4 点** で再生成しつつ、人物は Tripo 一体化メッシュの限界を越えるため **MPFB 2.0.18（GPL-3.0 ツール）＋MakeHuman CC0 アセット＋Geometry Nodes 3D ヘア 224,357 本** へ抜本刷新した（旧経路は `S04_CHARACTER=tripo` でロールバック可能に温存）。
 - **オーケストレーションと到達点（`qa_mpfb_v4`）**:
@@ -872,3 +881,12 @@ mainのCI/Pages公開と、公開通常版・試遊版のChromeタイトル試�
 - 実装済み: `s04_character.py`（人物・髪・ベスト・ネクタイ・IK ポーズ）、`mpfb_env.py`、`bootstrap_mpfb.sh`、`S04_CHARACTER=mpfb|tripo`。
 - 最新確認画像: `.previs_colab_dist/qa_mpfb_v3/`（Colab セッション `dear-mars-s04-stills` は維持）。
 - 未解決: 髪が短めでアンダーカット気味、こめかみ前の鬚様の束が荒い、ベストの袖ぐり縁が不揃い、顔が若い、白髪が弱い。
+
+## Scene 4 Tripo v3.5 Pass 2（qa_tripo_v35_2 / _3）
+- Opus `FAIL` の処方箋を実装: 肌（RANDOM_WALK_SKIN・毛穴/シワ bump 連鎖・ピーチ色抑制）、目（暗いヘーゼル〜スモーキーグレーブルー虹彩・
+  #BFB3AA 強膜・3Dまつ毛・涙液メニスカス、F14 は穏やかに伏せた眼差し）、髪（5万本・クランプ・根元0.58→毛先0.18）、
+  前腕/手の甲のうぶ毛（Curves）、マホガニー/真鍮、キアロスクーロ照明、夜海（月光 Sun 0.40°）。人物は Tripo v3.5 のまま（MPFB2 不使用）。
+- 制約: Ocean Modifier の `wind_velocity` / `wave_alignment` / `wave_scale_min` は Blender 上でアニメ不可、`spatial_size` / `resolution` は
+  Scene 3 と位相が飛ぶため、Scene 3 値（15.0 / 0.55 / 0.02 / 95 / 12）を維持。`wave_scale` `choppiness` はキー補間で移行。
+- 実測: 右手首 R_bend 14.6° 以下、F17→F18 マッチカット 0.0px、BP seam SSIM 0.9810。動画は未レンダリング。
+- 未解決: 夜海の細かな銀色横線はまだ弱い（月光の道1本が中心）、CU5 の目は白目がやや多い、頭頂の銀髪が白く斑に出る。

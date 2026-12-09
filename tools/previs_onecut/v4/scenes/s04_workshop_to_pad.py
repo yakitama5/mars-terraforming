@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from pathlib import Path
 from typing import Any
 
@@ -60,6 +61,174 @@ S04_F_SWITCH = 332  # 13.79s: Camera swaps to launchpad behind 100%-opaque camer
 S04_F_MAT_END = 382 # 15.88s: Organic 2.08s two-stage dawn-bloom & ink-to-structure materialization complete
 S04_F_18 = 404      # 16.79s: Sunrise coastal cape & Saturn V hero hold (Frame 18)
 S04_F_END = SCENE_BY_ID["s04_workshop_to_pad"].num_frames  # 432 frames (18.0s)
+
+
+# Scene 3 hero-ocean frame (see s03_moon_ocean.build_moonlit_ocean): local +Y = moon bearing, local X = screen right; the Scene 3
+# camera sits at local (x_center_offset, 65 - 18) = (427.5, 47) and 250.4 - 240.0 = 10.4 m above the sea plane.
+S04_SEA_CAM_X = 427.5
+S04_SEA_CAM_Y = 47.0
+S04_SEA_CAM_H = 10.4
+# Night-sea material design values (user spec 2026-12-09): deep navy #020818, roughness 0.032, Fresnel IOR 1.333
+S04_SEA_BASE_LINEAR = (0.00061, 0.00242, 0.00913, 1.0)  # sRGB #020818 -> scene-linear
+S04_SEA_ROUGHNESS = 0.032
+
+
+def _install_night_sea_geometry(ocean_obj: Any, oc_mod: Any, *, f_seam: int = 16, f_full: int = 72, f_switch: int = S04_F_SWITCH) -> Any:
+    """Scene-4-only calm night-sea wave field, cross-faded in over the Scene 3 swell (zero pops).
+
+    A second Ocean modifier (geometry_mode=DISPLACE) rides on the Scene 3 grid with the user's night-sea settings:
+    Resolution 14, Spatial Size 52 m, Wind 7 m/s, Alignment 0.72, Smallest Wave 0.012 m, Choppiness 0.85.
+    The Scene 3 modifier (Resolution 12 / 95 m / wind 15) keeps its field untouched and is faded out by amplitude
+    (wave_scale / choppiness are animatable; resolution / spatial_size / wind are not, so they can never jump).
+    f <= f_seam: pure Scene 3 sea; f_seam..f_full: smooth hand-over; f >= f_full: Scene 4 night sea only.
+    """
+    night = ocean_obj.modifiers.new(name="OceanNight", type="OCEAN")
+    night.geometry_mode = "DISPLACE"
+    night.resolution = 14
+    night.viewport_resolution = 6
+    night.spatial_size = 52
+    night.wind_velocity = 7.0
+    night.wave_alignment = 0.72
+    night.wave_direction = oc_mod.wave_direction
+    night.wave_scale_min = 0.012
+    night.damping = 0.40
+    night.depth = 200.0
+    night.random_seed = 11
+    night.use_foam = False
+    night.use_normals = False
+    keys_a = {"wave_scale": (1.15, 0.0), "choppiness": (1.65, 0.0)}
+    keys_b = {"wave_scale": (0.0, 0.40), "choppiness": (0.0, 0.85)}
+    for owner, table in ((oc_mod, keys_a), (night, keys_b)):
+        for prop, (v0, v1) in table.items():
+            for kf_f, v in ((1, v0), (f_seam, v0), (f_full, v1), (f_switch, v1)):
+                setattr(owner, prop, v)
+                owner.keyframe_insert(prop, frame=kf_f)
+    # same clock as the Scene 3 modifier so both fields advect together
+    for kf_f in (1, f_switch):
+        bpy.context.scene.frame_set(kf_f)
+        night.time = oc_mod.time
+        night.keyframe_insert("time", frame=kf_f)
+    return night
+
+
+def _install_night_sea_shader(mat: Any, *, f_seam: int = 16, f_full: int = 72) -> None:
+    """Scene-4-only window-sea shader (F14/F15). Scene 3 look is kept for f<=f_seam, then blended to f_full.
+
+    Layers: (1) 3 horizontal micro-ripple normal layers in sea-local space (physical, visible in the near field);
+    (2) a stylised silver glitter field built in ANGLE space (x = tan(bearing off the moon), y = depression angle below the
+    horizon) so the lines keep a ~2-6 px spacing all the way to the horizon instead of collapsing into sub-pixel noise;
+    it is independent of the camera orientation and is weighted into a moon road that widens toward the viewer.
+    Deep navy #020818, Roughness 0.032, Fresnel IOR 1.333, no clear coat.
+    """
+    nt = mat.node_tree
+    old_bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    haze_mix = next((n for n in nt.nodes if n.type == "MIX_SHADER"), None)
+    if old_bsdf is None or haze_mix is None:
+        return
+    cam_dist = nt.nodes.new("ShaderNodeCameraData").outputs["View Distance"]
+    dist_t = map_texture(nt, cam_dist, 90.0, 900.0)
+    tc = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc, sep.inputs["Vector"])
+    ox, oy = sep.outputs["X"], sep.outputs["Y"]
+
+    def layer(sx: float, sy: float, sz: float, detail: float, rough: float) -> Any:
+        m = nt.nodes.new("ShaderNodeVectorMath")
+        m.operation = "MULTIPLY"
+        m.inputs[1].default_value = (sx, sy, sz)
+        nt.links.new(tc, m.inputs[0])
+        return noise_texture(nt, m.outputs["Vector"], 1.0, detail, rough).outputs["Fac"]
+
+    # (1) three horizontal micro-ripple layers (long crests along screen-X, short wavelength toward the horizon)
+    rip_a = layer(0.060, 0.42, 0.20, 4.0, 0.58)   # ~2.4 m along the view axis
+    rip_b = layer(0.30, 1.90, 0.60, 4.0, 0.60)    # ~0.5 m
+    rip_c = layer(1.10, 7.50, 2.20, 3.0, 0.60)    # ~0.13 m
+    w_b = math_node(nt, "SUBTRACT", 1.0, math_node(nt, "MULTIPLY", dist_t, 0.45))
+    w_c = math_node(nt, "SUBTRACT", 1.0, math_node(nt, "MULTIPLY", dist_t, 0.80))
+    height = math_node(
+        nt, "ADD", math_node(nt, "MULTIPLY", rip_a, 0.50),
+        math_node(nt, "ADD", math_node(nt, "MULTIPLY", rip_b, math_node(nt, "MULTIPLY", w_b, 0.36)), math_node(nt, "MULTIPLY", rip_c, math_node(nt, "MULTIPLY", w_c, 0.22))),
+    )
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 1.0
+    bump.inputs["Distance"].default_value = 0.30
+    nt.links.new(height, bump.inputs["Height"])
+
+    b2 = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    b2.inputs["Base Color"].default_value = S04_SEA_BASE_LINEAR
+    b2.inputs["IOR"].default_value = 1.333
+    b2.inputs["Specular IOR Level"].default_value = 0.5
+    b2.inputs["Roughness"].default_value = S04_SEA_ROUGHNESS
+    if "Coat Weight" in b2.inputs:
+        b2.inputs["Coat Weight"].default_value = 0.0
+    nt.links.new(bump.outputs["Normal"], b2.inputs["Normal"])
+
+    # (2) angle-space silver ripple field + moon road.
+    #     Rows of fine horizontal crests are laid out in a perspective-compressed row coordinate v = sqrt(depression angle):
+    #     ~2 px spacing just under the horizon growing to ~6 px at the window sill; every row gets its own random dash pattern.
+    dy = math_node(nt, "MAXIMUM", math_node(nt, "SUBTRACT", oy, S04_SEA_CAM_Y), 8.0)
+    q = math_node(nt, "DIVIDE", math_node(nt, "SUBTRACT", ox, S04_SEA_CAM_X), dy)
+    th = math_node(nt, "DIVIDE", S04_SEA_CAM_H, dy)  # depression angle below the horizon (rad)
+    row_v = math_node(nt, "POWER", th, 0.5)
+    clock = nt.nodes.new("ShaderNodeValue")
+    set_keys(clock.outputs[0], "default_value", ((1, 0.0), (S04_F_SWITCH, 5.0)))
+
+    def noise_xyz(x: Any, y: Any, z: Any, detail: float = 2.0, rough: float = 0.5) -> Any:
+        comb = nt.nodes.new("ShaderNodeCombineXYZ")
+        for sock, val in zip(("X", "Y", "Z"), (x, y, z)):
+            if isinstance(val, (int, float)):
+                comb.inputs[sock].default_value = float(val)
+            else:
+                nt.links.new(val, comb.inputs[sock])
+        return noise_texture(nt, comb.outputs["Vector"], 1.0, detail, rough).outputs["Fac"]
+
+    def ripple_rows(n_rows: float, wob_q: float, wob_amp: float, dash_q: float, seed: float, crest: tuple[float, float], dash_thr: tuple[float, float]) -> Any:
+        wob = noise_xyz(math_node(nt, "MULTIPLY", q, wob_q), math_node(nt, "MULTIPLY", row_v, n_rows * 0.04), seed, 2.0, 0.5)
+        phase = math_node(nt, "ADD", math_node(nt, "MULTIPLY", row_v, n_rows), math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", wob, 0.5), wob_amp))
+        row_id = math_node(nt, "FLOOR", phase, 0.0)
+        wave = math_node(nt, "SINE", math_node(nt, "MULTIPLY", phase, 2.0 * math.pi), 0.0)
+        crest_w = map_texture(nt, math_node(nt, "ADD", math_node(nt, "MULTIPLY", wave, 0.5), 0.5), crest[0], crest[1])
+        z_row = math_node(nt, "ADD", math_node(nt, "MULTIPLY", row_id, 3.7), math_node(nt, "ADD", math_node(nt, "MULTIPLY", clock.outputs[0], 0.7), seed))
+        dash_w = map_texture(nt, noise_xyz(math_node(nt, "MULTIPLY", q, dash_q), 0.0, z_row, 2.0, 0.5), dash_thr[0], dash_thr[1])
+        return math_node(nt, "MULTIPLY", crest_w, dash_w)
+
+    # thin crest lines (narrow sine peak), long dashes (low q frequency) and only a gentle row wobble -> fine horizontal silver
+    # threads on dark navy instead of patchy glass
+    rows_a = ripple_rows(34.0, 3.0, 0.50, 12.0, 3.1, (0.74, 0.97), (0.44, 0.58))    # long swell lines (~12 px at the sill)
+    rows_b = ripple_rows(62.0, 4.5, 0.60, 20.0, 7.3, (0.78, 0.98), (0.46, 0.60))    # ~7 px chop lines
+    rows_c = ripple_rows(104.0, 6.0, 0.70, 32.0, 11.9, (0.82, 0.99), (0.47, 0.61))  # fine silver sparkle dashes
+    ripple = math_node(
+        nt, "MINIMUM",
+        math_node(nt, "ADD", math_node(nt, "MULTIPLY", rows_a, 0.70), math_node(nt, "ADD", math_node(nt, "MULTIPLY", rows_b, 0.85), math_node(nt, "MULTIPLY", rows_c, 0.70))),
+        1.0,
+    )
+    sig_q = math_node(nt, "ADD", 0.012, math_node(nt, "MULTIPLY", th, 0.34))
+    qs = math_node(nt, "DIVIDE", q, sig_q)
+    road = math_node(nt, "EXPONENT", math_node(nt, "MULTIPLY", math_node(nt, "MULTIPLY", qs, qs), -1.0), 0.0)
+    qs_w = math_node(nt, "DIVIDE", qs, 2.8)
+    road_wide = math_node(nt, "EXPONENT", math_node(nt, "MULTIPLY", math_node(nt, "MULTIPLY", qs_w, qs_w), -1.0), 0.0)
+    alias_fade = map_texture(nt, th, 0.0030, 0.0120)  # rows fade into a smooth haze before they turn sub-pixel at the horizon
+    amp = math_node(nt, "ADD", 0.075, math_node(nt, "ADD", math_node(nt, "MULTIPLY", road_wide, 0.34), math_node(nt, "MULTIPLY", road, 1.25)))
+    glint_w = math_node(nt, "MINIMUM", math_node(nt, "MULTIPLY", math_node(nt, "MULTIPLY", ripple, alias_fade), amp), 1.0)
+    navy_glow = (0.0035, 0.0125, 0.045, 1.0)
+    silver = mix_colors(nt, "MIX", road, (0.50, 0.66, 0.98, 1.0), (0.86, 0.92, 1.0, 1.0))
+    # swell shading: Fresnel on the wave normal (geometric ocean slopes + micro bump) lifts the grazing faces of the swell to a mid navy,
+    # so the water reads as rolling forms between the silver dashes instead of flat black (storyboard F14 sea: mid navy base, lum ~0.09)
+    fres = nt.nodes.new("ShaderNodeFresnel")
+    fres.inputs["IOR"].default_value = 1.333
+    nt.links.new(bump.outputs["Normal"], fres.inputs["Normal"])
+    if "Emission Color" in b2.inputs:
+        nt.links.new(mix_colors(nt, "MIX", glint_w, navy_glow, silver), b2.inputs["Emission Color"])
+        nt.links.new(
+            math_node(nt, "ADD", 0.10, math_node(nt, "ADD", math_node(nt, "MULTIPLY", fres.outputs["Fac"], 0.95), math_node(nt, "MULTIPLY", glint_w, 3.0))),
+            b2.inputs["Emission Strength"],
+        )
+
+    blend = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(old_bsdf.outputs["BSDF"], blend.inputs[1])
+    nt.links.new(b2.outputs["BSDF"], blend.inputs[2])
+    nt.links.new(blend.outputs["Shader"], haze_mix.inputs[1])
+    set_keys(blend.inputs["Fac"], "default_value", ((1, 0.0), (f_seam, 0.0), (f_full, 1.0), (432, 1.0)))
 
 
 def _bearing_vec(azimuth: float, elevation_deg: float) -> Vector:
@@ -568,16 +737,16 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     oc_mod.keyframe_insert("time", frame=1)
     oc_mod.time = 1.0 + (160.0 / 24.0) + (S04_F_SWITCH / 24.0)
     oc_mod.keyframe_insert("time", frame=S04_F_SWITCH)
-    # Sculpted 3D Ocean Modifier wave swells (1.15 -> 1.62 after f=20, preserving exact f=1..16 Scene 3 seam!)
-    # Keeps sky/side fills restrained (ZERO white cow-spots!) while giving rich 3D moonlight wave relief!
-    for kf_f, ws_v in ((1, 1.15), (20, 1.15), (72, 1.62), (S04_F_SWITCH, 1.62)):
-        oc_mod.wave_scale = ws_v
-        oc_mod.keyframe_insert("wave_scale", frame=kf_f)
+    # Night-sea look (v40 pass): the Scene 3 swell is cross-faded (f=16..72) into the calm Scene-4 wave field by a second
+    # Ocean modifier (see _install_night_sea_geometry); the Scene 3 modifier keeps resolution 12 / spatial_size 95 / wind 15.
+    _install_night_sea_geometry(ocean["ocean"], oc_mod, f_seam=16, f_full=72)
 
-    set_keys(ocean["glint_light"].data, "energy", ((1, 1.56), (16, 1.56), (72, 2.38), (f_end, 2.38)))
-    set_keys(ocean["sky_fill"].data, "energy", ((1, 0.36), (16, 0.36), (72, 0.44), (f_end, 0.44)))
+    # Sharp full-moon "sun" (0.40 deg, strength 10) only on the water; diffuse sky/side fills pulled right down
+    set_keys(ocean["glint_light"].data, "energy", ((1, 1.56), (16, 1.56), (72, 7.5), (f_end, 7.5)))
+    set_keys(ocean["glint_light"].data, "angle", ((1, math.radians(1.55)), (16, math.radians(1.55)), (72, math.radians(0.40)), (f_end, math.radians(0.40))))
+    set_keys(ocean["sky_fill"].data, "energy", ((1, 0.36), (16, 0.36), (72, 0.10), (f_end, 0.10)))
     for sl in ocean["side_fills"]:
-        set_keys(sl.data, "energy", ((1, 0.21), (16, 0.21), (72, 0.26), (f_end, 0.26)))
+        set_keys(sl.data, "energy", ((1, 0.21), (16, 0.21), (72, 0.05), (f_end, 0.05)))
     oc_mat = ocean["ocean"].data.materials[0] if ocean["ocean"].data.materials else None
     if oc_mat and oc_mat.use_nodes:
         for nd in oc_mat.node_tree.nodes:
@@ -588,6 +757,19 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
                     set_keys(nd.inputs["Coat Weight"], "default_value", ((1, 0.42), (24, 0.42), (72, 0.50), (S04_F_SWITCH, 0.50)))
                 if "Coat Roughness" in nd.inputs:
                     set_keys(nd.inputs["Coat Roughness"], "default_value", ((1, 0.045), (24, 0.045), (72, 0.052), (S04_F_SWITCH, 0.052)))
+
+    if oc_mat and oc_mat.use_nodes:
+        _install_night_sea_shader(oc_mat, f_seam=16, f_full=72)
+
+    # Render-time only: the ocean grid (389k tris), the LRO moon (36k) and its halo (9k) are "emissive" by node graph, so Cycles builds
+    # a light tree over ~430k emitters ("Computing tree": ~49 s of every ~80 s still). Their glow is only ever *seen* through the
+    # window, never needed as a sampled light (the room is lit by the explicit workshop lights) -> let BSDF hits find it instead
+    # (unbiased, same expectation). S04_EMISSION_SAMPLING=auto restores Cycles' default for A/B checks.
+    if os.environ.get("S04_EMISSION_SAMPLING", "none").lower() != "auto":
+        for o in (moon["moon"], moon["halo"], ocean["ocean"]):
+            for slot in o.material_slots:
+                if slot.material is not None:
+                    slot.material.cycles.emission_sampling = "NONE"
 
     # Hide nighttime moon/ocean cleanly when launchpad takes over
     for o in (moon["moon"], moon["halo"], cirrus["object"], ocean["ocean"]):

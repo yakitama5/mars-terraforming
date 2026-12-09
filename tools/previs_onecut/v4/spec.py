@@ -220,6 +220,7 @@ TRIPO_ASSETS: dict[str, str] = {
     "s02_sandstone_shelves": "env_s02_sandstone_shelves.glb",
     "von_braun": "char_von_braun.glb",
     "von_braun_4k": "char_von_braun_4k.glb",
+    "von_braun_v35_4k": "char_von_braun_v35_4k.glb",
     "saturn_v": "prop_model_rocket_3_saturn_v.glb",
     "f1_engine": "prop_f1_engine_bell.glb",
     "bankers_lamp": "prop_bankers_lamp.glb",
@@ -247,6 +248,15 @@ TRIPO_ASSETS: dict[str, str] = {
     "anim_hunter_a_run": "anim_hunter_a_run.glb",
     "anim_hunter_b_run": "anim_hunter_b_run.glb",
     "anim_hunter_c_run": "anim_hunter_c_run.glb",
+}
+
+# Scene 4 hero engineer: user-supplied Tripo Studio FBX (Mixamo-style 65-bone rig, A-pose, faces -Y, 0.9995 m native height).
+# Directory layout (relative to tripo_blender/): <dir>/tripo_convert_*.fbx + <dir>/<fbx stem>.fbm/{tripo_rgb_*.jpg 8192^2 sRGB,
+# tripo_normal_*.jpg 4096^2 Non-Color, tripo_*_roughness.jpg / tripo_*_metallic.jpg 4096^2 Non-Color}. The FBX only auto-links
+# RGB + Normal, so v4/s04_von_braun_v40.py wires all four maps explicitly. The directory is gitignored with the other Tripo assets
+# (see docs/opening-previs/render-inputs.md for the SHA-256 table).
+TRIPO_ASSET_DIRS: dict[str, str] = {
+    "von_braun_v40": "char_von_braun_v40",
 }
 
 # Scene 2 ships its matching mesh and animation with the shot's own code bundle.

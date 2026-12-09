@@ -23,11 +23,11 @@ python3 "${REPO_ROOT}/tools/previs_onecut/v4/colab_bundle_v4.py" code --scene "$
 
 # Upload only the selected scene’s GLBs, including its higher detail variants.
 SCENE_GLB_ZIP="${DIST_DIR}/tripo_${SCENE_ID}.zip"
-python3 - "${SCENE_ID}" "${SCENE_GLB_ZIP}" "${REPO_ROOT}" <<'PYEOF'
+python3 - "${SCENE_ID}" "${SCENE_GLB_ZIP}" "${REPO_ROOT}" "${S04_CHARACTER:-v40}" <<'PYEOF'
 import sys, zipfile
 from pathlib import Path
 
-scene_id, out_zip, repo_root = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+scene_id, out_zip, repo_root, s04_character = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4]
 tripo_dir = repo_root / "tools/previs_onecut/assets/tripo_blender"
 
 SCENE_GLBS = {
@@ -51,7 +51,7 @@ SCENE_GLBS = {
         "env_s02_sandstone_shelves.glb",
     ],
     "s04_workshop_to_pad": [
-        "char_von_braun_4k.glb", "prop_bankers_lamp.glb",
+        "prop_bankers_lamp.glb",
         "prop_model_rocket_1.glb", "prop_model_rocket_2.glb", "prop_model_rocket_3_saturn_v.glb",
         "prop_workshop_chair.glb", "prop_workshop_books.glb", "prop_holddown_clamp.glb",
         "prop_drafting_pencil_4k.glb", "prop_shelf_books_row_4k.glb",
@@ -73,14 +73,29 @@ SCENE_GLBS = {
     ],
 }
 
-files = SCENE_GLBS[scene_id]
+files = list(SCENE_GLBS[scene_id])
+extra_dirs: list[str] = []
+if scene_id == "s04_workshop_to_pad":
+    # Hero engineer: user-supplied Tripo Studio FBX v40 (default). The old 4K GLBs stay packaged only for the
+    # S04_CHARACTER=tripo fallback; MPFB (=mpfb) is bootstrapped on Colab instead.
+    if s04_character == "v40":
+        extra_dirs.append("char_von_braun_v40")
+    elif s04_character == "tripo":
+        files += ["char_von_braun_4k.glb", "char_von_braun_v35_4k.glb"]
 missing = [name for name in files if not (tripo_dir / name).is_file()]
+missing += [name for name in extra_dirs if not (tripo_dir / name).is_dir()]
 if missing:
-    raise SystemExit(f"Missing scene GLBs in {tripo_dir}: {', '.join(missing)}. See docs/opening-previs/render-inputs.md.")
+    raise SystemExit(f"Missing scene assets in {tripo_dir}: {', '.join(missing)}. See docs/opening-previs/render-inputs.md.")
+n_dir_files = 0
 with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1) as zf:
     for fname in files:
         zf.write(tripo_dir / fname, arcname=f"tripo_blender/{fname}")
-print(f"[PACK] {out_zip.name}: {len(files)} GLBs ({out_zip.stat().st_size / 1e6:.1f} MB)")
+    for dname in extra_dirs:
+        for path in sorted((tripo_dir / dname).rglob("*")):
+            if path.is_file():
+                zf.write(path, arcname=f"tripo_blender/{path.relative_to(tripo_dir).as_posix()}")
+                n_dir_files += 1
+print(f"[PACK] {out_zip.name}: {len(files)} GLBs + {n_dir_files} asset-dir files ({out_zip.stat().st_size / 1e6:.1f} MB)")
 PYEOF
 
 echo "=== [2/5] Ensure Colab GPU session (${SESSION}, ${GPU_TYPE}) ==="
@@ -170,7 +185,7 @@ def run_live(cmd):
         raise subprocess.CalledProcessError(rc, cmd)
 
 import os
-os.environ["S04_CHARACTER"] = "${S04_CHARACTER:-mpfb}"
+os.environ["S04_CHARACTER"] = "${S04_CHARACTER:-v40}"
 WORKSPACE = Path("/content/mars_v4")
 OUT_DIR = Path("/content/out_scene")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -198,8 +213,8 @@ if "${SCENE_ID}" not in ("s01_space_aurora_mars", "s02_mars_sun_savanna") and no
         run_live(["bash", str(env_script), "/content/v4_env_cache"])
         Path("/content/v4_env_cache/.ready").write_text("ok")
 
-# Scene 4 researcher: MPFB 2.0.18 + MakeHuman CC0 assets (SHA-256 pinned; skipped when S04_CHARACTER=tripo)
-if "${SCENE_ID}" == "s04_workshop_to_pad" and "${S04_CHARACTER:-mpfb}" != "tripo" and not Path("/content/v4_env_cache/mpfb/.ready").exists():
+# Scene 4 fallback character: MPFB 2.0.18 + MakeHuman CC0 assets (SHA-256 pinned; only when S04_CHARACTER=mpfb)
+if "${SCENE_ID}" == "s04_workshop_to_pad" and "${S04_CHARACTER:-v40}" == "mpfb" and not Path("/content/v4_env_cache/mpfb/.ready").exists():
     run_live(["bash", str(WORKSPACE / "tools/previs_onecut/colab/bootstrap_mpfb.sh"), "/content/v4_env_cache/mpfb"])
 
 run_live([

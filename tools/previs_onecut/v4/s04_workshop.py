@@ -699,6 +699,7 @@ def _build_von_braun_region_masks_and_expressions(eng: dict[str, Any]) -> dict[s
     head_rel_pts: dict[int, Vector] = {}
     scalp_verts: list[tuple[Vector, Vector, float, float]] = []  # (world_pos, world_normal, temple_silver, hair_edge_depth)
     brow_verts: list[tuple[Vector, Vector]] = []
+    vellus_src: dict[str, list[tuple[Vector, Vector]]] = {"L_fore": [], "R_fore": [], "L_hand": [], "R_hand": []}
     eye_sample_l: list[Vector] = []
     eye_sample_r: list[Vector] = []
     mesh_rot3 = mesh_obj.matrix_world.to_3x3().normalized()
@@ -828,6 +829,11 @@ def _build_von_braun_region_masks_and_expressions(eng: dict[str, Any]) -> dict[s
             # Restrict dorsal veins strictly to back of hand palm-to-knuckle zone (ZERO veins on fingers or forearm!)
             if is_dorsal and w_tip < 0.05 and w_midj < 0.05:
                 anat_vein = min(1.0, 0.65 * (1.0 - w_knk))
+            if is_dorsal and w_tip < 0.25:
+                _side_h = "L" if any(
+                    mesh_obj.vertex_groups[g.group].name.startswith("L_") and g.weight > 0.30 for g in v.groups
+                ) else "R"
+                vellus_src[f"{_side_h}_hand"].append((p_w.copy(), n_w.copy()))
             if is_dorsal:
                 anat_knuckle = min(1.0, 0.95 * max(w_knk, w_midj))
             if w_tip > 0.65 and is_dorsal:
@@ -846,10 +852,17 @@ def _build_von_braun_region_masks_and_expressions(eng: dict[str, Any]) -> dict[s
                 # Match hand/wrist warm living vascular tone continuously along the full exposed forearm (ZERO plaster-grey cutoff!)
                 vasc_red = 0.28 * is_skin
                 anat_vein = 0.0
+                if is_skin > 0.95:
+                    vellus_src["L_fore" if is_l_fore else "R_fore"].append(
+                        (p_w.copy(), (mesh_rot3 @ v.normal).normalized())
+                    )
 
         # CRITICAL: Use (is_skin + is_hair), NEVER max(is_skin, is_hair), so feathered hairline/ear/neck boundaries
         # NEVER leak white shirt fabric (is_fabric > 0) into skin-hair transition zones!
         is_fabric = max(0.0, 1.0 - min(1.0, is_skin + is_hair))
+        if w_head > 0.20 and is_hair > 0.04:
+            # Temple + wave-ridge silver encoded in the Blue anatomy channel (beard is never present on scalp verts)
+            anat_beard = min(1.0, _gauss(abs(d.y), 0.066, 0.030) * _gauss(d.z, 0.092, 0.036) * _gauss(d.x, 0.022, 0.052) * 1.15)
         i4 = v.index * 4
         reg_rgba[i4:i4 + 4] = (is_skin, is_hair, is_fabric, is_eye)
         det_rgba[i4:i4 + 4] = (vasc_red, frown_c, nail_t, tzone)
@@ -947,11 +960,11 @@ def _build_von_braun_region_masks_and_expressions(eng: dict[str, Any]) -> dict[s
         disp_w = Vector((0.0, 0.0, 0.0))
         # Clearly OPEN admiring eyes & lifted brows gazing UP at Full Moon (visible iris & moonlight catchlight in CU1!)
         w_eye_up = _gauss(d.z, 0.071, 0.008) * _gauss(abs(d.y), 0.031, 0.014) * _gauss(d.x, 0.085, 0.020)
-        disp_w.z += 0.0046 * w_eye_up
+        disp_w.z -= 0.0034 * w_eye_up  # calm 25% lowered lid (NO wide-eyed stare)
         w_eye_lo = _gauss(d.z, 0.058, 0.006) * _gauss(abs(d.y), 0.031, 0.013) * _gauss(d.x, 0.085, 0.018)
-        disp_w.z -= 0.0014 * w_eye_lo
+        disp_w.z += 0.0006 * w_eye_lo
         w_brow_out = _gauss(d.z, 0.085, 0.010) * _gauss(abs(d.y), 0.036, 0.016) * _gauss(d.x, 0.090, 0.020)
-        disp_w.z += 0.0032 * w_brow_out
+        disp_w.z += 0.0012 * w_brow_out
         # Subtle warm serene mouth-corner lift (gentle thoughtful wonder, not grinning!)
         w_mouth_c = _gauss(d.z, 0.003, 0.009) * _gauss(abs(d.y), 0.026, 0.010) * _gauss(d.x, 0.098, 0.018)
         disp_w.z += 0.0024 * w_mouth_c
@@ -967,23 +980,23 @@ def _build_von_braun_region_masks_and_expressions(eng: dict[str, Any]) -> dict[s
         disp_w = Vector((0.0, 0.0, 0.0))
         # Strong lowered & pinched corrugator brows
         w_inner_brow = _gauss(d.z, 0.084, 0.012) * _gauss(abs(d.y), 0.020, 0.018) * _gauss(d.x, 0.095, 0.022)
-        disp_w.z -= 0.0062 * w_inner_brow
-        disp_w.x += 0.0034 * w_inner_brow
-        disp_w.y -= (0.0032 if d.y >= 0.0 else -0.0032) * w_inner_brow
+        disp_w.z -= 0.0040 * w_inner_brow
+        disp_w.x += 0.0022 * w_inner_brow
+        disp_w.y -= (0.0021 if d.y >= 0.0 else -0.0021) * w_inner_brow
         # Deep twin vertical glabellar frown valleys (|y| ~ 0.007 pushed IN, flanking muscle ridges |y| ~ 0.016 pushed OUT!)
         w_val_c = _gauss(d.z, 0.083, 0.013) * _gauss(abs(d.y), 0.005, 0.005) * _gauss(d.x, 0.095, 0.020)
         w_ridge = _gauss(d.z, 0.084, 0.013) * _gauss(abs(d.y), 0.016, 0.006) * _gauss(d.x, 0.095, 0.020)
-        disp_w.x -= 0.0044 * w_val_c
-        disp_w.x += 0.0034 * w_ridge
+        disp_w.x -= 0.0029 * w_val_c
+        disp_w.x += 0.0022 * w_ridge
         # Subtle horizontal forehead concentration creases above brows
         w_fh1 = _gauss(d.z, 0.096, 0.0035) * _gauss(abs(d.y), 0.0, 0.032) * _gauss(d.x, 0.095, 0.020)
         w_fh2 = _gauss(d.z, 0.104, 0.0035) * _gauss(abs(d.y), 0.0, 0.028) * _gauss(d.x, 0.095, 0.020)
-        disp_w.x -= 0.0018 * (w_fh1 + w_fh2)
+        disp_w.x -= 0.0012 * (w_fh1 + w_fh2)
         # Calm deeply focused upper eyelids (-0.0030 -> drapes cleanly over top of sapphire iris so ZERO upper sclera shows in CU2/kf_15!)
         w_lid_up = _gauss(d.z, 0.070, 0.007) * _gauss(abs(d.y), 0.031, 0.013) * _gauss(d.x, 0.085, 0.018)
-        disp_w.z -= 0.0030 * w_lid_up
+        disp_w.z -= 0.0042 * w_lid_up
         w_lid_lo = _gauss(d.z, 0.058, 0.006) * _gauss(abs(d.y), 0.031, 0.012) * _gauss(d.x, 0.085, 0.018)
-        disp_w.z += 0.0008 * w_lid_lo
+        disp_w.z += 0.0010 * w_lid_lo
         # Determined firmly set lips & tensed jaw
         w_lips = _gauss(d.z, 0.004, 0.009) * _gauss(abs(d.y), 0.012, 0.018) * _gauss(d.x, 0.106, 0.016)
         disp_w.x -= 0.0022 * w_lips
@@ -991,7 +1004,16 @@ def _build_von_braun_region_masks_and_expressions(eng: dict[str, Any]) -> dict[s
         if disp_w.length > 1e-6:
             sk_focus.data[vid].co = mesh.vertices[vid].co + (inv_mesh_rot @ disp_w)
 
+    lash_objs = _build_von_braun_lashes_and_tearline(eng, arm, mesh_obj, head_origin, eye_x_front, eye_y_abs, eye_z_c)
+    vellus_objs = _build_von_braun_vellus_hair(eng, arm, vellus_src)
+    for _ho in (hair_obj, brow_obj):
+        if _ho is not None:
+            _ho.hide_viewport = True
+            _ho.hide_render = False
+
     return {
+        "lash_objs": lash_objs,
+        "vellus_objs": vellus_objs,
         "mesh_obj": mesh_obj,
         "hair_obj": hair_obj,
         "brow_obj": brow_obj,
@@ -999,6 +1021,8 @@ def _build_von_braun_region_masks_and_expressions(eng: dict[str, Any]) -> dict[s
         "corneas": cornea_objs,
         "sk_dream": sk_dream,
         "sk_focus": sk_focus,
+        "vellus_src": vellus_src,
+        "eye_geo": (head_origin.copy(), eye_x_front, eye_y_abs, eye_z_c),
     }
 
 
@@ -1023,8 +1047,8 @@ def _build_von_braun_real_3d_eyes(
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Roughness"].default_value = 0.36
-    bsdf.inputs["Specular IOR Level"].default_value = 0.06
+    bsdf.inputs["Roughness"].default_value = 0.30
+    bsdf.inputs["Specular IOR Level"].default_value = 0.10
     if "Subsurface Weight" in bsdf.inputs:
         bsdf.inputs["Subsurface Weight"].default_value = 0.0
 
@@ -1041,23 +1065,26 @@ def _build_von_braun_real_3d_eyes(
     # bold dark limbal ring, pure zero-albedo black pupil (r=0.36) & warm off-white sclera!
     n_fib = noise_texture(nt, obj_c, 260.0, 6.0, 0.72)
     n_fib.inputs["Distortion"].default_value = 1.8
-    iris_inner = mix_colors(nt, "MIX", n_fib.outputs["Fac"], (0.004, 0.014, 0.082, 1.0), (0.022, 0.068, 0.240, 1.0))
-    iris_col = mix_colors(nt, "MIX", map_texture(nt, r_norm, 0.36, 0.48), (0.12, 0.07, 0.03, 1.0), iris_inner)
-    # Bold dark navy-black limbal ring framing iris outer border (0.55..0.69)
-    limbal = math_node(nt, "MULTIPLY", map_texture(nt, r_norm, 0.55, 0.59), math_node(nt, "SUBTRACT", 1.0, map_texture(nt, r_norm, 0.66, 0.70)))
-    iris_col = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", limbal, 1.0), iris_col, (0.0005, 0.001, 0.004, 1.0))
-    # Pure jet-black pupil center (r < 0.36)
+    # Calm dark hazel (inner collarette) -> smoky grey-blue (outer) iris, NEVER bright/glowing (Opus Pass-2 prescription)
+    hazel = mix_colors(nt, "MIX", n_fib.outputs["Fac"], (0.050, 0.032, 0.016, 1.0), (0.120, 0.078, 0.040, 1.0))
+    smoky = mix_colors(nt, "MIX", n_fib.outputs["Fac"], (0.016, 0.022, 0.030, 1.0), (0.058, 0.072, 0.086, 1.0))
+    iris_col = mix_colors(nt, "MIX", map_texture(nt, r_norm, 0.40, 0.64), hazel, smoky)
+    # Bold dark natural limbal ring framing the iris outer border
+    limbal = math_node(nt, "MULTIPLY", map_texture(nt, r_norm, 0.54, 0.60), math_node(nt, "SUBTRACT", 1.0, map_texture(nt, r_norm, 0.66, 0.70)))
+    iris_col = mix_colors(nt, "MIX", limbal, iris_col, (0.0008, 0.0012, 0.0022, 1.0))
+    # Pure jet-black pupil
     in_pupil = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, r_norm, 0.34, 0.38))
     eye_front_col = mix_colors(nt, "MIX", in_pupil, iris_col, (0.0, 0.0, 0.0, 1.0))
-    # Warm shaded natural off-white sclera (ZERO emission, calm realistic luminance!)
-    sclera_col = mix_colors(nt, "MIX", map_texture(nt, r_norm, 0.72, 0.96), (0.36, 0.33, 0.30, 1.0), (0.28, 0.17, 0.14, 1.0))
+    # Shadowed natural off-white sclera #BFB3AA (linear ~0.52,0.45,0.40) + faint peripheral redness; darker next to the limbus (lid shadow)
+    sclera_in = mix_colors(nt, "MIX", map_texture(nt, r_norm, 0.70, 1.00), (0.30, 0.25, 0.22, 1.0), (0.52, 0.45, 0.40, 1.0))
+    sclera_col = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", map_texture(nt, r_norm, 1.05, 1.45), 0.55), sclera_in, (0.46, 0.20, 0.16, 1.0))
     in_iris = math_node(nt, "MULTIPLY", is_front, math_node(nt, "SUBTRACT", 1.0, map_texture(nt, r_norm, 0.65, 0.70)))
     final_eye = mix_colors(nt, "MIX", in_iris, sclera_col, eye_front_col)
     nt.links.new(final_eye, bsdf.inputs["Base Color"])
     # Subtle emission ONLY on deep sapphire iris ring (0.0 on pupil & sclera) so eyes stay calm & natural, NEVER staring!
     iris_only_emit = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", in_iris, math_node(nt, "SUBTRACT", 1.0, in_pupil)), (0.0, 0.0, 0.0, 1.0), eye_front_col)
     nt.links.new(iris_only_emit, bsdf.inputs["Emission Color"])
-    bsdf.inputs["Emission Strength"].default_value = 0.09
+    bsdf.inputs["Emission Strength"].default_value = 0.010
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
     # 2. Ultra-Clear Optical Cornea Shell (IOR 1.376, ZERO milky haze; ONLY crisp pinpoint corneal catchlight!)
@@ -1070,7 +1097,7 @@ def _build_von_braun_real_3d_eyes(
     fres.inputs["IOR"].default_value = 1.376
     ctrans = cnt.nodes.new("ShaderNodeBsdfTransparent")
     cgloss = cnt.nodes.new("ShaderNodeBsdfGlossy")
-    cgloss.inputs["Roughness"].default_value = 0.014
+    cgloss.inputs["Roughness"].default_value = 0.010
     cmix = cnt.nodes.new("ShaderNodeMixShader")
     cnt.links.new(math_node(cnt, "MULTIPLY", fres.outputs["Fac"], 0.18), cmix.inputs[0])
     cnt.links.new(ctrans.outputs["BSDF"], cmix.inputs[1])
@@ -1085,7 +1112,7 @@ def _build_von_braun_real_3d_eyes(
     cornea_objs: list[Any] = []
     for side_tag, y_sign in (("L", +1.0), ("R", -1.0)):
         # Place eyeball front cleanly nestled in carved socket (+0.8mm forward so iris & pupil shine clearly in CU5!)
-        eye_center_w = head_origin + Vector((eye_x_front - 0.0116, y_sign * eye_y_abs, eye_z_c - 0.0002))
+        eye_center_w = head_origin + Vector((eye_x_front - 0.0126, y_sign * eye_y_abs, eye_z_c - 0.0002))
         bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, radius=0.0120, location=(0, 0, 0))
         eobj = bpy.context.active_object
         eobj.name = f"WS_Engineer_Eye_{side_tag}"
@@ -1110,6 +1137,135 @@ def _build_von_braun_real_3d_eyes(
         eng["meshes"].append(cobj)
         cornea_objs.append(cobj)
     return eye_objs, cornea_objs
+
+
+def _build_von_braun_lashes_and_tearline(
+    eng: dict[str, Any],
+    arm: Any,
+    mesh_obj: Any,
+    head_origin: Vector,
+    eye_x_front: float,
+    eye_y_abs: float,
+    eye_z_c: float,
+) -> list[Any]:
+    """3D upper lashes (dark casting shadow) + thin glassy tear-meniscus tube along the lower lid, per eye.
+    Rigid on the Head bone, vertically driven by the Expr_* shape-key lid displacement so they ride the lids.
+    """
+    head_pb = arm.pose.bones["Head"]
+    bone_tail_world = arm.matrix_world @ head_pb.matrix @ Matrix.Translation((0.0, head_pb.length, 0.0))
+    inv_head = bone_tail_world.inverted()
+    # Lash material: very dark Marschner hair
+    mat_l = bpy.data.materials.new("Mat_WS_EngineerLashes")
+    mat_l.use_nodes = True
+    lnt = mat_l.node_tree
+    lnt.nodes.clear()
+    lout = lnt.nodes.new("ShaderNodeOutputMaterial")
+    lh = lnt.nodes.new("ShaderNodeBsdfHairPrincipled")
+    lh.parametrization = "MELANIN"
+    lh.inputs["Melanin"].default_value = 0.92
+    lh.inputs["Roughness"].default_value = 0.40
+    lnt.links.new(lh.outputs["BSDF"], lout.inputs["Surface"])
+    # Tear meniscus: clear wet glass tube
+    mat_t = bpy.data.materials.new("Mat_WS_EngineerTearline")
+    mat_t.use_nodes = True
+    tnt = mat_t.node_tree
+    tnt.nodes.clear()
+    tout = tnt.nodes.new("ShaderNodeOutputMaterial")
+    tg = tnt.nodes.new("ShaderNodeBsdfGlass")
+    tg.inputs["IOR"].default_value = 1.333
+    tg.inputs["Roughness"].default_value = 0.02
+    tg.inputs["Color"].default_value = (0.97, 0.98, 1.0, 1.0)
+    tnt.links.new(tg.outputs["BSDF"], tout.inputs["Surface"])
+
+    def _make(name: str, pts_list: list[list[Vector]], radii0: float, mat: Any, lid_gain: tuple[float, float]) -> Any:
+        positions: list[float] = []
+        radii: list[float] = []
+        n_pts = len(pts_list[0])
+        for pts in pts_list:
+            for i, pt in enumerate(pts):
+                positions.extend((pt.x, pt.y, pt.z))
+                radii.append(radii0 * (1.0 - 0.55 * (i / max(1, n_pts - 1))))
+        cd = bpy.data.hair_curves.new(name + "_Data")
+        cd.add_curves([n_pts] * len(pts_list))
+        cd.points.foreach_set("position", positions)
+        cd.points.foreach_set("radius", radii)
+        ob = bpy.data.objects.new(name, cd)
+        bpy.context.scene.collection.objects.link(ob)
+        ob.parent = arm
+        ob.parent_type = "BONE"
+        ob.parent_bone = "Head"
+        ob.matrix_parent_inverse = inv_head
+        ob.matrix_basis = Matrix.Identity(4)
+        ob.data.materials.append(mat)
+        ob.hide_viewport = True
+        ob.hide_render = False
+        # Ride the lid: dz = gain_dream*sk_dream + gain_focus*sk_focus (driver on location Z)
+        key = mesh_obj.data.shape_keys
+        if key is not None:
+            fc = ob.driver_add("location", 2)
+            drv = fc.driver
+            drv.type = "SCRIPTED"
+            for vname, kname in (("kd", "Expr_Dreaming_F14"), ("kf", "Expr_Focused_Drafting")):
+                var = drv.variables.new()
+                var.name = vname
+                var.type = "SINGLE_PROP"
+                var.targets[0].id_type = "KEY"
+                var.targets[0].id = key
+                var.targets[0].data_path = f'key_blocks["{kname}"].value'
+            drv.expression = f"{lid_gain[0]:.5f}*kd + {lid_gain[1]:.5f}*kf"
+        eng["meshes"].append(ob)
+        return ob
+
+    out: list[Any] = []
+    for side_tag, ys in (("L", 1.0), ("R", -1.0)):
+        up_pts: list[list[Vector]] = []
+        n_l = 34
+        for k in range(n_l):
+            u = -0.92 + 1.84 * k / (n_l - 1)
+            jit = math.sin(k * 12.9898) * 43758.5453
+            jit = jit - math.floor(jit)
+            yy = eye_y_abs * ys + ys * 0.0125 * u
+            zz = eye_z_c + 0.0068 * math.sqrt(max(0.0, 1.0 - u * u)) + 0.0002
+            # eyeball surface x at that lid point (eye center x = eye_x_front-0.0126, R=0.012)
+            dy = 0.0125 * u
+            dz = 0.0068 * math.sqrt(max(0.0, 1.0 - u * u))
+            xx = eye_x_front - 0.0126 + math.sqrt(max(1e-8, 0.012 ** 2 - dy * dy - dz * dz)) + 0.0004
+            root = head_origin + Vector((xx, yy, zz))
+            # lashes fan outward-temporal and up/forward with a gentle curl
+            ln = 0.0080 + 0.0030 * jit
+            tang0 = Vector((0.62, ys * 0.20 * u, 0.55 + 0.20 * (1.0 - abs(u)))).normalized()
+            pts = []
+            for i in range(4):
+                t = i / 3.0
+                curl = Vector((0.0, 0.0, 0.0030 * t * t)) + Vector((0.0016 * t * t, 0.0, 0.0))
+                pts.append(root + tang0 * (ln * t) + curl)
+            up_pts.append(pts)
+        out.append(_make(f"WS_Engineer_Lashes_{side_tag}", up_pts, 0.00005, mat_l, (-0.0034, -0.0042)))
+        # lower sparse short lashes
+        lo_pts: list[list[Vector]] = []
+        for k in range(14):
+            u = -0.75 + 1.5 * k / 13.0
+            yy = eye_y_abs * ys + ys * 0.0125 * u
+            dy = 0.0125 * u
+            dz = 0.0066 * math.sqrt(max(0.0, 1.0 - u * u))
+            zz = eye_z_c - dz - 0.0002
+            xx = eye_x_front - 0.0126 + math.sqrt(max(1e-8, 0.012 ** 2 - dy * dy - dz * dz)) + 0.0004
+            root = head_origin + Vector((xx, yy, zz))
+            tang0 = Vector((0.60, 0.0, -0.42)).normalized()
+            lo_pts.append([root + tang0 * (0.0035 * i / 2.0) for i in range(3)])
+        out.append(_make(f"WS_Engineer_LowerLashes_{side_tag}", lo_pts, 0.00004, mat_l, (0.0006, 0.0010)))
+        # tear meniscus tube along lower lid edge
+        tear: list[Vector] = []
+        for k in range(12):
+            u = -0.86 + 1.72 * k / 11.0
+            yy = eye_y_abs * ys + ys * 0.0125 * u
+            dy = 0.0125 * u
+            dz = 0.0064 * math.sqrt(max(0.0, 1.0 - u * u))
+            zz = eye_z_c - dz + 0.0003
+            xx = eye_x_front - 0.0126 + math.sqrt(max(1e-8, 0.012 ** 2 - dy * dy - dz * dz)) + 0.0002
+            tear.append(head_origin + Vector((xx, yy, zz)))
+        out.append(_make(f"WS_Engineer_Tearline_{side_tag}", [tear], 0.00030, mat_t, (0.0006, 0.0010)))
+    return out
 
 
 def _build_von_braun_3d_eyebrows(
@@ -1180,6 +1336,76 @@ def _build_von_braun_3d_eyebrows(
     return bobj
 
 
+def _build_von_braun_vellus_hair(
+    eng: dict[str, Any],
+    arm: Any,
+    vellus_src: dict[str, list[tuple[Vector, Vector]]],
+) -> list[Any]:
+    """Ultra-fine vellus (peach-fuzz) hair on forearms & hand backs: 3 mm long, ~9 um radius, Principled Hair Melanin 0.32.
+    Hosted on Curves objects parented to the matching bone (forearm / hand) so it follows each pose.
+    """
+    mat_v = bpy.data.materials.new("Mat_WS_EngineerVellus")
+    mat_v.use_nodes = True
+    vnt = mat_v.node_tree
+    vnt.nodes.clear()
+    vout = vnt.nodes.new("ShaderNodeOutputMaterial")
+    vh = vnt.nodes.new("ShaderNodeBsdfHairPrincipled")
+    vh.parametrization = "MELANIN"
+    vh.inputs["Melanin"].default_value = 0.32
+    vh.inputs["Melanin Redness"].default_value = 0.55
+    vh.inputs["Roughness"].default_value = 0.42
+    vnt.links.new(vh.outputs["BSDF"], vout.inputs["Surface"])
+    objs: list[Any] = []
+    for key, bone_name, per_vert in (
+        ("L_fore", "L_Forearm", 3), ("R_fore", "R_Forearm", 3), ("L_hand", "L_Hand", 6), ("R_hand", "R_Hand", 6),
+    ):
+        src = vellus_src.get(key, [])
+        if not src or bone_name not in arm.pose.bones:
+            continue
+        pb = arm.pose.bones[bone_name]
+        bone_w = arm.matrix_world @ pb.matrix
+        axis = (bone_w.to_3x3() @ Vector((0.0, 1.0, 0.0))).normalized()  # bone Y = toward the hand
+        n_target = min(24000, len(src) * per_vert)
+        n_pts = 3
+        positions: list[float] = []
+        radii: list[float] = []
+        for idx in range(n_target):
+            p_w, n_w = src[idx % len(src)]
+            h1 = math.sin(idx * 12.9898 + 5.1) * 43758.5453
+            r1 = h1 - math.floor(h1)
+            h2 = math.sin(idx * 78.233 + 0.7) * 43758.5453
+            r2 = h2 - math.floor(h2)
+            tang = axis - n_w * axis.dot(n_w)
+            tang = tang.normalized() if tang.length > 1e-4 else axis
+            side_v = tang.cross(n_w).normalized()
+            root = p_w + tang * ((r1 - 0.5) * 0.004) + side_v * ((r2 - 0.5) * 0.004) - n_w * 0.0002
+            ln = 0.0030 * (0.75 + 0.5 * r1)
+            for s_i in range(n_pts):
+                t = s_i / (n_pts - 1)
+                pt = root + tang * (ln * 0.85 * t) + n_w * (ln * 0.55 * t) + side_v * ((r2 - 0.5) * 0.0006 * t)
+                positions.extend((pt.x, pt.y, pt.z))
+                radii.append(0.0000095 * (1.0 - 0.6 * t))
+        cd = bpy.data.hair_curves.new(f"WS_Engineer_Vellus_{key}_Data")
+        cd.add_curves([n_pts] * n_target)
+        cd.points.foreach_set("position", positions)
+        cd.points.foreach_set("radius", radii)
+        ob = bpy.data.objects.new(f"WS_Engineer_Vellus_{key}", cd)
+        bpy.context.scene.collection.objects.link(ob)
+        tail_w = arm.matrix_world @ pb.matrix @ Matrix.Translation((0.0, pb.length, 0.0))
+        ob.parent = arm
+        ob.parent_type = "BONE"
+        ob.parent_bone = bone_name
+        ob.matrix_parent_inverse = tail_w.inverted()
+        ob.matrix_basis = Matrix.Identity(4)
+        ob.data.materials.append(mat_v)
+        ob.hide_viewport = True
+        ob.hide_render = False
+        eng["meshes"].append(ob)
+        objs.append(ob)
+        print(f"[S04 VELLUS] {key}: {n_target} hairs from {len(src)} src verts", flush=True)
+    return objs
+
+
 def _build_von_braun_hair_strands(
     eng: dict[str, Any],
     mesh_obj: Any,
@@ -1194,16 +1420,21 @@ def _build_von_braun_hair_strands(
         return None
     bpy.context.view_layer.update()
 
-    n_target = 44000
+    n_target = 50000
     n_src = len(scalp_verts)
     n_pts = 8
+    clump_n = 12
 
     positions: list[float] = []
     radii: list[float] = []
     silver_vals: list[float] = []
 
     for idx in range(n_target):
-        p_w, n_w, silver_t, edge_depth = scalp_verts[(idx * 7919) % n_src]
+        # Clump: 12 neighbouring strands share one source vertex & wave phase -> believable ringlet/wave locks
+        clump_id = idx // clump_n
+        p_w, n_w, silver_t, edge_depth = scalp_verts[(clump_id * 7919) % n_src]
+        hc = math.sin(clump_id * 91.3 + 0.4) * 43758.5453
+        rc = hc - math.floor(hc)
         h1 = math.sin(idx * 12.9898 + 0.3) * 43758.5453
         r1 = h1 - math.floor(h1)
         h2 = math.sin(idx * 78.233 + 1.9) * 43758.5453
@@ -1227,19 +1458,20 @@ def _build_von_braun_hair_strands(
             side_v = Vector((0.0, 1.0, 0.0))
 
         grad = max(0.22, min(1.0, edge_depth))
-        root_w = p_w + tang * ((r1 - 0.5) * 0.0065) + side_v * ((r2 - 0.5) * 0.0065) - n_w * 0.0008
+        root_w = p_w + tang * ((r1 - 0.5) * 0.0075) + side_v * ((r2 - 0.5) * 0.0075) - n_w * 0.0008
         # Smooth combed 50s waves hugging scalp neatly (ZERO frizzy white cotton/spiky tufts!)
-        base_len = ((0.026 + 0.008 * r3) if d.z > 0.116 else (0.016 + 0.006 * r3)) * grad
+        base_len = ((0.026 + 0.008 * r3) if d.z > 0.116 else (0.016 + 0.006 * r3)) * grad * 0.80
         lift = (0.0010 + 0.0006 * r2 if d.z > 0.120 else 0.0004 + 0.0003 * r2) * (grad * grad)
         root_r = (0.00015 + 0.00004 * r1) * (0.48 + 0.52 * grad)
 
         # Distinct temple-only silver strands (~48% at temples so 50s silver temples read unmistakably in F14/F15!)
-        is_silver = 1.0 if (silver_t > 0.10 and r2 < (0.55 * silver_t)) else 0.0
+        # Per-clump silver: strong at temples, plus scattered silver locks along wave ridges (50s salt-and-pepper)
+        is_silver = 1.0 if (rc < (0.08 + 0.50 * silver_t) and r2 < 0.65) else 0.0
         silver_vals.append(is_silver)
 
         for s in range(n_pts):
             t = s / (n_pts - 1)
-            wave = math.sin(t * math.pi * 1.15 + d.y * 18.0 + r1 * 0.8) * 0.0011 * t * grad
+            wave = math.sin(t * math.pi * 1.15 + d.y * 18.0 + rc * 6.0 + r1 * 0.25) * 0.0014 * t * grad
             arch = math.sin(t * math.pi) * lift - 0.0014 * (t * t) - 0.0005 * (1.0 - t)
             pt = root_w + tang * (base_len * t) + n_w * arch + side_v * wave
             pt.z -= 0.0016 * (t * t)
@@ -1279,20 +1511,19 @@ def _build_von_braun_hair_strands(
     a_silv = nt.nodes.new("ShaderNodeAttribute")
     a_silv.attribute_name = "S04_HairSilver"
     hinfo = nt.nodes.new("ShaderNodeHairInfo")
-    mel_base = math_node(
-        nt, "ADD", 0.82,
-        math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", hinfo.outputs["Random"], 0.5), 0.10),
-    )
-    # Distinct silver-grey temples (Melanin=0.06 -> unmistakably readable 50s silver temples in CU1, CU5 & kf_15!)
+    # Root 0.58 -> tip 0.18 along the strand (Hair Info Intercept), small per-strand variation; silver strands pushed to ~0.06
+    mel_grad = math_node(nt, "SUBTRACT", 0.58, math_node(nt, "MULTIPLY", hinfo.outputs["Intercept"], 0.40))
+    mel_base = math_node(nt, "ADD", mel_grad, math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", hinfo.outputs["Random"], 0.5), 0.08))
+    mel_silv = math_node(nt, "MULTIPLY", mel_grad, 0.14)
     mel_final = math_node(
         nt, "ADD",
         math_node(nt, "MULTIPLY", mel_base, math_node(nt, "SUBTRACT", 1.0, a_silv.outputs["Fac"])),
-        math_node(nt, "MULTIPLY", a_silv.outputs["Fac"], 0.06),
+        math_node(nt, "MULTIPLY", a_silv.outputs["Fac"], mel_silv),
     )
     if "Melanin" in hbsdf.inputs:
         nt.links.new(mel_final, hbsdf.inputs["Melanin"])
     if "Melanin Redness" in hbsdf.inputs:
-        hbsdf.inputs["Melanin Redness"].default_value = 0.34
+        hbsdf.inputs["Melanin Redness"].default_value = 0.14
     if "Roughness" in hbsdf.inputs:
         hbsdf.inputs["Roughness"].default_value = 0.34
     if "Radial Roughness" in hbsdf.inputs:
@@ -1340,6 +1571,17 @@ def _calibrate_von_braun_cinema_shader(eng: dict[str, Any]) -> dict[str, Any]:
             m_hair = sep_m.outputs["Green"]
             m_fab = sep_m.outputs["Blue"]
             m_eye = vcol.outputs["Alpha"]
+            # v3.5 4K delight BaseColor is clean: classify skin vs cloth from the TEXTURE (peach: R-B large, bright)
+            # so neck/collar/cuff borders follow the real UV islands (no torn white patches); hair stays vertex-masked.
+            _bcl = bsdf.inputs["Base Color"]
+            if _bcl.is_linked:
+                sep_tx = nt.nodes.new("ShaderNodeSeparateColor")
+                nt.links.new(_bcl.links[0].from_socket, sep_tx.inputs["Color"])
+                sk_tex = math_node(nt, "MULTIPLY",
+                                   map_texture(nt, math_node(nt, "SUBTRACT", sep_tx.outputs["Red"], sep_tx.outputs["Blue"]), 0.13, 0.28),
+                                   map_texture(nt, sep_tx.outputs["Red"], 0.40, 0.60))
+                m_skin = math_node(nt, "MULTIPLY", sk_tex, math_node(nt, "SUBTRACT", 1.0, m_hair))
+                m_fab = math_node(nt, "MAXIMUM", math_node(nt, "SUBTRACT", math_node(nt, "SUBTRACT", 1.0, m_skin), m_hair), 0.0)
 
             vdet = nt.nodes.new("ShaderNodeVertexColor")
             vdet.layer_name = "S04_SkinDetail"
@@ -1405,7 +1647,7 @@ def _calibrate_von_braun_cinema_shader(eng: dict[str, Any]) -> dict[str, Any]:
             # Cavity & fold Ambient Occlusion (carves unmistakable shadows between fingers, knuckles, eyelids, under chin!)
             ao_skin = nt.nodes.new("ShaderNodeAmbientOcclusion")
             ao_skin.samples = 12
-            ao_skin.inputs["Distance"].default_value = 0.018
+            ao_skin.inputs["Distance"].default_value = 0.025
             ao_fab = nt.nodes.new("ShaderNodeAmbientOcclusion")
             ao_fab.samples = 8
             ao_fab.inputs["Distance"].default_value = 0.070
@@ -1424,16 +1666,16 @@ def _calibrate_von_braun_cinema_shader(eng: dict[str, Any]) -> dict[str, Any]:
                 rg_diff = math_node(nt, "SUBTRACT", sep_obc.outputs["Red"], sep_obc.outputs["Green"])
                 is_low_sat = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, rg_diff, 0.030, 0.140))
                 # Softly normalize raw Tripo bake outliers (dark spots & white cuff bleed) on hands/forearms & temples into smooth living skin!
-                orig_skin_clean = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", is_low_sat, 0.85), orig_bc, (0.38, 0.22, 0.15, 1.0))
+                orig_skin_clean = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", is_low_sat, 0.25), orig_bc, (0.38, 0.22, 0.15, 1.0))
                 # Clamp out dark baked speckling/lumps & cuff bleed in raw Tripo texture on hands & forearms (clean unified warm skin!)
                 is_hand_arm = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, d_tzone, 0.28, 0.42))
-                orig_skin_clean = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", is_hand_arm, 0.92), orig_skin_clean, (0.44, 0.23, 0.14, 1.0))
+                orig_skin_clean = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", is_hand_arm, 0.22), orig_skin_clean, (0.44, 0.23, 0.14, 1.0))
 
                 # Natural restrained photorealistic 50-year-old human skin (rich living warmth, ZERO grey plaster desaturation!)
                 hsv_skin = nt.nodes.new("ShaderNodeHueSaturation")
                 hsv_skin.inputs["Hue"].default_value = 0.498
-                hsv_skin.inputs["Saturation"].default_value = 0.68
-                hsv_skin.inputs["Value"].default_value = 0.48
+                hsv_skin.inputs["Saturation"].default_value = 0.78
+                hsv_skin.inputs["Value"].default_value = 0.76
                 nt.links.new(orig_skin_clean, hsv_skin.inputs["Color"])
 
                 # Photorealistic 50-year-old multi-zone skin albedo (smooth organic mottling, rosy cheek/nose/knuckle warmth,
@@ -1442,10 +1684,12 @@ def _calibrate_von_braun_cinema_shader(eng: dict[str, Any]) -> dict[str, Any]:
                 n_cap = noise_texture(nt, obj_pos, 48.0, 6.0, 0.64)
                 mottle_lo = mix_colors(nt, "MIX", n_sallow.outputs["Fac"], (0.76, 0.72, 0.62, 1.0), (1.12, 0.96, 0.86, 1.0))
                 mottle_hi = mix_colors(nt, "MIX", n_cap.outputs["Fac"], (0.84, 0.78, 0.74, 1.0), (1.10, 0.98, 0.92, 1.0))
-                skin_c = mix_colors(nt, "MULTIPLY", 0.65, hsv_skin.outputs["Color"], mottle_lo)
+                # Pull the pink/peach plastic cast toward a calm sallow warm-brown 50s complexion
+                skin_base_tint = mix_colors(nt, "MULTIPLY", 1.0, hsv_skin.outputs["Color"], (0.86, 0.74, 0.66, 1.0))
+                skin_c = mix_colors(nt, "MULTIPLY", 0.65, skin_base_tint, mottle_lo)
                 skin_c = mix_colors(nt, "MULTIPLY", 0.45, skin_c, mottle_hi)
                 # Distinct rosy hemoglobin blush on cheeks, nose tip, ears, lips, knuckles & fingertips
-                skin_c = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", d_vasc, 0.56), skin_c, (0.46, 0.085, 0.060, 1.0))
+                skin_c = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", d_vasc, 0.30), skin_c, (0.46, 0.085, 0.060, 1.0))
                 # Distinct cool slate-blue 5-o'clock beard shadow along jawline, chin & upper lip!
                 skin_c = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", a_beard, 0.48), skin_c, (0.09, 0.12, 0.16, 1.0))
                 # Subtle whisper-thin desaturated dorsal hand veins ONLY (Multiply 0.14 -> natural anatomy, ZERO smudges!)
@@ -1454,26 +1698,31 @@ def _calibrate_von_braun_cinema_shader(eng: dict[str, Any]) -> dict[str, Any]:
                 # Subtle facial age-fold shading ONLY (ZERO dark stripes on hands/fingers!)
                 skin_c = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", face_crease, 0.16), skin_c, (0.16, 0.085, 0.062, 1.0))
                 # Clean subtle pinkish-ivory fingernails visually separated from finger skin
-                skin_c = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", d_nail, 0.45), skin_c, (0.44, 0.30, 0.26, 1.0))
+                skin_c = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", d_nail, 0.55), skin_c, (0.40, 0.26, 0.22, 1.0))
                 # Animated glabellar frown & subtle sallow orbital eye-socket depth shading
                 frown_mask = math_node(nt, "MULTIPLY", d_frown, frown_weight.outputs[0])
                 skin_c = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", frown_mask, 0.68), skin_c, (0.09, 0.048, 0.030, 1.0))
                 # Crisp warm crevice AO separating fingers, knuckles, eyelids & ear folds (restrained on forearm to avoid dark blotches!)
-                ao_warm = mix_colors(nt, "MIX", ao_skin.outputs["AO"], (0.20, 0.09, 0.06, 1.0), (1.0, 1.0, 1.0, 1.0))
-                skin_c = mix_colors(nt, "MULTIPLY", 0.80, skin_c, ao_warm)
+                ao_warm = mix_colors(nt, "MIX", ao_skin.outputs["AO"], (0.16, 0.055, 0.036, 1.0), (1.0, 1.0, 1.0, 1.0))
+                skin_c = mix_colors(nt, "MULTIPLY", 0.48, skin_c, ao_warm)  # crevices sink into deep red-brown
 
-                # Deep warm dark-brown under-scalp matching the 50s wavy brown Cycles Hair Curves!
+                # Scalp under-layer / clay silhouette: dark charcoal -> ash-brown, silver at temples & along wave ridges
+                n_hr = noise_texture(nt, obj_pos, 38.0, 6.0, 0.60)
+                ridge = map_texture(nt, n_hr.outputs["Fac"], 0.52, 0.74)
+                ash = mix_colors(nt, "MIX", n_hr.outputs["Fac"], (0.020, 0.018, 0.017, 1.0), (0.062, 0.052, 0.046, 1.0))
+                silver_w = math_node(nt, "MAXIMUM", math_node(nt, "MULTIPLY", a_beard, 0.95), math_node(nt, "MULTIPLY", ridge, 0.16))
+                hair_base_c = mix_colors(nt, "MIX", silver_w, ash, (0.30, 0.30, 0.31, 1.0))
                 hsv_hair = nt.nodes.new("ShaderNodeHueSaturation")
-                hsv_hair.inputs["Hue"].default_value = 0.49
-                hsv_hair.inputs["Saturation"].default_value = 0.45
-                hsv_hair.inputs["Value"].default_value = 0.10
-                nt.links.new(orig_bc, hsv_hair.inputs["Color"])
+                hsv_hair.inputs["Hue"].default_value = 0.5
+                hsv_hair.inputs["Saturation"].default_value = 1.0
+                hsv_hair.inputs["Value"].default_value = 1.0
+                nt.links.new(hair_base_c, hsv_hair.inputs["Color"])
 
                 # Clean matte woven cotton shirt + NOISE-FREE authentic herringbone tweed vest (eliminates white vest speckles 100%!)
                 hsv_fab = nt.nodes.new("ShaderNodeHueSaturation")
                 hsv_fab.inputs["Hue"].default_value = 0.50
                 hsv_fab.inputs["Saturation"].default_value = 0.78
-                hsv_fab.inputs["Value"].default_value = 0.56
+                hsv_fab.inputs["Value"].default_value = 0.72
                 nt.links.new(orig_bc, hsv_fab.inputs["Color"])
                 # Deep Storyboard-accurate charcoal-brown herringbone tweed (coarser scale 55/115 -> ZERO moire aliasing in CU2!)
                 sep_tw = nt.nodes.new("ShaderNodeSeparateXYZ")
@@ -1512,8 +1761,9 @@ def _calibrate_von_braun_cinema_shader(eng: dict[str, Any]) -> dict[str, Any]:
                 is_vest_dark = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, sep_fab.outputs["Red"], 0.44, 0.62))
                 # Rich dark Storyboard charcoal-brown herringbone tweed (deep espresso-brown wool, ZERO pale grey sheen!)
                 tweed_clean = mix_colors(nt, "MIX", tweed_pat, (0.014, 0.008, 0.005, 1.0), (0.040, 0.025, 0.015, 1.0))
-                vest_blended = mix_colors(nt, "MIX", 0.98, hsv_fab.outputs["Color"], tweed_clean)
-                shirt_clean = mix_colors(nt, "MIX", 0.96, hsv_fab.outputs["Color"], (0.60, 0.56, 0.50, 1.0))
+                vest_tex = mix_colors(nt, "MULTIPLY", 1.0, hsv_fab.outputs["Color"], (1.45, 1.02, 0.70, 1.0))
+                vest_blended = mix_colors(nt, "MIX", 0.22, vest_tex, tweed_clean)
+                shirt_clean = mix_colors(nt, "MIX", 0.12, hsv_fab.outputs["Color"], (0.60, 0.56, 0.50, 1.0))
                 fab_weave_mod = mix_colors(nt, "MIX", is_vest_dark, shirt_clean, vest_blended)
                 # Restrained fabric AO (0.42) so ZERO dark blotches or crease specks appear on white shirt or lower vest!
                 fab_c = mix_colors(nt, "MULTIPLY", 0.42, fab_weave_mod, ao_fab.outputs["AO"])
@@ -1530,26 +1780,29 @@ def _calibrate_von_braun_cinema_shader(eng: dict[str, Any]) -> dict[str, Any]:
             r_in = bsdf.inputs["Roughness"]
             if r_in.is_linked:
                 nt.links.remove(r_in.links[0])
-            r_skin_base = math_node(nt, "SUBTRACT", 0.54, math_node(nt, "MULTIPLY", d_tzone, 0.26))
-            r_skin_var = math_node(nt, "ADD", r_skin_base, math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", n_cap.outputs["Fac"], 0.5), 0.16))
-            r_skin = math_node(nt, "SUBTRACT", r_skin_var, math_node(nt, "MULTIPLY", d_nail, 0.26))
+            r_skin_base = math_node(nt, "SUBTRACT", 0.42, math_node(nt, "MULTIPLY", d_tzone, 0.12))
+            r_skin_var = math_node(nt, "ADD", r_skin_base, math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", n_cap.outputs["Fac"], 0.5), 0.10))
+            r_skin = math_node(nt, "SUBTRACT", r_skin_var, math_node(nt, "MULTIPLY", d_nail, 0.20))
             r_sh = math_node(nt, "ADD", math_node(nt, "MULTIPLY", m_skin, r_skin), math_node(nt, "MULTIPLY", m_hair, 0.88))
             r_all = math_node(nt, "ADD", r_sh, math_node(nt, "MULTIPLY", m_fab, 0.96))
             r_eye = math_node(nt, "MULTIPLY", r_all, math_node(nt, "SUBTRACT", 1.0, math_node(nt, "MULTIPLY", m_eye, 0.92)))
             nt.links.new(r_eye, r_in)
 
             # Physical skin specular (0.52) catching crisp T-zone highlights vs pure matte cloth (0.01)
-            nt.links.new(math_node(nt, "ADD", math_node(nt, "MULTIPLY", m_skin, 0.52), math_node(nt, "MULTIPLY", m_fab, 0.01)), bsdf.inputs["Specular IOR Level"])
+            nt.links.new(math_node(nt, "ADD", math_node(nt, "MULTIPLY", m_skin, 0.46), math_node(nt, "MULTIPLY", m_fab, 0.01)), bsdf.inputs["Specular IOR Level"])
 
             # 3. Physically Accurate Random Walk SSS (Weight=0.22, Scale=0.0055, Radius=(1.0, 0.40, 0.25) -> supple living skin!)
             if "Subsurface Weight" in bsdf.inputs:
                 if hasattr(bsdf, "subsurface_method"):
-                    bsdf.subsurface_method = "RANDOM_WALK"
+                    try:
+                        bsdf.subsurface_method = "RANDOM_WALK_SKIN"
+                    except TypeError:
+                        bsdf.subsurface_method = "RANDOM_WALK"
                 nt.links.new(math_node(nt, "MULTIPLY", m_skin, 0.22), bsdf.inputs["Subsurface Weight"])
             if "Subsurface Scale" in bsdf.inputs:
                 bsdf.inputs["Subsurface Scale"].default_value = 0.0055
             if "Subsurface Radius" in bsdf.inputs:
-                bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.40, 0.25)
+                bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.36, 0.20)
 
             if "Anisotropic" in bsdf.inputs:
                 nt.links.new(math_node(nt, "MULTIPLY", m_hair, 0.45), bsdf.inputs["Anisotropic"])
@@ -1558,20 +1811,20 @@ def _calibrate_von_braun_cinema_shader(eng: dict[str, Any]) -> dict[str, Any]:
                 sheen_w = math_node(nt, "MULTIPLY", m_skin, 0.04)
                 nt.links.new(sheen_w, bsdf.inputs["Sheen Weight"])
             if "Coat Weight" in bsdf.inputs:
-                tzone_sebum = math_node(nt, "MULTIPLY", math_node(nt, "MULTIPLY", m_skin, d_tzone), 0.24)
-                coat_w = math_node(nt, "MAXIMUM", math_node(nt, "MULTIPLY", m_eye, 1.0), math_node(nt, "MAXIMUM", math_node(nt, "MULTIPLY", d_nail, 0.60), tzone_sebum))
+                skin_coat = math_node(nt, "MULTIPLY", m_skin, math_node(nt, "ADD", 0.06, math_node(nt, "MULTIPLY", d_tzone, 0.06)))
+                coat_w = math_node(nt, "MAXIMUM", math_node(nt, "MULTIPLY", m_eye, 1.0), math_node(nt, "MAXIMUM", math_node(nt, "MULTIPLY", d_nail, 0.45), skin_coat))
                 nt.links.new(coat_w, bsdf.inputs["Coat Weight"])
-                bsdf.inputs["Coat Roughness"].default_value = 0.22
+                bsdf.inputs["Coat Roughness"].default_value = 0.28
 
             # 4. Delicate Zone-Masked Real-Scale Skin Pores (masked strongest on nose/cheeks/forehead d_tzone -> ZERO uniform crumpled clay!)
             vor_pore = nt.nodes.new("ShaderNodeTexVoronoi")
             vor_pore.feature = "F1"
-            vor_pore.inputs["Scale"].default_value = 520.0
+            vor_pore.inputs["Scale"].default_value = 880.0
             nt.links.new(obj_pos, vor_pore.inputs["Vector"])
             n_pore = noise_texture(nt, obj_pos, 260.0, 7.0, 0.66)
 
             # Soft, natural micro-skin relief (subtle pores on face T-zone; ultra-smooth supple hands & forearms -> ZERO plaster lumps!)
-            pore_zone_w = math_node(nt, "ADD", 0.08, math_node(nt, "MULTIPLY", d_tzone, 0.92))
+            pore_zone_w = math_node(nt, "ADD", 0.30, math_node(nt, "MULTIPLY", d_tzone, 0.70))
             skin_micro = math_node(
                 nt, "MULTIPLY", pore_zone_w,
                 math_node(nt, "ADD", math_node(nt, "MULTIPLY", vor_pore.outputs["Distance"], 0.55),
@@ -1579,7 +1832,7 @@ def _calibrate_von_braun_cinema_shader(eng: dict[str, Any]) -> dict[str, Any]:
             )
             # Ultra-gentle dorsal vein relief (+0.04) & ZERO clay-groove knuckle cutouts so fingers look supple & smooth in CU3!
             skin_anat = math_node(nt, "MULTIPLY", vein_line, 0.04)
-            skin_h = math_node(nt, "ADD", skin_micro, skin_anat)
+            skin_h = math_node(nt, "ADD", math_node(nt, "ADD", skin_micro, skin_anat), math_node(nt, "ADD", math_node(nt, "MULTIPLY", face_crease, 0.30), math_node(nt, "MULTIPLY", knk_crease, 0.22)))
             h_comb = math_node(
                 nt, "ADD",
                 math_node(nt, "MULTIPLY", skin_h, m_skin),
@@ -1590,13 +1843,33 @@ def _calibrate_von_braun_cinema_shader(eng: dict[str, Any]) -> dict[str, Any]:
             base_norm = norm_in.links[0].from_socket if norm_in.is_linked else None
             for node in nt.nodes:
                 if node.type == "NORMAL_MAP":
-                    node.inputs["Strength"].default_value = 0.0
-            bump = nt.nodes.new("ShaderNodeBump")
-            bump.inputs["Strength"].default_value = 0.26
-            bump.inputs["Distance"].default_value = 0.00055
-            nt.links.new(h_comb, bump.inputs["Height"])
+                    nm_w = math_node(nt, "ADD", math_node(nt, "MULTIPLY", m_skin, 0.80),
+                                     math_node(nt, "ADD", math_node(nt, "MULTIPLY", m_fab, 1.0), math_node(nt, "MULTIPLY", m_hair, 0.5)))
+                    nt.links.new(nm_w, node.inputs["Strength"])
+            skin_gate = m_skin
+            # (1) v3.5 4K normal map (skin 0.85) -> (2) pore Voronoi F1 bump -> (3) fine wrinkle Noise bump -> (4) macro creases/tweed
+            for node in nt.nodes:
+                if node.type == "NORMAL_MAP":
+                    nm_w2 = math_node(nt, "ADD", math_node(nt, "MULTIPLY", m_skin, 0.85),
+                                      math_node(nt, "ADD", math_node(nt, "MULTIPLY", m_fab, 1.0), math_node(nt, "MULTIPLY", m_hair, 0.5)))
+                    nt.links.new(nm_w2, node.inputs["Strength"])
+            pore_bump = nt.nodes.new("ShaderNodeBump")
+            pore_bump.inputs["Strength"].default_value = 0.13
+            pore_bump.inputs["Distance"].default_value = 0.0003
+            nt.links.new(math_node(nt, "MULTIPLY", vor_pore.outputs["Distance"], math_node(nt, "MULTIPLY", skin_gate, pore_zone_w)), pore_bump.inputs["Height"])
             if base_norm is not None:
-                nt.links.new(base_norm, bump.inputs["Normal"])
+                nt.links.new(base_norm, pore_bump.inputs["Normal"])
+            n_wr = noise_texture(nt, obj_pos, 120.0, 8.0, 0.60)
+            wr_bump = nt.nodes.new("ShaderNodeBump")
+            wr_bump.inputs["Strength"].default_value = 0.09
+            wr_bump.inputs["Distance"].default_value = 0.0004
+            nt.links.new(math_node(nt, "MULTIPLY", n_wr.outputs["Fac"], skin_gate), wr_bump.inputs["Height"])
+            nt.links.new(pore_bump.outputs["Normal"], wr_bump.inputs["Normal"])
+            bump = nt.nodes.new("ShaderNodeBump")
+            bump.inputs["Strength"].default_value = 0.45
+            bump.inputs["Distance"].default_value = 0.0008
+            nt.links.new(h_comb, bump.inputs["Height"])
+            nt.links.new(wr_bump.outputs["Normal"], bump.inputs["Normal"])
             nt.links.new(bump.outputs["Normal"], norm_in)
     return {"frown_weights": frown_nodes}
 
@@ -1617,8 +1890,12 @@ def _pose_engineer_frame(
     _reset_armature_pose(arm)
 
     # Local forward direction of engineer in rest pose (BEFORE any spine/neck/head rotations!)
-    eng_fwd = (arm.matrix_world.to_3x3() @ Vector((1.0, 0.0, 0.0))).normalized()
-    eng_left = (arm.matrix_world.to_3x3() @ Vector((0.0, 1.0, 0.0))).normalized()
+    # The old Tripo rigs face +X / left +Y in armature space; the user-supplied v40 FBX (Mixamo skeleton) faces -Y / left +X.
+    # Models publish their own anatomical axes as armature custom properties (s04_forward_local / s04_left_local).
+    fwd_local = Vector(arm.get("s04_forward_local", (1.0, 0.0, 0.0)))
+    left_local = Vector(arm.get("s04_left_local", (0.0, 1.0, 0.0)))
+    eng_fwd = (arm.matrix_world.to_3x3() @ fwd_local).normalized()
+    eng_left = (arm.matrix_world.to_3x3() @ left_local).normalized()
     eng_up = Vector((0.0, 0.0, 1.0))
 
     # Capture EXACT rest-pose Head bone matrix so _aim_head_world is 100% immune to Mixamo/Tripo bone roll!
@@ -1676,7 +1953,7 @@ def _pose_engineer_frame(
         min_z_surface: float,
         *,
         settle_down: bool = True,
-        max_wrist_deg: float = 17.0,
+        max_wrist_deg: float = 15.8,
     ) -> Vector:
         """Bidirectional physical contact solver + strict anatomical wrist-angle guard (<= 17 deg -> ZERO broken wrists!)."""
         t = wrist_target.copy()
@@ -1685,15 +1962,27 @@ def _pose_engineer_frame(
                 arm, f"{side}_Upperarm", f"{side}_Forearm", f"{side}_Hand",
                 t, pole_w, forearm_palm_hint=palm_dir, side=side,
             )
-            safe_fdir = _clamp_dir_to_forearm(side, finger_dir, max_bend_deg=max_wrist_deg)
-            _orient_hand_world(arm, side, safe_fdir, palm_dir)
+            eff_cap = max_wrist_deg
+            for _g in range(4):
+                safe_fdir = _clamp_dir_to_forearm(side, finger_dir, max_bend_deg=eff_cap)
+                _orient_hand_world(arm, side, safe_fdir, palm_dir)
+                bpy.context.view_layer.update()
+                _fp = arm.pose.bones[f"{side}_Forearm"]
+                _hp = arm.pose.bones[f"{side}_Hand"]
+                _mp = arm.pose.bones[f"{side}_Mid1"]
+                _vf = ((arm.matrix_world @ _hp.head) - (arm.matrix_world @ _fp.head)).normalized()
+                _vh = ((arm.matrix_world @ _mp.head) - (arm.matrix_world @ _hp.head)).normalized()
+                _bend = math.degrees(math.acos(max(-1.0, min(1.0, _vf.dot(_vh)))))
+                if _bend <= max_wrist_deg:
+                    break
+                eff_cap = max(2.0, eff_cap - (_bend - max_wrist_deg) - 0.4)
             finger_fn()
             bpy.context.view_layer.update()
             mz = _min_hand_mesh_z(mesh_obj, side, include_forearm=False)
             if mz < min_z_surface:
                 t.z += (min_z_surface - mz) + 0.0007
-            elif settle_down and mz > min_z_surface + 0.0018:
-                t.z -= min(0.015, (mz - (min_z_surface + 0.0006)) * 0.85)
+            elif settle_down and mz > min_z_surface + 0.0010:
+                t.z -= min(0.015, (mz - (min_z_surface + 0.0004)) * 0.85)
             else:
                 break
         return t
@@ -1777,8 +2066,8 @@ def _pose_engineer_frame(
         _solve_clamped_arm(
             "R", wrist_init, elbow_pole,
             finger_dir=finger_dir, palm_dir=palm_dir,
-            finger_fn=_tripod_fingers, min_z_surface=bp_top_z + 0.001, settle_down=True,
-            max_wrist_deg=16.0,
+            finger_fn=_tripod_fingers, min_z_surface=bp_top_z, settle_down=True,
+            max_wrist_deg=15.0,
         )
         bpy.context.view_layer.update()
 
@@ -1838,7 +2127,7 @@ def _pose_engineer_frame(
 
         # Distinct clenched thoughtful FIST tucked slightly lower under chin tip so lips & chin profile stay cleanly visible!
         chin_under = head_pos + face_fwd * 0.090 - face_up * 0.070
-        l_wrist = chin_under - Vector((0.0, 0.0, 0.068)) + face_left * 0.024 - face_fwd * 0.006
+        l_wrist = chin_under - Vector((0.0, 0.0, 0.068 + 0.018)) + face_left * 0.024 - face_fwd * 0.016
         l_elbow_pole = Vector((0.39, 0.41, DESK_TOP_Z - 0.10))
 
         def _f14_left_fist() -> None:
@@ -1864,7 +2153,7 @@ def _pose_engineer_frame(
         )
 
         # Right forearm & relaxed open hand resting comfortably BENT beside blueprint (straight wrist!)
-        r_wrist = Vector((0.23, 0.48, DESK_TOP_Z + 0.018))
+        r_wrist = Vector((0.23, 0.48, bp_top_z + 0.018))
         r_pole = Vector((0.52, 0.68, DESK_TOP_Z + 0.035))
 
         def _f14_right_rest() -> None:
@@ -1882,7 +2171,7 @@ def _pose_engineer_frame(
             finger_dir=Vector((-0.94, 0.28, -0.02)).normalized(),
             palm_dir=Vector((0.0, 0.0, -1.0)),
             finger_fn=_f14_right_rest,
-            min_z_surface=DESK_TOP_Z + 0.001, settle_down=True, max_wrist_deg=15.0,
+            min_z_surface=bp_top_z, settle_down=True, max_wrist_deg=15.0,
         )
 
     elif mode == "drafting_f15":
@@ -1914,7 +2203,7 @@ def _pose_engineer_frame(
             finger_dir=Vector((-0.82, 0.57, -0.04)).normalized(),
             palm_dir=Vector((0.0, 0.0, -1.0)),
             finger_fn=_f15_left_flat,
-            min_z_surface=bp_top_z + 0.0005, settle_down=True, max_wrist_deg=15.0,
+            min_z_surface=bp_top_z, settle_down=True, max_wrist_deg=15.0,
         )
         pencil_pose = _solve_natural_drafting_right(
             wrist_init=Vector((0.18, 0.54, bp_top_z + 0.032)),
@@ -1957,7 +2246,7 @@ def _pose_engineer_frame(
             finger_dir=Vector((-0.94, 0.33, -0.04)).normalized(),
             palm_dir=Vector((0.0, 0.0, -1.0)),
             finger_fn=_f16_left_flat,
-            min_z_surface=bp_top_z + 0.0005, settle_down=True, max_wrist_deg=15.0,
+            min_z_surface=bp_top_z, settle_down=True, max_wrist_deg=15.0,
         )
         # Position drafting right hand & ruler cleanly to right of STA 2184.0 / STA 0.0 so ZERO blueprint labels are clipped!
         pencil_pose = _solve_natural_drafting_right(
@@ -2059,16 +2348,16 @@ def build_workshop(
     bpy.context.scene.collection.children.link(ws_col)
 
     mat_walnut = _make_wood_material(
-        "Mat_WS_Walnut", (0.032, 0.013, 0.005), (0.095, 0.038, 0.014),
-        roughness=0.38, grain_scale=5.0, bump_strength=0.06, coat=0.28,
+        "Mat_WS_Walnut", (0.020, 0.0060, 0.0035), (0.052, 0.0135, 0.0075),
+        roughness=0.24, grain_scale=5.0, bump_strength=0.06, coat=0.30, coat_roughness=0.16,
     )
     mat_desk_top = _make_wood_material(
-        "Mat_WS_MahoganyDesk", (0.048, 0.015, 0.005), (0.145, 0.046, 0.014),
-        roughness=0.28, grain_scale=4.2, bump_strength=0.055, coat=0.42, coat_roughness=0.26,
+        "Mat_WS_MahoganyDesk", (0.024, 0.0065, 0.0038), (0.056, 0.0135, 0.0075),
+        roughness=0.24, grain_scale=4.2, bump_strength=0.055, coat=0.38, coat_roughness=0.14,
     )
     mat_floor = _make_wood_material("Mat_WS_Floor", (0.025, 0.011, 0.004), (0.060, 0.026, 0.010), roughness=0.50, grain_scale=3.5, coat=0.12)
     mat_wall_plaster = _make_pbr_solid("Mat_WS_WallPlaster", (0.048, 0.036, 0.026), roughness=0.84, noise_scale=12.0, bump_strength=0.06)
-    mat_brass = _make_pbr_solid("Mat_WS_Brass", (0.72, 0.50, 0.16), roughness=0.26, metallic=0.93, noise_scale=42.0, bump_strength=0.03)
+    mat_brass = _make_pbr_solid("Mat_WS_Brass", (0.434, 0.254, 0.048), roughness=0.29, metallic=0.92, noise_scale=42.0, bump_strength=0.03)
     # Dedicated solid dark aged antique brushed brass ruler with engraved dark millimeter ticks (NEVER pale/translucent!)
     mat_brass_ruler = bpy.data.materials.new("Mat_WS_AntiqueBrassRuler")
     mat_brass_ruler.use_nodes = True
@@ -2077,7 +2366,7 @@ def build_workshop(
     rout = rnt.nodes.new("ShaderNodeOutputMaterial")
     rbsdf = rnt.nodes.new("ShaderNodeBsdfPrincipled")
     rbsdf.inputs["Metallic"].default_value = 0.88
-    rbsdf.inputs["Roughness"].default_value = 0.32
+    rbsdf.inputs["Roughness"].default_value = 0.26
     rgen = rnt.nodes.new("ShaderNodeTexCoord").outputs["Generated"]
     rsep = rnt.nodes.new("ShaderNodeSeparateXYZ")
     rnt.links.new(rgen, rsep.inputs["Vector"])
@@ -2187,7 +2476,7 @@ def build_workshop(
     g_transp.inputs["Color"].default_value = (0.98, 0.99, 1.0, 1.0)
     g_gloss = gnt.nodes.new("ShaderNodeBsdfGlossy")
     g_gloss.inputs["Color"].default_value = (1.0, 0.96, 0.90, 1.0)
-    g_gloss.inputs["Roughness"].default_value = 0.018
+    g_gloss.inputs["Roughness"].default_value = 0.02
     # Subtle antique hand-blown window pane waviness so interior lamp & study woodwork reflect authentically!
     g_pos = gnt.nodes.new("ShaderNodeNewGeometry").outputs["Position"]
     g_wave = noise_texture(gnt, g_pos, 1.8, 3.0, 0.45)
@@ -2198,9 +2487,9 @@ def build_workshop(
     gnt.links.new(g_bump.outputs["Normal"], g_gloss.inputs["Normal"])
     # Crisp authentic architectural window glass reflection (~5.5% base + Fresnel glazing sheen -> unmistakable glass panes, ZERO ghost man!)
     g_fres = gnt.nodes.new("ShaderNodeFresnel")
-    g_fres.inputs["IOR"].default_value = 1.52
+    g_fres.inputs["IOR"].default_value = 1.5
     gnt.links.new(g_bump.outputs["Normal"], g_fres.inputs["Normal"])
-    refl_fac = math_node(gnt, "MAXIMUM", 0.055, math_node(gnt, "MULTIPLY", g_fres.outputs["Fac"], 0.36))
+    refl_fac = math_node(gnt, "MAXIMUM", 0.05, math_node(gnt, "MULTIPLY", g_fres.outputs["Fac"], 0.36))
     g_mix = gnt.nodes.new("ShaderNodeMixShader")
     gnt.links.new(refl_fac, g_mix.inputs[0])
     gnt.links.new(g_transp.outputs["BSDF"], g_mix.inputs[1])
@@ -2314,11 +2603,16 @@ def build_workshop(
     # with ALL 9 colorful crimson/forest/navy/tan gold-embossed leather spines facing +X at rot_z = 0.0!
     # Place forward near shelf front edge (shelf_x + 0.09) so warm shelf accent light illuminates every gold-tooled spine!
     left_rot = 90.0 if row_is_x else 0.0
-    _spawn_book_row("WS_LeftBooks_Lo_A", (shelf_x + 0.09, 0.78, 0.838), left_rot, (1.05, 1.06, 1.04))
-    _spawn_book_row("WS_LeftBooks_Lo_B", (shelf_x + 0.09, 1.30, 0.838), left_rot, (1.05, -1.04, 0.98))
-    _spawn_book_row("WS_LeftBooks_Mid_A", (shelf_x + 0.06, 0.64, 1.258), left_rot, (0.98, 0.56, 0.94))
-    _spawn_book_row("WS_LeftBooks_Hi_A", (shelf_x + 0.09, 0.78, 1.898), left_rot, (1.05, -1.04, 0.98))
-    _spawn_book_row("WS_LeftBooks_Hi_B", (shelf_x + 0.09, 1.30, 1.898), left_rot, (1.05, 1.06, 1.04))
+    # v40 bookshelf pass: the rocket-model shelf (board z=1.24) carries ONLY the three rockets - no books at all, so a spine can
+    # never poke through a fuselage. Natural leather books stand tightly packed on the lower shelf (board z=0.82, behind the lamp
+    # and under the rocket shelf) and on the top shelf (board z=1.88). Rows are spread edge-to-edge over the usable shelf width
+    # (y = 0.525..1.615) with slightly different depths / yaw so no two spine planes are coplanar (no z-fighting on the gilt tooling).
+    _spawn_book_row("WS_LeftBooks_Lo_A", (shelf_x + 0.090, 0.745, 0.838), left_rot + 0.8, (1.05, 1.06, 1.04))
+    _spawn_book_row("WS_LeftBooks_Lo_C", (shelf_x + 0.080, 1.065, 0.838), left_rot - 1.1, (1.07, 1.04, 0.96))
+    _spawn_book_row("WS_LeftBooks_Lo_B", (shelf_x + 0.094, 1.385, 0.838), left_rot + 0.5, (1.05, -1.04, 0.98))
+    _spawn_book_row("WS_LeftBooks_Hi_A", (shelf_x + 0.090, 0.745, 1.898), left_rot, (1.05, -1.04, 0.98))
+    _spawn_book_row("WS_LeftBooks_Hi_C", (shelf_x + 0.080, 1.065, 1.898), left_rot - 1.0, (1.07, -1.04, 1.02))
+    _spawn_book_row("WS_LeftBooks_Hi_B", (shelf_x + 0.094, 1.385, 1.898), left_rot + 0.6, (1.05, 1.06, 1.04))
 
     # --- 2b. Right Study Wall Architecture (wainscoting, right mahogany bookshelf with 4K leather books & framed lunar chart!) ---
     _add_box("WS_RightWall_BookcaseBack", ws_root, (1.84, 1.48, 1.45), (0.58, 0.10, 2.65), mat_walnut, bevel_w=0.004)
@@ -2579,9 +2873,10 @@ def build_workshop(
     f_17 = frames["f17"]
     f_end = frames["f_end"]
 
-    # --- 7. Engineer: MPFB 2 (CC0) + Geometry-Nodes hair [S04_CHARACTER=mpfb, default] / legacy Tripo 4K GLB [S04_CHARACTER=tripo] ---
-    char_mode = os.environ.get("S04_CHARACTER", "mpfb").strip().lower()
+    # --- 7. Engineer: user-supplied Tripo Studio FBX v40 [S04_CHARACTER=v40, default] / old Tripo 4K GLB [=tripo] / MPFB 2 [=mpfb] ---
+    char_mode = os.environ.get("S04_CHARACTER", "v40").strip().lower()
     er: Any = None
+    v40_info: dict[str, Any] | None = None
     p15_info: dict[str, Any] = {}
     p16_info: dict[str, Any] = {}
     # Full Moon direction in Workshop local space (+Y = MOON_AZIMUTH, el = +7.6 deg, distant at 480m!)
@@ -2619,8 +2914,25 @@ def build_workshop(
         shader_info = {}
         arm = er.rig
         mesh_obj = er.body
+    elif char_mode == "v40":
+        from .s04_von_braun_v40 import build_v40_engineer
+
+        v40_info = build_v40_engineer(
+            ws_root=ws_root,
+            tripo_dir=tripo_dir,
+            frames=frames,
+            pose_fn=_pose_engineer_frame,
+            moon_local_target=moon_local_target,
+        )
+        eng = v40_info["eng"]
+        arm = v40_info["armature"]
+        mesh_obj = v40_info["body"]
+        expr_info = v40_info["expr_info"]
+        shader_info = v40_info["shader_info"]
+        p15_info = v40_info["p15"]
+        p16_info = v40_info["p16"]
     else:
-        eng = load_tripo_asset("von_braun_4k", name="WS_Engineer_VonBraun4K", target_height=None, ground_z=False, center_xy=True, tripo_dir=tripo_dir)
+        eng = load_tripo_asset(os.environ.get("S04_VB_ASSET", "von_braun_v35_4k"), name="WS_Engineer_VonBraun4K", target_height=None, ground_z=False, center_xy=True, tripo_dir=tripo_dir)
         _normalize_skinned_height(eng, 1.78)
         expr_info = _build_von_braun_region_masks_and_expressions(eng)
         shader_info = _calibrate_von_braun_cinema_shader(eng)
@@ -2763,7 +3075,7 @@ def build_workshop(
     l_lamp_down = add_light(
         "WS_Light_LampPool", "SPOT",
         (lamp_loc[0] + 0.04, lamp_loc[1] - 0.02, DESK_TOP_Z + 0.27),
-        energy=24.0, color=(1.0, 0.62, 0.22),
+        energy=24.0, color=(1.0, 0.66, 0.30),
         target=(-0.22, 0.46, DESK_TOP_Z), size=0.14,
     )
     l_lamp_down.data.spot_size = math.radians(136.0)
@@ -2774,7 +3086,7 @@ def build_workshop(
     l_lamp_key = add_light(
         "WS_Light_LampFaceKey", "AREA",
         (lamp_loc[0] + 0.18, lamp_loc[1] - 0.20, DESK_TOP_Z + 0.50),
-        energy=8.5, color=(1.0, 0.66, 0.34),
+        energy=8.5, color=(1.0, 0.69, 0.36),
         target=(0.50, 0.44, 1.18), size=0.18,
     )
     lights.append(l_lamp_key)
@@ -2783,7 +3095,7 @@ def build_workshop(
     l_bounce = add_light(
         "WS_Light_PaperBounce", "AREA",
         (0.04, 0.50, DESK_TOP_Z + 0.05),
-        energy=5.2, color=(1.0, 0.68, 0.32),
+        energy=4.2, color=(1.0, 0.70, 0.42),
         target=(0.50, 0.44, 1.20), size=0.68,
     )
     lights.append(l_bounce)
@@ -2801,7 +3113,7 @@ def build_workshop(
     l_moon_win = add_light(
         "WS_Light_WindowMoon", "AREA",
         (0.05, 1.52, 1.94),
-        energy=44.0, color=(0.64, 0.78, 0.98),
+        energy=62.0, color=(0.74, 0.84, 1.0),
         target=(0.44, 0.46, 1.14), size=1.10,
     )
     if hasattr(l_moon_win.data, "spread"):
@@ -2812,7 +3124,7 @@ def build_workshop(
     l_hair_rim = add_light(
         "WS_Light_HairRim", "SPOT",
         (0.22, 1.54, 1.96),
-        energy=88.0, color=(0.86, 0.90, 1.0),
+        energy=88.0, color=(0.76, 0.85, 1.0),
         target=(0.52, 0.44, 1.32), size=0.14,
     )
     l_hair_rim.data.spot_size = math.radians(46.0)
@@ -2823,7 +3135,7 @@ def build_workshop(
     l_room_warm = add_light(
         "WS_Light_RoomFill", "AREA",
         (-0.20, -0.35, 1.65),
-        energy=8.5, color=(1.0, 0.66, 0.30),
+        energy=7.0, color=(0.62, 0.70, 0.95),
         target=(0.35, 1.50, 1.48), size=1.35,
     )
     l_room_warm.data.use_shadow = False
@@ -2862,7 +3174,9 @@ def build_workshop(
 
     # Cool rim on the drafting hands (Civ6 ref3 finger SSS edge); receivers = engineer body only
     l_hand_rim = None
-    if er is not None:
+    modern_char = er is not None or v40_info is not None
+    hand_rim_body = er.body if er is not None else mesh_obj
+    if modern_char:
         l_hand_rim = add_light(
             "WS_Light_HandRim", "SPOT",
             (0.95, 1.05, DESK_TOP_Z + 0.50),
@@ -2891,7 +3205,7 @@ def build_workshop(
     if l_hand_rim is not None:
         hand_rim_col = bpy.data.collections.new("S04_HandRim_Receivers")
         bpy.context.scene.collection.children.link(hand_rim_col)
-        hand_rim_col.objects.link(er.body)
+        hand_rim_col.objects.link(hand_rim_body)
         l_hand_rim.light_linking.receiver_collection = hand_rim_col
         set_keys(l_hand_rim.data, "energy", ((1, 50.0), (f_14, 60.0), (f_15, 120.0), (f_16, 105.0), (f_17 - 16, 0.1), (f_17, 0.0), (f_end, 0.0)))
 
@@ -2912,17 +3226,40 @@ def build_workshop(
     set_keys(l_lamp_down.data, "energy", ((1, 22.0), (f_15, 19.0), (f_16, 20.0), (f_17 - 16, 2.0), (f_17, 0.2), (f_end, 0.2)))
     # face key ~45% lower than Pass-v3 (no blown-out lamp-side cheek) and raised above eye level so cheekbones, orbits,
     # nose bridge and nasolabial folds get sculptural shadows; fills reduced for Civ6 ref1/ref2 chiaroscuro.
-    set_keys(l_lamp_key.data, "energy", ((1, 8.5), (f_15, 8.0), (f_16, 9.5), (f_17 - 16, 1.0), (f_17, 0.1), (f_end, 0.1)))
-    set_keys(l_bounce.data, "energy", ((1, 2.2), (f_15, 2.2), (f_16, 2.6), (f_17 - 16, 0.4), (f_17, 0.1), (f_end, 0.1)))
+    v40_look = v40_info is not None
+    if v40_look:
+        # F16 (storyboard: warm, mid-bright desk with the lamp pool spilling across the wood) -> lift the pool a little
+        set_keys(l_lamp_down.data, "energy", ((1, 22.0), (f_15, 19.0), (f_16, 27.0), (f_17 - 16, 2.0), (f_17, 0.2), (f_end, 0.2)))
+    if v40_look:
+        # v40 (8K delit albedo): the AgX exposure scan of the cu1 probe (face / hair / vest / sleeve = 0.54 / 0.28 / 0.38 / 0.52 at 0 EV,
+        # 0.31 / 0.14 / 0.22 / 0.33 at -1.5 EV) shows the F14 figure ~1 EV too bright against the storyboard (face 0.31, hair 0.16, vest 0.31,
+        # sleeve 0.28). The warm lamp key stays the dominant face light; the cool moon / rim and the neutral sheen are cut harder so the
+        # skin keeps the storyboard's warm ruddy tone. F15 / F16 keys are unchanged (their face already sits on target).
+        set_keys(l_lamp_key.data, "energy", ((1, 2.9), (f_14, 2.9), (f_15, 7.2), (f_16, 8.6), (f_17 - 16, 1.0), (f_17, 0.1), (f_end, 0.1)))
+        # first v40 render: tungsten orange (1.0, 0.69, 0.36) on the pale delit albedo gave B/R = 0.25 skin; the storyboard face is a pinker
+        # warm mid-tone (rgb 0.44 / 0.29 / 0.23, B/R = 0.53) -> a warm-white key plus a cool moon fill. LampPool / PaperBounce stay tungsten.
+        l_lamp_key.data.color = (1.0, 0.78, 0.60)
+    else:
+        set_keys(l_lamp_key.data, "energy", ((1, 8.5), (f_15, 8.0), (f_16, 9.5), (f_17 - 16, 1.0), (f_17, 0.1), (f_end, 0.1)))
+    set_keys(l_bounce.data, "energy", ((1, 1.2), (f_15, 1.3), (f_16, 2.6 if v40_look else 1.6), (f_17 - 16, 0.4), (f_17, 0.1), (f_end, 0.1)))
     set_keys(l_eye_catch.data, "energy", ((1, 12.0), (f_14, 16.0), (f_15, 24.0), (f_16, 6.0), (f_17 - 16, 0.0), (f_end, 0.0)))
-    set_keys(l_skin_sheen.data, "energy", ((1, 2.4), (f_15, 2.2), (f_16, 0.6), (f_17 - 16, 0.1), (f_17, 0.0), (f_end, 0.0)))
-    set_keys(l_shelf.data, "energy", ((1, 44.0), (f_16, 36.0), (f_17 - 16, 2.0), (f_17, 0.1), (f_end, 0.1)))
-    set_keys(l_moon_win.data, "energy", ((1, 20.0), (f_15, 8.5), (f_16, 2.2), (f_17 - 16, 1.0), (f_17, 0.2), (f_end, 0.2)))
-    if er is not None:
+    if v40_look:
+        set_keys(l_skin_sheen.data, "energy", ((1, 1.6), (f_14, 1.6), (f_15, 2.2), (f_16, 0.6), (f_17 - 16, 0.1), (f_17, 0.0), (f_end, 0.0)))
+    else:
+        set_keys(l_skin_sheen.data, "energy", ((1, 2.4), (f_15, 2.2), (f_16, 0.6), (f_17 - 16, 0.1), (f_17, 0.0), (f_end, 0.0)))
+    set_keys(l_shelf.data, "energy", ((1, 34.0), (f_16, 26.0), (f_17 - 16, 2.0), (f_17, 0.1), (f_end, 0.1)))
+    if v40_look:
+        set_keys(l_moon_win.data, "energy", ((1, 5.0), (f_14 - 30, 4.2), (f_14, 3.6), (f_15, 5.0), (f_16, 1.6), (f_17 - 16, 1.0), (f_17, 0.2), (f_end, 0.2)))
+    else:
+        set_keys(l_moon_win.data, "energy", ((1, 14.0), (f_15, 5.5), (f_16, 1.6), (f_17 - 16, 1.0), (f_17, 0.2), (f_end, 0.2)))
+    if v40_look:
+        # silver rim that carves the waves without turning the dark grey-brown hair into a pale cap (kf_16 read as a swim cap at 300-420 W)
+        set_keys(l_hair_rim.data, "energy", ((1, 40.0), (f_14, 44.0), (f_15, 135.0), (f_16, 80.0), (f_17 - 16, 1.0), (f_17, 0.0), (f_end, 0.0)))
+    elif modern_char:
         set_keys(l_hair_rim.data, "energy", ((1, 300.0), (f_15, 420.0), (f_16, 300.0), (f_17 - 16, 1.0), (f_17, 0.0), (f_end, 0.0)))
     else:
         set_keys(l_hair_rim.data, "energy", ((1, 2.8), (f_15, 2.8), (f_16, 1.4), (f_17 - 16, 0.1), (f_17, 0.0), (f_end, 0.0)))
-    set_keys(l_room_warm.data, "energy", ((1, 6.0), (f_16, 4.5), (f_17 - 16, 1.0), (f_17, 0.0), (f_end, 0.0)))
+    set_keys(l_room_warm.data, "energy", ((1, 1.2), (f_16, 0.8), (f_17 - 16, 1.0), (f_17, 0.0), (f_end, 0.0)))
 
     set_keys(bp_mat_info["dawn_wash"], "default_value", (
         (1, 0.0), (f_16, 0.0), (f_17 - 24, 0.20), (f_17, 0.72), (f_17 + 8, 0.90), (f_end, 0.90),
