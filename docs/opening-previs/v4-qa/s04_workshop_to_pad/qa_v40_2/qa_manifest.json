@@ -1,0 +1,182 @@
+[
+  {
+    "name": "kf_14",
+    "frame": 92,
+    "time_s": 3.792,
+    "res": [
+      1280,
+      720
+    ],
+    "purpose": "F14 arrival: window pullback composition, elbow/fist framing",
+    "render_s": 17.5,
+    "file": "kf_14_s04_workshop_to_pad.png"
+  },
+  {
+    "name": "kf_15",
+    "frame": 172,
+    "time_s": 7.125,
+    "res": [
+      1280,
+      720
+    ],
+    "purpose": "F15 drafting: hair / face / hands at medium close-up",
+    "render_s": 18.1,
+    "file": "kf_15_s04_workshop_to_pad.png"
+  },
+  {
+    "name": "kf_16",
+    "frame": 256,
+    "time_s": 10.625,
+    "res": [
+      1280,
+      720
+    ],
+    "purpose": "F16 shoulder orbit: hair crown, hands, blueprint",
+    "render_s": 18.8,
+    "file": "kf_16_s04_workshop_to_pad.png"
+  },
+  {
+    "name": "kf_17",
+    "frame": 328,
+    "time_s": 13.625,
+    "res": [
+      1280,
+      720
+    ],
+    "purpose": "F17 overhead blueprint",
+    "render_s": 17.9,
+    "file": "kf_17_s04_workshop_to_pad.png"
+  },
+  {
+    "name": "kf_18",
+    "frame": 404,
+    "time_s": 16.792,
+    "res": [
+      1280,
+      720
+    ],
+    "purpose": "F18 sunrise pad hero",
+    "render_s": 14.7,
+    "file": "kf_18_s04_workshop_to_pad.png"
+  },
+  {
+    "name": "cu1",
+    "frame": 92,
+    "time_s": 3.792,
+    "res": [
+      1280,
+      720
+    ],
+    "purpose": "CU1 F14 profile: sideburn / hair-skin boundary / gaze / chin fist",
+    "render_s": 18.8,
+    "file": "cu1_f092_f14_profile_hairline_sideburn_gaze.png"
+  },
+  {
+    "name": "cu2",
+    "frame": 172,
+    "time_s": 7.125,
+    "res": [
+      1280,
+      720
+    ],
+    "purpose": "CU2 F15: brow, eyes, hairline and sideburn from the front-left",
+    "render_s": 18.1,
+    "file": "cu2_f172_f15_brow_eyes_hairline_sideburn.png"
+  },
+  {
+    "name": "cu3",
+    "frame": 172,
+    "time_s": 7.125,
+    "res": [
+      1280,
+      720
+    ],
+    "purpose": "CU3 F15: tripod pencil grip and desk contact",
+    "render_s": 20.3,
+    "file": "cu3_f172_f15_pencil_grip_desk_contact.png"
+  },
+  {
+    "name": "cu4",
+    "frame": 256,
+    "time_s": 10.625,
+    "res": [
+      1280,
+      720
+    ],
+    "purpose": "CU4 F16: hands, ruler and blueprint ink",
+    "render_s": 20.5,
+    "file": "cu4_f256_f16_hands_ruler_blueprint_ink.png"
+  },
+  {
+    "name": "cu5",
+    "frame": 172,
+    "time_s": 7.125,
+    "res": [
+      1280,
+      720
+    ],
+    "purpose": "CU5 F15: eye iris, skin and hairline 88 mm",
+    "render_s": 22.6,
+    "file": "cu5_f172_f15_eye_iris_skin_hairline_88mm.png"
+  },
+  {
+    "name": "cu6",
+    "frame": 404,
+    "time_s": 16.792,
+    "res": [
+      1920,
+      1080
+    ],
+    "purpose": "CU6 F18: coastal dunes, VAB and ocean (cropped from a 1080p render)",
+    "render_s": 19.1,
+    "file": "cu6_f404_f18_coast_dunes_vab_ocean_crop.png"
+  },
+  {
+    "name": "ex1",
+    "frame": 40,
+    "time_s": 1.625,
+    "res": [
+      1280,
+      720
+    ],
+    "purpose": "EX1 F14 camera work: pulling back from the window after the f=16 exit (rail camera, frame 40)",
+    "render_s": 16.8,
+    "file": "ex1_f040_f14_camera_retreat_after_f16.png"
+  },
+  {
+    "name": "ex2",
+    "frame": 80,
+    "time_s": 3.292,
+    "res": [
+      1280,
+      720
+    ],
+    "purpose": "EX2 F14 camera work: just before the F14 arrival (rail camera, frame 80)",
+    "render_s": 18.4,
+    "file": "ex2_f080_f14_camera_prearrival.png"
+  },
+  {
+    "name": "ex3",
+    "frame": 114,
+    "time_s": 4.708,
+    "res": [
+      1280,
+      720
+    ],
+    "purpose": "EX3 blink in progress (lid ~0.7 closing, blink starting f=112), face close-up from the front-left",
+    "render_s": 21.6,
+    "file": "ex3_f114_blink_in_progress.png"
+  },
+  {
+    "name": "ex4",
+    "frame": 124,
+    "time_s": 5.125,
+    "res": [
+      1280,
+      720
+    ],
+    "purpose": "EX4 F14 -> F15 gaze shift in progress (iris moving down to the blueprint, head lowering), face close-up from the front-left",
+    "render_s": 21.9,
+    "file": "ex4_f124_gaze_shift_f14_to_f15.png"
+  }
+]

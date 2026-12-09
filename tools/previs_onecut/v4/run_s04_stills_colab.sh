@@ -29,12 +29,41 @@ OUT_ROOT="${S04_OUT_ROOT:-${DIST_DIR}/s04-stills}"
 CHARACTER="${S04_CHARACTER:-v40}"
 mkdir -p "${DIST_DIR}" "${OUT_ROOT}"
 
+run_limited() {
+  # run_limited <seconds> <command...>: macOS has no timeout(1). A dropped notebook websocket can leave the colab client hanging for
+  # good after printing "Connection was lost." (seen on a render wait step): kill it after the wall-clock limit and report rc=124.
+  # RUN_LIMITED_WATCH=<file>: also abort at once when that file (the client's captured output) shows "Connection was lost."
+  local limit="$1" pid waited=0 lost=0
+  shift
+  "$@" &
+  pid=$!
+  while kill -0 "${pid}" 2>/dev/null; do
+    sleep 2
+    waited=$((waited + 2))
+    lost=0
+    if [[ -n "${RUN_LIMITED_WATCH:-}" ]] && grep -q "Connection was lost" "${RUN_LIMITED_WATCH}" 2>/dev/null; then lost=1; fi
+    if (( waited >= limit || lost )); then
+      echo "[WARN] command aborted after ${waited}s (limit ${limit}s, connection lost: ${lost}): killing the local client" >&2
+      pkill -P "${pid}" 2>/dev/null || true
+      kill "${pid}" 2>/dev/null || true
+      sleep 1
+      kill -9 "${pid}" 2>/dev/null || true
+      wait "${pid}" 2>/dev/null || true
+      return 124
+    fi
+  done
+  wait "${pid}"
+}
+
+colab_capture() { colab --auth="${AUTH_MODE}" "$@" 2>&1 | tee -a "${DIST_DIR}/_colab_call.out"; return "${PIPESTATUS[0]}"; }
+
 colab_() {
   # The notebook websocket drops now and then ("Connection was lost."): retry transient failures of exec / upload / download.
   local attempt rc=0
   for attempt in 1 2 3 4; do
     rc=0
-    colab --auth="${AUTH_MODE}" "$@" || rc=$?
+    : > "${DIST_DIR}/_colab_call.out"
+    RUN_LIMITED_WATCH="${DIST_DIR}/_colab_call.out" run_limited "${COLAB_CALL_LIMIT:-900}" colab_capture "$@" || rc=$?
     if [[ ${rc} -eq 0 ]]; then return 0; fi
     case "${1:-}" in exec|upload|download) echo "[RETRY ${attempt}/4] colab $1 failed (rc=${rc})" >&2; sleep 6 ;; *) return ${rc} ;; esac
   done
@@ -279,7 +308,7 @@ RUN = __RUN__
 OFFSET = __OFFSET__
 root = Path("/content/s04_stills")
 log, st = root / (RUN + ".log"), root / (RUN + ".status")
-deadline = time.time() + 540
+deadline = time.time() + 100   # short slices: a hung websocket is then detected (and the client killed) within ~3 minutes
 seen = OFFSET
 while time.time() < deadline:
     lines = log.read_text(errors="replace").splitlines() if log.exists() else []
@@ -302,8 +331,10 @@ PYEOF
   STATUS=running
   while [[ "${STATUS}" == running ]]; do
     sed "s/__OFFSET__/${OFFSET}/" "${DIST_DIR}/_remote_wait_s04.tpl" > "${DIST_DIR}/_remote_wait_s04.py"
+    : > "${DIST_DIR}/_wait_out.txt"
+    wait_exec() { colab --auth="${AUTH_MODE}" exec -s "${SESSION}" --timeout 300 -f "${DIST_DIR}/_remote_wait_s04.py" 2>&1 | tee "${DIST_DIR}/_wait_out.txt" >> "${OUT_ROOT}/${RUN}/render.log"; }
     set +e
-    colab --auth="${AUTH_MODE}" exec -s "${SESSION}" --timeout 300 -f "${DIST_DIR}/_remote_wait_s04.py" 2>&1 | tee "${DIST_DIR}/_wait_out.txt" >> "${OUT_ROOT}/${RUN}/render.log"
+    RUN_LIMITED_WATCH="${DIST_DIR}/_wait_out.txt" run_limited 200 wait_exec
     set -e
     if grep -q '^@@LINES' "${DIST_DIR}/_wait_out.txt"; then
       OFFSET=$(grep '^@@LINES' "${DIST_DIR}/_wait_out.txt" | tail -1 | awk '{print $2}')

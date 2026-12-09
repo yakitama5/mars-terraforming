@@ -305,6 +305,52 @@ def classify_v40_regions(eng: dict[str, Any], albedo_img: Any) -> dict[str, Any]
             isl_size[pi] = len(polys)
     loop_poly_idx = np.repeat(np.arange(n_poly, dtype=np.int32), loop_total)
 
+    # Pale grey head polygons next to the hair ARE hair. The painted sideburn lobe in front of each ear sits on UV texels ~2x lighter than the rest
+    # of the hair, so its island mean colour fails the hair test above (r < 0.60) and the lobe was shaded as raw un-graded albedo: a pale slab.
+    # Rule: Head-weighted corners only (z > 0.86: ear level included), non-skin texel colour (r - b < 0.17), light (luma > 0.45), at most 3 mesh
+    # rings from a hair polygon, not yet hair. (Skin has r - b >= 0.27, hair luma ~0.33, the painted eyes are > 10 rings from the hair, the shirt
+    # collar and neck are not Head-weighted.)
+    if os.environ.get("S04_V40_PROMOTE_PALE", "1") != "0":
+        n_v0 = len(me.vertices)
+        e0 = np.empty(len(me.edges) * 2, dtype=np.int32)
+        me.edges.foreach_get("vertices", e0)
+        e0 = e0.reshape(-1, 2)
+        d_h = np.full(n_v0, 99, dtype=np.int32)
+        d_h[loop_vert[np.repeat(poly_class == 2, loop_total)]] = 0
+        for ring in range(1, 4):
+            a_i, b_i = e0[:, 0], e0[:, 1]
+            nxt = np.zeros(n_v0, dtype=bool)
+            nxt[b_i[(d_h[a_i] == ring - 1) & (d_h[b_i] == 99)]] = True
+            nxt[a_i[(d_h[b_i] == ring - 1) & (d_h[a_i] == 99)]] = True
+            d_h[nxt] = ring
+        cz_poly = np.add.reduceat(verts[loop_vert, 2], loop_start) / loop_total
+        near_hair = np.minimum.reduceat(d_h[loop_vert], loop_start) <= 3
+        head_gi = body.vertex_groups["Head"].index
+        v_head0 = np.zeros(n_v0, dtype=bool)
+        for v in me.vertices:
+            for g in v.groups:
+                if g.group == head_gi and g.weight > 0.5:
+                    v_head0[v.index] = True
+                    break
+        all_head = np.minimum.reduceat(v_head0[loop_vert].astype(np.int8), loop_start) > 0   # every corner on a Head-weighted vertex (excludes the shirt collar / neck)
+        nonskin_head = (poly_class != 2) & (cz_poly > 0.86) & ((poly_rgb[:, 0] - poly_rgb[:, 2]) < 0.17) & near_hair & all_head
+        bins = [(0.0, 0.30), (0.30, 0.40), (0.40, 0.45), (0.45, 0.55), (0.55, 2.0)]
+        print("[S04 V40] non-skin head polygons within 3 rings of the hair, by centroid luma: "
+              + ", ".join(f"{lo:.2f}-{hi:.2f}: {int((nonskin_head & (poly_lum >= lo) & (poly_lum < hi)).sum())}" for lo, hi in bins), flush=True)
+        cand = nonskin_head & (poly_lum > 0.45)
+        n_cand = int(cand.sum())
+        if n_cand:
+            prev = {cname[k]: int((poly_class[cand] == k).sum()) for k in (0, 1, 3)}
+            cv = verts[loop_vert[np.repeat(cand, loop_total)]]
+            print(f"[S04 V40] pale head polygons promoted to hair: {n_cand} (were {prev}); mean luma {float(poly_lum[cand].mean()):.2f}; "
+                  f"xyz box x {cv[:, 0].min():+.3f}..{cv[:, 0].max():+.3f} y {cv[:, 1].min():+.3f}..{cv[:, 1].max():+.3f} z {cv[:, 2].min():.3f}..{cv[:, 2].max():.3f}; "
+                  f"UV box u {cen[cand, 0].min():.3f}..{cen[cand, 0].max():.3f} v {cen[cand, 1].min():.3f}..{cen[cand, 1].max():.3f}", flush=True)
+            poly_class[cand] = 2
+            for k, cid in (("fabric", 0), ("skin", 1), ("hair", 2), ("possible", 3)):
+                summary[k] = int((poly_class == cid).sum())
+        else:
+            print("[S04 V40] pale head polygons promoted to hair: none", flush=True)
+
     # face-corner colour attribute: one flat class per polygon -> crisp boundaries along the mesh edges
     if V40_REGION_ATTR in me.color_attributes:
         me.color_attributes.remove(me.color_attributes[V40_REGION_ATTR])
@@ -574,10 +620,10 @@ def bake_v40_hair_detail(albedo_img: Any, bounds: tuple[float, float, float, flo
             fixed += 0.5 * ref_rgb[None, None, :] * (lum * sc / max(ref_l, 1e-3))[..., None]
             crop_fixed = crop + (fixed - crop) * pale[..., None]
             del fixed, sc
-            ys_p, xs_p = np.nonzero(pale[::4, ::4] > 0.5)
+            ys_p, xs_p = np.nonzero(pale > 0.5)
             print(f"[S04 V40] hair pale-outlier fix: hair mask {int(hm.sum())} texels (hair median luma {ref_l:.3f}, rgb {tuple(round(float(c), 3) for c in ref_rgb)}), "
-                  f"{n_pale} texels weighted > 0.5; their UV box u {x0 / size_w + xs_p.min() * 4 / size_w:.3f}..{x0 / size_w + xs_p.max() * 4 / size_w:.3f}, "
-                  f"v {y0 / size_h + ys_p.min() * 4 / size_h:.3f}..{y0 / size_h + ys_p.max() * 4 / size_h:.3f}; luma {float(lum[pale > 0.5].mean()):.3f} -> "
+                  f"{n_pale} texels weighted > 0.5; their UV box u {(x0 + xs_p.min()) / size_w:.3f}..{(x0 + xs_p.max()) / size_w:.3f}, "
+                  f"v {(y0 + ys_p.min()) / size_h:.3f}..{(y0 + ys_p.max()) / size_h:.3f}; luma {float(lum[pale > 0.5].mean()):.3f} -> "
                   f"{float((crop_fixed[..., 0] * 0.2126 + crop_fixed[..., 1] * 0.7152 + crop_fixed[..., 2] * 0.0722)[pale > 0.5].mean()):.3f}", flush=True)
             crop_src = crop_fixed
         else:
@@ -592,6 +638,10 @@ def bake_v40_hair_detail(albedo_img: Any, bounds: tuple[float, float, float, flo
         return None
     hp_n = np.clip(hp / (3.0 * float(hp[texel_is_hair].std()) + 1e-6), -1.0, 1.0)
     lock_n = np.clip(lock / (3.0 * float(lock[texel_is_hair].std()) + 1e-6), -1.0, 1.0)
+    if pale is not None:
+        # the painted stripes of the sideburn lobe are dilation streaks, not hair: no strand relief / tone / anisotropy on them
+        hp_n = hp_n * (1.0 - 0.80 * pale)
+        lock_n = lock_n * (1.0 - 0.45 * pale)
     gy, gx = np.gradient(l2)
     jxx = gauss_of(np.fft.rfft2((gx * gx).astype(np.float32)), 6.0)
     jyy = gauss_of(np.fft.rfft2((gy * gy).astype(np.float32)), 6.0)
@@ -599,6 +649,8 @@ def bake_v40_hair_detail(albedo_img: Any, bounds: tuple[float, float, float, flo
     theta = 0.5 * np.arctan2(2.0 * jxy, jxx - jyy)       # dominant gradient orientation (x = u, y = v)
     phi = theta + 0.5 * np.pi                            # strands run perpendicular to the gradient
     coh = np.clip(np.sqrt((jxx - jyy) ** 2 + 4.0 * jxy ** 2) / (jxx + jyy + 1e-9), 0.0, 1.0)
+    if pale is not None:
+        coh = coh * (1.0 - 0.60 * pale)
     # Soft albedo: the painted colours blurred at the scale of the hairline / sideburn transition (sigma ~ 5 mm of the figure). The shader
     # blends it in ONLY where the hair / skin texel classification changes within that radius, so the crisp painted edge of the sideburn
     # lobe and the hairline turns into a gradient while single strands inside the hair and the skin pores are untouched.
@@ -635,7 +687,7 @@ def bake_v40_hair_detail(albedo_img: Any, bounds: tuple[float, float, float, flo
     tone_img = None
     if pale is not None:
         tone = np.empty((h, w, 4), dtype=np.float32)
-        tone[..., :3] = np.clip(crop_src, 0.0, 1.0)
+        tone[..., :3] = np.clip(crop_src + (soft[..., :3] - crop_src) * (0.85 * pale)[..., None], 0.0, 1.0)   # + flatten the painted streaks (soft = sigma-22 blur)
         tone[..., 3] = pale
         tone_img = make_image("S04_HairTone", tone, srgb_bytes=True)
         del tone
@@ -717,15 +769,21 @@ def _eye_paint(nt: Any, uv: Any, uv_x: Any, uv_y: Any, img_rgb: Any, alb: Any, s
     shift = nt.nodes.new("ShaderNodeCombineXYZ")
     nt.links.new(math_node(nt, "MULTIPLY", gaze_x, 0.30 * rx), shift.inputs["X"])
     nt.links.new(math_node(nt, "MULTIPLY", gaze_y, 0.45 * ry), shift.inputs["Y"])   # +y = look face-down (face-up is decreasing v)
+    # The shift is a WARP that fades to zero at the aperture rim (w = 1 near the iris, 0 on the rim): the painted sclera wedges and the lid
+    # skin stay glued to the mesh, so no white arc / seam can appear where a rigidly shifted painting met the unshifted one.
+    xn_g, yu_g = _eye_local(nt, uv_x, uv_y, side)
+    d_g = math_node(nt, "SQRT", math_node(nt, "ADD", math_node(nt, "MULTIPLY", xn_g, xn_g), math_node(nt, "MULTIPLY", yu_g, yu_g)), 0.0)
+    w_warp = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, d_g, 0.25, 1.0))
+    shift_w = vector_node(nt, "SCALE", shift.outputs["Vector"], w_warp)
     uv_g = nt.nodes.new("ShaderNodeVectorMath")
     uv_g.operation = "SUBTRACT"
     nt.links.new(uv, uv_g.inputs[0])
-    nt.links.new(shift.outputs["Vector"], uv_g.inputs[1])
+    nt.links.new(shift_w, uv_g.inputs[1])
     t_g = nt.nodes.new("ShaderNodeTexImage")
     t_g.image = img_rgb
     t_g.interpolation = "Cubic"
     nt.links.new(uv_g.outputs["Vector"], t_g.inputs["Vector"])
-    inner = _eye_mask(nt, uv_x, uv_y, side, 0.80)
+    inner = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, d_g, 1.0, 1.25))
     alb = mix_colors(nt, "MIX", inner, alb, t_g.outputs["Color"])
     cover, line = _lid_cover(nt, uv_x, uv_y, side, lid)
     uv_up = nt.nodes.new("ShaderNodeVectorMath")
@@ -1049,8 +1107,8 @@ def build_v40_material(eng: dict[str, Any], *, debug_masks: bool = False) -> dic
     nt.links.new(alb, lum.inputs["Color"])
     hair_h = math_node(nt, "MULTIPLY", lum.outputs["Val"], 1.6)
     if hp_n is not None:
-        # strand ridges (+/-4.0 height units * bump distance 0.7 mm) and soft lock ridges (+/-1.2): slopes of ~25-30 deg on single strands
-        hair_h = math_node(nt, "ADD", math_node(nt, "MULTIPLY", hair_h, 0.5), math_node(nt, "ADD", math_node(nt, "MULTIPLY", hp_n, 4.0 * hair_amount), math_node(nt, "MULTIPLY", lock_n, 1.2 * hair_amount)))
+        # strand ridges (+/-3.0 height units * bump distance 0.7 mm) and soft lock ridges (+/-1.3): readable locks without the carved-wood look at macro range
+        hair_h = math_node(nt, "ADD", math_node(nt, "MULTIPLY", hair_h, 0.5), math_node(nt, "ADD", math_node(nt, "MULTIPLY", hp_n, 3.0 * hair_amount), math_node(nt, "MULTIPLY", lock_n, 1.3 * hair_amount)))
     height = math_node(nt, "ADD", math_node(nt, "MULTIPLY", pore_h, math_node(nt, "MULTIPLY", is_skin, math_node(nt, "SUBTRACT", 1.0, eye_mask))), math_node(nt, "MULTIPLY", hair_h, is_hair))
     bump = nt.nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.55

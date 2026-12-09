@@ -765,8 +765,9 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     # Ocean modifier (see _install_night_sea_geometry); the Scene 3 modifier keeps resolution 12 / spatial_size 95 / wind 15.
     _install_night_sea_geometry(ocean["ocean"], oc_mod, f_seam=16, f_full=72)
 
-    # Sharp full-moon "sun" (0.40 deg, strength 10) only on the water; diffuse sky/side fills pulled right down
-    set_keys(ocean["glint_light"].data, "energy", ((1, 1.56), (16, 1.56), (72, 7.5), (f_end, 7.5)))
+    # Sharp full-moon "sun" (0.40 deg, strength 10) only on the water; diffuse sky/side fills pulled right down.
+    # f<=16 glint = Scene 3's real end value (1.82; the old 1.56 left the hand-over sea 9 % too dark once the cirrus reflection matched).
+    set_keys(ocean["glint_light"].data, "energy", ((1, 1.82), (16, 1.82), (72, 7.5), (f_end, 7.5)))
     set_keys(ocean["glint_light"].data, "angle", ((1, math.radians(1.55)), (16, math.radians(1.55)), (72, math.radians(0.40)), (f_end, math.radians(0.40))))
     set_keys(ocean["sky_fill"].data, "energy", ((1, 0.36), (16, 0.36), (72, 0.10), (f_end, 0.10)))
     for sl in ocean["side_fills"]:

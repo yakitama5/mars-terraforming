@@ -84,14 +84,17 @@ def default_shots() -> dict[str, Shot]:
     # Four extras: F14 camera work (rail camera) + the new face animation (close-up cameras of CU1 / CU2, frame numbers from s04_von_braun_v40)
     add(Shot("ex1", 40, "EX1 F14 camera work: pulling back from the window after the f=16 exit (rail camera, frame 40)", tags=["qa15", "ex"]))
     add(Shot("ex2", 80, "EX2 F14 camera work: just before the F14 arrival (rail camera, frame 80)", tags=["qa15", "ex"]))
-    add(Shot("ex3", 114, "EX3 blink in progress (lid ~0.7 closing, blink starting f=112), face close-up from the front-left", face=(190.0, 0.50, 0.03, -0.005, 70.0), tags=["qa15", "ex"]))
-    add(Shot("ex4", 124, "EX4 F14 -> F15 gaze shift in progress (iris moving down to the blueprint, head lowering), face close-up from the front-left", face=(190.0, 0.50, 0.03, -0.005, 70.0), tags=["qa15", "ex"]))
+    add(Shot("ex3", 114, "EX3 blink in progress (lid ~0.7 closing, blink starting f=112), face close-up from the front-left", face=(190.0, 0.64, 0.03, -0.005, 70.0), tags=["qa15", "ex"]))
+    add(Shot("ex4", 124, "EX4 F14 -> F15 gaze shift in progress (iris moving down to the blueprint, head lowering), face close-up from the front-left", face=(190.0, 0.64, 0.03, -0.005, 70.0), tags=["qa15", "ex"]))
     # Blink evidence strip: the blink that starts at f14 + 20 = 112, frames 111..120 (lid 0 -> 1 -> 0), same face close-up camera as EX3
     for f in range(111, 121):
-        add(Shot(f"bk{f}", f, f"blink strip frame {f}", face=(190.0, 0.50, 0.03, -0.005, 70.0), res=(960, 540), spp=48, tags=["blink"]))
+        add(Shot(f"bk{f}", f, f"blink strip frame {f}", face=(190.0, 0.64, 0.03, -0.005, 70.0), res=(960, 540), spp=48, tags=["blink"]))
     # Transition frames (F17 -> F18 match cut) at full 1280x720
     for f in (1, 16, 331, 332, 344, 351, 358):
         add(Shot(f"f{f:03d}", f, f"frame {f} (seam / match-cut check)", tags=["seam"]))
+    # F14 -> F15 camera / head transition frames (verification only, not part of the 15 deliverables)
+    for f in (120, 140, 160):
+        add(Shot(f"f{f:03d}", f, f"frame {f} (F14 -> F15 camera and head transition check)", tags=["mid"]))
     return s
 
 
