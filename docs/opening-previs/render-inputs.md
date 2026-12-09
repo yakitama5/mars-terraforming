@@ -8,7 +8,7 @@
 
 - **Drive の場所**: `Dear Mars/3Dモデル/tripo_blender/` → [tripo_blender フォルダ](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7)（フォルダ ID `12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7`）
 - **ローカルの配置先**: リポジトリ（または worktree）のルートから `tools/previs_onecut/assets/tripo_blender/`。Drive フォルダの中身を、サブフォルダ `char_von_braun_v40/`（FBX と `.fbm/` テクスチャ）も含めてそのまま置く。
-- **照合**: `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256`（2026-12-09 時点の 52 ファイル分。Drive 側にも `tripo_blender_SHA256SUMS.txt` を置いている）。
+- **照合**: `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256`（2026-12-10 時点の 55 ファイル分。Drive 側にも同じ内容の `tripo_blender_SHA256SUMS.txt` を置いている）。鉛筆 v3・発射塔 v2・発射塔 v2 open の 3 点は 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認済み。
 - **取得方法**: ブラウザでフォルダごとダウンロードして展開するか、`gdrive` CLI（Antigravity の Google Drive プラグイン）の `gdrive readonly ls 12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7` と `gdrive readonly download <FILE_ID> --out <配置先>` を使う。
 - 同じ Mac で作業する場合の取得元: `.previs_colab_dist/worktrees/dear-mars-scene4/tools/previs_onecut/assets/tripo_blender/`。新しい worktree にはここからコピーするのが最も速い。
 - **更新するときの決まり**: Tripo で素材を作り直して採用したら、(1) ローカルの `tripo_blender/` に置く、(2) Drive の同じフォルダにアップロードする、(3) `tripo_blender.sha256` を作り直す、(4) 下の表に model_id と SHA-256 を記録する、の 4 つをまとめて行う。
