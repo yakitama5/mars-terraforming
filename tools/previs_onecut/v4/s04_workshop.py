@@ -36,6 +36,15 @@ BP_ROCKET_TIP_Y_NORM = 0.0897
 BP_ROCKET_BOT_Y_NORM = 0.8462
 S04_HAIR_OFF_FRAME = 332  # hair curves are hidden once the camera is on the pad (> F17 swap)
 
+# Frame 14 chin-rest knobs. Module-level so the QA sweep (s04_stills_qa.py --pose-sweep) and the env override
+# S04_F14_POSE="spine00,spine01,spine02" can tune the lean without touching the solver; the F15 / F16 poses never read them.
+F14_POSE: dict[str, Any] = {
+    "spine00": 10.0,   # qa_v40_2: was 0.0 / 9.5 / 7.5 (elbow 11.9 cm above the desk); with the 8.5 cm slouch (s04_von_braun_v40.V40_F14_SLOUCH_DZ) the elbow rests on the desk
+    "spine01": 14.0,
+    "spine02": 12.0,
+    "pole": (0.39, 0.41, DESK_TOP_Z - 0.10),
+}
+
 
 def _make_wood_material(
     name: str,
@@ -2108,8 +2117,10 @@ def _pose_engineer_frame(
         # Frame 14 (Storyboard F14): Classic sculpted LEFT PROFILE gazing UP-LEFT at the Full Moon!
         # Left elbow GROUNDED ON DESK clearly inside frame, left fist tucked neatly UNDER CHIN,
         # Right forearm & open flat hand resting solidly ON TOP of desk beside blueprint (0.5-1.5mm contact!).
-        _world_delta_bone(arm, "Spine01", pitch_fwd(9.5))
-        _world_delta_bone(arm, "Spine02", pitch_fwd(7.5))
+        if abs(F14_POSE["spine00"]) > 1e-4:
+            _world_delta_bone(arm, "Spine00", pitch_fwd(F14_POSE["spine00"]))
+        _world_delta_bone(arm, "Spine01", pitch_fwd(F14_POSE["spine01"]))
+        _world_delta_bone(arm, "Spine02", pitch_fwd(F14_POSE["spine02"]))
         bpy.context.view_layer.update()
 
         # Natural dignified upward moon-gaze (+14.5 deg elevation clearly looking UP at Full Moon without over-craning neck!)
@@ -2128,7 +2139,7 @@ def _pose_engineer_frame(
         # Distinct clenched thoughtful FIST tucked slightly lower under chin tip so lips & chin profile stay cleanly visible!
         chin_under = head_pos + face_fwd * 0.090 - face_up * 0.070
         l_wrist = chin_under - Vector((0.0, 0.0, 0.068 + 0.018)) + face_left * 0.024 - face_fwd * 0.016
-        l_elbow_pole = Vector((0.39, 0.41, DESK_TOP_Z - 0.10))
+        l_elbow_pole = Vector(F14_POSE["pole"])
 
         def _f14_left_fist() -> None:
             # Stepped 3-knuckle clenched fist profile (slightly scaled 0.90 to match natural head-to-fist proportion!)

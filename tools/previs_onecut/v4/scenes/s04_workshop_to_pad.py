@@ -62,6 +62,13 @@ S04_F_MAT_END = 382 # 15.88s: Organic 2.08s two-stage dawn-bloom & ink-to-struct
 S04_F_18 = 404      # 16.79s: Sunrise coastal cape & Saturn V hero hold (Frame 18)
 S04_F_END = SCENE_BY_ID["s04_workshop_to_pad"].num_frames  # 432 frames (18.0s)
 
+# F14 framing for the "elbow on the desk" chin-rest (qa_v40_2): the pose (root dz -0.085 + forward lean, s04_von_braun_v40) lowers
+# the head by ~12 cm and moves it ~13 cm toward the window, so the arrival aim is turned ~3 deg toward the shelf side. The re-aim is
+# blended in only AFTER frame 16 (weight 0 up to f=16, smoothstep to 1 at f=92): the Scene 3 -> Scene 4 connection (f=1..16)
+# is exactly the previous rail. Position, lens and the F15 / F16 / F17 / F18 keys are untouched.
+F14_AIM_SHIFT = (-0.13, 0.0, 0.0)   # Workshop-local metres added to the F14 aim target (+X = engineer side, +Y = window)
+F14_REAIM_START = 16
+
 
 # Scene 3 hero-ocean frame (see s03_moon_ocean.build_moonlit_ocean): local +Y = moon bearing, local X = screen right; the Scene 3
 # camera sits at local (x_center_offset, 65 - 18) = (427.5, 47) and 250.4 - 240.0 = 10.4 m above the sea plane.
@@ -289,13 +296,28 @@ def _build_s04_world(scene: Any) -> dict[str, Any]:
     n_cir1 = noise_texture(tree, c_vec.outputs["Vector"], 2.9, 7.0, 0.66)
     n_cir1.inputs["Distortion"].default_value = 1.65
     n_cir2 = noise_texture(tree, c_vec.outputs["Vector"], 7.6, 5.0, 0.62)
-    cir_wisp = math_node(tree, "MULTIPLY", map_texture(tree, n_cir1.outputs["Fac"], 0.44, 0.78),
-                         map_texture(tree, n_cir2.outputs["Fac"], 0.30, 0.76))
-    above_horizon = math_node(tree, "MULTIPLY", map_texture(tree, zenith, 0.020, 0.10),
-                              math_node(tree, "SUBTRACT", 1.0, map_texture(tree, zenith, 0.48, 0.80)))
-    cir_density = math_node(tree, "MULTIPLY", cir_wisp, above_horizon)
-    cir_light = math_node(tree, "ADD", 0.24, math_node(tree, "MULTIPLY", moon_scatter, 1.85))
-    cir_contrib = vector_node(tree, "SCALE", (0.20, 0.32, 0.54), math_node(tree, "MULTIPLY", cir_density, cir_light))
+    # Two cirrus looks on the SAME noise field (so streak positions never move, only their strength changes):
+    #   "s03" = Scene 3's current lighter/softer painterly cirrus (what the last Scene 3 frame really shows) -> f <= 16 hand-over;
+    #   "s04" = the bolder storyboard-F14 window cirrus (the praised F14/F15 look) -> f >= 72.
+    # S04_Cirrus_Blend (keyed in build_scene: 0 for f<=16, 1 for f>=72) cross-fades the two so the Scene 3 -> Scene 4 seam is
+    # continuous (the bold look alone dropped the seam SSIM to 0.82) without touching a single pixel of the later F14+ sky.
+    def _cirrus_look(a1: float, a2: float, b1: float, b2: float, z1: tuple[float, float], z2: tuple[float, float],
+                     light0: float, light_gain: float, tint: tuple[float, float, float]) -> tuple[Any, Any]:
+        wisp = math_node(tree, "MULTIPLY", map_texture(tree, n_cir1.outputs["Fac"], a1, a2),
+                         map_texture(tree, n_cir2.outputs["Fac"], b1, b2))
+        above = math_node(tree, "MULTIPLY", map_texture(tree, zenith, z1[0], z1[1]),
+                          math_node(tree, "SUBTRACT", 1.0, map_texture(tree, zenith, z2[0], z2[1])))
+        dens = math_node(tree, "MULTIPLY", wisp, above)
+        light = math_node(tree, "ADD", light0, math_node(tree, "MULTIPLY", moon_scatter, light_gain))
+        return dens, vector_node(tree, "SCALE", tint, math_node(tree, "MULTIPLY", dens, light))
+
+    dens_s03, contrib_s03 = _cirrus_look(0.52, 0.84, 0.36, 0.80, (0.025, 0.11), (0.45, 0.78), 0.14, 1.35, (0.14, 0.23, 0.40))
+    dens_s04, contrib_s04 = _cirrus_look(0.44, 0.78, 0.30, 0.76, (0.020, 0.10), (0.48, 0.80), 0.24, 1.85, (0.20, 0.32, 0.54))
+    cirrus_blend = tree.nodes.new("ShaderNodeValue")
+    cirrus_blend.label = "S04_Cirrus_Blend"
+    cirrus_blend.outputs[0].default_value = 1.0
+    cir_density = math_node(tree, "ADD", dens_s03, math_node(tree, "MULTIPLY", math_node(tree, "SUBTRACT", dens_s04, dens_s03), cirrus_blend.outputs[0]))
+    cir_contrib = mix_colors(tree, "MIX", cirrus_blend.outputs[0], contrib_s03, contrib_s04)
 
     # Crisp pinprick stars
     def _star_layer(scale: float, keep_thresh: float, r_in: float, r_out: float, intensity: float) -> Any:
@@ -463,7 +485,7 @@ def _build_s04_world(scene: Any) -> dict[str, Any]:
     tree.links.new(dawn_shader.outputs["Shader"], master_mix.inputs[2])
     tree.links.new(master_mix.outputs["Shader"], output.inputs["Surface"])
 
-    return {"dawn_mode": dawn_mode.outputs[0]}
+    return {"dawn_mode": dawn_mode.outputs[0], "cirrus_blend": cirrus_blend.outputs[0]}
 
 
 def _build_camera_blueprint_dissolve_overlay(
@@ -705,6 +727,8 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     set_keys(world_info["dawn_mode"], "default_value", (
         (1, 0.0), (S04_F_SWITCH - 1, 0.0), (S04_F_SWITCH, 1.0), (f_end, 1.0),
     ))
+    # Scene 3's real (lighter) cirrus through the f=1..16 hand-over, the bolder F14 window cirrus from f=72 (same ramp as the sea)
+    set_keys(world_info["cirrus_blend"], "default_value", ((1, 0.0), (16, 0.0), (72, 1.0), (f_end, 1.0)))
     _setup_compositor(scene, f_end=f_end)
 
     # 2. Exact Scene 3 Moon, Cirrus Veil & Animated Ocean Modifier Sea (seamless handoff at f=1!)
@@ -822,6 +846,8 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     p_f14 = _ws_to_world((-0.10, -0.94, 1.24))
     t_f14 = _ws_to_world((0.00, 1.55, 1.18))
     q_f14 = (t_f14 - p_f14).to_track_quat("-Z", "Y")
+    t_f14_re = _ws_to_world((0.00 + F14_AIM_SHIFT[0], 1.55 + F14_AIM_SHIFT[1], 1.18 + F14_AIM_SHIFT[2]))
+    q_f14_re = (t_f14_re - p_f14).to_track_quat("-Z", "Y")
     l_f14 = 25.5
 
     # F15: Heroic Medium Close-Up matching Storyboard F15 — glowing emerald banker's lamp & shelf edge left,
@@ -878,8 +904,9 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     def _align_q(q_prev: Quaternion, q_next: Quaternion) -> Quaternion:
         return -q_next if q_prev.dot(q_next) < 0.0 else q_next
 
-    q_14a = _align_q(S03_CAM_QUAT, q_f14)
-    q_15a = _align_q(q_14a, q_f15)
+    q_14a = _align_q(S03_CAM_QUAT, q_f14)         # previous arrival aim: used as is up to f=16
+    q_14r = _align_q(q_14a, q_f14_re)             # re-aimed arrival (elbow-on-desk chin-rest composition)
+    q_15a = _align_q(q_14r, q_f15)
     q_16a = _align_q(q_15a, q_f16)
     q_17a = _align_q(q_16a, q_f17)
 
@@ -893,11 +920,14 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
             t_lens = smoothstep(12.0, float(S04_F_14), float(f))
             pos = S03_CAM_LOC.lerp(p_f14, t)
             quat = S03_CAM_QUAT.slerp(q_14a, t_lens)
+            w_re = smoothstep(float(F14_REAIM_START), float(S04_F_14), float(f))   # exactly 0 for f <= 16
+            if w_re > 0.0:
+                quat = quat.slerp(S03_CAM_QUAT.slerp(q_14r, t_lens), w_re)
             lens = S03_CAM_LENS + (l_f14 - S03_CAM_LENS) * t_lens
         elif f <= S04_F_15:
             t = smoothstep(float(S04_F_14), float(S04_F_15), float(f))
             pos = p_f14.lerp(p_f15, t)
-            quat = q_14a.slerp(q_15a, t)
+            quat = q_14r.slerp(q_15a, t)
             lens = l_f14 + (l_f15 - l_f14) * t
         elif f <= S04_F_16:
             # Curved orbital arc rising counterclockwise from 6 o'clock -> 4:30 shoulder view

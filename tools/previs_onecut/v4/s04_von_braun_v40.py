@@ -30,7 +30,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-from .s02_skies import mix_colors, set_keys
+from .s02_skies import mix_colors, set_keys, vector_node
 from .s02_terrain import map_texture, math_node, noise_texture
 from .spec import TRIPO_ASSET_DIRS
 
@@ -40,6 +40,16 @@ V40_FORWARD_LOCAL = (0.0, -1.0, 0.0)  # measured: foot -> toe = -Y
 V40_LEFT_LOCAL = (1.0, 0.0, 0.0)      # measured: character left = +X
 V40_REGION_ATTR = "S04_Region"        # face-corner colour: R = skin, G = hair, B = skin-if-albedo-looks-like-skin
 V40_TZONE_ATTR = "S04_Tzone"          # point float: forehead / nose / cheekbone sebum gloss weight
+V40_HAIRZONE_ATTR = "S04_HairZone"    # point float: 1 on hair polygons, fading to 0 over V40_HAIR_ZONE_RINGS rings across the skin (hairline / sideburn blend)
+V40_UVHAND_ATTR = "S04_UVHand"        # face-corner float: +1 / -1 UV winding per polygon (mirrored islands), builds the hair strand tangent frame
+V40_HAIRDEPTH_ATTR = "S04_HairDepth"  # point float: 0 on the hair / skin boundary vertices, 1 three rings inside the hair (sideburn / hairline fade)
+V40_HAIR_EDGE_RINGS = 3
+V40_HAIR_ZONE_RINGS = 4
+# F14 chin-rest "slouch": the engineer sits this much lower (metres, applied to the armature root) while he rests his chin on the fist
+# and rises back to the drafting height before F15. Measured (qa_v40_2, s04_workshop.F14_POSE): with the left fist under the chin the
+# elbow joint can never get lower than shoulder-wrist axis - 0.19 m, i.e. 11.9 cm above the desk top at the upright seat height; even a
+# 58 deg forward lean left 2.9 cm. A lowered pelvis + moderate lean puts the elbow on the desk like the storyboard.
+V40_F14_SLOUCH_DZ = -0.085
 # frame offsets (after f_14) between which the armhole rim polys fade from hidden to visible while the left arm lowers
 RIM_FADE_START = 36
 RIM_FADE_END = 60
@@ -332,11 +342,98 @@ def classify_v40_regions(eng: dict[str, Any], albedo_img: Any) -> dict[str, Any]
         me.attributes.remove(me.attributes[V40_TZONE_ATTR])
     tattr = me.attributes.new(name=V40_TZONE_ATTR, type="FLOAT", domain="POINT")
     tattr.data.foreach_set("value", tz)
+
+    # Hair zone: a smooth per-vertex envelope (1 on hair polygons, linear fall-off over V40_HAIR_ZONE_RINGS rings through skin /
+    # possible-skin polygons only, never through fabric). The shader multiplies it with the *texel colour* (grey-brown strands vs
+    # peach skin), so the hairline and the sideburn follow the painted gradient instead of the flat per-polygon class steps.
+    n_v = len(me.vertices)
+    e_idx = np.empty(len(me.edges) * 2, dtype=np.int32)
+    me.edges.foreach_get("vertices", e_idx)
+    e_idx = e_idx.reshape(-1, 2)
+    v_hair = np.zeros(n_v, dtype=bool)
+    v_hair[loop_vert[np.repeat(poly_class == 2, loop_total)]] = True
+    v_nonfab = np.zeros(n_v, dtype=bool)
+    v_nonfab[loop_vert[np.repeat(poly_class != 0, loop_total)]] = True
+    far = 99
+    dist = np.where(v_hair, 0, far).astype(np.int32)
+    for ring in range(1, V40_HAIR_ZONE_RINGS + 1):
+        a_i, b_i = e_idx[:, 0], e_idx[:, 1]
+        nxt = np.zeros(n_v, dtype=bool)
+        nxt[b_i[(dist[a_i] == ring - 1) & (dist[b_i] == far) & v_nonfab[b_i]]] = True
+        nxt[a_i[(dist[b_i] == ring - 1) & (dist[a_i] == far) & v_nonfab[a_i]]] = True
+        dist[nxt] = ring
+    zone = np.where(dist == far, 0.0, 1.0 - dist / (V40_HAIR_ZONE_RINGS + 1.0)).astype(np.float32)
+    deg = np.bincount(e_idx.ravel(), minlength=n_v).astype(np.float32)
+    for _ in range(2):
+        acc = np.zeros(n_v, dtype=np.float32)
+        np.add.at(acc, e_idx[:, 0], zone[e_idx[:, 1]])
+        np.add.at(acc, e_idx[:, 1], zone[e_idx[:, 0]])
+        zone = (zone + acc) / (1.0 + deg)
+    zone = np.clip(zone * 1.5, 0.0, 1.0).astype(np.float32)
+    if V40_HAIRZONE_ATTR in me.attributes:
+        me.attributes.remove(me.attributes[V40_HAIRZONE_ATTR])
+    zattr = me.attributes.new(name=V40_HAIRZONE_ATTR, type="FLOAT", domain="POINT")
+    zattr.data.foreach_set("value", zone)
+
+    # Hair depth: ring distance INSIDE the hair from the hair / skin boundary (vertices shared by hair polygons and skin / possible-skin
+    # polygons). The UV islands of the sideburn lobe and the hairline end in crisp painted edges that no texture blur can soften (the
+    # neighbouring skin texels are in another island), so the fade has to live on the mesh: the shader blends the strand colour toward the
+    # local skin tone over the outer V40_HAIR_EDGE_RINGS rings of the hair, and the hair shading follows the colour smoothly.
+    poly_skinish = (poly_class == 1) | (poly_class == 3)
+    v_hair_any = np.zeros(n_v, dtype=bool)
+    v_hair_any[loop_vert[np.repeat(poly_class == 2, loop_total)]] = True
+    v_skin_any = np.zeros(n_v, dtype=bool)
+    v_skin_any[loop_vert[np.repeat(poly_skinish, loop_total)]] = True
+    d_in = np.where(v_hair_any & v_skin_any, 0, far).astype(np.int32)
+    for ring in range(1, V40_HAIR_EDGE_RINGS + 2):
+        a_i, b_i = e_idx[:, 0], e_idx[:, 1]
+        nxt = np.zeros(n_v, dtype=bool)
+        nxt[b_i[(d_in[a_i] == ring - 1) & (d_in[b_i] == far) & v_hair_any[b_i]]] = True
+        nxt[a_i[(d_in[b_i] == ring - 1) & (d_in[a_i] == far) & v_hair_any[a_i]]] = True
+        d_in[nxt] = ring
+    depth_n = np.where(v_hair_any, np.clip(d_in / float(V40_HAIR_EDGE_RINGS), 0.0, 1.0), 1.0).astype(np.float32)
+    for _ in range(1):
+        acc = np.zeros(n_v, dtype=np.float32)
+        np.add.at(acc, e_idx[:, 0], depth_n[e_idx[:, 1]])
+        np.add.at(acc, e_idx[:, 1], depth_n[e_idx[:, 0]])
+        sm = (depth_n + acc) / (1.0 + deg)
+        depth_n = np.where(v_hair_any, sm, 1.0).astype(np.float32)
+    if V40_HAIRDEPTH_ATTR in me.attributes:
+        me.attributes.remove(me.attributes[V40_HAIRDEPTH_ATTR])
+    dattr = me.attributes.new(name=V40_HAIRDEPTH_ATTR, type="FLOAT", domain="POINT")
+    dattr.data.foreach_set("value", depth_n)
+    # local skin tone (linear RGB) = mean centroid colour of the face-skin polygons above the neck
+    face_skin = (poly_class == 1) & (np.array([float(verts[loop_vert[loop_start[i]]][2]) for i in range(n_poly)]) > 0.93)
+    if int(face_skin.sum()) > 20:
+        srgb = poly_rgb[face_skin].mean(axis=0)
+        skin_ref = tuple(float(((c + 0.055) / 1.055) ** 2.4) if c > 0.04045 else float(c / 12.92) for c in srgb)
+    else:
+        skin_ref = (0.50, 0.26, 0.17)
+    print(f"[S04 V40] hair edge depth: {int((v_hair_any & v_skin_any).sum())} boundary verts, {int(((depth_n < 0.999) & v_hair_any).sum())} verts in the fade band; "
+          f"local skin tone (linear) {tuple(round(c, 3) for c in skin_ref)}", flush=True)
+
+    # UV winding per polygon (first triangle): +1 normal, -1 mirrored island
+    l0, l1, l2 = loop_start, loop_start + 1, loop_start + 2
+    du1, dv1 = uv_all[l1, 0] - uv_all[l0, 0], uv_all[l1, 1] - uv_all[l0, 1]
+    du2, dv2 = uv_all[l2, 0] - uv_all[l0, 0], uv_all[l2, 1] - uv_all[l0, 1]
+    det = du1 * dv2 - du2 * dv1
+    hand_poly = np.where(det >= 0.0, 1.0, -1.0).astype(np.float32)
+    if V40_UVHAND_ATTR in me.attributes:
+        me.attributes.remove(me.attributes[V40_UVHAND_ATTR])
+    hattr = me.attributes.new(name=V40_UVHAND_ATTR, type="FLOAT", domain="CORNER")
+    hattr.data.foreach_set("value", hand_poly[loop_poly_idx])
+    hair_loops = np.repeat(poly_class == 2, loop_total)
+    hair_uv = uv_all[hair_loops]
+    hair_uv_bounds = (float(hair_uv[:, 0].min()), float(hair_uv[:, 0].max()), float(hair_uv[:, 1].min()), float(hair_uv[:, 1].max())) if len(hair_uv) else None
+    print(
+        f"[S04 V40] hair zone: {int((zone > 0.5).sum())} verts > 0.5 / {int((zone > 0.0).sum())} > 0; UV winding mirrored polys among hair: "
+        f"{int((hand_poly[poly_class == 2] < 0).sum())}/{int((poly_class == 2).sum())}; hair UV bounds {hair_uv_bounds}", flush=True)
     me.update()
     print(f"[S04 V40] regions (polys): {summary}; islands={len(groups)}", flush=True)
     return {
         "summary": summary, "islands": len(groups), "poly_class": poly_class, "poly_lum": poly_lum, "isl_size": isl_size, "poly_tweed": poly_tweed,
         "loop_start": loop_start, "loop_total": loop_total, "loop_vert": loop_vert, "verts": verts, "names": names,
+        "hair_uv_bounds": hair_uv_bounds, "hair_zone": zone, "hair_depth": depth_n, "skin_ref": skin_ref, "uv_all": uv_all,
     }
 
 
@@ -386,6 +483,173 @@ def prune_v40_stray_vest_rim(eng: dict[str, Any], cls: dict[str, Any], mode: str
 
 
 # ---------------------------------------------------------------------------------------------------------------------
+# Hair strand maps: derived from the supplied albedo in memory (the JPG is never edited, no geometry is added)
+# ---------------------------------------------------------------------------------------------------------------------
+
+def v40_hair_uv_triangles(cls_info: dict[str, Any]) -> np.ndarray | None:
+    """UV triangles (N, 3, 2) of every polygon classed as hair (fan triangulation)."""
+    pc, ls, lt, uv = cls_info["poly_class"], cls_info["loop_start"], cls_info["loop_total"], cls_info["uv_all"]
+    tris: list[tuple[Any, Any, Any]] = []
+    for pi in np.nonzero(pc == 2)[0]:
+        s0, n = int(ls[pi]), int(lt[pi])
+        for k in range(1, n - 1):
+            tris.append((uv[s0], uv[s0 + k], uv[s0 + k + 1]))
+    return np.asarray(tris, dtype=np.float32) if tris else None
+
+
+def _raster_uv_triangles(tris: np.ndarray, size_w: int, size_h: int, x0: int, y0: int, w: int, h: int, step: int = 4) -> np.ndarray:
+    """Boolean (h, w) coverage of UV triangles over a texture crop, rasterised at 1 / step resolution and expanded (row index = v * size_h)."""
+    hs, ws = (h + step - 1) // step, (w + step - 1) // step
+    mask = np.zeros((hs, ws), dtype=bool)
+    px = (tris[..., 0].astype(np.float64) * size_w - x0) / step
+    py = (tris[..., 1].astype(np.float64) * size_h - y0) / step
+    for i in range(len(tris)):
+        xs, ys = px[i], py[i]
+        xa, xb = max(int(np.floor(xs.min())), 0), min(int(np.ceil(xs.max())) + 1, ws)
+        ya, yb = max(int(np.floor(ys.min())), 0), min(int(np.ceil(ys.max())) + 1, hs)
+        if xb <= xa or yb <= ya:
+            continue
+        d = (ys[1] - ys[2]) * (xs[0] - xs[2]) + (xs[2] - xs[1]) * (ys[0] - ys[2])
+        if abs(d) < 1e-9:
+            continue
+        gx, gy = np.meshgrid(np.arange(xa, xb) + 0.5, np.arange(ya, yb) + 0.5)
+        a = ((ys[1] - ys[2]) * (gx - xs[2]) + (xs[2] - xs[1]) * (gy - ys[2])) / d
+        b = ((ys[2] - ys[0]) * (gx - xs[2]) + (xs[0] - xs[2]) * (gy - ys[2])) / d
+        c = 1.0 - a - b
+        mask[ya:yb, xa:xb] |= (a >= -0.03) & (b >= -0.03) & (c >= -0.03)
+    return np.repeat(np.repeat(mask, step, axis=0), step, axis=1)[:h, :w]
+
+
+def bake_v40_hair_detail(albedo_img: Any, bounds: tuple[float, float, float, float] | None, margin: float = 0.012, hair_tris: np.ndarray | None = None) -> dict[str, Any] | None:
+    """Bake two float images over the hair UV islands only:
+      * `S04_HairDetail`  R = strand high-pass, G = lock-scale tone, B = flow coherence   (0.5 = neutral for R / G)
+      * `S04_HairFlow`    R,G = cos / sin of the DOUBLED strand angle (sign-free, so bilinear filtering never averages opposite tangents)
+      * `S04_HairTone`    RGB = albedo with the broad pale outliers of the hair islands (the sideburn lobe in front of the ear is painted ~2x
+                          lighter than the rest of the hair) pulled back toward the main hair colour, A = correction weight (needs `hair_tris`)
+    The strand direction is the dominant iso-luminance direction of the painted waves (structure tensor), the strand / lock
+    contrast is the albedo luminance high-pass at two scales. Everything is relief / colour / specular-direction information
+    for the shader: the silhouette of the sculpted waves is untouched."""
+    if bounds is None:
+        return None
+    u0, u1, v0, v1 = bounds
+    u0, u1, v0, v1 = max(0.0, u0 - margin), min(1.0, u1 + margin), max(0.0, v0 - margin), min(1.0, v1 + margin)
+    size_w, size_h = int(albedo_img.size[0]), int(albedo_img.size[1])
+    x0, x1 = int(u0 * size_w), int(math.ceil(u1 * size_w))
+    y0, y1 = int(v0 * size_h), int(math.ceil(v1 * size_h))
+    cp = albedo_img.copy()
+    buf = np.empty(size_w * size_h * 4, dtype=np.float32)
+    cp.pixels.foreach_get(buf)
+    bpy.data.images.remove(cp)
+    crop = buf.reshape(size_h, size_w, 4)[y0:y1, x0:x1, :3].copy()  # image row 0 is v = 0
+    del buf
+    lum = (crop[..., 0] * 0.2126 + crop[..., 1] * 0.7152 + crop[..., 2] * 0.0722).astype(np.float32)
+    rb = (crop[..., 0] - crop[..., 2]).astype(np.float32)
+    h, w = lum.shape
+    spec = np.fft.rfft2(lum)
+    fy = np.fft.fftfreq(h).astype(np.float32)[:, None]
+    fx = np.fft.rfftfreq(w).astype(np.float32)[None, :]
+    k2 = ((2.0 * np.pi) ** 2 * (fx * fx + fy * fy)).astype(np.float32)
+
+    def gauss_of(a_spec: np.ndarray, sigma: float) -> np.ndarray:
+        return np.fft.irfft2(a_spec * np.exp(-0.5 * k2 * sigma * sigma), s=(h, w)).astype(np.float32)
+
+    crop_src = crop
+    pale = None
+    pale_amount = float(os.environ.get("S04_V40_PALE_FIX", "1.0"))
+    if hair_tris is not None and len(hair_tris) > 0 and pale_amount > 0.0:
+        hm = _raster_uv_triangles(hair_tris, size_w, size_h, x0, y0, w, h)
+        hm_f = hm.astype(np.float32)
+        den = gauss_of(np.fft.rfft2(hm_f), 9.0)
+        low_l = gauss_of(np.fft.rfft2(lum * hm_f), 9.0) / np.maximum(den, 1e-3)
+        ref_l = float(np.median(lum[hm][::13]))
+        ref_rgb = np.array([np.median(crop[..., ch][hm][::13]) for ch in range(3)], dtype=np.float32)
+        k0, k1 = float(os.environ.get("S04_V40_PALE_K0", "1.30")), float(os.environ.get("S04_V40_PALE_K1", "1.75"))
+        t = np.clip((low_l / max(ref_l, 1e-3) - k0) / (k1 - k0), 0.0, 1.0)
+        pale = (t * t * (3.0 - 2.0 * t) * np.clip(den * 3.0, 0.0, 1.0) * pale_amount).astype(np.float32)
+        n_pale = int((pale > 0.5).sum())
+        if n_pale > 0:
+            sc = np.minimum(1.0, (ref_l * 1.12) / np.maximum(low_l, 1e-3))
+            fixed = crop * sc[..., None]
+            fixed *= 0.5
+            fixed += 0.5 * ref_rgb[None, None, :] * (lum * sc / max(ref_l, 1e-3))[..., None]
+            crop_fixed = crop + (fixed - crop) * pale[..., None]
+            del fixed, sc
+            ys_p, xs_p = np.nonzero(pale[::4, ::4] > 0.5)
+            print(f"[S04 V40] hair pale-outlier fix: hair mask {int(hm.sum())} texels (hair median luma {ref_l:.3f}, rgb {tuple(round(float(c), 3) for c in ref_rgb)}), "
+                  f"{n_pale} texels weighted > 0.5; their UV box u {x0 / size_w + xs_p.min() * 4 / size_w:.3f}..{x0 / size_w + xs_p.max() * 4 / size_w:.3f}, "
+                  f"v {y0 / size_h + ys_p.min() * 4 / size_h:.3f}..{y0 / size_h + ys_p.max() * 4 / size_h:.3f}; luma {float(lum[pale > 0.5].mean()):.3f} -> "
+                  f"{float((crop_fixed[..., 0] * 0.2126 + crop_fixed[..., 1] * 0.7152 + crop_fixed[..., 2] * 0.0722)[pale > 0.5].mean()):.3f}", flush=True)
+            crop_src = crop_fixed
+        else:
+            print(f"[S04 V40] hair pale-outlier fix: nothing above threshold (hair median luma {ref_l:.3f}, max low-pass ratio {float((low_l / max(ref_l, 1e-3))[hm].max()):.2f})", flush=True)
+            pale = None
+        del hm, hm_f, den, low_l
+    l1, l2, l4, l14, l45 = (gauss_of(spec, sg) for sg in (1.3, 2.0, 4.0, 14.0, 45.0))
+    hp, lock = l1 - l4, l14 - l45
+    texel_is_hair = (rb < 0.17) & (lum > 0.05) & (lum < 0.80)
+    n_hair = int(texel_is_hair.sum())
+    if n_hair < 1000:
+        return None
+    hp_n = np.clip(hp / (3.0 * float(hp[texel_is_hair].std()) + 1e-6), -1.0, 1.0)
+    lock_n = np.clip(lock / (3.0 * float(lock[texel_is_hair].std()) + 1e-6), -1.0, 1.0)
+    gy, gx = np.gradient(l2)
+    jxx = gauss_of(np.fft.rfft2((gx * gx).astype(np.float32)), 6.0)
+    jyy = gauss_of(np.fft.rfft2((gy * gy).astype(np.float32)), 6.0)
+    jxy = gauss_of(np.fft.rfft2((gx * gy).astype(np.float32)), 6.0)
+    theta = 0.5 * np.arctan2(2.0 * jxy, jxx - jyy)       # dominant gradient orientation (x = u, y = v)
+    phi = theta + 0.5 * np.pi                            # strands run perpendicular to the gradient
+    coh = np.clip(np.sqrt((jxx - jyy) ** 2 + 4.0 * jxy ** 2) / (jxx + jyy + 1e-9), 0.0, 1.0)
+    # Soft albedo: the painted colours blurred at the scale of the hairline / sideburn transition (sigma ~ 5 mm of the figure). The shader
+    # blends it in ONLY where the hair / skin texel classification changes within that radius, so the crisp painted edge of the sideburn
+    # lobe and the hairline turns into a gradient while single strands inside the hair and the skin pores are untouched.
+    soft = np.empty((h, w, 4), dtype=np.float32)
+    soft_sigma = float(os.environ.get("S04_V40_SOFT_SIGMA", "22"))
+    for ch in range(3):
+        soft[..., ch] = np.clip(gauss_of(np.fft.rfft2(np.ascontiguousarray(crop_src[..., ch])), soft_sigma), 0.0, 1.0)
+    soft[..., 3] = 1.0
+    detail = np.empty((h, w, 4), dtype=np.float32)
+    detail[..., 0] = hp_n * 0.5 + 0.5
+    detail[..., 1] = lock_n * 0.5 + 0.5
+    detail[..., 2] = coh
+    detail[..., 3] = 1.0
+    flow = np.empty((h, w, 4), dtype=np.float32)
+    flow[..., 0] = np.cos(2.0 * phi) * 0.5 + 0.5
+    flow[..., 1] = np.sin(2.0 * phi) * 0.5 + 0.5
+    flow[..., 2] = 0.0
+    flow[..., 3] = 1.0
+
+    def make_image(name: str, arr: np.ndarray, *, srgb_bytes: bool = False) -> Any:
+        old = bpy.data.images.get(name)
+        if old is not None:
+            bpy.data.images.remove(old)
+        im = bpy.data.images.new(name, w, h, alpha=True, float_buffer=not srgb_bytes)
+        im.colorspace_settings.name = "sRGB" if srgb_bytes else "Non-Color"
+        im.alpha_mode = "CHANNEL_PACKED"  # alpha is a data channel here (correction weight), never premultiplied into the colour
+        im.pixels.foreach_set(np.ascontiguousarray(arr).reshape(-1))
+        im.update()
+        return im
+
+    print(
+        f"[S04 V40] hair maps baked: crop {w}x{h} px, {n_hair} hair texels, hp std {float(hp[texel_is_hair].std()):.4f}, "
+        f"lock std {float(lock[texel_is_hair].std()):.4f}, mean coherence {float(coh[texel_is_hair].mean()):.2f}", flush=True)
+    tone_img = None
+    if pale is not None:
+        tone = np.empty((h, w, 4), dtype=np.float32)
+        tone[..., :3] = np.clip(crop_src, 0.0, 1.0)
+        tone[..., 3] = pale
+        tone_img = make_image("S04_HairTone", tone, srgb_bytes=True)
+        del tone
+    return {
+        "detail": make_image("S04_HairDetail", detail),
+        "flow": make_image("S04_HairFlow", flow),
+        "soft": make_image("S04_AlbSoft", soft, srgb_bytes=True),
+        "tone": tone_img,
+        "origin": (x0 / size_w, y0 / size_h),
+        "span": ((x1 - x0) / size_w, (y1 - y0) / size_h),
+    }
+
+
+# ---------------------------------------------------------------------------------------------------------------------
 # Cinematic material (single material, masks mix Principled inputs: no hard BSDF seams)
 # ---------------------------------------------------------------------------------------------------------------------
 
@@ -411,6 +675,70 @@ def _eye_mask(nt: Any, uv_x: Any, uv_y: Any, side: str, radius_scale: float = 1.
     yn = math_node(nt, "DIVIDE", yr, ry * radius_scale)
     d = math_node(nt, "SQRT", math_node(nt, "ADD", math_node(nt, "MULTIPLY", xn, xn), math_node(nt, "MULTIPLY", yn, yn)), 0.0)
     return math_node(nt, "SUBTRACT", 1.0, map_texture(nt, d, 0.80, 1.15))
+
+
+def _eye_local(nt: Any, uv_x: Any, uv_y: Any, side: str) -> tuple[Any, Any]:
+    """Eye-local coordinates in units of the aperture radii: x along the (tilted) aperture axis, y = +1 at the upper lid edge.
+    The face atlas is rotated by 180 degrees in UV space (left eye at the smaller u, face-up = decreasing v)."""
+    cu, cv = V40_EYE_UV[side]
+    rx, ry = V40_EYE_RADII_UV
+    ang = math.radians(V40_EYE_TILT_DEG[side])
+    ca, sa = math.cos(ang), math.sin(ang)
+    dx = math_node(nt, "SUBTRACT", uv_x, cu)
+    dy = math_node(nt, "SUBTRACT", uv_y, cv)
+    xr = math_node(nt, "ADD", math_node(nt, "MULTIPLY", dx, ca), math_node(nt, "MULTIPLY", dy, sa))
+    yr = math_node(nt, "SUBTRACT", math_node(nt, "MULTIPLY", dy, ca), math_node(nt, "MULTIPLY", dx, sa))
+    return math_node(nt, "DIVIDE", xr, rx), math_node(nt, "MULTIPLY", math_node(nt, "DIVIDE", yr, ry), -1.0)
+
+
+def _lid_cover(nt: Any, uv_x: Any, uv_y: Any, side: str, lid: Any) -> tuple[Any, Any]:
+    """(cover, lash_line) of one eye for the lid amount `lid` (0 = open as painted, 1 = fully closed). The upper lid edge sweeps from
+    above the aperture (edge = 1.6) down to below it (edge = -1.2); cover is the soft region above the edge inside a slightly enlarged
+    aperture ellipse, lash_line the thin dark line along the moving edge (only once the lid is really down)."""
+    xn, yu = _eye_local(nt, uv_x, uv_y, side)
+    d = math_node(nt, "SQRT", math_node(nt, "ADD", math_node(nt, "MULTIPLY", xn, xn), math_node(nt, "MULTIPLY", yu, yu)), 0.0)
+    a_wide = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, d, 1.10, 1.50))
+    edge = math_node(nt, "SUBTRACT", 1.6, math_node(nt, "MULTIPLY", lid, 2.8))
+    t = _clamp01(nt, math_node(nt, "ADD", math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", yu, edge), 2.8), 0.5))
+    sm = math_node(nt, "MULTIPLY", math_node(nt, "MULTIPLY", t, t), math_node(nt, "SUBTRACT", 3.0, math_node(nt, "MULTIPLY", t, 2.0)))
+    cover = math_node(nt, "MULTIPLY", a_wide, sm)
+    d_line = math_node(nt, "ABSOLUTE", math_node(nt, "SUBTRACT", yu, edge), 0.0)
+    line = math_node(nt, "MULTIPLY", math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", 1.0, map_texture(nt, d_line, 0.05, 0.30)), a_wide), map_texture(nt, lid, 0.03, 0.40))
+    return cover, line
+
+
+def _eye_paint(nt: Any, uv: Any, uv_x: Any, uv_y: Any, img_rgb: Any, alb: Any, side: str, lid: Any, gaze_x: Any, gaze_y: Any) -> tuple[Any, Any]:
+    """Shader-only eye animation on the PAINTED eyes (the 8K albedo is never edited): (1) a small gaze shift translates the painted
+    iris / sclera inside the aperture, (2) the upper lid cover replaces the aperture by lid skin sampled from just above the eye
+    and draws a lash line on the moving edge. Returns (new albedo colour, lid cover)."""
+    rx, ry = V40_EYE_RADII_UV
+    ang = math.radians(V40_EYE_TILT_DEG[side])
+    ca, sa = math.cos(ang), math.sin(ang)
+    shift = nt.nodes.new("ShaderNodeCombineXYZ")
+    nt.links.new(math_node(nt, "MULTIPLY", gaze_x, 0.30 * rx), shift.inputs["X"])
+    nt.links.new(math_node(nt, "MULTIPLY", gaze_y, 0.45 * ry), shift.inputs["Y"])   # +y = look face-down (face-up is decreasing v)
+    uv_g = nt.nodes.new("ShaderNodeVectorMath")
+    uv_g.operation = "SUBTRACT"
+    nt.links.new(uv, uv_g.inputs[0])
+    nt.links.new(shift.outputs["Vector"], uv_g.inputs[1])
+    t_g = nt.nodes.new("ShaderNodeTexImage")
+    t_g.image = img_rgb
+    t_g.interpolation = "Cubic"
+    nt.links.new(uv_g.outputs["Vector"], t_g.inputs["Vector"])
+    inner = _eye_mask(nt, uv_x, uv_y, side, 0.80)
+    alb = mix_colors(nt, "MIX", inner, alb, t_g.outputs["Color"])
+    cover, line = _lid_cover(nt, uv_x, uv_y, side, lid)
+    uv_up = nt.nodes.new("ShaderNodeVectorMath")
+    uv_up.operation = "ADD"
+    uv_up.inputs[1].default_value = (sa * 2.4 * ry, -ca * 2.4 * ry, 0.0)   # face-up direction of this eye in UV space
+    nt.links.new(uv, uv_up.inputs[0])
+    t_lid = nt.nodes.new("ShaderNodeTexImage")
+    t_lid.image = img_rgb
+    t_lid.interpolation = "Cubic"
+    nt.links.new(uv_up.outputs["Vector"], t_lid.inputs["Vector"])
+    alb = mix_colors(nt, "MIX", cover, alb, t_lid.outputs["Color"])
+    alb = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", line, 0.85), alb, (0.075, 0.040, 0.030, 1.0))
+    return alb, cover
 
 
 def _load_image(path: Path, colorspace: str) -> Any:
@@ -484,6 +812,70 @@ def build_v40_material(eng: dict[str, Any], *, debug_masks: bool = False) -> dic
         spot_mask = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, d_spot, spot_r * 0.65, spot_r * 1.35))
         alb = mix_colors(nt, "MIX", spot_mask, alb, t_clean.outputs["Color"])
 
+    # ---- eyes: gaze shift + eyelid cover (all keyed per frame by build_v40_engineer) -------------------------------
+    def value_node(label: str, default: float = 0.0) -> Any:
+        n = nt.nodes.new("ShaderNodeValue")
+        n.label = label
+        n.outputs[0].default_value = default
+        return n.outputs[0]
+
+    lid_sock, gaze_x_sock, gaze_y_sock = value_node("S04_Lid"), value_node("S04_GazeX"), value_node("S04_GazeY")
+    lid_cover_l = lid_cover_r = None
+    if not debug_masks:
+        alb, lid_cover_l = _eye_paint(nt, uv, uvx, uvy, img_rgb, alb, "L", lid_sock, gaze_x_sock, gaze_y_sock)
+        alb, lid_cover_r = _eye_paint(nt, uv, uvx, uvy, img_rgb, alb, "R", lid_sock, gaze_x_sock, gaze_y_sock)
+
+    # hair zone attribute + UV window of the baked hair maps (shared by the soft hairline blend and the strand shading below)
+    zone_attr = nt.nodes.new("ShaderNodeAttribute")
+    zone_attr.attribute_type = "GEOMETRY"
+    zone_attr.attribute_name = V40_HAIRZONE_ATTR
+    zone = zone_attr.outputs["Fac"]
+    hair_maps = eng.get("hair_maps")
+    hair_uv_map = None
+    if hair_maps is not None:
+        (o_u, o_v), (sp_u, sp_v) = hair_maps["origin"], hair_maps["span"]
+        hair_uv_map = nt.nodes.new("ShaderNodeMapping")
+        hair_uv_map.vector_type = "POINT"
+        hair_uv_map.inputs["Location"].default_value = (-o_u / sp_u, -o_v / sp_v, 0.0)
+        hair_uv_map.inputs["Scale"].default_value = (1.0 / sp_u, 1.0 / sp_v, 1.0)
+        nt.links.new(uv, hair_uv_map.inputs["Vector"])
+    debug_mode = os.environ.get("S04_V40_DEBUG_MASKS", "0")
+    tone_alpha = None
+    if hair_maps is not None and hair_maps.get("tone") is not None and (not debug_masks or debug_mode == "2"):
+        t_tone = nt.nodes.new("ShaderNodeTexImage")
+        t_tone.image = hair_maps["tone"]
+        t_tone.interpolation = "Linear"
+        t_tone.extension = "EXTEND"
+        nt.links.new(hair_uv_map.outputs["Vector"], t_tone.inputs["Vector"])
+        tone_alpha = _clamp01(nt, math_node(nt, "MULTIPLY", t_tone.outputs["Alpha"], _clamp01(nt, math_node(nt, "MULTIPLY", zone, 4.0))))
+        if not debug_masks:
+            alb = mix_colors(nt, "MIX", tone_alpha, alb, t_tone.outputs["Color"])
+    soft_amount = float(os.environ.get("S04_V40_SOFT_EDGE", "1.0"))
+    if hair_maps is not None and hair_maps.get("soft") is not None and soft_amount > 0.0 and not debug_masks:
+        t_soft = nt.nodes.new("ShaderNodeTexImage")
+        t_soft.image = hair_maps["soft"]
+        t_soft.interpolation = "Linear"
+        t_soft.extension = "EXTEND"
+        nt.links.new(hair_uv_map.outputs["Vector"], t_soft.inputs["Vector"])
+
+        def _skin_like_of(color: Any) -> Any:
+            sp = nt.nodes.new("ShaderNodeSeparateColor")
+            nt.links.new(color, sp.inputs["Color"])
+            return math_node(nt, "MULTIPLY", map_texture(nt, math_node(nt, "SUBTRACT", sp.outputs["Red"], sp.outputs["Blue"]), 0.16, 0.30), map_texture(nt, sp.outputs["Red"], 0.28, 0.48))
+
+        edge = math_node(nt, "ABSOLUTE", math_node(nt, "SUBTRACT", _skin_like_of(alb), _skin_like_of(t_soft.outputs["Color"])), 0.0)
+        w_soft = _clamp01(nt, math_node(nt, "MULTIPLY", math_node(nt, "MULTIPLY", edge, 3.0 * soft_amount), _clamp01(nt, math_node(nt, "MULTIPLY", zone, 6.0))))
+        alb = mix_colors(nt, "MIX", w_soft, alb, t_soft.outputs["Color"])
+    edge_fade = float(os.environ.get("S04_V40_EDGE_FADE", "0.80"))
+    if eng.get("skin_ref") is not None and edge_fade > 0.0 and not debug_masks:
+        depth_attr = nt.nodes.new("ShaderNodeAttribute")
+        depth_attr.attribute_type = "GEOMETRY"
+        depth_attr.attribute_name = V40_HAIRDEPTH_ATTR
+        outer = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, depth_attr.outputs["Fac"], 0.0, 1.0))   # 1 on the boundary -> 0 three rings inside the hair
+        w_edge = math_node(nt, "MULTIPLY", math_node(nt, "MULTIPLY", outer, edge_fade), _clamp01(nt, math_node(nt, "MULTIPLY", zone, 4.0)))
+        sr, sg, sb = eng["skin_ref"]
+        alb = mix_colors(nt, "MIX", w_edge, alb, (sr * 0.80, sg * 0.80, sb * 0.80, 1.0))
+
     sep_alb = nt.nodes.new("ShaderNodeSeparateColor")
     nt.links.new(alb, sep_alb.inputs["Color"])
     sep_rgh = nt.nodes.new("ShaderNodeSeparateColor")
@@ -501,22 +893,77 @@ def build_v40_material(eng: dict[str, Any], *, debug_masks: bool = False) -> dic
     reg_alpha = reg.outputs["Alpha"]
     rb = math_node(nt, "SUBTRACT", sep_alb.outputs["Red"], sep_alb.outputs["Blue"])
     skin_like = math_node(nt, "MULTIPLY", map_texture(nt, rb, 0.17, 0.27), map_texture(nt, sep_alb.outputs["Red"], 0.35, 0.55))
-    is_skin = _clamp01(nt, math_node(nt, "ADD", reg_skin, math_node(nt, "MULTIPLY", reg_poss, skin_like)))
-    is_hair = _clamp01(nt, reg_hair)
+    # Hair / skin split. The flat per-polygon class (S04_Region) made hard steps along the mesh edges at the hairline and the sideburn.
+    # Now a smooth per-vertex hair zone (S04_HairZone, 1 on hair polygons -> 0 a few rings into the skin) is multiplied with the
+    # TEXEL colour (grey-brown strands vs peach skin): the transition follows the painted gradient and is continuous everywhere.
+    skin_tex = math_node(nt, "MULTIPLY", map_texture(nt, rb, 0.16, 0.30), map_texture(nt, sep_alb.outputs["Red"], 0.28, 0.48))
+    fab_cls = math_node(nt, "SUBTRACT", 1.0, math_node(nt, "MAXIMUM", math_node(nt, "MAXIMUM", reg_skin, reg_hair), reg_poss))
+    not_fab = math_node(nt, "SUBTRACT", 1.0, fab_cls)
+    is_hair = _clamp01(nt, math_node(nt, "MULTIPLY", math_node(nt, "MULTIPLY", zone, math_node(nt, "SUBTRACT", 1.0, skin_tex)), not_fab))
+    skin_old = _clamp01(nt, math_node(nt, "ADD", reg_skin, math_node(nt, "MULTIPLY", reg_poss, skin_like)))
+    skin_zone = math_node(nt, "MULTIPLY", math_node(nt, "MULTIPLY", zone, skin_tex), not_fab)
+    is_skin = _clamp01(nt, math_node(nt, "MAXIMUM", math_node(nt, "MULTIPLY", skin_old, math_node(nt, "SUBTRACT", 1.0, is_hair)), skin_zone))
     # is_fabric = 1 - min(1, is_skin + is_hair): every texel is claimed by exactly one region -> zero white / skin leak
     is_fab = math_node(nt, "SUBTRACT", 1.0, math_node(nt, "MINIMUM", math_node(nt, "ADD", is_skin, is_hair), 1.0))
     eye_mask = math_node(nt, "MAXIMUM", _eye_mask(nt, uvx, uvy, "L"), _eye_mask(nt, uvx, uvy, "R"))
+    if lid_cover_l is not None:
+        # the wet eye gloss (roughness / coat / no pores / no SSS) only exists where the painted eye is not covered by the lid
+        eye_mask = math_node(nt, "MULTIPLY", eye_mask, math_node(nt, "SUBTRACT", 1.0, math_node(nt, "MAXIMUM", lid_cover_l, lid_cover_r)))
     tz_attr = nt.nodes.new("ShaderNodeAttribute")
     tz_attr.attribute_type = "GEOMETRY"
     tz_attr.attribute_name = V40_TZONE_ATTR
     tz = tz_attr.outputs["Fac"]
 
+    # ---- hair strand maps (baked from the albedo luminance by bake_v40_hair_detail; None disables everything below) -----------
+    hair_amount = float(os.environ.get("S04_V40_HAIR_AMOUNT", "1.0"))
+    hp_n = lock_n = flow_coh = hair_tangent = None
+    if hair_maps is not None and hair_amount > 0.0 and not debug_masks:
+        mapn = hair_uv_map
+
+        def hair_tex(img: Any) -> Any:
+            n = nt.nodes.new("ShaderNodeTexImage")
+            n.image = img
+            n.interpolation = "Linear"
+            n.extension = "EXTEND"
+            nt.links.new(mapn.outputs["Vector"], n.inputs["Vector"])
+            sep = nt.nodes.new("ShaderNodeSeparateColor")
+            nt.links.new(n.outputs["Color"], sep.inputs["Color"])
+            return sep
+
+        sep_hd, sep_hf = hair_tex(hair_maps["detail"]), hair_tex(hair_maps["flow"])
+        hp_n = math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", sep_hd.outputs["Red"], 0.5), 2.0)       # single-strand high-pass, -1..1
+        lock_n = math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", sep_hd.outputs["Green"], 0.5), 2.0)   # lock-scale tone, -1..1
+        flow_coh = sep_hd.outputs["Blue"]
+        # strand tangent in world space: T3 = cos(phi) * T_uv + sin(phi) * B_uv  with phi = 0.5 * atan2(sin2phi, cos2phi) from the flow map
+        phi = math_node(nt, "MULTIPLY", math_node(nt, "ARCTAN2", math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", sep_hf.outputs["Green"], 0.5), 2.0),
+                                                  math_node(nt, "MULTIPLY", math_node(nt, "SUBTRACT", sep_hf.outputs["Red"], 0.5), 2.0)), 0.5)
+        tan_n = nt.nodes.new("ShaderNodeTangent")
+        tan_n.direction_type = "UV_MAP"
+        tan_n.uv_map = uv_name
+        geo_t = nt.nodes.new("ShaderNodeNewGeometry")
+        hand_attr = nt.nodes.new("ShaderNodeAttribute")
+        hand_attr.attribute_type = "GEOMETRY"
+        hand_attr.attribute_name = V40_UVHAND_ATTR
+        bit = vector_node(nt, "SCALE", vector_node(nt, "CROSS_PRODUCT", geo_t.outputs["Normal"], tan_n.outputs["Tangent"]), hand_attr.outputs["Fac"])
+        t_sum = vector_node(nt, "ADD", vector_node(nt, "SCALE", tan_n.outputs["Tangent"], math_node(nt, "COSINE", phi, 0.0)),
+                            vector_node(nt, "SCALE", bit, math_node(nt, "SINE", phi, 0.0)))
+        hair_tangent = vector_node(nt, "NORMALIZE", t_sum, (0.0, 0.0, 0.0))
+
     if debug_masks:
         emit = nt.nodes.new("ShaderNodeEmission")
         col = nt.nodes.new("ShaderNodeCombineColor")
-        nt.links.new(is_skin, col.inputs["Red"])
-        nt.links.new(is_hair, col.inputs["Green"])
-        nt.links.new(math_node(nt, "MAXIMUM", eye_mask, math_node(nt, "MULTIPLY", tz, 0.0)), col.inputs["Blue"])
+        if debug_mode == "2":
+            depth_dbg = nt.nodes.new("ShaderNodeAttribute")
+            depth_dbg.attribute_type = "GEOMETRY"
+            depth_dbg.attribute_name = V40_HAIRDEPTH_ATTR
+            nt.links.new(math_node(nt, "SUBTRACT", 1.0, depth_dbg.outputs["Fac"]), col.inputs["Red"])
+            nt.links.new(zone, col.inputs["Green"])
+            if tone_alpha is not None:
+                nt.links.new(tone_alpha, col.inputs["Blue"])
+        else:
+            nt.links.new(is_skin, col.inputs["Red"])
+            nt.links.new(is_hair, col.inputs["Green"])
+            nt.links.new(math_node(nt, "MAXIMUM", eye_mask, math_node(nt, "MULTIPLY", tz, 0.0)), col.inputs["Blue"])
         nt.links.new(col.outputs["Color"], emit.inputs["Color"])
         nt.links.new(emit.outputs["Emission"], out.inputs["Surface"])
         eng["body"].data.materials.clear()
@@ -536,6 +983,15 @@ def build_v40_material(eng: dict[str, Any], *, debug_masks: bool = False) -> dic
     # delit texture: the skin is deepened and re-saturated a touch so the warm lamp-lit chiaroscuro survives AgX, hair stays silver.
     skin_col = grade(alb, 0.50, 0.95, 0.66)    # storyboard skin: ruddy warm mid-tone (lum ~0.31, rgb 0.44/0.29/0.23), not the pale delit albedo
     hair_col = grade(alb, 0.50, 1.05, 0.40)     # storyboard hair is a dark grey-brown (lum ~0.15) with silver highlights
+    if hp_n is not None:
+        # clump / strand tone: the painted single-strand high-pass and the lock-scale tone, amplified: grooves darker, ridges lighter ->
+        # readable hair locks. Colour only: the silhouette of the sculpted waves is never touched.
+        tone = math_node(nt, "ADD", 1.0, math_node(nt, "ADD", math_node(nt, "MULTIPLY", hp_n, 0.55 * hair_amount), math_node(nt, "MULTIPLY", lock_n, 0.30 * hair_amount)))
+        tone = math_node(nt, "MINIMUM", math_node(nt, "MAXIMUM", tone, 0.35), 1.9)
+        tone_rgb = nt.nodes.new("ShaderNodeCombineColor")
+        for ch in ("Red", "Green", "Blue"):
+            nt.links.new(tone, tone_rgb.inputs[ch])
+        hair_col = mix_colors(nt, "MULTIPLY", 1.0, hair_col, tone_rgb.outputs["Color"])
     base = mix_colors(nt, "MIX", is_skin, alb, skin_col)
     base = mix_colors(nt, "MIX", is_hair, base, hair_col)
     # vest / trousers tweed: darker, warmer wool (storyboard vest lum ~0.18-0.22); the white shirt (albedo lum > 0.46) is untouched
@@ -560,6 +1016,8 @@ def build_v40_material(eng: dict[str, Any], *, debug_masks: bool = False) -> dic
     # ---- roughness / metallic from the supplied 4K maps ----------------------------------------------------------
     r_skin = math_node(nt, "MAXIMUM", math_node(nt, "SUBTRACT", math_node(nt, "ADD", math_node(nt, "MULTIPLY", r_map, 0.85), 0.04), math_node(nt, "MULTIPLY", tz, 0.11)), 0.20)
     r_hair = math_node(nt, "ADD", math_node(nt, "MULTIPLY", r_map, 0.55), 0.20)
+    if hp_n is not None:
+        r_hair = math_node(nt, "ADD", r_hair, math_node(nt, "ADD", math_node(nt, "MULTIPLY", hp_n, 0.07 * hair_amount), math_node(nt, "MULTIPLY", lock_n, 0.03 * hair_amount)))
     rough = math_node(nt, "ADD", math_node(nt, "MULTIPLY", r_map, is_fab), math_node(nt, "ADD", math_node(nt, "MULTIPLY", r_skin, is_skin), math_node(nt, "MULTIPLY", r_hair, is_hair)))
     rough = _lerp(nt, eye_mask, rough, 0.10)
     nt.links.new(_clamp01(nt, rough), bsdf.inputs["Roughness"])
@@ -589,7 +1047,11 @@ def build_v40_material(eng: dict[str, Any], *, debug_masks: bool = False) -> dic
     pore_h = math_node(nt, "ADD", math_node(nt, "MULTIPLY", map_texture(nt, vor.outputs["Distance"], 0.0, 0.14), 0.62), math_node(nt, "MULTIPLY", n_micro.outputs["Fac"], 0.38))
     lum = nt.nodes.new("ShaderNodeRGBToBW")
     nt.links.new(alb, lum.inputs["Color"])
-    height = math_node(nt, "ADD", math_node(nt, "MULTIPLY", pore_h, math_node(nt, "MULTIPLY", is_skin, math_node(nt, "SUBTRACT", 1.0, eye_mask))), math_node(nt, "MULTIPLY", lum.outputs["Val"], math_node(nt, "MULTIPLY", is_hair, 1.6)))
+    hair_h = math_node(nt, "MULTIPLY", lum.outputs["Val"], 1.6)
+    if hp_n is not None:
+        # strand ridges (+/-4.0 height units * bump distance 0.7 mm) and soft lock ridges (+/-1.2): slopes of ~25-30 deg on single strands
+        hair_h = math_node(nt, "ADD", math_node(nt, "MULTIPLY", hair_h, 0.5), math_node(nt, "ADD", math_node(nt, "MULTIPLY", hp_n, 4.0 * hair_amount), math_node(nt, "MULTIPLY", lock_n, 1.2 * hair_amount)))
+    height = math_node(nt, "ADD", math_node(nt, "MULTIPLY", pore_h, math_node(nt, "MULTIPLY", is_skin, math_node(nt, "SUBTRACT", 1.0, eye_mask))), math_node(nt, "MULTIPLY", hair_h, is_hair))
     bump = nt.nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.55
     bump.inputs["Distance"].default_value = 0.0007
@@ -603,6 +1065,10 @@ def build_v40_material(eng: dict[str, Any], *, debug_masks: bool = False) -> dic
     if "Coat Weight" in bsdf.inputs:  # wet eye gloss: clear coat only on the painted eye aperture
         nt.links.new(eye_mask, bsdf.inputs["Coat Weight"])
         bsdf.inputs["Coat Roughness"].default_value = 0.02
+    if hair_tangent is not None and "Anisotropic" in bsdf.inputs and os.environ.get("S04_V40_HAIR_ANISO", "1") == "1":
+        aniso = math_node(nt, "MULTIPLY", math_node(nt, "MULTIPLY", is_hair, map_texture(nt, flow_coh, 0.15, 0.75)), 0.75 * min(1.0, hair_amount))
+        nt.links.new(aniso, bsdf.inputs["Anisotropic"])
+        nt.links.new(hair_tangent, bsdf.inputs["Tangent"])
     sheen_w = math_node(nt, "ADD", math_node(nt, "MULTIPLY", is_skin, 0.10), math_node(nt, "ADD", math_node(nt, "MULTIPLY", is_hair, 0.18), math_node(nt, "MULTIPLY", is_fab, 0.16)))
     nt.links.new(sheen_w, bsdf.inputs["Sheen Weight"])
     # specular level: skin 0.36 (two-lobe look comes from the roughness map), hair 0.50, fabric 0.45
@@ -641,7 +1107,8 @@ def build_v40_material(eng: dict[str, Any], *, debug_masks: bool = False) -> dic
     nt.links.new(rim_mix.outputs["Shader"], out.inputs["Surface"])
     body.data.materials.clear()
     body.data.materials.append(mat)
-    return {"material": mat, "bsdf": bsdf, "is_skin": is_skin, "eye_mask": eye_mask, "rim_vis": rim_vis.outputs[0]}
+    return {"material": mat, "bsdf": bsdf, "is_skin": is_skin, "eye_mask": eye_mask, "rim_vis": rim_vis.outputs[0],
+            "lid": lid_sock, "gaze_x": gaze_x_sock, "gaze_y": gaze_y_sock}
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -713,6 +1180,12 @@ def build_v40_cornea_film(eng: dict[str, Any], *, dome_height: float = 0.0011) -
     sep_uv = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(coord.outputs["UV"], sep_uv.inputs["Vector"])
     emask = math_node(nt, "MAXIMUM", _eye_mask(nt, sep_uv.outputs["X"], sep_uv.outputs["Y"], "L", 1.25), _eye_mask(nt, sep_uv.outputs["X"], sep_uv.outputs["Y"], "R", 1.25))
+    # the wet film follows the eyelid: no catch-light on the part of the eye the lid covers (same lid value as the body material)
+    lid_node = nt.nodes.new("ShaderNodeValue")
+    lid_node.label = "S04_Lid"
+    cover_l, _ = _lid_cover(nt, sep_uv.outputs["X"], sep_uv.outputs["Y"], "L", lid_node.outputs[0])
+    cover_r, _ = _lid_cover(nt, sep_uv.outputs["X"], sep_uv.outputs["Y"], "R", lid_node.outputs[0])
+    emask = math_node(nt, "MULTIPLY", emask, math_node(nt, "SUBTRACT", 1.0, math_node(nt, "MAXIMUM", cover_l, cover_r)))
     fac = math_node(nt, "MULTIPLY", math_node(nt, "ADD", 0.10, math_node(nt, "MULTIPLY", fres.outputs["Fac"], 0.90)), emask)
     mix = nt.nodes.new("ShaderNodeMixShader")
     nt.links.new(fac, mix.inputs[0])
@@ -723,7 +1196,162 @@ def build_v40_cornea_film(eng: dict[str, Any], *, dome_height: float = 0.0011) -
     me.materials.append(mat)
     film.visible_shadow = False
     print(f"[S04 V40] cornea film: {len(me.polygons)} polys over the painted eyes", flush=True)
-    return {"film": film, "material": mat}
+    return {"film": film, "material": mat, "lid": lid_node.outputs[0]}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Facial animation: blink / eyelid, gaze shift, brow / lid concentration (deterministic, keyed by frame number)
+# ---------------------------------------------------------------------------------------------------------------------
+# The FBX has no face rig (measured: 0 shape keys, 65 body bones, no eyeball / eyelid geometry; eyes are painted into the albedo).
+# So the face moves in two layers that are keyed by exactly the same per-frame curves: (1) the shader (painted-eye gaze shift + eyelid
+# cover, see _eye_paint) and (2) two procedural shape keys with Gaussian fields in UV space (upper lid + brow), amplitudes of 1-1.5 mm.
+
+BLINK_PULSE = (0.0, 0.30, 0.72, 1.0, 1.0, 0.78, 0.50, 0.25, 0.07, 0.0)   # frames 0..9 after the blink start (closes in 3, opens in 5: ~0.4 s)
+# Blink starts as (scene anchor, frame offset) so they follow the scene time definitions (spec.py / s04_workshop_to_pad.py, 24 fps):
+# f14 - 22 = 70 (the camera is far enough back to see the face), f14 + 20 = 112 (just before the gaze drops to the blueprint),
+# f15 + 26 = 198, f16 + 6 = 262, f17 - 24 = 304 (while he leans back): roughly one blink every 2-4 s, never during a keyframe frame.
+V40_BLINK_PLAN = (("f14", -22), ("f14", 20), ("f15", 26), ("f16", 6), ("f17", -24))
+# F14 window gaze -> blueprint gaze (iris translation, frames f14 + 26 .. f14 + 38 = 118 .. 130); head / neck follow with the pose keys
+# (f14 + 8 .. f15); the blink at f14 + 20 precedes the eye movement.
+V40_GAZE_SHIFT_PLAN = (("f14", 26), ("f14", 38))
+V40_EXPR_UV_SIGMA_X = 1.4
+
+
+def v40_blink_starts(frames: dict[str, int]) -> tuple[int, ...]:
+    return tuple(int(frames[k] + off) for k, off in V40_BLINK_PLAN)
+
+
+def v40_gaze_shift(frames: dict[str, int]) -> tuple[int, int]:
+    (ka, oa), (kb, ob) = V40_GAZE_SHIFT_PLAN
+    return int(frames[ka] + oa), int(frames[kb] + ob)
+
+
+def _smooth01(t: float) -> float:
+    t = max(0.0, min(1.0, t))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def v40_face_curves(frames: dict[str, int]) -> dict[str, list[tuple[int, float]]]:
+    """Per-frame values (1..f_end) of lid, gaze_x, gaze_y and the focus (concentration) amount. Pure function of the frame number."""
+    f_14, f_15, f_16, f_17, f_end = frames["f14"], frames["f15"], frames["f16"], frames["f17"], frames["f_end"]
+    g0, g1 = v40_gaze_shift(frames)
+    blink_starts = v40_blink_starts(frames)
+    out: dict[str, list[tuple[int, float]]] = {"lid": [], "gaze_x": [], "gaze_y": [], "focus": []}
+    for f in range(1, f_end + 1):
+        # resting lid droop: painted downcast look kept through F14, then a slight concentration droop from the blueprint gaze on
+        droop = 0.18 * _smooth01((f - (f_14 + 8)) / float((f_15 - 8) - (f_14 + 8))) * (1.0 - 0.7 * _smooth01((f - (f_17 - 12)) / 12.0))
+        pulse = 0.0
+        for b0 in blink_starts:
+            k = f - b0
+            if 0 <= k < len(BLINK_PULSE):
+                pulse = max(pulse, BLINK_PULSE[k])
+        gz = _smooth01((f - g0) / float(g1 - g0))                  # 0 = window / moon gaze, 1 = blueprint gaze
+        back = _smooth01((f - (f_17 - 12)) / 12.0)                  # eyes come up again while he leans back from the blueprint
+        gaze_x = (1.0 - gz) * 0.35 + back * 0.0                    # F14: a touch toward the window; drafting: straight ahead
+        gaze_y = (1.0 - gz) * (-0.15) + gz * (0.75 - 0.45 * back)  # F14: slightly up; drafting: down to the paper
+        focus = _smooth01((f - (f_14 + 8)) / float((f_15 - 8) - (f_14 + 8))) * (1.0 - 0.6 * _smooth01((f - (f_17 - 12)) / 12.0))
+        out["lid"].append((f, max(droop, pulse)))
+        out["gaze_x"].append((f, gaze_x))
+        out["gaze_y"].append((f, gaze_y))
+        out["focus"].append((f, focus))
+    return out
+
+
+def _expression_deltas(me: Any, scale_native: float) -> tuple[np.ndarray, np.ndarray]:
+    """Per-vertex object-space deltas (blink, focus) from Gaussian fields in the eye-local UV frame of this mesh.
+    blink: upper lid band moves face-down (-Z) with a hint of 'into the face' ; focus: brows move down / toward the midline and the
+    upper lid tightens a little. `scale_native` converts millimetres of the 1.78 m figure to the native model units."""
+    n_v = len(me.vertices)
+    uvd = me.uv_layers.active.data
+    n_loops = len(me.loops)
+    uv_all = np.empty(n_loops * 2, dtype=np.float32)
+    uvd.foreach_get("uv", uv_all)
+    uv_all = uv_all.reshape(-1, 2)
+    loop_vert = np.empty(n_loops, dtype=np.int32)
+    me.loops.foreach_get("vertex_index", loop_vert)
+    first_loop = np.full(n_v, -1, dtype=np.int64)
+    first_loop[loop_vert[::-1]] = np.arange(n_loops)[::-1]
+    has = first_loop >= 0
+    uv_v = np.zeros((n_v, 2), dtype=np.float32)
+    uv_v[has] = uv_all[first_loop[has]]
+    co = np.empty(n_v * 3, dtype=np.float32)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    rx, ry = V40_EYE_RADII_UV
+    d_blink = np.zeros((n_v, 3), dtype=np.float32)
+    d_focus = np.zeros((n_v, 3), dtype=np.float32)
+    mm = scale_native / 1000.0                  # 1 mm of the 1.78 m figure in native mesh units (scale_native = native units per figure metre)
+    for side in ("L", "R"):
+        cu, cv = V40_EYE_UV[side]
+        ang = math.radians(V40_EYE_TILT_DEG[side])
+        ca, sa = math.cos(ang), math.sin(ang)
+        dx, dy = uv_v[:, 0] - cu, uv_v[:, 1] - cv
+        xn = (dx * ca + dy * sa) / rx
+        yu = -((dy * ca - dx * sa) / ry)
+        gx = np.exp(-(xn / V40_EXPR_UV_SIGMA_X) ** 2)
+        rise = np.clip((yu + 0.2) / 0.9, 0.0, 1.0)
+        fall = np.clip((yu - 1.4) / 1.6, 0.0, 1.0)
+        lid_band = (rise * rise * (3 - 2 * rise)) * (1.0 - fall * fall * (3 - 2 * fall))
+        w_lid = (gx * lid_band).astype(np.float32)
+        brow_c = 2.9
+        w_brow = (np.exp(-(((xn - (0.4 if side == "L" else 0.4)) / 2.6) ** 2)) * np.exp(-(((yu - brow_c) / 1.25) ** 2))).astype(np.float32)
+        x_sign = np.sign(co[:, 0] + 1e-9)    # character left = +X: toward the midline is -sign(x)
+        d_blink[:, 2] -= w_lid * 1.4 * mm
+        d_blink[:, 1] += w_lid * 0.25 * mm    # a hint toward the face front (-Y is forward, so +Y = into the head): lid wraps the eyeball
+        d_focus[:, 2] -= w_brow * 1.1 * mm
+        d_focus[:, 0] -= x_sign * w_brow * 0.7 * mm
+        d_focus[:, 2] -= w_lid * 0.35 * mm
+    return d_blink, d_focus
+
+
+def build_v40_expressions(eng: dict[str, Any], film: Any, frames: dict[str, int], mat_info: dict[str, Any], film_info: dict[str, Any]) -> dict[str, Any]:
+    """Create `Expr_Blink` / `Expr_Focus` shape keys on the body and the cornea film (same fields) and key them, together with the
+    shader sockets (lid / gaze), from `v40_face_curves`. Returns the curves for the QA log."""
+    body = eng["body"]
+    scale_native = float(eng["native_height"]) / V40_TARGET_HEIGHT   # native mesh units per metre of the 1.78 m figure
+    curves = v40_face_curves(frames)
+    blocks: dict[str, Any] = {}
+    for obj in (body, film):
+        me = obj.data
+        if me.shape_keys is None:
+            obj.shape_key_add(name="Basis", from_mix=False)
+        d_blink, d_focus = _expression_deltas(me, scale_native)
+        base_co = np.empty(len(me.vertices) * 3, dtype=np.float32)
+        me.vertices.foreach_get("co", base_co)
+        base_co = base_co.reshape(-1, 3)
+        for name, delta in (("Expr_Blink", d_blink), ("Expr_Focus", d_focus)):
+            kb = obj.shape_key_add(name=name, from_mix=False)
+            kb.data.foreach_set("co", (base_co + delta).reshape(-1))
+            kb.value = 0.0
+            blocks[(obj.name, name)] = kb
+        mm_native = scale_native / 1000.0
+        print(
+            f"[S04 V40] expressions on {obj.name}: blink max {float(np.abs(d_blink).max()) / mm_native:.2f} mm ({int((np.abs(d_blink).sum(axis=1) > 0).sum())} verts), "
+            f"focus max {float(np.abs(d_focus).max()) / mm_native:.2f} mm ({int((np.abs(d_focus).sum(axis=1) > 0).sum())} verts)",
+            flush=True,
+        )
+    for (_, name), kb in blocks.items():
+        key = "lid" if name == "Expr_Blink" else "focus"
+        for f, v in curves[key]:
+            kb.value = v
+            kb.keyframe_insert("value", frame=f)
+    for sock, key in ((mat_info["lid"], "lid"), (film_info["lid"], "lid"), (mat_info["gaze_x"], "gaze_x"), (mat_info["gaze_y"], "gaze_y")):
+        for f, v in curves[key]:
+            sock.default_value = v
+            sock.keyframe_insert("default_value", frame=f)
+    # keys exist on every frame: linear interpolation keeps the blink exactly as authored (no Bezier overshoot between keys)
+    for owner in (body.data.shape_keys, film.data.shape_keys, mat_info["material"].node_tree, film_info["material"].node_tree):
+        ad = getattr(owner, "animation_data", None)
+        act = getattr(ad, "action", None)
+        try:
+            for fc in act.fcurves:
+                if "rim_vis" in fc.data_path:
+                    continue
+                for kp in fc.keyframe_points:
+                    kp.interpolation = "LINEAR"
+        except Exception as exc:  # slotted-action API differences: keys stay valid, interpolation is only cosmetic with per-frame keys
+            print(f"[S04 V40] linear interpolation skipped for {owner}: {exc}", flush=True)
+    return {"curves": curves}
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -747,17 +1375,23 @@ def build_v40_engineer(
     paths = eng["paths"]
     img_rgb = _load_image(paths["rgb"], "sRGB")
     cls_info = classify_v40_regions(eng, img_rgb)
+    eng["skin_ref"] = cls_info.get("skin_ref")
     rim_mode = os.environ.get("S04_V40_PRUNE_RIM", "fade")  # fade (default) | delete | 0 (leave the rim polys alone)
     if rim_mode in ("1", "fade"):
         prune_v40_stray_vest_rim(eng, cls_info, "fade")
     elif rim_mode == "delete":
         prune_v40_stray_vest_rim(eng, cls_info, "delete")
-    debug = os.environ.get("S04_V40_DEBUG_MASKS", "0") == "1"
+    debug = os.environ.get("S04_V40_DEBUG_MASKS", "0") in ("1", "2")
+    if os.environ.get("S04_V40_HAIR_STRANDS", "1") != "0":
+        eng["hair_maps"] = bake_v40_hair_detail(img_rgb, cls_info.get("hair_uv_bounds"), hair_tris=v40_hair_uv_triangles(cls_info))
     mat_info = build_v40_material(eng, debug_masks=debug)
     if mat_info.get("rim_vis") is not None:
         # the left arm lowers from the F14 pose (held until f_14 + 8) to the F15 drafting pose at f_15: fade the armhole rim in during the descent
         set_keys(mat_info["rim_vis"], "default_value", ((1, 0.0), (f_14 + RIM_FADE_START, 0.0), (f_14 + RIM_FADE_END, 1.0), (f_end, 1.0)))
     film = build_v40_cornea_film(eng)
+    expr = None
+    if os.environ.get("S04_V40_FACE_ANIM", "1") != "0" and not debug:
+        expr = build_v40_expressions(eng, film["film"], frames, mat_info, film)
 
     body, arm, root = eng["body"], eng["armature"], eng["root"]
     sub_levels = int(os.environ.get("S04_V40_SUBSURF", "1"))
@@ -782,15 +1416,22 @@ def build_v40_engineer(
 
     p15: dict[str, Any] = {}
     p16: dict[str, Any] = {}
+    base_z = float(root.location.z)
+    slouch_dz = float(os.environ.get("S04_V40_F14_DZ", V40_F14_SLOUCH_DZ))
+    root.location.z = base_z + slouch_dz           # the chin-rest pose is SOLVED with the lowered pelvis (absolute hand targets stay valid)
+    bpy.context.view_layer.update()
     pose_fn(arm, body, mode="contemplating", frame=1, moon_target_local=moon_local_target)
     pose_fn(arm, body, mode="contemplating", frame=f_14 + 8, moon_target_local=moon_local_target)
+    root.location.z = base_z
+    bpy.context.view_layer.update()
     p15 = pose_fn(arm, body, mode="drafting_f15", frame=f_15, moon_target_local=moon_local_target)
     p16 = pose_fn(arm, body, mode="drafting_f16", frame=f_16, moon_target_local=moon_local_target)
     pose_fn(arm, body, mode="retract_f17", frame=f_17 - 12, moon_target_local=moon_local_target)
     pose_fn(arm, body, mode="retract_f17", frame=f_end, moon_target_local=moon_local_target)
-    base_z = float(root.location.z)
     set_keys(root, "location", (
-        (1, (base_xy[0], base_xy[1], base_z)),
+        (1, (base_xy[0], base_xy[1], base_z + slouch_dz)),
+        (f_14 + 8, (base_xy[0], base_xy[1], base_z + slouch_dz)),
+        (f_15 - 24, (base_xy[0], base_xy[1], base_z)),
         (f_16 + 8, (base_xy[0], base_xy[1], base_z)),
         (f_17 - 12, (base_xy[0] + 0.24, base_xy[1], base_z)),
         (f_end, (base_xy[0] + 0.24, base_xy[1], base_z)),
@@ -803,6 +1444,7 @@ def build_v40_engineer(
         "material": mat_info["material"],
         "p15": p15,
         "p16": p16,
+        "face_curves": (expr or {}).get("curves"),
         "expr_info": {"mesh_obj": body, "corneas": [film["film"]], "eyes": []},
         "shader_info": {},
     }
