@@ -2,6 +2,27 @@
 
 `develop` に絵コンテ v4、制作コード、テクスチャと雲の VDB、軽量なモーションクリップ、採用時の検品資料を収録する。Scene 1 の完成動画は小容量で、Scene 2 と Scene 8 の接続基準として使う。[Scene 1 完成動画](v4-qa/s01_space_aurora_mars/dear_mars_scene1_1080p_24fps_clean.mp4)
 
+## Tripo / Blender 用モデル一式（Google Drive の写し・最優先の取得元）
+
+`tools/previs_onecut/assets/tripo_blender/` は容量が大きいため Git 管理外にしている（`.gitignore` 83 行目）。作業に使う全ファイルを、ローカルと**同じ構成**で Google Drive に置いている。
+
+- **Drive の場所**: `Dear Mars/3Dモデル/tripo_blender/` → [tripo_blender フォルダ](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7)（フォルダ ID `12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7`）
+- **ローカルの配置先**: リポジトリ（または worktree）のルートから `tools/previs_onecut/assets/tripo_blender/`。Drive フォルダの中身を、サブフォルダ `char_von_braun_v40/`（FBX と `.fbm/` テクスチャ）も含めてそのまま置く。
+- **照合**: `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256`（2026-12-09 時点の 52 ファイル分。Drive 側にも `tripo_blender_SHA256SUMS.txt` を置いている）。
+- **取得方法**: ブラウザでフォルダごとダウンロードして展開するか、`gdrive` CLI（Antigravity の Google Drive プラグイン）の `gdrive readonly ls 12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7` と `gdrive readonly download <FILE_ID> --out <配置先>` を使う。
+- 同じ Mac で作業する場合の取得元: `.previs_colab_dist/worktrees/dear-mars-scene4/tools/previs_onecut/assets/tripo_blender/`。新しい worktree にはここからコピーするのが最も速い。
+- **更新するときの決まり**: Tripo で素材を作り直して採用したら、(1) ローカルの `tripo_blender/` に置く、(2) Drive の同じフォルダにアップロードする、(3) `tripo_blender.sha256` を作り直す、(4) 下の表に model_id と SHA-256 を記録する、の 4 つをまとめて行う。
+
+### Scene 4 で現在使用・準備中の主な素材
+
+| ファイル | 内容・状態 |
+| --- | --- |
+| `char_von_braun_v40/`（FBX＋`.fbm/`） | **研究者の現行版（`S04_CHARACTER=v40`・既定）**。ユーザーが Tripo で作成し、Blender で扱いやすいよう FBX 化してリグ（65 ボーン）を付けたもの。8K RGB と 4K Normal / Roughness / Metallic。FBX の SHA-256 は `6abaa6385fec4377d93622713c288c3a957b3c79c94350a830a52313fd5c8075`。ユーザーがアップロードした元データは [char_von_braun_v40（ユーザー提供）](https://drive.google.com/drive/folders/1ZUwUcHhsfcce2ugRGmSERkrG45wSk8lp) にもある。 |
+| `prop_drafting_pencil_v2_4k.glb` | Tripo HD v3.5 で作った鉛筆 v2（model `01a25940-aaa7-7e44-a280-27740c9ded2b`）。**軸の下側に金色の小さな突起が 4 つある不具合**があるため、刻印の指定を外して再生成し、差し替える予定。 |
+| `prop_saturn_v_lut_4k.glb` | Tripo HD v3.5 で作った F18 の赤い発射塔（LUT）（task `01a2593f-7df4-71e3-b307-56cb8e572a0d` / model `01a25942-4f2c-7a33-b128-ddee8ff0962e`、26.9 MiB、SHA-256 `4bed317f9e339c31034399b03075d6b04843a128dd5f54df7a7073af0d595757`）。赤い鉄骨・3 本のスイングアーム・質感は良好だが、実物より**ずんぐりした縦横比**。縦方向に伸ばすか再生成するかを検討してから F18 に配置する。 |
+| `prop_drafting_pencil_4k.glb` / `prop_vintage_mug_4k.glb` / `prop_shelf_books_row_4k.glb` / `prop_vab_complex_4k.glb` | Scene 4 の小物と VAB の 4K 版（`qa_v40_1` で使用中）。 |
+| `char_von_braun_4k.glb` / `char_von_braun_v35_4k.glb` | 研究者の旧版。参照用に残している。 |
+
 ## 動画とモデルの保管先
 
 | 内容 | 保管状況と用途 |
@@ -42,9 +63,11 @@ python3 tools/previs_onecut/v4/colab_bundle_v4.py code --scene s02_mars_sun_sava
 
 全資産が揃った状態を確認する場合は `python3 tools/previs_onecut/v4/colab_bundle_v4.py preflight`。通し付きの引き渡し用 ZIP やバイナリパッチは、その版の記録または Git の差分から作成できる。レンダー途中の出力、試作動画、Colab の作業ファイルとキャッシュは生成物として扱う。
 
-## Scene 4 人物（MPFB 2.0.18 + MakeHuman CC0）
+## Scene 4 人物（MPFB 2.0.18 + MakeHuman CC0）※ 不採用
 
-`S04_CHARACTER=mpfb`（既定）では、Tripo の人物ではなく MPFB 2.0.18 を Blender 4.5 ヘッドレスで使って人物を生成する。
+> 2026-12-09 時点で MPFB 版は**ユーザーが不採用と判断**しており、既定は `S04_CHARACTER=v40`（上の表）。以下は記録として残している。
+
+`S04_CHARACTER=mpfb` では、Tripo の人物ではなく MPFB 2.0.18 を Blender 4.5 ヘッドレスで使って人物を生成する。
 `tools/previs_onecut/colab/bootstrap_mpfb.sh` が MPFB 本体、MakeHuman の CC0 アセット、skins02 を SHA-256 固定で
 `/content/v4_env_cache/mpfb` に取得する（URL と SHA-256 は同スクリプト冒頭にある）。`run_scene_colab_cli.sh` が自動実行する。
 クレジット: MPFB (MakeHuman Community)、MakeHuman system assets (CC0)。`S04_CHARACTER=tripo` で従来の Tripo 人物に戻せる。

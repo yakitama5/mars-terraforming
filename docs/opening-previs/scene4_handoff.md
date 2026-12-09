@@ -13,9 +13,10 @@
   - 素材の入手元は [Google Drive char_von_braun_v40](https://drive.google.com/drive/folders/1ZUwUcHhsfcce2ugRGmSERkrG45wSk8lp)（FBX＋65 ボーンのリグ＋`.fbm/` 内の 8K RGB と 4K Normal / Roughness / Metallic）。Git 管理外なので `tools/previs_onecut/assets/tripo_blender/char_von_braun_v40/` に配置する。
   - FBX SHA-256: `6abaa6385fec4377d93622713c288c3a957b3c79c94350a830a52313fd5c8075`
 - **MPFB2 版の研究者は破棄済み**（`S04_CHARACTER=mpfb` に戻さない）。人物の造形・顔・髪・服・構図は絵コンテ v4（`frame_14..18.png`）が正。Civilization VI OP の参考画像は肌・材質・色調・明暗の参考に限る。
-- Tripo 新規素材（Git 管理外。ローカルにない場合は Tripo Studio から再取得する）:
+- **素材の取得**: `tools/previs_onecut/assets/tripo_blender/` は Git 管理外。全ファイルを [Drive の tripo_blender フォルダ](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7)（`Dear Mars/3Dモデル/tripo_blender/`）に同じ構成で置いてある。取得・照合・更新の手順は [制作資産と復元手順](render-inputs.md#tripo--blender-用モデル一式google-drive-の写し最優先の取得元) を参照し、作業前に `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256` で照合する。
+- Tripo 新規素材:
   - 鉛筆 v2: task `01a2593f-7ac3-76b9-a6c5-a4442ef1916d` / model `01a25940-aaa7-7e44-a280-27740c9ded2b` → `prop_drafting_pencil_v2_4k.glb`（SHA-256 `9baeae622667defc84b445a0aab2d6495c19b8322b521de70113905ff2cbfe47`）。**軸の下側に金色の小さな突起が 4 つ出る不具合あり**（プロンプトの「金箔の刻印」が原因）。刻印の指定を外して再生成する。
-  - 赤い発射塔（LUT）: task `01a2593f-7df4-71e3-b307-56cb8e572a0d` / model `01a25942-4f2c-7a33-b128-ddee8ff0962e`（生成成功、**未検品・未展開**）。
+  - 赤い発射塔（LUT）: task `01a2593f-7df4-71e3-b307-56cb8e572a0d` / model `01a25942-4f2c-7a33-b128-ddee8ff0962e` → `prop_saturn_v_lut_4k.glb`（展開済み、SHA-256 `4bed317f9e339c31034399b03075d6b04843a128dd5f54df7a7073af0d595757`）。赤い鉄骨・3 本のスイングアームの質感は良いが、実物より**ずんぐりした縦横比**。縦に伸ばすか再生成するかを判断してから F18 に配置する。
   - meshopt 圧縮の GLB は `npx -y @gltf-transform/cli dequantize in.glb out.glb` で展開する（出力名は必ず `.glb`）。
 - Claude Code の 5 時間上限は 17:00 JST に解除済みの見込み。
 
