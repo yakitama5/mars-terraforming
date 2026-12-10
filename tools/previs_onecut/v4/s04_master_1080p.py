@@ -91,6 +91,9 @@ def main() -> None:
     for tool in ('ffmpeg', 'ffprobe'):
         if shutil.which(tool) is None:
             raise RuntimeError(f'required executable not found: {tool}')
+    filters = subprocess.run(['ffmpeg', '-hide_banner', '-filters'], check=True, capture_output=True, text=True)
+    if not any(' zscale ' in line for line in filters.stdout.splitlines()):
+        raise RuntimeError('Scene 4 master requires FFmpeg zscale')
     if os.environ.get('S04_CHARACTER', 'v40') != 'v40':
         raise RuntimeError('Scene 4 master requires S04_CHARACTER=v40')
     threshold = float(os.environ.get('S04_QA_REQUIRE_GLINT', '0.47'))
@@ -152,8 +155,12 @@ def main() -> None:
         return
     (out / 'source_frame_sha256.json').write_text(json.dumps(hashes, indent=2) + '\n')
     clip = out / 'dear_mars_scene4_1080p_24fps_clean.mp4'
+    color_filter = ('format=gbrp,zscale=matrixin=gbr:matrix=709:primariesin=709:primaries=709:'
+                    'transferin=iec61966-2-1:transfer=iec61966-2-1:rangein=full:range=full:'
+                    'filter=spline36,format=yuv420p')
     subprocess.run(['ffmpeg', '-y', '-framerate', '24', '-start_number', '1', '-i', str(frames / 'frame_%04d.png'),
-                    '-frames:v', '432', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '14',
+                    '-frames:v', '432', '-vf', color_filter, '-c:v', 'libx264', '-crf', '8',
+                    '-color_primaries', 'bt709', '-color_trc', 'iec61966-2-1', '-colorspace', 'bt709', '-color_range', 'pc',
                     '-movflags', '+faststart', str(clip)], check=True)
     probe = subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-show_streams', '-show_format', '-of', 'json', str(clip)],
                            check=True, capture_output=True, text=True)
@@ -172,15 +179,20 @@ def main() -> None:
              'source_frames': len(list(frames.glob('frame_*.png'))), 'unique_source_hashes': len(set(hashes)),
              'width': stream['width'], 'height': stream['height'], 'frame_rate': stream['r_frame_rate'],
              'duration': float(stream['duration']), 'codec': stream['codec_name'], 'pixel_format': stream['pix_fmt'],
+             'color_range': stream.get('color_range'), 'color_space': stream.get('color_space'),
+             'color_transfer': stream.get('color_transfer'), 'color_primaries': stream.get('color_primaries'),
              'pts_contiguous_0_to_431': pts == list(range(432)),
              'framemd5_time_base': time_base, 'frame_durations_one_tick': durations == [1] * 432,
              'faststart': 0 <= header.find(b'moov') < header.find(b'mdat')}
     (out / 'master_verify.json').write_text(json.dumps(facts, indent=2) + '\n')
     print('[MASTER VERIFY]', json.dumps(facts), flush=True)
-    expected = (432, 432, 432, 432, 1920, 1080, '24/1', 'h264', 'yuv420p')
+    expected = (432, 432, 432, 432, 1920, 1080, '24/1', 'h264',
+                'pc', 'bt709', 'iec61966-2-1', 'bt709')
     actual = tuple(facts[k] for k in ('decoded_frames', 'unique_decoded_hashes', 'source_frames', 'unique_source_hashes',
-                                      'width', 'height', 'frame_rate', 'codec', 'pixel_format'))
-    if (actual != expected or not facts['pts_contiguous_0_to_431'] or not facts['frame_durations_one_tick']
+                                      'width', 'height', 'frame_rate', 'codec',
+                                      'color_range', 'color_space', 'color_transfer', 'color_primaries'))
+    if (actual != expected or facts['pixel_format'] not in ('yuv420p', 'yuvj420p')
+            or not facts['pts_contiguous_0_to_431'] or not facts['frame_durations_one_tick']
             or facts['framemd5_time_base'] != '1/24' or not facts['faststart'] or abs(facts['duration'] - 18.0) > 0.01):
         raise RuntimeError('Scene 4 master verification failed')
 
