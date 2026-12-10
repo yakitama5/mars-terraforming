@@ -8,10 +8,20 @@
 
 - **Drive の場所**: `Dear Mars/3Dモデル/tripo_blender/` → [tripo_blender フォルダ](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7)（フォルダ ID `12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7`）
 - **ローカルの配置先**: リポジトリ（または worktree）のルートから `tools/previs_onecut/assets/tripo_blender/`。Drive フォルダの中身を、サブフォルダ `char_von_braun_v40/`（FBX と `.fbm/` テクスチャ）も含めてそのまま置く。
-- **照合**: `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256`（2026-12-10 時点の 63 ファイル分。Drive 側にも同じ内容の `tripo_blender_SHA256SUMS.txt` を置いている）。鉛筆 v3・発射塔 v2・発射塔 v2 open の 3 点は 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認済み。机の小物 8 点（下の表の `prop_drafting_compass_4k.glb` ほか）も 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認、Drive 側の `tripo_blender_SHA256SUMS.txt` も 63 件に更新済み。
+- **照合**: `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256`（2026-12-10 時点の 66 ファイル分。Drive 側にも同じ内容の `tripo_blender_SHA256SUMS.txt` を置いている）。鉛筆 v3・発射塔 v2・発射塔 v2 open の 3 点は 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認済み。机の小物 8 点（下の表の `prop_drafting_compass_4k.glb` ほか）も 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認、小物を追加した時点では 63 件。`qa_v40_5` の付属品図面 3 点を加え、現在の Drive 台帳も 66 件で一致する。
 - **取得方法**: ブラウザでフォルダごとダウンロードして展開するか、`gdrive` CLI（Antigravity の Google Drive プラグイン）の `gdrive readonly ls 12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7` と `gdrive readonly download <FILE_ID> --out <配置先>` を使う。
 - 同じ Mac で作業する場合の取得元: `.previs_colab_dist/worktrees/dear-mars-scene4/tools/previs_onecut/assets/tripo_blender/`。新しい worktree にはここからコピーするのが最も速い。
 - **更新するときの決まり**: Tripo で素材を作り直して採用したら、(1) ローカルの `tripo_blender/` に置く、(2) Drive の同じフォルダにアップロードする、(3) `tripo_blender.sha256` を作り直す、(4) 下の表に model_id と SHA-256 を記録する、の 4 つをまとめて行う。
+
+### Scene 4 の付属品図面（`qa_v40_5`）
+
+通信アンテナ取付台、点検カバー、計器取付枠を題材にした架空の製図を制作した。各 `1920 × 1080` の RGB PNG。線画を Blender の紙の色と経年むらに重ね、F14〜F16 の主図面の下から一部が見えるよう配置する。自作の線画で、出典素材はない。3 点は同じ Drive フォルダに保存し、Drive の SHA-256 をローカルと照合した。以前のローカル写しから復元した後は、この 3 点も同じローカルフォルダに置く。
+
+| ローカル名 | 題材 | SHA-256 | Drive |
+| --- | --- | --- | --- |
+| `s04_accessory_antenna.png` | 通信アンテナ取付台 | `97e97b3ec3dda1b7c4a9f560076cc33235fdf3dcc079545976f57b8fcc5de3c8` | [原画を開く](https://drive.google.com/file/d/1OK9oJ4itnLgzM_MD4SStUnY9izgpOnb9/view) |
+| `s04_accessory_fairing.png` | 点検カバー | `c74c89f9404ca627f1c35f7d783a44966e56d1c9131c5da2d9b912922e54814a` | [原画を開く](https://drive.google.com/file/d/1Qkzl5XAEhIkjao0wg_QfWaTaj9eMPNUq/view) |
+| `s04_accessory_instrument_mount.png` | 計器取付枠 | `68a31a44fea13f6c11b995818d8f52aad83f8d42eecf5d173007ac7cd35b6520` | [原画を開く](https://drive.google.com/file/d/1GwOYoV3k4jKuUQPeZaFTqIWZVFTrjOYr/view) |
 
 ### Scene 4 で現在使用・準備中の主な素材
 
