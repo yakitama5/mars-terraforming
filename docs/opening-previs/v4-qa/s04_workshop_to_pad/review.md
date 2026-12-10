@@ -589,4 +589,41 @@ Pass 16 は総合 **`PASS`** だが、以下 3 点は「完全解消には未到
 | `v40_4_spot2` | 室内とマッチカットの先行静止画 9 枚で、紙の正立と木目を統括が目視した。方位磁針箱と革本が回転後の紙の画角に入り、`f331 → f332` の SSIM は `0.947696`。軸・先端・根元の投影誤差は `0.00 / 0.01 / 0.01 px`。 |
 | `v40_4_spot3` | 方位磁針箱と革本の移設、木目の濃淡の調整、俯瞰カメラの実距離を用いた較正後。F17 → F18 の投影誤差は軸・先端・根元すべて `0.0 px`。`f331 → f332` の SSIM は `0.984790`。F15・F16 の鉛筆はどちらも先端が紙の範囲内で、定規表面まで `0.49 mm`。 |
 
-最終判定は、月光の道のしきい値を通過した全静止画の再描画後に行う。
+月光の道のしきい値を通過した最終描画の結果は §12-3。
+
+### 12-2. 実装と再現条件
+
+- **設計図** — 机の人物側（ローカル `+X`）に紙の下端が来るよう水平に `+90°` 回転し、中心を人物側へ `0.13 m` 寄せた。F15・F16 の定規は図中のロケットの軸に沿うよう回転し、鉛筆の芯先のそばへ置いた。革本は天板の左手前、方位磁針箱は紙の奥側へ移した。
+- **木目** — `Mat_WS_MahoganyDesk` の Blender 手続き型テクスチャを選び、既存の天板に長手方向の細い濃淡と浅い凹凸を付けた。光が柔らかく乗る半艶のマホガニー調を目安にした。制作入力は照合済みの 63 ファイル。
+- **つなぎ目** — F17 のカメラを回転後の紙にそろえ、実際の紙面からの距離でレンズを較正した。F17 のロケットの軸、先端、根元は紙メッシュの実座標を投影して照合する。
+- **実行条件** — 修正コードは `09022ee`。Colab L4、Blender 4.5.17 LTS、Cycles OPTIX と OIDN、AgX、`1280×720`・96 spp。CU6 は `1920×1080` から切り出し、まばたきの連続静止画は `960×540`・48 spp。描画時の Python 差分 ZIP はローカル作業ツリーの 39 ファイルとバイト一致（SHA-256 `65dc0bf51bbbfdadcf64be244b39187ada8777511b4fdcc08cb100ffd76f3400`）。
+- **再現手順** — `S04_CHARACTER=v40` で `bash tools/previs_onecut/v4/run_s04_stills_colab.sh setup L4` を実行し、追送が必要なら `sync`。`S04_ENV="S04_QA_REQUIRE_GLINT=0.47"` を付けて `render <run名> --shots <f001を先頭に指定> --probe`。合格した PNG をダウンロード後、`stop` で停止し、セッション一覧を確認する。`s04_stills_boards.py` に `--label qa_v40_4` と `--before-dir .../qa_v40_3` を指定してボードを生成する。
+
+### 12-3. 最終描画と実測
+
+`v40_4_final1` は `f=1` の月光の道の輝度 `0.436766` で終了した。再実行 `v40_4_final2` は `0.509335` でしきい値 `0.47` を通過し、確認用 15 枚を含む静止画 43 枚と測定データを回収した。回収後に Colab セッションを停止し、`colab --auth=oauth2 sessions` の `No active sessions found on server.` を確認した。
+
+| 検証項目 | `qa_v40_3` | `qa_v40_4` | 根拠 |
+| --- | --- | --- | --- |
+| Scene 3 終端 → Scene 4 `f=1` の SSIM | `0.972230` | **`0.972236`** | 平均輝度差 `-2.21%`。 [接続データ](qa_v40_4/s03_to_s04_seam_metrics.json) |
+| F17 → F18 の軸・先端・根元の誤差 | `0.00 / 0.00 / 0.00 px` | **`0.00 / 0.00 / 0.00 px`** | 1920 px 幅に換算。 [QA 実測](qa_v40_4/qa_metrics.json) |
+| `f331 → f332` の SSIM | `0.989970` | **`0.984789`** | 基準 `0.98` 以上。平均輝度差 `+0.16%`。 [マッチカットデータ](qa_v40_4/f331_to_f332_seam_metrics.json) |
+
+F15・F16 の鉛筆の芯先は両方とも紙の範囲内。紙メッシュ面から `1.21 mm`、定規表面の最寄り点まで `0.49 mm`。回転後の紙の外形は Workshop ローカルで X `-0.1712〜0.3913 m`、Y `0.0400〜1.0400 m`。紙の真俯瞰で方位磁針箱や革本の映り込みがなくなった。 [QA 実測](qa_v40_4/qa_metrics.json)
+
+### 12-4. 静止画 15 枚と補助ボード
+
+- **本編 5 枚** — [F14](qa_v40_4/kf_14_s04_workshop_to_pad.png) ／ [F15](qa_v40_4/kf_15_s04_workshop_to_pad.png) ／ [F16](qa_v40_4/kf_16_s04_workshop_to_pad.png) ／ [F17](qa_v40_4/kf_17_s04_workshop_to_pad.png) ／ [F18](qa_v40_4/kf_18_s04_workshop_to_pad.png)
+- **近接 6 枚** — [CU1](qa_v40_4/cu1_f092_f14_profile_hairline_sideburn_gaze.png) ／ [CU2](qa_v40_4/cu2_f172_f15_brow_eyes_hairline_sideburn.png) ／ [CU3](qa_v40_4/cu3_f172_f15_pencil_grip_desk_contact.png) ／ [CU4](qa_v40_4/cu4_f256_f16_hands_ruler_blueprint_ink.png) ／ [CU5](qa_v40_4/cu5_f172_f15_eye_iris_skin_hairline_88mm.png) ／ [CU6](qa_v40_4/cu6_f404_f18_coast_dunes_vab_ocean_crop.png)
+- **補足 4 枚** — [EX1](qa_v40_4/ex1_f040_f14_camera_retreat_after_f16.png) ／ [EX2](qa_v40_4/ex2_f080_f14_camera_prearrival.png) ／ [EX3](qa_v40_4/ex3_f114_blink_in_progress.png) ／ [EX4](qa_v40_4/ex4_f124_gaze_shift_f14_to_f15.png)
+- **ボード 10 点** — [前後比較](qa_v40_4/board_before_after.jpg) ／ [絵コンテとの比較](qa_v40_4/compare_s04_workshop_to_pad.jpg) ／ [近接](qa_v40_4/board_closeups.jpg) ／ [補足](qa_v40_4/board_extras.jpg) ／ [腕](qa_v40_4/board_arms.jpg) ／ [小物](qa_v40_4/board_props.jpg) ／ [まばたき](qa_v40_4/board_blink_strip.jpg) ／ [F16 → F17 の中間](qa_v40_4/board_f16_to_f17.jpg) ／ [F17 → F18 の遷移](qa_v40_4/board_transition.jpg) ／ [Scene 3 → 4 の接続](qa_v40_4/compare_s03_end_vs_s04_start.jpg)
+- **記録** — [静止画のフレーム情報](qa_v40_4/qa_manifest.json) ／ [描画・ポーズ・接続の実測](qa_v40_4/qa_metrics.json)
+
+生画像は Git 管理外の `.previs_colab_dist/s04-stills/v40_4_final2/`。元 ZIP の SHA-256 は `6295320eceebba4dc9d5e8c0e526367a94e32d152dce0e7d6d46059fcede281d`。アーカイブの整合性、掲載画像とボードのデコードを確認した。
+
+### 12-5. 統括レビューと次の判断
+
+- **Sol 6.2 Max の判定は PASS**。公開版 15 枚を個別サイズで、補助ボード 10 点も目視した。人物に対する設計図の正立、天板の半艶と控えめな長手方向の木目、F17 全面の紙と F18 の軸の一致を確認した。通常の 14 枚は Colab 生画像と SHA-256 が一致し、CU6 は 1080p からの既定の切り出しを確認した。
+- **静止画で確認した残りの見え方** — F14 左端に移した革本の一部が入る。CU3／CU4 は定規の縁で鉛筆の芯先が少し隠れる。`f272` で移動中の定規が機体線の一部に重なり、`f304` で外れる。いずれも統括判定は提示可。 [近接ボード](qa_v40_4/board_closeups.jpg) ／ [F16 → F17 の中間](qa_v40_4/board_f16_to_f17.jpg)
+- **実施した検証** — Python の構文、Colab 用シェル 2 本の構文、Scene 4 の `dry_run`、素材 63 件の SHA-256 と転送 ZIP の対象 25 件の照合、Colab L4 の静止画描画、接続の再計測、全ファイルの検品、Colab 停止。差分は Scene 4 の制作コード、記録、検証成果物に限定した。
+- **承認後の判断** — `720p × 12fps` 試写と `1080p × 24fps` マスターは静止画承認待ち。試写前に月光の道の 2 状態の扱いを決め、カメラと小物の動きは試写で検品する。Flutter 一式（`bash tools/check.sh`）および iOS 実機の検証は今回の制作範囲外。

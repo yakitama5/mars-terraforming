@@ -8,8 +8,8 @@
 
 ### 現在地
 
-- **2026-12-10 時点の現在地（`qa_v40_4` 着手）**: `origin/develop` の `b26c7ac` を起点に `codex/opening-scene4-v40-4` で作業中。ユーザーは `qa_v40_3` を見て、設計図を研究者から正面に読める向きにすること、机を加工・仕上げた木に見せる控えめな木目を求めた。Tripo の高精細モデルまたはテクスチャを使用可。作業担当は Terra 6.1 High、統括は Sol 6.2 Max。Drive の写しから復元した素材 63 件の SHA-256 と Drive の台帳を照合済み。Colab L4 で `S04_CHARACTER=v40` と `S04_QA_REQUIRE_GLINT=0.47` を指定し、`qa_v40_4/` に全 15 枚と補助ボードを出す。F17 → F18 は軸・先端・根元が各 `0.0 px`、SSIM `>= 0.98`、Scene 3 → 4 は `f=1` の SSIM 約 `0.972` を維持する。統括のレビュー後にユーザー確認へ進む。動画は静止画承認待ち。
-- **Colab の先行確認** — Colab L4 の先行静止画で、研究者に正対する設計図と仕上げを抑えた木目を確認。方位磁針箱と革本を紙の外へ移した版で F17 → F18 は `0.0 / 0.0 / 0.0 px`・SSIM `0.984790`。全 15 枚と補助ボードは最終描画で検証する。 [検証記録 §12](v4-qa/s04_workshop_to_pad/review.md#12-設計図の向きと天板の木目qa_v40_4)
+- **2026-12-10 時点の現在地（`qa_v40_4`・静止画の承認待ち）** — `origin/develop` の `b26c7ac` を起点に、Terra 6.1 High が設計図を研究者に正対させ、既存天板に仕上げた木の控えめな木目を付けた（修正コード `09022ee`）。全 15 枚と補助ボード 10 点を Sol 6.2 Max が目視し PASS。素材 63 件は SHA-256 照合済み。`S04_CHARACTER=v40`、`S04_QA_REQUIRE_GLINT=0.47` を付けた Colab L4 `v40_4_final2` で、Scene 3 → 4 の SSIM は `0.972236`、F17 → F18 は軸・先端・根元が各 `0.0 px`、SSIM `0.984789`。セッション停止後にアクティブ 0 件を確認した。 [前後比較](v4-qa/s04_workshop_to_pad/qa_v40_4/board_before_after.jpg) ／ [検証記録 §12](v4-qa/s04_workshop_to_pad/review.md#12-設計図の向きと天板の木目qa_v40_4)
+- **再開手順** — まず `qa_v40_4` の図面の向きと木目の濃さについてユーザー判断を確認する。静止画承認後、動画側での月光の道の 2 状態の扱い（§10-10）を決め、`720p × 12fps` 試写を検品する。`1080p × 24fps` マスターは試写の確認後。
 - **2026-12-10 の引き継ぎ時点（`qa_v40_3`）**: 最新の静止画は **`qa_v40_3`**（全 15 枚と補助ボード、develop `c48f375` に push 済み）。ユーザーの修正指示 4 点（F14 の右腕を肩幅に・F16 の両腕バランス・紙のくすみ・机の小物 8 点）を反映済みで、ユーザーに提示した。ユーザーの追加指示を上段の `qa_v40_4` 着手欄へ記録した。理由と実測は [検証記録 §11](v4-qa/s04_workshop_to_pad/review.md#11-ユーザー修正指示-4-点への対応qa_v40_3全-15-枚補助ボード統括の目視確認待ち)、前後比較は [board_before_after](v4-qa/s04_workshop_to_pad/qa_v40_3/board_before_after.jpg)。独立 Opus 5.5 レビューはトークン節約のためユーザー方針で省略し、統括の目視確認だけでユーザーへ返している。**統括が把握している残差**: (a) F14 の右手は人物の腕が短く絵コンテの位置まで届かない（腕を伸ばすのは人物の改変なので要相談）、(b) F14 の右肘・袖が f=92〜100 に天板へ最大 24 mm 沈む（どのカメラにも映らない。直すなら右肘目標を約 2.5 cm 上げる）、(c) F16 の左手が「STA 2184.0」の一部を隠す、(d) F16 の紙がランプ光で黄土色に寄る（`BP_PAPER_TINT` 1 定数で調整可）、(e) 寄り（CU1・CU5）で髪がまだ彫刻的に硬い（直すならメッシュ側）、(f) 虫眼鏡の柄が F16 で髪に接する（髪の陰で見えない）、(g) 机の補助光 `WS_Light_DeskFill` / `WS_Light_DeskGlint` は動画での見え方が未確認。**動画の描画前に、Scene 3 → 4 の月光の道の光量がプロセスごとに 2 状態で変わる件（検証記録 §10-10）への対処を決める**（静止画は `S04_QA_REQUIRE_GLINT=0.47` で明るい状態が出るまでリトライ。動画スクリプトには未実装）。素材（鉛筆 v3・発射塔 v2 / v2 open・机の小物 8 点を含む 63 ファイル）は Drive の tripo_blender に保存・照合済み。`qa_v40_3` の静止画そのものは Drive 未保存（develop にはある）。動画（`720p × 12fps` / `1080p × 24fps`）は**静止画承認まで描画しない**。
 - 研究者モデル: `S04_CHARACTER=v40`（既定）。読込・シェーダーは `tools/previs_onecut/v4/s04_von_braun_v40.py`。
   - 素材の入手元は [Google Drive char_von_braun_v40](https://drive.google.com/drive/folders/1ZUwUcHhsfcce2ugRGmSERkrG45wSk8lp)（FBX＋65 ボーンのリグ＋`.fbm/` 内の 8K RGB と 4K Normal / Roughness / Metallic）。Git 管理外なので `tools/previs_onecut/assets/tripo_blender/char_von_braun_v40/` に配置する。
@@ -85,7 +85,7 @@
 - Colab は `colab upload` と `colab exec -f script.py` を分けて実行する。作業を区切るときは GPU セッションを必ず停止し、`No active sessions found on server.` を確認する。
 - Flutter 領域（`lib/`, `test/`, `pubspec.yaml`, `assets/`）とルートの作業ツリーにある未コミット変更には触れない。
 
-### 新しいエージェント向けのコピペ用の開始文（2026-12-10 更新・`qa_v40_3` からの修正）
+### `qa_v40_3` から修正を始めた際の開始文（2026-12-10 の記録）
 
 ```text
 Dear Mars の OP Scene 4 を引き継いでください。会話と記録は日本語でお願いします。
