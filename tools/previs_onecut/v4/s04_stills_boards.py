@@ -9,6 +9,9 @@ Output: the published still set and the four review boards in --out-dir:
           board_transition.jpg              1920x720  f=331 332 344 351 358 404 (3 x 2 panels), SSIM label on f=332
           board_extras.jpg                  1280x720  EX1..EX4 (2 x 2 panels of 640x360)
           compare_s03_end_vs_s04_start.jpg  1920x360  Scene 3 last frame | Scene 4 f=001 | 5x difference
+          board_props.jpg                   1920x720  qa_v40_3 desk props: pr_back, pr_front, pr_top (QA cameras) over kf_14, kf_15, kf_16   (only when pr_* exist)
+          board_arms.jpg                    1280x720  qa_v40_3 arm layout: overhead ov14 / ov16 above kf_14 / kf_16, with the spread metrics   (only when ov14 / ov16 exist)
+          board_before_after.jpg            1920x1440 storyboard | previous set (--before-dir) | this set for F14 / F15 / F16 / F17   (only with --before-dir)
           s03_to_s04_seam_metrics.json, f331_to_f332_seam_metrics.json, qa_manifest.json (copy, with the published file names)
 
 Seam metric method (identical to the one that produced the recorded 0.958505 of qa_v40_1, reproduced to 6 digits on the old frames):
@@ -16,7 +19,8 @@ Seam metric method (identical to the one that produced the recorded 0.958505 of 
   resized with PIL LANCZOS), SSIM = uniform 11x11 window, symmetric border handling (scipy.ndimage.uniform_filter default), population
   covariance, C1 = 0.01^2, C2 = 0.03^2, mean over the whole region; PSNR / MAE on the same luma; delta_luma_pct = (mean_b - mean_a) / mean_a.
 
-    python3 tools/previs_onecut/v4/s04_stills_boards.py --render-dir <run dir> --out-dir docs/opening-previs/v4-qa/s04_workshop_to_pad/qa_v40_2
+    python3 tools/previs_onecut/v4/s04_stills_boards.py --render-dir <run dir> --out-dir docs/opening-previs/v4-qa/s04_workshop_to_pad/qa_v40_3
+        --before-dir docs/opening-previs/v4-qa/s04_workshop_to_pad/qa_v40_2
 """
 from __future__ import annotations
 
@@ -247,6 +251,63 @@ def board_blink_strip(out: Path, render_dir: Path, metrics: dict) -> Path | None
     return path
 
 
+def board_props(out: Path, render_dir: Path, renders: dict[str, Path]) -> Path | None:
+    """qa_v40_3 desk props: the three QA cameras (far band, front-left, straight above) over the delivered F14 / F15 / F16."""
+    top = [("pr_back", "PR_BACK: far band from the front-left (f=92)"), ("pr_front", "PR_FRONT: front-left corner (f=256)"), ("pr_top", "PR_TOP: from straight above (f=92)")]
+    bottom = [("kf_14", "F14 (f=92)"), ("kf_15", "F15 (f=172)"), ("kf_16", "F16 (f=256)")]
+    if not all((render_dir / f"{k}.png").exists() for k, _ in top):
+        return None
+    canvas = Image.new("RGB", (TILE[0] * 3, TILE[1] * 2), NAVY)
+    for i, (key, label) in enumerate(top):
+        canvas.paste(tile(Image.open(render_dir / f"{key}.png")), (i * TILE[0], 0))
+        chip(canvas, (i * TILE[0] + 6, 6), label)
+    for i, (key, label) in enumerate(bottom):
+        canvas.paste(tile(Image.open(renders[key])), (i * TILE[0], TILE[1]))
+        chip(canvas, (i * TILE[0] + 6, TILE[1] + 6), label)
+    path = out / "board_props.jpg"
+    save_jpg(canvas, path)
+    return path
+
+
+def board_arms(out: Path, render_dir: Path, renders: dict[str, Path], metrics: dict) -> Path | None:
+    """qa_v40_3 arm layout: overhead cameras above the delivered F14 / F16, labelled with the elbow / wrist spread over the shoulder width."""
+    if not all((render_dir / f"{k}.png").exists() for k in ("ov14", "ov16")):
+        return None
+    pose = metrics.get("pose", {})
+
+    def label(f: str) -> str:
+        sp = pose.get(f, {}).get("spread_over_shoulder", {})
+        bend = pose.get(f, {}).get("wrist_bend_deg", {})
+        return f"elbow {sp.get('elbow_lateral', '?')}x / wrist {sp.get('wrist_lateral', '?')}x shoulder, bend L {bend.get('L', '?')} / R {bend.get('R', '?')} deg"
+
+    canvas = Image.new("RGB", (TILE[0] * 2, TILE[1] * 2), NAVY)
+    for i, (key, ov, f, title) in enumerate((("kf_14", "ov14", "92", "F14"), ("kf_16", "ov16", "256", "F16"))):
+        canvas.paste(tile(Image.open(render_dir / f"{ov}.png")), (i * TILE[0], 0))
+        chip(canvas, (i * TILE[0] + 6, 6), f"{title} from above (f={f})")
+        canvas.paste(tile(Image.open(renders[key])), (i * TILE[0], TILE[1]))
+        chip(canvas, (i * TILE[0] + 6, TILE[1] + 6), f"{title}: {label(f)}", 12)
+    path = out / "board_arms.jpg"
+    save_jpg(canvas, path)
+    return path
+
+
+def board_before_after(out: Path, before_dir: Path, renders: dict[str, Path]) -> Path | None:
+    """storyboard | previous published set | this set, for the four frames the qa_v40_3 changes touch (arms F14 / F16, paper F15 / F16 / F17, props)."""
+    rows = [("kf_14", "frame_14_window_pullback_workshop.png", "F14"), ("kf_15", "frame_15_engineer_drafting_blueprint.png", "F15"),
+            ("kf_16", "frame_16_camera_rising_over_desk.png", "F16"), ("kf_17", "frame_17_white_blueprint_overhead.png", "F17")]
+    canvas = Image.new("RGB", (TILE[0] * 3, TILE[1] * len(rows)), NAVY)
+    for r, (key, sb_name, title) in enumerate(rows):
+        before = before_dir / f"{key}_{SLUGS[key]}.png"
+        if not before.exists():
+            return None
+        for c, (src, label) in enumerate(((STORYBOARD_DIR / sb_name, f"{title}  storyboard v4"), (before, f"{title}  before ({before_dir.name})"), (renders[key], f"{title}  after"))):
+            canvas.paste(tile(Image.open(src)), (c * TILE[0], r * TILE[1]))
+            chip(canvas, (c * TILE[0] + 6, r * TILE[1] + 6), label)
+    path = out / "board_before_after.jpg"
+    save_jpg(canvas, path)
+    return path
+
+
 def seam_s03_s04(out: Path, s04_f001: Path) -> dict:
     size = (1280, 720)
     a = load_rgb01(S03_LAST, size)     # Scene 3 last frame (1080p) -> 1280x720, LANCZOS (same as the recorded qa_v40_1 value)
@@ -333,7 +394,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--render-dir", required=True, type=Path)
     ap.add_argument("--out-dir", required=True, type=Path)
-    ap.add_argument("--label", default="qa_v40_2")
+    ap.add_argument("--label", default="qa_v40_3")
+    ap.add_argument("--before-dir", type=Path, default=None, help="previous published set (e.g. qa_v40_2): adds board_before_after.jpg")
     ap.add_argument("--selftest", action="store_true", help="reproduce the recorded qa_v40_1 S03->S04 seam metrics from the old frames and exit")
     args = ap.parse_args()
     if args.selftest:
@@ -355,6 +417,12 @@ def main() -> int:
         paths.append(strip)
     if qa_metrics:
         shutil.copyfile(qa_metrics_path, out / "qa_metrics.json")
+    extras = [board_props(out, args.render_dir, renders), board_arms(out, args.render_dir, renders, qa_metrics)]
+    if args.before_dir is not None:
+        extras.append(board_before_after(out, args.before_dir, renders))
+    for extra in extras:
+        if extra is not None:
+            paths.append(extra)
     if all(k in renders for k in ("f331", "f332", "f344", "f351", "f358")):
         paths.append(board_transition(out, renders, ssim_val))
     if "f001" in renders:

@@ -73,14 +73,14 @@ DESK_FILL_TARGET = (-0.60, 0.66, DESK_TOP_Z)
 DESK_FILL_SIZE = (1.30, 1.00)
 DESK_FILL_SPREAD_DEG = 84.0
 DESK_FILL_COLOR = (1.0, 0.72, 0.42)
-DESK_FILL_ENERGY = 6.0
+DESK_FILL_ENERGY = 12.0   # W; the Colab scan (trial3: x0 / x1 / x2.5 of 6 W) kept the chiaroscuro at x2 and still lifts the far band, the protractor and the set squares
 # a small glossy-visible kicker that only the glass / acrylic / metal props receive: the room lights are all hidden from glossy rays, so without it the lenses,
 # the ink bottle and the set-square edges would have no specular highlight at all
 DESK_GLINT_POS = (-0.30, 0.10, DESK_TOP_Z + 0.55)
 DESK_GLINT_TARGET = (-0.55, 0.80, DESK_TOP_Z + 0.03)
 DESK_GLINT_SIZE = 0.10
 DESK_GLINT_COLOR = (1.0, 0.86, 0.64)
-DESK_GLINT_ENERGY = 1.5
+DESK_GLINT_ENERGY = 4.5   # W (trial3: a x1 / x3 scan of 1.5 W showed the highlights only at x3 on the lens rims and the set-square edges)
 DESK_GLINT_PROPS = ("WS_Tripo_SetSquares", "WS_Tripo_RoundSpectacles", "WS_Tripo_MagnifyingGlass", "WS_Tripo_InkBottle", "WS_Tripo_DraftingCompass", "WS_Tripo_Protractor")
 
 # Scene 4 drafting pencil (prop_drafting_pencil_v3_4k.glb) in canonical pencil space: tip at the origin, shaft along +Z.

@@ -234,6 +234,32 @@ def _measure_frame(info: dict[str, Any], f: int, *, set_frame: bool = True) -> d
         rec["elbow_mesh_minZ_above_desk_m"] = round(min(zs) - z0 - DESK_Z, 4) if zs else None
     finally:
         eo.to_mesh_clear()
+    # lowest evaluated vertex of each whole arm (upper arm + forearm groups, weight > 0.30), relative to the desk top: < 0 = the sleeve sinks into the desk
+    eo3 = body.evaluated_get(deps)
+    me3 = eo3.to_mesh()
+    try:
+        mw3 = eo3.matrix_world
+        arm_min: dict[str, float | None] = {}
+        arm_where: dict[str, Any] = {}
+        arm_in_desk: dict[str, Any] = {}
+        mwl = root_inv @ mw3   # evaluated body -> Workshop_Root local
+        for side in ("L", "R"):
+            ids = {body.vertex_groups[n].index for n in (f"{side}_Upperarm", f"{side}_Forearm") if n in body.vertex_groups}
+            pts3 = [mwl @ me3.vertices[v.index].co for v in body.data.vertices if any(g.group in ids and g.weight > 0.30 for g in v.groups)]
+            if not pts3:
+                arm_min[side] = None
+                continue
+            low = min(pts3, key=lambda q: q.z)
+            arm_min[side] = round(low.z - DESK_Z, 4)
+            arm_where[side] = [round(c, 3) for c in low]
+            # arm vertices inside the desk-top footprint (x -1.38..0.52, y 0..1.24) below the desk top: the only sinking a camera could ever see
+            inside = [q for q in pts3 if -1.38 <= q.x <= 0.52 and 0.0 <= q.y <= 1.24 and q.z < DESK_Z - 0.0005]
+            arm_in_desk[side] = {"verts": len(inside), "deepest_m": round(max((DESK_Z - q.z for q in inside), default=0.0), 4)}
+        rec["arm_mesh_minZ_above_desk_m"] = arm_min
+        rec["arm_mesh_lowest_local_xyz"] = arm_where
+        rec["arm_verts_inside_desk_top"] = arm_in_desk
+    finally:
+        eo3.to_mesh_clear()
     # desk penetration of the whole evaluated body: vertices inside the desk-top slab (x -1.38..0.52, y 0..1.24, z 0.724..0.78) or the
     # apron (x -1.33..0.47, y 0.06..1.18, z 0.59..0.724). Workshop_Root-local numbers of s04_workshop (WS_Desk_Top / WS_Desk_Apron).
     eo2 = body.evaluated_get(deps)
@@ -339,6 +365,35 @@ def _props_metrics(info: dict[str, Any], pose: dict[str, Any]) -> dict[str, Any]
                 hand[f"{f}{side}"] = round(float(np.sqrt(((v[:, :2] - w) ** 2).sum(axis=1)).min()), 3)
         rec["nearest_wrist_xy_m"] = hand
         out["props"][name] = rec
+    # clearance to the drafting pencil and the brass ruler (vertex to vertex, 3D) at the keyframes: the props are far from every hand / pencil path
+    scene = bpy.context.scene
+    try:
+        from mathutils.kdtree import KDTree
+
+        def kd_of(pts: np.ndarray, step: int) -> Any:
+            sub = pts[::step]
+            kd_ = KDTree(len(sub))
+            for i, p in enumerate(sub):
+                kd_.insert(Vector((float(p[0]), float(p[1]), float(p[2]))), i)
+            kd_.balance()
+            return kd_
+
+        far: dict[str, Any] = {}
+        for f in (92, 172, 256, 328):
+            scene.frame_set(f)
+            bpy.context.view_layer.update()
+            inv_f = ws["root"].matrix_world.inverted()
+            for label, obj in (("pencil", ws.get("pencil")), ("ruler", ws.get("ruler"))):
+                if obj is None:
+                    continue
+                kd_ = kd_of(_object_vertices_local(obj, inv_f), 8)
+                far[f"{label}_f{f}"] = round(min(
+                    kd_.find(Vector((float(p[0]), float(p[1]), float(p[2]))))[2]
+                    for v in verts.values() for p in v[:: max(1, len(v) // 4000)]
+                ), 3)
+        out["min_dist_to_pencil_ruler_m"] = far
+    except Exception as exc:  # metrics only
+        _log(f"[QA] pencil / ruler clearance skipped: {exc}")
     # compass <-> slide rule: the closest pair of vertices (3D)
     slide = bpy.data.objects.get("WS_Forma_SlideRule")
     comp = verts.get("WS_Tripo_DraftingCompass")
