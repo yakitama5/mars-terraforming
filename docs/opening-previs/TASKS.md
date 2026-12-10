@@ -133,6 +133,7 @@
 - [ ] **Scene 4（Frame 14〜18、51.5〜69.5 秒）— `qa_v40_5` 静止画 PASS・720p 試写の制作中**
   - **今回の起点** — `origin/develop` の `a27f1c8`、作業ブランチ `codex/opening-scene4-v40-5`。Terra 6.1 High が作業し、Sol 6.2 Max がレビューする。作業ツリーの既存素材 63 件の SHA-256 照合を再実施。
   - **最終静止画** — `v40_5_final1` の 15 枚・11 ボードは Sol 6.2 Max のレビュー PASS。Scene 3→4 の SSIM `0.972231`、F17→F18 は軸・先端・根元 `0.0 px`・`f331→f332` SSIM `0.984962`。描画後に Colab を停止し、アクティブ 0 件を確認した。 [検証記録 §13](v4-qa/s04_workshop_to_pad/review.md#13-付属品図面と確認用試写qa_v40_5)
+  - **試写の接続調整** — 16 spp の試写冒頭は Scene 3 終端との SSIM `0.962170` だったため中断。冒頭と切り替え周辺を静止画と同等の品質設定に上げて再計測する。 [検証記録 §13-6](v4-qa/s04_workshop_to_pad/review.md#13-6-12fps-試写の描画条件)
   - **前回（`qa_v40_4`）の起点** — `codex/opening-scene4-v40-4`、`origin/develop` の `b26c7ac`。設計図の向きと天板の木目を修正。
   - **`qa_v40_4` の最終確認** — 全 15 枚とボード 10 点は統括 PASS。F17 → F18 は軸・先端・根元 `0.0 px`、`f331 → f332` の SSIM `0.984789`、Scene 3 → 4 は `0.972236`。 [検証記録 §12](v4-qa/s04_workshop_to_pad/review.md#12-設計図の向きと天板の木目qa_v40_4)
   - **初回の作業ブランチと基点**: `codex/opening-scene4` / `6b44ebf`（`origin/develop`）

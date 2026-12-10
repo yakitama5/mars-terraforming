@@ -21,7 +21,22 @@ sys.path.insert(0, str(PREVIS_ROOT))
 import bpy  # type: ignore[import-not-found]  # noqa: E402
 from v4.blender_common import reset_scene  # noqa: E402
 from v4.scenes.s04_workshop_to_pad import build_scene  # noqa: E402
-from v4.s04_stills_qa import _glint_luma  # noqa: E402
+from v4.s04_stills_qa import _configure_render, _glint_luma  # noqa: E402
+
+
+def _quality_for_frame(frame: int) -> tuple[int, float, str]:
+    """Match still quality around both joins, easing toward the ordinary preview profile."""
+    if frame <= 31 or 303 <= frame <= 351:
+        return 96, 0.01, 'ACCURATE'
+    if 31 < frame < 63:
+        weight = (63 - frame) / 32
+    elif 271 < frame < 303:
+        weight = (frame - 271) / 32
+    elif 351 < frame < 383:
+        weight = (383 - frame) / 32
+    else:
+        weight = 0.0
+    return round(16 + 80 * weight), 0.04 - 0.03 * weight, 'ACCURATE' if weight else 'FAST'
 
 
 def main() -> None:
@@ -50,6 +65,11 @@ def main() -> None:
     selected = {1, 91, 171, 255, 331, 333, 403, 431}
     for f in range(1, 433, 2):
         png = frames / f'frame_{f:04d}.png'
+        samples, adaptive, prefilter = _quality_for_frame(f)
+        _configure_render(scene, (1280, 720), samples)
+        scene.cycles.adaptive_threshold = adaptive
+        if hasattr(scene.cycles, 'denoising_prefilter'):
+            scene.cycles.denoising_prefilter = prefilter
         scene.frame_set(f)
         scene.render.filepath = str(png)
         bpy.ops.render.render(write_still=True)
@@ -64,7 +84,7 @@ def main() -> None:
                 os._exit(3)
         if f in selected:
             shutil.copy2(png, out / f'f{f:03d}.png')
-        print(f'[PREVIEW] rendered {f}/431', flush=True)
+        print(f'[PREVIEW] rendered {f}/431 samples={samples}', flush=True)
     clip = out / 'dear_mars_scene4_720p_12fps_previs.mp4'
     subprocess.run(['ffmpeg', '-y', '-framerate', '12', '-pattern_type', 'glob', '-i', str(frames / 'frame_*.png'),
                     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-movflags', '+faststart', str(clip)], check=True)
