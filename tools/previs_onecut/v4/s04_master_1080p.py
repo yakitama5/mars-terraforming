@@ -38,6 +38,32 @@ def _quality_for_frame(frame: int) -> tuple[int, float]:
     return round(48 + 48 * weight), 0.015 - 0.005 * weight
 
 
+def _ocean_blur_weight(frame: int) -> float:
+    """Keep the native 1080 sea-to-previous-scene join soft, then ease to zero."""
+    if frame <= 16:
+        return 1.0
+    if frame >= 32:
+        return 0.0
+    t = (frame - 16) / 16.0
+    return 1.0 - t * t * (3.0 - 2.0 * t)
+
+
+def _smooth_opening_ocean(path: Path, frame: int) -> None:
+    """Filter only the lower sea on this rendered RGB frame, never replace a frame."""
+    weight = _ocean_blur_weight(frame)
+    if weight <= 0.0:
+        return
+    tmp = path.with_name(path.stem + '.ocean.png')
+    # The mask is zero above y=648, ramps to one by y=700, and is applied in
+    # 1080p RGB. A single smooth temporal weight avoids a visible transition.
+    mask = f'{weight:.9f}*clip((Y-648)/52,0,1)'
+    expr = f'A*(1-{mask})+B*{mask}'
+    filt = f"[0:v]format=gbrp,split=2[raw][copy];[copy]gblur=sigma=1.3[blur];[raw][blur]blend=all_expr='{expr}'[out]"
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(path), '-filter_complex', filt,
+                    '-map', '[out]', '-frames:v', '1', str(tmp)], check=True)
+    os.replace(tmp, path)
+
+
 def _glint_luma_1080(path: Path) -> float | None:
     """Same normalized f001 moon-road region as the 720p gate, on the native PNG."""
     img = bpy.data.images.load(str(path), check_existing=False)
@@ -60,6 +86,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument('--tripo-dir', required=True)
     parser.add_argument('--out', required=True)
+    parser.add_argument('--join-test', action='store_true', help='render only the opening join and fade checks; do not encode a master')
     opt = parser.parse_args(args)
     for tool in ('ffmpeg', 'ffprobe'):
         if shutil.which(tool) is None:
@@ -81,10 +108,11 @@ def main() -> None:
         raise RuntimeError('unexpected Scene 4 master profile')
     (out / 'endpoint.json').write_text(json.dumps(info['endpoint'], indent=2) + '\n')
     (out / 'match_cut_metrics.json').write_text(json.dumps(info['match_metrics'], indent=2) + '\n')
-    selected = {1, 39, 40, 46, 47, 60, 61, 72, 73, 92, 110, 138, 139, 140, 144, 145,
+    selected = {1, 16, 31, 32, 33, 39, 40, 46, 47, 60, 61, 72, 73, 92, 110, 138, 139, 140, 144, 145,
                 150, 154, 155, 172, 256, 280, 290, 300, 304, 328, 331, 332, 404, 432}
     hashes = []
-    for f in range(1, 433):
+    frame_numbers = (1, 16, 31, 32, 33) if opt.join_test else range(1, 433)
+    for f in frame_numbers:
         png = frames / f'frame_{f:04d}.png'
         samples, adaptive = _quality_for_frame(f)
         _configure_render(scene, (1920, 1080), samples)
@@ -95,20 +123,33 @@ def main() -> None:
         scene.render.filepath = str(png)
         bpy.ops.render.render(write_still=True)
         if f == 1:
-            shutil.copy2(png, out / 'f001.png')
+            shutil.copy2(png, out / 'f001_raw.png')
             luma = _glint_luma_1080(png)
             print(f'[MASTER GLINT] f001={luma} threshold={threshold}', flush=True)
-            (out / 'glint.json').write_text(json.dumps({'frame': 1, 'luma': luma, 'threshold': threshold,
-                'resolution': [1920, 1080], 'region_xyxy': [780, 660, 1200, 1080]}, indent=2) + '\n')
             if luma is None or not math.isfinite(luma) or luma < threshold:
+                (out / 'glint.json').write_text(json.dumps({'frame': 1, 'raw_luma': luma, 'threshold': threshold,
+                    'resolution': [1920, 1080], 'region_xyxy': [780, 660, 1200, 1080]}, indent=2) + '\n')
                 print('[MASTER GLINT] dim or unreadable: stop and start a fresh process', flush=True)
                 sys.stdout.flush()
                 sys.stderr.flush()
                 os._exit(3)
-        if f in selected and f != 1:
+        if opt.join_test and f in (16, 31, 32, 33):
+            shutil.copy2(png, out / f'f{f:03d}_raw.png')
+        _smooth_opening_ocean(png, f)
+        if f == 1:
+            output_luma = _glint_luma_1080(png)
+            (out / 'glint.json').write_text(json.dumps({'frame': 1, 'raw_luma': luma, 'output_luma': output_luma,
+                'threshold': threshold, 'resolution': [1920, 1080], 'region_xyxy': [780, 660, 1200, 1080]}, indent=2) + '\n')
+            if output_luma is None or not math.isfinite(output_luma) or output_luma < threshold:
+                raise RuntimeError('filtered first frame failed the moon-glint check')
+        if f in selected:
             shutil.copy2(png, out / f'f{f:03d}.png')
         hashes.append(hashlib.sha256(png.read_bytes()).hexdigest())
         print(f'[MASTER] rendered {f}/432 samples={samples} adaptive={adaptive:.5f}', flush=True)
+    if opt.join_test:
+        (out / 'join_test.json').write_text(json.dumps({'frames': list(frame_numbers), 'sigma': 1.3,
+            'fade_frames': [16, 32], 'region_y': [648, 700]}, indent=2) + '\n')
+        return
     (out / 'source_frame_sha256.json').write_text(json.dumps(hashes, indent=2) + '\n')
     clip = out / 'dear_mars_scene4_1080p_24fps_clean.mp4'
     subprocess.run(['ffmpeg', '-y', '-framerate', '24', '-start_number', '1', '-i', str(frames / 'frame_%04d.png'),

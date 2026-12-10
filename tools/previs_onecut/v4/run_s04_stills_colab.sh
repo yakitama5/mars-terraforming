@@ -272,7 +272,7 @@ cfg_path = root / (RUN + ".cfg.json")
 def same_master_config():
     try:
         saved = json.loads(cfg_path.read_text())
-        return saved.get("mode") == "master" and saved.get("run") == RUN
+        return all(saved.get(key) == CFG[key] for key in ("mode", "run", "env", "args", "code_root"))
     except (OSError, ValueError, AttributeError):
         return False
 alive = subprocess.run(["pgrep", "-f", "s04_worker.py"], capture_output=True, text=True).stdout.split()
