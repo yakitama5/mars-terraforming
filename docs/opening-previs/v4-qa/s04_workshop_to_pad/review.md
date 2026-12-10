@@ -1,11 +1,11 @@
 # Dear Mars OP Scene 4（`s04_workshop_to_pad`）検証記録
 
-- **記録日**: 2026-12-08
+- **初回記録日** — 2026-12-08
 - **対象シーン**: `s04_workshop_to_pad`（絵コンテ Frame 14〜18、全編 51.5〜69.5 秒、**18.0 秒・24fps 基準 432 コマ**・Block A 連続ワンカメラ終端）
 - **作業ブランチ / worktree**: `codex/opening-scene4`（`.previs_colab_dist/worktrees/dear-mars-scene4`）
 - **着手基点コミット**: `6b44ebf`（`origin/develop`）
 - **最新の節** — [§15 Scene 4 マスターの制作](#15-scene-4-マスターの制作)。改版の静止画・再試写は [§14](#14-試写を受けたカメラと製図動作の修正qa_v40_6)。
-- **現在ステータス（2026-12-11）** — `qa_v40_6` の再試写をユーザーが承認。1080p・24fps マスターを制作中。
+- **現在ステータス（2026-12-11）** — `qa_v40_6` の再試写をユーザーが承認。1080p・24fps マスターが完成し、独立検証 PASS。Colab 停止済み。 [完成動画（Drive）](https://drive.google.com/file/d/1eF4XwE_jQJi-xPr9r1bjD2KeKiUpxivl/view?usp=drivesdk)
 
 ---
 
@@ -813,7 +813,7 @@ Sol 6.2 Max は同じ SHA-256 の配布予定 MP4 を独立にデコードし、
 
 ### 15-2. マスターの描画条件
 
-Colab L4 で `1920×1080・24fps` の `f001〜f432` を描画し、H.264・CRF 14・`yuv420p`・`+faststart` のクリーン版を制作する。通常は 48 spp、冒頭 `f001〜f031` とマッチカットの前後 `f303〜f351` は 96 spp。前後の 32 コマでサンプル数と適応閾値をなだらかにつなぐ。先頭の実画像で月光の道の輝度を確認し、同じ Blender プロセスで全編を描画する。 `S04_CHARACTER=v40`、`S04_QA_REQUIRE_GLINT=0.47`。
+Colab L4 で `1920×1080・24fps` の `f001〜f432` を描画した。初版は H.264・CRF 14・`yuv420p`・`+faststart`。採用書き出しは §15-7 に記載する。通常は 48 spp、冒頭 `f001〜f031` とマッチカットの前後 `f303〜f351` は 96 spp。前後の 32 コマでサンプル数と適応閾値をなだらかにつないだ。先頭の実画像で月光の道の輝度を確認し、同じ Blender プロセスで全編を描画した。 `S04_CHARACTER=v40`、`S04_QA_REQUIRE_GLINT=0.47`。
 
 初回起動は `S04_CHARACTER=v40 S04_ENV="S04_QA_REQUIRE_GLINT=0.47" bash tools/previs_onecut/v4/run_s04_stills_colab.sh master v40_6_master1`。MP4 を全コマデコードし、フレーム時刻・解像度・尺・固有コマ数、両接続、右拳と製図の動きを確認する。
 
@@ -827,7 +827,7 @@ Colab L4 で `1920×1080・24fps` の `f001〜f432` を描画し、H.264・CRF 1
 
 ### 15-4. 本描画の先頭確認
 
-実行ソースは `94ebd61f6142202bd7ac891fa4d8bbff7231ea64`。制作コード ZIP の 77 件をこのコミットの内容と照合した。ZIP は `62,485,832 bytes`、SHA-256 `b78317f9b2c05f9d1fa9c4816e852a108d9df28018b5e55245fc82630bdd9148`。Drive の同じ値を確認した。 [制作コード ZIP（Drive）](https://drive.google.com/file/d/1gPkkJ1T4PjFGXeJ5Ib0j9bdofkgIG1mw/view?usp=drivesdk)
+描画ソースは `94ebd61f6142202bd7ac891fa4d8bbff7231ea64`。描画時の制作コード ZIP の 77 件をこのコミットの内容と照合した。描画時の ZIP は `62,485,832 bytes`、SHA-256 `b78317f9b2c05f9d1fa9c4816e852a108d9df28018b5e55245fc82630bdd9148`。現行の保管物は採用の書き出し条件に合わせた §15-7 の ZIP。
 
 `v40_6_master2 / master3` は先頭の月光 `0.440419` で、しきい値どおり自動終了した。`v40_6_master4` は同じ Blender プロセスの `f001` で補正前 `0.515981`、補正後 `0.515821`。上部 648 行の画素一致、Scene 3 終端との SSIM `0.972330`（ネイティブ）・`0.972309`（標準 720p）、平均輝度差 `−1.73%` を確認した。Sol 6.2 Max は実画像と計測を独立確認して冒頭を PASS と判定した。このプロセスでマスターの描画を継続する。
 
@@ -842,3 +842,24 @@ Colab L4 で `1920×1080・24fps` の `f001〜f432` を描画し、H.264・CRF 1
 `f256` の実 1080p を等倍で検品し、左肩越しの構図、木目、付属図面、左手で押さえた定規、右手の鉛筆を確認した。芯先の一部は指の影に入るため、紙との距離は既存の計測と連番で判断する。`f300` では手と長定規・鉛筆が画外に移り、主図面と付属図面を読める。720p 静止画 `v40_6_final1/f300.png` との SSIM は `0.991819`。
 
 同じマスタープロセスの生画像 `f331→f332` は SSIM `0.982238`（ネイティブ 1080p）・`0.983577`（標準 720p）。平均輝度差は `+0.16%`、投影軸・先端・根元は各 `0.0 px`。Sol 6.2 Max は実画像で図面上のロケット線と注記の切替を確認し、原画の接続を PASS とした。
+
+### 15-7. 採用マスターの検品と保管
+
+`v40_6_master4` の同じ 432 枚から、採用 MP4 を Colab L4 で書き出した。H.264 High、8 bit 4:2:0、CRF 8、BT.709 の色変換と sRGB の伝達特性、フルレンジ、`+faststart`、音声 0 ストリーム。Sol 6.2 Max は FFmpeg と macOS AVFoundation の両方で全 432 コマが固有で連続することを確認し、**PASS** とした。実 MP4 は `1920×1080・24fps・18.00 秒`、PTS は `0〜431/24 秒`。Drive からメタデータを読み戻し、サイズ `95,627,526 bytes` と SHA-256 `c2c5d7f29135c62a36324ec0011867117f3d7abf542a8d2f25a6c2613a1aff90` がローカルと一致した。 [完成動画（Drive）](https://drive.google.com/file/d/1eF4XwE_jQJi-xPr9r1bjD2KeKiUpxivl/view?usp=drivesdk)
+
+| 比較 | ネイティブ 1080p SSIM | 標準 720p 換算 SSIM |
+| --- | --- | --- |
+| Scene 3 終端の原画 → Scene 4 先頭の原画 | 0.972330 | 0.972309 |
+| Scene 3 終端の原画 → Scene 4 採用 MP4 の先頭 | 0.970733 | 0.970947 |
+| Scene 3 採用 MP4 の終端 → Scene 4 採用 MP4 の先頭 | 0.967188 | 0.968911 |
+| `f331→f332` 原画 | 0.982238 | 0.983577 |
+| `f331→f332` 初版 MP4 | 0.974299 | 0.978959 |
+| `f331→f332` 採用 MP4 | 0.978871 | 0.981336 |
+
+図面のロケットと実機の軸・先端・根元の投影誤差は各 `0.0 px`。採用版と初版の各コマの平均輝度差は最大 `0.001949`（0〜1）。AVFoundation と FFmpeg の代表 18 コマ間 SSIM は `0.998756` 以上。Scene 3 の実 MP4 との接続で全画面の平均輝度差は `−1.37%`。旧 Scene 3 の月光の道は終端の 1 コマで前コマより暗くなる。両マスターをデコードした実画像で月と水平線の位置を照合した。 [計測 JSON](master_1080p/master_decoded_verify.json) ／ [冒頭の比較](master_1080p/compare_s03_end_vs_s04_start.jpg)
+
+全編と等倍の実コマで、窓の反射、月を見る横顔、右拳と親指、定規の配置と固定、鉛筆の持ち上げ・描線、左肩越し、図面と発射台、日の出の終端を確認した。約 `12.0〜12.2 秒` では、左手が画角外になったあとに退く定規の先が一瞬だけ機体線に重なる。天板裏と胴・衣服の既存の重なりは画面から隠れる。画面に見える手・袖・道具の接触部も連続コマで目視した。 [完成 MP4 のコンタクトシート](master_1080p/master_contact_sheet.jpg) ／ [絵コンテ比較](master_1080p/compare_s04_workshop_to_pad.jpg)
+
+- **検証 ZIP** — `25,146,939 bytes`、SHA-256 `bc8a1965543239d0bb09b3bbb5ef71016ba0814e3b8fd3e2523da7ce00e40115`。キーフレーム `kf_14.png〜kf_18.png`、冒頭、切替の両原画、`scene4_last.png`、終端メタデータ、MP4 のフレーム検証、停止ログを収録。`s04_from_base.patch` を `deabd45` に適用できることを検証した。パッチの SHA-256 は `476985ec524e7e9bd4ba9a143f023674395685c2ecbfa88a4b6c5c6350d299f6`。 [検証 ZIP（Drive）](https://drive.google.com/file/d/113AqeP5YJTJEOmFqpxqkukU-V4uU-XVE/view?usp=drivesdk) ／ [終端の引き継ぎ](master_1080p/endpoint.json)
+- **制作コード ZIP** — 採用書き出しを再現する `35385c383424b91790827cdbed33997b90e09c9a`。収録 77 件は Git の内容と照合。`62,486,092 bytes`、SHA-256 `b391b460542cc517e38e11c8ce510f1e9701f0b13a1d376a7a68770f0572a05d`。 [制作コード ZIP（Drive）](https://drive.google.com/file/d/1gPkkJ1T4PjFGXeJ5Ib0j9bdofkgIG1mw/view?usp=drivesdk)
+- **停止と実施範囲** — 専用 Colab L4 を停止し、`No active sessions found on server.` を確認した。素材 66 件の SHA-256、Python 41 本とシェルの構文、ZIP の展開、ネイティブ PNG と MP4 のデコード、両接続、配布ファイルの Drive 上の SHA-256 を照合した。Flutter・iOS の検証は今回の制作範囲外。

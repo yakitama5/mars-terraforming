@@ -8,6 +8,8 @@
 
 - ユーザーは `qa_v40_6` の再試写 `v40_6_previs3` を承認した。今までの修正と成果物を最新の `develop` と Google Drive に反映し、`1920×1080・24fps` の動画を作る。既存の研究者 v40 と絵コンテ v4 を使い、手・衣服・道具の突き抜けと両接続をマスターで確認する。 [再試写（Drive）](https://drive.google.com/file/d/1rMJXBI-mMSxJiNkmFaKoGDWIwX0tSwLP/view?usp=drivesdk) ／ [マスター検証記録](opening-previs/v4-qa/s04_workshop_to_pad/review.md#15-scene-4-マスターの制作)
 
+- **制作結果** — `v40_6_master4` の 1080p・24fps・18 秒のマスターを完成。既存の演出を基に、冒頭の海面の反射を Scene 3 につながるよう `f032` まで調整した。独立レビューと Drive の SHA-256 一致、Colab 停止を確認した。 [完成動画（Drive）](https://drive.google.com/file/d/1eF4XwE_jQJi-xPr9r1bjD2KeKiUpxivl/view?usp=drivesdk) ／ [制作と検証](opening-previs/v4-qa/s04_workshop_to_pad/review.md#15-7-採用マスターの検品と保管)
+
 ## 2026-12-10〜11 — Scene 4 の試写を受けた追加修正
 
 - 月から室内へ引く途中でカメラを右に振り、月を眺めて顎に手を当てた研究者の顔を見せる。左肘が天板に接する位置は画角から外す。書き始めに従来の構図へ移り、左肩越しから図面へ寄る。
