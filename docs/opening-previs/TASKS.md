@@ -4,7 +4,7 @@
 
 ## Scene 4 の現在地
 
-`qa_v40_6` の再試写 `v40_6_previs3` をユーザーが 2026-12-11 に承認し、`develop`・Google Drive への反映と 1080p・24fps マスターの制作を依頼した。マスターの起点は、改版を反映した `origin/develop` の `deabd45`。素材 66 点の SHA-256 と Drive 台帳を照合した。マスターは `v40_6_master4` を描画中。実 1080p の先頭コマで Scene 3 との SSIM `0.972330` を確認。 窓の反射、頬杖、右手で鉛筆を拾うまでの実コマも統括確認済み。 [承認済み試写（Drive）](https://drive.google.com/file/d/1rMJXBI-mMSxJiNkmFaKoGDWIwX0tSwLP/view?usp=drivesdk) ／ [静止画・検証ボード（Drive）](https://drive.google.com/file/d/1-wencDA-DulRyvZvjGqHi5CYwtVQ_mvj/view?usp=drivesdk) ／ [マスター検証記録 §15](v4-qa/s04_workshop_to_pad/review.md#15-scene-4-マスターの制作)
+`qa_v40_6` の再試写 `v40_6_previs3` をユーザーが 2026-12-11 に承認し、`develop`・Google Drive への反映と 1080p・24fps マスターの制作を依頼した。マスターの起点は、改版を反映した `origin/develop` の `deabd45`。素材 66 点の SHA-256 と Drive 台帳を照合した。マスターは `v40_6_master4` を描画中。実 1080p の先頭コマで Scene 3 との SSIM `0.972330` を確認。 窓の反射、頬杖、製図動作の実コマを統括が確認済み。図面から実機への接続原画はネイティブ SSIM `0.982238`、投影誤差各 `0.0 px`。 [承認済み試写（Drive）](https://drive.google.com/file/d/1rMJXBI-mMSxJiNkmFaKoGDWIwX0tSwLP/view?usp=drivesdk) ／ [静止画・検証ボード（Drive）](https://drive.google.com/file/d/1-wencDA-DulRyvZvjGqHi5CYwtVQ_mvj/view?usp=drivesdk) ／ [マスター検証記録 §15](v4-qa/s04_workshop_to_pad/review.md#15-scene-4-マスターの制作)
 
 `qa_v40_6` は月を眺める横顔と右拳、左肘を外した構図、既存の本二冊、窓枠が見えた後の人物の反射を収録。左手で定規を固定し、右手で描線してから定規を退ける。Terra 6.1 High が制作し、Sol 6.2 Max が静止画 15 枚、補助ボード 13 点、通し試写を確認して PASS。左右の手・腕は `f92〜316` の 225 コマで天板への貫通ゼロ。静止画の Scene 3 → 4 の SSIM は `0.972240`、`f331→f332` は `0.984966`・投影誤差各 `0.0 px`。 [改版の検証 §14](v4-qa/s04_workshop_to_pad/review.md#14-試写を受けたカメラと製図動作の修正qa_v40_6)
 
