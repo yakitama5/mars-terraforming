@@ -8,7 +8,7 @@
 
 ### 現在地
 
-- 最新の静止画は **`qa_v40_3`（ユーザーの修正指示 4 点［F14 の右腕・F16 の両腕・紙のくすみ・机の小物 8 点］を実装済みの全 15 枚と補助ボード、[検証記録 §11](v4-qa/s04_workshop_to_pad/review.md#11-ユーザー修正指示-4-点への対応qa_v40_3全-15-枚補助ボード統括の目視確認待ち)。前後比較は [board_before_after](v4-qa/s04_workshop_to_pad/qa_v40_3/board_before_after.jpg)）**。その前段が `qa_v40_2`（人物・カメラ残作業 1〜5、[検証記録 §10](v4-qa/s04_workshop_to_pad/review.md#10-人物カメラ残作業-15-の実装qa_v40_2全-15-枚補助ボード統括の目視確認待ち)）。独立 Opus 5.5 レビューは、`qa_v40_2` へのユーザー方針（2026-12-10）で省略し（`qa_v40_3` 用の別指示は受けていない）、統括の目視確認 → ユーザーの静止画確認の順。`qa_v40_3` のコード差分（光量の調整・QA 道具・ボード）と画像・JSON は、統括の途中コミット `b7344d6` / `47301f5` の後も未コミット。**動画の描画前に、Scene 3 → 4 のハンドオーバーの月光の道の光量がプロセスごとに 2 状態で変わる件（検証記録 §10-10）への対処を決める。**その前の `qa_v40_1`（[検証記録](v4-qa/s04_workshop_to_pad/review.md)）へのユーザー評価は「かなり良くなってる」。動画（`720p × 12fps` / `1080p × 24fps`）は**まだ描画しない**（静止画承認待ち）。
+- **2026-12-10 時点の現在地（最新）**: 最新の静止画は **`qa_v40_3`**（全 15 枚と補助ボード、develop `c48f375` に push 済み）。ユーザーの修正指示 4 点（F14 の右腕を肩幅に・F16 の両腕バランス・紙のくすみ・机の小物 8 点）を反映済みで、ユーザーに提示した。ユーザーからは「まだ直したい点がある」との回答で、**具体的な修正指示は次の担当エージェントがユーザーから受け取る**（承認は未取得）。理由と実測は [検証記録 §11](v4-qa/s04_workshop_to_pad/review.md#11-ユーザー修正指示-4-点への対応qa_v40_3全-15-枚補助ボード統括の目視確認待ち)、前後比較は [board_before_after](v4-qa/s04_workshop_to_pad/qa_v40_3/board_before_after.jpg)。独立 Opus 5.5 レビューはトークン節約のためユーザー方針で省略し、統括の目視確認だけでユーザーへ返している。**統括が把握している残差**: (a) F14 の右手は人物の腕が短く絵コンテの位置まで届かない（腕を伸ばすのは人物の改変なので要相談）、(b) F14 の右肘・袖が f=92〜100 に天板へ最大 24 mm 沈む（どのカメラにも映らない。直すなら右肘目標を約 2.5 cm 上げる）、(c) F16 の左手が「STA 2184.0」の一部を隠す、(d) F16 の紙がランプ光で黄土色に寄る（`BP_PAPER_TINT` 1 定数で調整可）、(e) 寄り（CU1・CU5）で髪がまだ彫刻的に硬い（直すならメッシュ側）、(f) 虫眼鏡の柄が F16 で髪に接する（髪の陰で見えない）、(g) 机の補助光 `WS_Light_DeskFill` / `WS_Light_DeskGlint` は動画での見え方が未確認。**動画の描画前に、Scene 3 → 4 の月光の道の光量がプロセスごとに 2 状態で変わる件（検証記録 §10-10）への対処を決める**（静止画は `S04_QA_REQUIRE_GLINT=0.47` で明るい状態が出るまでリトライ。動画スクリプトには未実装）。素材（鉛筆 v3・発射塔 v2 / v2 open・机の小物 8 点を含む 63 ファイル）は Drive の tripo_blender に保存・照合済み。`qa_v40_3` の静止画そのものは Drive 未保存（develop にはある）。動画（`720p × 12fps` / `1080p × 24fps`）は**静止画承認まで描画しない**。
 - 研究者モデル: `S04_CHARACTER=v40`（既定）。読込・シェーダーは `tools/previs_onecut/v4/s04_von_braun_v40.py`。
   - 素材の入手元は [Google Drive char_von_braun_v40](https://drive.google.com/drive/folders/1ZUwUcHhsfcce2ugRGmSERkrG45wSk8lp)（FBX＋65 ボーンのリグ＋`.fbm/` 内の 8K RGB と 4K Normal / Roughness / Metallic）。Git 管理外なので `tools/previs_onecut/assets/tripo_blender/char_von_braun_v40/` に配置する。
   - FBX SHA-256: `6abaa6385fec4377d93622713c288c3a957b3c79c94350a830a52313fd5c8075`
@@ -83,16 +83,24 @@
 - Colab は `colab upload` と `colab exec -f script.py` を分けて実行する。作業を区切るときは GPU セッションを必ず停止し、`No active sessions found on server.` を確認する。
 - Flutter 領域（`lib/`, `test/`, `pubspec.yaml`, `assets/`）とルートの作業ツリーにある未コミット変更には触れない。
 
-### 新しいエージェント向けのコピペ用の開始文
+### 新しいエージェント向けのコピペ用の開始文（2026-12-10 更新・`qa_v40_3` からの修正）
 
 ```text
-Dear Mars の OP Scene 4 を再開してください。
-最新の origin/develop を起点に、docs/opening-previs/scene4_handoff.md の「2026-12-09 現在地と再開手順」と docs/opening-previs/TASKS.md を読んでから作業してください。
-研究者はユーザー作成の char_von_braun_v40（Google Drive: https://drive.google.com/drive/folders/1ZUwUcHhsfcce2ugRGmSERkrG45wSk8lp、S04_CHARACTER=v40）を使ってください。MPFB2 版には戻さないこと。
-人物の造形・構図は絵コンテ v4 が正で、Civilization VI OP は肌・材質・色調・明暗の参考に限ります。
-残作業 5 件（F14 のカメラワーク、もみあげの境界、毛束感、表情とまばたき、Tripo で鉛筆と赤い発射塔を作り直して差し替え）を、実装は Claude Sonnet 5.5（effort max）、レビューは Claude Opus 5.5（effort max）に任せ、あなたは統括と監修をしてください。
-まず全 15 枚の静止画（最新は qa_v40_3）で確認を依頼してください。ユーザーの承認が出るまで 720p × 12fps の試写も 1080p × 24fps のマスターも描画しないこと。
-現在地は TASKS.md に、レビュー結果と成果物は v4-qa/s04_workshop_to_pad/review.md に残してください。会話と記録は日本語でお願いします。
+Dear Mars の OP Scene 4 を引き継いでください。会話と記録は日本語でお願いします。
+最新の origin/develop を起点に、AGENTS.md、docs/opening-previs/scene4_handoff.md の「現在地と再開手順」（先頭の「2026-12-10 時点の現在地」）、docs/opening-previs/TASKS.md の Scene 4、docs/opening-previs/v4-qa/s04_workshop_to_pad/review.md の §10・§11 を読んでから作業してください。
+最新の静止画は qa_v40_3（docs/opening-previs/v4-qa/s04_workshop_to_pad/qa_v40_3/、全 15 枚と補助ボード）です。これに対する私の修正指示を次に書きます。
+
+【修正指示】
+（ここにユーザーの指摘を書く）
+
+前提と制約:
+- 研究者はユーザー作成の char_von_braun_v40（S04_CHARACTER=v40）。MPFB2 版には戻さない。人物の造形・構図は絵コンテ v4 が正で、Civilization VI OP は肌・材質・色調・明暗の参考に限る。
+- 素材は Git 管理外。Google Drive の tripo_blender フォルダ（render-inputs.md 参照）から tools/previs_onecut/assets/tripo_blender/ に置き、shasum -a 256 -c docs/opening-previs/tripo_blender.sha256（63 件）で照合してから使う。新しい素材を作ったら Drive にも保存し、sha256 と render-inputs.md を更新する。
+- 描画は Colab（colab CLI、L4）。upload と exec は分け、作業を区切るときは必ず stop して No active sessions を確認する。
+- F17→F18 マッチカット（axis/tip/bot 0.0 px、f331→f332 SSIM ≥ 0.98）と Scene 3→4 シーム（f=1、SSIM 約 0.972）を崩さない。月光の道の 2 状態ラッチがあるので、静止画は S04_QA_REQUIRE_GLINT=0.47 付きで描く。
+- トークン節約のため独立 Opus レビューは省略し、修正後の全 15 枚（qa_v40_4 として新しいディレクトリ）とボードを私に見せて確認を依頼すること。私の承認が出るまで 720p × 12fps の試写も 1080p × 24fps のマスターも描画しない。
+- 途中経過はこまめに develop に push し、現在地は TASKS.md と scene4_handoff.md、成果物と実測は review.md に残す。私の方針変更や評価は docs/project-memory.md にも反映する。
+- Flutter 領域（lib/, test/, pubspec.yaml, assets/）には触れない。
 ```
 
 ## コピペ用の開始文（初回着手時・旧）
