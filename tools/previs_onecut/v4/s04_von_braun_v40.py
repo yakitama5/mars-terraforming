@@ -51,8 +51,8 @@ V40_HAIR_ZONE_RINGS = 4
 # 58 deg forward lean left 2.9 cm. A lowered pelvis + moderate lean puts the elbow on the desk like the storyboard.
 V40_F14_SLOUCH_DZ = -0.085
 # frame offsets (after f_14) between which the armhole rim polys fade from hidden to visible while the left arm lowers
-RIM_FADE_START = 36
-RIM_FADE_END = 60
+RIM_FADE_START = 8
+RIM_FADE_END = 28
 V40_RIM_ATTR = "S04_Rim"              # face-corner colour (R = 1): vest armhole rim polys that poke through the sleeve while the arm is raised
 
 # Painted iris centres in the 8K atlas (measured by UV -> 3D lookup: IPD 6.4 cm, eye height 1.651 m at 1.78 m stature).
@@ -1266,12 +1266,11 @@ def build_v40_cornea_film(eng: dict[str, Any], *, dome_height: float = 0.0011) -
 
 BLINK_PULSE = (0.0, 0.30, 0.72, 1.0, 1.0, 0.78, 0.50, 0.25, 0.07, 0.0)   # frames 0..9 after the blink start (closes in 3, opens in 5: ~0.4 s)
 # Blink starts as (scene anchor, frame offset) so they follow the scene time definitions (spec.py / s04_workshop_to_pad.py, 24 fps):
-# f14 - 22 = 70 (the camera is far enough back to see the face), f14 + 20 = 112 (just before the gaze drops to the blueprint),
+# f14 - 22 = 70 (the camera is far enough back to see the face), f14 + 20 = 112 (after the gaze drops to the blueprint),
 # f15 + 26 = 198, f16 + 6 = 262, f17 - 24 = 304 (while he leans back): roughly one blink every 2-4 s, never during a keyframe frame.
 V40_BLINK_PLAN = (("f14", -22), ("f14", 20), ("f15", 26), ("f16", 6), ("f17", -24))
-# F14 window gaze -> blueprint gaze (iris translation, frames f14 + 26 .. f14 + 38 = 118 .. 130); head / neck follow with the pose keys
-# (f14 + 8 .. f15); the blink at f14 + 20 precedes the eye movement.
-V40_GAZE_SHIFT_PLAN = (("f14", 26), ("f14", 38))
+# F14 window gaze -> blueprint gaze leads the left-hand reach.
+V40_GAZE_SHIFT_PLAN = (("f14", 8), ("f14", 18))
 V40_EXPR_UV_SIGMA_X = 1.4
 
 
@@ -1460,7 +1459,7 @@ def build_v40_engineer(
             mod.render_levels = sub_levels
             mod.boundary_smooth = "PRESERVE_CORNERS"
             mod.uv_smooth = "PRESERVE_BOUNDARIES"
-    body.visible_glossy = False  # keep the window glass free of a ghost engineer
+    body.visible_glossy = True  # the real body is visible as a faint reflection in the window
     film["film"].visible_glossy = False
 
     root.parent = ws_root
@@ -1489,11 +1488,41 @@ def build_v40_engineer(
     set_keys(root, "location", (
         (1, (base_xy[0], base_xy[1], base_z + slouch_dz)),
         (f_14 + 8, (base_xy[0], base_xy[1], base_z + slouch_dz)),
-        (f_15 - 24, (base_xy[0], base_xy[1], base_z)),
-        (f_16 + 8, (base_xy[0], base_xy[1], base_z)),
+        (112, (base_xy[0], base_xy[1], base_z)),
+        (280, (base_xy[0], base_xy[1], base_z)),
+        (300, (base_xy[0], base_xy[1], base_z)),
         (f_17 - 12, (base_xy[0] + 0.24, base_xy[1], base_z)),
         (f_end, (base_xy[0] + 0.24, base_xy[1], base_z)),
     ))
+    # Stage the hands separately: left reaches/positions the ruler first, then right takes the pencil;
+    # during the withdrawal the right hand leaves first and the left remains until the ruler moves.
+    scene = bpy.context.scene
+    def capture(predicate: Callable[[str], bool]) -> dict[str, tuple[Any, Any]]:
+        return {pb.name: (pb.rotation_quaternion.copy(), pb.scale.copy()) for pb in arm.pose.bones if predicate(pb.name)}
+    def restore(snapshot: dict[str, tuple[Any, Any]], frame: int) -> None:
+        for name, (rot, scale) in snapshot.items():
+            pb = arm.pose.bones[name]
+            pb.rotation_mode = "QUATERNION"
+            pb.rotation_quaternion, pb.scale = rot, scale
+            pb.keyframe_insert("rotation_quaternion", frame=frame)
+            pb.keyframe_insert("scale", frame=frame)
+
+    scene.frame_set(f_14 + 8)
+    right_rest = capture(lambda name: name.startswith("R_") and not name.startswith(("R_Thigh", "R_Calf", "R_Foot", "R_Toe")))
+    scene.frame_set(f_16)
+    held_body = capture(lambda name: not (name.startswith("R_") and not name.startswith(("R_Thigh", "R_Calf", "R_Foot", "R_Toe"))))
+    for frame, mode in ((120, "ruler_start"), (140, "pencil_pickup")):
+        scene.frame_set(frame)
+        pose_fn(arm, body, mode=mode, frame=frame, moon_target_local=moon_local_target)
+        if frame == 120:
+            restore(right_rest, frame)
+    scene.frame_set(160)
+    pose_fn(arm, body, mode="drafting_f15", frame=160, moon_target_local=moon_local_target)
+    scene.frame_set(280)
+    pose_fn(arm, body, mode="retract_f17", frame=280, moon_target_local=moon_local_target)
+    restore(held_body, 280)
+    scene.frame_set(300)
+    pose_fn(arm, body, mode="retract_f17", frame=300, moon_target_local=moon_local_target)
     return {
         "eng": eng,
         "body": body,

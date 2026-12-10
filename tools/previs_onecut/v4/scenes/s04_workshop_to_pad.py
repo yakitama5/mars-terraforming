@@ -71,11 +71,9 @@ S04_F_MAT_END = 382 # 15.88s: Organic 2.08s two-stage dawn-bloom & ink-to-struct
 S04_F_18 = 404      # 16.79s: Sunrise coastal cape & Saturn V hero hold (Frame 18)
 S04_F_END = SCENE_BY_ID["s04_workshop_to_pad"].num_frames  # 432 frames (18.0s)
 
-# F14 framing for the "elbow on the desk" chin-rest (qa_v40_2): the pose (root dz -0.085 + forward lean, s04_von_braun_v40) lowers
-# the head by ~12 cm and moves it ~13 cm toward the window, so the arrival aim is turned ~3 deg toward the shelf side. The re-aim is
-# blended in only AFTER frame 16 (weight 0 up to f=16, smoothstep to 1 at f=92): the Scene 3 -> Scene 4 connection (f=1..16)
-# is exactly the previous rail. Position, lens and the F15 / F16 / F17 / F18 keys are untouched.
-F14_AIM_SHIFT = (-0.13, 0.0, 0.0)   # Workshop-local metres added to the F14 aim target (+X = engineer side, +Y = window)
+# F14 stops the window pullback earlier and turns toward the contemplative face. The old rail is used directly through f=16;
+# position, aim and lens ease to the new framing afterwards. The F15 and later camera keys are unchanged.
+F14_AIM_SHIFT = (0.28, 0.0, 0.0)   # Turn toward the engineer after the Scene 3 seam.
 F14_REAIM_START = 16
 
 
@@ -862,12 +860,13 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     # Compute exact workshop local camera keypoints (Stills Pass 9: exact Storyboard F14, tighter F15, high vertical-sheet F16!)
     # F14: Intimate study framing — engineer in dignified UPRIGHT LEFT PROFILE gazing UP at Full Moon,
     # grounded left elbow on mahogany desk, triple window center, 3 rockets + lamp + mug handle left!
-    p_f14 = _ws_to_world((-0.10, -0.94, 1.24))
+    p_f14 = _ws_to_world((-0.06, -0.65, 1.26))
+    p_f14_old = _ws_to_world((-0.10, -0.94, 1.24))
     t_f14 = _ws_to_world((0.00, 1.55, 1.18))
-    q_f14 = (t_f14 - p_f14).to_track_quat("-Z", "Y")
+    q_f14_old = (t_f14 - p_f14_old).to_track_quat("-Z", "Y")
     t_f14_re = _ws_to_world((0.00 + F14_AIM_SHIFT[0], 1.55 + F14_AIM_SHIFT[1], 1.18 + F14_AIM_SHIFT[2]))
     q_f14_re = (t_f14_re - p_f14).to_track_quat("-Z", "Y")
-    l_f14 = 25.5
+    l_f14 = 28.0
 
     # F15: Heroic Medium Close-Up matching Storyboard F15 — glowing emerald banker's lamp & shelf edge left,
     # prominent sculpted face + furrowed brow right, unobstructed 48deg tripod grip & vertical brass ruler!
@@ -876,7 +875,7 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     q_f15 = (t_f15 - p_f15).to_track_quat("-Z", "Y")
     l_f15 = 28.0
 
-    # F16: Refined Over-the-Right-Shoulder 45-degree Hero Orbit matching Storyboard F16:
+    # F16: Over-the-left-shoulder 45-degree orbit matching Storyboard F16:
     # Engineer's wavy hair & right shoulder frame ~20% right foreground (clean & uncrowded!), blueprint fills center diagonally
     # (ALL labels, title block & sharpened drafting pencil tip crisp!), green lamp + coffee mug + slide rule + compass frame upper-left!
     p_f16 = _ws_to_world((0.58, -0.10, 1.62))
@@ -921,8 +920,8 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     def _align_q(q_prev: Quaternion, q_next: Quaternion) -> Quaternion:
         return -q_next if q_prev.dot(q_next) < 0.0 else q_next
 
-    q_14a = _align_q(S03_CAM_QUAT, q_f14)         # previous arrival aim: used as is up to f=16
-    q_14r = _align_q(q_14a, q_f14_re)             # re-aimed arrival (elbow-on-desk chin-rest composition)
+    q_14a = _align_q(S03_CAM_QUAT, q_f14_old)     # identical previous rail through f=16
+    q_14r = _align_q(q_14a, q_f14_re)
     q_15a = _align_q(q_14r, q_f15)
     q_16a = _align_q(q_15a, q_f16)
     q_17a = _align_q(q_16a, q_f17)
@@ -935,12 +934,14 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
             t = smoothstep(1.0, float(S04_F_14), float(f))
             # Pull straight back first (clear window mullions cleanly) before easing lens & tilt
             t_lens = smoothstep(12.0, float(S04_F_14), float(f))
-            pos = S03_CAM_LOC.lerp(p_f14, t)
-            quat = S03_CAM_QUAT.slerp(q_14a, t_lens)
             w_re = smoothstep(float(F14_REAIM_START), float(S04_F_14), float(f))   # exactly 0 for f <= 16
+            pos = S03_CAM_LOC.lerp(p_f14_old, t)
+            quat = S03_CAM_QUAT.slerp(q_14a, t_lens)
+            lens = S03_CAM_LENS + (25.5 - S03_CAM_LENS) * t_lens
             if w_re > 0.0:
+                pos = pos.lerp(S03_CAM_LOC.lerp(p_f14, t), w_re)
                 quat = quat.slerp(S03_CAM_QUAT.slerp(q_14r, t_lens), w_re)
-            lens = S03_CAM_LENS + (l_f14 - S03_CAM_LENS) * t_lens
+                lens += (l_f14 - 25.5) * w_re * t_lens
         elif f <= S04_F_15:
             t = smoothstep(float(S04_F_14), float(S04_F_15), float(f))
             pos = p_f14.lerp(p_f15, t)

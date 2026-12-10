@@ -108,6 +108,7 @@ def default_shots() -> dict[str, Shot]:
     add(Shot("cu3", 172, "CU3 F15: tripod pencil grip and desk contact", cam=((-0.22, -0.02, 0.92), (0.17, 0.44, DESK_Z + 0.02), 66.0), tags=["qa15", "cu"]))
     add(Shot("cu4", 256, "CU4 F16: hands, ruler and blueprint ink", cam=((0.46, -0.10, 1.24), (0.10, 0.40, DESK_Z + 0.02), 52.0), tags=["qa15", "cu"]))
     add(Shot("cu5", 172, "CU5 F15: eye iris, skin and hairline 88 mm", face=(205.0, 0.55, 0.05, 0.03, 88.0), tags=["qa15", "cu"]))
+    add(Shot("rh14", 92, "F14 relaxed right fist and paper contact", cam=((-0.04, 0.04, 1.07), (0.28, 0.71, 0.83), 60.0), tags=["hands"]))
     # qa_v40_3 arm layout checks (not part of the 15 deliverables): near-overhead cameras over the desk show how far apart the elbows / hands sit
     add(Shot("ov14", 92, "OV14 F14 arm layout from above (elbow / hand spread vs shoulder width)", cam=((0.28, 0.02, 2.30), (0.28, 0.54, 0.80), 36.0), tags=["ov"]))
     add(Shot("ov16", 256, "OV16 F16 arm layout from above (elbow / hand spread vs shoulder width)", cam=((0.28, 0.02, 2.30), (0.28, 0.54, 0.80), 36.0), tags=["ov"]))
@@ -121,7 +122,7 @@ def default_shots() -> dict[str, Shot]:
     add(Shot("ex1", 40, "EX1 F14 camera work: pulling back from the window after the f=16 exit (rail camera, frame 40)", tags=["qa15", "ex"]))
     add(Shot("ex2", 80, "EX2 F14 camera work: just before the F14 arrival (rail camera, frame 80)", tags=["qa15", "ex"]))
     add(Shot("ex3", 114, "EX3 blink in progress (lid ~0.7 closing, blink starting f=112), face close-up from the front-left", face=(190.0, 0.64, 0.03, -0.005, 70.0), tags=["qa15", "ex"]))
-    add(Shot("ex4", 124, "EX4 F14 -> F15 gaze shift in progress (iris moving down to the blueprint, head lowering), face close-up from the front-left", face=(190.0, 0.64, 0.03, -0.005, 70.0), tags=["qa15", "ex"]))
+    add(Shot("ex4", 106, "EX4 F14 -> F15 gaze shift in progress (iris moving down to the blueprint, head lowering), face close-up from the front-left", face=(190.0, 0.64, 0.03, -0.005, 70.0), tags=["qa15", "ex"]))
     # Blink evidence strip: the blink that starts at f14 + 20 = 112, frames 111..120 (lid 0 -> 1 -> 0), same face close-up camera as EX3
     for f in range(111, 121):
         add(Shot(f"bk{f}", f, f"blink strip frame {f}", face=(190.0, 0.64, 0.03, -0.005, 70.0), res=(960, 540), spp=48, tags=["blink"]))
@@ -129,7 +130,7 @@ def default_shots() -> dict[str, Shot]:
     for f in (1, 16, 331, 332, 344, 351, 358):
         add(Shot(f"f{f:03d}", f, f"frame {f} (seam / match-cut check)", tags=["seam"]))
     # F14 -> F15 camera / head transition frames (verification only, not part of the 15 deliverables)
-    for f in (120, 140, 160, 272, 304):
+    for f in (105, 110, 115, 120, 130, 138, 140, 143, 145, 147, 150, 154, 155, 160, 200, 230, 270, 272, 280, 290, 300, 304, 312):
         add(Shot(f"f{f:03d}", f, f"frame {f} (camera transition check)", tags=["mid"]))
     return s
 
@@ -316,6 +317,84 @@ def _measure_frame(info: dict[str, Any], f: int, *, set_frame: bool = True) -> d
 
 def _pose_metrics(info: dict[str, Any], frames: tuple[int, ...]) -> dict[str, Any]:
     return {str(f): _measure_frame(info, f) for f in frames}
+
+
+def _arm_desk_scan(info: dict[str, Any]) -> dict[str, Any]:
+    """Find the deepest evaluated arm/hand vertex inside the desktop at every motion frame."""
+    ws = info["workshop"]
+    body = ws["engineer"]["body"]
+    scene = bpy.context.scene
+    groups = {}
+    for side in ("L", "R"):
+        ids = {g.index for g in body.vertex_groups if g.name.startswith(side + "_") and
+               any(part in g.name for part in ("Upperarm", "Forearm", "Hand", "Index", "Mid", "Ring", "Pinky", "Thumb"))}
+        groups[side] = np.array([v.index for v in body.data.vertices if any(g.group in ids and g.weight > 0.30 for g in v.groups)], dtype=np.int32)
+    result = {}
+    for start, end in ((92, 160), (161, 255), (256, 316)):
+        worst = {side: {"depth_m": 0.0, "frame": None, "local_xyz": None} for side in groups}
+        for f in range(start, end + 1):
+            scene.frame_set(f)
+            bpy.context.view_layer.update()
+            evaluated = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            mesh = evaluated.to_mesh()
+            try:
+                co = np.empty(len(mesh.vertices) * 3, dtype=np.float32)
+                mesh.vertices.foreach_get("co", co)
+                co = co.reshape(-1, 3)
+                mat = np.asarray(ws["root"].matrix_world.inverted() @ evaluated.matrix_world, dtype=np.float64)
+                for side, indices in groups.items():
+                    pts = co[indices] @ mat[:3, :3].T + mat[:3, 3]
+                    inside = pts[(pts[:, 0] >= -1.38) & (pts[:, 0] <= .52) & (pts[:, 1] >= 0.0) & (pts[:, 1] <= 1.24)]
+                    if len(inside):
+                        p = inside[np.argmin(inside[:, 2])]
+                        depth = max(0.0, DESK_Z - float(p[2]))
+                        if depth > worst[side]["depth_m"]:
+                            worst[side] = {"depth_m": round(depth, 5), "frame": f, "local_xyz": [round(float(x), 5) for x in p]}
+            finally:
+                evaluated.to_mesh_clear()
+        result[f"{start}-{end}"] = worst
+    return result
+
+
+def _drafting_sequence_metrics(info: dict[str, Any]) -> dict[str, Any]:
+    """Trace the actual tool poses and the nearest fingertip-to-surface distances."""
+    ws = info["workshop"]
+    arm = ws["engineer"]["armature"]
+    ruler, pencil, root = ws["ruler"], ws["pencil"], ws["root"]
+    def meshes(obj: Any) -> list[Any]:
+        return [x for x in [obj, *obj.children_recursive] if x.type == "MESH"]
+    def nearest(point: Vector, objects: list[Any]) -> float | None:
+        ds = []
+        for obj in objects:
+            hit, co, _normal, _index = obj.closest_point_on_mesh(obj.matrix_world.inverted() @ point)
+            if hit:
+                ds.append((obj.matrix_world @ co - point).length)
+        return round(min(ds), 5) if ds else None
+    results = {}
+    frames = sorted(set((100, 110, 120, 130, 140, 160, 172, 200, 230, 256, 270, 280, 290, 300, 312)) | set(range(141, 160)))
+    for f in frames:
+        bpy.context.scene.frame_set(f)
+        bpy.context.view_layer.update()
+        inv = root.matrix_world.inverted()
+        fingertips = {}
+        for side, target in (("L", meshes(ruler)), ("R", meshes(pencil))):
+            vals = []
+            for finger in ("Index", "Mid", "Ring", "Pinky", "Thumb"):
+                pb = arm.pose.bones.get(f"{side}_{finger}3")
+                if pb:
+                    for pt in (pb.head, pb.tail):
+                        dist = nearest(arm.matrix_world @ pt, target)
+                        if dist is not None:
+                            vals.append(dist)
+            fingertips[side] = round(min(vals), 5) if vals else None
+        results[str(f)] = {
+            "ruler_xyz": [round(c, 5) for c in inv @ ruler.matrix_world.translation],
+            "ruler_yaw_deg": round(math.degrees(ruler.rotation_euler.z), 3),
+            "pencil_tip_xyz": [round(c, 5) for c in inv @ pencil.matrix_world.translation],
+            "pencil_tip_to_ruler_m": nearest(pencil.matrix_world.translation, meshes(ruler)),
+            "left_finger_to_ruler_m": fingertips["L"], "right_finger_to_pencil_m": fingertips["R"],
+        }
+    return results
 
 
 def _object_vertices_local(root: Any, root_inv: Matrix) -> np.ndarray:
@@ -1033,7 +1112,12 @@ def main() -> None:
         cands = json.loads(raw if raw.lstrip().startswith("[") else Path(raw).read_text(encoding="utf-8"))
         (out_dir / "pose_sweep.json").write_text(json.dumps(_pose_sweep(info, cands), indent=2), encoding="utf-8")
         return
-    metrics["pose"] = _pose_metrics(info, (1, 92, 100, 120, 140, 160, 172, 256, 328))
+    pose_frames = sorted(set((1, 92, 100, 110, 120, 130, 140, 150, 160, 172, 200, 230, 256, 270, 280, 290, 300, 312, 328))
+                         | set(range(119, 122)) | set(range(139, 142)) | set(range(149, 152))
+                         | set(range(255, 258)) | set(range(269, 272)) | set(range(289, 302)))
+    metrics["pose"] = _pose_metrics(info, tuple(pose_frames))
+    metrics["arm_desk_scan"] = _arm_desk_scan(info)
+    metrics["drafting_sequence"] = _drafting_sequence_metrics(info)
     try:
         metrics["props"] = _props_metrics(info, {f: metrics["pose"][f] for f in ("92", "172", "256", "328")})
         _log("[QA PROPS] " + json.dumps(metrics["props"]))
