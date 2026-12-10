@@ -2,19 +2,18 @@
 
 [OP の TASKS](TASKS.md) の Scene 4 から着手する。制作状況と次の作業は TASKS に記録し、検証結果や成果物は本書の記録手順に沿って残す。
 
-## 2026-12-09 現在地と再開手順（別エージェント即再開ガイド）
+## 現在地と再開手順
 
-> この節が最新。以下の旧「コピペ用の開始文」は初回着手時のもので、研究者モデルは `char_von_braun_4k.glb` ではなく **ユーザー作成の `char_von_braun_v40`** を使う。
+> この節が最新。研究者はユーザー作成の `char_von_braun_v40`（`S04_CHARACTER=v40`）を使用する。
 
 ### 現在地
 
-- **2026-12-11 時点の現在地（`qa_v40_6` 静止画と 720p 再試写が完成・ユーザー確認待ち）** — `v40_5_previs3` を見たユーザーから、月を見上げる人物の顔を見せる右振りと寄り、左肘の接地点を外した構図、書き始めから左肩越しを経て図面に寄るカメラ、手元と動作のテンポ、窓の反射、右手側の二冊を指示された。`4cd23ad` から Terra 6.1 High が作業し、Sol 6.2 Max がレビューする。素材 66 点は照合済み。 [検証記録 §14](v4-qa/s04_workshop_to_pad/review.md#14-試写を受けたカメラと製図動作の修正qa_v40_6)
-- **先行描画** — 寄った横顔と顎の手、画角外の左肘、右奥の二冊は `v40_6_spot1` で確認済み。窓の反射を控えめに調整し、道具と手の接触を再検証中。 先行静止画を見たユーザーから、頬杖中の右手を握った形にするよう追加指示を受けた。 次の先行静止画への指摘を受け、親指を自然に添える形に詰める。 ユーザー指示により、手・袖・道具の突き抜けを最優先で検証する。 `v40_6_spot9` の全 225 コマの手と腕の走査で天板への貫通はゼロ。公開用 `qa_v40_6` は `final1` の 14 枚と、窓枠が見える前の反射を抑えた `reflection1` の EX1。Sol 6.2 Max が 15 枚と 13 ボードを確認し PASS。冒頭 SSIM `0.972240`、図面と発射台 `0.984966`・投影誤差各 `0.0 px`。静止画の L4 セッションはいずれも停止済み。
-- **今回の再開位置** — `v40_6_previs3` の `1280×720・12fps` 試写は `.previs_colab_dist/s04-stills/v40_6_previs3/dear_mars_scene4_720p_12fps_previs.mp4`。18 秒・216 固有コマを検証し、デコードした MP4 の接続は Scene 3 → 4 が SSIM `0.970156`、`f331→333` が `0.983604`。回収後に L4 を停止し、アクティブ 0 件を確認した。次はユーザーが試写を確認する。 [試写の実測](v4-qa/s04_workshop_to_pad/review.md#14-8-完成した再試写と実ファイルの検証)`1080p × 24fps` マスターは試写の承認後。
+- **2026-12-11 時点の現在地（再試写承認済み、1080p・24fps マスターを制作中）** — ユーザーが `qa_v40_6` の再試写を承認し、`develop`・Google Drive の同期とマスターの制作を依頼した。マスターの作業起点は `origin/develop` の `deabd45`。Terra 6.1 High が制作し、Sol 6.2 Max が独立検証する。 [承認済み試写（Drive）](https://drive.google.com/file/d/1rMJXBI-mMSxJiNkmFaKoGDWIwX0tSwLP/view?usp=drivesdk) ／ [静止画 15 枚と補助ボード 13 点（Drive）](https://drive.google.com/file/d/1-wencDA-DulRyvZvjGqHi5CYwtVQ_mvj/view?usp=drivesdk) ／ [マスター検証記録 §15](v4-qa/s04_workshop_to_pad/review.md#15-scene-4-マスターの制作)
+- **承認された改版** — 月を眺める横顔、机に置いた右拳、画角外の左肘、右奥の本二冊、窓枠が見えてから立ち上がる人物の反射を収録。定規と鉛筆の順序を分け、製図中は左手で定規を止める。Sol 6.2 Max が静止画と実試写を確認し PASS。腕と手は `f92〜316` の全 225 コマで天板への貫通ゼロ。既存の天板裏と胴・衣服の重なりは天板が遮る。 [改版の検証 §14](v4-qa/s04_workshop_to_pad/review.md#14-試写を受けたカメラと製図動作の修正qa_v40_6)
+- **再開手順** — 素材 66 件を SHA-256 で照合し、`run_s04_stills_colab.sh setup L4` で準備。描画は `S04_CHARACTER=v40 S04_ENV="S04_QA_REQUIRE_GLINT=0.47" bash tools/previs_onecut/v4/run_s04_stills_colab.sh master v40_6_master1`。同じ Blender プロセスが描いた 1080p の `f001` で月光 `0.47` 以上を確認する。描画と回収が終わったら `stop` し、アクティブ 0 件を確認。 [マスターの成果物と確認項目](#マスターの確認と成果物)
 - **2026-12-10 時点の現在地（`qa_v40_5` と 720p 試写・ユーザー確認待ち）** — `origin/develop` の `a27f1c8` を起点に、Terra 6.1 High が主図面の下に通信アンテナ取付台・計器取付枠・点検カバーの図面を追加した。素材 66 件は Drive と SHA-256 照合。静止画全 15 枚と補助ボード 11 点は Sol 6.2 Max が目視し PASS。追加の指示に従って `v40_5_previs3` の `1280×720・12fps` 試写を完成させた。 [試写の検証記録](v4-qa/s04_workshop_to_pad/review.md#13-7-完成した試写と実ファイルの検証)
 - **試写の保管先** — `.previs_colab_dist/s04-stills/v40_5_previs3/dear_mars_scene4_720p_12fps_previs.mp4`。`18.00 秒`、`216` 固有コマ、H.264。静止画の F17→F18 は各 `0.0 px`・SSIM `0.984962`、MP4 は Scene 3→4 `0.970155`・`f331→333` `0.982890`。回収後に GPU を停止し、アクティブ 0 件を確認した。
 - **描画条件** — 先頭の実 `f=1` で月光が `0.47` を通過したプロセスを採用。冒頭 `f1〜31` と切り替え前後 `f303〜351` は静止画相当 `96 spp`、通常 `16 spp` へ段階的に切り替えた。試写の冒頭の生画像は Scene 3 に対して SSIM `0.972232`。
-- **再開手順** — まず 720p 試写のユーザーの評価を確認する。変更が必要なら絵コンテと両接続の基準を参照し、`run_s04_stills_colab.sh setup L4` → `S04_CHARACTER=v40 S04_ENV="S04_QA_REQUIRE_GLINT=0.47"` 付きの `preview <run名>` で 720p を再描画する。`1080p × 24fps` マスターは試写の承認後。
 - **2026-12-10 の引き継ぎ時点（`qa_v40_3`）**: 最新の静止画は **`qa_v40_3`**（全 15 枚と補助ボード、develop `c48f375` に push 済み）。ユーザーの修正指示 4 点（F14 の右腕を肩幅に・F16 の両腕バランス・紙のくすみ・机の小物 8 点）を反映済みで、ユーザーに提示した。ユーザーの追加指示を上段の `qa_v40_4` 着手欄へ記録した。理由と実測は [検証記録 §11](v4-qa/s04_workshop_to_pad/review.md#11-ユーザー修正指示-4-点への対応qa_v40_3全-15-枚補助ボード統括の目視確認待ち)、前後比較は [board_before_after](v4-qa/s04_workshop_to_pad/qa_v40_3/board_before_after.jpg)。独立 Opus 5.5 レビューはトークン節約のためユーザー方針で省略し、統括の目視確認だけでユーザーへ返している。**統括が把握している残差**: (a) F14 の右手は人物の腕が短く絵コンテの位置まで届かない（腕を伸ばすのは人物の改変なので要相談）、(b) F14 の右肘・袖が f=92〜100 に天板へ最大 24 mm 沈む（どのカメラにも映らない。直すなら右肘目標を約 2.5 cm 上げる）、(c) F16 の左手が「STA 2184.0」の一部を隠す、(d) F16 の紙がランプ光で黄土色に寄る（`BP_PAPER_TINT` 1 定数で調整可）、(e) 寄り（CU1・CU5）で髪がまだ彫刻的に硬い（直すならメッシュ側）、(f) 虫眼鏡の柄が F16 で髪に接する（髪の陰で見えない）、(g) 机の補助光 `WS_Light_DeskFill` / `WS_Light_DeskGlint` は動画での見え方が未確認。**動画の描画前に、Scene 3 → 4 の月光の道の光量がプロセスごとに 2 状態で変わる件（検証記録 §10-10）への対処を決める**（静止画は `S04_QA_REQUIRE_GLINT=0.47` で明るい状態が出るまでリトライ。動画スクリプトには未実装）。素材（鉛筆 v3・発射塔 v2 / v2 open・机の小物 8 点を含む 63 ファイル）は Drive の tripo_blender に保存・照合済み。`qa_v40_3` の静止画そのものは Drive 未保存（develop にはある）。動画（`720p × 12fps` / `1080p × 24fps`）は**静止画承認まで描画しない**。
 - 研究者モデル: `S04_CHARACTER=v40`（既定）。読込・シェーダーは `tools/previs_onecut/v4/s04_von_braun_v40.py`。
   - 素材の入手元は [Google Drive char_von_braun_v40](https://drive.google.com/drive/folders/1ZUwUcHhsfcce2ugRGmSERkrG45wSk8lp)（FBX＋65 ボーンのリグ＋`.fbm/` 内の 8K RGB と 4K Normal / Roughness / Metallic）。Git 管理外なので `tools/previs_onecut/assets/tripo_blender/char_von_braun_v40/` に配置する。

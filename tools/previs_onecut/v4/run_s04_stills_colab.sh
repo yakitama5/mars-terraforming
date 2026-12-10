@@ -9,6 +9,7 @@
 #   bash tools/previs_onecut/v4/run_s04_stills_colab.sh sync
 #   bash tools/previs_onecut/v4/run_s04_stills_colab.sh render <run_name> [s04_stills_qa.py args...]
 #   bash tools/previs_onecut/v4/run_s04_stills_colab.sh preview <run_name>   # Scene 4 gated 720p / 12fps preview
+#   bash tools/previs_onecut/v4/run_s04_stills_colab.sh master <run_name>    # Scene 4 gated 1080p / 24fps clean master
 #   bash tools/previs_onecut/v4/run_s04_stills_colab.sh basesync <git ref>    # code of another ref in /content/mars_v4_base (A/B of pre-existing looks)
 #   bash tools/previs_onecut/v4/run_s04_stills_colab.sh stop      # also prints the session list (expect "No active sessions")
 #
@@ -240,7 +241,7 @@ PYEOF
   colab_ exec -s "${SESSION}" --timeout 300 -f "${DIST_DIR}/_remote_basesync_s04.py"
   ;;
 
-render|preview)
+render|preview|master)
   RUN="${1:?run name required}"
   shift
   mkdir -p "${OUT_ROOT}/${RUN}"
@@ -262,23 +263,41 @@ import json, shutil, subprocess, sys
 from pathlib import Path
 
 # Idempotent start: a retried exec must never launch a second Blender next to a running worker.
-alive = subprocess.run(["pgrep", "-f", "s04_worker.py"], capture_output=True, text=True).stdout.split()
-if alive:
-    print("ALREADY RUNNING", alive, flush=True)
-    raise SystemExit(0)
-
 RUN = __RUN__
 CFG = {"run": RUN, "env": __ENV__, "args": __ARGS__, "code_root": __CODE_ROOT__, "mode": __MODE__}
 root = Path("/content/s04_stills")
 root.mkdir(parents=True, exist_ok=True)
 out = root / RUN
-if out.exists():
+cfg_path = root / (RUN + ".cfg.json")
+def same_master_config():
+    try:
+        saved = json.loads(cfg_path.read_text())
+        return saved.get("mode") == "master" and saved.get("run") == RUN
+    except (OSError, ValueError, AttributeError):
+        return False
+alive = subprocess.run(["pgrep", "-f", "s04_worker.py"], capture_output=True, text=True).stdout.split()
+if alive:
+    commands = [subprocess.run(["ps", "-o", "args=", "-p", pid], capture_output=True, text=True).stdout.strip() for pid in alive]
+    expected = str(root / (RUN + ".cfg.json"))
+    if all(expected in command for command in commands):
+        if CFG["mode"] == "master" and not same_master_config():
+            raise RuntimeError("The running worker configuration does not identify this master")
+        print("ALREADY RUNNING", alive, flush=True)
+        raise SystemExit(0)
+    raise RuntimeError("A different Scene 4 worker is running; refusing to wait on or replace it")
+
+if CFG["mode"] == "master":
+    if out.exists() or (root / (RUN + ".status")).exists() or (root / (RUN + ".zip")).exists() or cfg_path.exists():
+        if same_master_config() and (root / (RUN + ".status")).is_file() and (root / (RUN + ".zip")).is_file():
+            print("ALREADY FINISHED", RUN, flush=True)
+            raise SystemExit(0)
+        raise RuntimeError("Existing or mismatched master output; preserving it for recovery")
+elif out.exists():
     shutil.rmtree(out)
 out.mkdir(parents=True)
 for suffix in (".log", ".status", ".zip"):
     (root / (RUN + suffix)).unlink(missing_ok=True)
 CFG["out"] = str(out)
-cfg_path = root / (RUN + ".cfg.json")
 cfg_path.write_text(json.dumps(CFG))
 worker = root / "s04_worker.py"
 worker.write_text('''
@@ -287,7 +306,7 @@ from pathlib import Path
 cfg = json.load(open(sys.argv[1]))
 out = Path(cfg["out"]); root = out.parent; run = cfg["run"]
 env = dict(os.environ); env.update(cfg["env"])
-entry = "s04_preview_12fps.py" if cfg["mode"] == "preview" else "s04_stills_qa.py"
+entry = {"preview": "s04_preview_12fps.py", "master": "s04_master_1080p.py", "render": "s04_stills_qa.py"}[cfg["mode"]]
 cmd = ["/opt/blender-4.5/blender", "--background", "--factory-startup", "--python-exit-code", "1",
        "--python", cfg["code_root"] + "/tools/previs_onecut/v4/" + entry, "--",
        "--tripo-dir", "/content/tripo_blender", "--out", str(out)] + cfg["args"]
@@ -295,7 +314,7 @@ print(">>>", " ".join(cmd), flush=True)
 rc = subprocess.call(cmd, env=env)
 with zipfile.ZipFile(root / (run + ".zip"), "w", compression=zipfile.ZIP_STORED) as zf:
     for p in sorted(out.rglob("*")):
-        if p.is_file() and not (cfg["mode"] == "preview" and "frames" in p.relative_to(out).parts):
+        if p.is_file() and not (cfg["mode"] in ("preview", "master") and "frames" in p.relative_to(out).parts):
             zf.write(p, arcname=p.name)
 tmp = root / (run + ".status.tmp")
 tmp.write_text(str(rc))

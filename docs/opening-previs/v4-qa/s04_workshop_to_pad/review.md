@@ -1,11 +1,11 @@
-# Dear Mars OP Scene 4（`s04_workshop_to_pad`）検証記録（静止画全面改修 Pass 16・Opus 5.5 `PASS`）
+# Dear Mars OP Scene 4（`s04_workshop_to_pad`）検証記録
 
 - **記録日**: 2026-12-08
 - **対象シーン**: `s04_workshop_to_pad`（絵コンテ Frame 14〜18、全編 51.5〜69.5 秒、**18.0 秒・24fps 基準 432 コマ**・Block A 連続ワンカメラ終端）
 - **作業ブランチ / worktree**: `codex/opening-scene4`（`.previs_colab_dist/worktrees/dear-mars-scene4`）
 - **着手基点コミット**: `6b44ebf`（`origin/develop`）
-- **最新の節** — [§14 試写を受けたカメラと製図動作の修正（`qa_v40_6`）](#14-試写を受けたカメラと製図動作の修正qa_v40_6)。このページには Scene 4 の過去の採用判断と実測も収録する。
-- **現在ステータス**: **静止画優先・全面改修 Pass 16 完了・独立 `claude-opus-5-5` 厳格レビュー `PASS`（FAIL 0 件／ユーザー静止画確認・承認待ち・720p 試写動画／1080p マスターはいずれも静止画承認前のため未再描画）・Colab アクティブ 0 件確認済み**
+- **最新の節** — [§15 Scene 4 マスターの制作](#15-scene-4-マスターの制作)。改版の静止画・再試写は [§14](#14-試写を受けたカメラと製図動作の修正qa_v40_6)。
+- **現在ステータス（2026-12-11）** — `qa_v40_6` の再試写をユーザーが承認。1080p・24fps マスターを制作中。
 
 ---
 
@@ -800,3 +800,19 @@ Sol 6.2 Max は最終公開用の 15 枚と補助ボード 13 点、両接続、
 Sol 6.2 Max は同じ SHA-256 の配布予定 MP4 を独立にデコードし、通しと手元の連番を **PASS** と判定した。窓枠の後に映り込みが現れ、月を見る横顔と机に置いた右拳が続く。左手で定規を置いて固定し、右手で鉛筆を摘んで上げ、左肩越しの描線から図面のアップへ移る。鉛筆を止めてから定規を退ける順序を確認した。
 
 約 `12.0〜12.2 秒` では、左手が画角外へ出た間に、退く定規の先が図面の機体線下部を一瞬よぎる。実測では左手が定規に追従している。ユーザーがこの再試写を確認し、`1080p × 24fps` マスターは再試写の承認後に進める。
+
+## 15. Scene 4 マスターの制作
+
+### 15-1. 試写の承認と制作資料の同期
+
+2026-12-11 にユーザーが `v40_6_previs3` を承認し、最新の `develop` と Google Drive へ反映してから 1080p・24fps のマスターを描画するよう依頼した。作業起点の `origin/develop` は `deabd451a0176790c10f02083e7483f253a5cec5`。Terra 6.1 High が描画を担当し、Sol 6.2 Max が実ファイルを独立検証する。
+
+- **承認済み試写** — `dear_mars_scene4_v40_6_720p_12fps_previs.mp4`、`8,175,384 bytes`。ローカルと Drive の SHA-256 は `2bbc42dd07d75f7fdb86ef8e65d86e34c95da653b71f5a59a06e87bce42d1243` で一致。 [Drive で再生](https://drive.google.com/file/d/1rMJXBI-mMSxJiNkmFaKoGDWIwX0tSwLP/view?usp=drivesdk)
+- **静止画と検証ボード** — `dear_mars_scene4_qa_v40_6.zip`、`22,419,760 bytes`。静止画 15 枚、補助ボード 13 点、計測 JSON 4 点。ZIP の展開検査を行い、ローカルと Drive の SHA-256 は `1a6d2652318fca0336be9aa7a053acbb58a5a2c873c76fe9b79d12479359ce2e` で一致。 [Drive の ZIP](https://drive.google.com/file/d/1-wencDA-DulRyvZvjGqHi5CYwtVQ_mvj/view?usp=drivesdk)
+- **素材** — ローカル 66 件を `tripo_blender.sha256` で照合。Drive の `tripo_blender_SHA256SUMS.txt` とローカル台帳の相対パスをそろえて比較し、同じ 66 件を指すことを確認した。 [素材と復元手順](../../render-inputs.md)
+
+### 15-2. マスターの描画条件
+
+Colab L4 で `1920×1080・24fps` の `f001〜f432` を描画し、H.264・CRF 14・`yuv420p`・`+faststart` のクリーン版を制作する。通常は 48 spp、冒頭 `f001〜f031` とマッチカットの前後 `f303〜f351` は 96 spp。前後の 32 コマでサンプル数と適応閾値をなだらかにつなぐ。先頭の実画像で月光の道の輝度を確認し、同じ Blender プロセスで全編を描画する。 `S04_CHARACTER=v40`、`S04_QA_REQUIRE_GLINT=0.47`。
+
+初回起動は `S04_CHARACTER=v40 S04_ENV="S04_QA_REQUIRE_GLINT=0.47" bash tools/previs_onecut/v4/run_s04_stills_colab.sh master v40_6_master1`。MP4 を全コマデコードし、フレーム時刻・解像度・尺・固有コマ数、両接続、右拳と製図の動きを確認する。
