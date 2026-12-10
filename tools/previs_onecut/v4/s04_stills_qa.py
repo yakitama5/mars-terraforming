@@ -129,8 +129,8 @@ def default_shots() -> dict[str, Shot]:
     for f in (1, 16, 331, 332, 344, 351, 358):
         add(Shot(f"f{f:03d}", f, f"frame {f} (seam / match-cut check)", tags=["seam"]))
     # F14 -> F15 camera / head transition frames (verification only, not part of the 15 deliverables)
-    for f in (120, 140, 160):
-        add(Shot(f"f{f:03d}", f, f"frame {f} (F14 -> F15 camera and head transition check)", tags=["mid"]))
+    for f in (120, 140, 160, 272, 304):
+        add(Shot(f"f{f:03d}", f, f"frame {f} (camera transition check)", tags=["mid"]))
     return s
 
 
@@ -336,15 +336,17 @@ def _object_vertices_local(root: Any, root_inv: Matrix) -> np.ndarray:
 
 
 def _props_metrics(info: dict[str, Any], pose: dict[str, Any]) -> dict[str, Any]:
-    """qa_v40_3 desk props: bounding boxes, clearance to the F17 sheet frame (x -0.52..0.48, y 0.2588..0.8213), distance to the hands (wrist joints at the
+    """Desk props: bounding boxes, clearance to the actual rotated F17 sheet frame, distance to the hands (wrist joints at the
     keyframes) and the compass <-> slide-rule contact. All numbers Workshop_Root local, metres."""
-    from v4.s04_workshop import BP_CENTER, BP_HEIGHT, BP_WIDTH, DESK_TOP_Z
+    from v4.s04_workshop import BP_HEIGHT, BP_WIDTH, DESK_TOP_Z
 
     ws = info["workshop"]
     props = ws.get("desk_props", {})
     root_inv = ws["root"].matrix_world.inverted()
-    x0, x1 = BP_CENTER[0] - BP_WIDTH / 2.0, BP_CENTER[0] + BP_WIDTH / 2.0
-    y0, y1 = BP_CENTER[1] - BP_HEIGHT / 2.0, BP_CENTER[1] + BP_HEIGHT / 2.0
+    sheet = ws["blueprint"]
+    corners = np.array([tuple(root_inv @ sheet.matrix_world @ v.co) for v in sheet.data.vertices])
+    x0, y0 = corners[:, :2].min(axis=0)
+    x1, y1 = corners[:, :2].max(axis=0)
     out: dict[str, Any] = {"f17_sheet_frame_xy": [round(x0, 4), round(x1, 4), round(y0, 4), round(y1, 4)], "props": {}}
     verts = {name: _object_vertices_local(root, root_inv) for name, root in props.items()}
     for name, v in verts.items():
@@ -392,6 +394,29 @@ def _props_metrics(info: dict[str, Any], pose: dict[str, Any]) -> dict[str, Any]
                     for v in verts.values() for p in v[:: max(1, len(v) // 4000)]
                 ), 3)
         out["min_dist_to_pencil_ruler_m"] = far
+        contact = {}
+        for f in (172, 256):
+            scene.frame_set(f)
+            bpy.context.view_layer.update()
+            pencil, ruler = ws["pencil"], ws["ruler"]
+            tip = pencil.matrix_world.translation
+            p = sheet.matrix_world.inverted() @ tip
+            ruler_pts = _object_vertices_local(ruler, ws["root"].matrix_world.inverted())
+            tip_ws = ws["root"].matrix_world.inverted() @ tip
+            distance = np.linalg.norm(ruler_pts - np.array(tuple(tip_ws)), axis=1).min()
+            surface_distances = []
+            stack = [ruler]
+            while stack:
+                obj = stack.pop()
+                stack.extend(obj.children)
+                if obj.type == "MESH":
+                    hit, nearest, _normal, _face = obj.closest_point_on_mesh(obj.matrix_world.inverted() @ tip)
+                    if hit:
+                        surface_distances.append((obj.matrix_world @ nearest - tip).length)
+            contact[str(f)] = {"pencil_tip_uv": [round(p.x / BP_WIDTH + 0.5, 4), round(p.y / BP_HEIGHT + 0.5, 4)],
+                               "pencil_tip_above_sheet_m": round(p.z, 5), "tip_to_ruler_vertex_m": round(float(distance), 5),
+                               "tip_to_ruler_surface_m": round(min(surface_distances), 5) if surface_distances else None}
+        out["drafting_contact"] = contact
     except Exception as exc:  # metrics only
         _log(f"[QA] pencil / ruler clearance skipped: {exc}")
     # compass <-> slide rule: the closest pair of vertices (3D)

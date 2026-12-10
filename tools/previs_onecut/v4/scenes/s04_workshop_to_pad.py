@@ -17,7 +17,7 @@ from typing import Any
 
 import bpy
 from bpy_extras.object_utils import world_to_camera_view
-from mathutils import Euler, Matrix, Quaternion, Vector
+from mathutils import Euler, Quaternion, Vector
 
 from ..blender_common import create_camera
 from ..s02_skies import mix_colors, render_window, set_keys, vector_node
@@ -31,12 +31,12 @@ from ..s04_launchpad import (
     build_coastal_launchpad,
 )
 from ..s04_workshop import (
-    BP_CENTER,
     BP_HEIGHT,
     BP_ROCKET_AXIS_X_NORM,
     BP_ROCKET_BOT_Y_NORM,
     BP_ROCKET_TIP_Y_NORM,
     BP_WIDTH,
+    BP_YAW,
     DESK_TOP_Z,
     build_workshop,
     paper_aging_color,
@@ -887,15 +887,13 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     # F17: Exact 90-degree overhead centered on Blueprint_Sheet so 16:9 sheet fills 100.0% of viewport!
     l_f17 = 50.0
     d_bp = BP_WIDTH * (l_f17 / 36.0)
-    p_f17 = _ws_to_world((BP_CENTER[0], BP_CENTER[1], BP_CENTER[2] + d_bp))
-    cam_x_w = (ws_rot_q @ Vector((1.0, 0.0, 0.0))).normalized()
-    cam_y_w = (ws_rot_q @ Vector((0.0, 1.0, 0.0))).normalized()
-    cam_z_w = (ws_rot_q @ Vector((0.0, 0.0, 1.0))).normalized()
-    q_f17 = Matrix((
-        (cam_x_w.x, cam_y_w.x, cam_z_w.x),
-        (cam_x_w.y, cam_y_w.y, cam_z_w.y),
-        (cam_x_w.z, cam_y_w.z, cam_z_w.z),
-    )).to_quaternion()
+    bp_origin = ws["blueprint"].matrix_world.translation.copy()
+    p_f17 = bp_origin + (ws_rot_q @ Vector((0.0, 0.0, d_bp)))
+    # Calibrate against the representable world-space distance, rather than the ideal distance
+    # before the workshop's large translation is rounded to Blender's float coordinates.
+    l_f17 = 36.0 * float(p_f17.z - bp_origin.z) / BP_WIDTH
+    bp_rot = Quaternion((0.0, 0.0, 1.0), BP_YAW)
+    q_f17 = (ws_rot_q @ bp_rot).normalized()
 
     # F18: Elevated Coastal Horizon Hero Camera (Z = 34.0m) with EXACT architectural vertical perspective-control shift!
     # Opens up the sweeping golden dunes, bold S-curve asphalt road, curved sandy beach & breaking white surf below
@@ -997,11 +995,12 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     scene.frame_set(S04_F_17)
     bpy.context.view_layer.update()
     # Blueprint Saturn V axis in workshop local space (plane spans [-BP_WIDTH/2, +BP_WIDTH/2], [-BP_HEIGHT/2, +BP_HEIGHT/2])
-    bp_x_local = BP_CENTER[0] + (BP_ROCKET_AXIS_X_NORM - 0.5) * BP_WIDTH
-    bp_tip_y_local = BP_CENTER[1] + (0.5 - BP_ROCKET_TIP_Y_NORM) * BP_HEIGHT
-    bp_bot_y_local = BP_CENTER[1] + (0.5 - BP_ROCKET_BOT_Y_NORM) * BP_HEIGHT
-    p17_tip = world_to_camera_view(scene, cam, _ws_to_world((bp_x_local, bp_tip_y_local, BP_CENTER[2])))
-    p17_bot = world_to_camera_view(scene, cam, _ws_to_world((bp_x_local, bp_bot_y_local, BP_CENTER[2])))
+    bp_x = (BP_ROCKET_AXIS_X_NORM - 0.5) * BP_WIDTH
+    bp_world = ws["blueprint"].matrix_world
+    bp_tip = bp_world @ Vector((bp_x, (0.5 - BP_ROCKET_TIP_Y_NORM) * BP_HEIGHT, 0.0))
+    bp_bot = bp_world @ Vector((bp_x, (0.5 - BP_ROCKET_BOT_Y_NORM) * BP_HEIGHT, 0.0))
+    p17_tip = world_to_camera_view(scene, cam, bp_tip)
+    p17_bot = world_to_camera_view(scene, cam, bp_bot)
 
     scene.frame_set(S04_F_18)
     bpy.context.view_layer.update()

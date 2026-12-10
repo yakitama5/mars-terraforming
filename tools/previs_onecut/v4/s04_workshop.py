@@ -26,9 +26,10 @@ from .s02_terrain import map_texture, math_node, noise_texture, ramp_texture
 from .spec import resolve_texture
 
 DESK_TOP_Z = 0.78
-BP_CENTER = (-0.02, 0.54, DESK_TOP_Z + 0.0025)
+BP_CENTER = (0.11, 0.54, DESK_TOP_Z + 0.0025)
 BP_WIDTH = 1.00
 BP_HEIGHT = BP_WIDTH * 9.0 / 16.0  # 0.5625 m
+BP_YAW = math.pi / 2  # paper top points away from the engineer at +X
 
 # Measured Saturn V elevation ratios inside tex_saturn_v_blueprint_clean.png (1664x936)
 BP_ROCKET_AXIS_X_NORM = 0.5615
@@ -169,6 +170,34 @@ def _make_wood_material(
     nt.links.new(grain, bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    return mat
+
+
+def _make_desk_wood_material() -> Any:
+    """Fine, restrained longitudinal grain in a finished mahogany tabletop."""
+    mat = bpy.data.materials.new("Mat_WS_MahoganyDesk")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Specular IOR Level"].default_value = 0.48
+    bsdf.inputs["Coat Weight"].default_value = 0.22
+    bsdf.inputs["Coat Roughness"].default_value = 0.25
+    coord = nt.nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    mapping = nt.nodes.new("ShaderNodeMapping")
+    mapping.inputs["Scale"].default_value = (0.7, 24.0, 4.0)
+    nt.links.new(coord, mapping.inputs["Vector"])
+    grain = noise_texture(nt, mapping.outputs["Vector"], 2.5, 5.0, 0.65)
+    col = ramp_texture(nt, grain.outputs["Fac"], ((0.25, (0.033, 0.009, 0.0048)), (0.75, (0.060, 0.0165, 0.008))), "B_SPLINE")
+    nt.links.new(col, bsdf.inputs["Base Color"])
+    nt.links.new(math_node(nt, "ADD", 0.31, math_node(nt, "MULTIPLY", grain.outputs["Fac"], 0.055)), bsdf.inputs["Roughness"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.08
+    bump.inputs["Distance"].default_value = 0.0003
+    nt.links.new(grain.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return mat
 
@@ -2544,10 +2573,7 @@ def build_workshop(
         "Mat_WS_Walnut", (0.020, 0.0060, 0.0035), (0.052, 0.0135, 0.0075),
         roughness=0.24, grain_scale=5.0, bump_strength=0.06, coat=0.30, coat_roughness=0.16,
     )
-    mat_desk_top = _make_wood_material(
-        "Mat_WS_MahoganyDesk", (0.024, 0.0065, 0.0038), (0.056, 0.0135, 0.0075),
-        roughness=0.24, grain_scale=4.2, bump_strength=0.055, coat=0.38, coat_roughness=0.14,
-    )
+    mat_desk_top = _make_desk_wood_material()
     mat_floor = _make_wood_material("Mat_WS_Floor", (0.025, 0.011, 0.004), (0.060, 0.026, 0.010), roughness=0.50, grain_scale=3.5, coat=0.12)
     mat_wall_plaster = _make_pbr_solid("Mat_WS_WallPlaster", (0.048, 0.036, 0.026), roughness=0.84, noise_scale=12.0, bump_strength=0.06)
     mat_brass = _make_pbr_solid("Mat_WS_Brass", (0.434, 0.254, 0.048), roughness=0.29, metallic=0.92, noise_scale=42.0, bump_strength=0.03)
@@ -2835,6 +2861,7 @@ def build_workshop(
     bp.name = "WS_Blueprint_Sheet"
     bp.scale = (BP_WIDTH, BP_HEIGHT, 1.0)
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    bp.rotation_euler.z = BP_YAW
     bp_mat_info = _make_blueprint_material(previs_root)
     bp.data.materials.append(bp_mat_info["material"])
     bp.parent = ws_root
@@ -2891,9 +2918,9 @@ def build_workshop(
 
     books = load_tripo_asset("workshop_books", name="WS_Desk_Books", target_height=0.14, ground_z=True, center_xy=True, tripo_dir=tripo_dir)
     books["root"].parent = ws_root
-    # Placed cleanly beyond the blueprint top edge (Y > 0.82) so ZERO book corner ever enters Frame 17!
-    books["root"].location = (0.48, 1.04, DESK_TOP_Z)
-    books["root"].rotation_euler = (0.0, 0.0, math.radians(-16.0))
+    # Keep the full-size stack on the left front of the desk, clear of the rotated paper and shelf.
+    books["root"].location = (-1.16, 0.24, DESK_TOP_Z)
+    books["root"].rotation_euler = (0.0, 0.0, 0.0)
 
     chair = load_tripo_asset("workshop_chair", name="WS_Engineer_Chair", target_height=0.94, ground_z=True, center_xy=True, tripo_dir=tripo_dir)
     chair["root"].parent = ws_root
@@ -2933,10 +2960,10 @@ def build_workshop(
     desk_props = _build_desk_props(ws_root, tripo_dir)
     _import_forma_glb(
         forma_dir / "s04_brass_compass_case.glb", "WS_Forma_CompassCase", ws_root,
-        (0.14, 0.90, DESK_TOP_Z), rot_deg=(0.0, 0.0, 18.0), scale=1.12, material=mat_brass,
+        (-0.25, 0.70, DESK_TOP_Z), rot_deg=(0.0, 0.0, 18.0), scale=1.12, material=mat_brass,
     )
     # Detailed Vintage Compass Rose Dial + Magnetic Needle + Gleaming Convex Crystal Glass Dome!
-    bpy.ops.mesh.primitive_cylinder_add(vertices=36, radius=0.032, depth=0.002, location=(0.14, 0.90, DESK_TOP_Z + 0.011))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=36, radius=0.032, depth=0.002, location=(-0.25, 0.70, DESK_TOP_Z + 0.011))
     cdial = bpy.context.active_object
     cdial.name = "WS_Compass_Dial"
     cdial.parent = ws_root
@@ -2959,7 +2986,7 @@ def build_workshop(
     dnt.links.new(dbsdf.outputs["BSDF"], dout.inputs["Surface"])
     cdial.data.materials.append(mat_cdial)
 
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.14, 0.90, DESK_TOP_Z + 0.0135))
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(-0.25, 0.70, DESK_TOP_Z + 0.0135))
     cneedle = bpy.context.active_object
     cneedle.name = "WS_Compass_Needle"
     cneedle.scale = (0.044, 0.0032, 0.0012)
@@ -2967,7 +2994,7 @@ def build_workshop(
     cneedle.data.materials.append(_make_pbr_solid("Mat_WS_CompassNeedle", (0.58, 0.06, 0.04), roughness=0.22, metallic=0.82))
     cneedle.parent = ws_root
 
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=0.033, location=(0.14, 0.90, DESK_TOP_Z + 0.013))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=0.033, location=(-0.25, 0.70, DESK_TOP_Z + 0.013))
     cglass = bpy.context.active_object
     cglass.name = "WS_Compass_CrystalGlass"
     cglass.scale = (1.0, 1.0, 0.16)
@@ -3215,8 +3242,8 @@ def build_workshop(
     # (NEVER cutting perpendicularly across the rocket drawing! Matches Storyboard F15 & F16!)
     _key_prop(ruler_obj, 1, (0.42, 0.88, DESK_TOP_Z + 0.004), Euler((0.0, 0.0, math.radians(74.0))))
     _key_prop(ruler_obj, f_14 + 10, (0.42, 0.88, DESK_TOP_Z + 0.004), Euler((0.0, 0.0, math.radians(74.0))))
-    _key_prop(ruler_obj, f_15, (tip15.x + 0.022, tip15.y - 0.030, bp_top_z + 0.0002), Euler((0.0, 0.0, math.radians(-6.0))))
-    _key_prop(ruler_obj, f_16, (tip16.x + 0.018, tip16.y + 0.025, bp_top_z + 0.0002), Euler((0.0, 0.0, math.radians(-6.0))))
+    _key_prop(ruler_obj, f_15, (tip15.x + 0.030, tip15.y + 0.022, bp_top_z + 0.0002), Euler((0.0, 0.0, math.radians(84.0))))
+    _key_prop(ruler_obj, f_16, (tip16.x - 0.025, tip16.y + 0.018, bp_top_z + 0.0002), Euler((0.0, 0.0, math.radians(84.0))))
     _key_prop(ruler_obj, f_17 - 12, (0.58, 0.86, DESK_TOP_Z + 0.004), Euler((0.0, 0.0, math.radians(12.0))))
     _key_prop(ruler_obj, f_end, (0.58, 0.86, DESK_TOP_Z + 0.004), Euler((0.0, 0.0, math.radians(12.0))))
 
