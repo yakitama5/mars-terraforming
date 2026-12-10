@@ -234,6 +234,15 @@ TRIPO_ASSETS: dict[str, str] = {
     "shelf_books_row_4k": "prop_shelf_books_row_4k.glb",
     "vintage_mug_4k": "prop_vintage_mug_4k.glb",
     "vab_complex_4k": "prop_vab_complex_4k.glb",
+    # Scene 4 desk props (2026-12-10 props team, docs/opening-previs/render-inputs.md): glTF Y-up, real size baked in, origin = XZ bbox centre, base on y=0
+    "desk_compass_4k": "prop_drafting_compass_4k.glb",
+    "desk_set_squares_4k": "prop_set_squares_4k.glb",
+    "desk_protractor_4k": "prop_protractor_4k.glb",
+    "desk_technical_pen_4k": "prop_technical_pen_4k.glb",
+    "desk_ink_bottle_4k": "prop_ink_bottle_4k.glb",
+    "desk_round_spectacles_4k": "prop_round_spectacles_4k.glb",
+    "desk_magnifying_glass_4k": "prop_magnifying_glass_4k.glb",
+    "desk_pencil_cup_2k": "prop_pencil_cup_2k.glb",
     "holddown_clamp": "prop_holddown_clamp.glb",
     "apollo_chair": "prop_apollo_cockpit_chair.glb",
     "apollo_csm": "ship_apollo_csm.glb",
@@ -267,11 +276,11 @@ S02_MAMMOTH_ASSETS = (
     "assets/s02_mammoth/anim_mammoth_s02_anatomical_run.glb",
 )
 
-# Scene 4 ships its lightweight Forma v0.4.2 desk instrument GLBs with the code bundle.
+# Scene 4 ships its lightweight Forma v0.4.2 desk instrument GLBs with the code bundle (the simple Forma drafting compass was replaced by the Tripo
+# prop_drafting_compass_4k.glb in qa_v40_3 and is no longer bundled).
 S04_FORMA_ASSETS = (
     "assets/forma_s04/s04_ceramic_mug.glb",
     "assets/forma_s04/s04_slide_rule.glb",
-    "assets/forma_s04/s04_drafting_compass.glb",
     "assets/forma_s04/s04_brass_compass_case.glb",
     "assets/forma_s04/s04_brass_ruler.glb",
     "assets/forma_s04/s04_drafting_pencil.glb",

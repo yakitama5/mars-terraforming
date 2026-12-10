@@ -57,6 +57,8 @@ SCENE_GLBS = {
         "prop_drafting_pencil_v3_4k.glb", "prop_shelf_books_row_4k.glb",
         "prop_vintage_mug_4k.glb", "prop_vab_complex_4k.glb",
         "prop_saturn_v_lut_v2_open_4k.glb",
+        "prop_drafting_compass_4k.glb", "prop_set_squares_4k.glb", "prop_protractor_4k.glb", "prop_technical_pen_4k.glb",
+        "prop_ink_bottle_4k.glb", "prop_round_spectacles_4k.glb", "prop_magnifying_glass_4k.glb", "prop_pencil_cup_2k.glb",
     ],
     "s05_launch_multicut": [
         "prop_apollo_cockpit_chair.glb", "char_astronaut_apollo_female.glb", "char_astronaut_apollo_male.glb",

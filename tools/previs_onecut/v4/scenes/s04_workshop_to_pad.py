@@ -39,6 +39,8 @@ from ..s04_workshop import (
     BP_WIDTH,
     DESK_TOP_Z,
     build_workshop,
+    paper_aging_color,
+    paper_tint_rgb,
 )
 from ..spec import SCENE_BY_ID, resolve_texture, resolve_tripo_dir
 
@@ -58,6 +60,13 @@ S04_F_15 = 172      # 7.13s: Engineer leaning forward drafting Saturn V (Frame 1
 S04_F_16 = 256      # 10.63s: 45deg counterclockwise shoulder-over-desk orbit (Frame 16)
 S04_F_17 = 328      # 13.63s: 90deg overhead Saturn V blueprint + hands departing + dawn glow (Frame 17)
 S04_F_SWITCH = 332  # 13.79s: Camera swaps to launchpad behind 100%-opaque camera-locked blueprint overlay
+# f=332 overlay paper: qa_v40_2 constant (0.64, 0.40, 0.17) x the shared BP_PAPER_TINT (paper_tint_rgb) x the shared UV aging. The per-channel
+# trim (1.10, 1.065, 1.045) was calibrated on Colab (qa_v40_3 trial) so the emissive overlay equals the lit 3D sheet at f=331 (paper medians within 1 level),
+# and the additive "lift" of qa_v40_2 (0.012, 0.006, 0.0018), which floated the ink to luma 0.159 against the 3D sheet's 0.062, is gone:
+# f=331 -> f=332 SSIM 0.9785 -> 0.9900 (review.md 11-3).
+S04_OVERLAY_PAPER_TRIM = (1.10, 1.065, 1.045)
+S04_OVERLAY_PAPER_BASE = (0.64 * S04_OVERLAY_PAPER_TRIM[0], 0.40 * S04_OVERLAY_PAPER_TRIM[1], 0.17 * S04_OVERLAY_PAPER_TRIM[2])
+S04_OVERLAY_LIFT = (0.0, 0.0, 0.0, 1.0)
 S04_F_MAT_END = 382 # 15.88s: Organic 2.08s two-stage dawn-bloom & ink-to-structure materialization complete
 S04_F_18 = 404      # 16.79s: Sunrise coastal cape & Saturn V hero hold (Frame 18)
 S04_F_END = SCENE_BY_ID["s04_workshop_to_pad"].num_frames  # 432 frames (18.0s)
@@ -547,16 +556,24 @@ def _build_camera_blueprint_dissolve_overlay(
     gamma_ov.inputs["Gamma"].default_value = 1.85
     nt.links.new(bp_col, gamma_ov.inputs["Color"])
     bc_ov = nt.nodes.new("ShaderNodeBrightContrast")
+    bc_ov.name = "OV_BC"   # (OV_* node names: s04_stills_qa.py look-dev variants, S04_QA_LOOK)
     bc_ov.inputs["Bright"].default_value = -0.05
     bc_ov.inputs["Contrast"].default_value = 0.22
     nt.links.new(gamma_ov.outputs["Color"], bc_ov.inputs["Color"])
-    warm = mix_colors(nt, "MULTIPLY", 1.0, bc_ov.outputs["Color"], (0.64, 0.40, 0.17, 1.0))
-    warm_lifted = mix_colors(nt, "ADD", 1.0, warm, (0.012, 0.006, 0.0018, 1.0))
+    # qa_v40_3: the same duller / aged paper as the 3D sheet (BP_PAPER_TINT + the UV-space mottling of paper_aging_color) so f=331 -> f=332 stays a match cut;
+    # S04_OVERLAY_PAPER_TRIM is the per-channel trim that makes the emissive overlay equal the lit 3D sheet (calibrated with the Colab trials).
+    warm = mix_colors(nt, "MULTIPLY", 1.0, bc_ov.outputs["Color"], paper_tint_rgb(S04_OVERLAY_PAPER_BASE))
+    warm.node.name = "OV_TINT"
+    warm = mix_colors(nt, "MULTIPLY", 1.0, warm, paper_aging_color(nt, uv))
+    warm_lifted = mix_colors(nt, "ADD", 1.0, warm, S04_OVERLAY_LIFT)
+    warm_lifted.node.name = "OV_LIFT"
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(uv, sep.inputs["Vector"])
     ur_grad = math_node(nt, "POWER", math_node(nt, "MULTIPLY", map_texture(nt, sep.outputs["X"], 0.40, 1.0),
                                                map_texture(nt, sep.outputs["Y"], 0.40, 1.0)), 1.65)
-    paper_base = mix_colors(nt, "ADD", 1.0, warm_lifted, vector_node(nt, "SCALE", (0.30, 0.19, 0.09), ur_grad))
+    grad_vec = vector_node(nt, "SCALE", (0.30, 0.19, 0.09), ur_grad)
+    grad_vec.node.name = "OV_GRAD"
+    paper_base = mix_colors(nt, "ADD", 1.0, warm_lifted, grad_vec)
 
     # Fine fibrous cotton drafting paper grain melt (NO blotchy cloud overlay or premature bottom ground leak at f=344!)
     n_dis = noise_texture(nt, uv, 36.0, 8.0, 0.74)
@@ -610,6 +627,7 @@ def _build_camera_blueprint_dissolve_overlay(
     final_alpha = math_node(nt, "MAXIMUM", paper_alpha, math_node(nt, "MULTIPLY", ink_alpha, 0.96))
 
     emit = nt.nodes.new("ShaderNodeEmission")
+    emit.name = "OV_EMIT"
     nt.links.new(ink_glow_col, emit.inputs["Color"])
     emit.inputs["Strength"].default_value = 3.18
 

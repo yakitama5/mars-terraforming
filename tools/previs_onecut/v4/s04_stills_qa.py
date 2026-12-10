@@ -24,6 +24,21 @@ Diagnosis switches (env, off by default; used to find why the hand-over sea glin
                           1280x720 frame) and exit 3 when it is below L (use 0.47: "bright" state 0.509, "dim" state 0.437). The state is a
                           per-process latch of Cycles' light selection (review.md 10-10); the driver call then simply has to be repeated.
 Every run also logs "[QA PROC]" (hash randomisation probe) and "[QA GLINT]" (the measurement) to correlate the latch with the process.
+
+Pose look-dev (env, off by default; qa_v40_3 arm placement):
+  S04_QA_VARIANTS=<json | file>  {"shot": "kf_16", "mode": "drafting_f16", "frames": [256], "dict": "F16_ARMS", "cands": [{...}, ...]}  (or a list of such specs)
+                          before the normal render of that shot, re-pose `frames` once per candidate (the candidate overrides keys of s04_workshop.<dict>:
+                          F14_RIGHT_ARM / F16_ARMS), re-key the pencil / ruler to the new grip (drafting_f16) and render <shot>__v<i>.png;
+                          qa_variants_<shot>.json carries the pose metrics (spread, wrist bend, contact) of every candidate. The default pose is restored afterwards.
+
+Paper look-dev (env, off by default; qa_v40_3 paper colour and f=331 -> f=332 match):
+  S04_QA_LOOK=<json | file>      {"shot": "f332", "cands": [{"ov_gain": [1.1, 1.06, 1.04], "ov_lift": 0.25, ...}, ...]}  (or a list of such specs)
+                          before the normal render of that shot, render <shot>__l<i>.png once per candidate with material knobs applied (the defaults are restored afterwards):
+                          bp_gain [r,g,b]  x the 3D blueprint tint (node BP_TINT)        ov_gain [r,g,b]  x the f=332 overlay tint (node OV_TINT)
+                          ov_lift k        x the overlay additive lift (OV_LIFT)         ov_grad k        x the overlay golden corner wash (OV_GRAD)
+                          ov_contrast c / ov_bright b   overlay BrightContrast values    ov_strength k    x the overlay emission strength (OV_EMIT)
+                          fill_gain g / glint_gain g    x the desk-props fill light (DESK_FILL_GAIN) / the prop glint kicker (DESK_GLINT_GAIN); 0 switches the light off
+                          qa_looks_<shot>.json lists the candidates; compare the stills offline (s04_stills_boards.py / scratchpad SSIM).
 """
 
 from __future__ import annotations
@@ -93,6 +108,14 @@ def default_shots() -> dict[str, Shot]:
     add(Shot("cu3", 172, "CU3 F15: tripod pencil grip and desk contact", cam=((-0.22, -0.02, 0.92), (0.17, 0.44, DESK_Z + 0.02), 66.0), tags=["qa15", "cu"]))
     add(Shot("cu4", 256, "CU4 F16: hands, ruler and blueprint ink", cam=((0.46, -0.10, 1.24), (0.10, 0.40, DESK_Z + 0.02), 52.0), tags=["qa15", "cu"]))
     add(Shot("cu5", 172, "CU5 F15: eye iris, skin and hairline 88 mm", face=(205.0, 0.55, 0.05, 0.03, 88.0), tags=["qa15", "cu"]))
+    # qa_v40_3 arm layout checks (not part of the 15 deliverables): near-overhead cameras over the desk show how far apart the elbows / hands sit
+    add(Shot("ov14", 92, "OV14 F14 arm layout from above (elbow / hand spread vs shoulder width)", cam=((0.28, 0.02, 2.30), (0.28, 0.54, 0.80), 36.0), tags=["ov"]))
+    add(Shot("ov16", 256, "OV16 F16 arm layout from above (elbow / hand spread vs shoulder width)", cam=((0.28, 0.02, 2.30), (0.28, 0.54, 0.80), 36.0), tags=["ov"]))
+    add(Shot("ov15", 172, "OV15 F15 arm layout from above (unchanged pose, reference)", cam=((0.28, 0.02, 2.30), (0.28, 0.54, 0.80), 36.0), tags=["ov"]))
+    # qa_v40_3 desk props (not part of the 15 deliverables): the far band seen from the front-left, the front-left corner seen from above-right, and the whole prop area from straight above
+    add(Shot("pr_back", 92, "PR_BACK desk props, far band (pencil cup, ink, technical pen, spectacles, magnifier) from the front-left", cam=((-0.05, 0.10, 1.18), (-0.50, 0.98, 0.83), 40.0), tags=["pr"]))
+    add(Shot("pr_front", 256, "PR_FRONT desk props, front-left (compass, slide rule, mug, protractor, set squares)", cam=((0.05, -0.20, 1.10), (-0.55, 0.25, 0.80), 36.0), tags=["pr"]))
+    add(Shot("pr_top", 92, "PR_TOP desk props from straight above (placement vs the F17 sheet frame)", cam=((-0.50, 0.66, 2.62), (-0.50, 0.665, 0.80), 36.0), tags=["pr"]))
     add(Shot("cu6", 404, "CU6 F18: coastal dunes, VAB and ocean (cropped from a 1080p render)", res=(1920, 1080), tags=["qa15", "cu"]))
     # Four extras: F14 camera work (rail camera) + the new face animation (close-up cameras of CU1 / CU2, frame numbers from s04_von_braun_v40)
     add(Shot("ex1", 40, "EX1 F14 camera work: pulling back from the window after the f=16 exit (rail camera, frame 40)", tags=["qa15", "ex"]))
@@ -234,6 +257,29 @@ def _measure_frame(info: dict[str, Any], f: int, *, set_frame: bool = True) -> d
     rec["shoulder_L_local"] = loc(bone_head("L_Upperarm"))
     rec["wrist_L_local"] = loc(bone_head("L_Hand"))
     rec["head_local"] = loc(bone_head("Head"))
+    # Right side + left/right spread (qa_v40_3: the user wants both arms "about shoulder width" apart in F14 / F16).
+    # lateral = distance along the shoulder axis (L_Upperarm -> R_Upperarm, flattened to the desk plane); the ratio is span / shoulder span.
+    rec["shoulder_R_local"] = loc(bone_head("R_Upperarm"))
+    rec["elbow_R_local"] = loc(bone_head("R_Forearm"))
+    rec["wrist_R_local"] = loc(bone_head("R_Hand"))
+    sh_l, sh_r = root_inv @ bone_head("L_Upperarm"), root_inv @ bone_head("R_Upperarm")
+    el_l, el_r = root_inv @ bone_head("L_Forearm"), root_inv @ bone_head("R_Forearm")
+    wr_l, wr_r = root_inv @ bone_head("L_Hand"), root_inv @ bone_head("R_Hand")
+    axis = Vector((sh_r.x - sh_l.x, sh_r.y - sh_l.y, 0.0))
+    shoulder_span = axis.length
+    if shoulder_span > 1e-6:
+        axis /= shoulder_span
+        rec["spread_m"] = {
+            "shoulder": round(shoulder_span, 4),
+            "elbow_lateral": round((el_r - el_l).dot(axis), 4),
+            "wrist_lateral": round((wr_r - wr_l).dot(axis), 4),
+            "elbow_dist": round((el_r - el_l).length, 4),
+            "wrist_dist": round((wr_r - wr_l).length, 4),
+        }
+        rec["spread_over_shoulder"] = {
+            "elbow_lateral": round((el_r - el_l).dot(axis) / shoulder_span, 3),
+            "wrist_lateral": round((wr_r - wr_l).dot(axis) / shoulder_span, 3),
+        }
     if f in (172, 256):
         pm = pencil.matrix_world.to_3x3()
         shaft = (pm @ Vector((0.0, 0.0, 1.0))).normalized()
@@ -244,6 +290,73 @@ def _measure_frame(info: dict[str, Any], f: int, *, set_frame: bool = True) -> d
 
 def _pose_metrics(info: dict[str, Any], frames: tuple[int, ...]) -> dict[str, Any]:
     return {str(f): _measure_frame(info, f) for f in frames}
+
+
+def _object_vertices_local(root: Any, root_inv: Matrix) -> np.ndarray:
+    """All mesh vertices below `root` (itself included), as an (n, 3) array in Workshop_Root-local coordinates."""
+    pts = []
+    stack = [root]
+    while stack:
+        o = stack.pop()
+        stack.extend(o.children)
+        if o.type != "MESH":
+            continue
+        n = len(o.data.vertices)
+        co = np.empty(n * 3, dtype=np.float32)
+        o.data.vertices.foreach_get("co", co)
+        m = np.array(root_inv @ o.matrix_world, dtype=np.float64)
+        pts.append(co.reshape(n, 3).astype(np.float64) @ m[:3, :3].T + m[:3, 3])
+    return np.concatenate(pts) if pts else np.zeros((0, 3))
+
+
+def _props_metrics(info: dict[str, Any], pose: dict[str, Any]) -> dict[str, Any]:
+    """qa_v40_3 desk props: bounding boxes, clearance to the F17 sheet frame (x -0.52..0.48, y 0.2588..0.8213), distance to the hands (wrist joints at the
+    keyframes) and the compass <-> slide-rule contact. All numbers Workshop_Root local, metres."""
+    from v4.s04_workshop import BP_CENTER, BP_HEIGHT, BP_WIDTH, DESK_TOP_Z
+
+    ws = info["workshop"]
+    props = ws.get("desk_props", {})
+    root_inv = ws["root"].matrix_world.inverted()
+    x0, x1 = BP_CENTER[0] - BP_WIDTH / 2.0, BP_CENTER[0] + BP_WIDTH / 2.0
+    y0, y1 = BP_CENTER[1] - BP_HEIGHT / 2.0, BP_CENTER[1] + BP_HEIGHT / 2.0
+    out: dict[str, Any] = {"f17_sheet_frame_xy": [round(x0, 4), round(x1, 4), round(y0, 4), round(y1, 4)], "props": {}}
+    verts = {name: _object_vertices_local(root, root_inv) for name, root in props.items()}
+    for name, v in verts.items():
+        if not len(v):
+            continue
+        dx = np.maximum(np.maximum(x0 - v[:, 0], v[:, 0] - x1), 0.0)
+        dy = np.maximum(np.maximum(y0 - v[:, 1], v[:, 1] - y1), 0.0)
+        rec = {
+            "bbox_min": [round(float(c), 4) for c in v.min(axis=0)], "bbox_max": [round(float(c), 4) for c in v.max(axis=0)],
+            "base_above_desk_m": round(float(v[:, 2].min()) - DESK_TOP_Z, 4),
+            "size_m": [round(float(c), 4) for c in (v.max(axis=0) - v.min(axis=0))],
+            "f17_sheet_clearance_m": round(float(np.sqrt(dx * dx + dy * dy).min()), 4),
+        }
+        hand = {}
+        for f, pm in pose.items():
+            for side in ("L", "R"):
+                w = np.array(pm[f"wrist_{side}_local"][:2])
+                hand[f"{f}{side}"] = round(float(np.sqrt(((v[:, :2] - w) ** 2).sum(axis=1)).min()), 3)
+        rec["nearest_wrist_xy_m"] = hand
+        out["props"][name] = rec
+    # compass <-> slide rule: the closest pair of vertices (3D)
+    slide = bpy.data.objects.get("WS_Forma_SlideRule")
+    comp = verts.get("WS_Tripo_DraftingCompass")
+    if slide is not None and comp is not None and len(comp):
+        sv = _object_vertices_local(slide, root_inv)
+        if len(sv):
+            from mathutils.kdtree import KDTree
+
+            kd = KDTree(len(sv))
+            for i, p in enumerate(sv):
+                kd.insert(Vector((float(p[0]), float(p[1]), float(p[2]))), i)
+            kd.balance()
+            best = min(
+                ((kd.find(Vector((float(p[0]), float(p[1]), float(p[2]))))[2], j) for j, p in enumerate(comp[:: max(1, len(comp) // 20000)])),
+                key=lambda t: t[0],
+            )
+            out["compass_to_slide_rule_min_dist_m"] = round(float(best[0]), 4)
+    return out
 
 
 def _debug_scene_state(scene: Any, name: str, frame: int) -> None:
@@ -581,6 +694,176 @@ def _pose_sweep(info: dict[str, Any], candidates: list[dict[str, Any]], frame: i
     return out
 
 
+def _load_variants() -> dict[str, dict[str, Any]]:
+    """S04_QA_VARIANTS: one spec object or a list of them (one per shot) -> {shot: spec}."""
+    raw = os.environ.get("S04_QA_VARIANTS", "").strip()
+    if not raw:
+        return {}
+    data = json.loads(raw if raw.lstrip().startswith(("{", "[")) else Path(raw).read_text(encoding="utf-8"))
+    specs = data if isinstance(data, list) else [data]
+    return {sp["shot"]: sp for sp in specs}
+
+
+def _render_variants(scene: Any, info: dict[str, Any], name: str, sh: "Shot", spec: dict[str, Any], out_dir: Path) -> list[dict[str, Any]]:
+    """Render `name` once per pose candidate (see the module docstring), then restore the default pose + prop keys."""
+    from v4 import s04_workshop as w
+
+    ws = info["workshop"]
+    eng = ws["engineer"]
+    arm, body = eng["armature"], eng["body"]
+    ws_root = ws["root"]
+    pencil, ruler = ws["pencil"], ws["ruler"]
+    knobs = getattr(w, spec["dict"])
+    base = {k: (tuple(v) if isinstance(v, (list, tuple)) else v) for k, v in knobs.items()}
+    moon = Vector((0.0, 480.0 * math.cos(math.radians(7.6)), 1.62 + 480.0 * math.sin(math.radians(7.6))))
+    saved_basis = ws_root.matrix_basis.copy()
+    frames = [int(f) for f in spec["frames"]]
+    bp_top = w.BP_CENTER[2] + 0.0015
+
+    def pose(cand: dict[str, Any] | None) -> None:
+        knobs.update(base)
+        for k, v in (cand or {}).items():
+            knobs[k] = tuple(v) if isinstance(v, (list, tuple)) else v
+        scene.frame_set(frames[0])
+        ws_root.matrix_basis = Matrix.Identity(4)   # the pose solvers take Workshop_Root-local numbers (they run before the root is yawed in the build)
+        bpy.context.view_layer.update()
+        last: dict[str, Any] | None = None
+        try:
+            for f in frames:
+                last = w._pose_engineer_frame(arm, body, mode=spec["mode"], frame=f, moon_target_local=moon)
+        finally:
+            ws_root.matrix_basis = saved_basis
+            bpy.context.view_layer.update()
+        if spec["mode"] == "drafting_f16" and last and "pencil_tip" in last:
+            tip, rot = last["pencil_tip"], last["pencil_rot"]
+            pencil.location, pencil.rotation_euler = tip, rot
+            pencil.keyframe_insert("location", frame=frames[-1])
+            pencil.keyframe_insert("rotation_euler", frame=frames[-1])
+            ruler.location = (tip.x + 0.018, tip.y + 0.025, bp_top + 0.0002)
+            ruler.keyframe_insert("location", frame=frames[-1])
+
+    out: list[dict[str, Any]] = []
+    cands = list(spec.get("cands", []))
+    try:
+        for i, cand in enumerate(cands):
+            pose(cand)
+            scene.frame_set(sh.frame)
+            bpy.context.view_layer.update()
+            rec = _measure_frame(info, sh.frame, set_frame=False)
+            rec["candidate"] = cand
+            rec["image"] = f"{name}__v{i}.png"
+            scene.render.filepath = str(out_dir / rec["image"])
+            t1 = time.time()
+            bpy.ops.render.render(write_still=True)
+            rec["render_s"] = round(time.time() - t1, 1)
+            out.append(rec)
+            _log("[QA VARIANT] " + json.dumps(rec))
+    finally:
+        pose(None)
+        scene.frame_set(sh.frame)
+        bpy.context.view_layer.update()
+    (out_dir / f"qa_variants_{name}.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+    return out
+
+
+def _load_looks() -> dict[str, dict[str, Any]]:
+    """S04_QA_LOOK: one spec object or a list of them (one per shot) -> {shot: spec}."""
+    raw = os.environ.get("S04_QA_LOOK", "").strip()
+    if not raw:
+        return {}
+    data = json.loads(raw if raw.lstrip().startswith(("{", "[")) else Path(raw).read_text(encoding="utf-8"))
+    specs = data if isinstance(data, list) else [data]
+    return {sp["shot"]: sp for sp in specs}
+
+
+def _render_look_variants(scene: Any, name: str, sh: "Shot", spec: dict[str, Any], out_dir: Path) -> list[dict[str, Any]]:
+    """Render `name` once per paper look candidate (see the module docstring), then restore the material defaults."""
+    node_map = {
+        "BP_TINT": "Mat_S04_SaturnV_Blueprint", "OV_TINT": "Mat_S04_MaterializeOverlay", "OV_LIFT": "Mat_S04_MaterializeOverlay",
+        "OV_GRAD": "Mat_S04_MaterializeOverlay", "OV_BC": "Mat_S04_MaterializeOverlay", "OV_EMIT": "Mat_S04_MaterializeOverlay",
+    }
+    nodes: dict[str, Any] = {}
+    for nname, mname in node_map.items():
+        mat = bpy.data.materials.get(mname)
+        node = mat.node_tree.nodes.get(nname) if mat is not None and mat.node_tree is not None else None
+        if node is not None:
+            nodes[nname] = node
+    # qa_v40_3: the two desk-props lights carry a QA gain (an Emission node in the light's node tree, Strength 1.0 in production)
+    for nname, lname in (("DESK_FILL_GAIN", "WS_Light_DeskFill"), ("DESK_GLINT_GAIN", "WS_Light_DeskGlint")):
+        node_map[nname] = lname
+        lo = bpy.data.objects.get(lname)
+        node = lo.data.node_tree.nodes.get(nname) if lo is not None and lo.data.node_tree is not None else None
+        if node is not None:
+            nodes[nname] = node
+    saved: dict[tuple[str, Any], Any] = {}
+
+    def snap(nname: str, key: Any) -> Any:
+        node = nodes.get(nname)
+        if node is None:
+            raise RuntimeError(f"look-dev node {nname} not found (material {node_map[nname]})")
+        if (nname, key) not in saved:
+            v = node.inputs[key].default_value
+            saved[(nname, key)] = tuple(v) if hasattr(v, "__len__") else v
+        return node
+
+    def scale(nname: str, key: Any, gain: Any) -> None:
+        node = snap(nname, key)
+        base = saved[(nname, key)]
+        if isinstance(base, tuple):
+            g = [float(gain)] * 3 if not isinstance(gain, (list, tuple)) else [float(x) for x in gain]
+            node.inputs[key].default_value = tuple(base[i] * g[i] if i < 3 else base[i] for i in range(len(base)))
+        else:
+            node.inputs[key].default_value = base * float(gain)
+
+    def restore() -> None:
+        for (nname, key), v in saved.items():
+            nodes[nname].inputs[key].default_value = v
+
+    def apply(c: dict[str, Any]) -> None:
+        restore()
+        if "bp_gain" in c:
+            scale("BP_TINT", 2, c["bp_gain"])
+        if "ov_gain" in c:
+            scale("OV_TINT", 2, c["ov_gain"])
+        if "ov_lift" in c:
+            scale("OV_LIFT", 2, c["ov_lift"])
+        if "ov_grad" in c:
+            scale("OV_GRAD", 0, c["ov_grad"])
+        if "ov_strength" in c:
+            scale("OV_EMIT", "Strength", c["ov_strength"])
+        if "ov_contrast" in c:
+            snap("OV_BC", "Contrast")
+            nodes["OV_BC"].inputs["Contrast"].default_value = float(c["ov_contrast"])
+        if "ov_bright" in c:
+            snap("OV_BC", "Bright")
+            nodes["OV_BC"].inputs["Bright"].default_value = float(c["ov_bright"])
+        if "fill_gain" in c:
+            snap("DESK_FILL_GAIN", "Strength")
+            nodes["DESK_FILL_GAIN"].inputs["Strength"].default_value = float(c["fill_gain"])
+        if "glint_gain" in c:
+            snap("DESK_GLINT_GAIN", "Strength")
+            nodes["DESK_GLINT_GAIN"].inputs["Strength"].default_value = float(c["glint_gain"])
+
+    out: list[dict[str, Any]] = []
+    try:
+        for i, cand in enumerate(spec.get("cands", [])):
+            apply(cand)
+            scene.frame_set(sh.frame)
+            bpy.context.view_layer.update()
+            rec = {"candidate": cand, "image": f"{name}__l{i}.png"}
+            scene.render.filepath = str(out_dir / rec["image"])
+            t1 = time.time()
+            bpy.ops.render.render(write_still=True)
+            rec["render_s"] = round(time.time() - t1, 1)
+            out.append(rec)
+            _log("[QA LOOK] " + json.dumps(rec))
+    finally:
+        restore()
+        bpy.context.view_layer.update()
+    (out_dir / f"qa_looks_{name}.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+    return out
+
+
 def _probe_fbx_facts(info: dict[str, Any]) -> dict[str, Any]:
     ws = info["workshop"]
     eng = ws["engineer"]
@@ -672,6 +955,11 @@ def main() -> None:
         return
     metrics["pose"] = _pose_metrics(info, (1, 92, 100, 120, 140, 160, 172, 256, 328))
     try:
+        metrics["props"] = _props_metrics(info, {f: metrics["pose"][f] for f in ("92", "172", "256", "328")})
+        _log("[QA PROPS] " + json.dumps(metrics["props"]))
+    except Exception as exc:  # metrics only, never fatal
+        _log(f"[QA] props metrics skipped: {exc}")
+    try:
         metrics["pencil"] = _pencil_dims(info)
         _log("[QA PENCIL] " + json.dumps(metrics["pencil"]))
     except Exception as exc:  # metrics only, never fatal
@@ -711,6 +999,8 @@ def main() -> None:
     lights_by_ptr = sorted((o.as_pointer(), o.name) for o in bpy.data.objects if o.type == "LIGHT")
     _log("[QA PROC] light objects in pointer order: " + ", ".join(n for _, n in lights_by_ptr))
     manifest: list[dict[str, Any]] = []
+    variants = _load_variants()
+    looks = _load_looks()
     for name in wanted:
         sh = shots[name]
         w, h = sh.res or (res_w, res_h)
@@ -729,6 +1019,10 @@ def main() -> None:
             _state_dump(scene, out_dir, os.environ.get("S04_LUT", "tripo"))
         if os.environ.get("S04_QA_EXPERIMENT", "") and name == wanted[0]:
             _run_experiment(scene, name, out_dir)
+        if name in variants:
+            _render_variants(scene, info, name, sh, variants[name], out_dir)
+        if name in looks:
+            _render_look_variants(scene, name, sh, looks[name], out_dir)
         path = out_dir / f"{name}.png"
         scene.render.filepath = str(path)
         t1 = time.time()

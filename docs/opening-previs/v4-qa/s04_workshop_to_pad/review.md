@@ -145,6 +145,10 @@ Pass 16 は総合 **`PASS`** だが、以下 3 点は「完全解消には未到
 | 書斎・ロケット既存 Tripo モデル（`prop_model_rocket_1/2/3_saturn_v`, `prop_bankers_lamp`, `prop_workshop_chair`, `prop_workshop_books`, `prop_holddown_clamp`） | Tripo Pro（Step 3 生成） | `tools/previs_onecut/assets/tripo/manifest.json` | Tripo 利用規約準拠 | サターンV 実機用は木製台座頂点（16,455 頂点）をトリムし実寸 110.54m へスケール。 |
 | Scene 5 先行 4K PBR 3 体（`prop_f1_engine_bell_4k.glb`, `char_astronaut_apollo_female_4k.glb`, `char_astronaut_apollo_male_4k.glb`） | Tripo Pro / Tripo Studio MCP | 上記 §1-3 記載の Tripo model ID | Tripo 利用規約準拠 | 従来 2K GLB のジオメトリ・UV・法線・78 ボーンを無改変保持し 4K BaseColor/ORM のみ差し替え。 |
 | 書斎小物 6 点（`tools/previs_onecut/assets/forma_s04/*.glb`） | 自作（Forma v0.4.2） | 本リポジトリ `tools/previs_onecut/assets/forma_s04/` | リポジトリ内制作物 | 水密検査（`--strict`）通過後に Blender PBR マテリアル付与。 |
+| 机の小物 5 点（`prop_drafting_compass_4k.glb`, `prop_set_squares_4k.glb`, `prop_protractor_4k.glb`, `prop_technical_pen_4k.glb`, `prop_ink_bottle_4k.glb`）。2026-12-10・小物班・未組み込み | Tripo Pro / Tripo Studio MCP（HD v3.5 の text-to-model） | Tripo の task / model ID は [制作資産](../../render-inputs.md#scene-4-で現在使用準備中の主な素材) の表 | Tripo 利用規約準拠 | meshopt 圧縮の書き出しを展開し、実寸化・接地・中心合わせ・テクスチャ名の整理。三角定規と分度器は厚みを実物相当まで潰した。 |
+| 丸眼鏡（`prop_round_spectacles_4k.glb`）。同・未組み込み | Sean Buckley（Poly Haven `round_spectacles`） | <https://polyhaven.com/a/round_spectacles> | CC0 1.0（<https://polyhaven.com/license>） | 煙色で黒く潰れるレンズを、無色透明（`KHR_materials_transmission`）に置き換えた。接地・中心合わせ。 |
+| 虫眼鏡（`prop_magnifying_glass_4k.glb`）。同・未組み込み | Nazar Borodavka（Poly Haven `magnifying_glass_01`） | <https://polyhaven.com/a/magnifying_glass_01> | CC0 1.0 | 机に寝かせて接地・中心合わせ。 |
+| ペン立てと消しゴム（`prop_pencil_cup_2k.glb`）。同・未組み込み | Mateusz Sadek（Poly Haven `stationery_supplies`、2K） | <https://polyhaven.com/a/stationery_supplies> | CC0 1.0 | カップ・ペン / 鉛筆 4 本・消しゴムだけを取り出して、ペンを傾けて挿す形に再構成した。 |
 | サターンV 設計図 2D（`tex_saturn_v_blueprint_clean.png`）・書斎建築・赤色 LUT・発射台・海岸岬 | 自作（Codex ImageGen / Blender プロシージャル） | 本リポジトリ `tools/previs_onecut/v4/s04_*.py` | リポジトリ内制作物 | — |
 
 ---

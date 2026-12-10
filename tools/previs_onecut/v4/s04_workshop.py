@@ -36,6 +36,53 @@ BP_ROCKET_TIP_Y_NORM = 0.0897
 BP_ROCKET_BOT_Y_NORM = 0.8462
 S04_HAIR_OFF_FRAME = 332  # hair curves are hidden once the camera is on the pad (> F17 swap)
 
+# qa_v40_3 (user feedback on qa_v40_2: "設計書が白すぎる ... 時代背景もあってもう少しくすんだ色の紙"): the sheet is 1960s drafting paper,
+# a dull ecru / pale ochre with faint uneven yellowing and slightly browner margins, never near-white. ONE definition shared by the 3D sheet
+# (_make_blueprint_material: F15 / F16 / F17) and the camera-locked f=332 swap overlay (scenes/s04_workshop_to_pad.py), so the f=331 -> f=332
+# match cut keeps the same paper. The texture's own paper is (250, 241, 226) sRGB = (0.956, 0.880, 0.761) linear.
+BP_PAPER_BASE_TINT = (0.62, 0.48, 0.30)    # qa_v40_2 albedo multiplier (kept as the reference the tint below is applied on top of)
+BP_PAPER_TINT = (0.72, 0.76, 0.64)         # qa_v40_3: linear RGB multiplier on that albedo (duller ochre, not saturated; calibrated with the Colab trials)
+BP_ORBIT_PAPER_TINT = (0.86, 0.82, 0.74)   # the secondary orbit-sketch sheet gets the same ageing (a bit lighter) so it never reads as white next to the blueprint
+BP_PAPER_AGE_COLOR = (0.90, 0.83, 0.68, 1.0)  # multiplier at the most stained spots of the mottling / at the sheet margin
+BP_PAPER_AGE_MOTTLE = 0.65                 # share of BP_PAPER_AGE_COLOR reached where the broad noise is at its darkest
+BP_PAPER_AGE_MARGIN = 0.50                 # share reached right at the sheet edge (fades out over the outer 6 % of the sheet width)
+BP_PAPER_AGE_SCALES = (2.6, 9.0)           # UV noise scales: broad yellowing blotches / smaller foxing (sheet == UV square)
+
+# qa_v40_3 desk props (props team, docs/opening-previs/scene4_handoff.md "机の小物 8 点の素材と配置案"): Workshop-local XY of the bounding-box centre [m]
+# (base on the desk, z = DESK_TOP_Z), yaw about +Z (counter-clockwise, degrees; the file's long axis +X turns with it) and an optional length cap.
+# Everything sits OUTSIDE the F17 sheet frame (x -0.52..0.48, y 0.26..0.82; nearest = the round spectacles at 32 mm) and clear of the hand / pencil / ruler paths.
+# (key in spec.TRIPO_ASSETS, object name, (x, y), yaw_deg, target_length or None)
+DESK_PROPS: tuple[tuple[str, str, tuple[float, float], float, float | None], ...] = (
+    ("desk_compass_4k", "WS_Tripo_DraftingCompass", (-0.635, 0.235), 18.0, None),
+    ("desk_protractor_4k", "WS_Tripo_Protractor", (-0.90, 0.30), 20.0, None),
+    ("desk_technical_pen_4k", "WS_Tripo_TechnicalPen", (-0.64, 0.835), 75.0, None),
+    ("desk_ink_bottle_4k", "WS_Tripo_InkBottle", (-0.585, 0.925), 0.0, None),
+    ("desk_pencil_cup_2k", "WS_Tripo_PencilCup", (-0.55, 1.07), 0.0, None),
+    ("desk_round_spectacles_4k", "WS_Tripo_RoundSpectacles", (-0.38, 0.95), 20.0, None),
+    ("desk_magnifying_glass_4k", "WS_Tripo_MagnifyingGlass", (-0.17, 1.12), 186.0, None),
+    ("desk_set_squares_4k", "WS_Tripo_SetSquares", (-0.30, 0.0695), 0.0, 0.22),   # 0.88 x: the full 0.25 m would not fit the strip in front of the desk
+)
+# the plywood-looking set squares become thin tinted acrylic: slight green large square, slight amber small one
+SET_SQUARE_TINT_LARGE = (0.80, 0.93, 0.84, 1.0)
+SET_SQUARE_TINT_SMALL = (0.97, 0.80, 0.50, 1.0)
+# qa_v40_3 desk fill: the left / far / front-left desk is nearly black (the banker's lamp spot throws its pool toward the blueprint), so the new props would sink.
+# A weak warm soft area light above the left half of the desk lights ONLY the desk top and the small objects on it (light linking; the blueprint sheet, the engineer,
+# the window and the whole of Scene 3 are not receivers), is keyed to zero before the F17 overhead, and stays hidden from camera + glossy rays (no reflection on the varnish).
+DESK_FILL_POS = (-0.62, 0.52, DESK_TOP_Z + 0.85)
+DESK_FILL_TARGET = (-0.60, 0.66, DESK_TOP_Z)
+DESK_FILL_SIZE = (1.30, 1.00)
+DESK_FILL_SPREAD_DEG = 84.0
+DESK_FILL_COLOR = (1.0, 0.72, 0.42)
+DESK_FILL_ENERGY = 6.0
+# a small glossy-visible kicker that only the glass / acrylic / metal props receive: the room lights are all hidden from glossy rays, so without it the lenses,
+# the ink bottle and the set-square edges would have no specular highlight at all
+DESK_GLINT_POS = (-0.30, 0.10, DESK_TOP_Z + 0.55)
+DESK_GLINT_TARGET = (-0.55, 0.80, DESK_TOP_Z + 0.03)
+DESK_GLINT_SIZE = 0.10
+DESK_GLINT_COLOR = (1.0, 0.86, 0.64)
+DESK_GLINT_ENERGY = 1.5
+DESK_GLINT_PROPS = ("WS_Tripo_SetSquares", "WS_Tripo_RoundSpectacles", "WS_Tripo_MagnifyingGlass", "WS_Tripo_InkBottle", "WS_Tripo_DraftingCompass", "WS_Tripo_Protractor")
+
 # Scene 4 drafting pencil (prop_drafting_pencil_v3_4k.glb) in canonical pencil space: tip at the origin, shaft along +Z.
 PENCIL_LENGTH_M = 0.185
 PENCIL_BARREL_DIAM_M = 0.008   # outer diameter (2 x p95 radius around the barrel axis); the tripod grip solver leaves an 8 mm barrel slot
@@ -47,6 +94,30 @@ F14_POSE: dict[str, Any] = {
     "spine01": 14.0,
     "spine02": 12.0,
     "pole": (0.39, 0.41, DESK_TOP_Z - 0.10),
+}
+
+# qa_v40_3 (user feedback on qa_v40_2 F14: "the right hand sits more inward than the storyboard; the arms are spread about shoulder width"):
+# the right (far) arm of the chin-rest pose is built from the MEASURED shoulder frame instead of fixed desk numbers. The right elbow is put
+# `elbow_span` x (shoulder width) away from the chin-rest left elbow, at the same height, then slid back inside the upper-arm reach if needed;
+# the forearm runs forward and `fore_inward_deg` toward the body centre line to a relaxed flat hand on the far part of the sheet
+# (storyboard F14: the far arm lies along the far edge of the desk, long forearm visible between the sleeve and the hand).
+F14_RIGHT_ARM: dict[str, float] = {
+    "elbow_span": 1.00,         # lateral distance between the two elbows / shoulder width (L_Upperarm -> R_Upperarm bone heads)
+    "fore_inward_deg": 30.0,    # forearm heading: 0 = straight forward, + = toward the body centre line
+    "hand_inward_deg": 14.0,    # finger heading relative to straight forward (the wrist clamp keeps it within 15 deg of the forearm)
+    "wrist_above_paper": 0.030, # initial wrist height over the paper (the contact solver settles the hand onto the sheet)
+    "legacy": 0.0,              # 1.0 = the qa_v40_2 placement (wrist 0.23 / 0.48, pole 0.52 / 0.68): look-dev reference for before / after renders only
+}
+
+# qa_v40_3 (user feedback on qa_v40_2 F16: "from the left shoulder the right and left arms are badly balanced; spread them about shoulder width"):
+# qa_v40_2 had the left arm fully straight (wrist target unreachable: elbow 18 cm above the desk, 0.30 m outside the body centre line) while the
+# pencil arm was tucked in (elbow 0.09 m inside its shoulder line, wrist crossing the centre line). Both arms now reach ~0.40 m (comfortably bent),
+# the elbows sit ~1.2 shoulder widths apart and the hands ~0.9 shoulder widths apart, symmetric about the body. xy only: z comes from the contact solvers.
+F16_ARMS: dict[str, Any] = {
+    "l_wrist": (0.28, 0.22),
+    "l_pole": (0.435, 0.224, DESK_TOP_Z + 0.02),
+    "r_wrist": (0.35, 0.55),
+    "r_pole": (0.486, 0.660, DESK_TOP_Z + 0.02),
 }
 
 
@@ -259,8 +330,41 @@ def _enhance_bankers_lamp_material(lamp_asset: dict[str, Any]) -> None:
                     bsdf.inputs["Coat Roughness"].default_value = 0.03
 
 
+def paper_tint_rgb(base: tuple[float, float, float]) -> tuple[float, float, float, float]:
+    """`base` albedo multiplier x BP_PAPER_TINT (RGBA for a MixRGB socket)."""
+    return (base[0] * BP_PAPER_TINT[0], base[1] * BP_PAPER_TINT[1], base[2] * BP_PAPER_TINT[2], 1.0)
+
+
+def paper_aging_color(nt: Any, uv: Any) -> Any:
+    """Colour socket (RGB multiplier <= 1.0) that ages the drafting sheet: broad uneven yellowing, faint foxing, browner margins.
+    A pure function of the sheet UV, so the 3D sheet (F17: sheet == frame) and the f=332 overlay evaluate the IDENTICAL pattern."""
+    n_lo = noise_texture(nt, uv, BP_PAPER_AGE_SCALES[0], 4.0, 0.55)
+    n_hi = noise_texture(nt, uv, BP_PAPER_AGE_SCALES[1], 6.0, 0.62)
+    mott = math_node(
+        nt, "ADD",
+        math_node(nt, "MULTIPLY", n_lo.outputs["Fac"], 0.68),
+        math_node(nt, "MULTIPLY", n_hi.outputs["Fac"], 0.32),
+    )
+    stain = map_texture(nt, mott, 0.38, 0.62, "LINEAR")          # 0 = clean paper .. 1 = most yellowed spot
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(uv, sep.inputs["Vector"])
+    ex = math_node(nt, "MINIMUM", sep.outputs["X"], math_node(nt, "SUBTRACT", 1.0, sep.outputs["X"]))
+    ey = math_node(
+        nt, "MULTIPLY",
+        math_node(nt, "MINIMUM", sep.outputs["Y"], math_node(nt, "SUBTRACT", 1.0, sep.outputs["Y"])),
+        BP_HEIGHT / BP_WIDTH,                                      # sheet-width units
+    )
+    margin = math_node(nt, "SUBTRACT", 1.0, map_texture(nt, math_node(nt, "MINIMUM", ex, ey), 0.0, 0.06))
+    age = math_node(
+        nt, "MAXIMUM",
+        math_node(nt, "MULTIPLY", stain, BP_PAPER_AGE_MOTTLE),
+        math_node(nt, "MULTIPLY", margin, BP_PAPER_AGE_MARGIN),
+    )
+    return mix_colors(nt, "MIX", age, (1.0, 1.0, 1.0, 1.0), BP_PAPER_AGE_COLOR)
+
+
 def _make_blueprint_material(previs_root: Path | None) -> dict[str, Any]:
-    """Warm antique drafting parchment with crisp high-contrast ink readable in F14, F15, F16 & F17 (ZERO white blowout!)."""
+    """Aged 1960s drafting paper (dull ecru / pale ochre, faint mottling) with crisp high-contrast ink readable in F14, F15, F16 & F17."""
     mat = bpy.data.materials.new("Mat_S04_SaturnV_Blueprint")
     mat.use_nodes = True
     nt = mat.node_tree
@@ -294,8 +398,10 @@ def _make_blueprint_material(previs_root: Path | None) -> dict[str, Any]:
     bc.inputs["Contrast"].default_value = 0.22
     nt.links.new(gamma.outputs["Color"], bc.inputs["Color"])
 
-    # Warm antique drafting vellum albedo (restrained luminance so desk lamp never clips paper to white!)
-    warm_paper = mix_colors(nt, "MULTIPLY", 1.0, bc.outputs["Color"], (0.62, 0.48, 0.30, 1.0))
+    # Aged drafting-paper albedo (restrained luminance so the desk lamp never clips the paper to white; qa_v40_3: duller ochre + faint mottling)
+    warm_paper = mix_colors(nt, "MULTIPLY", 1.0, bc.outputs["Color"], paper_tint_rgb(BP_PAPER_BASE_TINT))
+    warm_paper.node.name = "BP_TINT"   # s04_stills_qa.py look-dev variants (S04_QA_LOOK) scale this node's colour
+    warm_paper = mix_colors(nt, "MULTIPLY", 1.0, warm_paper, paper_aging_color(nt, uv))
     nt.links.new(warm_paper, bsdf.inputs["Base Color"])
 
     n_paper = noise_texture(nt, uv, 160.0, 6.0, 0.65)
@@ -341,6 +447,45 @@ def _make_blueprint_material(previs_root: Path | None) -> dict[str, Any]:
     return {"material": mat, "dawn_wash": dawn_wash.outputs[0], "base_emit": base_emit.outputs[0]}
 
 
+def _make_set_square_acrylic_material() -> Any:
+    """Thin transparent acrylic for the two set squares (the Tripo texture is plywood): clear, a faint green (large square) / amber (small square) body tint
+    chosen from the stacked bounding box height, glossy faces so the lamp lights the cut edges and the surface."""
+    mat = bpy.data.materials.new("Mat_WS_SetSquareAcrylic")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Roughness"].default_value = 0.04
+    bsdf.inputs["IOR"].default_value = 1.49
+    bsdf.inputs["Transmission Weight"].default_value = 1.0
+    bsdf.inputs["Specular IOR Level"].default_value = 0.7
+    gen = nt.nodes.new("ShaderNodeTexCoord").outputs["Generated"]
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(gen, sep.inputs["Vector"])
+    on_top = map_texture(nt, sep.outputs["Z"], 0.46, 0.52, "LINEAR")   # 0 = the large square (lower plate), 1 = the small square lying on it
+    nt.links.new(mix_colors(nt, "MIX", on_top, SET_SQUARE_TINT_LARGE, SET_SQUARE_TINT_SMALL), bsdf.inputs["Base Color"])
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    return mat
+
+
+def _build_desk_props(ws_root: Any, tripo_dir: Path | None) -> dict[str, Any]:
+    """Place the eight desk props of DESK_PROPS on the desk (base on DESK_TOP_Z) and return {name: asset root}."""
+    placed: dict[str, Any] = {}
+    for key, name, (x, y), yaw, target_len in DESK_PROPS:
+        info = load_tripo_asset(key, name=name, target_length=target_len, ground_z=True, center_xy=True, tripo_dir=tripo_dir)
+        if key == "desk_set_squares_4k":
+            acrylic = _make_set_square_acrylic_material()
+            for mo in info["meshes"]:
+                mo.data.materials.clear()
+                mo.data.materials.append(acrylic)
+        info["root"].parent = ws_root
+        info["root"].location = (x, y, DESK_TOP_Z)
+        info["root"].rotation_euler = (0.0, 0.0, math.radians(yaw))
+        placed[name] = info["root"]
+    return placed
+
+
 def _make_orbit_sketch_material() -> Any:
     """Secondary hand-drawn orbital transfer sketch sheet resting beside the Saturn V blueprint (Frame 14/15)."""
     mat = bpy.data.materials.new("Mat_S04_OrbitSketch")
@@ -368,7 +513,7 @@ def _make_orbit_sketch_material() -> Any:
     mr = math_node(nt, "SQRT", math_node(nt, "ADD", math_node(nt, "MULTIPLY", mdx, mdx), math_node(nt, "MULTIPLY", mdy, mdy)), 0.0)
     mars_dot = math_node(nt, "LESS_THAN", mr, 0.068)
 
-    paper = (0.50, 0.39, 0.25, 1.0)
+    paper = (0.50 * BP_ORBIT_PAPER_TINT[0], 0.39 * BP_ORBIT_PAPER_TINT[1], 0.25 * BP_ORBIT_PAPER_TINT[2], 1.0)
     col = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", rings, 0.78), paper, (0.09, 0.06, 0.04, 1.0))
     col = mix_colors(nt, "MIX", math_node(nt, "MULTIPLY", mars_dot, 0.85), col, (0.38, 0.13, 0.05, 1.0))
     nt.links.new(col, bsdf.inputs["Base Color"])
@@ -2167,9 +2312,42 @@ def _pose_engineer_frame(
             min_z_surface=DESK_TOP_Z + 0.001, settle_down=False, max_wrist_deg=15.0,
         )
 
-        # Right forearm & relaxed open hand resting comfortably BENT beside blueprint (straight wrist!)
-        r_wrist = Vector((0.23, 0.48, bp_top_z + 0.018))
-        r_pole = Vector((0.52, 0.68, DESK_TOP_Z + 0.035))
+        # Right (far) arm, qa_v40_3: elbow one shoulder width from the chin-rest elbow, forearm forward + inward, relaxed flat hand on the far sheet.
+        bpy.context.view_layer.update()
+        _mw = arm.matrix_world
+        sh_l_w = _mw @ arm.pose.bones["L_Upperarm"].head
+        sh_r_w = _mw @ arm.pose.bones["R_Upperarm"].head
+        el_l_w = _mw @ arm.pose.bones["L_Forearm"].head
+        len_up_r = ((_mw @ arm.pose.bones["R_Forearm"].head) - sh_r_w).length
+        len_fore_r = ((_mw @ arm.pose.bones["R_Hand"].head) - (_mw @ arm.pose.bones["R_Forearm"].head)).length
+        lat_w = Vector((sh_r_w.x - sh_l_w.x, sh_r_w.y - sh_l_w.y, 0.0))
+        shoulder_w = max(1e-3, lat_w.length)
+        lat_w = lat_w / shoulder_w
+        fwd_w = Vector((-lat_w.y, lat_w.x, 0.0))   # up x lateral = the engineer's forward (-X in the build)
+        r_elbow = Vector((el_l_w.x, el_l_w.y, el_l_w.z)) + lat_w * (F14_RIGHT_ARM["elbow_span"] * shoulder_w)
+        d_up = r_elbow - sh_r_w
+        reach_up = len_up_r * 0.985
+        if d_up.length > reach_up:   # keep the desk-height elbow on the upper-arm sphere: slide toward the shoulder in the horizontal plane
+            h_max = math.sqrt(max(0.0, reach_up * reach_up - d_up.z * d_up.z))
+            d_h = Vector((d_up.x, d_up.y, 0.0))
+            d_h = d_h.normalized() * min(d_h.length, h_max) if d_h.length > 1e-6 else d_h
+            r_elbow = sh_r_w + Vector((d_h.x, d_h.y, d_up.z))
+        a_f = math.radians(F14_RIGHT_ARM["fore_inward_deg"])
+        a_h = math.radians(F14_RIGHT_ARM["hand_inward_deg"])
+        fore_dir_r = fwd_w * math.cos(a_f) - lat_w * math.sin(a_f)
+        hand_dir_r = fwd_w * math.cos(a_h) - lat_w * math.sin(a_h)
+        r_wrist = r_elbow + fore_dir_r * (len_fore_r * 0.97)
+        r_wrist.z = bp_top_z + F14_RIGHT_ARM["wrist_above_paper"]
+        r_pole = r_elbow.copy()
+        if F14_RIGHT_ARM.get("legacy"):
+            r_wrist = Vector((0.23, 0.48, bp_top_z + 0.018))
+            r_pole = Vector((0.52, 0.68, DESK_TOP_Z + 0.035))
+            hand_dir_r = Vector((-0.94, 0.28, -0.02)).normalized()
+        print(
+            f"[S04 F14 RIGHT ARM] shoulder_w={shoulder_w:.3f} elbow_des=({r_elbow.x:.3f},{r_elbow.y:.3f},{r_elbow.z:.3f}) "
+            f"wrist_des=({r_wrist.x:.3f},{r_wrist.y:.3f},{r_wrist.z:.3f}) len_up={len_up_r:.3f} len_fore={len_fore_r:.3f}",
+            flush=True,
+        )
 
         def _f14_right_rest() -> None:
             for f, c, sp in (
@@ -2183,7 +2361,7 @@ def _pose_engineer_frame(
 
         _solve_clamped_arm(
             "R", r_wrist, r_pole,
-            finger_dir=Vector((-0.94, 0.28, -0.02)).normalized(),
+            finger_dir=(hand_dir_r + Vector((0.0, 0.0, -0.02))).normalized(),
             palm_dir=Vector((0.0, 0.0, -1.0)),
             finger_fn=_f14_right_rest,
             min_z_surface=bp_top_z, settle_down=True, max_wrist_deg=15.0,
@@ -2257,7 +2435,7 @@ def _pose_engineer_frame(
 
         # Place left hand cleanly on lower-left paper margin (off STA 0.0!) with straight flat anatomical wrist!
         _solve_clamped_arm(
-            "L", Vector((0.06, 0.09, bp_top_z + 0.016)), Vector((0.46, 0.00, DESK_TOP_Z + 0.045)),
+            "L", Vector((F16_ARMS["l_wrist"][0], F16_ARMS["l_wrist"][1], bp_top_z + 0.016)), Vector(F16_ARMS["l_pole"]),
             finger_dir=Vector((-0.94, 0.33, -0.04)).normalized(),
             palm_dir=Vector((0.0, 0.0, -1.0)),
             finger_fn=_f16_left_flat,
@@ -2265,8 +2443,8 @@ def _pose_engineer_frame(
         )
         # Position drafting right hand & ruler cleanly to right of STA 2184.0 / STA 0.0 so ZERO blueprint labels are clipped!
         pencil_pose = _solve_natural_drafting_right(
-            wrist_init=Vector((0.32, 0.44, bp_top_z + 0.032)),
-            elbow_pole=Vector((0.60, 0.70, DESK_TOP_Z + 0.055)),
+            wrist_init=Vector((F16_ARMS["r_wrist"][0], F16_ARMS["r_wrist"][1], bp_top_z + 0.032)),
+            elbow_pole=Vector(F16_ARMS["r_pole"]),
             finger_dir=Vector((-0.83, -0.52, -0.20)).normalized(),
             palm_dir=Vector((-0.26, -0.62, -0.74)).normalized(),
             bp_top_z=bp_top_z,
@@ -2751,10 +2929,8 @@ def build_workshop(
         forma_dir / "s04_slide_rule.glb", "WS_Forma_SlideRule", ws_root,
         (-0.68, 0.40, DESK_TOP_Z), rot_deg=(0.0, 0.0, 72.0), scale=1.10, material=mat_ivory,
     )
-    _import_forma_glb(
-        forma_dir / "s04_drafting_compass.glb", "WS_Forma_Compass", ws_root,
-        (-0.64, 0.28, DESK_TOP_Z), rot_deg=(0.0, 0.0, -24.0), scale=1.22, material=mat_brass,
-    )
+    # qa_v40_3: the simple Forma drafting compass (-0.64, 0.28) is gone; the Tripo compass and the seven other desk props take its place
+    desk_props = _build_desk_props(ws_root, tripo_dir)
     _import_forma_glb(
         forma_dir / "s04_brass_compass_case.glb", "WS_Forma_CompassCase", ws_root,
         (0.14, 0.90, DESK_TOP_Z), rot_deg=(0.0, 0.0, 18.0), scale=1.12, material=mat_brass,
@@ -3044,8 +3220,12 @@ def build_workshop(
     _key_prop(ruler_obj, f_17 - 12, (0.58, 0.86, DESK_TOP_Z + 0.004), Euler((0.0, 0.0, math.radians(12.0))))
     _key_prop(ruler_obj, f_end, (0.58, 0.86, DESK_TOP_Z + 0.004), Euler((0.0, 0.0, math.radians(12.0))))
 
-    _key_prop(pencil_obj, 1, (0.44, 0.80, DESK_TOP_Z + 0.008), Euler((math.radians(90.0), 0.0, math.radians(82.0))))
-    _key_prop(pencil_obj, f_14 + 10, (0.44, 0.80, DESK_TOP_Z + 0.008), Euler((math.radians(90.0), 0.0, math.radians(82.0))))
+    # F14 rest of the pencil: qa_v40_3 moved it from (0.44, 0.80) (now under the right elbow / forearm that rests one shoulder width from the
+    # chin-rest elbow) to the far side of the brass ruler, lying along +X (tip at the left end, behind the compass, clear of the books).
+    pencil_rest_f14 = (0.16, 1.00, DESK_TOP_Z + 0.008)
+    pencil_rest_rot_f14 = Euler((math.radians(90.0), 0.0, math.radians(90.0)))
+    _key_prop(pencil_obj, 1, pencil_rest_f14, pencil_rest_rot_f14)
+    _key_prop(pencil_obj, f_14 + 10, pencil_rest_f14, pencil_rest_rot_f14)
     _key_prop(pencil_obj, f_15, tip15, rot15)
     _key_prop(pencil_obj, f_16, tip16, rot16)
     _key_prop(pencil_obj, f_17 - 10, (0.60, 0.78, DESK_TOP_Z + 0.008), Euler((math.radians(90.0), 0.0, math.radians(24.0))))
@@ -3300,6 +3480,63 @@ def build_workshop(
         (1, 0.0), (f_16, 0.0), (f_17 - 24, 20.0), (f_17, 68.0), (f_end, 68.0),
     ))
 
+    # 8j. qa_v40_3 desk fill + prop glint kicker (see DESK_FILL_*): own receiver collections, a QA gain node on each light (1.0 in production)
+    def _link_meshes(obj: Any, col: Any) -> None:
+        if obj.type in ("MESH", "CURVES", "CURVE") and obj.name not in col.objects:
+            col.objects.link(obj)
+        for ch in obj.children:
+            _link_meshes(ch, col)
+
+    def _gain_node_light(lobj: Any, node_name: str) -> None:
+        lobj.data.use_nodes = True
+        lnt = lobj.data.node_tree
+        lnt.nodes.clear()
+        emi = lnt.nodes.new("ShaderNodeEmission")
+        emi.name = node_name
+        lout = lnt.nodes.new("ShaderNodeOutputLight")
+        lnt.links.new(emi.outputs["Emission"], lout.inputs["Surface"])
+
+    fill_col = bpy.data.collections.new("S04_DeskFill_Receivers")
+    bpy.context.scene.collection.children.link(fill_col)
+    for nm in ("WS_Desk_Top", "WS_Forma_SlideRule"):
+        ob = bpy.data.objects.get(nm)
+        if ob is not None:
+            _link_meshes(ob, fill_col)
+    _link_meshes(mug_obj, fill_col)
+    for root in desk_props.values():
+        _link_meshes(root, fill_col)
+    l_desk_fill = add_light(
+        "WS_Light_DeskFill", "AREA", DESK_FILL_POS, energy=DESK_FILL_ENERGY, color=DESK_FILL_COLOR,
+        target=DESK_FILL_TARGET, size=DESK_FILL_SIZE[0],
+    )
+    l_desk_fill.data.shape = "RECTANGLE"
+    l_desk_fill.data.size_y = DESK_FILL_SIZE[1]
+    l_desk_fill.data.spread = math.radians(DESK_FILL_SPREAD_DEG)
+    l_desk_fill.parent = ws_root
+    l_desk_fill.light_linking.receiver_collection = fill_col
+    l_desk_fill.visible_camera = False
+    l_desk_fill.visible_glossy = False
+    _gain_node_light(l_desk_fill, "DESK_FILL_GAIN")
+    set_keys(l_desk_fill.data, "energy", ((1, DESK_FILL_ENERGY), (f_16 + 8, DESK_FILL_ENERGY), (f_17 - 16, 0.0), (f_end, 0.0)))
+    lights.append(l_desk_fill)
+
+    glint_col = bpy.data.collections.new("S04_DeskGlint_Receivers")
+    bpy.context.scene.collection.children.link(glint_col)
+    for nm in DESK_GLINT_PROPS:
+        if nm in desk_props:
+            _link_meshes(desk_props[nm], glint_col)
+    l_desk_glint = add_light(
+        "WS_Light_DeskGlint", "AREA", DESK_GLINT_POS, energy=DESK_GLINT_ENERGY, color=DESK_GLINT_COLOR,
+        target=DESK_GLINT_TARGET, size=DESK_GLINT_SIZE,
+    )
+    l_desk_glint.parent = ws_root
+    l_desk_glint.light_linking.receiver_collection = glint_col
+    l_desk_glint.visible_camera = False
+    l_desk_glint.visible_glossy = True
+    _gain_node_light(l_desk_glint, "DESK_GLINT_GAIN")
+    set_keys(l_desk_glint.data, "energy", ((1, DESK_GLINT_ENERGY), (f_16 + 8, DESK_GLINT_ENERGY), (f_17 - 16, 0.0), (f_end, 0.0)))
+    lights.append(l_desk_glint)
+
     return {
         "root": ws_root,
         "collection": ws_col,
@@ -3310,6 +3547,7 @@ def build_workshop(
         "lamp": lamp,
         "mug": mug_obj,
         "ruler": ruler_obj,
+        "desk_props": desk_props,
         "pencil": pencil_obj,
         "lights": lights,
         "focus_target": focus_target,
