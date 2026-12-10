@@ -643,3 +643,33 @@ F15・F16 の鉛筆の芯先は両方とも紙の範囲内。紙メッシュ面�
 紙を下から、通信アンテナ取付台、計器取付枠、点検カバー、既存の軌道スケッチ、主図面の順に重ねた。付属品図面は主図面の左手前・左奥・窓側に振り分け、角度と紙の出幅をずらした。主図面と同じ経年表現のマテリアルで、付属品の線画を細く描いた。
 
 Colab L4 の `v40_5_spot1` で F14〜F17、手元、真上、小物と切り替えの静止画計 10 枚を検証し、Sol 6.2 Max の先行レビューを通過。F14〜F16 は副図面の一部と天板の木目が見える。F17 は主図面が全面を覆い、前版 F17 との SSIM は `0.999408`。`f331 → f332` は `0.984961`、投影の軸・先端・根元は各 `0.0 px`。主図面の位置と手元の測定を確認した。
+
+### 13-3. 最終静止画と接続の実測
+
+Colab L4、Blender 4.5.17 LTS、Cycles OPTIX・OIDN、`S04_CHARACTER=v40`。`1280×720`・96 spp を基本に、CU6 は 1080p から切り出した。`S04_QA_REQUIRE_GLINT=0.47` を指定した `v40_5_final1` の最初の `f=1` は輝度 `0.50933439`。同じ実行から全 43 枚を回収し、Colab を停止して `No active sessions found on server.` を確認した。
+
+| 項目 | `qa_v40_4` | `qa_v40_5` |
+| --- | --- | --- |
+| Scene 3 終端 → Scene 4 `f=1` の SSIM | `0.972236` | **`0.972231`** |
+| F17 → F18 の軸・先端・根元の誤差 | 各 `0.0 px` | 各 **`0.0 px`** |
+| `f331 → f332` の SSIM | `0.984789` | **`0.984962`** |
+
+F15・F16 の鉛筆は両方とも紙の範囲内で、芯先から定規表面までは `0.49 mm`。比較元の `qa_v40_4` と同じ測定位置を用いた。 [静止画実測](qa_v40_5/qa_metrics.json) ／ [Scene 3 → 4 JSON](qa_v40_5/s03_to_s04_seam_metrics.json) ／ [F17 → F18 JSON](qa_v40_5/f331_to_f332_seam_metrics.json)
+
+生画像は `.previs_colab_dist/s04-stills/v40_5_final1/`。元 ZIP の SHA-256 は `043adf4ebdfc29c9b27a5555243e2f336e1997d5a997c2b7880c842669af4d76`。同期した Python 差分 ZIP の SHA-256 は `787de40604afb8fabaecd55409d14884035bf396a850ca41ffb60c9500a00e31`。素材と台帳 66 点、Colab へ転送した 28 点、Python とシェルの構文、Scene 4 の `dry_run`、静止画とボードのデコードを確認した。
+
+### 13-4. 静止画 15 枚と補助ボード
+
+- **本編 5 枚** — [F14](qa_v40_5/kf_14_s04_workshop_to_pad.png) ／ [F15](qa_v40_5/kf_15_s04_workshop_to_pad.png) ／ [F16](qa_v40_5/kf_16_s04_workshop_to_pad.png) ／ [F17](qa_v40_5/kf_17_s04_workshop_to_pad.png) ／ [F18](qa_v40_5/kf_18_s04_workshop_to_pad.png)
+- **近接 6 枚** — [CU1](qa_v40_5/cu1_f092_f14_profile_hairline_sideburn_gaze.png) ／ [CU2](qa_v40_5/cu2_f172_f15_brow_eyes_hairline_sideburn.png) ／ [CU3](qa_v40_5/cu3_f172_f15_pencil_grip_desk_contact.png) ／ [CU4](qa_v40_5/cu4_f256_f16_hands_ruler_blueprint_ink.png) ／ [CU5](qa_v40_5/cu5_f172_f15_eye_iris_skin_hairline_88mm.png) ／ [CU6](qa_v40_5/cu6_f404_f18_coast_dunes_vab_ocean_crop.png)
+- **補足 4 枚** — [EX1](qa_v40_5/ex1_f040_f14_camera_retreat_after_f16.png) ／ [EX2](qa_v40_5/ex2_f080_f14_camera_prearrival.png) ／ [EX3](qa_v40_5/ex3_f114_blink_in_progress.png) ／ [EX4](qa_v40_5/ex4_f124_gaze_shift_f14_to_f15.png)
+- **副図面と比較** — [副図面の重なり](qa_v40_5/board_accessory_sheets.jpg) ／ [前後比較](qa_v40_5/board_before_after.jpg) ／ [絵コンテ比較](qa_v40_5/compare_s04_workshop_to_pad.jpg)
+- **近接と補助** — [近接](qa_v40_5/board_closeups.jpg) ／ [補足](qa_v40_5/board_extras.jpg) ／ [腕](qa_v40_5/board_arms.jpg) ／ [小物](qa_v40_5/board_props.jpg) ／ [まばたき](qa_v40_5/board_blink_strip.jpg)
+- **接続** — [F16 → F17 の中間](qa_v40_5/board_f16_to_f17.jpg) ／ [F17 → F18](qa_v40_5/board_transition.jpg) ／ [Scene 3 → 4](qa_v40_5/compare_s03_end_vs_s04_start.jpg)
+- **フレーム情報** — [静止画の一覧](qa_v40_5/qa_manifest.json)
+
+### 13-5. 静止画の統括レビュー
+
+Sol 6.2 Max が全 15 枚を個別に確認し、補助ボード 11 点を目視して PASS。F14〜F16 は副図面が不揃いにのぞき、F17 は主図面のみで `qa_v40_4` の F17 との SSIM は `0.999463`。点検カバーの図面は奥で一部が見える。公開用 14 枚は生画像と SHA-256 が一致し、CU6 は既定のクロップと画素が一致した。
+
+`f272` では退く定規が機体線に一時重なり、`f304` で外れる。CU3・CU4 では芯先の一部が定規の縁に隠れる。いずれも提示可と判断した。静止画の回収と Colab 停止後、ユーザーの追加指示に従って `720p × 12fps` 試写へ進んだ。 [副図面ボード](qa_v40_5/board_accessory_sheets.jpg) ／ [中間フレーム](qa_v40_5/board_f16_to_f17.jpg)
