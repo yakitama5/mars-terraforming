@@ -132,6 +132,7 @@
   - [x] **Scene 4 先行準備（研究者 4K PBR 化・Opus 5.5 `PASS`）**: `char_von_braun.glb` のジオメトリ・UV・78 ボーン・法線をビット単位で無改変保持しつつ Tripo Studio MCP で 4K BaseColor/ORM へ張り替えた `char_von_braun_4k.glb`（20.85 MB、SHA-256 `4925f26b...`）を作成。Frame 15/16 比較（[F15/F16](v4-qa/s03_hunt_moon_sea/von_braun_4k_qa/compare_von_braun_f15_f16.jpg) / [寄り・変形](v4-qa/s03_hunt_moon_sea/von_braun_4k_qa/compare_von_braun_closeups.jpg)）とバイナリ同一性証明（[glb_binary_identity.json](v4-qa/s03_hunt_moon_sea/von_braun_4k_qa/glb_binary_identity.json)）で Opus 5.5 `PASS`。
 - [ ] **Scene 4（Frame 14〜18、51.5〜69.5 秒）— `qa_v40_5` の付属品図面を制作中**
   - **今回の起点** — `origin/develop` の `a27f1c8`、作業ブランチ `codex/opening-scene4-v40-5`。Terra 6.1 High が作業し、Sol 6.2 Max がレビューする。作業ツリーの既存素材 63 件の SHA-256 照合を再実施。
+  - **先行確認** — Colab L4 の先行 10 枚は統括レビューを通過。F14〜F16 で副図面の重なり、F17 で主図面の全面を確認した。F17→F18 の軸・先端・根元は各 `0.0 px`、SSIM `0.984961`。 [検証記録 §13](v4-qa/s04_workshop_to_pad/review.md#13-付属品図面と確認用試写qa_v40_5)
   - **前回（`qa_v40_4`）の起点** — `codex/opening-scene4-v40-4`、`origin/develop` の `b26c7ac`。設計図の向きと天板の木目を修正。
   - **`qa_v40_4` の最終確認** — 全 15 枚とボード 10 点は統括 PASS。F17 → F18 は軸・先端・根元 `0.0 px`、`f331 → f332` の SSIM `0.984789`、Scene 3 → 4 は `0.972236`。 [検証記録 §12](v4-qa/s04_workshop_to_pad/review.md#12-設計図の向きと天板の木目qa_v40_4)
   - **初回の作業ブランチと基点**: `codex/opening-scene4` / `6b44ebf`（`origin/develop`）

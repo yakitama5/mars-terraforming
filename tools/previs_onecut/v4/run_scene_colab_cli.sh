@@ -59,6 +59,7 @@ SCENE_GLBS = {
         "prop_saturn_v_lut_v2_open_4k.glb",
         "prop_drafting_compass_4k.glb", "prop_set_squares_4k.glb", "prop_protractor_4k.glb", "prop_technical_pen_4k.glb",
         "prop_ink_bottle_4k.glb", "prop_round_spectacles_4k.glb", "prop_magnifying_glass_4k.glb", "prop_pencil_cup_2k.glb",
+        "s04_accessory_antenna.png", "s04_accessory_instrument_mount.png", "s04_accessory_fairing.png",
     ],
     "s05_launch_multicut": [
         "prop_apollo_cockpit_chair.glb", "char_astronaut_apollo_female.glb", "char_astronaut_apollo_male.glb",
@@ -98,7 +99,7 @@ with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslev
             if path.is_file():
                 zf.write(path, arcname=f"tripo_blender/{path.relative_to(tripo_dir).as_posix()}")
                 n_dir_files += 1
-print(f"[PACK] {out_zip.name}: {len(files)} GLBs + {n_dir_files} asset-dir files ({out_zip.stat().st_size / 1e6:.1f} MB)")
+print(f"[PACK] {out_zip.name}: {len(files)} scene files + {n_dir_files} asset-dir files ({out_zip.stat().st_size / 1e6:.1f} MB)")
 PYEOF
 
 echo "=== [2/5] Ensure Colab GPU session (${SESSION}, ${GPU_TYPE}) ==="

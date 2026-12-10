@@ -3,11 +3,12 @@
 #
 # Unlike run_scene_colab_cli.sh (one shot: bundle -> upload -> bootstrap -> 5 storyboard keyframes) this driver keeps the
 # session and the extracted workspace alive, so look-dev iterations only re-upload the small python delta
-# (tools/previs_onecut/v4/**/*.py). It never renders a motion sequence: s04_stills_qa.py renders single frames by number.
+# (tools/previs_onecut/v4/**/*.py). The separate preview command is explicitly opt-in after still approval.
 #
 #   bash tools/previs_onecut/v4/run_s04_stills_colab.sh setup  [L4|T4]
 #   bash tools/previs_onecut/v4/run_s04_stills_colab.sh sync
 #   bash tools/previs_onecut/v4/run_s04_stills_colab.sh render <run_name> [s04_stills_qa.py args...]
+#   bash tools/previs_onecut/v4/run_s04_stills_colab.sh preview <run_name>   # Scene 4 gated 720p / 12fps preview
 #   bash tools/previs_onecut/v4/run_s04_stills_colab.sh basesync <git ref>    # code of another ref in /content/mars_v4_base (A/B of pre-existing looks)
 #   bash tools/previs_onecut/v4/run_s04_stills_colab.sh stop      # also prints the session list (expect "No active sessions")
 #
@@ -115,6 +116,7 @@ files = [
     "prop_saturn_v_lut_v2_open_4k.glb",
     "prop_drafting_compass_4k.glb", "prop_set_squares_4k.glb", "prop_protractor_4k.glb", "prop_technical_pen_4k.glb",
     "prop_ink_bottle_4k.glb", "prop_round_spectacles_4k.glb", "prop_magnifying_glass_4k.glb", "prop_pencil_cup_2k.glb",
+    "s04_accessory_antenna.png", "s04_accessory_instrument_mount.png", "s04_accessory_fairing.png",
 ]
 if character == "tripo":
     files += ["char_von_braun_4k.glb", "char_von_braun_v35_4k.glb"]
@@ -131,7 +133,7 @@ with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslev
             if p.is_file():
                 zf.write(p, arcname=f"tripo_blender/{p.relative_to(tripo).as_posix()}")
                 n += 1
-print(f"[PACK] {out_zip.name}: {len(files)} GLBs + {n} asset-dir files ({out_zip.stat().st_size / 1e6:.1f} MB)")
+print(f"[PACK] {out_zip.name}: {len(files)} scene files + {n} asset-dir files ({out_zip.stat().st_size / 1e6:.1f} MB)")
 PYEOF
   echo "=== [2/4] Colab session (${SESSION}, ${GPU_TYPE}) ==="
   if ! colab_ sessions 2>&1 | grep -qw "${SESSION}"; then
@@ -238,17 +240,17 @@ PYEOF
   colab_ exec -s "${SESSION}" --timeout 300 -f "${DIST_DIR}/_remote_basesync_s04.py"
   ;;
 
-render)
+render|preview)
   RUN="${1:?run name required}"
   shift
   mkdir -p "${OUT_ROOT}/${RUN}"
   : > "${OUT_ROOT}/${RUN}/render.log"
   # Detached worker on the VM + streaming wait loop: a dropped notebook websocket never kills the Blender process.
-  python3 - "${DIST_DIR}" "${RUN}" "${CHARACTER}" "${S04_ENV:-}" "${S04_REMOTE_ROOT:-/content/mars_v4}" "$@" <<'PYEOF'
+  python3 - "${DIST_DIR}" "${RUN}" "${CHARACTER}" "${S04_ENV:-}" "${S04_REMOTE_ROOT:-/content/mars_v4}" "${CMD}" "$@" <<'PYEOF'
 import json, sys
 from pathlib import Path
 
-dist, run, character, env_kv, code_root, *args = sys.argv[1:]
+dist, run, character, env_kv, code_root, mode, *args = sys.argv[1:]
 env = {"S04_CHARACTER": character}
 for kv in env_kv.split():
     if "=" in kv:
@@ -266,7 +268,7 @@ if alive:
     raise SystemExit(0)
 
 RUN = __RUN__
-CFG = {"run": RUN, "env": __ENV__, "args": __ARGS__, "code_root": __CODE_ROOT__}
+CFG = {"run": RUN, "env": __ENV__, "args": __ARGS__, "code_root": __CODE_ROOT__, "mode": __MODE__}
 root = Path("/content/s04_stills")
 root.mkdir(parents=True, exist_ok=True)
 out = root / RUN
@@ -285,14 +287,15 @@ from pathlib import Path
 cfg = json.load(open(sys.argv[1]))
 out = Path(cfg["out"]); root = out.parent; run = cfg["run"]
 env = dict(os.environ); env.update(cfg["env"])
+entry = "s04_preview_12fps.py" if cfg["mode"] == "preview" else "s04_stills_qa.py"
 cmd = ["/opt/blender-4.5/blender", "--background", "--factory-startup", "--python-exit-code", "1",
-       "--python", cfg["code_root"] + "/tools/previs_onecut/v4/s04_stills_qa.py", "--",
+       "--python", cfg["code_root"] + "/tools/previs_onecut/v4/" + entry, "--",
        "--tripo-dir", "/content/tripo_blender", "--out", str(out)] + cfg["args"]
 print(">>>", " ".join(cmd), flush=True)
 rc = subprocess.call(cmd, env=env)
 with zipfile.ZipFile(root / (run + ".zip"), "w", compression=zipfile.ZIP_STORED) as zf:
     for p in sorted(out.rglob("*")):
-        if p.is_file():
+        if p.is_file() and not (cfg["mode"] == "preview" and "frames" in p.relative_to(out).parts):
             zf.write(p, arcname=p.name)
 tmp = root / (run + ".status.tmp")
 tmp.write_text(str(rc))
@@ -326,7 +329,7 @@ print("@@STATUS", st.read_text().strip() if st.exists() else "running")
 """
 dist_p = Path(dist)
 (dist_p / "_remote_start_s04.py").write_text(
-    START.replace("__RUN__", json.dumps(run)).replace("__ENV__", json.dumps(env)).replace("__ARGS__", json.dumps(args)).replace("__CODE_ROOT__", json.dumps(code_root)))
+    START.replace("__RUN__", json.dumps(run)).replace("__ENV__", json.dumps(env)).replace("__ARGS__", json.dumps(args)).replace("__CODE_ROOT__", json.dumps(code_root)).replace("__MODE__", json.dumps(mode)))
 (dist_p / "_remote_wait_s04.tpl").write_text(WAIT.replace("__RUN__", json.dumps(run)))
 PYEOF
   colab_ exec -s "${SESSION}" --timeout 120 -f "${DIST_DIR}/_remote_start_s04.py"

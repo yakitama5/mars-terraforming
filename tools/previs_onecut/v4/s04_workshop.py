@@ -392,7 +392,7 @@ def paper_aging_color(nt: Any, uv: Any) -> Any:
     return mix_colors(nt, "MIX", age, (1.0, 1.0, 1.0, 1.0), BP_PAPER_AGE_COLOR)
 
 
-def _make_blueprint_material(previs_root: Path | None) -> dict[str, Any]:
+def _make_blueprint_material(previs_root: Path | None, image_path: Path | None = None) -> dict[str, Any]:
     """Aged 1960s drafting paper (dull ecru / pale ochre, faint mottling) with crisp high-contrast ink readable in F14, F15, F16 & F17."""
     mat = bpy.data.materials.new("Mat_S04_SaturnV_Blueprint")
     mat.use_nodes = True
@@ -404,7 +404,7 @@ def _make_blueprint_material(previs_root: Path | None) -> dict[str, Any]:
     bsdf.inputs["Specular IOR Level"].default_value = 0.04
 
     uv = nt.nodes.new("ShaderNodeTexCoord").outputs["UV"]
-    bp_path = resolve_texture("blueprint_2d", previs_root)
+    bp_path = image_path if image_path is not None else resolve_texture("blueprint_2d", previs_root)
     if bp_path:
         tex = nt.nodes.new("ShaderNodeTexImage")
         tex.image = bpy.data.images.load(str(bp_path), check_existing=True)
@@ -2875,6 +2875,29 @@ def build_workshop(
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     orb.data.materials.append(_make_orbit_sketch_material())
     orb.parent = ws_root
+
+    # Three smaller, irregularly staggered accessory drawings, all physically below the hero sheet.
+    # Duplicate its plane/UV mesh so the paper and aged-ink shader stay consistent; no geometry is added to the desk.
+    # These images are Scene 4-only external production inputs, not global planetary textures.
+    accessory_sheets = (
+        ("Antenna", "s04_accessory_antenna.png", (-0.25, 0.32), (0.55, 0.55), 83.0, 0.00025),
+        ("Instrument", "s04_accessory_instrument_mount.png", (-0.23, 0.71), (0.50, 0.50), 98.0, 0.00055),
+        ("Cover", "s04_accessory_fairing.png", (0.06, 0.99), (0.48, 0.48), 91.0, 0.00085),
+    )
+    if tripo_dir is None:
+        raise RuntimeError("Scene 4 accessory drawings require the tripo_blender asset directory")
+    for name, filename, xy, size, angle, dz in accessory_sheets:
+        path = tripo_dir / filename
+        if not path.is_file():
+            raise FileNotFoundError(f"Missing Scene 4 accessory drawing: {path}")
+        sheet = bpy.data.objects.new(f"WS_AccessorySheet_{name}", bp.data.copy())
+        bpy.context.scene.collection.objects.link(sheet)
+        sheet.data.materials.clear()
+        sheet.data.materials.append(_make_blueprint_material(previs_root, path)["material"])
+        sheet.parent = ws_root
+        sheet.location = (xy[0], xy[1], DESK_TOP_Z + dz)
+        sheet.scale = (size[0], size[1], 1.0)
+        sheet.rotation_euler.z = math.radians(angle)
 
     # --- 5. Tripo Study Props: Green Banker's Lamp (+ Glowing Bulb!), 3 Shelf Rocket Models, Leather Books, Chair ---
     lamp_loc = (-0.70, 0.62, DESK_TOP_Z)
