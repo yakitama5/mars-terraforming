@@ -130,7 +130,7 @@ def default_shots() -> dict[str, Shot]:
     for f in (1, 16, 331, 332, 344, 351, 358):
         add(Shot(f"f{f:03d}", f, f"frame {f} (seam / match-cut check)", tags=["seam"]))
     # F14 -> F15 camera / head transition frames (verification only, not part of the 15 deliverables)
-    for f in (105, 110, 115, 120, 130, 138, 140, 143, 145, 147, 150, 154, 155, 160, 200, 230, 270, 272, 280, 290, 300, 304, 312):
+    for f in (46, 60, 72, 105, 110, 115, 120, 130, 138, 140, 143, 145, 147, 150, 154, 155, 160, 200, 230, 270, 272, 280, 290, 300, 304, 312):
         add(Shot(f"f{f:03d}", f, f"frame {f} (camera transition check)", tags=["mid"]))
     return s
 

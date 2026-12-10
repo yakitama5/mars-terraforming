@@ -2754,6 +2754,11 @@ def build_workshop(
     g_fres.inputs["IOR"].default_value = 1.5
     gnt.links.new(g_bump.outputs["Normal"], g_fres.inputs["Normal"])
     refl_fac = math_node(gnt, "MAXIMUM", 0.065, math_node(gnt, "MULTIPLY", g_fres.outputs["Fac"], 0.36))
+    # Reveal reflections only after the retreat makes the window framing legible.
+    refl_gain = gnt.nodes.new("ShaderNodeValue")
+    refl_gain.name = "WS_WindowReflectionReveal"
+    set_keys(refl_gain.outputs[0], "default_value", ((1, 0.0), (46, 0.0), (72, 1.0), (frames["f_end"], 1.0)))
+    refl_fac = math_node(gnt, "MULTIPLY", refl_fac, refl_gain.outputs[0])
     g_mix = gnt.nodes.new("ShaderNodeMixShader")
     gnt.links.new(refl_fac, g_mix.inputs[0])
     gnt.links.new(g_transp.outputs["BSDF"], g_mix.inputs[1])

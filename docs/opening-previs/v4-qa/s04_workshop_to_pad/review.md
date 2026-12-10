@@ -741,3 +741,38 @@ Colab L4 の `v40_6_spot1` の F14 で、月と顎を支える左手、寄った
 `v40_6_final1` の F14 は、月からの引きを従来より `29 cm` 手前で止め、右へ向いた `28 mm` のレンズで横顔・月・顎を支える左手を見せる。右手は小指側を紙に置き、曲げた指の外側に親指を沿わせた。既存の革本二冊は右奥に積み、窓には研究者がうっすら映る。視線は `f100〜110` で図面へ移し、従来の書き始めの構図から左肩越しと紙のアップへ進む。
 
 同じ描画プロセスの `f001` は月光の測定値 `0.509335` で閾値 `0.47` を通過し、Scene 3 終端との SSIM は `0.972235`。F14 の右拳と反射、左肘の接地点が画角外にあることを統括が先行確認した。手と腕は `f92〜316` の 225 コマで天板内に入る頂点がゼロ。残りの静止画と両接続を検証する。
+
+### 14-5. 静止画と補助ボード
+
+Colab L4／OptiX の `v40_6_final1` で生画像 62 枚、反射を調整した `v40_6_reflection1` で追加確認の 9 枚を回収した。公開用 15 枚は `final1` の 14 枚と `reflection1` の EX1 を採用した。公開用のうち通常の 14 枚は出典の生画像とハッシュが一致し、CU6 は元の 1080p の静止画から既定の範囲を切り出した。補助ボード 13 点を生成した。描画の回収後に使用した Colab L4 を停止し、`No active sessions found on server.` を確認した。
+
+| 確認項目 | 実測 |
+| --- | --- |
+| Scene 3 終端 → Scene 4 `f=1` | SSIM `0.972240`、月光の道の輝度 `0.509335`、全体の平均輝度差 `−2.21%` |
+| F17 → F18 `f331→332` | SSIM `0.984966`、軸・先端・根元は各 `0.0 px` |
+| 頬杖から退避まで `f92〜316` | 225 コマで左右の腕・手の頂点と天板の貫通 `0 mm` |
+| 道具と指の接触 | 摘み始め `f140` で右の指骨の計測点から鉛筆表面まで `1.71 mm`。定規退避の `f290 / f300` は左の指骨から定規表面まで各 `0.52 mm` |
+| 描線と道具の順序 | `f140〜280` で定規の位置・回転は固定。芯先は `f172 / f256` で紙メッシュ面から各 `1.21 mm`、定規の縁から各 `0.70 mm`。`f280〜300` は鉛筆の位置を保ち、左手で定規を退けた。 |
+
+- **主要 5 枚** — [F14](qa_v40_6/kf_14_s04_workshop_to_pad.png) ／ [F15](qa_v40_6/kf_15_s04_workshop_to_pad.png) ／ [F16](qa_v40_6/kf_16_s04_workshop_to_pad.png) ／ [F17](qa_v40_6/kf_17_s04_workshop_to_pad.png) ／ [F18](qa_v40_6/kf_18_s04_workshop_to_pad.png)
+- **近接 6 枚** — [CU1](qa_v40_6/cu1_f092_f14_profile_hairline_sideburn_gaze.png) ／ [CU2](qa_v40_6/cu2_f172_f15_brow_eyes_hairline_sideburn.png) ／ [CU3](qa_v40_6/cu3_f172_f15_pencil_grip_desk_contact.png) ／ [CU4](qa_v40_6/cu4_f256_f16_hands_ruler_blueprint_ink.png) ／ [CU5](qa_v40_6/cu5_f172_f15_eye_iris_skin_hairline_88mm.png) ／ [CU6](qa_v40_6/cu6_f404_f18_coast_dunes_vab_ocean_crop.png)
+- **補足 4 枚** — [EX1](qa_v40_6/ex1_f040_f14_camera_retreat_after_f16.png) ／ [EX2](qa_v40_6/ex2_f080_f14_camera_prearrival.png) ／ [EX3](qa_v40_6/ex3_f114_blink_in_progress.png) ／ [EX4](qa_v40_6/ex4_f106_gaze_shift_f14_to_f15.png)
+- **演出と前後比較** — [月から頬杖と右拳](qa_v40_6/board_window_and_fist.jpg) ／ [左手の定規と右手の鉛筆](qa_v40_6/board_drafting_steps.jpg) ／ [絵コンテとの比較](qa_v40_6/compare_s04_workshop_to_pad.jpg) ／ [前回の静止画との比較](qa_v40_6/board_before_after.jpg)
+- **近接と机上** — [近接](qa_v40_6/board_closeups.jpg) ／ [補足](qa_v40_6/board_extras.jpg) ／ [両腕](qa_v40_6/board_arms.jpg) ／ [まばたき](qa_v40_6/board_blink_strip.jpg) ／ [机上の小物](qa_v40_6/board_props.jpg) ／ [副図面](qa_v40_6/board_accessory_sheets.jpg)
+- **接続** — [左肩越しから図面の真上へ](qa_v40_6/board_f16_to_f17.jpg) ／ [図面から発射台](qa_v40_6/board_transition.jpg) ／ [Scene 3 終端から Scene 4 冒頭](qa_v40_6/compare_s03_end_vs_s04_start.jpg)
+- **フレーム情報と実測** — [静止画一覧](qa_v40_6/qa_manifest.json) ／ [手と腕・カメラ・道具の実測](qa_v40_6/qa_metrics.json)
+- **生画像と停止ログ** — `.previs_colab_dist/s04-stills/v40_6_final1/`。回収 ZIP の SHA-256 は `c64c3fd4b9848b8748f410d32083b56be6396619cd65288ac1d2a82753458a90`。描画前の同期用 Python ZIP は `514cddcfe3188e621a3fb0b50cdd82112f208f5d852962e4cd67ae7832920329`。
+
+### 14-6. 窓が見えてから反射が現れるように補正
+
+統括レビューで、木枠が入る前の `f040` に映った人物像を指摘された。窓ガラスの反射を `f46` まで抑え、木枠が見えてから `f72` にかけて立ち上げた。`v40_6_reflection1` の `f040 / f046 / f060 / f072` で、月と海から窓の内側の映り込みへ移る様子を確認した。窓が十分見える EX2 と F14 は `final1` と比較して SSIM がそれぞれ `0.999948 / 0.999949`。反射の補正がかかる公開静止画 EX1 を差し替え、他の静止画は `final1` の対応画像を使った。接続ボードと反射の中間コマは `reflection1` の実画像を使用した。 [反射の連続](qa_v40_6/board_window_and_fist.jpg) ／ [各静止画の出典](qa_v40_6/qa_manifest.json)
+
+`reflection1` は `.previs_colab_dist/s04-stills/v40_6_reflection1/`。回収 ZIP の SHA-256 は `7180eb7e2171168fc14f7e64b8609bafafe63f3863bf7d9c1797105446bd89e8`。検証後に L4 を停止し、アクティブ 0 件を再確認した。
+
+天板への `0 mm` は左右の手・腕の 225 コマ走査の結果。既存の胴体等と天板裏の重なりは全身計測の `f92` で残る（局所位置 `x=.501 / y=.491 / z=.724 m`）。統括は頬杖、視線を落とす `f120`、製図、カメラ上昇時の机右縁を目視し、天板が胴や衣服を遮ることを確認した。
+
+Sol 6.2 Max は最終公開用の 15 枚と補助ボード 13 点、両接続、元画像との対応を目視および計測で確認し、静止画を **PASS** と判定した。
+
+### 14-7. 720p・12fps 再試写
+
+統括レビュー後に、ユーザーの指示に従って 18 秒の再試写を Colab L4 で制作する。確定した静止画と同じ Scene 4 ソースを使用する。`S04_CHARACTER=v40`・`S04_QA_REQUIRE_GLINT=0.47`。24fps のタイムラインから奇数コマを描画し、`1280×720・12fps` の H.264 MP4 に出力する。

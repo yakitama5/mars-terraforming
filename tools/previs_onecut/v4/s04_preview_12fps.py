@@ -62,7 +62,7 @@ def main() -> None:
     build_scene(scene, tripo_dir=Path(opt.tripo_dir), previs_root=PREVIS_ROOT)
     if (scene.render.resolution_x, scene.render.resolution_y, scene.frame_step) != (1280, 720, 2):
         raise RuntimeError('unexpected preview profile')
-    selected = {1, 91, 171, 255, 331, 333, 403, 431}
+    selected = {1, 39, 47, 61, 73, 91, 139, 145, 155, 171, 255, 331, 333, 403, 431}
     for f in range(1, 433, 2):
         png = frames / f'frame_{f:04d}.png'
         samples, adaptive, prefilter = _quality_for_frame(f)
