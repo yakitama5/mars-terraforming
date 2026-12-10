@@ -229,6 +229,8 @@ TRIPO_ASSETS: dict[str, str] = {
     "workshop_chair": "prop_workshop_chair.glb",
     "workshop_books": "prop_workshop_books.glb",
     "drafting_pencil_4k": "prop_drafting_pencil_4k.glb",
+    "drafting_pencil_v3_4k": "prop_drafting_pencil_v3_4k.glb",   # Scene 4 pencil (no engraving, no protrusions); v1 above is kept for A/B only
+    "saturn_v_lut_v2_open_4k": "prop_saturn_v_lut_v2_open_4k.glb",   # Scene 4 F18 red launch umbilical tower (v2 with the dark inner core removed)
     "shelf_books_row_4k": "prop_shelf_books_row_4k.glb",
     "vintage_mug_4k": "prop_vintage_mug_4k.glb",
     "vab_complex_4k": "prop_vab_complex_4k.glb",

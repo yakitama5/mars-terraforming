@@ -36,6 +36,10 @@ BP_ROCKET_TIP_Y_NORM = 0.0897
 BP_ROCKET_BOT_Y_NORM = 0.8462
 S04_HAIR_OFF_FRAME = 332  # hair curves are hidden once the camera is on the pad (> F17 swap)
 
+# Scene 4 drafting pencil (prop_drafting_pencil_v3_4k.glb) in canonical pencil space: tip at the origin, shaft along +Z.
+PENCIL_LENGTH_M = 0.185
+PENCIL_BARREL_DIAM_M = 0.008   # outer diameter (2 x p95 radius around the barrel axis); the tripod grip solver leaves an 8 mm barrel slot
+
 # Frame 14 chin-rest knobs. Module-level so the QA sweep (s04_stills_qa.py --pose-sweep) and the env override
 # S04_F14_POSE="spine00,spine01,spine02" can tune the lean without touching the solver; the F15 / F16 poses never read them.
 F14_POSE: dict[str, Any] = {
@@ -2816,16 +2820,20 @@ def build_workshop(
         (0.20, 0.44, DESK_TOP_Z + 0.004), rot_deg=(0.0, 0.0, -10.0), scale=1.34, material=mat_brass_ruler,
     )
 
-    # Tripo HD v3.5 4K PBR Wooden Drafting Pencil: auto-aligned so sharpened graphite tip = local (0,0,0) & shaft = +Z (18.5cm)!
+    # Tripo HD v3.5 4K PBR drafting pencil v3 (text-to-model without engraving: one component, straight shaft, no protrusions):
+    # auto-aligned so the sharpened graphite tip = local (0,0,0) & shaft = +Z (18.5 cm)!
     penc_info = load_tripo_asset(
-        "drafting_pencil_4k", name="WS_Tripo_Pencil4K_Load",
+        "drafting_pencil_v3_4k", name="WS_Tripo_Pencil4K_Load",
         target_height=None, ground_z=False, center_xy=False, tripo_dir=tripo_dir,
     )
     pencil_obj = penc_info["root"]
     pencil_obj.name = "WS_Tripo_Pencil4K"
     pencil_obj.parent = ws_root
     bpy.context.view_layer.update()
-    # Normalize every mesh vertex directly into exact canonical pencil space: tip at (0,0,0), shaft along +Z (0.185m), slender 8.6mm barrel!
+    # Normalize every mesh vertex directly into exact canonical pencil space: tip at (0,0,0), shaft along +Z (0.185 m), slender barrel.
+    # The barrel diameter is measured on the OUTER shape: 2 x the 95th-percentile radius around the mid-section axis. The old rule
+    # (2 x MEAN radius) is wrong for Tripo meshes that also carry inner-shell vertices: for v3 the mean is ~0.6 of the outer radius, so it
+    # would have scaled the visible barrel to ~14 mm instead of 8 mm.
     all_pverts: list[Vector] = []
     for pm in penc_info["meshes"]:
         mw = pencil_obj.matrix_world.inverted() @ pm.matrix_world
@@ -2851,16 +2859,25 @@ def build_workshop(
         r_hi = [math.hypot(p.x - cx_mid, p.y - cy_mid) for p in p_rot if p.z >= z_hi - 0.10 * z_len]
         mean_lo = sum(r_lo) / max(1, len(r_lo))
         mean_hi = sum(r_hi) / max(1, len(r_hi))
+        # the sharpened (smaller-radius) end becomes the tip at z = 0
         flip_z = Matrix.Rotation(math.pi, 4, "X") if (mean_hi < mean_lo) else Matrix.Identity(4)
         p_rot2 = [flip_z @ p for p in p_rot]
         z_min2 = min(p.z for p in p_rot2)
         z_max2 = max(p.z for p in p_rot2)
-        cx2 = 0.5 * (min(p.x for p in p_rot2) + max(p.x for p in p_rot2))
-        cy2 = 0.5 * (min(p.y for p in p_rot2) + max(p.y for p in p_rot2))
-        r_mid = [math.hypot(p.x - cx2, p.y - cy2) for p in p_rot2 if (z_min2 + 0.25 * z_len) <= p.z <= (z_min2 + 0.75 * z_len)]
-        barrel_diam = 2.0 * (sum(r_mid) / max(1, len(r_mid))) if r_mid else (z_len * 0.10)
-        sz_target = 0.185 / max(1e-5, z_max2 - z_min2)
-        sxy_target = 0.0086 / max(1e-5, barrel_diam)
+        mid_sel = [p for p in p_rot2 if (z_min2 + 0.25 * z_len) <= p.z <= (z_min2 + 0.75 * z_len)]
+        if mid_sel:
+            # axis = bounding-box centre of the mid-section (robust against an off-axis tip or eraser end)
+            cx2 = 0.5 * (min(p.x for p in mid_sel) + max(p.x for p in mid_sel))
+            cy2 = 0.5 * (min(p.y for p in mid_sel) + max(p.y for p in mid_sel))
+            r_sorted = sorted(math.hypot(p.x - cx2, p.y - cy2) for p in mid_sel)
+            r_p95 = r_sorted[min(len(r_sorted) - 1, int(0.95 * len(r_sorted)))]
+            barrel_diam = 2.0 * r_p95
+        else:
+            cx2 = 0.5 * (min(p.x for p in p_rot2) + max(p.x for p in p_rot2))
+            cy2 = 0.5 * (min(p.y for p in p_rot2) + max(p.y for p in p_rot2))
+            barrel_diam = z_len * 0.10
+        sz_target = PENCIL_LENGTH_M / max(1e-5, z_max2 - z_min2)
+        sxy_target = PENCIL_BARREL_DIAM_M / max(1e-5, barrel_diam)
         norm_mat = (
             Matrix.Diagonal((sxy_target, sxy_target, sz_target, 1.0))
             @ Matrix.Translation((-cx2, -cy2, -z_min2))
@@ -2874,7 +2891,8 @@ def build_workshop(
             pm.data.transform(full_m)
             pm.data.update()
         print(
-            f"[S04 PENCIL4K] aligned tip=(0,0,0) len=0.185m diam=8.6mm (r_lo={mean_lo:.4f} r_hi={mean_hi:.4f} flipped={mean_hi < mean_lo})",
+            f"[S04 PENCIL4K] aligned tip=(0,0,0) len={PENCIL_LENGTH_M:.3f}m outer diam (2 x p95 radius)={PENCIL_BARREL_DIAM_M * 1000.0:.1f}mm "
+            f"(model barrel 2 x p95={barrel_diam:.4f}, scale xy={sxy_target:.4f} z={sz_target:.4f}; r_lo={mean_lo:.4f} r_hi={mean_hi:.4f} flipped={mean_hi < mean_lo})",
             flush=True,
         )
 

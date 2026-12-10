@@ -2,7 +2,7 @@
   "resolution": "1280x720",
   "method": "luma SSIM uniform 11x11 (symmetric border, population covariance) on Rec.709 luma of sRGB-encoded values, full frame",
   "f331_vs_f332": {
-    "luma_ssim": 0.981364,
+    "luma_ssim": 0.981367,
     "psnr_db": 29.51,
     "mae": 0.01856,
     "mean_luma_a": 0.7794,

@@ -8,7 +8,7 @@
       720
     ],
     "purpose": "F14 arrival: window pullback composition, elbow/fist framing",
-    "render_s": 17.5,
+    "render_s": 17.7,
     "file": "kf_14_s04_workshop_to_pad.png"
   },
   {
@@ -20,7 +20,7 @@
       720
     ],
     "purpose": "F15 drafting: hair / face / hands at medium close-up",
-    "render_s": 18.1,
+    "render_s": 18.3,
     "file": "kf_15_s04_workshop_to_pad.png"
   },
   {
@@ -32,7 +32,7 @@
       720
     ],
     "purpose": "F16 shoulder orbit: hair crown, hands, blueprint",
-    "render_s": 18.8,
+    "render_s": 18.9,
     "file": "kf_16_s04_workshop_to_pad.png"
   },
   {
@@ -44,7 +44,7 @@
       720
     ],
     "purpose": "F17 overhead blueprint",
-    "render_s": 17.9,
+    "render_s": 18.2,
     "file": "kf_17_s04_workshop_to_pad.png"
   },
   {
@@ -56,7 +56,7 @@
       720
     ],
     "purpose": "F18 sunrise pad hero",
-    "render_s": 14.7,
+    "render_s": 15.5,
     "file": "kf_18_s04_workshop_to_pad.png"
   },
   {
@@ -68,7 +68,7 @@
       720
     ],
     "purpose": "CU1 F14 profile: sideburn / hair-skin boundary / gaze / chin fist",
-    "render_s": 18.8,
+    "render_s": 19.2,
     "file": "cu1_f092_f14_profile_hairline_sideburn_gaze.png"
   },
   {
@@ -80,7 +80,7 @@
       720
     ],
     "purpose": "CU2 F15: brow, eyes, hairline and sideburn from the front-left",
-    "render_s": 18.1,
+    "render_s": 18.4,
     "file": "cu2_f172_f15_brow_eyes_hairline_sideburn.png"
   },
   {
@@ -92,7 +92,7 @@
       720
     ],
     "purpose": "CU3 F15: tripod pencil grip and desk contact",
-    "render_s": 20.3,
+    "render_s": 20.7,
     "file": "cu3_f172_f15_pencil_grip_desk_contact.png"
   },
   {
@@ -104,7 +104,7 @@
       720
     ],
     "purpose": "CU4 F16: hands, ruler and blueprint ink",
-    "render_s": 20.5,
+    "render_s": 20.8,
     "file": "cu4_f256_f16_hands_ruler_blueprint_ink.png"
   },
   {
@@ -128,7 +128,7 @@
       1080
     ],
     "purpose": "CU6 F18: coastal dunes, VAB and ocean (cropped from a 1080p render)",
-    "render_s": 19.1,
+    "render_s": 20.3,
     "file": "cu6_f404_f18_coast_dunes_vab_ocean_crop.png"
   },
   {
@@ -140,7 +140,7 @@
       720
     ],
     "purpose": "EX1 F14 camera work: pulling back from the window after the f=16 exit (rail camera, frame 40)",
-    "render_s": 16.8,
+    "render_s": 17.1,
     "file": "ex1_f040_f14_camera_retreat_after_f16.png"
   },
   {
@@ -152,7 +152,7 @@
       720
     ],
     "purpose": "EX2 F14 camera work: just before the F14 arrival (rail camera, frame 80)",
-    "render_s": 18.4,
+    "render_s": 18.7,
     "file": "ex2_f080_f14_camera_prearrival.png"
   },
   {
@@ -164,7 +164,7 @@
       720
     ],
     "purpose": "EX3 blink in progress (lid ~0.7 closing, blink starting f=112), face close-up from the front-left",
-    "render_s": 21.6,
+    "render_s": 21.8,
     "file": "ex3_f114_blink_in_progress.png"
   },
   {
@@ -176,7 +176,7 @@
       720
     ],
     "purpose": "EX4 F14 -> F15 gaze shift in progress (iris moving down to the blueprint, head lowering), face close-up from the front-left",
-    "render_s": 21.9,
+    "render_s": 22.0,
     "file": "ex4_f124_gaze_shift_f14_to_f15.png"
   }
 ]

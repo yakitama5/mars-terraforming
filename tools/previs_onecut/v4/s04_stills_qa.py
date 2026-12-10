@@ -12,6 +12,18 @@ NO motion sequence is rendered: every output is one still, selected by frame num
 Shot cameras flagged "local" are defined in Workshop_Root space (+Y window, +X engineer side, -X shelf side, Z up) and converted
 to world space with the same Workshop_Root matrix the rail camera uses, so they stay valid when the rail camera is re-timed.
 The companion driver is run_s04_stills_colab.sh, the board / SSIM builder is s04_stills_boards.py.
+
+Diagnosis switches (env, off by default; used to find why the hand-over sea glint of f=1 changed with the tower swap, review.md 10-10):
+  S04_QA_DEBUG=1          log the evaluated lights / hidden state / Cycles sampling settings before the first render
+  S04_QA_STATE_DUMP=1     write state_<S04_LUT>.json (scene, world, lights, objects, collections, materials) to diff two builds
+  S04_QA_EXPERIMENT=a,b   extra renders (exp<i>_<step>.png) of the first shot BEFORE its normal render, after runtime mutations: rm_mesh / rm_mat / rm_img (Tripo tower datablocks),
+                          rm:<name prefix>, rmcol:<collection>, ll_pad_off, pad_emis_none, cy:<cycles prop>=<value> (that render only),
+                          recreate:<light name prefix> (copy object + light data, delete the originals: new memory addresses, same scene),
+                          ptrlog (nothing but a render). Every experiment render logs "[QA EXP] ... glint=" and the light objects in address order.
+  S04_QA_REQUIRE_GLINT=L  after the first shot (frame <= 16) measure the mean luma of the moon-road glint column (x 520..800, y 440..720 of a
+                          1280x720 frame) and exit 3 when it is below L (use 0.47: "bright" state 0.509, "dim" state 0.437). The state is a
+                          per-process latch of Cycles' light selection (review.md 10-10); the driver call then simply has to be repeated.
+Every run also logs "[QA PROC]" (hash randomisation probe) and "[QA GLINT]" (the measurement) to correlate the latch with the process.
 """
 
 from __future__ import annotations
@@ -35,6 +47,7 @@ for _p in (str(PREVIS_ROOT), str(REPO_ROOT)):
         sys.path.insert(0, _p)
 
 import bpy  # noqa: E402
+import numpy as np  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 
 from v4.blender_common import reset_scene  # noqa: E402
@@ -233,6 +246,258 @@ def _pose_metrics(info: dict[str, Any], frames: tuple[int, ...]) -> dict[str, An
     return {str(f): _measure_frame(info, f) for f in frames}
 
 
+def _debug_scene_state(scene: Any, name: str, frame: int) -> None:
+    """S04_QA_DEBUG=1: dump what Cycles will actually see at this frame (evaluated light energies, hidden state, sampling settings)."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    lights = []
+    for ob in bpy.data.objects:
+        if ob.type != "LIGHT":
+            continue
+        ev = ob.evaluated_get(dg)
+        d = ev.data
+        lights.append({
+            "name": ob.name, "type": d.type, "energy": round(float(d.energy), 4),
+            "angle_deg": round(math.degrees(getattr(d, "angle", 0.0)), 3) if d.type == "SUN" else None,
+            "hide_render": bool(ev.hide_render), "recv": getattr(ob.light_linking.receiver_collection, "name", None),
+        })
+    shown = [l for l in lights if not l["hide_render"]]
+    _log(f"[QA DEBUG] {name} f={frame}: lights total={len(lights)} rendered={len(shown)}")
+    for l in shown:
+        _log("[QA DEBUG]   " + json.dumps(l))
+    n_vis = {}
+    for ob in bpy.data.objects:
+        if ob.type == "MESH" and not ob.evaluated_get(dg).hide_render:
+            n_vis[ob.name.split(".")[0][:18]] = n_vis.get(ob.name.split(".")[0][:18], 0) + 1
+    lut = [ob for ob in bpy.data.objects if ob.type == "MESH" and (ob.parent is not None) and ("LUT" in ob.name or "Tripo_LUT" in (ob.parent.name if ob.parent else ""))]
+    _log(f"[QA DEBUG]   LUT-like meshes={len(lut)} hidden={[bool(ob.evaluated_get(dg).hide_render) for ob in lut][:8]} names={[ob.name for ob in lut][:6]}")
+    cyc = scene.cycles
+    _log("[QA DEBUG]   cycles: " + json.dumps({k: getattr(cyc, k, None) for k in (
+        "samples", "use_adaptive_sampling", "adaptive_threshold", "light_sampling_threshold", "sample_clamp_direct", "sample_clamp_indirect",
+        "max_bounces", "diffuse_bounces", "glossy_bounces", "transmission_bounces", "caustics_reflective", "caustics_refractive", "blur_glossy",
+        "use_denoising", "denoiser", "film_exposure", "seed", "use_animated_seed")}, default=str))
+    _log(f"[QA DEBUG]   light_tree={getattr(cyc, 'use_light_tree', None)} objects={len(bpy.data.objects)} meshes_rendered={sum(n_vis.values())} images={len(bpy.data.images)} materials={len(bpy.data.materials)}")
+
+
+def _rna_scalar(val: Any) -> Any:
+    if val is None or isinstance(val, (bool, int, str)):
+        return val
+    if isinstance(val, float):
+        return round(val, 6)
+    if isinstance(val, set):
+        return sorted(str(v) for v in val)
+    if hasattr(val, "__len__"):
+        return [_rna_scalar(v) for v in val]
+    return str(val)
+
+
+def _rna_dump(obj: Any, depth: int = 0, maxdepth: int = 2) -> dict[str, Any]:
+    """Generic RNA property dump (scalars + ID names + nested structs up to maxdepth) for diagnosing state differences between builds."""
+    out: dict[str, Any] = {}
+    for prop in obj.bl_rna.properties:
+        pid = prop.identifier
+        if pid == "rna_type":
+            continue
+        try:
+            val = getattr(obj, pid)
+        except Exception:
+            continue
+        if prop.type in ("FLOAT", "INT", "BOOLEAN", "STRING", "ENUM"):
+            out[pid] = _rna_scalar(val)
+        elif prop.type == "POINTER" and val is not None:
+            if isinstance(val, bpy.types.ID):
+                out[pid] = "ID:" + val.name
+            elif depth < maxdepth:
+                out[pid] = _rna_dump(val, depth + 1, maxdepth)
+    return out
+
+
+def _state_dump(scene: Any, out_dir: Path, tag: str) -> None:
+    """S04_QA_STATE_DUMP=1 (diagnosis): write state_<tag>.json with scene / world / light / object / collection / material properties."""
+    dump: dict[str, Any] = {"scene": _rna_dump(scene, 0, 2)}
+    world = scene.world
+    if world is not None and world.node_tree is not None:
+        nodes = {}
+        for nd in world.node_tree.nodes:
+            ins = {}
+            for i, sk in enumerate(nd.inputs):
+                dv = getattr(sk, "default_value", None)
+                if dv is not None:
+                    ins[f"{i}:{sk.name}"] = _rna_scalar(dv)
+            nodes[nd.name] = {"type": nd.type, "inputs": ins}
+        dump["world_nodes"] = nodes
+    dump["lights"] = {l.name: _rna_dump(l, 0, 2) for l in bpy.data.lights}
+    dump["cameras"] = {c.name: _rna_dump(c, 0, 1) for c in bpy.data.cameras}
+    objs = {}
+    for ob in bpy.data.objects:
+        rec = {
+            "type": ob.type, "parent": ob.parent.name if ob.parent else None, "data": ob.data.name if ob.data else None,
+            "hide_render": ob.hide_render, "hide_viewport": ob.hide_viewport, "colls": sorted(c.name for c in ob.users_collection),
+            "vis": [ob.visible_camera, ob.visible_diffuse, ob.visible_glossy, ob.visible_transmission, ob.visible_volume_scatter, ob.visible_shadow],
+            "holdout": ob.is_holdout, "shadow_catcher": ob.is_shadow_catcher,
+            "mods": [(m.name, m.type) for m in ob.modifiers],
+            "matrix": _rna_scalar([list(r) for r in ob.matrix_world]),
+        }
+        try:
+            ll = ob.light_linking
+            rec["ll"] = [getattr(ll.receiver_collection, "name", None), getattr(ll.blocker_collection, "name", None)]
+        except Exception:
+            pass
+        objs[ob.name] = rec
+    dump["objects"] = objs
+    dump["collections"] = {c.name: {"hide_render": c.hide_render, "hide_viewport": c.hide_viewport, "n_objects": len(c.objects), "children": [x.name for x in c.children]} for c in bpy.data.collections}
+    dump["materials"] = {m.name: {"users": m.users, "cycles": _rna_dump(m.cycles, 0, 1) if hasattr(m, "cycles") else None} for m in bpy.data.materials}
+    dump["counts"] = {k: len(getattr(bpy.data, k)) for k in ("objects", "meshes", "materials", "images", "lights", "cameras", "node_groups", "actions", "textures", "collections", "worlds", "curves")}
+    dump["node_groups"] = sorted(g.name for g in bpy.data.node_groups)
+    dump["actions"] = sorted(a.name for a in bpy.data.actions)
+    (out_dir / f"state_{tag}.json").write_text(json.dumps(dump, indent=1, sort_keys=True, default=str), encoding="utf-8")
+    _log(f"[QA STATE] wrote state_{tag}.json")
+
+
+def _light_address_order() -> str:
+    """Light objects sorted by the address of their datablock (names only)."""
+    return ", ".join(n for _, n in sorted((o.as_pointer(), o.name) for o in bpy.data.objects if o.type == "LIGHT"))
+
+
+def _recreate_lights(prefix: str) -> int:
+    """Replace every light object whose name starts with `prefix` by a copy (object + light data) of the same name: identical scene,
+    new memory addresses. Used to test whether the light-selection latch follows the address order of the lights."""
+    n = 0
+    for old in [o for o in bpy.data.objects if o.type == "LIGHT" and o.name.startswith(prefix)]:
+        old_name, old_data = old.name, old.data
+        old_data_name = old_data.name
+        new = old.copy()
+        new.data = old_data.copy()
+        for col in old.users_collection:
+            col.objects.link(new)
+        bpy.data.objects.remove(old, do_unlink=True)
+        if old_data.users == 0:
+            bpy.data.lights.remove(old_data)
+        new.name = old_name
+        new.data.name = old_data_name
+        n += 1
+    return n
+
+
+def _run_experiment(scene: Any, shot: str, out_dir: Path) -> None:
+    """S04_QA_EXPERIMENT=<step>,<step>,... (diagnosis only): render the current frame once per step as exp_<step>.png.
+    Steps: none | rm_mesh | rm_mat | rm_img (cumulative LUT datablock removal) | cy:<prop>=<value> (one Cycles property for that render only).
+    The files are exp<index>_<step>.png, so a step may be repeated (none,none,... = repeatability of the light-selection state)."""
+    root = bpy.data.objects.get("S04_Tripo_LUT")
+    lut_meshes = [ob for ob in bpy.data.objects if ob.type == "MESH" and ob.parent is not None and any(a is root for a in _ancestors(ob))] if root else []
+    lut_mats = {slot.material for ob in lut_meshes for slot in ob.material_slots if slot.material is not None}
+    lut_imgs = {n.image for m in lut_mats if m.use_nodes for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image is not None}
+    for idx, step in enumerate(s.strip() for s in os.environ.get("S04_QA_EXPERIMENT", "").split(",") if s.strip()):
+        restore: tuple[Any, str, Any] | None = None
+        if step == "rm_mesh":
+            for ob in lut_meshes:
+                bpy.data.objects.remove(ob, do_unlink=True)
+        elif step == "rm_mat":
+            for m in lut_mats:
+                bpy.data.materials.remove(m)
+        elif step == "rm_img":
+            for im in lut_imgs:
+                bpy.data.images.remove(im)
+        elif step == "ll_pad_off":
+            for lt in [o for o in bpy.data.objects if o.type == "LIGHT" and o.name.startswith("Pad_Sun_")]:
+                lt.light_linking.receiver_collection = None
+        elif step == "pad_emis_none":
+            col = bpy.data.collections.get("S04_Launchpad_LightReceivers")
+            n_mat = 0
+            for ob in list(col.objects) if col else []:
+                for slot in ob.material_slots:
+                    if slot.material is not None and slot.material.cycles.emission_sampling != "NONE":
+                        slot.material.cycles.emission_sampling = "NONE"
+                        n_mat += 1
+            _log(f"[QA EXP] pad_emis_none: {n_mat} material slots switched to emission_sampling NONE")
+        elif step.startswith("rm:"):
+            for ob in [o for o in bpy.data.objects if o.name.startswith(step[3:])]:
+                bpy.data.objects.remove(ob, do_unlink=True)
+        elif step.startswith("rmcol:"):
+            col = bpy.data.collections.get(step[6:])
+            for ob in list(col.objects) if col else []:
+                bpy.data.objects.remove(ob, do_unlink=True)
+        elif step.startswith("recreate:"):
+            _log(f"[QA EXP] recreate {step[9:]!r}: {_recreate_lights(step[9:])} light objects replaced")
+        elif step.startswith("cy:"):
+            prop, _, raw = step[3:].partition("=")
+            old = getattr(scene.cycles, prop)
+            new: Any = (raw.lower() in ("1", "true", "yes")) if isinstance(old, bool) else type(old)(float(raw)) if isinstance(old, (int, float)) else raw
+            setattr(scene.cycles, prop, new)
+            restore = (scene.cycles, prop, old)
+        bpy.context.view_layer.update()
+        scene.render.filepath = str(out_dir / f"exp{idx}_{step.replace(':', '_').replace('=', '_')}.png")
+        t1 = time.time()
+        bpy.ops.render.render(write_still=True)
+        exp_glint = _glint_luma(Path(scene.render.filepath)) if scene.frame_current <= 16 else None
+        _log(f"[QA EXP] step={step} {shot} -> {time.time() - t1:.1f}s glint={exp_glint} order={_light_address_order()}")
+        if restore is not None:
+            setattr(restore[0], restore[1], restore[2])
+
+
+def _glint_luma(path: Path) -> float | None:
+    """Mean Rec.709 luma (sRGB-encoded values, 0..1) of the f<=72 moon-road glint column of a 1280x720 still; None for other sizes."""
+    img = bpy.data.images.load(str(path), check_existing=False)
+    try:
+        img.colorspace_settings.name = "Non-Color"
+        w, h = img.size
+        if (w, h) != (1280, 720):
+            return None
+        px = np.empty(w * h * 4, dtype=np.float32)
+        img.pixels.foreach_get(px)
+        px = px.reshape(h, w, 4)[::-1]  # Blender stores rows bottom-up
+        reg = px[440:720, 520:800, :3].astype(np.float64)
+        return float((0.2126 * reg[..., 0] + 0.7152 * reg[..., 1] + 0.0722 * reg[..., 2]).mean())
+    finally:
+        bpy.data.images.remove(img)
+
+
+def _ancestors(ob: Any):
+    p = ob.parent
+    while p is not None:
+        yield p
+        p = p.parent
+
+
+def _pencil_dims(info: dict[str, Any]) -> dict[str, Any]:
+    """Measured size of the built pencil in its own space (tip at the origin, shaft +Z): length and OUTER barrel diameter.
+    The diameter is 2 x the 95th-percentile radius around the mid-section axis (the rule used to scale it); `barrel_max_over_p95`
+    close to 1 means no bump / protrusion on the barrel (a hexagonal barrel gives about 1.08)."""
+    pencil = info["workshop"]["pencil"]
+    inv = pencil.matrix_world.inverted()
+    chunks = []
+    n_tris = 0
+    for m in pencil.children_recursive:
+        if m.type != "MESH":
+            continue
+        n = len(m.data.vertices)
+        co = np.empty(n * 3, dtype=np.float64)
+        m.data.vertices.foreach_get("co", co)
+        mat = np.array(inv @ m.matrix_world, dtype=np.float64)
+        chunks.append(co.reshape(n, 3) @ mat[:3, :3].T + mat[:3, 3])
+        n_tris += sum(len(poly.vertices) - 2 for poly in m.data.polygons)
+    pts = np.vstack(chunks)
+    z_lo, z_hi = float(pts[:, 2].min()), float(pts[:, 2].max())
+    length = z_hi - z_lo
+    mid = pts[(pts[:, 2] >= z_lo + 0.25 * length) & (pts[:, 2] <= z_lo + 0.75 * length)]
+    cx = 0.5 * (mid[:, 0].min() + mid[:, 0].max())
+    cy = 0.5 * (mid[:, 1].min() + mid[:, 1].max())
+    r_mid = np.hypot(mid[:, 0] - cx, mid[:, 1] - cy)
+    barrel = pts[(pts[:, 2] >= z_lo + 0.25 * length) & (pts[:, 2] <= z_lo + 0.85 * length)]
+    r_barrel = np.hypot(barrel[:, 0] - cx, barrel[:, 1] - cy)
+    tip = pts[pts[:, 2] <= z_lo + 0.001]
+    return {
+        "asset": "prop_drafting_pencil_v3_4k.glb",
+        "length_mm": round(length * 1000.0, 1),
+        "tip_z_mm": round(z_lo * 1000.0, 2),
+        "outer_diameter_2xp95_mm": round(2.0 * float(np.percentile(r_mid, 95)) * 1000.0, 2),
+        "outer_diameter_2xmax_mm": round(2.0 * float(r_mid.max()) * 1000.0, 2),
+        "barrel_max_over_p95": round(float(r_barrel.max() / np.percentile(r_barrel, 95)), 3),
+        "tip_radius_mm_last_1mm": round(float(np.hypot(tip[:, 0] - cx, tip[:, 1] - cy).max()) * 1000.0, 2) if len(tip) else None,
+        "vertices": int(len(pts)),
+        "triangles": int(n_tris),
+    }
+
+
 _EYE_VERT_CACHE: dict[str, Any] = {}
 
 
@@ -407,6 +672,15 @@ def main() -> None:
         return
     metrics["pose"] = _pose_metrics(info, (1, 92, 100, 120, 140, 160, 172, 256, 328))
     try:
+        metrics["pencil"] = _pencil_dims(info)
+        _log("[QA PENCIL] " + json.dumps(metrics["pencil"]))
+    except Exception as exc:  # metrics only, never fatal
+        _log(f"[QA] pencil metrics skipped: {exc}")
+    lut_info = info.get("pad", {}).get("lut_info") if isinstance(info.get("pad"), dict) else None
+    if lut_info:
+        metrics["lut"] = lut_info
+        _log("[QA LUT] " + json.dumps(lut_info))
+    try:
         from v4 import s04_workshop as _w
         from v4 import s04_von_braun_v40 as _v40
         from v4.scenes import s04_workshop_to_pad as _sc
@@ -433,6 +707,9 @@ def main() -> None:
     if args.metrics_only:
         return
 
+    _log(f"[QA PROC] pid={os.getpid()} hash(abc)={hash('abc')} set_order={list({'alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot'})}")
+    lights_by_ptr = sorted((o.as_pointer(), o.name) for o in bpy.data.objects if o.type == "LIGHT")
+    _log("[QA PROC] light objects in pointer order: " + ", ".join(n for _, n in lights_by_ptr))
     manifest: list[dict[str, Any]] = []
     for name in wanted:
         sh = shots[name]
@@ -446,6 +723,12 @@ def main() -> None:
         scene.frame_set(sh.frame)
         scene.camera = rail_cam if cam_spec is None else _qa_camera(scene, ws_matrix, cam_spec, rail_cam)
         bpy.context.view_layer.update()
+        if os.environ.get("S04_QA_DEBUG", "") == "1":
+            _debug_scene_state(scene, name, sh.frame)
+        if os.environ.get("S04_QA_STATE_DUMP", "") == "1" and name == wanted[0]:
+            _state_dump(scene, out_dir, os.environ.get("S04_LUT", "tripo"))
+        if os.environ.get("S04_QA_EXPERIMENT", "") and name == wanted[0]:
+            _run_experiment(scene, name, out_dir)
         path = out_dir / f"{name}.png"
         scene.render.filepath = str(path)
         t1 = time.time()
@@ -453,6 +736,13 @@ def main() -> None:
         dt = time.time() - t1
         _log(f"[QA RENDER] {name:10s} f={sh.frame:3d} {w}x{h} spp={sh.spp or args.spp} -> {dt:.1f}s  ({sh.purpose})")
         manifest.append({"name": name, "frame": sh.frame, "time_s": round((sh.frame - 1) / 24.0, 3), "res": [w, h], "purpose": sh.purpose, "render_s": round(dt, 1)})
+        if sh.frame <= 16 and (w, h) == (1280, 720) and name == wanted[0]:
+            glint = _glint_luma(path)
+            _log(f"[QA GLINT] {name} f={sh.frame} glint-column luma={glint}")
+            need = os.environ.get("S04_QA_REQUIRE_GLINT", "").strip()
+            if need and glint is not None and glint < float(need):
+                _log(f"[QA GLINT] below S04_QA_REQUIRE_GLINT={need}: this process latched the dim light-selection state, exiting with 3")
+                raise SystemExit(3)
     (out_dir / "qa_manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
     _log(f"[QA] done: {len(manifest)} stills in {time.time() - t0:.1f}s total")
 

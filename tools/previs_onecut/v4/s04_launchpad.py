@@ -3,8 +3,9 @@
 
 Matches Storyboard Frame 18 (and shares Cape/VAB/coastline landmarks with Frame 21):
   - Full-scale 110.54m Saturn V (wooden display pedestal cleanly trimmed) standing on exact match-cut axis
-  - Precision open red steel Launch Umbilical Tower (LUT) with 17 levels, 4-face X-bracing, elevator core,
-    hammerhead deck, tall lightning mast with glowing red beacon & 3 lattice swing arms
+  - Slender open red steel Launch Umbilical Tower (LUT): Tripo v2 "open" GLB (prop_saturn_v_lut_v2_open_4k.glb, ~120 m, 3 swing
+    arms at 0.369 / 0.553 / 0.741 of the height as in the storyboard) with a glowing red beacon on the mast
+    (S04_LUT=procedural switches back to the 17-level procedural truss of qa_v40_1)
   - Monumental 20m stepped concrete launchpad, deep recessed darkened trapezoidal flame trench with angled
     rust-streaked walls, industrial pipes, stairs, yellow safety handrails, 4 hold-down clamps & 6 light masts
   - Sculpted sandy coastal dunes populated with thousands of Geometry Nodes coastal grass tufts, curving
@@ -16,11 +17,13 @@ Matches Storyboard Frame 18 (and shares Cape/VAB/coastline landmarks with Frame 
 from __future__ import annotations
 
 import math
+import os
 from pathlib import Path
 from typing import Any
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 
 from .blender_common import add_light, load_tripo_asset, set_smooth_shading
@@ -32,6 +35,15 @@ PAD_ORIGIN_Y = 0.0
 PAD_GROUND_Z = 0.0
 PAD_TOP_Z = 20.0
 SATURN_V_HEIGHT = 110.54
+
+# Frame 18 launch umbilical tower (Tripo v2 "open": the dark inner core of prop_saturn_v_lut_v2_4k.glb is removed so the sky shows through the lattice)
+LUT_ASSET_KEY = "saturn_v_lut_v2_open_4k"
+LUT_TARGET_HEIGHT_M = 120.0   # pad deck -> tip of the lightning mast (uniform scale: the model's own arm heights are already 0.369 / 0.553 / 0.741)
+LUT_BODY_DX_M = -34.0         # tower body centre relative to the rocket axis (qa_v40_2 procedural tower: -32.5, storyboard F18: about -39)
+LUT_BODY_DY_M = 1.5           # same plan-view offset as the procedural tower it replaces
+LUT_METALLIC = 0.22           # Tripo's metallic-roughness map is a constant (metallic ~1.0, roughness 0.5): painted steel, not a mirror
+LUT_VALUE_GAIN = 1.0          # brightness gain on the Tripo base colour (look-dev knob)
+STORYBOARD_ARM_REL = (0.369, 0.553, 0.741)   # swing-arm heights / tower height measured on the storyboard F18
 
 
 def _make_concrete_material() -> Any:
@@ -295,7 +307,14 @@ def _build_red_lut_tower(parent: Any, pad_x: float, pad_y: float, pad_z: float, 
     lut_obj.data.materials.append(mat_red)
     lut_obj.parent = parent
 
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=0.72, location=(mast_x, ty, top_z + 22.8))
+    beacon = _make_lut_beacon(parent, (mast_x, ty, top_z + 22.8), 0.72)
+
+    return [lut_obj, beacon]
+
+
+def _make_lut_beacon(parent: Any, loc: tuple[float, float, float], radius: float) -> Any:
+    """Small glowing red-orange beacon on the tip of the lightning mast (the storyboard F18 shows a bright point there)."""
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=radius, location=loc)
     beacon = bpy.context.active_object
     beacon.name = "S04_LUT_Beacon"
     beacon.parent = parent
@@ -309,8 +328,130 @@ def _build_red_lut_tower(parent: Any, pad_x: float, pad_y: float, pad_z: float, 
     bemit.inputs["Strength"].default_value = 38.0
     bnt.links.new(bemit.outputs["Emission"], bout.inputs["Surface"])
     beacon.data.materials.append(mat_b)
+    return beacon
 
-    return [lut_obj, beacon]
+
+def _world_points(meshes: list[Any]) -> np.ndarray:
+    """World-space vertex positions (N x 3) of the given mesh objects."""
+    chunks = []
+    for m in meshes:
+        n = len(m.data.vertices)
+        if n == 0:
+            continue
+        co = np.empty(n * 3, dtype=np.float64)
+        m.data.vertices.foreach_get("co", co)
+        mw = np.array(m.matrix_world, dtype=np.float64)
+        chunks.append(co.reshape(n, 3) @ mw[:3, :3].T + mw[:3, 3])
+    return np.vstack(chunks)
+
+
+def _tune_lut_materials(meshes: list[Any]) -> None:
+    """Painted steel: replace the constant metallic ~1.0 of the Tripo map by LUT_METALLIC (keeps the roughness map and the colour)."""
+    seen: set[str] = set()
+    for m in meshes:
+        for slot in m.material_slots:
+            mat = slot.material
+            if mat is None or not mat.use_nodes or mat.name in seen:
+                continue
+            seen.add(mat.name)
+            nt = mat.node_tree
+            for node in list(nt.nodes):
+                if node.type != "BSDF_PRINCIPLED":
+                    continue
+                met = node.inputs["Metallic"]
+                for lk in list(met.links):
+                    nt.links.remove(lk)
+                met.default_value = LUT_METALLIC
+                if abs(LUT_VALUE_GAIN - 1.0) > 1e-4:
+                    base = node.inputs["Base Color"]
+                    if base.links:
+                        src = base.links[0].from_socket
+                        hsv = nt.nodes.new("ShaderNodeHueSaturation")
+                        hsv.inputs["Value"].default_value = LUT_VALUE_GAIN
+                        nt.links.new(src, hsv.inputs["Color"])
+                        nt.links.new(hsv.outputs["Color"], base)
+
+
+def _lut_metrics(meshes: list[Any], saturn_x: float, tx: float, ty: float) -> dict[str, Any]:
+    """Height and swing-arm heights of the placed tower (world space). Arms = vertices that stick out of the rocket-side face of the body."""
+    pts = _world_points(meshes)
+    z_base = float(pts[:, 2].min())
+    z_top = float(pts[:, 2].max())
+    height = z_top - z_base
+    body = pts[(pts[:, 2] >= z_base + 0.10 * height) & (pts[:, 2] <= z_base + 0.30 * height)]
+    face_x = float(np.percentile(body[:, 0], 99))
+    arm = pts[(pts[:, 0] > face_x + 0.03 * height) & (pts[:, 2] > z_base + 0.20 * height)]
+    arms: list[dict[str, float]] = []
+    if len(arm):
+        zs = np.sort(arm[:, 2])
+        cuts = np.where(np.diff(zs) > 0.03 * height)[0]
+        edges = [0] + [int(c) + 1 for c in cuts] + [len(zs)]
+        for a, b in zip(edges[:-1], edges[1:]):
+            lo, hi = float(zs[a]), float(zs[b - 1])
+            sel = arm[(arm[:, 2] >= lo) & (arm[:, 2] <= hi)]
+            tip_x = float(sel[:, 0].max())
+            arms.append({
+                "z_min_rel": round((lo - z_base) / height, 4),
+                "z_mid_rel": round((0.5 * (lo + hi) - z_base) / height, 4),
+                "z_max_rel": round((hi - z_base) / height, 4),
+                "z_mid_above_pad_m": round(0.5 * (lo + hi) - z_base, 2),
+                "tip_x": round(tip_x, 2),
+                "tip_to_rocket_axis_m": round(saturn_x - tip_x, 2),
+            })
+    foot = pts[pts[:, 2] < z_base + 0.05 * height]
+    return {
+        "asset": "prop_saturn_v_lut_v2_open_4k.glb",
+        "height_m": round(height, 2),
+        "base_z": round(z_base, 3),
+        "top_z": round(z_top, 3),
+        "body_centre_xy": [round(tx, 2), round(ty, 2)],
+        "body_face_x": round(face_x, 2),
+        "body_width_x_m": round(float(np.percentile(body[:, 0], 99) - np.percentile(body[:, 0], 1)), 2),
+        "base_footprint_x": [round(float(foot[:, 0].min()), 2), round(float(foot[:, 0].max()), 2)],
+        "base_footprint_y": [round(float(foot[:, 1].min()), 2), round(float(foot[:, 1].max()), 2)],
+        "arms": arms,
+        "arms_storyboard_rel": list(STORYBOARD_ARM_REL),
+        "triangles": int(sum(len(m.data.polygons) for m in meshes)),
+    }
+
+
+def _build_tripo_lut_tower(parent: Any, pad_x: float, pad_y: float, pad_z: float, saturn_x: float, tripo_dir: Path | None) -> tuple[list[Any], dict[str, Any]]:
+    """Frame 18 red launch umbilical tower from the Tripo v2 "open" GLB.
+
+    After the glTF import the tower stands on +Z with its three swing arms along +Y. The model is scaled uniformly to LUT_TARGET_HEIGHT_M
+    (its arms already sit at 0.369 / 0.553 / 0.741 of the height, like the storyboard), turned -90 deg about Z so the arms point to +X
+    (the rocket), and placed so that the centre of the tower body (not of the bounding box, which includes the arms) is at
+    (saturn_x + LUT_BODY_DX_M, pad_y + LUT_BODY_DY_M) with the feet on the pad deck.
+    """
+    info = load_tripo_asset(
+        LUT_ASSET_KEY, name="S04_Tripo_LUT", target_height=LUT_TARGET_HEIGHT_M,
+        ground_z=True, center_xy=False, tripo_dir=tripo_dir,
+    )
+    root, meshes = info["root"], info["meshes"]
+    bpy.context.view_layer.update()
+    pts = _world_points(meshes)
+    z0 = float(pts[:, 2].min())
+    height = float(pts[:, 2].max()) - z0
+    body = pts[(pts[:, 2] >= z0 + 0.10 * height) & (pts[:, 2] <= z0 + 0.30 * height)]
+    bx = 0.5 * (float(np.percentile(body[:, 0], 1)) + float(np.percentile(body[:, 0], 99)))
+    by = 0.5 * (float(np.percentile(body[:, 1], 1)) + float(np.percentile(body[:, 1], 99)))
+    tx = saturn_x + LUT_BODY_DX_M
+    ty = pad_y + LUT_BODY_DY_M
+    root.rotation_euler = (0.0, 0.0, math.radians(-90.0))      # (x, y) -> (y, -x): arms +Y -> +X
+    root.location = (tx - by, ty + bx, pad_z - z0)
+    root.parent = parent
+    bpy.context.view_layer.update()
+    _tune_lut_materials(meshes)
+    pts = _world_points(meshes)
+    tip = pts[pts[:, 2] > float(pts[:, 2].max()) - 0.005 * height]
+    beacon = _make_lut_beacon(parent, (float(tip[:, 0].mean()), float(tip[:, 1].mean()), float(pts[:, 2].max()) + 0.30), 0.55)
+    lut_info = _lut_metrics(meshes, saturn_x, tx, ty)
+    print(
+        f"[S04 LUT] tripo open tower: height={lut_info['height_m']:.1f}m body_centre=({tx:.1f},{ty:.1f}) "
+        f"arms_rel={[a['z_mid_rel'] for a in lut_info['arms']]} (storyboard {list(STORYBOARD_ARM_REL)}) tris={lut_info['triangles']}",
+        flush=True,
+    )
+    return [root] + list(meshes) + [beacon], lut_info
 
 
 def _build_concrete_pad_structure(parent: Any, ox: float, oy: float, pad_z: float, tripo_dir: Path | None) -> list[Any]:
@@ -1456,7 +1597,11 @@ def build_coastal_launchpad(*, tripo_dir: Path | None) -> dict[str, Any]:
     bpy.context.scene.collection.children.link(pad_col)
 
     saturn = _load_trimmed_saturn_v(pad_root, PAD_ORIGIN_X, PAD_ORIGIN_Y, PAD_TOP_Z, tripo_dir)
-    lut_objs = _build_red_lut_tower(pad_root, PAD_ORIGIN_X, PAD_ORIGIN_Y, PAD_TOP_Z, PAD_ORIGIN_X)
+    lut_info: dict[str, Any] = {}
+    if os.environ.get("S04_LUT", "tripo").strip().lower() == "procedural":
+        lut_objs = _build_red_lut_tower(pad_root, PAD_ORIGIN_X, PAD_ORIGIN_Y, PAD_TOP_Z, PAD_ORIGIN_X)
+    else:
+        lut_objs, lut_info = _build_tripo_lut_tower(pad_root, PAD_ORIGIN_X, PAD_ORIGIN_Y, PAD_TOP_Z, PAD_ORIGIN_X, tripo_dir)
     pad_objs = _build_concrete_pad_structure(pad_root, PAD_ORIGIN_X, PAD_ORIGIN_Y, PAD_TOP_Z, tripo_dir)
     land_objs = _build_coastal_landscape(pad_root, PAD_ORIGIN_X, PAD_ORIGIN_Y, tripo_dir)
 
@@ -1493,15 +1638,25 @@ def build_coastal_launchpad(*, tripo_dir: Path | None) -> dict[str, Any]:
         target=(PAD_ORIGIN_X, PAD_ORIGIN_Y - 20.0, PAD_TOP_Z * 0.5),
         angle_deg=24.0,
     )
-    sun_key.light_linking.receiver_collection = pad_col
-    sky_fill.light_linking.receiver_collection = pad_col
-    dawn_bounce.light_linking.receiver_collection = pad_col
+    # The pad suns are hidden until the swap (f=332) and nothing but the pad is in view afterwards (the workshop is ~830 m from the F18
+    # camera and out of frame), so they need no receiver collection: default unlinked, S04_PAD_LIGHT_LINK=1 links them to the pad collection.
+    # NOTE (review.md 10-10): the glint of the Scene 3 moon road (f<=72) is clamp limited (sample_clamp_direct 7.0), so its brightness follows
+    # the light-selection state of Cycles' light tree. That state is a per-PROCESS latch worth exactly 6/7 on the glint column of f=1
+    # (mean luma x 520..800, y 440..720: 0.509 "bright" = the Scene 3 look, 0.437 "dim"); nothing else in the frame changes. It moves with
+    # the pad structure but not reproducibly (Tripo tower: pad suns linked -> dim in 4 of 4 processes, unlinked -> bright in 3 of 8), and
+    # re-creating every light, re-rendering or changing the lights' address order does not flip it. Until the cause is found, render the
+    # hand-over frames with S04_QA_REQUIRE_GLINT=0.47 (s04_stills_qa.py) and repeat the process while it comes up "dim".
+    if os.environ.get("S04_PAD_LIGHT_LINK", "0").strip() == "1":
+        sun_key.light_linking.receiver_collection = pad_col
+        sky_fill.light_linking.receiver_collection = pad_col
+        dawn_bounce.light_linking.receiver_collection = pad_col
 
     return {
         "root": pad_root,
         "collection": pad_col,
         "saturn": saturn,
         "lut_objects": lut_objs,
+        "lut_info": lut_info,
         "pad_objects": pad_objs,
         "landscape_objects": land_objs,
         "lights": [sun_key, sky_fill, dawn_bounce],

@@ -54,8 +54,9 @@ SCENE_GLBS = {
         "prop_bankers_lamp.glb",
         "prop_model_rocket_1.glb", "prop_model_rocket_2.glb", "prop_model_rocket_3_saturn_v.glb",
         "prop_workshop_chair.glb", "prop_workshop_books.glb", "prop_holddown_clamp.glb",
-        "prop_drafting_pencil_4k.glb", "prop_shelf_books_row_4k.glb",
+        "prop_drafting_pencil_v3_4k.glb", "prop_shelf_books_row_4k.glb",
         "prop_vintage_mug_4k.glb", "prop_vab_complex_4k.glb",
+        "prop_saturn_v_lut_v2_open_4k.glb",
     ],
     "s05_launch_multicut": [
         "prop_apollo_cockpit_chair.glb", "char_astronaut_apollo_female.glb", "char_astronaut_apollo_male.glb",

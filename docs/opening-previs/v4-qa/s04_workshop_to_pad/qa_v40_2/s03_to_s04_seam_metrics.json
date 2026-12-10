@@ -1,15 +1,15 @@
 {
   "resolution": "1280x720",
   "full_frame": {
-    "luma_ssim": 0.97223,
+    "luma_ssim": 0.972236,
     "psnr_db": 34.38,
-    "mae": 0.01148,
+    "mae": 0.01149,
     "mean_luma_a": 0.1735,
     "mean_luma_b": 0.1697,
     "delta_luma_pct": -2.21
   },
   "upper_sky_moon_y0_50pct": {
-    "luma_ssim": 0.989478,
+    "luma_ssim": 0.989482,
     "psnr_db": 39.07,
     "mae": 0.0081,
     "mean_luma_a": 0.1366,
@@ -17,7 +17,7 @@
     "delta_luma_pct": -4.19
   },
   "lower_ocean_y50_100pct": {
-    "luma_ssim": 0.954984,
+    "luma_ssim": 0.954991,
     "psnr_db": 32.18,
     "mae": 0.01487,
     "mean_luma_a": 0.2104,
@@ -25,7 +25,7 @@
     "delta_luma_pct": -0.92
   },
   "moon_box_x40_60_y15_45pct": {
-    "luma_ssim": 0.98928,
+    "luma_ssim": 0.98929,
     "psnr_db": 34.2,
     "mae": 0.01475,
     "mean_luma_a": 0.3213,

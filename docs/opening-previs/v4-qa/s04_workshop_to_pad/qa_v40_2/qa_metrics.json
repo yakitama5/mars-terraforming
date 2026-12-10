@@ -439,6 +439,69 @@
       ]
     }
   },
+  "pencil": {
+    "asset": "prop_drafting_pencil_v3_4k.glb",
+    "length_mm": 185.0,
+    "tip_z_mm": 0.0,
+    "outer_diameter_2xp95_mm": 8.0,
+    "outer_diameter_2xmax_mm": 8.66,
+    "barrel_max_over_p95": 1.091,
+    "tip_radius_mm_last_1mm": 0.82,
+    "vertices": 112828,
+    "triangles": 195352
+  },
+  "lut": {
+    "asset": "prop_saturn_v_lut_v2_open_4k.glb",
+    "height_m": 120.0,
+    "base_z": 20.0,
+    "top_z": 140.0,
+    "body_centre_xy": [
+      766.0,
+      1.5
+    ],
+    "body_face_x": 773.83,
+    "body_width_x_m": 15.65,
+    "base_footprint_x": [
+      751.44,
+      780.87
+    ],
+    "base_footprint_y": [
+      -12.45,
+      15.45
+    ],
+    "arms": [
+      {
+        "z_min_rel": 0.3442,
+        "z_mid_rel": 0.3688,
+        "z_max_rel": 0.3935,
+        "z_mid_above_pad_m": 44.26,
+        "tip_x": 787.89,
+        "tip_to_rocket_axis_m": 12.11
+      },
+      {
+        "z_min_rel": 0.5293,
+        "z_mid_rel": 0.5549,
+        "z_max_rel": 0.5805,
+        "z_mid_above_pad_m": 66.59,
+        "tip_x": 787.9,
+        "tip_to_rocket_axis_m": 12.1
+      },
+      {
+        "z_min_rel": 0.7158,
+        "z_mid_rel": 0.7397,
+        "z_max_rel": 0.7637,
+        "z_mid_above_pad_m": 88.77,
+        "tip_x": 787.9,
+        "tip_to_rocket_axis_m": 12.1
+      }
+    ],
+    "arms_storyboard_rel": [
+      0.369,
+      0.553,
+      0.741
+    ],
+    "triangles": 364451
+  },
   "f14_framing": {
     "pose_lean_deg": {
       "spine00": 10.0,

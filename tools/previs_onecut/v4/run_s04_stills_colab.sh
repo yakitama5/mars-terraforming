@@ -111,7 +111,8 @@ tripo = repo_root / "tools/previs_onecut/assets/tripo_blender"
 files = [
     "prop_bankers_lamp.glb", "prop_model_rocket_1.glb", "prop_model_rocket_2.glb", "prop_model_rocket_3_saturn_v.glb",
     "prop_workshop_chair.glb", "prop_workshop_books.glb", "prop_holddown_clamp.glb",
-    "prop_drafting_pencil_4k.glb", "prop_shelf_books_row_4k.glb", "prop_vintage_mug_4k.glb", "prop_vab_complex_4k.glb",
+    "prop_drafting_pencil_v3_4k.glb", "prop_shelf_books_row_4k.glb", "prop_vintage_mug_4k.glb", "prop_vab_complex_4k.glb",
+    "prop_saturn_v_lut_v2_open_4k.glb",
 ]
 if character == "tripo":
     files += ["char_von_braun_4k.glb", "char_von_braun_v35_4k.glb"]
