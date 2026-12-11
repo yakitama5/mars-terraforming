@@ -4,6 +4,8 @@
 
 ## Scene 4 の現在地
 
+**2026-12-11 カメラ移動中の鉛筆動作・ユーザー確認待ち** — 前版ではカメラ転換中に鉛筆が止まって見えるとの指摘を受け、既存カメラのまま f216〜246 に定規縁を一方向に39.55mm進める。紙に線は残さず、芯を直後に上げる。約2.17秒・12fps短尺を Sol 6.2 Max が実動画で PASS。Drive SHA と L4 停止を確認。[短尺を見る](https://drive.google.com/file/d/1GGpPtrL9ZWKNN_NajHa1D-6prqiPdA4f/view?usp=drivesdk) ／ [検証 §19](v4-qa/s04_workshop_to_pad/review.md#19-カメラ移動中の鉛筆動作)
+
 **2026-12-11 鉛筆ストローク短尺・ユーザー確認待ち** — 前版ではカメラ回転と鉛筆の緩い動きが相殺され、ユーザーは上下へすっと一方向に進む動作を希望。既存画角の f248〜262 で芯を定規に沿って39.55mm進め、直後に持ち上げる。紙に線は残さない。f231〜275 の720p・12fps短尺を Sol 6.2 Max が実動画で PASS。Drive SHA と L4 停止を確認。[短尺を見る](https://drive.google.com/file/d/1S0guxeLUAklccmmC53yp90XruX1HW5Sh/view?usp=drivesdk) ／ [検証 §18](v4-qa/s04_workshop_to_pad/review.md#18-鉛筆ストロークの視認性改善)
 
 **2026-12-11 描線動作の短尺・ユーザー確認待ち** — 定規を当てた後の鉛筆の動きが読めないとの指摘に対応し、芯の移動を約27.55mmから39.55mmに延ばして進行を調整。紙に線を残す必要はないという追加指示に従い、描線の追加は行わない。現行画角の4.75秒・12fps短尺を Sol 6.2 Max が実動画で PASS、Drive SHA と Colab 停止を確認。[短尺試写](https://drive.google.com/file/d/1XI6IUJsVYMbeO3-32ulABaSPnkw09YkU/view?usp=drivesdk) ／ [検証 §17](v4-qa/s04_workshop_to_pad/review.md#17-定規に沿う鉛筆動作の短尺)

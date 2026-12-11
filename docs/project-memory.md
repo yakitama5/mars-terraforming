@@ -1,5 +1,9 @@
 # プロジェクトメモリ
 
+## 2026-12-11 — カメラ移動中の鉛筆動作
+
+前回の短尺を見たユーザーは、カメラが動いている間も鉛筆がすっと動くよう、もう少し手前から進めてほしいと指示した。カメラを固定せず、左手で定規を押さえ、鉛筆は紙に線を残さず一方向へ進む。f216〜246に定規縁39.55mmのストロークを置き、直後に芯を上げる。約2.17秒の短尺は Sol 6.2 Max が実MP4を PASS、ユーザー確認待ち。[短尺を見る](https://drive.google.com/file/d/1GGpPtrL9ZWKNN_NajHa1D-6prqiPdA4f/view?usp=drivesdk) ／ [検証 §19](opening-previs/v4-qa/s04_workshop_to_pad/review.md#19-カメラ移動中の鉛筆動作)
+
 ## 2026-12-11 — 定規に沿う鉛筆の一方向ストローク
 
 前回の短尺を見たユーザーは、カメラの転換中に鉛筆が動かず、1pxずつでは分からないため、定規に沿って上下のどちらかへすっと動いてほしいと指示。紙に線を残さない方針は継続。この一動作だけを短尺で確認する。既存画角の f248〜262 へ芯の実移動39.55mmを集中し、直後に上げた。Sol 6.2 Max が実MP4の通常速度で PASS、ユーザー確認待ち。[短尺を見る](https://drive.google.com/file/d/1S0guxeLUAklccmmC53yp90XruX1HW5Sh/view?usp=drivesdk) ／ [検証 §18](opening-previs/v4-qa/s04_workshop_to_pad/review.md#18-鉛筆ストロークの視認性改善)

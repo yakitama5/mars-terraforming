@@ -371,7 +371,7 @@ def _drafting_sequence_metrics(info: dict[str, Any]) -> dict[str, Any]:
                 ds.append((obj.matrix_world @ co - point).length)
         return round(min(ds), 5) if ds else None
     results = {}
-    frames = sorted(set((100, 110, 120, 130, 140, 160, 172, 200, 230, 248, 252, 256, 257, 259, 260, 261, 262, 263, 265, 266, 270, 280, 290, 300, 312)) | set(range(141, 160)) | set(range(176, 256, 4)))
+    frames = sorted(set((100, 110, 120, 130, 140, 160, 172, 200, 230, 208, 212, 216, 220, 224, 228, 232, 236, 240, 244, 246, 247, 248, 250, 252, 256, 260, 270, 280, 290, 300, 312)) | set(range(141, 160)) | set(range(176, 256, 4)))
     for f in frames:
         bpy.context.scene.frame_set(f)
         bpy.context.view_layer.update()
