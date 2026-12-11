@@ -1,6 +1,6 @@
 # Dear Mars OP 制作フロー
 
-制作の起点は `origin/develop`。最終更新は 2026-12-07。Scene 1〜3 は採用済み。
+制作の起点は `origin/develop`。最終更新は 2026-12-11。Scene 1〜4 は採用済み。次は [Scene 5 再開ガイド](scene5_handoff.md)。
 
 次の担当者は [TASKS.md](TASKS.md) を開き、対象シーンの状態、制作ガイド、検証記録をたどる。進捗と次の作業は TASKS に、採用の根拠と成果物の場所は検証記録に残す。
 
@@ -18,18 +18,18 @@
 
 ## 2. 全シーンの現行タイムラインと連続性
 
-タイムライン定義は `tools/previs_onecut/v4/spec.py`、絵コンテ正本は [絵コンテ v4](storyboard-v4/README.md) を参照。全編 95.5 秒、24fps で 2,292 コマ。
+タイムライン定義は `tools/previs_onecut/v4/spec.py`、絵コンテ正本は [絵コンテ v4](storyboard-v4/README.md) を参照。全編 101.5 秒、24fps で 2,436 コマ。
 
 | Scene | `scene_id` | Block | 時間 / コマ数 | 絵コンテ Frame | 接続 | 重点課題・再利用ポイント |
 |---|---|---|---|---|---|---|
 | **Scene 1（確定）** | `s01_space_aurora_mars` | A | 0.0–11.0s (264f) | 01–04 | 開始 | 採用版基準：`docs/opening-previs/v4-qa/s01_space_aurora_mars/dear_mars_scene1_1080p_24fps_clean.mp4` |
 | **Scene 2（確定）** | `s02_mars_sun_savanna` | A | 11.0–37.5s (636f) | 05–10 | **S01 F04 から連続** | 火星発火・緩い降下 → 草の静止した画 → マンモスの踏み込み・股下通過 → 狩人 3 人の追走。[完成動画](https://drive.google.com/file/d/13xR13_L9vwor8ep1e_d2rKfKjqlPPGL5/view?usp=drivesdk) |
 | **Scene 3（確定）** | `s03_hunt_moon_sea` | A | 37.5–51.5s (336f) | 11–13 | **[S02 最終フレーム](v4-qa/s02_mars_sun_savanna/scene2_last.png) から連続** | 緩やかな夕暮れ太陽→満月変容 → NASA LRO 4K/16bit 満月アップ → 緩やかな海面引き（Blender Ocean Modifier）。[完成動画](https://drive.google.com/file/d/1mSGffK7YmDaDrYrTg6KGWJx4MOvWy1H9/view?usp=drivesdk) |
-| **Scene 4（次）** | `s04_workshop_to_pad` | A | 51.5–63.5s (288f) | 14–18 | **[S03 最終フレーム](v4-qa/s03_hunt_moon_sea/scene3_last.png) から連続** | 窓後退→密閉 1950 年代木製書斎＆4K PBR 設計者（`char_von_braun_4k.glb`）→ 設計図 45° 肩越し → 真俯瞰 → 軸一致（誤差極小）で海岸岬サターン V 発射台へ実体化 |
-| **Scene 5** | `s05_launch_multicut` | B | 63.5–73.5s (240f) | 19–22 | **意図的マルチカット** | 密閉アポロ船内ペア（反射ゴールドバイザー全閉）∥ F-1 エンジン 5 基極近＆Principled Volume 炎煙 ∥ 海岸ロケットロード ∥ 地球弧＆S-IVB 分離 |
-| **Scene 6** | `s06_csm_to_moon` | C | 73.5–79.5s (144f) | 23–24 | **S05 F22 から連続** | 連続ワンカメラ回帰。CSM＋金箔 LM ズームイン → ズームアウトでクレーター月出現（S01 の天の川・金箔シェーダ活用） |
-| **Scene 7** | `s07_lunar_landing_visor` | C | 79.5–87.0s (180f) | 25–27 | **S06 F24 から連続** | NASA LRO 月面地形＆月塵ボリュームでの LM 着陸 → 旗立てペア（国際探査旗）→ 鏡面ゴールドバイザー極近ピボット |
-| **Scene 8** | `s08_aurora_mars_finale` | C | 87.0–95.5s (204f) | 28–32 | **S07 F27 から連続** | AURORA 3 面透過窓引き → 追い越し回り込み → 火星接近 → S01 F04 と完全対称の火星＆`Dear Mars` エンド（S01 の AURORA/火星/天の川/タイトルを再利用） |
+| **Scene 4（採用済み）** | `s04_workshop_to_pad` | A | 51.5–69.5s (432f) | 14–18 | **[S03 最終フレーム](v4-qa/s03_hunt_moon_sea/scene3_last.png) から連続** | 窓後退→密閉 1950 年代木製書斎＆設計者（`char_von_braun_v40`）→ 設計図 45° 肩越し → 真俯瞰 → 軸一致（誤差極小）で海岸岬サターン V 発射台へ実体化。[採用版](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk) |
+| **Scene 5** | `s05_launch_multicut` | B | 69.5–79.5s (240f) | 19–22 | **意図的マルチカット** | 密閉アポロ船内ペア（反射ゴールドバイザー全閉）∥ F-1 エンジン 5 基極近＆Principled Volume 炎煙 ∥ 海岸ロケットロード ∥ 地球弧＆S-IVB 分離 |
+| **Scene 6** | `s06_csm_to_moon` | C | 79.5–85.5s (144f) | 23–24 | **S05 F22 から連続** | 連続ワンカメラ回帰。CSM＋金箔 LM ズームイン → ズームアウトでクレーター月出現（S01 の天の川・金箔シェーダ活用） |
+| **Scene 7** | `s07_lunar_landing_visor` | C | 85.5–93.0s (180f) | 25–27 | **S06 F24 から連続** | NASA LRO 月面地形＆月塵ボリュームでの LM 着陸 → 旗立てペア（国際探査旗）→ 鏡面ゴールドバイザー極近ピボット |
+| **Scene 8** | `s08_aurora_mars_finale` | C | 93.0–101.5s (204f) | 28–32 | **S07 F27 から連続** | AURORA 3 面透過窓引き → 追い越し回り込み → 火星接近 → S01 F04 と完全対称の火星＆`Dear Mars` エンド（S01 の AURORA/火星/天の川/タイトルを再利用） |
 
 ---
 
@@ -76,6 +76,6 @@
 
 ---
 
-## 5. 次の着手は Scene 4
+## 5. 次の着手は Scene 5
 
-具体的な演出、Scene 3 終端と 4K 研究者（`char_von_braun_4k.glb`）の引き継ぎ、Opus 5.5 の実行方法、コピー用の開始文は [Scene 4 の制作・再開ガイド](scene4_handoff.md) にまとめる。現在地は [TASKS.md](TASKS.md) の Scene 4 を参照する。
+[Scene 5 再開ガイド](scene5_handoff.md) に採用済み Scene 4 の動画・終端 ZIP、既存仮版、4K 素材、接続方針をまとめる。現在地は [TASKS.md](TASKS.md) を参照する。ユーザーホームに `previs-colab-render`・`previs-motion-qa`・`previs-scene-handoff` がある場合は任意の補助として参照できる。

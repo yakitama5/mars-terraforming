@@ -995,3 +995,11 @@ f031〜033 は旧マスター同時刻比SSIM .999899/.999899/.999902。左腕�
 - ローカル `.previs_colab_dist/s04-stills/v40_11_master1/` にMP4、主要原画、`master_verify.json`、`endpoint.json`、ログを保存。描画回収後に同じL4を停止し `No active sessions found on server.` を確認。
 - 再現時は素材を `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256` で確認し、`S04_CHARACTER=v40 bash tools/previs_onecut/v4/run_s04_stills_colab.sh setup`、`sync` 後に `S04_CHARACTER=v40 S04_ENV='S04_QA_REQUIRE_GLINT=0.47' bash tools/previs_onecut/v4/run_s04_stills_colab.sh master <新規run名>`。暗いラッチは新規runで再試行し、回収後 `stop` とアクティブ0件を確認する。
 - Flutter・iOS検証は対象外。旧マスターと短尺は履歴として別に保持。
+
+### 21-3. ユーザー採用と Scene 5 引継ぎ
+
+ユーザーが完成全編を確認し「これでScene 4は完成でOK」と明示、今回の1080p版を採用して develop と Google Drive に反映し、Scene 5は別セッションに引き継ぐよう依頼した。採用MP4のDrive ID・サイズ・SHAは §21-2 と一致。macOS AVFoundation でも432固有コマ・PTS連続・24fps・18秒・音声なしを独立確認。代表18コマのFFmpeg対AVFoundation SSIMは .998757〜.999541。
+
+[Scene 5 引継ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk) は4,725,998 bytes、SHA-256 `b02911606e260e8917087eec27fc3f0f9dd577866b842ec621eed04be86af6eb`。同じ採用版の f432 原画 `bc5aaac0200dc275185b029a761b55515a7c606e53f67834295317f11ab80da2`、MP4からデコードした f432 `fdd2e038d8e150dda7e643fd52951c15bdd8de04bca4b75a99c5daf91a8eb90d`、endpoint `7a61a7060b22556b94d8294b68b995eb4606da6a2ab0b032a7b90973cfc80c21`、出典とSHAを示す manifest を収録。ZIP展開・CRC・各SHAとDriveのサイズ・SHAを独立照合した。原画とデコード終端の SSIM は native .997109／720 .997858。旧 endpoint とカメラ値は同値だが、採用版由来のZIPを優先する。
+
+Scene 5の仮版と4K素材の実状、復元先、意図的ハードカット、検品箇所とColab手順は [Scene 5 再開ガイド](../../scene5_handoff.md)。今回Scene 5の制作・描画、Colab起動はしていない。

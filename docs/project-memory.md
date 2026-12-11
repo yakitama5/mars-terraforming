@@ -1,6 +1,10 @@
 # プロジェクトメモリ
 
-## 2026-12-11 — 承認済み鉛筆動作の全尺マスター完成
+## 2026-12-11 — Scene 4 ユーザー採用・Scene 5へ引継
+
+ユーザーは `v40_11_master1` の全編を確認し「これでScene 4は完成でOK」と明示。今回の1080p版を採用版として develop と Drive に反映し、Scene 5 は別セッションで扱う。[採用全尺](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk) ／ [Scene 5 再開ガイド](opening-previs/scene5_handoff.md) ／ [引継ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk)。Scene 5 には未承認の仮版コードと4K準備素材があり、制作は始めていない。
+
+## 2026-12-11 — 承認済み鉛筆動作の全尺マスター完成時の記録
 
 ユーザーは158.20mmの鉛筆動作を承認し、反映した Scene 4 全尺を1080p・24fpsで通し確認したいと依頼。18秒・432コマの完成動画を Sol 6.2 Max が全編レビュー PASS、Drive SHA と L4停止を確認。ユーザー確認待ち。[全尺を見る](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk) ／ [検証 §21](opening-previs/v4-qa/s04_workshop_to_pad/review.md#21-承認済み鉛筆動作を反映した全尺マスター)
 

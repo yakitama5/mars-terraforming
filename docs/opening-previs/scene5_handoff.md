@@ -1,0 +1,28 @@
+# Dear Mars OP Scene 5 再開ガイド
+
+最終更新 2026-12-11。**Scene 4 はユーザー採用済み。Scene 5 は制作・承認とも未完了**。Scene 5 のコードと過去の全編プリビズは存在するが仮版であり、完成版ではない。今回 Scene 5 の修正や描画はしていない。新しいセッションでは最新 `origin/develop` を確認してから専用 worktree を作り、[TASKS](TASKS.md)・[OP 制作フロー](codex_scene_workflow.md)・[絵コンテ v4](storyboard-v4/README.md) を読む。今回のユーザー指示は過去の文より優先する。
+
+## 最初に確認するもの
+
+1. [Scene 4 採用全尺 MP4](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk)（`dear_mars_scene4_v40_11_1080p_24fps_clean.mp4`、95,936,112 bytes、SHA-256 `29fa130459145785a592e84db9b068e90d58c2dca88343ede3c3b2b76e58a0b2`）。1920×1080・24fps・18秒・432固有コマ。制作コード基点 `bd8d8c718fc400de2476f8b4a88c241d8390e36e`、[完成と接続の検証](v4-qa/s04_workshop_to_pad/review.md#21-2-完成マスターと検証)。ユーザーが全編を見て完成・採用を明示した。
+2. [Scene 5 引継 ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk)（4,725,998 bytes、SHA-256 `b02911606e260e8917087eec27fc3f0f9dd577866b842ec621eed04be86af6eb`）を取得して SHA を確認し、展開後 `manifest.json` の各 SHA を照合する。`scene4_f432_raw.png` は実描画の最終原画、`scene4_f432_mp4_decoded.png` は採用 MP4 からデコードした最終コマ、`endpoint.json` はその撮影情報。両者は圧縮の有無が違う。FFmpeg と macOS AVFoundation で MP4 の432固有・PTS連続を独立確認した。原画→MP4終端の SSIM は native 0.997109／720換算 0.997858。
+3. Scene 4 f432 → Scene 5 f001 は **Block A→B の意図的ハードカット**。f432 は海岸・VAB・発射台・塔・夜明けの見え方の参考であり、終端カメラを B1 に流用したり SSIM 一致を要求したりしない。終端は位置 `[800.0, -262.5694, 39.0]`、レンズ36mm、shift `[-0.0615, 0.1216]`。古い `master_1080p/scene4_last.png` と旧 endpoint は履歴で、今回採用版の代わりにしない。
+4. [Part 2 F19〜21](storyboard-v4/part2_moon_workshop_launch.md) と [Part 3 F22](storyboard-v4/part3_orbit_moon_finale.md)、既存の `tools/previs_onecut/v4/scenes/s05_launch_multicut.py`・`spec.py`・旧比較ボードを確認する。現 spec は 69.5〜79.5秒、240コマ・10秒、F19〜22 の4カット。実際のカメラキーは B1 f1〜60、B2 f61〜120、B3 f121〜179、B4 f180〜240（コード上の古いコメントは B4=181 と書いてある）。各境界の直前・直後、照明・世界・物体を実画で調べ、過去の仮版の表記を採用仕様にしない。Scene 5→6 は連続なので、後続作業では B4 終端のカメラ・CSM・LM の姿勢を記録し、F22→F23 で背景が画外へ抜ける連続性を確認する。現 S06 は別の座標と角度で初期化しており、連続性はまだ実装・検証済みではない。旧 Pass 2 の比較は [F11〜21](https://drive.google.com/file/d/1veHIrRR99CjDjSmB5NDueoTR4SR1oxVJ/view?usp=drivesdk) と [TASKS の過去の検証記録](TASKS.md#過去の検証記録--pass-2-の目視結果) にある F22〜32 を参照。
+
+## 素材と未解決の範囲
+
+`tools/previs_onecut/assets/tripo_blender/` は Git 管理外。[素材復元と台帳](render-inputs.md) の Drive フォルダから取得し、`shasum -a 256 -c docs/opening-previs/tripo_blender.sha256` を実行する。Scene 5 の極近用に用意した 4K BaseColor/ORM は次の3点（ローカルと以下のDrive個体のSHA一致、identity JSON は [s05_4k_prep](v4-qa/s04_workshop_to_pad/s05_4k_prep/)）。旧バイナリの検索結果に個体が現れなかったため、照合済みの同一素材を正規フォルダへ追加保存した。既存個体との重複の可能性がある。
+
+| 素材 | Drive 個体 | SHA-256 |
+| --- | --- | --- |
+| `char_astronaut_apollo_female_4k.glb` | [女性](https://drive.google.com/file/d/1yj1Eset9mMUPsd0h3Q68TPza6zhQkYMq/view?usp=drivesdk) | `3eb8394931d237cc3a76cbc98e25e17fdb378a0d8cfc79be966204f03de2eea3` |
+| `char_astronaut_apollo_male_4k.glb` | [男性](https://drive.google.com/file/d/1nvTYexHwUhep-BbQLtEI1Jlsx_T0zwvk/view?usp=drivesdk) | `8b2b643c1fc9bbcbee2a7c1ee52d5f6d37d0d6e5432dc252e6583e7e8a2baccc` |
+| `prop_f1_engine_bell_4k.glb` | [F-1 ベル](https://drive.google.com/file/d/1-57Y2StcYy-L-1zxIin2EWijQTALhDg4/view?usp=drivesdk) | `4959139d97cd134bc90a5493829c7f9cb802e0d038bfa74397cf80d9589ded5b` |
+
+現行 `spec.py` の `astro_female`・`astro_male`・`f1_engine`、および `run_scene_colab_cli.sh` の Scene 5 梱包一覧は **旧2K名のまま**。4K素材が置かれていても自動では使用されない。次の作業では素材の実読込みと梱包をScene 5単位で揃え、リモートのファイルSHA、4096テクスチャと両人物の78ボーンを実際の読込みで確認し、Scene 7/8 へ無意図に波及させない。4Kの画への採用は、Scene 5 の絵コンテ比較とユーザー確認で判断する。
+
+F19 は手前女性と右奥男性、閉じた金バイザーと窓の点火光、F20 はF-1 5基・固定腕・炎煙の白飛びや遮蔽、F21 は固定広角の海岸と共有地形、F22 は地球の弧と分離方向を重点に確認する。過去の Pass 2 には F19 の男性が画角外、F20〜21 の白飛び、F22 の地球が平板に見える指摘があり、現状の再評価が必要。既存の意図的なカット構成を確認し、演技・カメラや尺を勝手に確定させない。
+
+## 描画と保存
+
+[OP 制作フロー](codex_scene_workflow.md) に従い、Colab CLI の L4 でコード・必要素材のアップロードと実行を分け、まず静止画・比較ボードを作る。GPU 作業の区切りで必ず stop → `colab --auth=oauth2 sessions` で `No active sessions` を確認する。ユーザー確認用は原則720p・12fps、1080p・24fps マスターはユーザー承認後。現 `run_scene_colab_cli.sh` は静止画 `--mode keyframes` 専用で、共通 `run_v4.py` の `previs_12fps` 出力は24fpsに重複し得る。Scene 5 の試写実装時に true 12fps・120固有コマ・10秒を実ファイルで確認する。成果物の Drive 保存、SHA、採用結果・未検証を TASKS・検証記録・project-memory に残す。必要ならユーザーホーム共有の `previs-colab-render`・`previs-motion-qa`・`previs-scene-handoff` を参考にできるが、このガイドの再開に個人ホームの存在を必須としない。
