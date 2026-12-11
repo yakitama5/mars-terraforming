@@ -10,6 +10,8 @@
 
 **境界静止画を確認** — `pass9` の境界を含む14枚を回収。Scene 5 専用の4K素材と読み込みを照合し、静止画用 L4 を停止した。統括確認を受け、F19 の座席の前後関係、F20 の点火の立ち上がり、F21 の露出と煙、F22 開始時の離隔を再調整中。 [静止画の検証記録](v4-qa/s05_launch_multicut/review.md#境界静止画と実読込pass9)
 
+**全尺試写を描画中** — `95352e8` の `pass10` で絵コンテ比較、各境界、点火の過程、終端を統括 PASS。Drive 上の比較ボードも SHA-256 一致を確認した。同じ L4 で別の試写 run `pass10full` を起動。 [比較ボード](https://drive.google.com/file/d/1SnPDjUoDgQ4TpCU_bZxkZGjmBUMNNtNc/view) ／ [検証記録](v4-qa/s05_launch_multicut/review.md#全尺描画前の統括判定pass10)
+
 ## Scene 4 の現在地
 
 **2026-12-11 Scene 4 ユーザー採用確定・次は Scene 5** — ユーザーが全編を確認し完成・採用を明示。採用版は [v40_11 1080p・24fps 全尺](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk)、18秒・432固有コマ、SHA-256 `29fa130459145785a592e84db9b068e90d58c2dca88343ede3c3b2b76e58a0b2`。Scene 5 は未完了で、[再開ガイド](scene5_handoff.md) と [採用終端・引継ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk) を参照する。ZIP SHA-256 `b02911606e260e8917087eec27fc3f0f9dd577866b842ec621eed04be86af6eb`。今回の Scene 5 制作・描画は未実施。
