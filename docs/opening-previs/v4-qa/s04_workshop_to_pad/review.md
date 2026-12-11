@@ -909,3 +909,17 @@ f331→332 の投影軸・先端・根元は各0.0px。試写の f255/257/259/26
 - **試写** — `dear_mars_scene4_v40_7_720p_12fps_previs.mp4`、8,235,783 bytes、SHA-256 `835fee5b67b554b586b1c47d11d804f86ebb28c740c837296f018ee6482b9e97`。[Driveで見る](https://drive.google.com/file/d/1YWPrMb5Ll2TRpj7FcDULTdeoORIO5uST/view?usp=drivesdk)。指定 `Dear Mars/3Dモデル` へ保存後、Drive メタデータからサイズと SHA-256 の一致を確認。
 - **作業出力** — `.previs_colab_dist/s04-stills/v40_7_previs1/` に生の代表コマ、`preview_verify.json`、`ffprobe.json`、月光・接続計測と停止ログを保持。回収ZIPは 25,217,210 bytes、SHA-256 `145d2d2a91d399f090f4057b6c9b8d498bd2ced5d326a681f2a84e3cabf9e3c5`。実行時は演技コード `b5f5020` と同一で、QA入口だけ不採用の実験用分岐を後に削除した。
 - **停止・素材** — 専用Colab L4を回収直後に停止し `No active sessions found on server.` を確認。素材66件は既存の Drive 台帳と照合済みで、新規素材は作成していない。
+
+
+## 17. 定規に沿う鉛筆動作の短尺
+
+ユーザーは `v40_7_previs1` の定規を当てた後に鉛筆が動いていないように見えると指摘し、その動作だけの短尺を希望。後続指示で紙に線を残す必要はなく、動いていることが分かればよいと明示した。印・メッシュ・切替オーバーレイの追加は採用していない。旧全尺と1080pは履歴として保存し、新たな全尺や1080pは制作していない。
+
+前版の芯は f172〜256 の84コマに27.55mmを分散していた。定規の縁を保ちつつ始点を12mm離し、旧終点は維持して39.55mmとし、中盤の進行を少し速めた。右手の quaternion キーの符号を連続に揃え、整数姿勢を保って中間時刻での反転を解消。短尺の同一プロセス検査では f140〜263 の整数・半コマと要所の¼コマで左右腕と手/前腕→胴の表面交差0、f92〜316の机への入り込み0。最大右手姿勢速度は173.89°/秒。既存の布同士の重なりと、粗メッシュ・混合ウェイト三角形の検査限界は §16-3 のとおり。
+
+芯→定規面0.70mm、芯は紙面上1.21mm、左指の骨点→定規面0.55mm。定規は描線中固定し、f257/259 では芯が紙上11.03/55.08mmへ持ち上がる。F17→18の軸・先端・根元は各0.0px。別々の全尺接続原画は今回再描画していない。検査用f001は同一プロセスで月光0.509333、Scene3終端との原画SSIM 0.972235で、納品動画には含めない。
+
+`v40_8_pickup1` は f151〜263、1280×720・12fps・4.75秒、57固有コマ・連続PTS、H.264/yuv420p。Sol 6.2 Max は実MP4全57コマと紙面固定の旧版対照を確認し、定規を固定して鉛筆が進み、約4.4秒で芯が上がる動作を **PASS** とした。ユーザー確認は未了。
+
+- [短尺動画（Drive）](https://drive.google.com/file/d/1XI6IUJsVYMbeO3-32ulABaSPnkw09YkU/view?usp=drivesdk) — 2,752,997 bytes、SHA-256 `abf3dc85dc0a5e591b8d8c668b0dcf1b8e0b121849c13e9896d14aa76c9989f2`。指定フォルダに保存し、DriveメタデータのサイズとSHAを照合。
+- ローカル出力 `.previs_colab_dist/s04-stills/v40_8_pickup1/` に MP4、`motion_scan.json`、`drafting_metrics.json`、`preview_verify.json`、`ffprobe.json`、月光・独立デコード・停止ログを保存。Colab L4 は回収後に停止し `No active sessions found on server.` を確認。素材66件は台帳照合済み。Flutter / iOS は対象外。

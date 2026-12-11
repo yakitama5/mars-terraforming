@@ -63,7 +63,7 @@ def scan(info: dict[str, Any], *, times_override: list[float] | None = None, pos
     cumulative_forearm_twist = {'L': 0.0, 'R': 0.0}
     previous_time = None
     scene = bpy.context.scene
-    times = times_override if times_override is not None else sorted(set(float(f) for f in range(92, 332)) | {f + .5 for f in range(100, 142)})
+    times = times_override if times_override is not None else sorted(set(float(f) for f in range(92, 332)) | {f + .5 for f in range(100, 266)} | {f + d for f in (154, 155, 156, 170, 171, 172, 254, 255, 256) for d in (.25, .75)})
     for f in times:
         scene.frame_set(int(f), subframe=f % 1)
         bpy.context.view_layer.update()

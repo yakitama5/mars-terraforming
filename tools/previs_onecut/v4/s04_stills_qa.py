@@ -371,7 +371,7 @@ def _drafting_sequence_metrics(info: dict[str, Any]) -> dict[str, Any]:
                 ds.append((obj.matrix_world @ co - point).length)
         return round(min(ds), 5) if ds else None
     results = {}
-    frames = sorted(set((100, 110, 120, 130, 140, 160, 172, 200, 230, 256, 270, 280, 290, 300, 312)) | set(range(141, 160)))
+    frames = sorted(set((100, 110, 120, 130, 140, 160, 172, 200, 230, 256, 257, 259, 260, 261, 263, 270, 280, 290, 300, 312)) | set(range(141, 160)) | set(range(176, 256, 4)))
     for f in frames:
         bpy.context.scene.frame_set(f)
         bpy.context.view_layer.update()
@@ -397,6 +397,7 @@ def _drafting_sequence_metrics(info: dict[str, Any]) -> dict[str, Any]:
             "ruler_xyz": [round(c, 5) for c in inv @ ruler.matrix_world.translation],
             "ruler_yaw_deg": round(math.degrees(ruler.rotation_euler.z), 3),
             "pencil_tip_xyz": [round(c, 5) for c in inv @ pencil.matrix_world.translation],
+            "pencil_tip_above_sheet_m": round((inv @ pencil.matrix_world.translation).z - (inv @ ws["blueprint"].matrix_world.translation).z, 5),
             "pencil_tip_to_ruler_m": nearest(pencil.matrix_world.translation, meshes(ruler)),
             "left_finger_to_ruler_m": fingertips["L"], "right_finger_to_pencil_m": fingertips["R"],
             "finger_distances_m": individual_fingertips,

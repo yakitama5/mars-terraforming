@@ -3330,7 +3330,7 @@ def build_workshop(
     # Bring the stroke closer to the shoulder along the existing fixed edge,
     # leaving the left-hand ruler contact and the line direction unchanged.
     writing_shift = axis_xy * 0.025
-    tip15 += writing_shift
+    tip15 += writing_shift - axis_xy * 0.012
     tip16 += writing_shift
 
     # F14 rest of the pencil: qa_v40_3 moved it from (0.44, 0.80) (now under the right elbow / forearm that rests one shoulder width from the
@@ -3357,16 +3357,19 @@ def build_workshop(
     rot15 = q_write.to_euler("XYZ", previous_euler)
     _key_prop(pencil_obj, 160, tip_landing, rot15)
     _key_prop(pencil_obj, f_15, tip15, rot15)
-    # Stop the stroke before the ruler-holding hand so both hands remain legible.
-    # Keep the ruler at its original calibrated position and shorten only the stroke.
-    tip16 = tip15.lerp(tip16, 0.26)
+    # Keep the previous safe endpoint while moving the start 12 mm farther
+    # from the holding hand: the longer stroke remains on the same ruler edge.
+    original_start = tip15 + axis_xy * 0.012
+    tip16 = original_start.lerp(tip16, 0.26)
     _key_prop(pencil_obj, f_16, tip16, rot16)
+
     # The drawing stroke uses one shared progress parameter for all coordinates;
     # independent Bézier curves otherwise bend the graphite away from the fixed ruler.
     q15, q16 = rot15.to_quaternion(), rot16.to_quaternion()
     for f in range(f_15 + 1, f_16):
         t = (f - f_15) / (f_16 - f_15)
         t = t * t * (3.0 - 2.0 * t)
+        t += 0.10 * math.sin(math.pi * t)
         _key_prop(pencil_obj, f, tip15.lerp(tip16, t), q15.slerp(q16, t).to_euler())
     # Keep the pencil in the writing grip, raised at the side while the other
     # hand parks the ruler; withdraw it only after the ruler has stopped.
@@ -3406,7 +3409,7 @@ def build_workshop(
         # the calibrated writing pose at f172 for the rigid grip offset.
         right_offset, right_fingers = grip_data("R", pencil_obj, f_15)
         calibrated_hand = pencil_obj.matrix_world @ right_offset
-        calibrated_hand.translation += ws_root.matrix_world.to_3x3().normalized() @ writing_shift
+        calibrated_hand.translation += ws_root.matrix_world.to_3x3().normalized() @ (writing_shift - axis_xy * 0.012)
         right_offset = pencil_obj.matrix_world.inverted() @ calibrated_hand
 
         # During ruler parking, track a contact point while keeping the pressing
@@ -3621,6 +3624,34 @@ def build_workshop(
         for name, rotation in final_left.items():
             arm.pose.bones[name].rotation_quaternion = rotation
             arm.pose.bones[name].keyframe_insert("rotation_quaternion", frame=f_end)
+
+        # Equivalent quaternions q and -q describe the same keyed pose but
+        # component-wise F-curve interpolation between them can spin 360°.
+        # Unwrap the right hand's keyed rotation before evaluating subframes.
+        action = arm.animation_data.action if arm.animation_data else None
+        if action is not None:
+            for side in ("R",):
+                for part in ("Hand",):
+                    path = arm.pose.bones[f"{side}_{part}"].path_from_id("rotation_quaternion")
+                    curves = sorted((c for c in action.fcurves if c.data_path == path), key=lambda c: c.array_index)
+                    if len(curves) != 4:
+                        raise RuntimeError(f"Expected four quaternion curves for {path}")
+                    keys = [{round(float(k.co.x), 6): k for k in c.keyframe_points} for c in curves]
+                    if not all(set(k) == set(keys[0]) for k in keys[1:]):
+                        raise RuntimeError(f"Mismatched quaternion key frames for {path}")
+                    previous = None
+                    for frame in sorted(keys[0]):
+                        points = [k[frame] for k in keys]
+                        current = Quaternion(tuple(float(k.co.y) for k in points)).normalized()
+                        if previous is not None and previous.dot(current) < 0.0:
+                            for point in points:
+                                point.co.y *= -1.0
+                                point.handle_left.y *= -1.0
+                                point.handle_right.y *= -1.0
+                            current.negate()
+                        previous = current
+                    for curve in curves:
+                        curve.update()
 
     # Indoor-only volumetric haze (density keyed to 0 BEFORE the F17->F18 swap so the match-cut/sea/VAB never see it)
     fog_density_node = None
