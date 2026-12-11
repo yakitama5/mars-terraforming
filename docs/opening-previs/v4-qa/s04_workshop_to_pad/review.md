@@ -967,3 +967,8 @@ Sol 6.2 Max は実MP4を通常速度と320×180で全コマ確認し PASS。カ�
 
 - [短尺動画（Drive）](https://drive.google.com/file/d/10bV-G0AlITiGprrH1_HQoBJwxdNqepjX/view?usp=drivesdk) — 1,355,615 bytes、SHA-256 `2eaec9c63c4110fc66a0af9abe2cb095d8868981d73cf8edeabe016f04475268`。Driveメタデータからサイズ・SHA・保存先を照合。旧短尺・旧全尺・1080pは別に保持。
 - ローカル `.previs_colab_dist/s04-stills/v40_11_pickup3/` にMP4・f001・接続画像・`preview_verify.json`・停止ログ、`v40_11_pickup1/` に幾何/接触計測、`.previs_colab_dist/s04-stills/v40_11_input_sha256.txt` に同一入力SHAを保存。素材66件を台帳照合。専用Colab L4を停止し `No active sessions found on server.` を確認。新規全尺・1080p・Flutter/iOS検証は対象外。
+
+
+## 21. 承認済み鉛筆動作を反映した全尺マスター
+
+ユーザーは §20 の短尺を「いい感じ！」と承認し、同じ動きを反映した Scene 4 全尺を1080p・24fpsで通し確認したいと依頼した。承認済み `bd8d8c718fc400de2476f8b4a88c241d8390e36e` を起点に、既存v40・カメラ・素材と §15 のマスター入口を使い、Colab L4で native 1920×1080・f001〜432・24fpsを制作する。素材66件のSHA-256照合済み。成果のレビュー・Drive保存・L4停止は完成後に追記する。
