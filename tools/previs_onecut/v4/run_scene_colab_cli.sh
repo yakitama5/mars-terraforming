@@ -62,8 +62,9 @@ SCENE_GLBS = {
         "s04_accessory_antenna.png", "s04_accessory_instrument_mount.png", "s04_accessory_fairing.png",
     ],
     "s05_launch_multicut": [
-        "prop_apollo_cockpit_chair.glb", "char_astronaut_apollo_female.glb", "char_astronaut_apollo_male.glb",
-        "prop_f1_engine_bell.glb", "prop_holddown_clamp.glb", "prop_model_rocket_3_saturn_v.glb",
+        "prop_apollo_cockpit_chair.glb", "char_astronaut_apollo_female_4k.glb", "char_astronaut_apollo_male_4k.glb",
+        "prop_f1_engine_bell_4k.glb", "prop_holddown_clamp.glb", "prop_model_rocket_3_saturn_v.glb",
+        "prop_saturn_v_lut_v2_open_4k.glb",
         "ship_apollo_csm.glb", "ship_apollo_lm.glb", "prop_sivb_spent_stage.glb",
     ],
     "s06_csm_to_moon": ["ship_apollo_csm.glb", "ship_apollo_lm.glb"],

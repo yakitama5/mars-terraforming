@@ -154,9 +154,11 @@ def main() -> None:
 
     include_mammoth = args.action != "assets" and args.scene in (None, "s02_mars_sun_savanna", "s03_hunt_moon_sea")
     include_s04_forma = args.action != "assets" and args.scene in (None, "s04_workshop_to_pad")
+    include_s05_forma = args.action != "assets" and args.scene in (None, "s05_launch_multicut")
     extra_assets: tuple[str, ...] = (
         *(S02_MAMMOTH_ASSETS if include_mammoth else ()),
         *(S04_FORMA_ASSETS if include_s04_forma else ()),
+        *(("assets/forma_s05/cockpit_window.glb", "assets/forma_s05/cockpit_window_glow.glb", "assets/forma_s05/sps_plume.glb") if include_s05_forma else ()),
     )
     preflight(require_tripo=args.action != "code", extra_assets=extra_assets)
     if args.action in ("code", "all"):

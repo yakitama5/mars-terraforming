@@ -492,7 +492,7 @@ def _build_s04_world(scene: Any) -> dict[str, Any]:
     tree.links.new(dawn_shader.outputs["Shader"], master_mix.inputs[2])
     tree.links.new(master_mix.outputs["Shader"], output.inputs["Surface"])
 
-    return {"dawn_mode": dawn_mode.outputs[0], "cirrus_blend": cirrus_blend.outputs[0]}
+    return {"dawn_mode": dawn_mode.outputs[0], "cirrus_blend": cirrus_blend.outputs[0], "dawn_camera_bg": bg_dawn_cam, "dawn_glossy_bg": bg_dawn_glossy}
 
 
 def _build_camera_blueprint_dissolve_overlay(

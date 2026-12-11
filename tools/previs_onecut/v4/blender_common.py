@@ -423,7 +423,7 @@ def apply_mammoth_eyes(asset: dict[str, Any]) -> list[Any]:
     return eyes
 
 
-def apply_mirror_gold_visor(asset: dict[str, Any]) -> None:
+def apply_mirror_gold_visor(asset: dict[str, Any], *, include_dark_visor: bool = False) -> None:
     """Upgrade astronaut Principled BSDF with a pixel-sharp helmet-front x gold-hue mirror visor mask.
 
     Masks strictly to the front gold glass visor (Generated Z > 0.835 AND Generated X > 0.48
@@ -487,7 +487,21 @@ def apply_mirror_gold_visor(asset: dict[str, Any]) -> None:
             visor_mask.operation = "MULTIPLY"
             visor_mask.use_clamp = True
             links.new(spatial_mask.outputs["Value"], visor_mask.inputs[0])
-            links.new(sat_mask.outputs["Result"], visor_mask.inputs[1])
+            if include_dark_visor:
+                dark = nodes.new("ShaderNodeMapRange")
+                dark.clamp = True
+                dark.inputs["From Min"].default_value = 0.08
+                dark.inputs["From Max"].default_value = 0.35
+                dark.inputs["To Min"].default_value = 1.0
+                dark.inputs["To Max"].default_value = 0.0
+                links.new(sep_hsv.outputs["Blue"], dark.inputs["Value"])
+                union = nodes.new("ShaderNodeMath")
+                union.operation = "MAXIMUM"
+                links.new(sat_mask.outputs["Result"], union.inputs[0])
+                links.new(dark.outputs["Result"], union.inputs[1])
+                links.new(union.outputs["Value"], visor_mask.inputs[1])
+            else:
+                links.new(sat_mask.outputs["Result"], visor_mask.inputs[1])
 
             # 4. Mix Base Color -> crisp gold mirror tint on visor
             mix_col = nodes.new("ShaderNodeMix")
