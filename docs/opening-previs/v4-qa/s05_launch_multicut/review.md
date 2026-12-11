@@ -38,6 +38,32 @@ Sol 6.2 Max は 17 原画、絵コンテ上下比較、点火、境界、採用 
 | F22 | f180〜240 | 冒頭から銀色 CSM・金箔 LM と S-IVB に隙間があり、地球の弧と左下へ離れる段が読める。終端で S-IVB の一部は下縁へ抜ける。 |
 
 - S04 f432→S05 f001 は意図したハードカット。内部境界 `f060→061`、`f120→121`、`f179→180` で画の混在や暗転は見られない。12fps の標本は `f001,003,…,239` のため、試写上の境界はデコード添字30・60・90（2.5・5.0・7.5秒）で確認する。
-- [比較ボードの Drive 保存](https://drive.google.com/file/d/1SnPDjUoDgQ4TpCU_bZxkZGjmBUMNNtNc/view) は 728,892 bytes、SHA-256 `1487d3a214e58146aedb6cddaadba71b05686cfe4de162fb5946e99f16f08e40`。Drive メタデータを読み戻してローカルと一致した。
+- [比較ボードの Drive 保存](https://drive.google.com/file/d/1SnPDjUoDgQ4TpCU_bZxkZGjmBUMNNtNc/view) は 728,892 bytes、SHA-256 `1487d3a214e58146aedb6cddaadba71b05686cfe4de162fb5946e99f16f08e40`。Drive のメタデータ、取得した実ファイル、ローカルの3者で一致した。
 - 17原画・比較前の検証データ・ログの梱包 `stills.zip` の SHA-256 は `6e5a1646283543d350bfeb54a7d6066bb0c151e8d2f1a0c58d74a01a4819a8d8`。 [実読込](pass10/input_verify.json) ／ [照明・World 切替](pass10/environment_verify.json) ／ [f239・f240 の終端データ](pass10/endpoints_f239_f240.json)
 - Forma で三角窓枠、窓内の発光面、SPS 噴流を制作した。編集元と書き出しは `tools/previs_onecut/assets/forma_s05/`。今回のシーンは既存の海岸、地球、機体素材を再利用した。
+
+## 全尺試写の検品と保管（pass10full）
+
+静止画承認後、同じ L4 の `dear-mars-s05b` で `preview pass10full` を別 run として開始した。アップロードと実行は別の CLI 呼び出し。試写と静止画の入力検証 JSON を照合し、実行コード・Forma GLB・4K モデルの SHA-256 が一致した。試写は `f001,003,…,239` の120原画を 12fps で H.264 High・yuv420p にエンコードした。
+
+- FFmpeg・ffprobe と macOS AVFoundation で配布 MP4 を全デコード。1280×720、12/1fps、10.000秒、120デコード・120固有・隣接重複0、PTS は 0〜119/12秒で間隔は一律1/12秒。音声0トラック。 [FFmpeg 検証](pass10/preview_verify.json) ／ [AVFoundation 検証](pass10/avfoundation_preview.json)
+- Sol 6.2 Max は同じ SHA-256 の実 MP4 を AVPlayer で1倍速再生し、120表示コマとデコード時系列、各カットの重点コマを確認して **試写 PASS**。2.5・5.0・7.5秒の直接切り替えは黒画や混在コマなし。S04 採用 f432 から試写の先頭も意図した外景から船内へのハードカット。 [実 MP4 のカット境界](pass10/decoded_cut_board.jpg)
+- 試写で確認できる要素は、F19 の座席の前後・反射金バイザー・三角窓の点火、F20 の5基の点火と退避、F21 の固定海岸広角と上昇・煙、F22 の地球弧と分離済みの S-IVB・CSM＋LM。F19 の計器と把持は簡略で、F20 の噴流の輪郭と F21 の反射・煙の量感には絵コンテとの差が残る。
+- F22 は切り替え直後から分離済みの両機体を識別でき、S-IVB は画面左下へ回転して下縁に掛かる。CSM・LM のスタック中心と S-IVB の距離は約20.8 m→16.6 m で、連続して離隔が広がる演出を採る場合は軌道の再調整が必要。F23 開始の座標・姿勢・レンズを合わせ、地球と S-IVB が画外へ抜ける実際の連続性を後続工程で確認する。 [終端データ](pass10/endpoints_f239_f240.json) ／ [配布 MP4 の f239](pass10/scene5_preview_f239_mp4_decoded.png) ／ [ネイティブ f240 原画](pass10/scene5_f240.png)
+- [Drive の配布試写](https://drive.google.com/file/d/1aph_gCKrRm4RFaLsm2b3VkNQh7oYrKJa/view) は 2,421,520 bytes、SHA-256 `51db6a23a294308b4af77f6bdacd3e964baa950d94df19eb0e62be15633ea147`。Drive メタデータ、再取得した実ファイル、ローカルの配布 MP4 が一致。
+- VM の回収 ZIP は SHA-256 `928be233bb4dafea997f89b9dc21da57d7b7dbc20ac4826346660760f6cc9bac` でローカルと照合。展開後 `dear-mars-s05b` を停止し、`colab --auth=oauth2 sessions` で `No active sessions found on server.` を確認。ユーザーの試写承認後に 1080p・24fps のマスターへ進む。
+
+## 再現手順と検証範囲
+
+作業ツリーのルートで [素材復元手順](../../render-inputs.md) とチェックサムを確認する。新しい L4 では既存シーンドライバーでコード・シーン素材の梱包と Blender のセットアップを行う。その後は `run_s05_review_colab.sh` が必要なファイルを個別にアップロードし、別の `exec` で VM 側の描画を開始する。空いている run 名を指定し、VM 側の `.status` と `.log` を確認する。
+
+```bash
+shasum -a 256 -c docs/opening-previs/tripo_blender.sha256
+COLAB_SCENE_OUTPUT_DIR="$PWD/.previs_colab_dist/s05-bootstrap" \
+  bash tools/previs_onecut/v4/run_scene_colab_cli.sh s05_launch_multicut L4 previs_12fps dear-mars-s05
+bash tools/previs_onecut/v4/run_s05_review_colab.sh stills s05-stills dear-mars-s05
+# 統括が比較ボードと原画を確認した後に実行
+bash tools/previs_onecut/v4/run_s05_review_colab.sh preview s05-preview dear-mars-s05
+```
+
+S05 専用のコード ZIP と GLB ZIP の収録内容、Python 構文、シェル構文、v4 ドライバーの `dry_run`、差分の空白検査を確認済み。全シーン ZIP の preflight は作業ツリーに既存 S02 素材（マンモス GLB、アカシア2点、砂岩棚）がないため完了していない。検証対象は OP 制作コードと資料。Flutter のアプリ向けチェックと iOS 実機検証は未実施。

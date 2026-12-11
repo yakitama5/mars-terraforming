@@ -1,0 +1,11 @@
+{
+  "decoded_frames": 120,
+  "unique_decoded_hashes": 120,
+  "source_frames": 120,
+  "width": 1280,
+  "height": 720,
+  "frame_rate": "12/1",
+  "duration": 10.0,
+  "pts_contiguous": true,
+  "adjacent_duplicate_indices": []
+}

@@ -1,10 +1,12 @@
 # Dear Mars OP Scene 5 再開ガイド
 
-最終更新 2026-12-11。**Scene 4 はユーザー採用済み。Scene 5 は静止画の統括確認を終え、全尺試写を描画中**。`origin/develop` の `8873799` から専用 worktree とブランチ `codex/opening-scene5` を作成し、描画ソースを `95352e8` として `develop` に反映した。制作は Terra 6.1 High、比較ボードと実試写のレビューは Sol 6.2 Max。新しいセッションでは最新 `origin/develop` と [現在地](TASKS.md#scene-5-の現在地)、[検証記録](v4-qa/s05_launch_multicut/review.md)、[OP 制作フロー](codex_scene_workflow.md)、[絵コンテ v4](storyboard-v4/README.md) を確認する。今回のユーザー指示は過去の文より優先する。
+最終更新 2026-12-11。**Scene 4 はユーザー採用済み。Scene 5 は全10秒の試写が完成し、ユーザー確認待ち**。`origin/develop` の `8873799` から専用 worktree とブランチ `codex/opening-scene5` を作成し、描画ソースを `95352e8` として `develop` に反映した。Terra 6.1 High が制作し、Sol 6.2 Max が比較ボードと実試写を独立レビューして PASS。1280×720・12fps・120固有コマ・10秒。Drive の実ファイルを読み戻して SHA-256 を照合し、L4 停止後のアクティブ0件を確認した。1080p・24fps マスターはユーザー承認後に描画する。 [試写を再生](https://drive.google.com/file/d/1aph_gCKrRm4RFaLsm2b3VkNQh7oYrKJa/view) ／ [絵コンテ比較](https://drive.google.com/file/d/1SnPDjUoDgQ4TpCU_bZxkZGjmBUMNNtNc/view)
+
+新しいセッションでは最新 `origin/develop` と [現在地](TASKS.md#scene-5-の現在地)、[試写検証記録](v4-qa/s05_launch_multicut/review.md#全尺試写の検品と保管pass10full)、[OP 制作フロー](codex_scene_workflow.md)、[絵コンテ v4](storyboard-v4/README.md) を確認する。今回のユーザー指示は過去の文より優先する。
 
 ## Scene 6 への引き継ぎ
 
-- 本編の 24fps タイムラインでは F22 終端が `f240`。12fps 試写は奇数コマを使うため、試写の終端は `f239`（デコード添字119）。カメラの焦点距離・シフト、カメラと CSM・LM・S-IVB のワールド行列とクォータニオンを両コマで記録した。Blender ワールド座標はメートル、Z 上向き。 [終端データ](v4-qa/s05_launch_multicut/pass10/endpoints_f239_f240.json) ／ [ネイティブ f240 原画](v4-qa/s05_launch_multicut/pass10/scene5_f240.png) ／ [境界ボード](v4-qa/s05_launch_multicut/pass10/boundary_board.jpg)
+- 本編の 24fps タイムラインでは F22 終端が `f240`。12fps 試写は奇数コマを使うため、試写の終端は `f239`（デコード添字119、PTS 119/12秒）。カメラの焦点距離・シフト、カメラと CSM・LM・S-IVB のワールド行列とクォータニオンを両コマで記録した。Blender ワールド座標はメートル、Z 上向き。 [終端データ](v4-qa/s05_launch_multicut/pass10/endpoints_f239_f240.json) ／ [配布 MP4 の f239](v4-qa/s05_launch_multicut/pass10/scene5_preview_f239_mp4_decoded.png) ／ [ネイティブ f240 原画](v4-qa/s05_launch_multicut/pass10/scene5_f240.png)
 - `f240` のカメラは `[1165, 49, 16]`、34 mm、シフト `[0, 0]`。銀色 CSM と金箔 LM の結合姿勢を保ち、SPS の単一ベルと青白い噴流から LM までの並びを F23 の開始画へ引き継ぐ。現行 S06 の開始位置とカメラは別の座標系で定義されている。F22 のワールド行列を S06 の空間に合わせ、F23 の寄りで地球を下へ、S-IVB を左へ抜き、機体の見かけの位置・姿勢・速度・明るさを接続ボードと実動画で照合する。 [絵コンテ F22〜F23](storyboard-v4/part3_orbit_moon_finale.md)
 
 以下の旧版に関する記述は `8873799` 時点の確認事項。今回の更新と実画の判定は検証記録を参照する。

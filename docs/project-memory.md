@@ -4,6 +4,8 @@
 
 ユーザーは絵コンテ v4 の F19〜F22 を基準に、船内の飛行士2人と点火光、F-1 5基と固定アームの退避、採用 f432 の海岸と夜明けを引き継ぐ固定広角、地球弧と分離機体を見せるよう依頼した。Scene 4 → 5 はハードカット、Scene 5 → 6 は連続。Scene 5 のみ飛行士2人と F-1 ベルの4K素材を実読込で確認し、Scene 7・8 の素材選択は独立させる。Colab L4 でキーフレームを作り、Sol 6.2 Max の比較ボード確認後に 720p・12fps・120固有コマ・10秒の全尺試写を制作する。1080p・24fps マスターの描画はユーザーの試写承認後。 [Scene 5 の現在地](opening-previs/TASKS.md#scene-5-の現在地)
 
+結果は `pass10full` の全尺試写完成・ユーザー確認待ち。Terra 6.1 High が制作し、Sol 6.2 Max が比較ボードと実試写の1倍速再生をレビューして PASS。Drive 照合と L4 停止を確認した。F22 終端のカメラ・CSM・LM の姿勢と Scene 6 接続の残作業を記録した。 [全尺試写](https://drive.google.com/file/d/1aph_gCKrRm4RFaLsm2b3VkNQh7oYrKJa/view) ／ [検証記録](opening-previs/v4-qa/s05_launch_multicut/review.md#全尺試写の検品と保管pass10full)
+
 ## 2026-12-11 — Scene 4 ユーザー採用・Scene 5へ引継
 
 ユーザーは `v40_11_master1` の全編を確認し「これでScene 4は完成でOK」と明示。今回の1080p版を採用版として develop と Drive に反映し、Scene 5 は別セッションで扱う。[採用全尺](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk) ／ [Scene 5 再開ガイド](opening-previs/scene5_handoff.md) ／ [引継ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk)。Scene 5 には未承認の仮版コードと4K準備素材があり、制作は始めていない。

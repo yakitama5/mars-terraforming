@@ -4,13 +4,15 @@
 
 ## Scene 5 の現在地
 
+**全尺試写完成・ユーザー確認待ち** — `pass10full` は 1280×720・12fps・10.00秒、デコード全120コマ固有・PTS 連続。Sol 6.2 Max が同一 SHA-256 の試写を1倍速で再生し、全コマと切り替えを目視して PASS。比較ボードと試写の Drive SHA-256 を照合し、L4 は停止済み（アクティブ0件）。1080p・24fps マスターはユーザー承認後。 [試写を再生](https://drive.google.com/file/d/1aph_gCKrRm4RFaLsm2b3VkNQh7oYrKJa/view) ／ [比較ボード](https://drive.google.com/file/d/1SnPDjUoDgQ4TpCU_bZxkZGjmBUMNNtNc/view) ／ [検証記録](v4-qa/s05_launch_multicut/review.md#全尺試写の検品と保管pass10full)
+
 **2026-12-11 着手** — `codex/opening-scene5`、起点 `origin/develop` の `8873799`。Terra 6.1 High が制作、Sol 6.2 Max が比較ボードと実 MP4 を独立レビューする。Drive の素材3点と Scene 4 引継 ZIP を取得して SHA-256 を照合。リポジトリルートで Tripo 台帳の全66件を照合した。絵コンテ v4 の F19〜F22 に沿って Colab L4 のキーフレームを準備中。統括レビュー後に 720p・12fps の全10秒を制作する。 [再開ガイド](scene5_handoff.md) ／ [Scene 5 検証記録](v4-qa/s05_launch_multicut/review.md)
 
 **初回比較** — L4 と Blender 4.5.17 LTS で F19〜F22 を描画。F19 の見切れと三角窓、F20 の露出、F21 の海岸構図と夜明け、F22 の分離と連結の見え方を改修中。 [初回描画と改修対象](v4-qa/s05_launch_multicut/review.md#初回描画と改修対象)
 
 **境界静止画を確認** — `pass9` の境界を含む14枚を回収。Scene 5 専用の4K素材と読み込みを照合し、静止画用 L4 を停止した。統括確認を受け、F19 の座席の前後関係、F20 の点火の立ち上がり、F21 の露出と煙、F22 開始時の離隔を再調整中。 [静止画の検証記録](v4-qa/s05_launch_multicut/review.md#境界静止画と実読込pass9)
 
-**全尺試写を描画中** — `95352e8` の `pass10` で絵コンテ比較、各境界、点火の過程、終端を統括 PASS。Drive 上の比較ボードも SHA-256 一致を確認した。同じ L4 で別の試写 run `pass10full` を起動。 [比較ボード](https://drive.google.com/file/d/1SnPDjUoDgQ4TpCU_bZxkZGjmBUMNNtNc/view) ／ [検証記録](v4-qa/s05_launch_multicut/review.md#全尺描画前の統括判定pass10)
+**全尺描画前の判定** — `95352e8` の `pass10` で絵コンテ比較、各境界、点火の過程、終端を統括 PASS。同じ L4 で別の試写 run `pass10full` を起動した。 [静止画の検証記録](v4-qa/s05_launch_multicut/review.md#全尺描画前の統括判定pass10)
 
 ## Scene 4 の現在地
 
