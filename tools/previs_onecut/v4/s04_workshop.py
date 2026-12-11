@@ -3324,14 +3324,23 @@ def build_workshop(
         _key_prop(ruler_obj, f, ruler_start, ruler_rot)
     for f in (140, f_15, f_16, 280):
         _key_prop(ruler_obj, f, ruler_set, ruler_rot)
-    _key_prop(ruler_obj, 300, (0.44, 0.44, DESK_TOP_Z + 0.0003), Euler((0.0, 0.0, 0.0)))
-    _key_prop(ruler_obj, f_end, (0.44, 0.44, DESK_TOP_Z + 0.0003), Euler((0.0, 0.0, 0.0)))
+    _key_prop(ruler_obj, 300, (0.44, 0.30, DESK_TOP_Z + 0.0003), Euler((0.0, 0.0, 0.0)))
+    _key_prop(ruler_obj, f_end, (0.44, 0.30, DESK_TOP_Z + 0.0003), Euler((0.0, 0.0, 0.0)))
+
+    # Bring the stroke closer to the shoulder along the existing fixed edge,
+    # leaving the left-hand ruler contact and the line direction unchanged.
+    writing_shift = axis_xy * 0.025
+    tip15 += writing_shift
+    tip16 += writing_shift
 
     # F14 rest of the pencil: qa_v40_3 moved it from (0.44, 0.80) (now under the right elbow / forearm that rests one shoulder width from the
     # chin-rest elbow) to the far side of the brass ruler, lying along +X (tip at the left end, behind the compass, clear of the books).
     pencil_rest_f14 = (0.18, 0.76, DESK_TOP_Z + 0.008)
     # The long-axis roll puts the held hand above the horizontal pencil.
     pencil_rest_rot_f14 = (Euler((math.radians(90.0), 0.0, math.radians(90.0))).to_quaternion() @ Quaternion((0.0, 0.0, 1.0), math.radians(150.0))).to_euler()
+    # Arrive a little above the page, then settle onto the line instead of
+    # freezing the entire body and pencil from f160 through f172.
+    tip_landing = tip15 - axis_xy * 0.008 + Vector((0.0, 0.0, 0.004))
     _key_prop(pencil_obj, 1, pencil_rest_f14, pencil_rest_rot_f14)
     _key_prop(pencil_obj, 140, pencil_rest_f14, pencil_rest_rot_f14)
     # Use one rotation path rather than interpolating the Euler components
@@ -3341,16 +3350,16 @@ def build_workshop(
     for f in range(141, 160):
         t = (f - 140) / 20.0
         u = t * t * (3.0 - 2.0 * t)
-        pickup_tip = Vector(pencil_rest_f14).lerp(tip15, u)
+        pickup_tip = Vector(pencil_rest_f14).lerp(tip_landing, u)
         pickup_tip.z += 0.035 * math.sin(math.pi * t)
         previous_euler = q_rest.slerp(q_write, u).to_euler("XYZ", previous_euler)
         _key_prop(pencil_obj, f, pickup_tip, previous_euler)
     rot15 = q_write.to_euler("XYZ", previous_euler)
-    _key_prop(pencil_obj, 160, tip15, rot15)
+    _key_prop(pencil_obj, 160, tip_landing, rot15)
     _key_prop(pencil_obj, f_15, tip15, rot15)
     # Stop the stroke before the ruler-holding hand so both hands remain legible.
     # Keep the ruler at its original calibrated position and shorten only the stroke.
-    tip16 = tip15.lerp(tip16, 0.42)
+    tip16 = tip15.lerp(tip16, 0.26)
     _key_prop(pencil_obj, f_16, tip16, rot16)
     # The drawing stroke uses one shared progress parameter for all coordinates;
     # independent Bézier curves otherwise bend the graphite away from the fixed ruler.
@@ -3361,8 +3370,10 @@ def build_workshop(
         _key_prop(pencil_obj, f, tip15.lerp(tip16, t), q15.slerp(q16, t).to_euler())
     # Keep the pencil in the writing grip, raised at the side while the other
     # hand parks the ruler; withdraw it only after the ruler has stopped.
+    # Lift clear of the holding fingers before moving the pencil sideways.
+    _key_prop(pencil_obj, 260, tip16 + Vector((0.0, 0.0, 0.065)), rot16)
     for f in (280, 300):
-        _key_prop(pencil_obj, f, (0.50, 0.54, DESK_TOP_Z + 0.08), rot16)
+        _key_prop(pencil_obj, f, (0.42, 0.54, DESK_TOP_Z + 0.08), rot16)
     for f in (f_17 - 12, f_end):
         _key_prop(pencil_obj, f, (0.70, 0.60, DESK_TOP_Z + 0.14), rot16)
     for obj in (ruler_obj, pencil_obj):
@@ -3372,9 +3383,9 @@ def build_workshop(
                     key.handle_left_type = key.handle_right_type = "AUTO_CLAMPED"
 
     if char_mode == "v40" and arm is not None:
+        scene = bpy.context.scene
         # Bake each held hand from the actual tool trajectory. The grip offset comes from the solved
         # contact pose, so independent Euler/arm interpolation cannot make a prop slide away in between.
-        scene = bpy.context.scene
         def hand_matrix(side: str) -> Matrix:
             return arm.matrix_world @ arm.pose.bones[f"{side}_Hand"].matrix
 
@@ -3391,7 +3402,12 @@ def build_workshop(
 
         left_offset, left_fingers = grip_data("L", ruler_obj, 140)
         pickup_offset, pickup_fingers = grip_data("R", pencil_obj, 140)
-        right_offset, right_fingers = grip_data("R", pencil_obj, 160)
+        # At f160 the tip is deliberately still above/before the line; use
+        # the calibrated writing pose at f172 for the rigid grip offset.
+        right_offset, right_fingers = grip_data("R", pencil_obj, f_15)
+        calibrated_hand = pencil_obj.matrix_world @ right_offset
+        calibrated_hand.translation += ws_root.matrix_world.to_3x3().normalized() @ writing_shift
+        right_offset = pencil_obj.matrix_world.inverted() @ calibrated_hand
 
         # During ruler parking, track a contact point while keeping the pressing
         # palm level; copying the ruler's yaw into the wrist twists it severely.
@@ -3417,7 +3433,48 @@ def build_workshop(
         contact_ruler_local = ruler_obj.matrix_world.inverted() @ contact_w
         contact_hand_local = left_hand.inverted() @ contact_w
 
+        # Turn the chest gently toward the sheet after the chin is released,
+        # then add a small weight shift while writing. Solve tool contacts
+        # afterwards so the ruler and grips remain physically anchored.
+        spine = arm.pose.bones.get("Spine02")
+        right_clavicle = arm.pose.bones.get("R_Clavicle")
+        if spine is not None and right_clavicle is not None:
+            chest_poses = []
+            for f in range(100, f_17 - 11):
+                scene.frame_set(f)
+                chest_poses.append((f, spine.rotation_quaternion.copy(), right_clavicle.rotation_quaternion.copy()))
+            for f, base, clavicle_base in chest_poses:
+                scene.frame_set(f)
+                weight = 0.0
+                if f_15 <= f <= f_16:
+                    t = (f - f_15) / float(f_16 - f_15)
+                    weight = math.radians(0.7) * math.sin(math.pi * t) * math.sin(2.0 * math.pi * t)
+                spine.rotation_quaternion = base @ Quaternion((1.0, 0.0, 0.0), weight)
+                right_clavicle.rotation_quaternion = clavicle_base
+                turn = min(1.0, max(0.0, (f - 100) / 40.0), max(0.0, (316 - f) / 36.0))
+                turn = turn * turn * (3.0 - 2.0 * turn)
+                world_up = (ws_root.matrix_world.to_3x3().normalized() @ Vector((0.0, 0.0, 1.0))).normalized()
+                # Ease the extra shoulder opening away after the stroke so
+                # the held pencil remains in front of the torso at rest.
+                settle = min(1.0, max(0.0, (f - 256) / 24.0))
+                settle = settle * settle * (3.0 - 2.0 * settle)
+                opening = min(1.0, max(0.0, (f - 160) / 20.0))
+                opening = opening * opening * (3.0 - 2.0 * opening)
+                opening *= 1.0 - settle
+                _world_delta_bone(arm, "Spine02", Quaternion(world_up, math.radians(5.0 + 15.0 * opening) * turn))
+                _world_delta_bone(arm, "R_Clavicle", Quaternion(world_up, math.radians(6.0 * opening) * turn))
+                spine.keyframe_insert("rotation_quaternion", frame=f)
+                right_clavicle.keyframe_insert("rotation_quaternion", frame=f)
+
         def bake_grip(side: str, obj: Any, offset: Matrix, fingers: dict[str, tuple[Any, Any]], first: int, last: int) -> None:
+            # Capture the unmodified elbow guide once. Sampling it after each
+            # inserted key feeds the previous correction back into the next
+            # frame and can accumulate an unintended forearm twist.
+            poles = {}
+            for f in range(first, last + 1):
+                scene.frame_set(f)
+                bpy.context.view_layer.update()
+                poles[f] = (arm.matrix_world @ arm.pose.bones[f"{side}_Forearm"].head).copy()
             for f in range(first, last + 1):
                 scene.frame_set(f)
                 bpy.context.view_layer.update()
@@ -3433,7 +3490,15 @@ def build_workshop(
                     contact = obj.matrix_world @ contact_ruler_local
                     target = left_hold_q.to_matrix().to_4x4()
                     target.translation = contact - left_hand.to_3x3() @ contact_hand_local
-                pole = arm.matrix_world @ arm.pose.bones[f"{side}_Forearm"].head
+                pole = poles[f].copy()
+                # Favor the outside of the torso while the tools are held.
+                # Ramp the guide in and out so the elbow cannot jump at pickup.
+                if side == "L":
+                    influence = min(1.0, max(0.0, (f - 120) / 20.0), max(0.0, (300 - f) / 20.0))
+                    pole += ws_root.matrix_world.to_3x3().normalized() @ Vector((0.0, 0.0, 0.10 * influence))
+                elif side == "R":
+                    influence = min(1.0, max(0.0, (f - 150) / 22.0), max(0.0, (280 - f) / 24.0))
+                    pole += ws_root.matrix_world.to_3x3().normalized() @ Vector((0.0, 0.20 * influence, 0.0))
                 _solve_2bone_ik_world(arm, f"{side}_Upperarm", f"{side}_Forearm", f"{side}_Hand", target.translation, pole)
                 bpy.context.view_layer.update()
                 current = hand_matrix(side).to_quaternion()
@@ -3471,19 +3536,32 @@ def build_workshop(
             for name in ("R_Upperarm", "R_Forearm", "R_Hand"):
                 arm.pose.bones[name].keyframe_insert("rotation_quaternion", frame=f)
 
-        # Preserve the original hand path while lifting the elbow between chin
-        # support and ruler contact; simple bone interpolation cuts through the desk.
-        approach = []
-        for f in range(101, 120):
+        local_to_world = ws_root.matrix_world.to_3x3().normalized()
+        # Guide the free hand from the chin into open space in front of the
+        # torso, then towards the ruler. Interpolate one continuous wrist and
+        # elbow path instead of lifting each already-interpolated elbow into
+        # the chest, which reverses the bend plane and spins the hand.
+        anchors = []
+        for f in (100, 120):
             scene.frame_set(f)
             bpy.context.view_layer.update()
-            h = hand_matrix("L")
-            elbow = arm.matrix_world @ arm.pose.bones["L_Forearm"].head
-            approach.append((f, h.translation.copy(), h.to_quaternion(), elbow.copy()))
-        for f, wrist, orientation, elbow in approach:
+            anchors.append((hand_matrix("L").copy(), (arm.matrix_world @ arm.pose.bones["L_Forearm"].head).copy()))
+        (start_hand, start_elbow), (end_hand, end_elbow) = anchors
+        for f in range(101, 120):
             scene.frame_set(f)
-            lift = math.sin(math.pi * (f - 100) / 20.0)
-            pole = elbow + Vector((0.10 * lift, 0.0, 0.26 * lift))
+            t = (f - 100) / 20.0
+            u = t * t * (3.0 - 2.0 * t)
+            arc = math.sin(math.pi * t)
+            open_arc = arc * arc
+            onset = min(t / 0.20, 1.0)
+            onset = math.sin(math.pi * 0.5 * onset) ** 2
+            tail = max(0.0, min(1.0, (0.60 - t) / 0.40))
+            tail = tail * tail * (3.0 - 2.0 * tail)
+            wrist = start_hand.translation.lerp(end_hand.translation, u)
+            wrist += local_to_world @ Vector((-0.14 * open_arc - 0.06 * onset * tail, -0.04 * open_arc, 0.0))
+            orientation = start_hand.to_quaternion().slerp(end_hand.to_quaternion(), u)
+            pole = start_elbow.lerp(end_elbow, u)
+            pole += local_to_world @ Vector((-0.075 * arc, -0.065 * arc, 0.045 * arc))
             _solve_2bone_ik_world(arm, "L_Upperarm", "L_Forearm", "L_Hand", wrist, pole)
             bpy.context.view_layer.update()
             _world_delta_bone(arm, "L_Hand", orientation @ hand_matrix("L").to_quaternion().inverted())
@@ -3507,21 +3585,42 @@ def build_workshop(
         scene.frame_set(f_17 - 12)
         bpy.context.view_layer.update()
         withdrawn = hand_matrix("L").copy()
+        withdrawn.translation += local_to_world @ Vector((-0.14, -0.10, 0.0))
         release_q, withdrawn_q = release.to_quaternion(), withdrawn.to_quaternion()
-        for f in range(301, f_17 - 12):
+        release_poles = {}
+        for f in range(301, f_17 - 11):
+            scene.frame_set(f)
+            bpy.context.view_layer.update()
+            release_poles[f] = (arm.matrix_world @ arm.pose.bones["L_Forearm"].head).copy()
+        for f in range(301, f_17 - 11):
             scene.frame_set(f)
             t = (f - 300) / float(f_17 - 12 - 300)
             u = t * t * (3.0 - 2.0 * t)
             wrist = release.translation.lerp(withdrawn.translation, u)
             wrist.z += 0.08 * math.sin(math.pi * t)
-            pole = arm.matrix_world @ arm.pose.bones["L_Forearm"].head
+            pole = release_poles[f].copy()
             pole.z += 0.08 * math.sin(math.pi * t)
             _solve_2bone_ik_world(arm, "L_Upperarm", "L_Forearm", "L_Hand", wrist, pole)
             bpy.context.view_layer.update()
             q = release_q.slerp(withdrawn_q, u)
             _world_delta_bone(arm, "L_Hand", q @ hand_matrix("L").to_quaternion().inverted())
+            bpy.context.view_layer.update()
+            h = arm.matrix_world @ arm.pose.bones["L_Hand"].head
+            fore = arm.matrix_world @ arm.pose.bones["L_Forearm"].head
+            mid = arm.matrix_world @ arm.pose.bones["L_Mid1"].head
+            fore_dir, hand_dir = (h - fore).normalized(), (mid - h).normalized()
+            bend = hand_dir.angle(fore_dir)
+            if bend > math.radians(25.0):
+                correction = Quaternion((1.0, 0.0, 0.0, 0.0)).slerp(hand_dir.rotation_difference(fore_dir), (bend - math.radians(25.0)) / bend)
+                _world_delta_bone(arm, "L_Hand", correction)
             for name in ("L_Upperarm", "L_Forearm", "L_Hand"):
                 arm.pose.bones[name].keyframe_insert("rotation_quaternion", frame=f)
+        final_left = {name: arm.pose.bones[name].rotation_quaternion.copy()
+                      for name in ("L_Upperarm", "L_Forearm", "L_Hand")}
+        scene.frame_set(f_end)
+        for name, rotation in final_left.items():
+            arm.pose.bones[name].rotation_quaternion = rotation
+            arm.pose.bones[name].keyframe_insert("rotation_quaternion", frame=f_end)
 
     # Indoor-only volumetric haze (density keyed to 0 BEFORE the F17->F18 swap so the match-cut/sea/VAB never see it)
     fog_density_node = None

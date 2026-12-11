@@ -377,22 +377,29 @@ def _drafting_sequence_metrics(info: dict[str, Any]) -> dict[str, Any]:
         bpy.context.view_layer.update()
         inv = root.matrix_world.inverted()
         fingertips = {}
+        individual_fingertips = {}
         for side, target in (("L", meshes(ruler)), ("R", meshes(pencil))):
             vals = []
+            per_finger = {}
             for finger in ("Index", "Mid", "Ring", "Pinky", "Thumb"):
                 pb = arm.pose.bones.get(f"{side}_{finger}3")
                 if pb:
+                    finger_vals = []
                     for pt in (pb.head, pb.tail):
                         dist = nearest(arm.matrix_world @ pt, target)
                         if dist is not None:
                             vals.append(dist)
+                            finger_vals.append(dist)
+                    per_finger[finger] = round(min(finger_vals), 5) if finger_vals else None
             fingertips[side] = round(min(vals), 5) if vals else None
+            individual_fingertips[side] = per_finger
         results[str(f)] = {
             "ruler_xyz": [round(c, 5) for c in inv @ ruler.matrix_world.translation],
             "ruler_yaw_deg": round(math.degrees(ruler.rotation_euler.z), 3),
             "pencil_tip_xyz": [round(c, 5) for c in inv @ pencil.matrix_world.translation],
             "pencil_tip_to_ruler_m": nearest(pencil.matrix_world.translation, meshes(ruler)),
             "left_finger_to_ruler_m": fingertips["L"], "right_finger_to_pencil_m": fingertips["R"],
+            "finger_distances_m": individual_fingertips,
         }
     return results
 
@@ -1102,6 +1109,11 @@ def main() -> None:
     ws_matrix = info["workshop"]["root"].matrix_world.copy()
 
     metrics: dict[str, Any] = {"match_cut": info["match_metrics"], "endpoint": info["endpoint"], "resolution": [res_w, res_h], "spp": args.spp}
+    if os.environ.get("S04_QA_MOTION_SCAN") == "1":
+        from v4.s04_motion_scan import scan
+        motion = scan(info)
+        (out_dir / "motion_scan.json").write_text(json.dumps(motion, indent=2), encoding="utf-8")
+        _log("[QA] evaluated body motion scan saved")
     if args.probe:
         metrics["fbx_facts"] = _probe_fbx_facts(info)
         _log("[PROBE] fbx facts: " + json.dumps({k: v for k, v in metrics["fbx_facts"].items() if k not in ("vgroup_names", "bone_names")}))
