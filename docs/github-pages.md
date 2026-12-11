@@ -1,7 +1,11 @@
 # main / develop と GitHub Pages の運用
 
+2026-12-11: ユーザーの依頼でWebの自動デプロイを停止する。developのワークフローから
+pushトリガーを削除し、手動実行を残す。main側の旧設定でも自動実行されないよう、
+GitHub上のPagesワークフローも無効化する。再開時は両ブランチの設定と無効化状態を確認する。
+
 更新: 2026-10-13。ユーザーがPublic化し、main/developの作成・初回push・両方の配信を承認済み。
-**main/developの作成・初回配信・実URLでのChrome検証に加え、両ブランチのpush自動配信も確認済み。** 既存の非公開Sites試遊は別の配信先として残す。
+**main/developの作成・初回配信・実URLでのChrome検証に加え、当時は両ブランチのpush自動配信も確認した。** 既存の非公開Sites試遊は別の配信先として残す。
 
 iOS先行・Android後発は維持し、PagesはPCなどから試作を触るために使う。
 GitHub FreeではPublicリポジトリでPagesを利用できる。有料プランではPrivateリポジトリも
@@ -24,7 +28,7 @@ main/developとも「完成品」を意味せず、同じ短時間試作の配�
 
 ## ひとつのサイトにふたつのビルドを同梱する
 
-`.github/workflows/pages.yaml` はmain/developのpush、または両ブランチ上での手動実行を入口にする。
+`.github/workflows/pages.yaml` は手動実行を入口にする（現在はGitHub上で無効化）。
 両方のブランチの先頭SHAを取得して固定し、それぞれのcheckoutで依存解決、ハーネス、Webビルドを
 実行する。mainをサイト直下、developを `develop/` にまとめ、1個のPages artifactを配信する。
 片方だけをdeployしてもう片方の配信内容を消してしまうことを避ける。
@@ -144,9 +148,9 @@ iOS Simulatorでの直前の操作検証は成功しており、今回の配信�
 
 初回の2回のmain/develop同時pushでは、PushEventが届いてもActions runが作成されず、
 手動で配信した。その後、リポジトリのActions再有効化でpush自動起動が復旧した。
-切り分けと実pushの検証記録は次節を参照。通常はpushで更新され、手動起動は再配信に使う。
+切り分けと実pushの当時の検証記録は次節を参照。現在は冒頭のとおり自動配信を停止している。
 
-配信を再実行する場合はActions画面の「Run workflow」、または次のコマンドを使う。
+配信を再実行する場合はワークフローを有効化したうえでActions画面の「Run workflow」、または次のコマンドを使う。
 どちらのブランチから起動しても、main/develop両方の最新SHAを検証して同梱する。
 
 ```sh
@@ -160,7 +164,7 @@ mainから起動する場合は `--ref main` にする。配信後は `deploymen
 ## push自動起動の追加調査（2026-10-13）
 
 main/develop両方のPushEventが記録される一方、Actionsには手動実行しか登録されなかった。
-通常のActions有効設定に加え、実行ポリシーは0件、ワークフローはactive、
+通常のActions有効設定に加え、実行ポリシーは0件、当時ワークフローはactive、
 ブランチの条件・リモートのファイル内容・コミットのskip指示なしを確認した。
 実際のGit credentialはGitHub CLIと同じOAuthユーザートークンで、GITHUB_TOKENではない。
 秘密値の出力や保存、認証範囲の拡大は行っていない。
