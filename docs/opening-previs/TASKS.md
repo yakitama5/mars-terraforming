@@ -6,6 +6,8 @@
 
 **2026-12-11 着手** — `codex/opening-scene5`、起点 `origin/develop` の `8873799`。Terra 6.1 High が制作、Sol 6.2 Max が比較ボードと実 MP4 を独立レビューする。Drive の素材3点と Scene 4 引継 ZIP を取得して SHA-256 を照合。リポジトリルートで Tripo 台帳の全66件を照合した。絵コンテ v4 の F19〜F22 に沿って Colab L4 のキーフレームを準備中。統括レビュー後に 720p・12fps の全10秒を制作する。 [再開ガイド](scene5_handoff.md) ／ [Scene 5 検証記録](v4-qa/s05_launch_multicut/review.md)
 
+**初回比較** — L4 と Blender 4.5.17 LTS で F19〜F22 を描画。F19 の見切れと三角窓、F20 の露出、F21 の海岸構図と夜明け、F22 の分離と連結の見え方を改修中。 [初回描画と改修対象](v4-qa/s05_launch_multicut/review.md#初回描画と改修対象)
+
 ## Scene 4 の現在地
 
 **2026-12-11 Scene 4 ユーザー採用確定・次は Scene 5** — ユーザーが全編を確認し完成・採用を明示。採用版は [v40_11 1080p・24fps 全尺](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk)、18秒・432固有コマ、SHA-256 `29fa130459145785a592e84db9b068e90d58c2dca88343ede3c3b2b76e58a0b2`。Scene 5 は未完了で、[再開ガイド](scene5_handoff.md) と [採用終端・引継ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk) を参照する。ZIP SHA-256 `b02911606e260e8917087eec27fc3f0f9dd577866b842ec621eed04be86af6eb`。今回の Scene 5 制作・描画は未実施。
