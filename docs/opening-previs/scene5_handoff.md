@@ -1,6 +1,8 @@
 # Dear Mars OP Scene 5 再開ガイド
 
-最終更新 2026-12-11。**Scene 4 はユーザー採用済み。Scene 5 は全10秒の試写が完成し、ユーザー確認待ち**。`origin/develop` の `8873799` から専用 worktree とブランチ `codex/opening-scene5` を作成し、描画ソースを `95352e8` として `develop` に反映した。Terra 6.1 High が制作し、Sol 6.2 Max が比較ボードと実試写を独立レビューして PASS。1280×720・12fps・120固有コマ・10秒。Drive の実ファイルを読み戻して SHA-256 を照合し、L4 停止後のアクティブ0件を確認した。1080p・24fps マスターはユーザー承認後に描画する。 [試写を再生](https://drive.google.com/file/d/1aph_gCKrRm4RFaLsm2b3VkNQh7oYrKJa/view) ／ [絵コンテ比較](https://drive.google.com/file/d/1SnPDjUoDgQ4TpCU_bZxkZGjmBUMNNtNc/view)
+最終更新 2026-12-11。**Scene 4 はユーザー採用済み。Scene 5 はユーザーの Tripo モデル待ち**。全10秒の試写に対し、F19 の船内と F20 のロケット点火部の見た目がチープすぎるとの指摘を受けた。新しいモデルを受領してから制作と描画を再開する。 [ユーザー確認の記録](v4-qa/s05_launch_multicut/review.md#ユーザー確認と再開条件)
+
+`origin/develop` の `8873799` から専用 worktree とブランチ `codex/opening-scene5` を作成し、描画ソースを `95352e8` として `develop` に反映した。Terra 6.1 High が制作し、Sol 6.2 Max が比較ボードと実試写を独立レビューして PASS。1280×720・12fps・120固有コマ・10秒。Drive の実ファイルを読み戻して SHA-256 を照合し、L4 停止後のアクティブ0件を確認した。1080p・24fps マスターはユーザー承認後に描画する。 [試写を再生](https://drive.google.com/file/d/1aph_gCKrRm4RFaLsm2b3VkNQh7oYrKJa/view) ／ [絵コンテ比較](https://drive.google.com/file/d/1SnPDjUoDgQ4TpCU_bZxkZGjmBUMNNtNc/view)
 
 新しいセッションでは最新 `origin/develop` と [現在地](TASKS.md#scene-5-の現在地)、[試写検証記録](v4-qa/s05_launch_multicut/review.md#全尺試写の検品と保管pass10full)、[OP 制作フロー](codex_scene_workflow.md)、[絵コンテ v4](storyboard-v4/README.md) を確認する。今回のユーザー指示は過去の文より優先する。
 

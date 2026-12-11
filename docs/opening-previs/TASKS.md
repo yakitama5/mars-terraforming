@@ -4,7 +4,9 @@
 
 ## Scene 5 の現在地
 
-**全尺試写完成・ユーザー確認待ち** — `pass10full` は 1280×720・12fps・10.00秒、デコード全120コマ固有・PTS 連続。Sol 6.2 Max が同一 SHA-256 の試写を1倍速で再生し、全コマと切り替えを目視して PASS。比較ボードと試写の Drive SHA-256 を照合し、L4 は停止済み（アクティブ0件）。1080p・24fps マスターはユーザー承認後。 [試写を再生](https://drive.google.com/file/d/1aph_gCKrRm4RFaLsm2b3VkNQh7oYrKJa/view) ／ [比較ボード](https://drive.google.com/file/d/1SnPDjUoDgQ4TpCU_bZxkZGjmBUMNNtNc/view) ／ [検証記録](v4-qa/s05_launch_multicut/review.md#全尺試写の検品と保管pass10full)
+**修正保留・Tripo モデル待ち** — ユーザーから F19 の船内と F20 のロケット点火部に、見た目がチープすぎるとの指摘。ユーザーが Tripo でモデルを作成するため、受領まで Scene 5 の制作と描画を保留する。 [ユーザー確認の記録](v4-qa/s05_launch_multicut/review.md#ユーザー確認と再開条件)
+
+**全尺試写の制作記録** — `pass10full` は 1280×720・12fps・10.00秒、デコード全120コマ固有・PTS 連続。Sol 6.2 Max が同一 SHA-256 の試写を1倍速で再生し、全コマと切り替えを目視して PASS。比較ボードと試写の Drive SHA-256 を照合し、L4 は停止済み（アクティブ0件）。1080p・24fps マスターはユーザー承認後。 [試写を再生](https://drive.google.com/file/d/1aph_gCKrRm4RFaLsm2b3VkNQh7oYrKJa/view) ／ [比較ボード](https://drive.google.com/file/d/1SnPDjUoDgQ4TpCU_bZxkZGjmBUMNNtNc/view) ／ [検証記録](v4-qa/s05_launch_multicut/review.md#全尺試写の検品と保管pass10full)
 
 **2026-12-11 着手** — `codex/opening-scene5`、起点 `origin/develop` の `8873799`。Terra 6.1 High が制作、Sol 6.2 Max が比較ボードと実 MP4 を独立レビューする。Drive の素材3点と Scene 4 引継 ZIP を取得して SHA-256 を照合。リポジトリルートで Tripo 台帳の全66件を照合した。絵コンテ v4 の F19〜F22 に沿って Colab L4 のキーフレームを準備中。統括レビュー後に 720p・12fps の全10秒を制作する。 [再開ガイド](scene5_handoff.md) ／ [Scene 5 検証記録](v4-qa/s05_launch_multicut/review.md)
 
