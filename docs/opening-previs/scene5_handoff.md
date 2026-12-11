@@ -1,6 +1,8 @@
 # Dear Mars OP Scene 5 再開ガイド
 
-最終更新 2026-12-11。**Scene 4 はユーザー採用済み。Scene 5 は制作・承認とも未完了**。Scene 5 のコードと過去の全編プリビズは存在するが仮版であり、完成版ではない。今回 Scene 5 の修正や描画はしていない。新しいセッションでは最新 `origin/develop` を確認してから専用 worktree を作り、[TASKS](TASKS.md)・[OP 制作フロー](codex_scene_workflow.md)・[絵コンテ v4](storyboard-v4/README.md) を読む。今回のユーザー指示は過去の文より優先する。
+最終更新 2026-12-11。**Scene 4 はユーザー採用済み。Scene 5 は確認用試写を制作中**。`origin/develop` の `8873799` から専用 worktree とブランチ `codex/opening-scene5` を作成した。制作は Terra 6.1 High、比較ボードと実試写のレビューは Sol 6.2 Max。新しいセッションでは最新 `origin/develop` と [現在地](TASKS.md#scene-5-の現在地)、[検証記録](v4-qa/s05_launch_multicut/review.md)、[OP 制作フロー](codex_scene_workflow.md)、[絵コンテ v4](storyboard-v4/README.md) を確認する。今回のユーザー指示は過去の文より優先する。
+
+以下の旧版に関する記述は `8873799` 時点の確認事項。今回の更新と実画の判定は検証記録を参照する。
 
 ## 最初に確認するもの
 
