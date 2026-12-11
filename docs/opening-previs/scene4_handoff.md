@@ -8,6 +8,8 @@
 
 ### 現在地
 
+- **2026-12-11 鉛筆ストローク短尺完成・ユーザー確認待ち** — 既存カメラの f248〜262 で右手の鉛筆を定規に沿って一方向へ39.55mm動かし、その後すぐ芯を上げる。左手は定規を固定、紙に線は残さない。f231〜275 の720p・12fps短尺は Sol 6.2 Max の実動画レビューPASS、Drive SHA と L4 停止を確認。[短尺を見る](https://drive.google.com/file/d/1S0guxeLUAklccmmC53yp90XruX1HW5Sh/view?usp=drivesdk) ／ [検証 §18](v4-qa/s04_workshop_to_pad/review.md#18-鉛筆ストロークの視認性改善)。旧全尺・1080pは別途保持、今回新規描画していない。
+
 - **2026-12-11 描線動作の短尺完成・ユーザー確認待ち** — 定規を左手で固定し、右手の芯が定規に沿って39.55mm動き、紙から離れる現行画角の4.75秒短尺。紙に線は追加しない。Sol 6.2 Max が実MP4を PASS、57固有コマ・接触・Drive SHA・L4停止を確認。[短尺試写](https://drive.google.com/file/d/1XI6IUJsVYMbeO3-32ulABaSPnkw09YkU/view?usp=drivesdk) ／ [検証 §17](v4-qa/s04_workshop_to_pad/review.md#17-定規に沿う鉛筆動作の短尺)。前の全尺や1080pは再描画せず履歴として保持。
 
 - **2026-12-11 腕の修正・全尺試写 PASS、ユーザー確認待ち** — `qa_v40_7` の左腕離脱・製図姿勢を修正し、旧版 f100〜120 と新版の実24fps連番、f154〜178、低い左右別角を Sol 6.2 Max が確認して PASS。変形メッシュの f92〜331 と f100〜141 の半コマで手・前腕と胴の干渉、左右腕、机との接触を検査。布同士の接触と頬杖の顎接触は残るため [§16-2](v4-qa/s04_workshop_to_pad/review.md#16-2-修正と短区間の検証) を参照。L4 は短尺回収後に停止し、別セッションの `v40_7_previs1` で 720p・12fps 全尺を完成。全216固有コマと両接続を確認し統括 PASS、Drive の SHA-256 と L4 停止も確認した。[試写を見る](https://drive.google.com/file/d/1YWPrMb5Ll2TRpj7FcDULTdeoORIO5uST/view?usp=drivesdk)。ユーザー確認待ちであり、新規1080pは作らない。

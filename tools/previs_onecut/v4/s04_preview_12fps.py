@@ -68,8 +68,8 @@ def main() -> None:
     if os.environ.get('S04_QA_MOTION_SCAN') == '1':
         from v4.s04_motion_scan import scan
         from v4.s04_stills_qa import _arm_desk_scan, _drafting_sequence_metrics
-        times = sorted({float(f) for f in range(140, 264)} | {f + .5 for f in range(140, 263)} |
-                       {f + d for f in (154, 155, 156, 170, 171, 172, 254, 255, 256) for d in (.25, .75)})
+        times = sorted({float(f) for f in range(140, 281)} | {f + .5 for f in range(140, 280)} |
+                       {f + d for f in (154, 155, 156, 170, 171, 172, 247, 248, 261, 262, 263, 264) for d in (.25, .75)})
         motion = scan(info, times_override=times)
         desk = _arm_desk_scan(info)
         contacts = _drafting_sequence_metrics(info)
@@ -79,7 +79,7 @@ def main() -> None:
                   for row in motion['frames'].values())
         bad |= any(data[side]['depth_m'] > 0.0 for data in desk.values() for side in ('L', 'R'))
         bad |= any(row['R']['hand_rotation_speed_deg_s'] > 720.0 for row in motion['frames'].values())
-        drawing = [contacts[str(f)] for f in (172, 180, 200, 220, 240, 256)]
+        drawing = [contacts[str(f)] for f in (248, 252, 256, 260, 262)]
         start, end = drawing[0]['pencil_tip_xyz'], drawing[-1]['pencil_tip_xyz']
         distance = math.dist(start, end)
         bad |= not (0.038 <= distance <= 0.042)

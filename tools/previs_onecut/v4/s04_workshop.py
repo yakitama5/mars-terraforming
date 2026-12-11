@@ -3356,25 +3356,26 @@ def build_workshop(
         _key_prop(pencil_obj, f, pickup_tip, previous_euler)
     rot15 = q_write.to_euler("XYZ", previous_euler)
     _key_prop(pencil_obj, 160, tip_landing, rot15)
-    _key_prop(pencil_obj, f_15, tip15, rot15)
+    # Align above the ruler while the shoulder camera finishes its turn.
+    # The pencil keeps approaching the page instead of holding still.
+    tip_aim = tip_landing + axis_xy * 0.002 + Vector((0.0, 0.0, -0.001))
+    _key_prop(pencil_obj, f_15, tip_aim, rot15)
     # Keep the previous safe endpoint while moving the start 12 mm farther
     # from the holding hand: the longer stroke remains on the same ruler edge.
     original_start = tip15 + axis_xy * 0.012
     tip16 = original_start.lerp(tip16, 0.26)
-    _key_prop(pencil_obj, f_16, tip16, rot16)
+    _key_prop(pencil_obj, 248, tip15, rot15)
+    _key_prop(pencil_obj, 262, tip16, rot16)
 
-    # The drawing stroke uses one shared progress parameter for all coordinates;
-    # independent Bézier curves otherwise bend the graphite away from the fixed ruler.
+    # One visible stroke while the existing camera eases into the shoulder view.
+    # One scalar progress keeps the point on the same ruler edge throughout.
     q15, q16 = rot15.to_quaternion(), rot16.to_quaternion()
-    for f in range(f_15 + 1, f_16):
-        t = (f - f_15) / (f_16 - f_15)
+    for f in range(249, 262):
+        t = (f - 248) / 14.0
         t = t * t * (3.0 - 2.0 * t)
-        t += 0.10 * math.sin(math.pi * t)
         _key_prop(pencil_obj, f, tip15.lerp(tip16, t), q15.slerp(q16, t).to_euler())
-    # Keep the pencil in the writing grip, raised at the side while the other
-    # hand parks the ruler; withdraw it only after the ruler has stopped.
-    # Lift clear of the holding fingers before moving the pencil sideways.
-    _key_prop(pencil_obj, 260, tip16 + Vector((0.0, 0.0, 0.065)), rot16)
+    # Lift immediately after the stroke before moving the pencil aside.
+    _key_prop(pencil_obj, 266, tip16 + Vector((0.0, 0.0, 0.065)), rot16)
     for f in (280, 300):
         _key_prop(pencil_obj, f, (0.42, 0.54, DESK_TOP_Z + 0.08), rot16)
     for f in (f_17 - 12, f_end):
@@ -3409,7 +3410,7 @@ def build_workshop(
         # the calibrated writing pose at f172 for the rigid grip offset.
         right_offset, right_fingers = grip_data("R", pencil_obj, f_15)
         calibrated_hand = pencil_obj.matrix_world @ right_offset
-        calibrated_hand.translation += ws_root.matrix_world.to_3x3().normalized() @ (writing_shift - axis_xy * 0.012)
+        calibrated_hand.translation += ws_root.matrix_world.to_3x3().normalized() @ (writing_shift - axis_xy * 0.012 + tip_aim - tip15)
         right_offset = pencil_obj.matrix_world.inverted() @ calibrated_hand
 
         # During ruler parking, track a contact point while keeping the pressing

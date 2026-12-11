@@ -4,6 +4,8 @@
 
 ## Scene 4 の現在地
 
+**2026-12-11 鉛筆ストローク短尺・ユーザー確認待ち** — 前版ではカメラ回転と鉛筆の緩い動きが相殺され、ユーザーは上下へすっと一方向に進む動作を希望。既存画角の f248〜262 で芯を定規に沿って39.55mm進め、直後に持ち上げる。紙に線は残さない。f231〜275 の720p・12fps短尺を Sol 6.2 Max が実動画で PASS。Drive SHA と L4 停止を確認。[短尺を見る](https://drive.google.com/file/d/1S0guxeLUAklccmmC53yp90XruX1HW5Sh/view?usp=drivesdk) ／ [検証 §18](v4-qa/s04_workshop_to_pad/review.md#18-鉛筆ストロークの視認性改善)
+
 **2026-12-11 描線動作の短尺・ユーザー確認待ち** — 定規を当てた後の鉛筆の動きが読めないとの指摘に対応し、芯の移動を約27.55mmから39.55mmに延ばして進行を調整。紙に線を残す必要はないという追加指示に従い、描線の追加は行わない。現行画角の4.75秒・12fps短尺を Sol 6.2 Max が実動画で PASS、Drive SHA と Colab 停止を確認。[短尺試写](https://drive.google.com/file/d/1XI6IUJsVYMbeO3-32ulABaSPnkw09YkU/view?usp=drivesdk) ／ [検証 §17](v4-qa/s04_workshop_to_pad/review.md#17-定規に沿う鉛筆動作の短尺)
 
 **`qa_v40_7` 試写完成・ユーザー確認待ち** — Sol 6.2 Max は問題区間 f100〜120 と描き始め f154〜178 の24fps連番、左右低角と全コマ走査を確認し PASS。袖とベストの布同士の接触および頬杖の顎接触は残す。f331→332 の確認用原画 SSIM 0.986746、投影各0.0px。短尺回収後は L4 を停止し、別セッションで `v40_7_previs1` を制作。全18秒・216固有コマを独立検証し、Sol 6.2 Max が全編 PASS。Drive に保存し SHA-256 一致と L4 停止を確認した。[試写を見る](https://drive.google.com/file/d/1YWPrMb5Ll2TRpj7FcDULTdeoORIO5uST/view?usp=drivesdk)。ユーザー確認待ち。 [検証 §16-2](v4-qa/s04_workshop_to_pad/review.md#16-2-修正と短区間の検証)
