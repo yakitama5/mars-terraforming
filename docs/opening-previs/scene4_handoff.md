@@ -8,6 +8,7 @@
 
 ### 現在地
 
+- **2026-12-11 追加指示・作業中** — 完成マスターの書き始めで左手が体に埋まり、腕が回転して不自然というユーザー指摘を受け、人体の可動域と実演を参照して修正中。描線中は定規を固定しつつ、肩・肘・体幹・手指は自然に動かす。旧マスターの `f103〜113` で袖の裂けと掌の急回転を確認。`35f4647` 起点、Terra 6.1 High が実装、Sol 6.2 Max が統括。短い問題区間を確認後に 720p・12fps 全尺を制作し、今回 1080p は再制作しない。天板だけでなく胴体と腕・手の交差を全対象コマで検査する。 [調査と検証 §16](v4-qa/s04_workshop_to_pad/review.md#16-左腕と製図動作の追加修正)
 - **2026-12-11 時点の現在地（1080p・24fps マスター完成）** — ユーザーが `qa_v40_6` の再試写を承認し、Terra 6.1 High が Colab L4 で `v40_6_master4` を制作した。`1920×1080・24fps・18 秒` の採用 MP4 は全 432 固有コマ。Sol 6.2 Max の独立検証は PASS。使用した Colab は停止済み。 [完成動画（Drive）](https://drive.google.com/file/d/1eF4XwE_jQJi-xPr9r1bjD2KeKiUpxivl/view?usp=drivesdk) ／ [マスター検証記録](v4-qa/s04_workshop_to_pad/review.md#15-7-採用マスターの検品と保管)
 - **承認された改版** — 月を眺める横顔、机に置いた右拳、画角外の左肘、右奥の本二冊、窓枠が見えてから立ち上がる人物の反射を収録。定規と鉛筆の順序を分け、製図中は左手で定規を止める。Sol 6.2 Max が静止画と実試写を確認し PASS。腕と手は `f92〜316` の全 225 コマで天板への貫通ゼロ。既存の天板裏と胴・衣服の重なりは天板が遮る。 [改版の検証 §14](v4-qa/s04_workshop_to_pad/review.md#14-試写を受けたカメラと製図動作の修正qa_v40_6)
 - **完成資料** — Scene 3 → 4 の原画 SSIM `0.972330`。図面から実機への切替は原画 SSIM `0.982238`、投影誤差各 `0.0 px`。採用 MP4 は 720p 換算 `0.981336`、1080p デコード `0.978871`。Scene 5 はブロック B へのハードカットでつなぐ。 [キーフレームと比較ボード](v4-qa/s04_workshop_to_pad/master_1080p/) ／ [接続用 f432](v4-qa/s04_workshop_to_pad/master_1080p/scene4_last.png) ／ [終端 JSON](v4-qa/s04_workshop_to_pad/master_1080p/endpoint.json) ／ [検証 ZIP（Drive）](https://drive.google.com/file/d/113AqeP5YJTJEOmFqpxqkukU-V4uU-XVE/view?usp=drivesdk)
