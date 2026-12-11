@@ -1,8 +1,12 @@
 # プロジェクトメモリ
 
+## 2026-12-11 — 承認済み鉛筆動作の全尺マスター完成
+
+ユーザーは158.20mmの鉛筆動作を承認し、反映した Scene 4 全尺を1080p・24fpsで通し確認したいと依頼。18秒・432コマの完成動画を Sol 6.2 Max が全編レビュー PASS、Drive SHA と L4停止を確認。ユーザー確認待ち。[全尺を見る](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk) ／ [検証 §21](opening-previs/v4-qa/s04_workshop_to_pad/review.md#21-承認済み鉛筆動作を反映した全尺マスター)
+
 ## 2026-12-11 — Scene 4 の新しい全尺マスター
 
-ユーザーは鉛筆を約4倍動かした短尺を「いい感じ！」と承認し、反映した Scene 4 全尺を 1080p・24fps で通し確認したいと依頼。承認済み `bd8d8c7` を起点に制作中。結果のレビューと保存は完了後に記録する。 [制作記録](opening-previs/v4-qa/s04_workshop_to_pad/review.md#21-承認済み鉛筆動作を反映した全尺マスター)
+ユーザーは鉛筆を約4倍動かした短尺を「いい感じ！」と承認し、反映した Scene 4 全尺を 1080p・24fps で通し確認したいと依頼。承認済み `bd8d8c7` を起点に制作した。結果は上段を参照。 [制作記録](opening-previs/v4-qa/s04_workshop_to_pad/review.md#21-承認済み鉛筆動作を反映した全尺マスター)
 
 ## 2026-12-11 — 定規に沿う鉛筆を約4倍動かす
 

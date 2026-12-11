@@ -978,3 +978,20 @@ Sol 6.2 Max は実MP4を通常速度と320×180で全コマ確認し PASS。カ�
 **制作途中の検証** — `v40_11_master1` は同一プロセスの f001 月光 raw 0.515980・補正後0.515822で通過。Scene 3終端→f001原画SSIM 0.972308（720換算）、投影3点各0.0px。f031〜033の海面補正終了、f105/110の左腕、f145/154の鉛筆拾い、f217/231/245/250の長い一筆と芯上げは Sol 6.2 Max の実1080先行確認 PASS。最終動画・f331/332・L4停止はまだ未確認。
 
 f031〜033 は旧マスター同時刻比SSIM .999899/.999899/.999902。左腕は主画角で袖欠け・胴への露出侵入なし。f145/154 の把持と左定規保持を確認。f217/231/245/250 の長い一筆は読みやすく、f250で芯が紙から離れ、短尺との赤端差は720格子で片軸1.6px以下。描画入力は承認版 `bd8d8c7` のまま、完走後に全コマと接続を独立検証する。
+
+### 21-2. 完成マスターと検証
+
+`v40_11_master1` は `bd8d8c7` の制作コードと素材66件を使用。Colab L4・Blender 4.5.17、native 1920×1080・24fps・f001〜432、通常48spp、両接続付近96spp・ACCURATE、冒頭の海面補正は§15と同一。NASA月面色・標高TIFFのSHAとリモート制作コードのSHAも照合した。先頭は同一プロセスで月光 raw 0.515980／補正後0.515822、閾値0.47を通過。
+
+完成 MP4 は H.264 High・8bit 4:2:0・BT.709/sRGB full range・CRF8・faststart。18秒、432原画とデコード全432コマが固有、PTS連続・各1/24秒。Sol 6.2 Max が配布ファイルと同一SHAを独立デコードし全編目視 PASS。左腕と鉛筆の拾い、158.20mmの一筆、左手固定、芯の離脱、道具の退避、終端を確認した。実動画で定規基準に補正した移動は前半82.86px・全体155.05px（720格子、承認短尺82.76/153.94px）。衣服同士・天板裏の既存重なりと変形メッシュ検査の限界は§20に記録し、全身交差ゼロとは扱わない。
+
+| 接続 | 原画 | 完成MP4 |
+| --- | --- | --- |
+| Scene 3 終端原画 → Scene 4 f001 | SSIM 0.972328 native / 0.972308 720 | SSIM 0.970722 native / 0.970938 720 |
+| Scene 3 採用MP4終端 → Scene 4 MP4先頭 | — | SSIM 0.967181 native / 0.968909 720 |
+| f331→332 | SSIM 0.982236 native / 0.983571 720、投影3点各0.0px | SSIM 0.978889 native / 0.981357 720 |
+
+- [完成全尺（Drive）](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk) — 95,936,112 bytes、SHA-256 `29fa130459145785a592e84db9b068e90d58c2dca88343ede3c3b2b76e58a0b2`。Drive メタデータで保存先・サイズ・SHAを読み戻し照合。ユーザー確認待ち。
+- ローカル `.previs_colab_dist/s04-stills/v40_11_master1/` にMP4、主要原画、`master_verify.json`、`endpoint.json`、ログを保存。描画回収後に同じL4を停止し `No active sessions found on server.` を確認。
+- 再現時は素材を `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256` で確認し、`S04_CHARACTER=v40 bash tools/previs_onecut/v4/run_s04_stills_colab.sh setup`、`sync` 後に `S04_CHARACTER=v40 S04_ENV='S04_QA_REQUIRE_GLINT=0.47' bash tools/previs_onecut/v4/run_s04_stills_colab.sh master <新規run名>`。暗いラッチは新規runで再試行し、回収後 `stop` とアクティブ0件を確認する。
+- Flutter・iOS検証は対象外。旧マスターと短尺は履歴として別に保持。
