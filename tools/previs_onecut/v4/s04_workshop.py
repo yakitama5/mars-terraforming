@@ -3332,11 +3332,11 @@ def build_workshop(
     writing_shift = axis_xy * 0.025
     tip15 += writing_shift - axis_xy * 0.012
     tip16 += writing_shift
-    # Use the previously verified endpoints in reverse: the pencil now
-    # travels away from the ruler-holding hand, with the camera's screen flow.
+    # Start at the verified near endpoint, then travel four times farther
+    # away from the ruler-holding hand along the same edge.
     safe_far = tip15.copy()
     safe_near = (safe_far + axis_xy * 0.012).lerp(tip16, 0.26)
-    tip15, tip16 = safe_near, safe_far
+    tip15, tip16 = safe_near, safe_near + 4.0 * (safe_far - safe_near)
 
     # F14 rest of the pencil: qa_v40_3 moved it from (0.44, 0.80) (now under the right elbow / forearm that rests one shoulder width from the
     # chin-rest elbow) to the far side of the brass ruler, lying along +X (tip at the left end, behind the compass, clear of the books).
@@ -3366,7 +3366,7 @@ def build_workshop(
     tip_aim = tip_landing + axis_xy * 0.001 + Vector((0.0, 0.0, -0.001))
     _key_prop(pencil_obj, f_15, tip_aim, rot15)
     # A single reverse stroke starts while the camera is still moving.  The
-    # start and end are the established safe positions along the same edge.
+    # start and extended end remain along the same ruler edge.
     _key_prop(pencil_obj, 216, tip15, rot15)
     _key_prop(pencil_obj, 246, tip16, rot16)
     q15, q16 = rot15.to_quaternion(), rot16.to_quaternion()
@@ -3442,15 +3442,17 @@ def build_workshop(
         # Turn the chest gently toward the sheet after the chin is released,
         # then add a small weight shift while writing. Solve tool contacts
         # afterwards so the ruler and grips remain physically anchored.
+        lower_spine = arm.pose.bones.get("Spine01")
         spine = arm.pose.bones.get("Spine02")
         right_clavicle = arm.pose.bones.get("R_Clavicle")
-        if spine is not None and right_clavicle is not None:
+        if lower_spine is not None and spine is not None and right_clavicle is not None:
             chest_poses = []
             for f in range(100, f_17 - 11):
                 scene.frame_set(f)
-                chest_poses.append((f, spine.rotation_quaternion.copy(), right_clavicle.rotation_quaternion.copy()))
-            for f, base, clavicle_base in chest_poses:
+                chest_poses.append((f, lower_spine.rotation_quaternion.copy(), spine.rotation_quaternion.copy(), right_clavicle.rotation_quaternion.copy()))
+            for f, lower_base, base, clavicle_base in chest_poses:
                 scene.frame_set(f)
+                lower_spine.rotation_quaternion = lower_base
                 weight = 0.0
                 if f_15 <= f <= f_16:
                     t = (f - f_15) / float(f_16 - f_15)
@@ -3460,6 +3462,12 @@ def build_workshop(
                 turn = min(1.0, max(0.0, (f - 100) / 40.0), max(0.0, (316 - f) / 36.0))
                 turn = turn * turn * (3.0 - 2.0 * turn)
                 world_up = (ws_root.matrix_world.to_3x3().normalized() @ Vector((0.0, 0.0, 1.0))).normalized()
+                # Shift the chest, not the pelvis, toward the work as the
+                # longer stroke develops. Tool-contact IK is solved below.
+                lean = min(1.0, max(0.0, (f - 200) / 46.0), max(0.0, (280 - f) / 30.0))
+                lean = lean * lean * (3.0 - 2.0 * lean)
+                world_left = (ws_root.matrix_world.to_3x3().normalized() @ Vector((0.0, -1.0, 0.0))).normalized()
+                _world_delta_bone(arm, "Spine01", Quaternion(world_left, math.radians(12.0) * lean))
                 # Ease the extra shoulder opening away after the stroke so
                 # the held pencil remains in front of the torso at rest.
                 settle = min(1.0, max(0.0, (f - 256) / 24.0))
@@ -3470,6 +3478,7 @@ def build_workshop(
                 _world_delta_bone(arm, "Spine02", Quaternion(world_up, math.radians(5.0 + 15.0 * opening) * turn))
                 _world_delta_bone(arm, "R_Clavicle", Quaternion(world_up, math.radians(6.0 * opening) * turn))
                 spine.keyframe_insert("rotation_quaternion", frame=f)
+                lower_spine.keyframe_insert("rotation_quaternion", frame=f)
                 right_clavicle.keyframe_insert("rotation_quaternion", frame=f)
 
         def bake_grip(side: str, obj: Any, offset: Matrix, fingers: dict[str, tuple[Any, Any]], first: int, last: int) -> None:

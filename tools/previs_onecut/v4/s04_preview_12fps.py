@@ -67,14 +67,15 @@ def main() -> None:
     info = build_scene(scene, tripo_dir=Path(opt.tripo_dir), previs_root=PREVIS_ROOT)
     if os.environ.get('S04_QA_MOTION_SCAN') == '1':
         from v4.s04_motion_scan import scan
-        from v4.s04_stills_qa import _arm_desk_scan, _drafting_sequence_metrics
+        from v4.s04_stills_qa import _arm_desk_scan, _drafting_sequence_metrics, _measure_frame
         times = sorted({float(f) for f in range(140, 281)} | {f + .5 for f in range(140, 280)} |
                        {f + d for f in (154, 155, 156, 170, 171, 172, 215, 216, 245, 246, 247, 248) for d in (.25, .75)})
         motion = scan(info, times_override=times)
         desk = _arm_desk_scan(info)
         contacts = _drafting_sequence_metrics(info)
         (out / 'motion_scan.json').write_text(json.dumps(motion, indent=2))
-        (out / 'drafting_metrics.json').write_text(json.dumps({'desk': desk, 'contacts': contacts, 'match_cut': info['match_metrics']}, indent=2))
+        body_desk = {str(f): _measure_frame(info, f).get('desk_penetration') for f in (216, 231, 246, 251)}
+        (out / 'drafting_metrics.json').write_text(json.dumps({'desk': desk, 'body_desk': body_desk, 'contacts': contacts, 'match_cut': info['match_metrics']}, indent=2))
         bad = any(row['left_right_overlap_pairs'] or any(row[side]['crossings_by_region'][part] for side in ('L', 'R') for part in ('forearm', 'hand_fingers'))
                   for row in motion['frames'].values())
         bad |= any(data[side]['depth_m'] > 0.0 for data in desk.values() for side in ('L', 'R'))
@@ -82,12 +83,14 @@ def main() -> None:
         drawing = [contacts[str(f)] for f in (216, 220, 224, 228, 232, 236, 240, 244, 246)]
         start, end = drawing[0]['pencil_tip_xyz'], drawing[-1]['pencil_tip_xyz']
         distance = math.dist(start, end)
-        bad |= not (0.038 <= distance <= 0.042)
+        bad |= not (0.150 <= distance <= 0.166)
         bad |= any(abs(row['pencil_tip_above_sheet_m'] - 0.00121) > 0.00015 or
                    not (0.0003 <= row['pencil_tip_to_ruler_m'] <= 0.0012) or
                    row['left_finger_to_ruler_m'] > 0.002 or
+                   row['right_finger_to_pencil_m'] > 0.020 or
                    row['ruler_xyz'] != drawing[0]['ruler_xyz'] or
                    row['ruler_yaw_deg'] != drawing[0]['ruler_yaw_deg'] for row in drawing)
+        bad |= any(row['R']['elbow_flex_deg'] < 25.0 for f, row in motion['frames'].items() if 216 <= float(f) <= 246)
         if bad:
             raise RuntimeError('drafting motion diagnostic failed; no clip was rendered')
         print('[PREVIEW QA] drafting motion and contacts saved', flush=True)
@@ -95,11 +98,13 @@ def main() -> None:
         raise RuntimeError('unexpected preview profile')
     selected = {1, 39, 47, 61, 73, 91, 139, 145, 155, 171, 255, 331, 333, 403, 431}
     clip_frames = list(range(opt.start_frame, opt.end_frame + 1, 2))
-    render_frames = clip_frames if opt.start_frame == 1 else [1] + clip_frames
+    seam_frames = [f for f in (331, 332) if f not in clip_frames] if os.environ.get('S04_QA_EXTRA_SEAM') == '1' else []
+    render_frames = ([] if opt.start_frame == 1 else [1]) + clip_frames + seam_frames
     for f in render_frames:
-        png = (out / 'f001_gate.png') if f == 1 and opt.start_frame != 1 else (frames / f'frame_{f:04d}.png')
+        seam = f in seam_frames
+        png = (out / f'seam_f{f:03d}.png') if seam else ((out / 'f001_gate.png') if f == 1 and opt.start_frame != 1 else (frames / f'frame_{f:04d}.png'))
         samples, adaptive, prefilter = _quality_for_frame(f)
-        _configure_render(scene, (1280, 720), samples)
+        _configure_render(scene, (640, 360) if seam else (1280, 720), 12 if seam else samples)
         scene.cycles.adaptive_threshold = adaptive
         if hasattr(scene.cycles, 'denoising_prefilter'):
             scene.cycles.denoising_prefilter = prefilter

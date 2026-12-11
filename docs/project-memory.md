@@ -1,5 +1,9 @@
 # プロジェクトメモリ
 
+## 2026-12-11 — 定規に沿う鉛筆を約4倍動かす
+
+ユーザーは前回の動画に対し、鉛筆を定規に沿って上へ今の約4倍動かすよう指示した。カメラ移動中からの一方向動作と、紙に線を残さない方針は継続。芯は39.55mmから158.20mmへ延長し、胸と肩を自然に寄せて届かせた。Sol 6.2 Max の実動画レビュー PASS、ユーザー確認待ち。[短尺を見る](https://drive.google.com/file/d/10bV-G0AlITiGprrH1_HQoBJwxdNqepjX/view?usp=drivesdk) ／ [検証 §20](opening-previs/v4-qa/s04_workshop_to_pad/review.md#20-定規に沿う長い鉛筆ストローク)
+
 ## 2026-12-11 — カメラ移動中の鉛筆動作
 
 前回の短尺を見たユーザーは、カメラが動いている間も鉛筆がすっと動くよう、もう少し手前から進めてほしいと指示した。カメラを固定せず、左手で定規を押さえ、鉛筆は紙に線を残さず一方向へ進む。f216〜246に定規縁39.55mmのストロークを置き、直後に芯を上げる。約2.17秒の短尺は Sol 6.2 Max が実MP4を PASS、ユーザー確認待ち。[短尺を見る](https://drive.google.com/file/d/1GGpPtrL9ZWKNN_NajHa1D-6prqiPdA4f/view?usp=drivesdk) ／ [検証 §19](opening-previs/v4-qa/s04_workshop_to_pad/review.md#19-カメラ移動中の鉛筆動作)

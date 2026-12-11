@@ -8,6 +8,8 @@
 
 ### 現在地
 
+- **2026-12-11 鉛筆の長いストローク・ユーザー確認待ち** — ユーザーの「今の4倍ぐらい定規に沿って上に」に対応。既存カメラが動く f216〜246 で左手の定規を固定し、右の芯を158.20mm（前回39.55mmの4倍）進めて上げる。紙に線は残さない。720p・12fps、2.17秒の短尺は Sol 6.2 Max が実動画で PASS。Drive SHA と L4 停止を確認。[短尺を見る](https://drive.google.com/file/d/10bV-G0AlITiGprrH1_HQoBJwxdNqepjX/view?usp=drivesdk) ／ [検証 §20](v4-qa/s04_workshop_to_pad/review.md#20-定規に沿う長い鉛筆ストローク)。新規全尺・1080p は未描画。
+
 - **2026-12-11 カメラ移動中の鉛筆動作・ユーザー確認待ち** — 既存カメラを維持し、f216〜246 の移動中に鉛筆を定規に沿って左手から離れる方向へ39.55mm進め、直後に芯を上げる。左手の定規固定を維持し、紙に線は残さない。f207〜257 の720p・12fps短尺を Sol 6.2 Max が実動画で PASS、Drive SHA と L4 停止を確認。[短尺を見る](https://drive.google.com/file/d/1GGpPtrL9ZWKNN_NajHa1D-6prqiPdA4f/view?usp=drivesdk) ／ [検証 §19](v4-qa/s04_workshop_to_pad/review.md#19-カメラ移動中の鉛筆動作)。旧全尺・1080pは別に保持し、今回新規描画していない。
 
 - **2026-12-11 鉛筆ストローク短尺完成・ユーザー確認待ち** — 既存カメラの f248〜262 で右手の鉛筆を定規に沿って一方向へ39.55mm動かし、その後すぐ芯を上げる。左手は定規を固定、紙に線は残さない。f231〜275 の720p・12fps短尺は Sol 6.2 Max の実動画レビューPASS、Drive SHA と L4 停止を確認。[短尺を見る](https://drive.google.com/file/d/1S0guxeLUAklccmmC53yp90XruX1HW5Sh/view?usp=drivesdk) ／ [検証 §18](v4-qa/s04_workshop_to_pad/review.md#18-鉛筆ストロークの視認性改善)。旧全尺・1080pは別途保持、今回新規描画していない。

@@ -955,3 +955,15 @@ Sol 6.2 Max は実MP4を通常速度と320×180で全コマ確認し PASS。カ�
 
 - [短尺動画（Drive）](https://drive.google.com/file/d/1GGpPtrL9ZWKNN_NajHa1D-6prqiPdA4f/view?usp=drivesdk) — 1,351,818 bytes、SHA-256 `8c9e771bf0fac80c75e854b55d8ebc15c9f8db1d968e56c56c0a8813faa0f9f7`。DriveメタデータでサイズとSHAを照合。旧短尺・旧全尺・1080pは別途保持。
 - ローカル `.previs_colab_dist/s04-stills/v40_10_pickup2/` にMP4・f001・`preview_verify.json`・独立デコード・停止ログ、`v40_10_pickup1/` に同一入力SHA・幾何/接触計測を保存。素材66件を台帳照合。回収後に専用Colab L4を停止し `No active sessions found on server.` を確認。新規全尺・1080p・Flutter/iOS検証は対象外。
+
+
+## 20. 定規に沿う長い鉛筆ストローク
+
+ユーザーは前回の短尺に対し「今の4倍ぐらい定規に沿って上に動かして欲しい」と指示。既存カメラと f216〜246 の開始時刻、左手の定規固定、芯の上昇、紙に線を残さない条件を保ち、芯の移動を39.55mmから158.20mm（4.00倍）に延長した。455.6mmの定規の終端まで約69mmあり、紙面内。長い線では肩と肘を使う [Waterloo の製図教材](https://www.eng.uwaterloo.ca/~ge125/one/lines3.html)を参考に、骨盤を保ったまま胸・肩を机側へ緩やかに寄せてから両腕を道具へ解き直した。追加前傾は f280 でゼロに戻る。
+
+`v40_11_pickup1` の f140〜280 の整数・半コマと要所¼コマ計305時刻で左右腕の表面交差0、手・前腕と胴の交差0。f92〜316の腕・机の入り込み0。描線中の右肘最小55.36°、芯〜定規0.70mm、芯の紙上1.21mm、左指骨点〜定規0.55mm、右指骨点〜鉛筆9.50mm。描線短尺内の右手姿勢速度最大24.32°/秒。天板裏の胴・衣服と机の既存重なりは残る（f216/231/246/251の天板スラブ内144/140/139/138頂点、最深約55mm、机右縁付近）；全身の交差ゼロを意味しない。袖とベストの布同士の接触も残り、変形メッシュ区分・肩接合部の検査限界は §16-3 に記録。Sol は本編の f239/241/245 拡大で露出した袖の割れや抜けなしと判定。
+
+最初の2試行は暗い月光で終了。`v40_11_pickup3` の同一プロセス f001 月光0.509335（閾値0.47）、Scene 3 終端原画→f001 SSIM 0.972233。動画外の f331→332 は640×360・12sppの原画 SSIM 0.986753、軸・先端・根元の投影誤差各0.0px。短尺は f207〜257、1280×720・12fps・2.166667秒、H.264/yuv420p。独立FFmpegで26コマすべて固有・PTS連続。Sol 6.2 Max は実MP4を320×180と拡大で全コマ確認し PASS。カメラと定規の動きを補正した実画上の前半 f217→231 は21.11→82.76px（3.92倍）、一筆 f217→245 は42.90→153.94px（3.59倍）。終点の定規穴は手で隠れるため旧実画の共通位置を登録して補正した。ユーザー確認待ち。
+
+- [短尺動画（Drive）](https://drive.google.com/file/d/10bV-G0AlITiGprrH1_HQoBJwxdNqepjX/view?usp=drivesdk) — 1,355,615 bytes、SHA-256 `2eaec9c63c4110fc66a0af9abe2cb095d8868981d73cf8edeabe016f04475268`。Driveメタデータからサイズ・SHA・保存先を照合。旧短尺・旧全尺・1080pは別に保持。
+- ローカル `.previs_colab_dist/s04-stills/v40_11_pickup3/` にMP4・f001・接続画像・`preview_verify.json`・停止ログ、`v40_11_pickup1/` に幾何/接触計測、`.previs_colab_dist/s04-stills/v40_11_input_sha256.txt` に同一入力SHAを保存。素材66件を台帳照合。専用Colab L4を停止し `No active sessions found on server.` を確認。新規全尺・1080p・Flutter/iOS検証は対象外。
