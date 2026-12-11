@@ -2,6 +2,10 @@
 
 `develop` に絵コンテ v4、制作コード、テクスチャと雲の VDB、軽量なモーションクリップ、採用時の検品資料を収録する。Scene 1 の完成動画は小容量で、Scene 2 と Scene 8 の接続基準として使う。[Scene 1 完成動画](v4-qa/s01_space_aurora_mars/dear_mars_scene1_1080p_24fps_clean.mp4)
 
+## Scene 4 修正後の試写（2026-12-11）
+
+左腕と製図動作を修正した 720p・12fps 試写は [Dear Mars/3Dモデル 内の動画](https://drive.google.com/file/d/1YWPrMb5Ll2TRpj7FcDULTdeoORIO5uST/view?usp=drivesdk) に保存。SHA-256 `835fee5b67b554b586b1c47d11d804f86ebb28c740c837296f018ee6482b9e97` を Drive から読み戻して照合済み。既存の 1080p マスターは履歴として保持し、今回新規素材はない。詳細は [検証記録 §16-3](v4-qa/s04_workshop_to_pad/review.md#16-3-720p12fps-全尺試写の検品と保管)。
+
 ## Tripo / Blender 用モデル一式（Google Drive の写し・最優先の取得元）
 
 `tools/previs_onecut/assets/tripo_blender/` は容量が大きいため Git 管理外にしている（`.gitignore` 83 行目）。作業に使う全ファイルを、ローカルと**同じ構成**で Google Drive に置いている。
