@@ -1,19 +1,26 @@
 # Dear Mars OP Scene 5 再開ガイド
 
-最終更新 2026-12-11。**Scene 4 はユーザー採用済み。Scene 5 はユーザーの Tripo モデル待ち**。全10秒の試写に対し、F19 の船内と F20 のロケット点火部の見た目がチープすぎるとの指摘を受けた。新しいモデルを受領してから制作と描画を再開する。 [ユーザー確認の記録](v4-qa/s05_launch_multicut/review.md#ユーザー確認と再開条件)
+最終更新 2026-12-12。**Scene 4 はユーザー採用済み。Scene 5 はユーザーの Tripo モデル待ち**。全10秒の試写に対し、F19 の船内と F20 のロケット点火部の見た目がチープすぎるとの指摘を受けた。新しいモデルを受領してから別セッションで制作と描画を再開する。 [ユーザー確認の記録](v4-qa/s05_launch_multicut/review.md#ユーザー確認と再開条件)
 
 `origin/develop` の `8873799` から専用 worktree とブランチ `codex/opening-scene5` を作成し、描画ソースを `95352e8` として `develop` に反映した。Terra 6.1 High が制作し、Sol 6.2 Max が比較ボードと実試写を独立レビューして PASS。1280×720・12fps・120固有コマ・10秒。Drive の実ファイルを読み戻して SHA-256 を照合し、L4 停止後のアクティブ0件を確認した。1080p・24fps マスターはユーザー承認後に描画する。 [試写を再生](https://drive.google.com/file/d/1aph_gCKrRm4RFaLsm2b3VkNQh7oYrKJa/view) ／ [絵コンテ比較](https://drive.google.com/file/d/1SnPDjUoDgQ4TpCU_bZxkZGjmBUMNNtNc/view)
 
 新しいセッションでは最新 `origin/develop` と [現在地](TASKS.md#scene-5-の現在地)、[試写検証記録](v4-qa/s05_launch_multicut/review.md#全尺試写の検品と保管pass10full)、[OP 制作フロー](codex_scene_workflow.md)、[絵コンテ v4](storyboard-v4/README.md) を確認する。今回のユーザー指示は過去の文より優先する。
+
+## 別セッションでの再開
+
+モデルの受領後、修正用プロンプトを新しいチャットに貼って再開する。引き継ぎ ZIP には同じプロンプト、絵コンテ F19・F20 の原画、前回試写 `pass10full` と比較資料、Scene 6 への終端画像・姿勢データを収録した。展開した13点を `manifest.json` で照合し、Drive から再取得した Markdown と ZIP もローカルの SHA-256 に一致した。 [修正用プロンプト（リポジトリ）](scene5_revision_prompt.md)
+
+| Drive の資料 | サイズ | SHA-256 |
+| --- | ---: | --- |
+| [修正用プロンプト](https://drive.google.com/file/d/1owxU9aHN0D7OlVpQbwVsbX5on9bZZC1B/view) | 5,386 bytes | `6e5b69b91d5376ab06c2fa43a8d6b16e607bd0c8e991566ca49b4b2aaa5da9c5` |
+| [Scene 5 修正引き継ぎ ZIP](https://drive.google.com/file/d/1Sq3N3OpHcZcpudZCAk-G9ZJobd8Bi99i/view) | 15,039,458 bytes | `cc8a636ac9fa601acf33466ce5b62e879b7610ec722aec6a2af6ae5d43626ab8` |
 
 ## Scene 6 への引き継ぎ
 
 - 本編の 24fps タイムラインでは F22 終端が `f240`。12fps 試写は奇数コマを使うため、試写の終端は `f239`（デコード添字119、PTS 119/12秒）。カメラの焦点距離・シフト、カメラと CSM・LM・S-IVB のワールド行列とクォータニオンを両コマで記録した。Blender ワールド座標はメートル、Z 上向き。 [終端データ](v4-qa/s05_launch_multicut/pass10/endpoints_f239_f240.json) ／ [配布 MP4 の f239](v4-qa/s05_launch_multicut/pass10/scene5_preview_f239_mp4_decoded.png) ／ [ネイティブ f240 原画](v4-qa/s05_launch_multicut/pass10/scene5_f240.png)
 - `f240` のカメラは `[1165, 49, 16]`、34 mm、シフト `[0, 0]`。銀色 CSM と金箔 LM の結合姿勢を保ち、SPS の単一ベルと青白い噴流から LM までの並びを F23 の開始画へ引き継ぐ。現行 S06 の開始位置とカメラは別の座標系で定義されている。F22 のワールド行列を S06 の空間に合わせ、F23 の寄りで地球を下へ、S-IVB を左へ抜き、機体の見かけの位置・姿勢・速度・明るさを接続ボードと実動画で照合する。 [絵コンテ F22〜F23](storyboard-v4/part3_orbit_moon_finale.md)
 
-以下の旧版に関する記述は `8873799` 時点の確認事項。今回の更新と実画の判定は検証記録を参照する。
-
-## 最初に確認するもの
+## Scene 4 からの引き継ぎと絵コンテ
 
 1. [Scene 4 採用全尺 MP4](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk)（`dear_mars_scene4_v40_11_1080p_24fps_clean.mp4`、95,936,112 bytes、SHA-256 `29fa130459145785a592e84db9b068e90d58c2dca88343ede3c3b2b76e58a0b2`）。1920×1080・24fps・18秒・432固有コマ。制作コード基点 `bd8d8c718fc400de2476f8b4a88c241d8390e36e`、[完成と接続の検証](v4-qa/s04_workshop_to_pad/review.md#21-2-完成マスターと検証)。ユーザーが全編を見て完成・採用を明示した。
 2. [Scene 5 引継 ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk)（4,725,998 bytes、SHA-256 `b02911606e260e8917087eec27fc3f0f9dd577866b842ec621eed04be86af6eb`）を取得して SHA を確認し、展開後 `manifest.json` の各 SHA を照合する。`scene4_f432_raw.png` は実描画の最終原画、`scene4_f432_mp4_decoded.png` は採用 MP4 からデコードした最終コマ、`endpoint.json` はその撮影情報。両者は圧縮の有無が違う。FFmpeg と macOS AVFoundation で MP4 の432固有・PTS連続を独立確認した。原画→MP4終端の SSIM は native 0.997109／720換算 0.997858。
@@ -30,10 +37,10 @@
 | `char_astronaut_apollo_male_4k.glb` | [男性](https://drive.google.com/file/d/1nvTYexHwUhep-BbQLtEI1Jlsx_T0zwvk/view?usp=drivesdk) | `8b2b643c1fc9bbcbee2a7c1ee52d5f6d37d0d6e5432dc252e6583e7e8a2baccc` |
 | `prop_f1_engine_bell_4k.glb` | [F-1 ベル](https://drive.google.com/file/d/1-57Y2StcYy-L-1zxIin2EWijQTALhDg4/view?usp=drivesdk) | `4959139d97cd134bc90a5493829c7f9cb802e0d038bfa74397cf80d9589ded5b` |
 
-現行 `spec.py` の `astro_female`・`astro_male`・`f1_engine`、および `run_scene_colab_cli.sh` の Scene 5 梱包一覧は **旧2K名のまま**。4K素材が置かれていても自動では使用されない。次の作業では素材の実読込みと梱包をScene 5単位で揃え、リモートのファイルSHA、4096テクスチャと両人物の78ボーンを実際の読込みで確認し、Scene 7/8 へ無意図に波及させない。4Kの画への採用は、Scene 5 の絵コンテ比較とユーザー確認で判断する。
+`pass10full` の Scene 5 は、`spec.py` の専用キー `s05_astro_female_4k`・`s05_astro_male_4k`・`s05_f1_engine_4k` と `run_scene_colab_cli.sh` の Scene 5 梱包でこの3点を使用した。実読込で BaseColor・ORM は4096×4096、Normal は2048×2048、飛行士は各78ボーンと確認した。新しい Tripo モデルの用途と差し替え範囲は、受領後に現物を見て判断する。 [前回の実読込記録](v4-qa/s05_launch_multicut/pass10/input_verify.json)
 
 F19 は手前女性と右奥男性、閉じた金バイザーと窓の点火光、F20 はF-1 5基・固定腕・炎煙の白飛びや遮蔽、F21 は固定広角の海岸と共有地形、F22 は地球の弧と分離方向を重点に確認する。過去の Pass 2 には F19 の男性が画角外、F20〜21 の白飛び、F22 の地球が平板に見える指摘があり、現状の再評価が必要。既存の意図的なカット構成を確認し、演技・カメラや尺を勝手に確定させない。
 
 ## 描画と保存
 
-[OP 制作フロー](codex_scene_workflow.md) に従い、Colab CLI の L4 でコード・必要素材のアップロードと実行を分け、まず静止画・比較ボードを作る。GPU 作業の区切りで必ず stop → `colab --auth=oauth2 sessions` で `No active sessions` を確認する。ユーザー確認用は原則720p・12fps、1080p・24fps マスターはユーザー承認後。現 `run_scene_colab_cli.sh` は静止画 `--mode keyframes` 専用で、共通 `run_v4.py` の `previs_12fps` 出力は24fpsに重複し得る。Scene 5 の試写実装時に true 12fps・120固有コマ・10秒を実ファイルで確認する。成果物の Drive 保存、SHA、採用結果・未検証を TASKS・検証記録・project-memory に残す。必要ならユーザーホーム共有の `previs-colab-render`・`previs-motion-qa`・`previs-scene-handoff` を参考にできるが、このガイドの再開に個人ホームの存在を必須としない。
+[OP 制作フロー](codex_scene_workflow.md) に従い、Colab CLI の L4 でアップロードと実行を分ける。Scene 5 は `run_scene_colab_cli.sh` で環境を用意し、`run_s05_review_colab.sh` の `stills` で比較用原画、統括確認後に `preview` で全尺を描画する。試写は配布 MP4 の全コマをデコードし、実12fps・120固有コマ・10秒・PTS連続を照合する。区切りでは stop し、`colab --auth=oauth2 sessions` で `No active sessions` を確認する。1080p・24fps マスターはユーザー承認後。成果物の Drive 保存、SHA、採用結果・未検証は TASKS と検証記録へ、ユーザーの評価・方針は project-memory に残す。 [再現手順と検証範囲](v4-qa/s05_launch_multicut/review.md#再現手順と検証範囲)

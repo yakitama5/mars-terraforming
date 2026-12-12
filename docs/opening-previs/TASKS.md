@@ -1,10 +1,10 @@
 # Dear Mars オープニングムービー制作タスク（TASKS）
 
-最終更新は 2026-12-11。制作の起点は `origin/develop`。Scene 1〜4 は採用済み。Scene 4（`s04_workshop_to_pad`）の 1080p・24fps マスターはユーザー確認済み、次は Scene 5。全編の現行尺は 101.5 秒 / 2,436 コマ。 [Scene 4 の現在地](#scene-4-の現在地)
+最終更新は 2026-12-12。制作の起点は `origin/develop`。Scene 1〜4 は採用済み。Scene 4（`s04_workshop_to_pad`）の 1080p・24fps マスターはユーザー確認済み、次は Scene 5。全編の現行尺は 101.5 秒 / 2,436 コマ。 [Scene 4 の現在地](#scene-4-の現在地)
 
 ## Scene 5 の現在地
 
-**修正保留・Tripo モデル待ち** — ユーザーから F19 の船内と F20 のロケット点火部に、見た目がチープすぎるとの指摘。ユーザーが Tripo でモデルを作成するため、受領まで Scene 5 の制作と描画を保留する。 [ユーザー確認の記録](v4-qa/s05_launch_multicut/review.md#ユーザー確認と再開条件)
+**修正保留・Tripo モデル待ち** — ユーザーから F19 の船内と F20 のロケット点火部に、見た目がチープすぎるとの指摘。ユーザーが Tripo でモデルを作成するため、受領まで Scene 5 の制作と描画を保留する。別セッション用の資料は `develop` と Drive に保管済み。 [修正用プロンプト](scene5_revision_prompt.md) ／ [引き継ぎ資料](scene5_handoff.md#別セッションでの再開)
 
 **全尺試写の制作記録** — `pass10full` は 1280×720・12fps・10.00秒、デコード全120コマ固有・PTS 連続。Sol 6.2 Max が同一 SHA-256 の試写を1倍速で再生し、全コマと切り替えを目視して PASS。比較ボードと試写の Drive SHA-256 を照合し、L4 は停止済み（アクティブ0件）。1080p・24fps マスターはユーザー承認後。 [試写を再生](https://drive.google.com/file/d/1aph_gCKrRm4RFaLsm2b3VkNQh7oYrKJa/view) ／ [比較ボード](https://drive.google.com/file/d/1SnPDjUoDgQ4TpCU_bZxkZGjmBUMNNtNc/view) ／ [検証記録](v4-qa/s05_launch_multicut/review.md#全尺試写の検品と保管pass10full)
 

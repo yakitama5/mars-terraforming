@@ -4,6 +4,8 @@
 
 2026-12-11、`pass10full` の試写についてユーザーから F19 の船内と F20 のロケット点火部の見た目がチープすぎるとの指摘。ユーザーが Tripo でモデルを作成する。追加の制作と描画は素材受領まで保留する。 [配布した試写](https://drive.google.com/file/d/1aph_gCKrRm4RFaLsm2b3VkNQh7oYrKJa/view)
 
+2026-12-12、別セッション用に修正用プロンプトと参照資料を保管した。Drive の Markdown と ZIP の SHA-256、ZIP 展開後の13点を照合済み。 [別セッションでの再開](../../scene5_handoff.md#別セッションでの再開)
+
 ## 2026-12-11 着手と入力の照合
 
 `origin/develop` の `8873799` を起点に `codex/opening-scene5` を作成。制作は Terra 6.1 High、独立レビューは Sol 6.2 Max。対象は本編 69.5〜79.5秒の F19〜F22。 [絵コンテ F19〜F21](../../storyboard-v4/part2_moon_workshop_launch.md) ／ [絵コンテ F22〜F23](../../storyboard-v4/part3_orbit_moon_finale.md)
