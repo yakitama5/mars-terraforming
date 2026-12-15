@@ -4,36 +4,7 @@
 
 ## Scene 5 の現在地
 
-### 2026-12-16 新6カット案
-
-ユーザーは旧4カットから添付6枚に基づく17.5秒案へ変更。まず[変更計画とStep Aの設計](scene5_six_cuts.md)を提示する。旧r30は静止画までで保留。ローカルBlender 4.5.18でFBX21点と画像103点の同期検証、全21点の底面・高さ・リンク複製とPBR4入力、3尺の主点投影を確認。Drive実配置、6セット構築、L4描画、統括レビュー、Scene 6接続は未検証。
-
-### 2026-12-16 Scene 5 r27 動作改修版
-
-[確認用 MP4](https://drive.google.com/file/d/1T92mOxRni8_xWs3s0CXqcX5kSKtmL7aT/view) ／ [v4・r23・r27 比較](https://drive.google.com/file/d/17yCjxCmNNgiM0wCdnj691d0nSeHrgdpy/view)。描画コードは 6cb4b29。船内はカメラ振動、F20 は発光・色補正と蒸気の重なり、F21 は質量変化を伴う離床と煙、F22 は回頭後の慣性飛行に更新。F21 は5倍、F22 は4倍に時間圧縮。f240 のカメラと機体は r23 と同一。f239 は新しい速度に合わせて変更。Scene 6 へは s05-r27-preview/endpoints_f239_f240.json を渡す。ユーザー承認までマスターを描かない。
-
-Claude Code Opus 5.5 は比較・動画とも試写に条件付き OK。画面なしの AVPlayer で1倍速再生、120枚取得、欠落0。全120枚のシート、原寸12枚、上昇30枚、追跡データを審査。実時間の連続目視は未実施。船内振動の体感、F19 と F20 で点火の瞬間を重ねる編集、F21 の広角での視認性と炎の長さ、F22 の回頭後の姿勢・LM 脚の表現が確認事項。以下の r23 は旧版。
-
-### 2026-12-15 Scene 5 r23 確認用試写
-
-[10秒試写](https://drive.google.com/file/d/1LTQEn2dMFlRsiBGkh8DUZl7ADLMmFAC3/view) ／ [比較](https://drive.google.com/file/d/1OyNMYMjSViPu2xJPuif90l_anm_dl1w5/view) ／ [境界](https://drive.google.com/file/d/14EMTKAN-5Iy2kh8HaPJJRll-9eDKVicJ/view) ／ [モデル](https://drive.google.com/file/d/1AISyujf-EN-LPLdNNcN_mnE3tn0E3yO5/view)
-
-ユーザーが pass10full の船内と点火の品質を不十分と評価。追加21点は受領済み。正本化 2d6e911、改修 3a117b1、db39b7f、62d7267、中間版 b2d3e34、提出版 ef32a85。F19 は新規7点と関節付き4K男女、F20 は新規5点を使用。F21・F22 の固定広角と軌道終端を維持する。F20 はマスター候補にする前に右の固定爪の当て板を見せ、金〜橙の外周と背景の明暗差を強める。試写のユーザー承認まで1080p・24fpsを描画しない。
-
-Claude Code Opus 5.5 の比較・試写判定は OK。MP4 は1280×720、12fps、120固有コマ、10秒。1倍速の AVPlayer 出力とデコード画像で検証。実時間の動画を画面上で視認する審査は未実施。ユーザー確認待ち。Drive 読み戻し SHA-256 は `4b617e8aa6d37ba140a120414540658ea936d428232f8e6910e9b64f10fb45f8`。
-
-### 以下は旧試写 pass10full の履歴
-
-
-**全尺試写の制作記録** — `pass10full` は 1280×720・12fps・10.00秒、デコード全120コマ固有・PTS 連続。Sol 6.2 Max が同一 SHA-256 の試写を1倍速で再生し、全コマと切り替えを目視して PASS。比較ボードと試写の Drive SHA-256 を照合し、L4 は停止済み（アクティブ0件）。1080p・24fps マスターはユーザー承認後。 [試写を再生](https://drive.google.com/file/d/1aph_gCKrRm4RFaLsm2b3VkNQh7oYrKJa/view) ／ [比較ボード](https://drive.google.com/file/d/1SnPDjUoDgQ4TpCU_bZxkZGjmBUMNNtNc/view) ／ [検証記録](v4-qa/s05_launch_multicut/review.md#全尺試写の検品と保管pass10full)
-
-**2026-12-11 着手** — `codex/opening-scene5`、起点 `origin/develop` の `8873799`。Terra 6.1 High が制作、Sol 6.2 Max が比較ボードと実 MP4 を独立レビューする。Drive の素材3点と Scene 4 引継 ZIP を取得して SHA-256 を照合。リポジトリルートで Tripo 台帳の全66件を照合した。絵コンテ v4 の F19〜F22 に沿って Colab L4 のキーフレームを準備中。統括レビュー後に 720p・12fps の全10秒を制作する。 [再開ガイド](scene5_handoff.md) ／ [Scene 5 検証記録](v4-qa/s05_launch_multicut/review.md)
-
-**初回比較** — L4 と Blender 4.5.17 LTS で F19〜F22 を描画。F19 の見切れと三角窓、F20 の露出、F21 の海岸構図と夜明け、F22 の分離と連結の見え方を改修中。 [初回描画と改修対象](v4-qa/s05_launch_multicut/review.md#初回描画と改修対象)
-
-**境界静止画を確認** — `pass9` の境界を含む14枚を回収。Scene 5 専用の4K素材と読み込みを照合し、静止画用 L4 を停止した。統括確認を受け、F19 の座席の前後関係、F20 の点火の立ち上がり、F21 の露出と煙、F22 開始時の離隔を再調整中。 [静止画の検証記録](v4-qa/s05_launch_multicut/review.md#境界静止画と実読込pass9)
-
-**全尺描画前の判定** — `95352e8` の `pass10` で絵コンテ比較、各境界、点火の過程、終端を統括 PASS。同じ L4 で別の試写 run `pass10full` を起動した。 [静止画の検証記録](v4-qa/s05_launch_multicut/review.md#全尺描画前の統括判定pass10)
+[6カット版Step A](scene5_six_cuts.md) のセット実装と静止画6枚が次。
 
 ## Scene 4 の現在地
 

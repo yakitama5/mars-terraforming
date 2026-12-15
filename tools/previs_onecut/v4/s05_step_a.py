@@ -143,8 +143,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--profile", choices=DURATIONS, default="standard")
     parser.add_argument("--sync-from", type=Path)
+    parser.add_argument("--summary", action="store_true", help="確認用に代表フレームだけ表示")
     args = parser.parse_args()
     result = {"shots": list(plan(args.profile))}
     if args.sync_from:
         result["fbx"] = sync(args.sync_from)
-    print(json.dumps(result, indent=2))
+    if args.summary:
+        print(args.profile, *(shot["frame"] for shot in result["shots"]))
+    else:
+        print(json.dumps(result, indent=2))

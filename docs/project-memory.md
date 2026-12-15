@@ -2,39 +2,7 @@
 
 ## 2026-12-16 Scene 5 新構成
 
-ユーザーは旧4カットから添付6枚に基づく17.5秒案へ変更。まず[変更計画とStep Aの設計](opening-previs/scene5_six_cuts.md)を提示する。旧r30は静止画までで保留。ローカルBlender 4.5.18でFBX21点と画像103点の同期検証、全21点の底面・高さ・リンク複製とPBR4入力、3尺の主点投影を確認。Drive実配置、6セット構築、L4描画、統括レビュー、Scene 6接続は未検証。
-
-## 2026-12-16 Scene 5 実写との比較
-
-r27 のF20・F21についてユーザーは炎と煙がまだチープでロケットが軽く見え、引きの地形も粗いと評価。実際のサターンV打ち上げ映像に基づいて再制作。r27 は試写であり採用未承認。前回の5倍速は見直し対象。必要に応じた高品質Tripo生成の許可あり。
-
-## 2026-12-16 Scene 5 再改修
-
-ユーザーは r23 の乗員だけが揺れる振動、等速に見える上昇、分離後の往復、煙と炎の質を指摘。最新の依頼により F21 と F22 の運動も改修対象。船内はカメラを揺らす。上昇は実機資料を基に加速させ、分離後は相対運動を一方向にする。Scene 6 接続の f240 を保持。マスター未承認。
-
-## 2026-12-16 Scene 5 r27 動作改修版
-
-[確認用 MP4](https://drive.google.com/file/d/1T92mOxRni8_xWs3s0CXqcX5kSKtmL7aT/view) ／ [v4・r23・r27 比較](https://drive.google.com/file/d/17yCjxCmNNgiM0wCdnj691d0nSeHrgdpy/view)。描画コードは 6cb4b29。船内はカメラ振動、F20 は発光・色補正と蒸気の重なり、F21 は質量変化を伴う離床と煙、F22 は回頭後の慣性飛行に更新。F21 は5倍、F22 は4倍に時間圧縮。f240 のカメラと機体は r23 と同一。f239 は新しい速度に合わせて変更。Scene 6 へは s05-r27-preview/endpoints_f239_f240.json を渡す。ユーザー承認までマスターを描かない。
-
-Claude Code Opus 5.5 は比較・動画とも試写に条件付き OK。画面なしの AVPlayer で1倍速再生、120枚取得、欠落0。全120枚のシート、原寸12枚、上昇30枚、追跡データを審査。実時間の連続目視は未実施。船内振動の体感、F19 と F20 で点火の瞬間を重ねる編集、F21 の広角での視認性と炎の長さ、F22 の回頭後の姿勢・LM 脚の表現が確認事項。以下の r23 は旧版。
-
-## 2026-12-15 Scene 5 r23 確認用試写
-
-[10秒試写](https://drive.google.com/file/d/1LTQEn2dMFlRsiBGkh8DUZl7ADLMmFAC3/view) ／ [比較](https://drive.google.com/file/d/1OyNMYMjSViPu2xJPuif90l_anm_dl1w5/view) ／ [境界](https://drive.google.com/file/d/14EMTKAN-5Iy2kh8HaPJJRll-9eDKVicJ/view) ／ [モデル](https://drive.google.com/file/d/1AISyujf-EN-LPLdNNcN_mnE3tn0E3yO5/view)
-
-ユーザーが pass10full の船内と点火の品質を不十分と評価。追加21点は受領済み。正本化 2d6e911、改修 3a117b1、db39b7f、62d7267、中間版 b2d3e34、提出版 ef32a85。F19 は新規7点と関節付き4K男女、F20 は新規5点を使用。F21・F22 の固定広角と軌道終端を維持する。F20 はマスター候補にする前に右の固定爪の当て板を見せ、金〜橙の外周と背景の明暗差を強める。試写のユーザー承認まで1080p・24fpsを描画しない。
-
-Claude Code Opus 5.5 の比較・試写判定は OK。MP4 は1280×720、12fps、120固有コマ、10秒。1倍速の AVPlayer 出力とデコード画像で検証。実時間の動画を画面上で視認する審査は未実施。ユーザー確認待ち。Drive 読み戻し SHA-256 は `4b617e8aa6d37ba140a120414540658ea936d428232f8e6910e9b64f10fb45f8`。
-
-## 2026-12-11 — Scene 5 の試写を受けて Tripo モデル待ち
-
-ユーザーは `pass10full` の F19 の船内と F20 のロケット点火部について、見た目がチープすぎると評価した。ユーザーが Tripo でモデルを作成し、素材を受領するまで Scene 5 の制作と描画を保留する。 [制作の現在地](opening-previs/TASKS.md#scene-5-の現在地)
-
-## 2026-12-11 — Scene 5 の確認用試写を制作
-
-ユーザーは絵コンテ v4 の F19〜F22 を基準に、船内の飛行士2人と点火光、F-1 5基と固定アームの退避、採用 f432 の海岸と夜明けを引き継ぐ固定広角、地球弧と分離機体を見せるよう依頼した。Scene 4 → 5 はハードカット、Scene 5 → 6 は連続。Scene 5 のみ飛行士2人と F-1 ベルの4K素材を実読込で確認し、Scene 7・8 の素材選択は独立させる。Colab L4 でキーフレームを作り、Sol 6.2 Max の比較ボード確認後に 720p・12fps・120固有コマ・10秒の全尺試写を制作する。1080p・24fps マスターの描画はユーザーの試写承認後。 [Scene 5 の現在地](opening-previs/TASKS.md#scene-5-の現在地)
-
-結果は `pass10full` の全尺試写完成・ユーザー確認待ち。Terra 6.1 High が制作し、Sol 6.2 Max が比較ボードと実試写の1倍速再生をレビューして PASS。Drive 照合と L4 停止を確認した。F22 終端のカメラ・CSM・LM の姿勢と Scene 6 接続の残作業を記録した。 [全尺試写](https://drive.google.com/file/d/1aph_gCKrRm4RFaLsm2b3VkNQh7oYrKJa/view) ／ [検証記録](opening-previs/v4-qa/s05_launch_multicut/review.md#全尺試写の検品と保管pass10full)
+旧試写は船内、炎と煙、質量感、地形にユーザー不満。既存素材を再利用して[6カット版](opening-previs/scene5_six_cuts.md)へ移行。途中記録と検証出力は重複を省き約9割削減を目標にする。旧履歴は1c67431。
 
 ## 2026-12-11 — Scene 4 ユーザー採用・Scene 5へ引継
 
