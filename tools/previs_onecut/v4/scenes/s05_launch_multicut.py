@@ -96,7 +96,7 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     ramp.color_ramp.elements[0].color=(.51,.41,.34,1)
     ramp.color_ramp.elements[1].color=(1,.97,.76,1)
     for cutoff,tint in ((.047,(.5,.35,.23,1)),(.126,(.61,.37,.13,1)),
-                        (.26,(.95,.51,.07,1)),(.47,(1,.72,.09,1)),(.72,(1,.88,.25,1))):
+                        (.26,(.95,.49,.055,1)),(.47,(1,.68,.065,1)),(.72,(1,.82,.16,1))):
         ramp.color_ramp.elements.new(cutoff).color=tint
     comp.links.new(normalize.outputs[0],ramp.inputs[0])
     colorize=comp.nodes.new("CompositorNodeMixRGB")
@@ -109,7 +109,7 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     comp.links.new(original,mix.inputs[1])
     comp.links.new(colorize.outputs[0],mix.inputs[2])
     comp.links.new(mix.outputs[0],output.inputs[0])
-    for f,value in ((1,0),(60,0),(61,0),(67,.15),(75,.45),(120,.45),(121,0)):
+    for f,value in ((1,0),(60,0),(61,0),(67,.15),(75,.59),(120,.59),(121,0)):
         gate.outputs[0].default_value=value
         gate.outputs[0].keyframe_insert("default_value",frame=f)
 
@@ -423,7 +423,7 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     flash.visible_glossy=False
     for f in range(1,61):
         t=min(1,max(0,(f-14)/23))
-        flash.data.energy=1+t*(34+4*math.sin(f*.91)+2*math.sin(f*.42))
+        flash.data.energy=1+t*(34+1.7*math.sin(f*.73)+1.2*math.sin(f*.42))
         flash.data.keyframe_insert("energy",frame=f)
     cabin_objects = set(scene.objects)-before_cabin
     before_pad = set(scene.objects)
@@ -489,7 +489,7 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
             mast.keyframe_insert("rotation_euler",frame=f)
         detail("tail_service_mast",(ox2+side*8,4,-3),10,90)
         detail("water_deluge_manifold",(ox2+side*6,-1,-3),4,90)
-        clamp = detail("hold_down_clamp",(ox2+side*5.93,-2.35,-.21),6,180 if side>0 else 0)
+        clamp = detail("hold_down_clamp",(ox2+.15+side*6.80,-2.35,-.21),6,180 if side>0 else 0)
         for f, angle in ((61,0),(75,0),(83,6),(91,10),(103,13),(120,16)):
             clamp.rotation_euler.y = math.radians(-angle)
             clamp.keyframe_insert("rotation_euler", frame=f)
