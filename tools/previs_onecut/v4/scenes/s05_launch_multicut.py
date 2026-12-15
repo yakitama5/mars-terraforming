@@ -89,13 +89,14 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         comp.links.new(source,n.inputs[0])
         n.inputs[1].default_value=value
         return n
-    threshold=scalar("SUBTRACT",luminance.outputs[0],.59)
-    amount=scalar("MULTIPLY",threshold.outputs[0],0.)
-    amount.use_clamp=True
-    normalize=scalar("MULTIPLY",luminance.outputs[0],.024)
+    # Compress the surrounding haze while preserving the hot core.
+    gate=comp.nodes.new("CompositorNodeValue")
+    normalize=scalar("MULTIPLY",luminance.outputs[0],.053)
     ramp=comp.nodes.new("CompositorNodeValToRGB")
-    ramp.color_ramp.elements[0].color=(1,.69,.32,1)
-    for cutoff, tint in ((.072,(1,.61,.136,1)),(.21,(1,.58,.04,1)),(.54,(1,.74,.08,1))):
+    ramp.color_ramp.elements[0].color=(.51,.41,.34,1)
+    ramp.color_ramp.elements[1].color=(1,.97,.76,1)
+    for cutoff,tint in ((.047,(.5,.35,.23,1)),(.126,(.61,.37,.13,1)),
+                        (.26,(.95,.51,.07,1)),(.47,(1,.72,.09,1)),(.72,(1,.88,.25,1))):
         ramp.color_ramp.elements.new(cutoff).color=tint
     comp.links.new(normalize.outputs[0],ramp.inputs[0])
     colorize=comp.nodes.new("CompositorNodeMixRGB")
@@ -104,13 +105,13 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     comp.links.new(luminance.outputs[0],colorize.inputs[1])
     comp.links.new(ramp.outputs[0],colorize.inputs[2])
     mix=comp.nodes.new("CompositorNodeMixRGB")
-    comp.links.new(amount.outputs[0],mix.inputs[0])
+    comp.links.new(gate.outputs[0],mix.inputs[0])
     comp.links.new(original,mix.inputs[1])
     comp.links.new(colorize.outputs[0],mix.inputs[2])
     comp.links.new(mix.outputs[0],output.inputs[0])
-    for f,value in ((1,0),(60,0),(61,0),(67,.28),(75,.52),(120,.52),(121,0)):
-        amount.inputs[1].default_value=value
-        amount.inputs[1].keyframe_insert("default_value",frame=f)
+    for f,value in ((1,0),(60,0),(61,0),(67,.15),(75,.45),(120,.45),(121,0)):
+        gate.outputs[0].default_value=value
+        gate.outputs[0].keyframe_insert("default_value",frame=f)
 
     # World switches per cut: morning sky for B1-B3 -> deep space for B4 (Frame 22)!
     world_info = build_starfield_world(
@@ -290,14 +291,14 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
             if grip:
                 from mathutils import Matrix
                 for digit in ("Pinky","Ring","Mid","Index"):
-                    for segment, angle in enumerate((-38,-41,-20),1):
+                    for segment, angle in enumerate((-42,-48,-27),1):
                         finger = arm.pose.bones[f"L_{digit}{segment}"]
                         m = finger.matrix.copy()
                         bent = Matrix.Rotation(math.radians(angle),4,"Z") @ m
                         bent.translation = m.translation
                         finger.matrix = bent
                         bpy.context.view_layer.update()
-                detail("control_stick", hand+Vector((-.172,.085,-.247)), .40, 90)
+                detail("control_stick", hand+Vector((-.167,.079,-.247)), .40, 90)
                 detail("console_main", hand+Vector((-.17,.10,-.64)), .4, -90)
             else:
                 detail("panel_breaker",hand+Vector((-.05,.22,-.21)),.14,90)
@@ -537,8 +538,8 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         fac=op('MULTIPLY',3.1,op('SUBTRACT',noise.outputs['Fac'],.37))
         heat=op('MAXIMUM',0,op('SUBTRACT',op('ADD',fac,.11),op('MULTIPLY',r,op('ADD',2,op('MULTIPLY',z,8)))))
         core = op('MAXIMUM',0,op('SUBTRACT',1,op('MULTIPLY',r,op('ADD',16,op('MULTIPLY',z,23)))))
-        wave = op("SINE",op("MULTIPLY",z,38))
-        compression = op("ADD",.64,op("MULTIPLY",wave,.13))
+        wave = op("SINE",op("MULTIPLY",z,57))
+        compression = op("ADD",.64,op("MULTIPLY",wave,.32))
         heat = op("ADD",heat,op("MULTIPLY",core,compression))
         # Stretch small turbulent eddies along the flow and concentrate the
         # radiance near the throat. The tail expands and cools as gas mixes.
@@ -562,10 +563,10 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         connect(ramp.outputs[0],vol.inputs['Emission Color'])
         vol.inputs["Color"].default_value=(1,.25,.01,1)
         power=nt.nodes.new('ShaderNodeValue').outputs[0]
-        white = op("MULTIPLY",op("POWER",core,2),op("ADD",.38,op("MULTIPLY",op("POWER",z,5),3.6)))
+        white = op("MULTIPLY",op("POWER",core,3),op("ADD",.68,op("MULTIPLY",op("POWER",z,9),11.5)))
         white = op("MULTIPLY",white,op("ADD",.16,veins))
         shell = op("MULTIPLY",heat,heat)
-        intensity = op("ADD",white,op("MULTIPLY",shell,.58))
+        intensity = op("ADD",white,op("MULTIPLY",shell,.28))
         connect(op("MULTIPLY",power,intensity),vol.inputs["Emission Strength"])
         connect(vol.outputs[0],nt.nodes.new('ShaderNodeOutputMaterial').inputs['Volume'])
         # Light the throat separately. Keep the volume bounds below the lip.
@@ -573,7 +574,7 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
                          color=(1,.38,.032),size=.69)
         for f in range(61,121):
             t=min(1,max(0,(f-63-i*.7)/16))
-            throat.data.energy = 780*t*t*(1+.07*math.sin(i+f*.86))
+            throat.data.energy = 550*t*t*(1+.07*math.sin(i+f*.86))
             throat.data.keyframe_insert('energy',frame=f)
             length=.02+8.2*t
             jet.scale=(2.18,2.18,length/2)
@@ -586,7 +587,7 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
             jet.keyframe_insert('rotation_euler',frame=f)
             jet.keyframe_insert('scale',frame=f)
             jet.keyframe_insert('location',frame=f)
-            power.default_value=t*(2.30+.34*math.sin(f*.76+i))
+            power.default_value=t*((3.85 if dy>0 else 2.58)+.36*math.sin(f*.76+i))
             power.keyframe_insert('default_value',frame=f)
             flow.inputs[1].default_value=(i,0,f*.042)
             flow.inputs[1].keyframe_insert('default_value',frame=f)
@@ -619,7 +620,7 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
             node.color_ramp.elements[1].position=.565
             node.color_ramp.elements[1].color=(24,24,24,1)
         if node.type=="PRINCIPLED_VOLUME":
-            node.inputs["Color"].default_value=(.86,.88,.92,1)
+            node.inputs["Color"].default_value=(.35,.39,.44,1)
     # Individual billows expand at different rates behind the foreground clamps.
     for j in range(24):
         side=(-1,1)[j%2]
