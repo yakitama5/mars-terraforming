@@ -250,6 +250,8 @@ def load_tripo_asset(
     root = bpy.data.objects.new(name or f"Asset_{asset_key}", None)
     bpy.context.scene.collection.objects.link(root)
 
+    if bpy.context.scene.get("s05_audit"):
+        root["s05_import"] = str(glb_path)
     top_imported = [o for o in imported if o.parent is None]
     for o in top_imported:
         o.parent = root

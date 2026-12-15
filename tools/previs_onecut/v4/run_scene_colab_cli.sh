@@ -30,6 +30,8 @@ from pathlib import Path
 scene_id, out_zip, repo_root, s04_character = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4]
 tripo_dir = repo_root / "tools/previs_onecut/assets/tripo_blender"
 
+sys.path.insert(0, str(repo_root / "tools/previs_onecut"))
+from v4.spec import S05_DETAIL
 SCENE_GLBS = {
     "s01_space_aurora_mars": ["ship_aurora_36m.glb"],
     "s02_mars_sun_savanna": [
@@ -62,8 +64,8 @@ SCENE_GLBS = {
         "s04_accessory_antenna.png", "s04_accessory_instrument_mount.png", "s04_accessory_fairing.png",
     ],
     "s05_launch_multicut": [
-        "prop_apollo_cockpit_chair.glb", "char_astronaut_apollo_female_4k.glb", "char_astronaut_apollo_male_4k.glb",
-        "prop_f1_engine_bell_4k.glb", "prop_holddown_clamp.glb", "prop_model_rocket_3_saturn_v.glb",
+        *S05_DETAIL, "char_astronaut_apollo_female_4k.glb", "char_astronaut_apollo_male_4k.glb",
+        "prop_holddown_clamp.glb",  # F21 only
         "prop_saturn_v_lut_v2_open_4k.glb",
         "ship_apollo_csm.glb", "ship_apollo_lm.glb", "prop_sivb_spent_stage.glb",
     ],
@@ -222,22 +224,23 @@ if "${SCENE_ID}" not in ("s01_space_aurora_mars", "s02_mars_sun_savanna") and no
 if "${SCENE_ID}" == "s04_workshop_to_pad" and "${S04_CHARACTER:-v40}" == "mpfb" and not Path("/content/v4_env_cache/mpfb/.ready").exists():
     run_live(["bash", str(WORKSPACE / "tools/previs_onecut/colab/bootstrap_mpfb.sh"), "/content/v4_env_cache/mpfb"])
 
-run_live([
-    "/opt/blender-4.5/blender", "--background", "--factory-startup", "--python-exit-code", "1",
-    "--python", str(WORKSPACE / "tools/previs_onecut/v4/run_v4.py"), "--",
-    "--mode", "keyframes", "--profile", "${PROFILE}", "--scenes", "${SCENE_ID}",
-    "--tripo-dir", "/content/tripo_blender", "--output-dir", str(OUT_DIR),
-])
+if "${S05_SETUP_ONLY:-0}" != "1":
+    run_live([
+        "/opt/blender-4.5/blender", "--background", "--factory-startup", "--python-exit-code", "1",
+        "--python", str(WORKSPACE / "tools/previs_onecut/v4/run_v4.py"), "--",
+        "--mode", "keyframes", "--profile", "${PROFILE}", "--scenes", "${SCENE_ID}",
+        "--tripo-dir", "/content/tripo_blender", "--output-dir", str(OUT_DIR),
+    ])
 
-out_zip = Path("/content/${SCENE_ID}_keyframes.zip")
-kf_dir = OUT_DIR / "keyframes_32"
-with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-    for p in sorted(kf_dir.glob("kf_*_${SCENE_ID}.png")):
-        zf.write(p, arcname=p.name)
-    rep = OUT_DIR / "keyframes_report.json"
-    if rep.exists():
-        zf.write(rep, arcname=rep.name)
-print("REMOTE_DONE:", out_zip, out_zip.stat().st_size, flush=True)
+    out_zip = Path("/content/${SCENE_ID}_keyframes.zip")
+    kf_dir = OUT_DIR / "keyframes_32"
+    with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for p in sorted(kf_dir.glob("kf_*_${SCENE_ID}.png")):
+            zf.write(p, arcname=p.name)
+        rep = OUT_DIR / "keyframes_report.json"
+        if rep.exists():
+            zf.write(rep, arcname=rep.name)
+    print("REMOTE_DONE:", out_zip, out_zip.stat().st_size, flush=True)
 PYEOF
 
 # A notebook websocket can disconnect before the Blender process returns.
@@ -265,6 +268,7 @@ else
   colab --auth="${AUTH_MODE}" exec -s "${SESSION}" --timeout 600 -f "${REMOTE_SCRIPT}"
 fi
 
+if [[ "${S05_SETUP_ONLY:-0}" == 1 ]]; then exit 0; fi
 echo "=== [5/5] Download PNGs & build Top=Storyboard / Bottom=Blender comparison board ==="
 colab --auth="${AUTH_MODE}" download -s "${SESSION}" "/content/${SCENE_ID}_keyframes.zip" "${OUT_LOCAL}/${SCENE_ID}_keyframes.zip"
 unzip -oq "${OUT_LOCAL}/${SCENE_ID}_keyframes.zip" -d "${OUT_LOCAL}"

@@ -73,3 +73,13 @@ bash tools/previs_onecut/v4/run_s05_review_colab.sh preview s05-preview dear-mar
 ```
 
 S05 専用のコード ZIP と GLB ZIP の収録内容、Python 構文、シェル構文、v4 ドライバーの `dry_run`、差分の空白検査を確認済み。全シーン ZIP の preflight は作業ツリーに既存 S02 素材（マンモス GLB、アカシア2点、砂岩棚）がないため完了していない。検証対象は OP 制作コードと資料。Flutter のアプリ向けチェックと iOS 実機検証は未実施。
+
+## 2026-12-15 F19・F20 再制作
+
+前回のユーザー評価を優先。追加21点の正本移行後、L4 と Blender 4.5.18 で r1 を描画。腰と座面のずれ、バイザーの白い反射、噴流の白飛びを確認し不採用。r2 で Hip 基準の配置、手のボーンと操縦桿の連動、バイザーに対する面光源の直接反射除外、ガスの発光と密度調整を実施。静止画・動画の合否は未確定。
+
+Scene 5 では新規の console_main、panel_breaker、seat、window_frame、ceiling_hatch、wall_pipes、control_stick と、rocket_engines_f1、hold_down_clamp、tail_service_mast、launch_tower_section、water_deluge_manifold を使用。追加男女は関節がないため既存の78ボーン4Kモデルを採用。storage_locker、oxygen_tanks、checklist、space_camera は窓・乗員の視界を優先して除外。searchlight_array、lox_tank、command_module_les は真下の画角から外れる。F21 の旧クランプは維持。実読込19件を ZIP・正本と照合し、未使用の旧ロケットをパックから除外した。
+
+再開は S05_SETUP_ONLY=1 で run_scene_colab_cli.sh s05_launch_multicut L4 previs_12fps を実行後、run_s05_review_colab.sh stills で別 run 名を使う。Flutter と iOS は対象外。
+
+r2 では手前の盤が腕を隠し、右のクランプが内向きに回転。r3 で前面盤を反射用に移動、肩・肘から子ボーンへのベクトルで腕を制御。退避角をローカル軸に合わせ、噴流の色と乱れを調整。f180 は海岸を維持し、f181 のカメラは旧 f180 と f240 の線形補間値を使用。検証中。

@@ -1,6 +1,6 @@
 # Dear Mars OP Scene 5 再開ガイド
 
-最終更新 2026-12-12。**Scene 4 はユーザー採用済み。Scene 5 はユーザーの Tripo モデル待ち**。全10秒の試写に対し、F19 の船内と F20 のロケット点火部の見た目がチープすぎるとの指摘を受けた。新しいモデルを受領してから別セッションで制作と描画を再開する。 [ユーザー確認の記録](v4-qa/s05_launch_multicut/review.md#ユーザー確認と再開条件)
+**2026-12-15 再制作中**　Tripo 21点の正本移行を 2d6e911 で完了。[入力台帳](render-inputs.md) と [レビュー記録](v4-qa/s05_launch_multicut/review.md) を参照。以下の受領待ち・PASS は旧試写 pass10full の履歴。修正版の承認前にマスターを作らない。
 
 `origin/develop` の `8873799` から専用 worktree とブランチ `codex/opening-scene5` を作成し、描画ソースを `95352e8` として `develop` に反映した。Terra 6.1 High が制作し、Sol 6.2 Max が比較ボードと実試写を独立レビューして PASS。1280×720・12fps・120固有コマ・10秒。Drive の実ファイルを読み戻して SHA-256 を照合し、L4 停止後のアクティブ0件を確認した。1080p・24fps マスターはユーザー承認後に描画する。 [試写を再生](https://drive.google.com/file/d/1aph_gCKrRm4RFaLsm2b3VkNQh7oYrKJa/view) ／ [絵コンテ比較](https://drive.google.com/file/d/1SnPDjUoDgQ4TpCU_bZxkZGjmBUMNNtNc/view)
 

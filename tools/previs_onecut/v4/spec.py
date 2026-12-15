@@ -205,7 +205,10 @@ KEYFRAMES_32: tuple[KeyframeSpec, ...] = (
 )
 
 # Canonical Blender-ready Tripo GLB catalog (relative to tripo_blender/ dir)
+S05_DETAIL = ('s05_console_main.glb', 's05_panel_breaker.glb', 's05_seat.glb', 's05_window_frame.glb', 's05_ceiling_hatch.glb', 's05_wall_pipes.glb', 's05_control_stick.glb', 's05_rocket_engines_f1.glb', 's05_hold_down_clamp.glb', 's05_tail_service_mast.glb', 's05_launch_tower_section.glb', 's05_water_deluge_manifold.glb')
+
 TRIPO_ASSETS: dict[str, str] = {
+    **{n[:-4]: n for n in S05_DETAIL},
     "aurora_36m": "ship_aurora_36m.glb",
     "aurora_cockpit": "ship_aurora_cockpit_detail.glb",
     "mammoth": "char_mammoth.glb",

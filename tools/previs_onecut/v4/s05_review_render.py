@@ -27,17 +27,26 @@ def main() -> None:
     out = Path(opt.out)
     out.mkdir(parents=True, exist_ok=True)
     tripo = Path(opt.tripo_dir)
-    names = ('char_astronaut_apollo_female_4k.glb', 'char_astronaut_apollo_male_4k.glb', 'prop_f1_engine_bell_4k.glb')
-    source = {n: hashlib.sha256((tripo / n).read_bytes()).hexdigest() for n in names}
-    expected = ('3eb8394931d237cc3a76cbc98e25e17fdb378a0d8cfc79be966204f03de2eea3', '8b2b643c1fc9bbcbee2a7c1ee52d5f6d37d0d6e5432dc252e6583e7e8a2baccc', '4959139d97cd134bc90a5493829c7f9cb802e0d038bfa74397cf80d9589ded5b')
-    if tuple(source.values()) != expected:
-        raise RuntimeError('Scene 5 4K asset identity mismatch')
+    from v4.spec import S05_DETAIL
+    names = (*S05_DETAIL, 'char_astronaut_apollo_female_4k.glb', 'char_astronaut_apollo_male_4k.glb')
+    source = {}
+    def imported(op, context):
+        path = Path(op['s05_import'])
+        if path.parent.resolve() == tripo.resolve():
+            source[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+            print('[S05 IMPORT]', path, source[path.name], flush=True)
     scene = reset_scene('previs_12fps')
     if scene.cycles.device != 'GPU':
         raise RuntimeError('GPU required')
+    scene['s05_audit'] = True
     info = build_scene(scene, tripo_dir=tripo, previs_root=ROOT)
+    for obj in scene.objects:
+        if 's05_import' in obj:
+            imported(obj, None)
+    if set(names) - source.keys():
+        raise RuntimeError(f'Missing imports: {set(names) - source.keys()}')
     assets = {}
-    for name in ('Cockpit_AstroFemale', 'Cockpit_AstroMale', 'F1_Bell_0'):
+    for name in ('Cockpit_AstroFemale', 'Cockpit_AstroMale', 'Asset_s05_rocket_engines_f1'):
         root = bpy.data.objects[name]
         children = list(root.children_recursive)
         armatures = [x for x in children if x.type == 'ARMATURE']
@@ -52,7 +61,7 @@ def main() -> None:
                         if node.type == 'TEX_IMAGE' and node.image:
                             used_images[node.image.name] = list(node.image.size)
         assets[name] = {'bones': [len(x.data.bones) for x in armatures], 'images': used_images}
-        if name != 'F1_Bell_0' and assets[name]['bones'] != [78]:
+        if name != 'Asset_s05_rocket_engines_f1' and assets[name]['bones'] != [78]:
             raise RuntimeError(f'{name} bone count mismatch: {assets[name]}')
         if sum(size == [4096, 4096] for size in used_images.values()) < 2:
             raise RuntimeError(f'{name} expected two linked 4K textures: {used_images}')
@@ -61,12 +70,12 @@ def main() -> None:
     code_sha = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in source_files}
     (out / 'input_verify.json').write_text(json.dumps({'sha256': source, 'code_sha256': code_sha, 'loaded_assets': assets}, indent=2))
     environment = {}
-    for f in (60, 61, 120, 121, 179, 180, 240):
+    for f in (60, 61, 120, 121, 179, 180, 181, 240):
         scene.frame_set(f)
         environment[str(f)] = {'world': scene.world.name, 'pad_suns_hidden': {n: bpy.data.objects[n].hide_render for n in ('Pad_Sun_SunriseKey', 'Pad_Sun_CobaltSkyFill', 'Pad_Sun_WarmBounce')}}
-        if ('S05_B3_S04_Dawn' in scene.world.name) != (121 <= f <= 179):
+        if ('S05_B3_S04_Dawn' in scene.world.name) != (121 <= f <= 180):
             raise RuntimeError(f'world isolation mismatch at {f}: {scene.world.name}')
-        if any(hidden == (121 <= f <= 179) for hidden in environment[str(f)]['pad_suns_hidden'].values()):
+        if any(hidden == (121 <= f <= 180) for hidden in environment[str(f)]['pad_suns_hidden'].values()):
             raise RuntimeError(f'pad light isolation mismatch at {f}: {environment[str(f)]}')
     # Simulate a later scene in the same Blender process; the S05 handler must not change its world.
     owner_camera = scene.camera
@@ -83,7 +92,7 @@ def main() -> None:
     scene.camera = owner_camera
     scene.frame_set(1)
     (out / 'environment_verify.json').write_text(json.dumps(environment, indent=2))
-    frames = list(range(1, 240, 2)) if opt.mode == 'preview' else [1, 30, 59, 60, 61, 67, 75, 91, 120, 121, 153, 179, 180, 181, 211, 239, 240]
+    frames = list(range(1, 240, 2)) if opt.mode == 'preview' else [1, 30, 59, 61, 67, 75, 91, 120, 60, 121, 153, 179, 180, 181, 211, 239, 240]
     frames_dir = out / 'frames'
     frames_dir.mkdir(exist_ok=False)
     for f in frames:
