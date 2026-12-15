@@ -553,7 +553,7 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         ramp.color_ramp.elements[2].color=(1,.86,.21,1)
         connect(op("ADD",op("MULTIPLY",heat,.095),op("MULTIPLY",core,.95)),ramp.inputs[0])
         vol=nt.nodes.new('ShaderNodeVolumePrincipled')
-        connect(op('MULTIPLY',heat,.015),vol.inputs['Density'])
+        connect(op('MULTIPLY',heat,.044),vol.inputs['Density'])
         connect(ramp.outputs[0],vol.inputs['Emission Color'])
         vol.inputs["Color"].default_value=(1,.25,.01,1)
         power=nt.nodes.new('ShaderNodeValue').outputs[0]
@@ -568,12 +568,12 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
                          color=(1,.38,.032),size=.69)
         for f in range(61,121):
             t=min(1,max(0,(f-63-i*.7)/16))
-            throat.data.energy = 550*t*t*(1+.07*math.sin(i+f*.86))
+            throat.data.energy = 880*t*t*(1+.07*math.sin(i+f*.86))
             throat.data.keyframe_insert('energy',frame=f)
-            length=.02+8.2*t
+            length=.02+10.8*t
             jet.scale=(2.18,2.18,length/2)
             # Keep the throat anchored while the hot stream spreads outward.
-            drift=(.103 if dy<0 else -.025)*(1 if dx>0 else -1) if i else .02
+            drift=(.082 if dy<0 else -.021)*(1 if dx>0 else -1) if i else .02
             lean=t*(drift+.037*math.sin(i+f*.53))
             jet.rotation_euler.y=-lean
             jet.location.x=ox2+dx+math.sin(lean)*length/2
@@ -581,7 +581,7 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
             jet.keyframe_insert('rotation_euler',frame=f)
             jet.keyframe_insert('scale',frame=f)
             jet.keyframe_insert('location',frame=f)
-            power.default_value=t*((3.46 if dy>0 else 2.24)+.36*math.sin(f*.76+i))
+            power.default_value=t*t*((6.1 if dy>0 else 4.5)+.36*math.sin(f*.76+i))
             power.keyframe_insert('default_value',frame=f)
             flow.inputs[1].default_value=(i,0,f*.063)
             flow.inputs[1].keyframe_insert('default_value',frame=f)
@@ -614,7 +614,23 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
             node.color_ramp.elements[1].position=.565
             node.color_ramp.elements[1].color=(24,24,24,1)
         if node.type=="PRINCIPLED_VOLUME":
-            node.inputs["Color"].default_value=(.45,.49,.55,1)
+            node.inputs["Color"].default_value=(.36,.40,.47,1)
+    # Short dark ignition transient before the luminous exhaust fills the trench.
+    soot=banks.copy()
+    for node in soot.node_tree.nodes:
+        if node.type=="PRINCIPLED_VOLUME":
+            node.inputs["Color"].default_value=(.13,.087,.06,1)
+        if node.type=="VALTORGB":
+            node.color_ramp.elements[1].color=(1.3,1.3,1.3,1)
+    for j in range(13):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=1)
+        puff=bpy.context.object
+        puff.data.materials.append(soot)
+        for f,r in ((61,.001),(65,.42),(71,1.38),(78,1.9),(88,.001)):
+            puff.scale=(r,r*.84,r*.9)
+            puff.location=(ox2+(1 if j%2 else -1)*(.26+.19*(f-61)+.51*math.cos(j*2)),1.1-j*.28,.66+.095*(f-61)+.42*math.sin(j*3.54))
+            puff.keyframe_insert("scale",frame=f)
+            puff.keyframe_insert("location",frame=f)
     # Individual billows expand at different rates behind the foreground clamps.
     for j in range(36):
         side=(-1,1)[j%2]
@@ -623,8 +639,8 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         roll.name=f"Condensation_{j}"
         roll.data.materials.append(banks)
         for f in (61,72,88,105,120):
-            t=min(1,max(.03,(f-64-j*.87)/36))
-            radius=t*(1.98+.57*math.sin(j*2.3))
+            t=min(1,max(.03,(f-64-j*.68)/36))
+            radius=t*(2.23+.77*math.sin(j*2.3))
             roll.scale=(radius,)*3
             roll.location=(ox2+side*(3.55+.69*(j%5)+t),-.5+j%5,-1.7+t*(4.45+1.15*(j%5)))
             roll.keyframe_insert("scale",frame=f)
@@ -637,7 +653,7 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
             bounce.data.energy=t*(790+90*math.cos(f*.72+sign))
             bounce.data.keyframe_insert("energy",frame=f)
     blast = add_light("F1_IgnitionBlast", "POINT", (ox2, -4.0, 1.8), energy=1800.0, color=(1.0, 0.72, 0.28), size=4.5)
-    for frame, power in ((61, 30.0), (67, 540.0), (75, 1900.0), (120, 2400.0)):
+    for frame, power in ((61, 12.), (67, 145.), (75, 1450.), (89, 3300.), (120, 4200.)):
         blast.data.energy = power
         blast.data.keyframe_insert("energy", frame=frame)
     for group,start,end in ((cabin_objects,1,60),(set(scene.objects)-before_pad,61,120)):
@@ -675,9 +691,9 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     environment.image = bpy.data.images.load("/content/v4_env_cache/hdri/kloofendal_48d_partly_cloudy_puresky_4k.exr")
     sky.links.new(environment.outputs[0],sky.nodes["Background"].inputs["Color"])
     sky.nodes["Background"].inputs["Strength"].default_value= .82
-    hold = create_camera("S05_CoastalHold", lens=20.0, clip_end=25000.0)
+    hold = create_camera("S05_CoastalHold", lens=74.0, clip_end=25000.0)
     hold["s05_world_owner"] = True
-    keyframe_camera(hold,180,(800.,-600.,85.),(800.,0.,190.),lens=20.)
+    keyframe_camera(hold,180,(695.,-920.,31.),(800.,0.,96.),lens=74.)
     hold.animation_data_clear()
     hold.data.animation_data_clear()
     scene.camera = None
@@ -695,13 +711,75 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     # Set visibility per cut: this very large landscape otherwise crosses the other sets.
     before_b3 = set(bpy.data.objects)
     pad = build_coastal_launchpad(tripo_dir=tripo_dir)
+    # A long lens across the lagoon: only modify this scene's copy of the cape.
+    import random
+    import bmesh
+    from ..s04_launchpad import _dune_height
+    rng=random.Random(506)
+    cape=bpy.data.objects["Pad_CoastalCape"]
+    def shore(x):
+        return -250+16*math.sin(x*.033)+8*math.sin(x*.083)
+    for vertex in cape.data.vertices:
+        x,y,z=vertex.co
+        vertex.co.z=min(z, (y-shore(x))*.24)
+    cape.data.update()
+    bpy.ops.mesh.primitive_plane_add(size=2,location=(PAD_ORIGIN_X,-620,0))
+    lagoon=bpy.context.object
+    lagoon.name="B3_Lagoon"
+    lagoon.scale=(800,430,1)
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    water=_solid_mat(bpy,"Mat_Lagoon",(.008,.028,.049),roughness=.21)
+    lagoon.data.materials.append(water)
+    wn=water.node_tree
+    surface=wn.nodes.get("Principled BSDF")
+    surface.inputs["IOR"].default_value=1.333
+    coords=wn.nodes.new("ShaderNodeTexCoord")
+    bump_source=None
+    for wavelength,amount in ((.24,.10),(1.45,.014)):
+        stretch=wn.nodes.new("ShaderNodeVectorMath")
+        stretch.operation="MULTIPLY"
+        stretch.inputs[1].default_value=(.36,2.1,1)
+        wn.links.new(coords.outputs["Object"],stretch.inputs[0])
+        wave=wn.nodes.new("ShaderNodeTexNoise")
+        wave.inputs["Scale"].default_value=wavelength
+        wave.inputs["Detail"].default_value=3
+        wn.links.new(stretch.outputs[0],wave.inputs[0])
+        bump=wn.nodes.new("ShaderNodeBump")
+        bump.inputs["Distance"].default_value=amount
+        bump.inputs["Strength"].default_value=.52
+        wn.links.new(wave.outputs[0],bump.inputs["Height"])
+        if bump_source is not None:
+            wn.links.new(bump_source,bump.inputs["Normal"])
+        bump_source=bump.outputs[0]
+    wn.links.new(bump_source,surface.inputs["Normal"])
+    # Low irregular belts of coastal scrub with a break at the road.
+    mesh=bpy.data.meshes.new("Scrub")
+    belt=bpy.data.objects.new("B3_Marsh",mesh)
+    scene.collection.objects.link(belt)
+    for i,color in enumerate(((.024,.042,.016),(.045,.057,.025),(.085,.076,.028),(.018,.036,.025))):
+        mesh.materials.append(_solid_mat(bpy,f"Marsh_{i}",color,roughness=.92))
+    bm=bmesh.new()
+    for j in range(7500):
+        x=rng.uniform(-255,255)
+        y=shore(x)+rng.uniform(3,39)
+        if abs(y+185-.7*(x+245))<7:continue
+        z=min(_dune_height(x,y),(y-shore(x))*.24)
+        r=rng.uniform(.35,1.95)*(.8+.3*math.sin(x*.09)+.23*math.sin(y*.22))
+        height=r*rng.uniform(.5,1.65)
+        mat=rng.randrange(4)
+        verts=bmesh.ops.create_icosphere(bm,subdivisions=1,radius=1)['verts']
+        for v in verts:
+            v.co=Vector((PAD_ORIGIN_X+x,y,z))+Vector((v.co.x*r,v.co.y*r,v.co.z*height))*rng.uniform(.72,1.3)
+            for face in v.link_faces:face.material_index=mat
+    bm.to_mesh(mesh)
+    bm.free()
     b3_objects = set(bpy.data.objects) - before_b3
     for obj in b3_objects:
         for frame, hidden in ((1, True), (120, True), (121, False), (180, False), (181, True)):
             obj.hide_render = hidden
             obj.keyframe_insert(data_path="hide_render", frame=frame)
     rocket = pad["saturn"]["root"]
-    # Saturn V nominal SI approximation. Compress 12.29 flight seconds
+    # Saturn V nominal SI approximation. Compress 8.60 flight seconds
     # into this shot, integrating the rising thrust/weight ratio at 240 Hz.
     heights = {}
     speed, altitude = 1.5*.3048, 0.
@@ -709,8 +787,8 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         heights[frame] = altitude
         rocket.location = (PAD_ORIGIN_X, PAD_ORIGIN_Y, PAD_TOP_Z + altitude)
         rocket.keyframe_insert("location",frame=frame)
-        for step in range(50):
-            t = ((frame-121)*50+step+.5)/240
+        for step in range(35):
+            t = ((frame-121)*35+step+.5)/240
             mass = (6500000-26000*t)*.45359237
             acceleration = 7500000*4.448221615/mass - 9.80665
             altitude += (speed+.5*acceleration/240)/240
@@ -753,14 +831,14 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     flame = smoke.copy()
     fn = flame.node_tree
     fv = next(n for n in fn.nodes if n.type=="PRINCIPLED_VOLUME")
-    fv.inputs["Emission Color"].default_value=(1,.18,.004,1)
+    fv.inputs["Emission Color"].default_value=(1,.28,.008,1)
     grain = next(n for n in fn.nodes if n.type=="TEX_NOISE")
     grain.noise_dimensions='4D'
-    grain.inputs["Scale"].default_value=3.3
+    grain.inputs["Scale"].default_value=5.2
     field=next(n for n in fn.nodes if n.type=="VALTORGB")
-    field.color_ramp.elements[0].position=.45
+    field.color_ramp.elements[0].position=.49
     field.color_ramp.elements[1].position=.62
-    field.color_ramp.elements[1].color=(.43,.43,.43,1)
+    field.color_ramp.elements[1].color=(1.35,1.35,1.35,1)
     fn.links.remove(fv.inputs["Density"].links[0])
     fv.inputs["Density"].default_value=.018
     fn.links.new(field.outputs[0],fv.inputs["Emission Strength"])
@@ -781,7 +859,7 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     links.new(erode.outputs[0],mask.inputs[1])
     links.new(mask.outputs[0],ramp.inputs[0])
     tex.noise_dimensions='4D'
-    tex.inputs['Scale'].default_value=7
+    tex.inputs['Scale'].default_value=9
     tex.inputs['Detail'].default_value=5
     tex.inputs['Roughness'].default_value=.64
     for frame,w in ((121,0),(180,.67)):
@@ -789,9 +867,9 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         tex.inputs['W'].keyframe_insert('default_value',frame=frame)
     ramp.color_ramp.elements[0].position=.39
     ramp.color_ramp.elements[1].position=.61
-    ramp.color_ramp.elements[1].color=(.17,.17,.17,1)
-    for j in range(49):
-        hot=j<3
+    ramp.color_ramp.elements[1].color=(.11,.11,.11,1)
+    for j in range(73):
+        hot=j<5
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=1)
         cloud=bpy.context.object
         cloud.name=f"B3_PadVolume_{j}"
@@ -799,18 +877,32 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         for f,rise in heights.items():
             t=(f-121)/59
             if hot:
-                length=28+5*math.sin(.51*f+j)
-                cloud.scale=(4+j,4+j,length)
-                cloud.location=(PAD_ORIGIN_X+(j-1)*2,PAD_ORIGIN_Y-1,PAD_TOP_Z+rise-length+.75)
+                length=55+7*math.sin(.33*f+j)
+                cloud.scale=(6.4+j,6.4+j,length)
+                cloud.location=(PAD_ORIGIN_X+(j-2)*1.7,PAD_ORIGIN_Y-1,PAD_TOP_Z+rise-length+2.6)
                 if j==0:
                     grain.inputs["W"].default_value=f*.065
                     grain.inputs["W"].keyframe_insert("default_value",frame=f)
             else:
-                age=max(.015,t*.85+.81-(j%13)*.112)
-                r=(34+14*math.sin(7.3*j))*age**.58
+                # Deluge outruns the vehicle. A second front rises behind the tower.
+                age=max(.015,t*1.12+.86-(j%13)*.093)
+                r=(35+15*math.sin(7.3*j))*age**.72
                 side=1 if j%2 else -1
                 cloud.scale=(1.28*r,r,r*(.83+.24*math.cos(3.73*j)))
-                cloud.location=(PAD_ORIGIN_X+side*age*(77+54*math.sin(j*1.74))+16*t*t,PAD_ORIGIN_Y+36*math.cos(j*2.7),PAD_TOP_Z-9+age*(5+3.7*(j%7)))
+                cloud.location=(PAD_ORIGIN_X+side*(19+age*(74+52*math.sin(j*1.74)))-26*t*t,
+                                PAD_ORIGIN_Y+70+42*math.cos(j*2.7),
+                                PAD_TOP_Z-12+age*(9+4.8*(j%7))+22*t*t)
+                if j%4==0:
+                    cloud.location=(PAD_ORIGIN_X-24-52*age+18*math.sin(j),
+                                    PAD_ORIGIN_Y+67+16*math.cos(j),
+                                    PAD_TOP_Z-15+age*(56+17*math.sin(j*3)))
+                if j%4==1:
+                    cloud.location=(PAD_ORIGIN_X+side*(52+age*98)*math.cos(j*3.1),
+                                    PAD_ORIGIN_Y-55-18*math.cos(j*2.7),10+7*age)
+                    cloud.scale=(1.3*r,r,r*.54)
+                if j in (6,7,8,9,10,11):
+                    cloud.location=(PAD_ORIGIN_X+(j-8.5)*10,-54,11)
+                    cloud.scale=(26,20,16+9*t)
                 cloud.rotation_euler.y=side*age*.17*math.cos(j)
                 cloud.keyframe_insert("rotation_euler",frame=f)
             cloud.keyframe_insert("scale",frame=f)
@@ -818,9 +910,15 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         for f,hidden in ((120,True),(121,False),(180,False),(181,True)):
             cloud.hide_render=hidden
             cloud.keyframe_insert("hide_render",frame=f)
+    for side in (-1,1):
+        spill=add_light("B3_TrenchSpill","POINT",(PAD_ORIGIN_X+side*43,-9,16),
+                        energy=0,color=(1,.38,.07),size=15)
+        for f,power in ((120,0),(121,2550000),(140,3200000),(161,1150000),(180,330000),(181,0)):
+            spill.data.energy=power
+            spill.data.keyframe_insert("energy",frame=f)
     glow=add_light("B3_PadBounce","POINT",(PAD_ORIGIN_X,PAD_ORIGIN_Y-7,PAD_TOP_Z+4),
                    energy=0,color=(1,.29,.04),size=9)
-    for f,power in ((120,0),(121,370000),(145,190000),(165,0)):
+    for f,power in ((120,0),(121,1850000),(142,3700000),(165,1950000),(179,820000),(180,770000),(181,0)):
         glow.data.energy=power
         glow.data.keyframe_insert("energy",frame=f)
 
@@ -904,8 +1002,8 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     keyframe_camera(cam, 61, (ox2 + 0.25, -9.9, -2.82), (ox2, 0.0, 5.7), lens=27.0)
     keyframe_camera(cam, 120, (ox2 + 0.38, -9.35, -2.90), (ox2, 0.0, 5.54), lens=26.5)
     # Cut B3: Fixed Coastal Rocket Road Panorama (Frame 21)
-    keyframe_camera(cam, 121, (800.0, -600.0, 85.0), (800.0, 0.0, 190.0), lens=20.0)
-    keyframe_camera(cam, 179, (800.0, -600.0, 85.0), (800.0, 0.0, 190.0), lens=20.0)
+    keyframe_camera(cam, 121, (695.,-920.,31.),(800.,0.,96.),lens=74.)
+    keyframe_camera(cam, 179, (695.,-920.,31.),(800.,0.,96.),lens=74.)
     # Cut B4: Earth Orbit Stage Separation (Frame 22)
     keyframe_camera(cam, 180, (ox4 - 35.0, 49.0, 16.0), (ox4 + 6.0, 22.0, 5.5), lens=34.0)
     keyframe_camera(cam, 240, (ox4 - 35.0, 49.0, 16.0), (ox4 + 6.0, 22.0, 5.5), lens=34.0)

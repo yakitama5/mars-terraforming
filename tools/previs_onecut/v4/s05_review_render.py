@@ -121,7 +121,7 @@ def main() -> None:
         raise RuntimeError('F22 separation reversed')
     (out / 'motion.json').write_text(json.dumps({
         'rocket_z_m': ascent, 'range_m_ship_xy_stage_xy': coast,
-        'flight_seconds_per_screen_second': [5, 4]}, indent=2))
+        'flight_seconds_per_screen_second': [3.5, 4]}, indent=2))
     frames = list(range(1, 240, 2)) if opt.mode == 'preview' else [1, 30, 59, 61, 67, 75, 91, 120, 60, 121, 153, 179, 180, 181, 211, 239, 240]
     frames_dir = out / 'frames'
     frames_dir.mkdir(exist_ok=False)
