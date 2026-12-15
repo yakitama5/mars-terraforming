@@ -77,6 +77,41 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
 
     enable_compositor_bloom(scene, threshold=1.8, size=7, mix=-0.25)
 
+    # Grade only the ignition shot. Leave the coast and orbit linear input intact.
+    comp = scene.node_tree
+    output = next(n for n in comp.nodes if n.type == 'COMPOSITE')
+    original = output.inputs[0].links[0].from_socket
+    luminance=comp.nodes.new("CompositorNodeRGBToBW")
+    comp.links.new(original,luminance.inputs[0])
+    def scalar(kind, source, value):
+        n=comp.nodes.new("CompositorNodeMath")
+        n.operation=kind
+        comp.links.new(source,n.inputs[0])
+        n.inputs[1].default_value=value
+        return n
+    threshold=scalar("SUBTRACT",luminance.outputs[0],.59)
+    amount=scalar("MULTIPLY",threshold.outputs[0],0.)
+    amount.use_clamp=True
+    normalize=scalar("MULTIPLY",luminance.outputs[0],.024)
+    ramp=comp.nodes.new("CompositorNodeValToRGB")
+    ramp.color_ramp.elements[0].color=(1,.69,.32,1)
+    for cutoff, tint in ((.072,(1,.61,.136,1)),(.21,(1,.58,.04,1)),(.54,(1,.74,.08,1))):
+        ramp.color_ramp.elements.new(cutoff).color=tint
+    comp.links.new(normalize.outputs[0],ramp.inputs[0])
+    colorize=comp.nodes.new("CompositorNodeMixRGB")
+    colorize.blend_type="MULTIPLY"
+    colorize.inputs[0].default_value=1
+    comp.links.new(luminance.outputs[0],colorize.inputs[1])
+    comp.links.new(ramp.outputs[0],colorize.inputs[2])
+    mix=comp.nodes.new("CompositorNodeMixRGB")
+    comp.links.new(amount.outputs[0],mix.inputs[0])
+    comp.links.new(original,mix.inputs[1])
+    comp.links.new(colorize.outputs[0],mix.inputs[2])
+    comp.links.new(mix.outputs[0],output.inputs[0])
+    for f,value in ((1,0),(60,0),(61,0),(67,.28),(75,.52),(120,.52),(121,0)):
+        amount.inputs[1].default_value=value
+        amount.inputs[1].keyframe_insert("default_value",frame=f)
+
     # World switches per cut: morning sky for B1-B3 -> deep space for B4 (Frame 22)!
     world_info = build_starfield_world(
         scene,
@@ -180,6 +215,19 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     for k, actor in enumerate((astro_f, astro_m)):
         root = actor["root"]
         arm = actor["armature"]
+        root.scale = (2.06 if not k else 1.96,)*3
+        root.rotation_euler = (math.radians(12),0,math.radians(126 if not k else 119))
+        bpy.context.view_layer.update()
+        hip = Vector((.17,.27,.865) if not k else (-.42,-.04,.89))
+        root.location += hip - arm.matrix_world @ arm.pose.bones["Hip"].head
+        bpy.context.view_layer.update()
+        # Analytic visor normals remove the scan ripples without replacing the suit.
+        center = arm.matrix_world @ arm.pose.bones["Head"].head
+        center += root.matrix_world.to_3x3() @ Vector((.017 if not k else .019,0,.042))
+        origin = bpy.data.objects.new(f"VisorCenter{k}",None)
+        scene.collection.objects.link(origin)
+        origin.parent = root
+        origin.location = root.matrix_world.inverted() @ center
         for mesh in actor["meshes"]:
             for mat in mesh.data.materials:
                 if not mat or not mat.use_nodes:
@@ -188,16 +236,41 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
                 bsdf = nt.nodes.get("Principled BSDF")
                 if not bsdf or not bsdf.inputs["Coat Weight"].is_linked:
                     continue
+                # Age the woven suit using a low-contrast, nonuniform ochre tint.
+                fabric=nt.nodes.new("ShaderNodeTexNoise")
+                fabric.inputs["Scale"].default_value=45
+                fabric.inputs["Detail"].default_value=4
+                patina=nt.nodes.new("ShaderNodeValToRGB")
+                patina.color_ramp.elements[0].color=(.32,.19,.08,1)
+                patina.color_ramp.elements[1].color=(1,.94,.80,1)
+                nt.links.new(fabric.outputs[0],patina.inputs[0])
+                dye=nt.nodes.new("ShaderNodeMixRGB")
+                dye.blend_type="MULTIPLY"
+                dye.inputs[0].default_value=.78
+                base = bsdf.inputs["Base Color"].links[0].from_node.inputs[6]
+                nt.links.new(base.links[0].from_socket,dye.inputs[1])
+                nt.links.new(patina.outputs[0],dye.inputs[2])
+                nt.links.new(dye.outputs[0],base)
                 mask = bsdf.inputs["Coat Weight"].links[0].from_socket
-                # Warm reflected fill under the glossy layer, masked to the visor.
-                bsdf.inputs["Emission Color"].default_value=(.062,.019,.001,1)
+                coords = nt.nodes.new("ShaderNodeTexCoord")
+                coords.object=origin
+                rotate=nt.nodes.new("ShaderNodeVectorRotate")
+                rotate.rotation_type="EULER_XYZ"
+                rotate.inputs["Rotation"].default_value=root.rotation_euler
+                nt.links.new(coords.outputs["Object"],rotate.inputs["Vector"])
+                normal=nt.nodes.new("ShaderNodeVectorMath")
+                normal.operation="NORMALIZE"
+                nt.links.new(rotate.outputs[0],normal.inputs[0])
+                mix=nt.nodes.new("ShaderNodeMixRGB")
+                nt.links.new(mask,mix.inputs[0])
+                original=bsdf.inputs["Normal"]
+                suit=original.links[0].from_socket if original.is_linked else nt.nodes.new("ShaderNodeNewGeometry").outputs["Normal"]
+                nt.links.new(suit,mix.inputs[1])
+                nt.links.new(normal.outputs[0],mix.inputs[2])
+                nt.links.new(mix.outputs[0],original)
+                nt.links.new(mix.outputs[0],bsdf.inputs["Coat Normal"])
+                bsdf.inputs["Emission Color"].default_value=(.08,.025,.001,1)
                 nt.links.new(mask,bsdf.inputs["Emission Strength"])
-        root.scale = (2.06 if not k else 1.96,)*3
-        root.rotation_euler = (math.radians(12),0,math.radians(126 if not k else 119))
-        bpy.context.view_layer.update()
-        hip = Vector((.17,.27,.865) if not k else (-.42,-.04,.89))
-        root.location += hip - arm.matrix_world @ arm.pose.bones["Hip"].head
-        bpy.context.view_layer.update()
         for side,sign in (("L",1),("R",-1)):
             grip = not k and side=="L"
             # Lift one wrist to the grip. The other gloves rest low on the controls.
@@ -249,25 +322,30 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     for f,w in ((1,0),(60,1.6)):
         noise.inputs["W"].default_value=w
         noise.inputs["W"].keyframe_insert("default_value",frame=f)
-    noise.inputs["Scale"].default_value = 7.0
+    noise.inputs["Scale"].default_value = 4.5
     noise.inputs["Detail"].default_value = 3.0
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.38
-    ramp.color_ramp.elements[0].color = (0.25, 0.03, 0.004, 1.0)
-    ramp.color_ramp.elements[1].position = 0.68
+    ramp.color_ramp.elements[0].position = 0.43
+    ramp.color_ramp.elements[0].color = (.018,.003,.0001,1)
+    ramp.color_ramp.elements[1].position = 0.565
     ramp.color_ramp.elements[1].color = (1.0, 0.32, 0.025, 1.0)
+    wind=nt.nodes.new("ShaderNodeVectorMath")
+    wind.operation="MULTIPLY"
+    wind.inputs[1].default_value=(2.8,.86,1)
+    nt.links.new(nt.nodes.new("ShaderNodeTexCoord").outputs["Generated"],wind.inputs[0])
+    nt.links.new(wind.outputs[0],noise.inputs[0])
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     emission = nt.nodes.get("Emission")
     nt.links.new(ramp.outputs["Color"], emission.inputs["Color"])
-    for frame, strength in ((1, 0.15), (18, 0.35), (35, 5.0), (60, 3.2)):
+    for frame, strength in ((1, 1.15), (18, 1.95), (35, 10.0), (60, 7.0)):
         emission.inputs["Strength"].default_value = strength
         emission.inputs["Strength"].keyframe_insert("default_value", frame=frame)
     _import_forma_glb(forma_dir / "cockpit_window_glow.glb", "B1_WindowIgnition", window_root,
-                      (-1.16, -.86, 1.19), rot_deg=(90, 0, 0), scale=0.82, material=window_glow)
+                      (-1.16, -.86, 1.205), rot_deg=(90, 0, 0), scale=0.82, material=window_glow)
 
     # Foreground service truss silhouettes between the glass and the ignition glow.
-    tower = detail("launch_tower_section",(-1.20,-.71,1.16),.31,0)
-    tower.scale=(.28,.03,1.0)
+    tower = detail("launch_tower_section",(-1.20,-.71,1.13),.31,0)
+    tower.scale=(.26,.03,1.0)
     # Backlit, drifting vapor between the window ribs and the exterior.
     for index in range(3):
         bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12)
@@ -282,7 +360,7 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         noise=tree.nodes.new("ShaderNodeTexNoise")
         noise.inputs["Scale"].default_value=4
         contrast=tree.nodes.new("ShaderNodeMapRange")
-        for n,val in (("From Min",.43),("From Max",.63),("To Max",68)):
+        for n,val in (("From Min",.43),("From Max",.63),("To Max",34)):
             contrast.inputs[n].default_value=val
         tree.links.new(noise.outputs[0],contrast.inputs[0])
         tree.links.new(contrast.outputs[0],vol.inputs["Density"])
@@ -292,24 +370,25 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
             puff.location=(-1.32+.14*index+.04*math.sin(f*.08+index),-.795,1.16+f*.004-.04*index)
             puff.keyframe_insert("location",frame=f)
     # The opposite viewport is only seen in the two mirror visors.
-    bpy.ops.mesh.primitive_plane_add(size=2,location=(-1.34,1.47,.94),rotation=(math.pi/2,0,.48))
-    reflected = bpy.context.object
-    reflected.scale=(1.65,.26,1)
-    reflected.visible_camera=False
-    reflected.visible_diffuse=False
-    reflected.visible_shadow=False
-    reflected.data.materials.append(window_glow)
+    for part,material in (("cockpit_window",None),("cockpit_window_glow",window_glow)):
+        reflected = _import_forma_glb(forma_dir / (part + ".glb"),"Opposite_"+part,
+                                     window_root,(-1.52,1.33 if material else 1.30,.94),
+                                     rot_deg=(90,0,52),scale=1.95,material=material)
+        for panel in reflected.children_recursive:
+            panel.visible_camera=False
+            panel.visible_diffuse=False
+            panel.visible_shadow=False
     for row in range(3):
         for col in range(14):
             x=-1.82+.19*col
             bpy.ops.mesh.primitive_cube_add(size=1,location=(x,1.13,1.72+.11*row+.09*x*x))
             key=bpy.context.object
-            key.scale=(.095,.035,.045)
+            key.scale=(.082,.035,.039)
             key.visible_camera=False
             key.visible_shadow=False
             key.visible_diffuse=False
             color=(1,.48,.09) if (col+row)%5 else (.03,.64,1)
-            key.data.materials.append(_emissive_mat(bpy,"VisorKey",color,2.5))
+            key.data.materials.append(_emissive_mat(bpy,"VisorKey",color,1.6))
     for ix in range(9):
         bpy.ops.mesh.primitive_cube_add(size=1,location=(-1.92+.21*ix,1.32,1.73))
         shade = bpy.context.object
@@ -319,9 +398,9 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     amber = add_light("Cabin_AmberIgnition", "AREA", (-1.1, 0.85, 1.65), energy=65.0, color=(1.0, 0.54, 0.16), target=(0.0, -0.1, 1.2), size=1.0)
     for frame, power in ((1, 10.0), (18, 20.0), (28, 47.0), (32, 35.0), (35, 65.0), (40, 44.0), (46, 57.0), (60, 45.0)):
         amber.visible_glossy = False
-        amber.data.energy = power*.42
+        amber.data.energy = power*(.17 if frame<=18 else .84)
         amber.data.keyframe_insert("energy", frame=frame)
-    cyan = add_light("Cabin_CyanPanel", "AREA", (0.2, 1.15, 1.05), energy=9.0, color=(0.30, 0.84, 1.0), target=(0.0, -0.1, 1.3), size=0.8)
+    cyan = add_light("Cabin_CyanPanel", "AREA", (0.2, 1.15, 1.05), energy=4.0, color=(0.30, 0.84, 1.0), target=(0.0, -0.1, 1.3), size=0.8)
 
     # =========================================================================
     # SET B2 (X=200): 5x F-1 Engine Bells + Hold-Down Clamps + Golden Plume
@@ -331,14 +410,20 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         light = add_light("GlassReflection","AREA",(x,1.63,1.71),energy=2,color=color,target=(0,0,1.42),size=.72)
         light.data.shape="RECTANGLE"
         light.data.size_y=.14
-    reflection = add_light("GoldHorizon","AREA",(-.45,1.84,1.21),energy=9,color=(1,.39,.05),target=(.1,0,1.36),size=1.5)
+    reflection = add_light("GoldHorizon","AREA",(-.45,1.84,1.21),energy=3,color=(1,.39,.05),target=(.1,0,1.36),size=1.5)
     reflection.data.shape="RECTANGLE"
     reflection.data.size_y=.12
     rim = add_light("CabinRim","AREA",(-.92,-.52,1.45),energy=24,color=(1,.42,.11),target=(.1,.55,1.21),size=.55)
     rim.visible_glossy=False
     for f,energy in ((1,3),(18,6),(30,39),(35,60),(41,31),(54,52),(60,38)):
-        rim.data.energy=energy
+        rim.data.energy=energy*2.1
         rim.data.keyframe_insert("energy",frame=f)
+    flash=add_light("WindowSpill","AREA",(-.87,.24,1.48),energy=1,color=(1,.45,.095),target=(.22,.22,1.34),size=.53)
+    flash.visible_glossy=False
+    for f in range(1,61):
+        t=min(1,max(0,(f-14)/23))
+        flash.data.energy=1+t*(34+4*math.sin(f*.91)+2*math.sin(f*.42))
+        flash.data.keyframe_insert("energy",frame=f)
     cabin_objects = set(scene.objects)-before_cabin
     before_pad = set(scene.objects)
     ox2 = 200.0
@@ -350,17 +435,17 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     volume = nt.nodes.new("ShaderNodeVolumePrincipled")
     volume.inputs["Color"].default_value = (0.78, 0.72, 0.62, 1.0)
     noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 6.2
+    noise.inputs["Scale"].default_value = 3.75
     noise.noise_dimensions="4D"
     for f,w in ((61,.1),(120,1.35)):
         noise.inputs["W"].default_value=w
         noise.inputs["W"].keyframe_insert("default_value",frame=f)
     noise.inputs["Detail"].default_value = 4.0
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.52
+    ramp.color_ramp.elements[0].position = 0.535
     ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
     ramp.color_ramp.elements[1].position = 0.615
-    ramp.color_ramp.elements[1].color = (3.1, 3.1, 3.1, 1.0)
+    ramp.color_ramp.elements[1].color = (1.9, 1.9, 1.9, 1.0)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     uvw=nt.nodes.new("ShaderNodeTexCoord").outputs["Generated"]
     distance=nt.nodes.new("ShaderNodeVectorMath")
@@ -394,14 +479,17 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     # Five mouths measured at the bottom of the single imported assembly.
     engine = detail("rocket_engines_f1", (ox2,0,4.4), 7.15)
     for f in range(61,121):
-        engine.location.x = ox2+.016*math.sin(f*1.44)*min(1,(f-61)/16)
+        engine.location.x = ox2+.032*math.sin(f*1.44)*min(1,(f-61)/16)
         engine.keyframe_insert("location",frame=f)
     for side in (-1,1):
-        detail("launch_tower_section",(ox2+side*13,12,-3),21)
+        mast = detail("launch_tower_section",(ox2+side*13,12,-3),21)
+        for f in range(61,121):
+            mast.rotation_euler.y=.002*math.sin(f*.92+side)*min(1,(f-61)/18)
+            mast.keyframe_insert("rotation_euler",frame=f)
         detail("tail_service_mast",(ox2+side*8,4,-3),10,90)
         detail("water_deluge_manifold",(ox2+side*6,-1,-3),4,90)
-        clamp = detail("hold_down_clamp",(ox2+side*5.45,-2.5,-1.7),6,180 if side>0 else 0)
-        for f, angle in ((61,0),(75,0),(83,9),(91,18),(103,24),(120,29)):
+        clamp = detail("hold_down_clamp",(ox2+side*5.93,-2.35,-.21),6,180 if side>0 else 0)
+        for f, angle in ((61,0),(75,0),(83,6),(91,10),(103,13),(120,16)):
             clamp.rotation_euler.y = math.radians(-angle)
             clamp.keyframe_insert("rotation_euler", frame=f)
 
@@ -411,8 +499,8 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=32,location=(ox2+dx,dy,1))
         for v in bpy.context.object.data.vertices:
             v.co.z = math.tanh(3*v.co.z)/math.tanh(3)
-            v.co.x *= 1-.16*v.co.z
-            v.co.y *= 1-.16*v.co.z
+            v.co.x *= 1-.31*v.co.z
+            v.co.y *= 1-.31*v.co.z
         jet=bpy.context.object
         jet.name=f"Exhaust_{i}"
         mat=bpy.data.materials.new(jet.name)
@@ -447,8 +535,8 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         noise.inputs['Detail'].default_value=5
         connect(flow.outputs[0],noise.inputs[0])
         fac=op('MULTIPLY',3.1,op('SUBTRACT',noise.outputs['Fac'],.37))
-        heat=op('MAXIMUM',0,op('SUBTRACT',op('ADD',fac,.11),op('MULTIPLY',r,op('ADD',5,op('MULTIPLY',z,3)))))
-        core = op('MAXIMUM',0,op('SUBTRACT',1,op('MULTIPLY',r,42)))
+        heat=op('MAXIMUM',0,op('SUBTRACT',op('ADD',fac,.11),op('MULTIPLY',r,op('ADD',2,op('MULTIPLY',z,8)))))
+        core = op('MAXIMUM',0,op('SUBTRACT',1,op('MULTIPLY',r,op('ADD',16,op('MULTIPLY',z,23)))))
         wave = op("SINE",op("MULTIPLY",z,38))
         compression = op("ADD",.64,op("MULTIPLY",wave,.13))
         heat = op("ADD",heat,op("MULTIPLY",core,compression))
@@ -466,39 +554,46 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         heat=op("MULTIPLY",heat,op("ADD",.36,veins))
         ramp=nt.nodes.new('ShaderNodeValToRGB')
         ramp.color_ramp.elements[0].color=(1,.14,.0002,1)
-        ramp.color_ramp.elements.new(.82).color=(1,.5,.002,1)
-        ramp.color_ramp.elements[2].color=(1,.85,.43,1)
-        connect(op("ADD",op("MULTIPLY",heat,.18),op("MULTIPLY",core,.89)),ramp.inputs[0])
+        ramp.color_ramp.elements.new(.82).color=(1,.42,.0001,1)
+        ramp.color_ramp.elements[2].color=(1,.86,.21,1)
+        connect(op("ADD",op("MULTIPLY",heat,.095),op("MULTIPLY",core,.95)),ramp.inputs[0])
         vol=nt.nodes.new('ShaderNodeVolumePrincipled')
         connect(op('MULTIPLY',heat,.015),vol.inputs['Density'])
         connect(ramp.outputs[0],vol.inputs['Emission Color'])
         vol.inputs["Color"].default_value=(1,.25,.01,1)
         power=nt.nodes.new('ShaderNodeValue').outputs[0]
-        white = op("MULTIPLY",op("POWER",core,2),op("ADD",12,op("MULTIPLY",z,9)))
+        white = op("MULTIPLY",op("POWER",core,2),op("ADD",.38,op("MULTIPLY",op("POWER",z,5),3.6)))
+        white = op("MULTIPLY",white,op("ADD",.16,veins))
         shell = op("MULTIPLY",heat,heat)
-        intensity = op("ADD",white,op("MULTIPLY",shell,1.6))
+        intensity = op("ADD",white,op("MULTIPLY",shell,.58))
         connect(op("MULTIPLY",power,intensity),vol.inputs["Emission Strength"])
         connect(vol.outputs[0],nt.nodes.new('ShaderNodeOutputMaterial').inputs['Volume'])
         # Light the throat separately. Keep the volume bounds below the lip.
         throat=add_light(f"Throat_{i}", "POINT", (ox2+dx,dy,4.56),energy=0,
-                         color=(1,.24,.025),size=.69)
+                         color=(1,.38,.032),size=.69)
         for f in range(61,121):
             t=min(1,max(0,(f-63-i*.7)/16))
-            throat.data.energy = 1430*t*(1+.07*math.sin(i+f*.86))
+            throat.data.energy = 780*t*t*(1+.07*math.sin(i+f*.86))
             throat.data.keyframe_insert('energy',frame=f)
             length=.02+8.2*t
-            jet.scale=(1.8,1.8,length/2)
-            jet.location.z=4.49-length/2
+            jet.scale=(2.18,2.18,length/2)
+            # Keep the throat anchored while the hot stream spreads outward.
+            drift=(.103 if dy<0 else -.025)*(1 if dx>0 else -1) if i else .02
+            lean=t*(drift+.037*math.sin(i+f*.53))
+            jet.rotation_euler.y=-lean
+            jet.location.x=ox2+dx+math.sin(lean)*length/2
+            jet.location.z=4.49-math.cos(lean)*length/2
+            jet.keyframe_insert('rotation_euler',frame=f)
             jet.keyframe_insert('scale',frame=f)
             jet.keyframe_insert('location',frame=f)
-            power.default_value=t*t*(3.2+.45*math.sin(f*.76+i))
+            power.default_value=t*(2.30+.34*math.sin(f*.76+i))
             power.keyframe_insert('default_value',frame=f)
             flow.inputs[1].default_value=(i,0,f*.042)
             flow.inputs[1].keyframe_insert('default_value',frame=f)
 
     # Billowing steam ONLY on sides & rear of trench (NEVER blocking camera at Y=-14!)
     for sx, sy, sz, sr in (
-        (-4, -2, -2.5, 2.8),(4, -2, -2.5, 2.8),(-2,-3,-2.5,1.65),(2,-3,-2.5,1.65),(-4, 2, -2.8, 4), (4, 2, -2.8, 4), (-8,4,2,4),(8,4,2,4),(-11.0, 3.0, -0.5, 4.2), (11.0, 3.0, -0.5, 4.2),
+        (-4, -2, -3.1, 1.9),(4, -2, -3.1, 1.9),(-3.5,-2,-3.2,1.22),(3.5,-2,-3.2,1.22),(-5, 2, -3.1, 2.7), (5, 2, -3.1, 2.7), (-8,4,2,4),(8,4,2,4),(-11.0, 3.0, -0.5, 4.2), (11.0, 3.0, -0.5, 4.2),
         (-9.0, 9.0, 0.8, 5.2), (9.0, 9.0, 0.8, 5.2),
         (0.0, 12.5, 1.4, 5.8), (-13.0, -2.0, -1.2, 3.8), (13.0, -2.0, -1.2, 3.8),
     ):
@@ -506,13 +601,47 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         st = bpy.context.active_object
         set_smooth_shading(st, True)
         st.data.materials.append(mat_steam)
-        for f,amount in ((61,.24),(68+abs(sx),.86),(94,1.32),(120,1.43)):
+        for f,amount in ((61,.24),(68+abs(sx),.86),(94,1.32),(120,1.35)):
             st.scale=(amount,)*3
-            st.location.z=sz+amount*(1.05 if sy<0 else 2.6)
+            st.location.z=sz+amount*(.28 if sy<0 else 1.66)
             st.keyframe_insert("scale",frame=int(f))
             st.keyframe_insert("location",frame=int(f))
 
-    blast = add_light("F1_IgnitionBlast", "POINT", (ox2, -4.0, 1.8), energy=1800.0, color=(1.0, 0.51, 0.095), size=4.5)
+    # Give the rising condensate a dense, corrugated boundary and a soft core.
+    banks=mat_steam.copy()
+    banks.name="RollingCondensate"
+    for node in banks.node_tree.nodes:
+        if node.type=="TEX_NOISE":
+            node.inputs["Scale"].default_value=3.1
+            node.inputs["Roughness"].default_value=.69
+        if node.type=="VALTORGB":
+            node.color_ramp.elements[0].position=.49
+            node.color_ramp.elements[1].position=.565
+            node.color_ramp.elements[1].color=(24,24,24,1)
+        if node.type=="PRINCIPLED_VOLUME":
+            node.inputs["Color"].default_value=(.86,.88,.92,1)
+    # Individual billows expand at different rates behind the foreground clamps.
+    for j in range(24):
+        side=(-1,1)[j%2]
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=1)
+        roll=bpy.context.object
+        roll.name=f"Condensation_{j}"
+        roll.data.materials.append(banks)
+        for f in (61,72,88,105,120):
+            t=min(1,max(.03,(f-64-j*1.15)/36))
+            radius=t*(1.98+.57*math.sin(j*2.3))
+            roll.scale=(radius,)*3
+            roll.location=(ox2+side*(3.55+.69*(j%5)+t),-.5+j%5,-1.7+t*(4.45+1.15*(j%5)))
+            roll.keyframe_insert("scale",frame=f)
+            roll.keyframe_insert("location",frame=f)
+    for sign in (-1,1):
+        bounce=add_light("TrenchBounce","AREA",(ox2+sign*2,-5,1),energy=0,
+                         color=(1,.46,.047),target=(ox2+sign*6,-2,4),size=3)
+        for f in range(61,121):
+            t=min(1,max(0,(f-64)/25))
+            bounce.data.energy=t*(520+90*math.cos(f*.72+sign))
+            bounce.data.keyframe_insert("energy",frame=f)
+    blast = add_light("F1_IgnitionBlast", "POINT", (ox2, -4.0, 1.8), energy=1800.0, color=(1.0, 0.72, 0.28), size=4.5)
     for frame, power in ((61, 30.0), (67, 540.0), (75, 1900.0), (120, 2400.0)):
         blast.data.energy = power
         blast.data.keyframe_insert("energy", frame=frame)
@@ -550,7 +679,7 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     environment = sky.nodes.new("ShaderNodeTexEnvironment")
     environment.image = bpy.data.images.load("/content/v4_env_cache/hdri/kloofendal_48d_partly_cloudy_puresky_4k.exr")
     sky.links.new(environment.outputs[0],sky.nodes["Background"].inputs["Color"])
-    sky.nodes["Background"].inputs["Strength"].default_value=.36
+    sky.nodes["Background"].inputs["Strength"].default_value= .82
     hold = create_camera("S05_CoastalHold", lens=20.0, clip_end=25000.0)
     hold["s05_world_owner"] = True
     keyframe_camera(hold,180,(800.,-600.,85.),(800.,0.,190.),lens=20.)
@@ -679,11 +808,11 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     cam["s05_world_owner"] = True
     scene.camera = cam
     # Cut B1: Cockpit Pair (Frame 19) — unobstructed low-angle framing female+male gold visors!
-    keyframe_camera(cam, 1, (.29, 2.03, 1.17), (-.114, .10, 1.30), lens=37.0)
-    keyframe_camera(cam, 60, (.32, 1.99, 1.18), (-.114, .10, 1.30), lens=37.0)
+    keyframe_camera(cam, 1, (.24, 1.98, 1.13), (-.114, .10, 1.31), lens=37.0)
+    keyframe_camera(cam, 60, (.30, 1.90, 1.14), (-.114, .10, 1.31), lens=37.0)
     # Cut B2: 5x F-1 Engines Ultra-Low (Frame 20) — clear trench view looking up at all 5 gleaming bells!
-    keyframe_camera(cam, 61, (ox2 + 0.5, -9.5, -2.3), (ox2, 0.0, 5.8), lens=24.0)
-    keyframe_camera(cam, 120, (ox2 + 0.8, -8.75, -2.78), (ox2, 0.0, 5.35), lens=24.0)
+    keyframe_camera(cam, 61, (ox2 + 0.25, -9.9, -2.82), (ox2, 0.0, 5.7), lens=27.0)
+    keyframe_camera(cam, 120, (ox2 + 0.38, -9.35, -2.90), (ox2, 0.0, 5.54), lens=26.5)
     # Cut B3: Fixed Coastal Rocket Road Panorama (Frame 21)
     keyframe_camera(cam, 121, (800.0, -600.0, 85.0), (800.0, 0.0, 190.0), lens=20.0)
     keyframe_camera(cam, 179, (800.0, -600.0, 85.0), (800.0, 0.0, 190.0), lens=20.0)
