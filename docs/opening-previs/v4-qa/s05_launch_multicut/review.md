@@ -83,3 +83,11 @@ Scene 5 では新規の console_main、panel_breaker、seat、window_frame、cei
 再開は S05_SETUP_ONLY=1 で run_scene_colab_cli.sh s05_launch_multicut L4 previs_12fps を実行後、run_s05_review_colab.sh stills で別 run 名を使う。Flutter と iOS は対象外。
 
 r2 では手前の盤が腕を隠し、右のクランプが内向きに回転。r3 で前面盤を反射用に移動、肩・肘から子ボーンへのベクトルで腕を制御。退避角をローカル軸に合わせ、噴流の色と乱れを調整。f180 は海岸を維持し、f181 のカメラは旧 f180 と f240 の線形補間値を使用。検証中。
+
+## r4〜r10 の修正と境界検証
+
+Claude Code の claude-opus-5-5 は r3、r4、r6、r7、r8、r9 の三者比較を NG と判定。手の浮き、窓とバイザー、噴流の色・形、蒸気とアームの視認性を順に修正した。r5 はシェーダー生成エラーを r6 で修正。OptiX の f121 停滞を避け、同じ L4 上の CUDA に切り替えた。
+
+r8 以降は f180 のみ海岸の固定カメラを使い、f181 からの補間は旧版を維持。r9 の 17 枚を確認。pass10full の原画と比較し f121・153・179・181・211・239 の RGB 平均絶対差は 0.29〜0.48 / 255。f239・240 のカメラ、CSM、LM、S-IVB のワールド行列は差ゼロ。
+
+r10 は発射塔を三角窓の内側に収め、動く蒸気を追加。点火には Poly Haven の kloofendal_48d_partly_cloudy_puresky_4k.exr を使う。ブートストラップで配布するため /content/v4_env_cache/hdri/ が必要。新規12点および既存7点の検査はリポジトリ直下で python3 tools/previs_onecut/v4/s05_verify_inputs.py <input_verify.json> を実行する。r9 で19件一致。試写は比較承認後に限る。

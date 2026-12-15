@@ -38,7 +38,17 @@ def main() -> None:
     scene = reset_scene('previs_12fps')
     if scene.cycles.device != 'GPU':
         raise RuntimeError('GPU required')
+    # Avoid the OptiX kernel stall on the switch to the coastal shader set.
+    prefs = bpy.context.preferences.addons['cycles'].preferences
+    prefs.compute_device_type = 'CUDA'
+    prefs.refresh_devices()
+    for device in prefs.devices:
+        device.use = device.type == 'CUDA' and 'L4' in device.name
+    if not any(device.use for device in prefs.devices):
+        raise RuntimeError('L4 CUDA device required')
+    print('S05 CUDA L4',flush=True)
     scene['s05_audit'] = True
+    scene.render.use_persistent_data = True
     info = build_scene(scene, tripo_dir=tripo, previs_root=ROOT)
     for obj in scene.objects:
         if 's05_import' in obj:
