@@ -91,25 +91,25 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         return n
     # Compress the surrounding haze while preserving the hot core.
     gate=comp.nodes.new("CompositorNodeValue")
-    normalize=scalar("MULTIPLY",luminance.outputs[0],.053)
+    normalize=scalar("MULTIPLY",luminance.outputs[0],.029)
     ramp=comp.nodes.new("CompositorNodeValToRGB")
-    ramp.color_ramp.elements[0].color=(.51,.41,.34,1)
+    ramp.color_ramp.elements[0].color=(.93,.89,.87,1)
     ramp.color_ramp.elements[1].color=(1,.97,.76,1)
-    for cutoff,tint in ((.047,(.5,.35,.23,1)),(.126,(.61,.37,.13,1)),
-                        (.26,(.95,.49,.055,1)),(.47,(1,.68,.065,1)),(.72,(1,.82,.16,1))):
+    for cutoff,tint in ((.047,(1,.84,.65,1)),(.126,(1,.55,.14,1)),
+                        (.26,(1,.32,.019,1)),(.47,(1,.45,.012,1)),(.72,(1,.65,.045,1))):
         ramp.color_ramp.elements.new(cutoff).color=tint
     comp.links.new(normalize.outputs[0],ramp.inputs[0])
     colorize=comp.nodes.new("CompositorNodeMixRGB")
     colorize.blend_type="MULTIPLY"
     colorize.inputs[0].default_value=1
-    comp.links.new(luminance.outputs[0],colorize.inputs[1])
+    comp.links.new(original,colorize.inputs[1])
     comp.links.new(ramp.outputs[0],colorize.inputs[2])
     mix=comp.nodes.new("CompositorNodeMixRGB")
     comp.links.new(gate.outputs[0],mix.inputs[0])
     comp.links.new(original,mix.inputs[1])
     comp.links.new(colorize.outputs[0],mix.inputs[2])
     comp.links.new(mix.outputs[0],output.inputs[0])
-    for f,value in ((1,0),(60,0),(61,0),(67,.15),(75,.59),(120,.59),(121,0)):
+    for f,value in ((1,0),(60,0),(61,0),(67,.15),(75,.91),(120,.91),(121,0)):
         gate.outputs[0].default_value=value
         gate.outputs[0].keyframe_insert("default_value",frame=f)
 
@@ -302,12 +302,6 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
                 detail("console_main", hand+Vector((-.17,.10,-.64)), .4, -90)
             else:
                 detail("panel_breaker",hand+Vector((-.05,.22,-.21)),.14,90)
-        rest = root.location.copy()
-        for f in range(1,61):
-            a = .003 * min(1,max(0,(f-18)/16))
-            root.location.z = rest.z + a*math.sin(f*1.15+k)
-            root.location.y = rest.y + a*math.cos(f*.87+k)
-            root.keyframe_insert("location",frame=f)
 
     # Forma-made triangular frame and inset glow on the right-hand cabin wall.
     from ..s04_workshop import _import_forma_glb
@@ -338,7 +332,7 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     emission = nt.nodes.get("Emission")
     nt.links.new(ramp.outputs["Color"], emission.inputs["Color"])
-    for frame, strength in ((1, 1.15), (18, 1.95), (35, 10.0), (60, 7.0)):
+    for frame, strength in ((1, .025), (18, 1.15), (35, 10.0), (60, 7.0)):
         emission.inputs["Strength"].default_value = strength
         emission.inputs["Strength"].keyframe_insert("default_value", frame=frame)
     _import_forma_glb(forma_dir / "cockpit_window_glow.glb", "B1_WindowIgnition", window_root,
@@ -563,7 +557,7 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         connect(ramp.outputs[0],vol.inputs['Emission Color'])
         vol.inputs["Color"].default_value=(1,.25,.01,1)
         power=nt.nodes.new('ShaderNodeValue').outputs[0]
-        white = op("MULTIPLY",op("POWER",core,3),op("ADD",.68,op("MULTIPLY",op("POWER",z,9),11.5)))
+        white = op("MULTIPLY",op("POWER",core,3),op("ADD",.68,op("MULTIPLY",op("POWER",z,9),10.5)))
         white = op("MULTIPLY",white,op("ADD",.16,veins))
         shell = op("MULTIPLY",heat,heat)
         intensity = op("ADD",white,op("MULTIPLY",shell,.28))
@@ -587,9 +581,9 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
             jet.keyframe_insert('rotation_euler',frame=f)
             jet.keyframe_insert('scale',frame=f)
             jet.keyframe_insert('location',frame=f)
-            power.default_value=t*((3.85 if dy>0 else 2.58)+.36*math.sin(f*.76+i))
+            power.default_value=t*((3.46 if dy>0 else 2.24)+.36*math.sin(f*.76+i))
             power.keyframe_insert('default_value',frame=f)
-            flow.inputs[1].default_value=(i,0,f*.042)
+            flow.inputs[1].default_value=(i,0,f*.063)
             flow.inputs[1].keyframe_insert('default_value',frame=f)
 
     # Billowing steam ONLY on sides & rear of trench (NEVER blocking camera at Y=-14!)
@@ -620,16 +614,16 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
             node.color_ramp.elements[1].position=.565
             node.color_ramp.elements[1].color=(24,24,24,1)
         if node.type=="PRINCIPLED_VOLUME":
-            node.inputs["Color"].default_value=(.35,.39,.44,1)
+            node.inputs["Color"].default_value=(.45,.49,.55,1)
     # Individual billows expand at different rates behind the foreground clamps.
-    for j in range(24):
+    for j in range(36):
         side=(-1,1)[j%2]
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=1)
         roll=bpy.context.object
         roll.name=f"Condensation_{j}"
         roll.data.materials.append(banks)
         for f in (61,72,88,105,120):
-            t=min(1,max(.03,(f-64-j*1.15)/36))
+            t=min(1,max(.03,(f-64-j*.87)/36))
             radius=t*(1.98+.57*math.sin(j*2.3))
             roll.scale=(radius,)*3
             roll.location=(ox2+side*(3.55+.69*(j%5)+t),-.5+j%5,-1.7+t*(4.45+1.15*(j%5)))
@@ -640,7 +634,7 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
                          color=(1,.46,.047),target=(ox2+sign*6,-2,4),size=3)
         for f in range(61,121):
             t=min(1,max(0,(f-64)/25))
-            bounce.data.energy=t*(520+90*math.cos(f*.72+sign))
+            bounce.data.energy=t*(790+90*math.cos(f*.72+sign))
             bounce.data.keyframe_insert("energy",frame=f)
     blast = add_light("F1_IgnitionBlast", "POINT", (ox2, -4.0, 1.8), energy=1800.0, color=(1.0, 0.72, 0.28), size=4.5)
     for frame, power in ((61, 30.0), (67, 540.0), (75, 1900.0), (120, 2400.0)):
@@ -707,10 +701,20 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
             obj.hide_render = hidden
             obj.keyframe_insert(data_path="hide_render", frame=frame)
     rocket = pad["saturn"]["root"]
-    rocket.location = (PAD_ORIGIN_X, PAD_ORIGIN_Y, PAD_TOP_Z + 65.0)
-    rocket.keyframe_insert("location", frame=121)
-    rocket.location = (PAD_ORIGIN_X, PAD_ORIGIN_Y, PAD_TOP_Z + 185.0)
-    rocket.keyframe_insert("location", frame=179)
+    # Saturn V nominal SI approximation. Compress 12.29 flight seconds
+    # into this shot, integrating the rising thrust/weight ratio at 240 Hz.
+    heights = {}
+    speed, altitude = 1.5*.3048, 0.
+    for frame in range(121,181):
+        heights[frame] = altitude
+        rocket.location = (PAD_ORIGIN_X, PAD_ORIGIN_Y, PAD_TOP_Z + altitude)
+        rocket.keyframe_insert("location",frame=frame)
+        for step in range(50):
+            t = ((frame-121)*50+step+.5)/240
+            mass = (6500000-26000*t)*.45359237
+            acceleration = 7500000*4.448221615/mass - 9.80665
+            altitude += (speed+.5*acceleration/240)/240
+            speed += acceleration/240
 
     # Noise-driven volume for exhaust: tapered column grows with the rocket.
     smoke = bpy.data.materials.new("Mat_B3_ExhaustVolume")
@@ -735,7 +739,8 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     plume = bpy.context.active_object
     plume.name = "B3_GrowingExhaustVolume"
     plume.data.materials.append(smoke)
-    for frame, height in ((121, 65.0), (179, 185.0)):
+    for frame, rise in heights.items():
+        height = max(.1,rise)
         plume.scale.z = height
         plume.location.z = PAD_TOP_Z + height / 2
         plume.keyframe_insert("scale", frame=frame)
@@ -744,28 +749,109 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
         plume.hide_render = hidden
         plume.keyframe_insert("hide_render", frame=frame)
 
-    for index, (dx, dy) in enumerate(((-55.0, 8.0), (42.0, 15.0), (95.0, 30.0))):
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=1.0,
-                                           location=(PAD_ORIGIN_X + dx, PAD_ORIGIN_Y + dy, PAD_TOP_Z + 9.0))
-        cloud = bpy.context.active_object
-        cloud.name = f"B3_GroundSteam_{index}"
-        cloud.data.materials.append(smoke)
-        for frame, scale in ((121, (18.0, 12.0, 9.0)), (179, (62.0, 34.0, 25.0))):
-            cloud.scale = scale
-            cloud.keyframe_insert("scale", frame=frame)
-        for frame, hidden in ((1, True), (120, True), (121, False), (180, False), (181, True)):
-            cloud.hide_render = hidden
-            cloud.keyframe_insert("hide_render", frame=frame)
+    # Turbulent luminous base moves with the stage; scattered light stays at the pad.
+    flame = smoke.copy()
+    fn = flame.node_tree
+    fv = next(n for n in fn.nodes if n.type=="PRINCIPLED_VOLUME")
+    fv.inputs["Emission Color"].default_value=(1,.18,.004,1)
+    grain = next(n for n in fn.nodes if n.type=="TEX_NOISE")
+    grain.noise_dimensions='4D'
+    grain.inputs["Scale"].default_value=3.3
+    field=next(n for n in fn.nodes if n.type=="VALTORGB")
+    field.color_ramp.elements[0].position=.45
+    field.color_ramp.elements[1].position=.62
+    field.color_ramp.elements[1].color=(.43,.43,.43,1)
+    fn.links.remove(fv.inputs["Density"].links[0])
+    fv.inputs["Density"].default_value=.018
+    fn.links.new(field.outputs[0],fv.inputs["Emission Strength"])
+    # A feathered, eroded density field hides the edges of overlapping domains.
+    links=smoke.node_tree.links
+    coord=nodes.new('ShaderNodeTexCoord')
+    radius_node=nodes.new('ShaderNodeVectorMath')
+    radius_node.operation='DISTANCE'
+    radius_node.inputs[1].default_value=(.5,.5,.5)
+    links.new(coord.outputs['Generated'],radius_node.inputs[0])
+    erode=nodes.new('ShaderNodeMath')
+    erode.operation='MULTIPLY'
+    links.new(radius_node.outputs['Value'],erode.inputs[0])
+    links.new(radius_node.outputs['Value'],erode.inputs[1])
+    mask=nodes.new('ShaderNodeMath')
+    mask.operation='SUBTRACT'
+    links.new(tex.outputs['Fac'],mask.inputs[0])
+    links.new(erode.outputs[0],mask.inputs[1])
+    links.new(mask.outputs[0],ramp.inputs[0])
+    tex.noise_dimensions='4D'
+    tex.inputs['Scale'].default_value=7
+    tex.inputs['Detail'].default_value=5
+    tex.inputs['Roughness'].default_value=.64
+    for frame,w in ((121,0),(180,.67)):
+        tex.inputs['W'].default_value=w
+        tex.inputs['W'].keyframe_insert('default_value',frame=frame)
+    ramp.color_ramp.elements[0].position=.39
+    ramp.color_ramp.elements[1].position=.61
+    ramp.color_ramp.elements[1].color=(.17,.17,.17,1)
+    for j in range(49):
+        hot=j<3
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=1)
+        cloud=bpy.context.object
+        cloud.name=f"B3_PadVolume_{j}"
+        cloud.data.materials.append(flame if hot else smoke)
+        for f,rise in heights.items():
+            t=(f-121)/59
+            if hot:
+                length=28+5*math.sin(.51*f+j)
+                cloud.scale=(4+j,4+j,length)
+                cloud.location=(PAD_ORIGIN_X+(j-1)*2,PAD_ORIGIN_Y-1,PAD_TOP_Z+rise-length+.75)
+                if j==0:
+                    grain.inputs["W"].default_value=f*.065
+                    grain.inputs["W"].keyframe_insert("default_value",frame=f)
+            else:
+                age=max(.015,t*.85+.81-(j%13)*.112)
+                r=(34+14*math.sin(7.3*j))*age**.58
+                side=1 if j%2 else -1
+                cloud.scale=(1.28*r,r,r*(.83+.24*math.cos(3.73*j)))
+                cloud.location=(PAD_ORIGIN_X+side*age*(77+54*math.sin(j*1.74))+16*t*t,PAD_ORIGIN_Y+36*math.cos(j*2.7),PAD_TOP_Z-9+age*(5+3.7*(j%7)))
+                cloud.rotation_euler.y=side*age*.17*math.cos(j)
+                cloud.keyframe_insert("rotation_euler",frame=f)
+            cloud.keyframe_insert("scale",frame=f)
+            cloud.keyframe_insert("location",frame=f)
+        for f,hidden in ((120,True),(121,False),(180,False),(181,True)):
+            cloud.hide_render=hidden
+            cloud.keyframe_insert("hide_render",frame=f)
+    glow=add_light("B3_PadBounce","POINT",(PAD_ORIGIN_X,PAD_ORIGIN_Y-7,PAD_TOP_Z+4),
+                   energy=0,color=(1,.29,.04),size=9)
+    for f,power in ((120,0),(121,370000),(145,190000),(165,0)):
+        glow.data.energy=power
+        glow.data.keyframe_insert("energy",frame=f)
 
     # =========================================================================
     # SET B4 (X=1200): Earth Orbit S-IVB 3rd Stage Separation (CSM + Gold-Foil LM)
     # =========================================================================
     ox4 = 1200.0
     earth_arc = build_earth_planet("B4_EarthArc", location=(ox4 + 45.0, -10.0, -175.0), radius=130.0, previs_root=previs_root)
+    # Confine atmospheric emission to a thin limb. Preserve the day map.
+    et = earth_arc.data.materials[0].node_tree
+    ocean = et.nodes.get("Principled BSDF")
+    ocean.inputs["Emission Color"].default_value=(.035,.32,1.,1.)
+    rim_power = et.nodes.new("ShaderNodeMath")
+    rim_power.operation="POWER"
+    rim_power.inputs[1].default_value=5
+    tint=et.nodes.new("ShaderNodeMixRGB")
+    tint.blend_type="MULTIPLY"
+    tint.inputs[0].default_value=1.
+    tint.inputs[2].default_value=(.23,.63,1,1)
+    base=ocean.inputs["Base Color"]
+    et.links.new(base.links[0].from_socket,tint.inputs[1])
+    et.links.new(tint.outputs[0],base)
+    weight = next(n for n in et.nodes if n.type=="LAYER_WEIGHT")
+    gain = ocean.inputs["Emission Strength"].links[0].from_node
+    et.links.new(weight.outputs["Facing"],rim_power.inputs[0])
+    et.links.new(rim_power.outputs[0],gain.inputs[0])
+    gain.inputs[1].default_value=3.2
     earth_arc.rotation_euler = (math.radians(32.0), math.radians(15.0), math.radians(45.0))
     build_moon_planet("B4_DistantMoon", location=(ox4 + 48.0, 160.0, 32.0), radius=4.8, emission_strength=0.85, previs_root=previs_root)
 
-    # Docked CSM + Gold-Foil LM accelerating toward upper-right Moon
+    # Docked CSM + LM after extraction
     csm = load_tripo_asset("apollo_csm", name="B4_ApolloCSM", target_length=11.0, ground_z=False, tripo_dir=tripo_dir)
     lm = load_tripo_asset("apollo_lm", name="B4_ApolloLM", target_length=6.8, ground_z=False, tripo_dir=tripo_dir)
     stack = bpy.data.objects.new("B4_CSM_LM_Stack", None)
@@ -774,25 +860,21 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     csm["root"].location = (0.0, -3.5, 0.0)
     lm["root"].parent = stack
     lm["root"].location = (0.0, 3.5, 0.0)
-    _import_forma_glb(forma_dir / "sps_plume.glb", "B4_SPSPlume", csm["root"],
-                      (0.0, -9.0, 0.0), rot_deg=(90, 0, 0),
-                      material=_emissive_mat(bpy, "Mat_B4_SPSPlume", (0.30, 0.65, 1.0), 1.4))
-    stack.rotation_euler = (math.radians(18.0), math.radians(-12.0), math.radians(142.0))
-    stack.location = (ox4 + 2.0, 16.0, 3.0)
-    stack.keyframe_insert("location", frame=180)
-    stack.location = (ox4 + 9.0, 26.0, 7.5)
-    stack.keyframe_insert("location", frame=240)
-
-    # Spent S-IVB stage drifting away bottom-left!
+    # Post-extraction coast in a local inertial frame. No continuous SPS burn.
     sivb = load_tripo_asset("sivb_stage", name="B4_SIVB_Spent", target_length=14.0, ground_z=False, tripo_dir=tripo_dir)
-    sivb["root"].location = (ox4 + 8.0, 35.0, -3.0)
-    sivb["root"].rotation_euler = (math.radians(15.0), math.radians(-8.0), math.radians(-40.0))
-    sivb["root"].keyframe_insert("location", frame=180)
-    sivb["root"].keyframe_insert("rotation_euler", frame=180)
-    sivb["root"].location = (ox4 + 12.0, 37.0, -4.5)
-    sivb["root"].rotation_euler = (math.radians(32.0), math.radians(-22.0), math.radians(-55.0))
-    sivb["root"].keyframe_insert("location", frame=240)
-    sivb["root"].keyframe_insert("rotation_euler", frame=240)
+    stack.rotation_euler = tuple(map(math.radians,(18,-12,142)))
+    stack_end=Vector((ox4+9,26,7.5))
+    stage_end=Vector((ox4+12,37,-4.5))
+    separation=(stack_end-stage_end).normalized()
+    for f in range(180,241):
+        seconds=(f-240)/24*4
+        distance=1.2*.3048*seconds
+        stack.location=stack_end+.48*distance*separation
+        sivb["root"].location=stage_end-.52*distance*separation
+        sivb["root"].rotation_euler=tuple(map(math.radians,(32,-22,-55+.18*seconds)))
+        for obj in (stack,sivb["root"]):
+            obj.keyframe_insert("location",frame=f)
+        sivb["root"].keyframe_insert("rotation_euler",frame=f)
 
     add_light("B4_ShipFill", "AREA", (ox4 - 25.0, 10.0, 30.0), energy=18000.0, color=(0.68, 0.79, 1.0), target=(ox4, 20.0, 0.0), size=30.0)
     b4_sun = add_light("Sun_B4_Orbit", "SUN", (ox4 + 80.0, -60.0, 50.0), energy=3.0, color=(1.0, 0.96, 0.90), target=(ox4, 20.0, 0.0), angle_deg=0.5)
@@ -809,8 +891,15 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     cam["s05_world_owner"] = True
     scene.camera = cam
     # Cut B1: Cockpit Pair (Frame 19) — unobstructed low-angle framing female+male gold visors!
-    keyframe_camera(cam, 1, (.24, 1.98, 1.13), (-.114, .10, 1.31), lens=37.0)
-    keyframe_camera(cam, 60, (.30, 1.90, 1.14), (-.114, .10, 1.31), lens=37.0)
+    # A common damped camera mount response, below 6 Hz for the preview.
+    for f in range(1,61):
+        t=(f-1)/24
+        u=(f-1)/59
+        a=min(1,max(0,(t-.24)*2.4))*(.72+.28*math.cos(4.7*t))
+        x=a*(.006*math.sin(19*t)+.003*math.sin(29*t))
+        z=a*(.008*math.sin(25*t+.7)+.004*math.sin(11*t))
+        keyframe_camera(cam,f,(.24+.06*u+x,1.98-.08*u,1.13+.01*u+z),
+                        (-.114-.6*x,.10,1.31-.5*z),lens=37.)
     # Cut B2: 5x F-1 Engines Ultra-Low (Frame 20) — clear trench view looking up at all 5 gleaming bells!
     keyframe_camera(cam, 61, (ox2 + 0.25, -9.9, -2.82), (ox2, 0.0, 5.7), lens=27.0)
     keyframe_camera(cam, 120, (ox2 + 0.38, -9.35, -2.90), (ox2, 0.0, 5.54), lens=26.5)
@@ -818,8 +907,8 @@ def build_scene(scene: Any, *, tripo_dir: Path | None = None, previs_root: Path 
     keyframe_camera(cam, 121, (800.0, -600.0, 85.0), (800.0, 0.0, 190.0), lens=20.0)
     keyframe_camera(cam, 179, (800.0, -600.0, 85.0), (800.0, 0.0, 190.0), lens=20.0)
     # Cut B4: Earth Orbit Stage Separation (Frame 22)
-    keyframe_camera(cam, 180, (ox4 - 40.0, 45.0, 15.0), (ox4 + 2.0, 18.0, 2.5), lens=32.0)
+    keyframe_camera(cam, 180, (ox4 - 35.0, 49.0, 16.0), (ox4 + 6.0, 22.0, 5.5), lens=34.0)
     keyframe_camera(cam, 240, (ox4 - 35.0, 49.0, 16.0), (ox4 + 6.0, 22.0, 5.5), lens=34.0)
     _set_constant_interpolation(cam)
 
-    return {"camera": cam, "csm": csm, "lm": lm, "sivb": sivb}
+    return {"rocket": rocket, "stack": stack, "camera": cam, "csm": csm, "lm": lm, "sivb": sivb}

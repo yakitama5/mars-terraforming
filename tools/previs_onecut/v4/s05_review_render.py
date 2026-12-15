@@ -102,6 +102,26 @@ def main() -> None:
     scene.camera = owner_camera
     scene.frame_set(1)
     (out / 'environment_verify.json').write_text(json.dumps(environment, indent=2))
+    # Inspect evaluated transforms, including even frames absent from the 12 Hz edit.
+    from bpy_extras.object_utils import world_to_camera_view
+    ascent, coast = [], []
+    for f in range(121, 241):
+        scene.frame_set(f)
+        if f <= 180:
+            ascent.append(info['rocket'].matrix_world.translation.z)
+        else:
+            ship = info['stack'].matrix_world.translation
+            stage = info['sivb']['root'].matrix_world.translation
+            a, b = (world_to_camera_view(scene, scene.camera, p) for p in (ship, stage))
+            coast.append([(ship-stage).length, a.x, a.y, b.x, b.y])
+    increments = [b-a for a,b in zip(ascent, ascent[1:])]
+    if min(increments) <= 0 or any(b <= a for a,b in zip(increments, increments[1:])):
+        raise RuntimeError('F21 ascent stalled or decelerated')
+    if any(b[0] <= a[0] or b[1] <= a[1] or b[3] >= a[3] for a,b in zip(coast, coast[1:])):
+        raise RuntimeError('F22 separation reversed')
+    (out / 'motion.json').write_text(json.dumps({
+        'rocket_z_m': ascent, 'range_m_ship_xy_stage_xy': coast,
+        'flight_seconds_per_screen_second': [5, 4]}, indent=2))
     frames = list(range(1, 240, 2)) if opt.mode == 'preview' else [1, 30, 59, 61, 67, 75, 91, 120, 60, 121, 153, 179, 180, 181, 211, 239, 240]
     frames_dir = out / 'frames'
     frames_dir.mkdir(exist_ok=False)

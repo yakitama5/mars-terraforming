@@ -1,5 +1,9 @@
 # プロジェクトメモリ
 
+## 2026-12-16 Scene 5 再改修
+
+ユーザーは r23 の乗員だけが揺れる振動、等速に見える上昇、分離後の往復、煙と炎の質を指摘。最新の依頼により F21 と F22 の運動も改修対象。船内はカメラを揺らす。上昇は実機資料を基に加速させ、分離後は相対運動を一方向にする。Scene 6 接続の f240 を保持。マスター未承認。
+
 ## 2026-12-15 Scene 5 r23 確認用試写
 
 [10秒試写](https://drive.google.com/file/d/1LTQEn2dMFlRsiBGkh8DUZl7ADLMmFAC3/view) ／ [比較](https://drive.google.com/file/d/1OyNMYMjSViPu2xJPuif90l_anm_dl1w5/view) ／ [境界](https://drive.google.com/file/d/14EMTKAN-5Iy2kh8HaPJJRll-9eDKVicJ/view) ／ [モデル](https://drive.google.com/file/d/1AISyujf-EN-LPLdNNcN_mnE3tn0E3yO5/view)
