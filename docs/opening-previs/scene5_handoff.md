@@ -1,6 +1,19 @@
 # Dear Mars OP Scene 5 再開ガイド
 
-**2026-12-15 再制作中**　Tripo 21点の正本移行を 2d6e911 で完了。[入力台帳](render-inputs.md) と [レビュー記録](v4-qa/s05_launch_multicut/review.md) を参照。以下の受領待ち・PASS は旧試写 pass10full の履歴。修正版の承認前にマスターを作らない。
+## 2026-12-15 Scene 5 r23 確認用試写
+
+[10秒試写](https://drive.google.com/file/d/1LTQEn2dMFlRsiBGkh8DUZl7ADLMmFAC3/view) ／ [比較](https://drive.google.com/file/d/1OyNMYMjSViPu2xJPuif90l_anm_dl1w5/view) ／ [境界](https://drive.google.com/file/d/14EMTKAN-5Iy2kh8HaPJJRll-9eDKVicJ/view) ／ [モデル](https://drive.google.com/file/d/1AISyujf-EN-LPLdNNcN_mnE3tn0E3yO5/view)
+
+ユーザーが pass10full の船内と点火の品質を不十分と評価。追加21点は受領済み。正本化 2d6e911、改修 3a117b1、db39b7f、62d7267、中間版 b2d3e34、提出版 ef32a85。F19 は新規7点と関節付き4K男女、F20 は新規5点を使用。F21・F22 の固定広角と軌道終端を維持する。F20 はマスター候補にする前に右の固定爪の当て板を見せ、金〜橙の外周と背景の明暗差を強める。試写のユーザー承認まで1080p・24fpsを描画しない。
+
+Claude Code Opus 5.5 の比較・試写判定は OK。MP4 は1280×720、12fps、120固有コマ、10秒。1倍速の AVPlayer 出力とデコード画像で検証。実時間の動画を画面上で視認する審査は未実施。ユーザー確認待ち。Drive 読み戻し SHA-256 は `4b617e8aa6d37ba140a120414540658ea936d428232f8e6910e9b64f10fb45f8`。
+
+[r23 引き継ぎ ZIP](https://drive.google.com/file/d/1GjtFP560axyeQ5hvJS5GsvPSX8H23iws/view) は Drive 読み戻しと内部135件を確認済み。SHA-256 は `86577fa7bf36b5e001fbf5b49135aecaee5b3c319353df18870d305bbff23fdb`。
+
+再開時は develop の ef32a85 以降を使用する。[正本台帳](render-inputs.md) に従いモデルを復元し、リポジトリ直下で `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256` を実行する。Tripo の GLB は ZIP 外。ZIP の qa/clamp23.py は r23 専用の配置を再現するため、配置変更時は併せて更新する。F22 の引継ぎは s05-r23-preview/endpoints_f239_f240.json を使用。旧 pass10full からの差分と審査履歴は [検証記録](v4-qa/s05_launch_multicut/review.md) を参照。
+
+### 以下は旧試写 pass10full の履歴
+
 
 `origin/develop` の `8873799` から専用 worktree とブランチ `codex/opening-scene5` を作成し、描画ソースを `95352e8` として `develop` に反映した。Terra 6.1 High が制作し、Sol 6.2 Max が比較ボードと実試写を独立レビューして PASS。1280×720・12fps・120固有コマ・10秒。Drive の実ファイルを読み戻して SHA-256 を照合し、L4 停止後のアクティブ0件を確認した。1080p・24fps マスターはユーザー承認後に描画する。 [試写を再生](https://drive.google.com/file/d/1aph_gCKrRm4RFaLsm2b3VkNQh7oYrKJa/view) ／ [絵コンテ比較](https://drive.google.com/file/d/1SnPDjUoDgQ4TpCU_bZxkZGjmBUMNNtNc/view)
 

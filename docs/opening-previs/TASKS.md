@@ -1,10 +1,19 @@
 # Dear Mars オープニングムービー制作タスク（TASKS）
 
-最終更新は 2026-12-12。制作の起点は `origin/develop`。Scene 1〜4 は採用済み。Scene 4（`s04_workshop_to_pad`）の 1080p・24fps マスターはユーザー確認済み、次は Scene 5。全編の現行尺は 101.5 秒 / 2,436 コマ。 [Scene 4 の現在地](#scene-4-の現在地)
+最終更新は 2026-12-15。制作の起点は `origin/develop`。Scene 1〜4 は採用済み。Scene 4（`s04_workshop_to_pad`）の 1080p・24fps マスターはユーザー確認済み、次は Scene 5。全編の現行尺は 101.5 秒 / 2,436 コマ。 [Scene 4 の現在地](#scene-4-の現在地)
 
 ## Scene 5 の現在地
 
-**2026-12-15 再制作中**　Tripo 21点の正本移行を 2d6e911 で完了。[入力台帳](render-inputs.md) と [レビュー記録](v4-qa/s05_launch_multicut/review.md) を参照。以下の受領待ち・PASS は旧試写 pass10full の履歴。修正版の承認前にマスターを作らない。
+### 2026-12-15 Scene 5 r23 確認用試写
+
+[10秒試写](https://drive.google.com/file/d/1LTQEn2dMFlRsiBGkh8DUZl7ADLMmFAC3/view) ／ [比較](https://drive.google.com/file/d/1OyNMYMjSViPu2xJPuif90l_anm_dl1w5/view) ／ [境界](https://drive.google.com/file/d/14EMTKAN-5Iy2kh8HaPJJRll-9eDKVicJ/view) ／ [モデル](https://drive.google.com/file/d/1AISyujf-EN-LPLdNNcN_mnE3tn0E3yO5/view)
+
+ユーザーが pass10full の船内と点火の品質を不十分と評価。追加21点は受領済み。正本化 2d6e911、改修 3a117b1、db39b7f、62d7267、中間版 b2d3e34、提出版 ef32a85。F19 は新規7点と関節付き4K男女、F20 は新規5点を使用。F21・F22 の固定広角と軌道終端を維持する。F20 はマスター候補にする前に右の固定爪の当て板を見せ、金〜橙の外周と背景の明暗差を強める。試写のユーザー承認まで1080p・24fpsを描画しない。
+
+Claude Code Opus 5.5 の比較・試写判定は OK。MP4 は1280×720、12fps、120固有コマ、10秒。1倍速の AVPlayer 出力とデコード画像で検証。実時間の動画を画面上で視認する審査は未実施。ユーザー確認待ち。Drive 読み戻し SHA-256 は `4b617e8aa6d37ba140a120414540658ea936d428232f8e6910e9b64f10fb45f8`。
+
+### 以下は旧試写 pass10full の履歴
+
 
 **全尺試写の制作記録** — `pass10full` は 1280×720・12fps・10.00秒、デコード全120コマ固有・PTS 連続。Sol 6.2 Max が同一 SHA-256 の試写を1倍速で再生し、全コマと切り替えを目視して PASS。比較ボードと試写の Drive SHA-256 を照合し、L4 は停止済み（アクティブ0件）。1080p・24fps マスターはユーザー承認後。 [試写を再生](https://drive.google.com/file/d/1aph_gCKrRm4RFaLsm2b3VkNQh7oYrKJa/view) ／ [比較ボード](https://drive.google.com/file/d/1SnPDjUoDgQ4TpCU_bZxkZGjmBUMNNtNc/view) ／ [検証記録](v4-qa/s05_launch_multicut/review.md#全尺試写の検品と保管pass10full)
 
