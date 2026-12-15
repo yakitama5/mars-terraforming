@@ -17,7 +17,7 @@ Dear Mars の OP Scene 3 を再開してください。
 - 対象は `s03_hunt_moon_sea`、絵コンテ Frame 11〜13、全編の 37.5〜45.5 秒。8.0 秒・24fps・192 コマの Block A ワンカメラを制作する。全体の尺とコマ指定は [spec.py](../../tools/previs_onecut/v4/spec.py) で確認する。
 - 絵コンテの構図・色・動きは [Part 2 の Frame 11〜14](storyboard-v4/part2_moon_workshop_launch.md) を確認する。Frame 14 は次の Scene 4 への接続基準にする。
 - Scene 2 の採用動画の最後の 1〜2 秒と最終フレームを照合する。絵コンテの Frame 10 も参照し、実際の入りは採用済み映像に合わせる。[Scene 2 採用動画](https://drive.google.com/file/d/13xR13_L9vwor8ep1e_d2rKfKjqlPPGL5/view?usp=drivesdk) · [最終フレーム](v4-qa/s02_mars_sun_savanna/scene2_last.png) · [Scene 2 上下比較](v4-qa/s02_mars_sun_savanna/compare_s02_mars_sun_savanna.jpg)
-- 実装の起点は [Scene 3 の現行コード](../../tools/previs_onecut/v4/scenes/s03_hunt_moon_sea.py)。作業範囲は Scene 3 の制作、必要な共通処理、次の Scene 4 の研究者素材の先行準備。制作基準、保護するアプリ領域と素材クレジットは [OP 制作フロー](codex_scene_workflow.md) に従う。
+- 実装の起点は [Scene 3 の現行コード](../../tools/previs_onecut/v4/scenes/s03_hunt_moon_sea.py)。作業範囲は Scene 3 の制作、必要な共通処理、次の Scene 4 の研究者素材の先行準備。制作基準、保護するアプリ領域と素材クレジットは [OP 制作フロー](TASKS.md) に従う。
 
 ## 演出と前後の接続
 

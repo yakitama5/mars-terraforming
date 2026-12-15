@@ -4,9 +4,9 @@
 
 ## Scene 4 採用版と Scene 5 の引継ぎ（2026-12-11）
 
-ユーザー採用版の [1080p・24fps 全尺](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk) は SHA-256 `29fa130459145785a592e84db9b068e90d58c2dca88343ede3c3b2b76e58a0b2`。採用版の終端原画・MP4デコード終端・endpoint・manifest は [Scene 5 引継ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk)、SHA-256 `b02911606e260e8917087eec27fc3f0f9dd577866b842ec621eed04be86af6eb`。中身のSHAとDriveメタデータを照合済み。[再開ガイド](scene5_handoff.md)。
+ユーザー採用版の [1080p・24fps 全尺](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk) は SHA-256 `29fa130459145785a592e84db9b068e90d58c2dca88343ede3c3b2b76e58a0b2`。採用版の終端原画・MP4デコード終端・endpoint・manifest は [Scene 5 引継ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk)、SHA-256 `b02911606e260e8917087eec27fc3f0f9dd577866b842ec621eed04be86af6eb`。中身のSHAとDriveメタデータを照合済み。[再開ガイド](TASKS.md)。
 
-Scene 5 用の女性・男性・F-1 4K GLB は、検索で旧個体を列挙できなかったため、台帳 SHA と一致する3点を正規フォルダへ追加保存した。取得先は [Scene 5 再開ガイド](scene5_handoff.md#素材と未解決の範囲)。旧 pass10full ではこの3点を使用した。r22 は男女のみを継続使用し、F20 は下記の5基一体型へ変更した。Colab の実読込で BaseColor・ORM は各4096×4096、Normal は各2048×2048、飛行士は各78ボーンと確認した。Scene 7・8 は従来の素材キーを使用する。 [Scene 5 検証記録](v4-qa/s05_launch_multicut/review.md)
+Scene 5 用の女性・男性・F-1 4K GLB は、検索で旧個体を列挙できなかったため、台帳 SHA と一致する3点を正規フォルダへ追加保存した。取得先は [Drive正本](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7)。旧 pass10full ではこの3点を使用した。r22 は男女のみを継続使用し、F20 は下記の5基一体型へ変更した。Colab の実読込で BaseColor・ORM は各4096×4096、Normal は各2048×2048、飛行士は各78ボーンと確認した。Scene 7・8 は従来の素材キーを使用する。 [Scene 5 検証記録](https://github.com/yakitama5/mars-terraforming/blob/1c67431/docs/opening-previs/v4-qa/s05_launch_multicut/review.md)
 
 ## Scene 4 修正後の試写（2026-12-11）
 

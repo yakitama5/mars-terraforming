@@ -8,7 +8,7 @@
 
 ### 現在地
 
-- **2026-12-11 Scene 4 ユーザー採用確定・次は Scene 5** — ユーザーが全編を確認し完成・採用を明示。採用版は [v40_11 1080p・24fps 全尺](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk)、18秒・432固有コマ、SHA-256 `29fa130459145785a592e84db9b068e90d58c2dca88343ede3c3b2b76e58a0b2`。Scene 5 は未完了で、[再開ガイド](scene5_handoff.md) と [採用終端・引継ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk) を参照する。ZIP SHA-256 `b02911606e260e8917087eec27fc3f0f9dd577866b842ec621eed04be86af6eb`。今回の Scene 5 制作・描画は未実施。
+- **2026-12-11 Scene 4 ユーザー採用確定・次は Scene 5** — ユーザーが全編を確認し完成・採用を明示。採用版は [v40_11 1080p・24fps 全尺](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk)、18秒・432固有コマ、SHA-256 `29fa130459145785a592e84db9b068e90d58c2dca88343ede3c3b2b76e58a0b2`。Scene 5 は未完了で、[再開ガイド](TASKS.md) と [採用終端・引継ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk) を参照する。ZIP SHA-256 `b02911606e260e8917087eec27fc3f0f9dd577866b842ec621eed04be86af6eb`。今回の Scene 5 制作・描画は未実施。
 
 以下は各制作時点の履歴で、確認待ち等の記述は当時の状態。最新の採用状態は上段を参照。
 
@@ -147,7 +147,7 @@ Dear Mars の OP Scene 4 を再開してください。
 - 対象は `s04_workshop_to_pad`、絵コンテ Frame 14〜18、Block A 連続ワンカメラの最終区間（現行仕様の尺・コマ指定は [spec.py](../../tools/previs_onecut/v4/spec.py) で確認する。緩やかなカメラワークに尺延長が必要な場合は Scene 2・3 と同様に `spec.py` の時間定義を更新して調整してよい）。
 - 絵コンテの構図・色・動きは [Part 2 の Frame 14〜18](storyboard-v4/part2_moon_workshop_launch.md) を確認する。Frame 18 の直後は Block B（Scene 5・Frame 19）への意図的ハードカットとなる。
 - Scene 3 の採用動画の終盤 1〜2 秒、最終フレーム、終端カメラメタデータを照合し、実際の入りは採用済み映像に合わせる。[Scene 3 採用動画](https://drive.google.com/file/d/1mSGffK7YmDaDrYrTg6KGWJx4MOvWy1H9/view?usp=drivesdk) · [Scene 3 検証記録](v4-qa/s03_hunt_moon_sea/review.md) · [最終フレーム（scene3_last.png）](v4-qa/s03_hunt_moon_sea/scene3_last.png) · [終端カメラメタデータ（endpoint.json）](v4-qa/s03_hunt_moon_sea/endpoint.json) · [S03 終端 vs Frame 14 比較](v4-qa/s03_hunt_moon_sea/compare_s03_end_vs_s04_f14.jpg)
-- 実装の起点は [Scene 4 の現行コード](../../tools/previs_onecut/v4/scenes/s04_workshop_to_pad.py)。作業範囲は Scene 4 の制作、必要な共通処理、次の Scene 5 向け極近素材の先行準備。制作基準、保護するアプリ領域と素材クレジットは [OP 制作フロー](codex_scene_workflow.md) に従う。
+- 実装の起点は [Scene 4 の現行コード](../../tools/previs_onecut/v4/scenes/s04_workshop_to_pad.py)。作業範囲は Scene 4 の制作、必要な共通処理、次の Scene 5 向け極近素材の先行準備。制作基準、保護するアプリ領域と素材クレジットは [OP 制作フロー](TASKS.md) に従う。
 
 ## 演出と前後の接続
 

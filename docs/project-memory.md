@@ -2,11 +2,11 @@
 
 ## 2026-12-16 Scene 5 新構成
 
-旧試写は船内、炎と煙、質量感、地形にユーザー不満。既存素材を再利用して[6カット版](opening-previs/scene5_six_cuts.md)へ移行。途中記録と検証出力は重複を省き約9割削減を目標にする。旧履歴は1c67431。
+旧試写は船内、炎と煙、質量感、地形にユーザー不満。既存素材を再利用して[6カット版](opening-previs/TASKS.md)へ移行。途中記録と検証出力は重複を省き約9割削減を目標にする。旧履歴は1c67431。OPの現在地はTASKSに集約し、手順はリポジトリの .agents/skills を正本として3ツールで共有する。
 
 ## 2026-12-11 — Scene 4 ユーザー採用・Scene 5へ引継
 
-ユーザーは `v40_11_master1` の全編を確認し「これでScene 4は完成でOK」と明示。今回の1080p版を採用版として develop と Drive に反映し、Scene 5 は別セッションで扱う。[採用全尺](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk) ／ [Scene 5 再開ガイド](opening-previs/scene5_handoff.md) ／ [引継ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk)。Scene 5 には未承認の仮版コードと4K準備素材があり、制作は始めていない。
+ユーザーは `v40_11_master1` の全編を確認し「これでScene 4は完成でOK」と明示。今回の1080p版を採用版として develop と Drive に反映し、Scene 5 は別セッションで扱う。[採用全尺](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk) ／ [Scene 5 再開ガイド](opening-previs/TASKS.md) ／ [引継ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk)。Scene 5 には未承認の仮版コードと4K準備素材があり、制作は始めていない。
 
 ## 2026-12-11 — 承認済み鉛筆動作の全尺マスター完成時の記録
 
@@ -139,7 +139,7 @@
 ## 2026-12-07: OP Scene 3 採用確定（緩速化 v2: 14.0 秒 / 336 コマ）& Scene 4 研究者 4K PBR 準備完了・`develop` 反映
 
 - `origin/develop`（`d78ebdf7f9bca72b73e15821f71939d50a23f313`）起点の専用 worktree（`codex/opening-scene3`）で、Scene 4 先行準備と Scene 3（Frame 11〜13、37.5〜51.5 秒、全編現行尺 95.5 秒 / 2,292 コマ）を完了・採用し、`develop` へ反映した。詳細は [Scene 3 検証記録](opening-previs/v4-qa/s03_hunt_moon_sea/review.md) と [TASKS.md](opening-previs/TASKS.md) を参照。
-- **ユーザー方針の反映（Scene 4 以降の試写ルール）**: 2026-12-07 ユーザー確定により、**Scene 4 以降はユーザーの確認・承認が出るまで `1080p × 24fps` マスターを作成しない**。確認用の通し試写は **`720p × 12fps`（`previs_12fps`）** で提出し、ユーザー承認後に `1080p × 24fps` 本描画を行う（[codex_scene_workflow.md](opening-previs/codex_scene_workflow.md)・[scene4_handoff.md](opening-previs/scene4_handoff.md)・[TASKS.md](opening-previs/TASKS.md) に明記済み）。
+- **ユーザー方針の反映（Scene 4 以降の試写ルール）**: 2026-12-07 ユーザー確定により、**Scene 4 以降はユーザーの確認・承認が出るまで `1080p × 24fps` マスターを作成しない**。確認用の通し試写は **`720p × 12fps`（`previs_12fps`）** で提出し、ユーザー承認後に `1080p × 24fps` 本描画を行う（[TASKS.md](opening-previs/TASKS.md)・[scene4_handoff.md](opening-previs/scene4_handoff.md)・[TASKS.md](opening-previs/TASKS.md) に明記済み）。
 - **ユーザー方針の反映（緩速化 v2）**: 初版 8.0 秒（192 コマ）の見た目・構図は合格としつつ、ユーザー要望「全体のカメラ動作・夜になる速度・満月からの引き速度をもっとゆっくりに」を受けて **14.0 秒（336 コマ）** へ拡張（夜移行 約 2.4 倍・パン/ズーム 約 1.5〜1.7 倍・満月からの海面引き 約 1.7〜1.9 倍緩速化）。今後の Scene 4 以降もこの落ち着いた映画的ペースを基準とする。
 - **Scene 4 研究者 4K PBR（`char_von_braun_4k.glb`）**: 既存 `char_von_braun.glb` を無改変保全しつつ Tripo Studio MCP で 4K BaseColor/ORM を生成・差し替え。glTF バイナリおよび JSON（`accessors/meshes/skins/nodes`）・78 ボーン・法線の完全一致と前腕素肌の縞解消を検証し、Frame 15/16・寄り比較で `claude-opus-5-5` の **`PASS`** を取得した。
 - **Scene 3（`s03_hunt_moon_sea`）**: Scene 2 終端からアクション・草原・空を連続接続（1080p 実測で空 SSIM `0.9664`・中央積雲 SSIM `0.9667`・平均輝度差 `-0.0015`）。`claude-opus-5-5` の R1→R2→R3 および v2 緩速ゲート全 4 項目 `PASS` を経て、Colab T4 で 1080p クリーン版（`dear_mars_scene3_1080p_24fps_clean.mp4`、固有 336/336 コマ、SHA-256 `df7b3d83...`）を描画・検品した。Colab セッションは終了しアクティブ 0 件を確認済み。
@@ -154,7 +154,7 @@
 
 ## 2026-12-03 OP の追加造形に Forma を採用
 
-- ユーザー決定により、OP のローカル追加造形に Forma v0.4.2 を採用し、Codex と Antigravity のユーザーレベルに公式 `forma` Skill を登録した。Blender への受け渡しは [OP 制作フロー](opening-previs/codex_scene_workflow.md) を参照。
+- ユーザー決定により、OP のローカル追加造形に Forma v0.4.2 を採用し、Codex と Antigravity のユーザーレベルに公式 `forma` Skill を登録した。Blender への受け渡しは [OP 制作フロー](opening-previs/TASKS.md) を参照。
 - Mac のネイティブ版で取付金具の生成、4 面プレビュー、GLB 再読込を確認した。既存の Tripo 製 AURORA GLB は形状を読み込めたが非多様体のため厳密検査に失敗した。追加部品はショットに組み込む際に Blender で取り付け位置と材質を検品する。
 
 ## 2026-12-03: OP Scene 1 採用版確定（Pass 41＋AURORA Look-Dev＆ESO天の川合流）

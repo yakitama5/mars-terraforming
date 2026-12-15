@@ -11,7 +11,8 @@
   `lib/infrastructure`、画面は `lib/presentation`、Scene は `lib/rendering`。
 - 数値の調整は `lib/domain/game_content.dart`。描画・UIに進行計算を複製しない。
 - OP のローカル追加造形には Forma を使い、ユーザーレベルの `forma` Skill を参照する。
-  Codex と Antigravity 共通の手順は [OP 制作フロー](docs/opening-previs/codex_scene_workflow.md) に従う。
+  OP は [現在地](docs/opening-previs/TASKS.md) と [.agents/skills](.agents/skills) の該当手順を参照する。
+  Claude Code と Antigravity のリンク先は共通。編集は AGENTS.md と .agents/skills で行う。
 - 変更に応じて `bash tools/check.sh` と必要なiOS検証を実行する。
 - 時間、保存、反復の変更では一括/分割、再起動、二重付与、時計前後退、
   異常終了を重点的にテストする。
