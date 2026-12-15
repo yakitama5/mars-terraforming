@@ -115,3 +115,12 @@ python3 tools/previs_onecut/v4/colab_bundle_v4.py code --scene s02_mars_sun_sava
 `tools/previs_onecut/colab/bootstrap_mpfb.sh` が MPFB 本体、MakeHuman の CC0 アセット、skins02 を SHA-256 固定で
 `/content/v4_env_cache/mpfb` に取得する（URL と SHA-256 は同スクリプト冒頭にある）。`run_scene_colab_cli.sh` が自動実行する。
 クレジット: MPFB (MakeHuman Community)、MakeHuman system assets (CC0)。`S04_CHARACTER=tripo` で従来の Tripo 人物に戻せる。
+
+## 2026-12-15 Scene 5 追加素材
+
+[受け渡し](https://drive.google.com/drive/folders/1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt) の FBX 21点と JPEG 103点（計482,783,222 bytes）を保持。[原本一覧](s05-tripo/sources.tsv) にパス・ID・容量・画素数・SHA-256、[変換一覧](s05-tripo/models.json) に Blender 座標での境界・寸法・原点・回転・面数・UV層・カスタム法線・材質・画像接続と GLB の容量・SHA-256 を記録した。
+[モデル比較ボード](https://drive.google.com/file/d/1AISyujf-EN-LPLdNNcN_mnE3tn0E3yO5/view) は各素材を斜め前後から撮影。旧版の男女・ベルも比較用に収録。
+
+Blender 5.0.1 の FBX インポート後、外部画像の解決を確認し、glTF 2.0 GLB に出力。色・法線・金属度と粗さの合成画像を内蔵し、全メッシュの NORMAL と TEXCOORD_0 を検査した。寸法は正規化単位。正本は [Drive](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7) と tools/previs_onecut/assets/tripo_blender/ の s05_*.glb。既存66件を維持。追加男女は単一メッシュの立像。rocket_engines_f1 は下端の頂点を投影して5開口を確認した一体型で、配置は1個とする。
+
+Drive 正本の新規21件を再取得して SHA-256 一致。既存分を含む87件で shasum -a 256 -c docs/opening-previs/tripo_blender.sha256 に成功。Drive の相対パス版台帳と確認ボードも読み戻し一致。試写は未承認。
