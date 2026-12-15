@@ -4,6 +4,12 @@
 
 ユーザーは r23 の乗員だけが揺れる振動、等速に見える上昇、分離後の往復、煙と炎の質を指摘。最新の依頼により F21 と F22 の運動も改修対象。船内はカメラを揺らす。上昇は実機資料を基に加速させ、分離後は相対運動を一方向にする。Scene 6 接続の f240 を保持。マスター未承認。
 
+## 2026-12-16 Scene 5 r27 動作改修版
+
+[確認用 MP4](https://drive.google.com/file/d/1T92mOxRni8_xWs3s0CXqcX5kSKtmL7aT/view) ／ [v4・r23・r27 比較](https://drive.google.com/file/d/17yCjxCmNNgiM0wCdnj691d0nSeHrgdpy/view)。描画コードは 6cb4b29。船内はカメラ振動、F20 は発光・色補正と蒸気の重なり、F21 は質量変化を伴う離床と煙、F22 は回頭後の慣性飛行に更新。F21 は5倍、F22 は4倍に時間圧縮。f240 のカメラと機体は r23 と同一。f239 は新しい速度に合わせて変更。Scene 6 へは s05-r27-preview/endpoints_f239_f240.json を渡す。ユーザー承認までマスターを描かない。
+
+Claude Code Opus 5.5 は比較・動画とも試写に条件付き OK。画面なしの AVPlayer で1倍速再生、120枚取得、欠落0。全120枚のシート、原寸12枚、上昇30枚、追跡データを審査。実時間の連続目視は未実施。船内振動の体感、F19 と F20 で点火の瞬間を重ねる編集、F21 の広角での視認性と炎の長さ、F22 の回頭後の姿勢・LM 脚の表現が確認事項。以下の r23 は旧版。
+
 ## 2026-12-15 Scene 5 r23 確認用試写
 
 [10秒試写](https://drive.google.com/file/d/1LTQEn2dMFlRsiBGkh8DUZl7ADLMmFAC3/view) ／ [比較](https://drive.google.com/file/d/1OyNMYMjSViPu2xJPuif90l_anm_dl1w5/view) ／ [境界](https://drive.google.com/file/d/14EMTKAN-5Iy2kh8HaPJJRll-9eDKVicJ/view) ／ [モデル](https://drive.google.com/file/d/1AISyujf-EN-LPLdNNcN_mnE3tn0E3yO5/view)

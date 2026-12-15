@@ -1,8 +1,14 @@
 # Dear Mars オープニングムービー制作タスク（TASKS）
 
-最終更新は 2026-12-15。制作の起点は `origin/develop`。Scene 1〜4 は採用済み。Scene 4（`s04_workshop_to_pad`）の 1080p・24fps マスターはユーザー確認済み、次は Scene 5。全編の現行尺は 101.5 秒 / 2,436 コマ。 [Scene 4 の現在地](#scene-4-の現在地)
+最終更新は 2026-12-16。制作の起点は `origin/develop`。Scene 1〜4 は採用済み。Scene 4（`s04_workshop_to_pad`）の 1080p・24fps マスターはユーザー確認済み、次は Scene 5。全編の現行尺は 101.5 秒 / 2,436 コマ。 [Scene 4 の現在地](#scene-4-の現在地)
 
 ## Scene 5 の現在地
+
+### 2026-12-16 Scene 5 r27 動作改修版
+
+[確認用 MP4](https://drive.google.com/file/d/1T92mOxRni8_xWs3s0CXqcX5kSKtmL7aT/view) ／ [v4・r23・r27 比較](https://drive.google.com/file/d/17yCjxCmNNgiM0wCdnj691d0nSeHrgdpy/view)。描画コードは 6cb4b29。船内はカメラ振動、F20 は発光・色補正と蒸気の重なり、F21 は質量変化を伴う離床と煙、F22 は回頭後の慣性飛行に更新。F21 は5倍、F22 は4倍に時間圧縮。f240 のカメラと機体は r23 と同一。f239 は新しい速度に合わせて変更。Scene 6 へは s05-r27-preview/endpoints_f239_f240.json を渡す。ユーザー承認までマスターを描かない。
+
+Claude Code Opus 5.5 は比較・動画とも試写に条件付き OK。画面なしの AVPlayer で1倍速再生、120枚取得、欠落0。全120枚のシート、原寸12枚、上昇30枚、追跡データを審査。実時間の連続目視は未実施。船内振動の体感、F19 と F20 で点火の瞬間を重ねる編集、F21 の広角での視認性と炎の長さ、F22 の回頭後の姿勢・LM 脚の表現が確認事項。以下の r23 は旧版。
 
 ### 2026-12-15 Scene 5 r23 確認用試写
 

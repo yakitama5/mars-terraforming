@@ -140,3 +140,15 @@ r23 は全120枚を PyAV と FFmpeg でデコード。PTS は n/12、固有120�
 - F21 は [NASA の Saturn V 概数](https://www.nasa.gov/history/50-years-ago-apollo-8-you-are-go-for-tli/) から推力750万 lbf、質量650万 lb、消費13米トン/秒を採用。[Apollo 11 上昇表](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11d_Ascent_Phase.htm) の離床速度1.5 ft/sから開始。推力を時刻ごとの質量で割り重力を引き、240 Hz で積分。空気抵抗と推力変動を省いた演出用近似。実時間の5倍で表示。実測軌道の再現ではない。
 - [Apollo 11 の飛行計画資料 p.122](https://www.ibiblio.org/apollo/NARA-SW/TheApollo11Adventure.pdf#page=122) では結合機のばねによる射出後、短い RCS 並進を含めた計画値が1.2 ft/s。F22 はその後を描き、相対速度の目安に0.366 m/sを採用。演出上の重心追尾と4倍の時間圧縮、接続先からの逆算。主機の連続噴射を削除した。
 - [NASA の冷却水と蒸気の解説](https://www.nasa.gov/wp-content/uploads/2021/09/a-1_test_stand_v1.pdf) を参考に噴流、地表の膨張する蒸気、照り返しを別に制御。流体計算の代わりに時間変化するノイズとボリュームを使用。
+
+r24 は蒸気が左右対称な球状になり、r25 は噴煙の縁をノイズで侵食。r26 は点火時の空の暗転を抑え、r27 は地球の大気と離床時の煙量を調整。F20 は低い仰角から空が見える演出。F22 は回頭後として構成した。実際の抽出直後と異なる姿勢、LM の脚と取付角は接続を優先して維持している。
+
+- Blender 座標を24fpsで検証。F21 は 59/24×5 秒間に133.96 m上昇。二階差分は1.52〜2.08 m/s²。F22 の結合機と段のルート間距離は12.96〜16.55 mで全区間単調増加。f240 の記録は r23 と同一。
+- FFmpeg と PyAV の全コマ検査で1280×720、12fps、10.000秒、120固有コマ、連続PTS。0始まりの30/60/90でカット。OpenCV で MP4 を追跡し、F19 の0.5秒以降における計器盤とヘルメットの隣接変位の相関は水平0.932、垂直0.977。F21 の移動量は5コマごとの累積で0/5/19/41/72/112 px、最終151 px。F22 は CSM が右28・上31 px、S-IVB が左31・下36 px。反転なし。
+- キーフレームと全尺のコード・Forma 9点、正本とZIPと実読込19点を照合。L4 停止後 No active sessions。Drive 読み戻しで比較と MP4 が一致。MP4 SHA-256 は 0633241a38bfd97aa7c3d6e28604122447adecfcac49044b507edb3c5275f28d。OP 限定のため Flutter・iOS は未検証。
+
+## 2026-12-16 Scene 5 r27 動作改修版
+
+[確認用 MP4](https://drive.google.com/file/d/1T92mOxRni8_xWs3s0CXqcX5kSKtmL7aT/view) ／ [v4・r23・r27 比較](https://drive.google.com/file/d/17yCjxCmNNgiM0wCdnj691d0nSeHrgdpy/view)。描画コードは 6cb4b29。船内はカメラ振動、F20 は発光・色補正と蒸気の重なり、F21 は質量変化を伴う離床と煙、F22 は回頭後の慣性飛行に更新。F21 は5倍、F22 は4倍に時間圧縮。f240 のカメラと機体は r23 と同一。f239 は新しい速度に合わせて変更。Scene 6 へは s05-r27-preview/endpoints_f239_f240.json を渡す。ユーザー承認までマスターを描かない。
+
+Claude Code Opus 5.5 は比較・動画とも試写に条件付き OK。画面なしの AVPlayer で1倍速再生、120枚取得、欠落0。全120枚のシート、原寸12枚、上昇30枚、追跡データを審査。実時間の連続目視は未実施。船内振動の体感、F19 と F20 で点火の瞬間を重ねる編集、F21 の広角での視認性と炎の長さ、F22 の回頭後の姿勢・LM 脚の表現が確認事項。
