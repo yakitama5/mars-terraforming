@@ -4,7 +4,7 @@
 
 旧試写は船内、炎と煙、質量感、地形にユーザー不満。既存素材を再利用して[6カット版](opening-previs/TASKS.md)へ移行。途中記録と検証出力は重複を省き約9割削減を目標にする。旧履歴は1c67431。OPの現在地はTASKSに集約し、手順はリポジトリの .agents/skills を正本として3ツールで共有する。
 
-- **追加方針（2026-12-16）**: 新規3Dモデルは **Tripo Max（HD v3.5・約30万ポリゴン・8K PBR・Blender向け内蔵FBX）** での生成を許可（GLB は `EXT_meshopt_compression` により Blender 4.5 非対応のため FBX 採用）。地球・海岸は NASA 8K 高精細衛星画像＋記事（sititou70）＆ボリューム大気方式を利用。単純な Colab 描画待機は軽量サブエージェント委譲可。**`r27`** でユーザー全6点（船内窓炎主照明・クランプ接地・12本個別サーチライト＆繊細夜明け空・ソニックブーム＆夕日海反射・Cut 5 Tripo 8K 復元・Cut 6 謎の線撤去＆NASA大陸/ボリューム大気）を反映し、`develop` へ反映・Colab L4 停止完了。Opus 5.5 厳格レビューは `r27` で **FAIL（0/6 PASS）** 継続のため、次方針（現行調整か OpenVDB 流体/追加アセット導入か）をユーザー確認待ち（動画は未制作）。
+- **追加方針（2026-12-16）**: 新規3Dモデルは **Tripo Max（HD v3.5・約30万ポリゴン・8K PBR・Blender向け内蔵FBX）** での生成を許可（GLB は `EXT_meshopt_compression` により Blender 4.5 非対応のため FBX 採用）。地球・海岸は NASA 8K 高精細衛星画像＋記事（sititou70）＆ボリューム大気方式を利用。単純な Colab 描画待機は軽量サブエージェント委譲可。**`r28`→`r29`→`r30`** で昼間自然光フィル（Cut 1）、Mantaflow OpenVDB＋濡れコンクリート床＋太い炎柱（Cut 2）、明暗分離＋暖色逆光煙（Cut 3）、深紺〜夕日グラデーション＋実海面（Cut 4）、NASA 2176×3416 ケープカナベラル衛星曲率投影＋4K F-1（Cut 5）、広い分離隙間＋昼側 Blue Marble＋8K 雲（Cut 6）を反映し、`develop` 反映・Colab L4 停止完了。Opus 5.5 厳格レビューは `r30` で **PASS 1/6（Cut 1 合格、Cut 2〜6 FAIL）** に前進。次は [r30比較ボード](opening-previs/v4-qa/s05_step_a/r30/compare_board.png) のユーザー確認と、Cut 3〜6 の高精細機体刷新および残り指摘点の改修方針待ち（動画は未制作）。
 
 ## 2026-12-11 — Scene 4 ユーザー採用・Scene 5へ引継
 
