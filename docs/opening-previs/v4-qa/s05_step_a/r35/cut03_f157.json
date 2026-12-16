@@ -34,22 +34,23 @@
   "delta_px": {
     "nose": [
       0.0,
-      0.0
+      -0.0
     ],
     "bells": [
       0.0,
-      7.8
+      8.1
     ],
     "tower_top": [
       14.0,
-      -27.2
+      -27.0
     ],
     "lox": [
-      235.2,
-      35.2
+      64.1,
+      17.3
     ]
   },
   "verified_assets": {
+    "s05_saturn_v_full_8k.fbx": "d283c9c89b630e2941b299c24e53ec10cb27bc5ec46591581326c21179fe6ae6",
     "s05_searchlight_array.glb": "e82d23457f284a67ddd5c4b7ffbb76b8dd9ed6f94158293c5e8a6fef840300df",
     "s05_lox_tank.glb": "6a379c31fa0ce360f986969d9b710b40a3209951c4ceb5d25d5ed67b147a9e0f"
   },

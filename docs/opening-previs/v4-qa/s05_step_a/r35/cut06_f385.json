@@ -27,18 +27,19 @@
   "delta_px": {
     "nose": [
       0.0,
-      -0.0
+      0.0
     ],
     "spent_rim": [
-      -93.2,
-      50.8
+      228.8,
+      -114.7
     ],
     "earth_limb": [
-      -34.8,
-      -8.4
+      -31.1,
+      -10.4
     ]
   },
   "verified_assets": {
+    "s05_saturn_v_full_8k.fbx": "d283c9c89b630e2941b299c24e53ec10cb27bc5ec46591581326c21179fe6ae6",
     "earth_day_8k.jpg": "88ab060b6e7d241cfc590c69f528fab2b3247b738d40124cb590999a6fe44abc",
     "earth_clouds_8k.jpg": "c792eca228989d36ebb45d3ea6ff1198be5e21a25d70d2fbcb2124ffd14ba7f5"
   },

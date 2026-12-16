@@ -4,15 +4,16 @@ Scene 1〜4採用済み。次はScene 5の6セット実装と静止画比較。�
 ## Scene 5 の現在地
 添付6枚を順に再現。標準17.5秒（24fps・420コマ）。独立6セット実装（`tools/previs_onecut/v4/s05_step_a_cuts.py` / `run_s05_step_a_colab.sh`）で `s05_step_a.py` の `plan`・`configure_camera`・`render_still` を利用。旧4カットと全編specは維持。動画は未制作（構図承認後）。
 
-- **Step A 描画（`r30`）**: Colab L4、Blender 4.5.18 LTS、Cycles GPU（CUDA）、OptiXデノイズ、48 samples、1280×720 で全6カット描画・`s05_step_a_board.py` 比較ボード生成済み（中間 `r01`〜`r29` は削除済み）。Colab セッション停止確認済み（`No active sessions found on server.`）。成果物: [r30比較ボード](v4-qa/s05_step_a/r30/compare_board.png)
-  - Cut 1（ユーザー呼称 Cut02 `cabin`）: 窓炎主照明＋弱めの昼間自然光フィル（`Cabin_DaylightWindow`）を反映し、**Opus 5.5 条件付き PASS** 達成（`male_visor [-6.8, 43.2]` / `flash [-49.6, 26.1]` / `grip [-194.5, 74.1]`）。
-  - Cut 2（ユーザー呼称 Cut03 `trench`）: 高精細濡れコンクリート床＋Blender 4.5 Mantaflow OpenVDB（f80〜101直接ベイク）＋5基の太い白熱炎柱＆床衝突火球・湧き上がり蒸気（最大 `32.6px`）。残課題: 下半分の露出過多・白飛び抑制と茶灰色の横広がり煙層追加。
-  - Cut 3（ユーザー呼称 Cut04 `tower`）: ワールド環境光の分離（`IsCameraRay`）による真の明暗コントラスト＋火炎バウンス光のボリューム散乱有効化で煙を暖色逆光化（`bells [0, 7.8]` / `tower_top [14.0, -27.2]`）。残課題: 地面奥の黒帯解消、サーチライト光筋起点と灯体位置の完全一致、球形 LOX タンク再配置（`lox [235.2, 35.2]`）。
-  - Cut 4（ユーザー呼称 Cut05 `ascent`）: 深いコバルト〜夕日グラデーション＋2段ソニックブーム衝撃波コーン＋実海面の太陽反射＋深い影付き積雲（最大 `4.5px`）。残課題: 空と海の水平境界を大気ヘイズでなじませ、海面鏡面反射と雲底の平坦さを緩和。
-  - Cut 5（ユーザー呼称 Cut06 `onboard`）: 強魚眼（`-0.26`）＋4K F-1 クラスター接続＋2176×3416 NASA ケープカナベラル衛星写真の正縦横比曲率投影＋大気ヘイズ（`pad [-10.4, 1.4]` / `horizon [-11.9, -23.5]`）。残課題: 胴体パネル凹凸・台形フィン造形強化と地表上の白い雲層の視認性向上。
-  - Cut 6（ユーザー呼称 Cut07 `separation`）: 広い黒宇宙の分離隙間＋段間リング＆5基 J-2 露出＋昼側 Blue Marble＋8K 浮遊雲＋単一ボリューム大気（`earth_limb [-34.8, -8.4]` / `spent_rim [-93.2, 50.8]`）。残課題: 陸地の緑彩度低減、分離部の破片・ガス量感強化。
-- **独立検品（Claude Opus 5.5 `effort=high`）**: **PASS 1 / 6（Cut 1 条件付き PASS、Cut 2〜6 FAIL）**。共通の最大要因として、Cut 3〜6 で採用している Scene 4 手続き生成ヒーロー機体がアップ/引きでローポリに見えている点が指摘された。
-- **次の判断**: [r30比較ボード](v4-qa/s05_step_a/r30/compare_board.png) をユーザー確認し、①Cut 3〜6 の機体を新規 Tripo Max 8K 高精細 Saturn V（または既存 Scene 4 モデルのディテール大幅強化）へ差し替えるか、②上記カット別の露出・境界・雲・緑彩度のみを `r31` で仕上げるか判断待ち（動画は構図承認まで未制作）。
+- **Step A 描画（`r35`）**: Colab L4、Blender 4.5.18 LTS、Cycles GPU（CUDA）、OptiXデノイズ、48 samples、1280×720 で全6カット描画・`s05_step_a_board.py` 比較ボード生成済み（中間 `r01`〜`r34` は削除済み）。Colab セッション停止確認済み（`No active sessions found on server.`）。成果物: [r35比較ボード](v4-qa/s05_step_a/r35/compare_board.png)
+  - **新規 Tripo Max 8K PBR Saturn V（4工程目視レビュー合格）**: [previs-tripo-hd-asset/SKILL.md](../../.agents/skills/previs-tripo-hd-asset/SKILL.md) の4工程（HD v3.5 25万ポリゴン → 8Kテクスチャ → PBR → 8K embedded FBX）に従い生成した `s05_saturn_v_full_8k.fbx`（17.5MB）を Cut 3〜6（ユーザー呼称 Cut04〜07）の全屋外ロケットへ適用・SHA 検証済み。
+  - Cut 1（ユーザー呼称 Cut02 `cabin`）: 右手前腕 `R` 切替で胸貫通を解消＋自然光アンビエント強化＋右壁パネル/配管追加＋窓の画角内寄せ。残課題（FAIL）: 奥の男性飛行士の単一複合マテリアル（バイザーマスク接続済み）への白スーツ補正条件がスキップされたため茶色寄りに見える点と、窓外の炎形状プレート化。
+  - Cut 2（ユーザー呼称 Cut03 `trench`）: 5基 F-1 ノズル内部奥の橙発光＋ノズル直結5炎柱＋`z=-6.2` 濡れコンクリート床＋床衝突スプラッシュ＆低位置爆煙。残課題（FAIL）: 各ノズル直下の高輝度黄白芯強化と左右下からの煙壁による背景グレー空の遮蔽・黒締め。
+  - Cut 3（ユーザー呼称 Cut04 `tower`）: **Opus 5.5 PASS**（新 Tripo 8K Saturn V＋風になびく白クリーム蒸気＋鉄骨Xトラス発射台＋灯体起点12本サーチライト＋赤スイングアーム5本＋球形 LOX タンク）。
+  - Cut 4（ユーザー呼称 Cut05 `ascent`）: 新 Tripo 8K Saturn V＋薄い円錐傘ベイパーコーン＋細く引き締めた斜め煙柱＋曲率地球海面（R=140km）＋立体積雲と右下海面ギャップ。残課題（FAIL）: 雲海の壁感緩和と右下海岸線・海面のさらなる露出、炎芯延長。
+  - Cut 5（ユーザー呼称 Cut06 `onboard`）: 新 Tripo 8K Saturn V＋2176×3416 NASA 衛星写真の曲率投影＋立体積雲（`r33` で PASS、縮尺再調整後の `r35` では海岸線・海面の露出不足で FAIL）。
+  - Cut 6（ユーザー呼称 Cut07 `separation`）: **Opus 5.5 PASS**（新 Tripo 8K Saturn V の段間分割＋広い黒宇宙隙間＋J-2青白点火＆アレッジ噴射＋熱帯大西洋の青い地球＆8K雲＆レイリー大気）。
+- **独立検品（Claude Opus 5.5 `effort=high`）**: **`r35` で PASS 2 / 6（Cut 3・Cut 6 PASS、Cut 1・2・4・5 FAIL）**。
+- **次の判断**: [r35比較ボード](v4-qa/s05_step_a/r35/compare_board.png) をユーザー確認のうえ、①`r36` で残り4カット（Cut 1 奥の白スーツ＆窓炎プレート、Cut 2 煙壁＆黄白芯、Cut 4 雲海切れ間＆炎延長、Cut 5 `r33` 合格版の海岸線露出バランス復帰＋高精細化）を詰めて 6/6 PASS を目指すか、②現行で許容するカットを確定して対象を絞るか判断待ち（動画は構図承認まで未制作）。
 
 |画|代表|構図と光|
 |---|---|---|

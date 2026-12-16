@@ -4,7 +4,7 @@
 
 旧試写は船内、炎と煙、質量感、地形にユーザー不満。既存素材を再利用して[6カット版](opening-previs/TASKS.md)へ移行。途中記録と検証出力は重複を省き約9割削減を目標にする。旧履歴は1c67431。OPの現在地はTASKSに集約し、手順はリポジトリの .agents/skills を正本として3ツールで共有する。
 
-- **追加方針（2026-12-16）**: 新規3Dモデルは **Tripo Max（HD v3.5・約30万ポリゴン・8K PBR・Blender向け内蔵FBX）** での生成を許可（GLB は `EXT_meshopt_compression` により Blender 4.5 非対応のため FBX 採用）。地球・海岸は NASA 8K 高精細衛星画像＋記事（sititou70）＆ボリューム大気方式を利用。単純な Colab 描画待機は軽量サブエージェント委譲可。**`r28`→`r29`→`r30`** で昼間自然光フィル（Cut 1）、Mantaflow OpenVDB＋濡れコンクリート床＋太い炎柱（Cut 2）、明暗分離＋暖色逆光煙（Cut 3）、深紺〜夕日グラデーション＋実海面（Cut 4）、NASA 2176×3416 ケープカナベラル衛星曲率投影＋4K F-1（Cut 5）、広い分離隙間＋昼側 Blue Marble＋8K 雲（Cut 6）を反映し、`develop` 反映・Colab L4 停止完了。Opus 5.5 厳格レビューは `r30` で **PASS 1/6（Cut 1 合格、Cut 2〜6 FAIL）** に前進。次は [r30比較ボード](opening-previs/v4-qa/s05_step_a/r30/compare_board.png) のユーザー確認と、Cut 3〜6 の高精細機体刷新および残り指摘点の改修方針待ち（動画は未制作）。
+- **追加方針（2026-12-16）**: 新規3Dモデルは **Tripo Max 4工程（HD v3.5 20〜25万ポリゴン → 8Kテクスチャ → PBR → 8K embedded FBX、各工程目視レビュー必須）** を `.agents/skills/previs-tripo-hd-asset/SKILL.md` へ定義し、4工程合格した新規 Saturn V（`s05_saturn_v_full_8k.fbx`）を Cut 3〜6 へ統合。`r31`〜`r35` の改善ループにより **Opus 5.5 厳格レビューは PASS 2/6（Cut 3 `tower`・Cut 6 `separation` 合格、中間 `r33` では Cut 5 `onboard` も合格）** へ前進し、`develop` 反映・Colab L4 停止完了。次は [r35比較ボード](opening-previs/v4-qa/s05_step_a/r35/compare_board.png) のユーザー確認と、残り4カット（Cut 1・2・4・5）の `r36` 追い込み方針待ち（動画は未制作）。
 
 ## 2026-12-11 — Scene 4 ユーザー採用・Scene 5へ引継
 

@@ -26,10 +26,12 @@
       -0.0
     ],
     "bells": [
-      -3.2,
-      4.5
+      -0.2,
+      2.0
     ]
   },
-  "verified_assets": {},
+  "verified_assets": {
+    "s05_saturn_v_full_8k.fbx": "d283c9c89b630e2941b299c24e53ec10cb27bc5ec46591581326c21179fe6ae6"
+  },
   "blender_version": "4.5.18 LTS"
 }
