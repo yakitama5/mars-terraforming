@@ -1274,32 +1274,15 @@ def build_cut01_cabin(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
 
     lib.place("window_frame", 0.56, (win_center.x - 0.02, win_center.y, win_center.z - 0.27), (0.0, -18.0, 114.0))
 
-    # Structural mounting struts bolting the overhead & rear breaker panels cleanly into the curved hull ribs (ZERO floating panels!)
-    for st_x, st_y in ((-0.32, 1.10), (0.30, 1.06), (0.72, 0.80)):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(st_x, st_y, 1.86))
-        strut = bpy.context.active_object
-        strut.scale = (0.055, 0.055, 0.48)
-        strut.data.materials.append(mat_rib)
-    # Real 3D blazing fiery flame burst RIGHT against the outside of the cockpit window glass (vivid flame tongues visible in pane!)
-    mat_win_fire = make_continuous_plume_mat(
-        "Cabin_OutsideFireVol",
-        density=3.6,
-        color=(0.35, 0.16, 0.08),
-        noise_scale=7.8,
-        anisotropy=0.58,
-        fire_length_z=0.96,
-        fire_strength=16.0,
-        is_fire_only=False,
-        shadow_density_mult=0.22,
-        taper_ratio=0.58,
-    )
-    bpy.ops.mesh.primitive_cone_add(vertices=28, radius1=0.68, radius2=0.40, depth=1.15, location=(win_center.x + 0.28, win_center.y + 0.02, win_center.z + 0.04))
-    wfire = bpy.context.active_object
-    wfire.rotation_euler = (math.radians(-18.0), math.radians(24.0), 0.0)
-    wfire.data.materials.append(mat_win_fire)
+    # Solid ribbed overhead bulkhead backing directly behind the slanted breaker panels (ZERO floating panels!)
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.05, 1.22, 1.68))
+    obulk = bpy.context.active_object
+    obulk.scale = (2.3, 0.16, 0.92)
+    obulk.rotation_euler = (math.radians(-18.0), 0.0, 0.0)
+    obulk.data.materials.append(mat_hull)
 
-    # High-contrast crimson-to-gold turbulent flame backdrop (emission=2.8 -> crisp orange flame tongues, ZERO beige blowout!)
-    bpy.ops.mesh.primitive_plane_add(size=1.8, location=(win_center.x + 0.82, win_center.y + 0.08, win_center.z + 0.04))
+    # High-contrast roaring crimson-to-gold turbulent flame backdrop directly outside window glass (crisp jagged flame tongues, ZERO orange blur!)
+    bpy.ops.mesh.primitive_plane_add(size=1.8, location=(win_center.x + 0.45, win_center.y + 0.05, win_center.z + 0.02))
     wback = bpy.context.active_object
     wback.rotation_euler = (math.radians(-78.0), math.radians(-18.0), math.radians(108.0))
     mat_wb = bpy.data.materials.new("Cabin_FireBackdrop")
@@ -1308,20 +1291,20 @@ def build_cut01_cabin(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
     wnt.nodes.clear()
     wout = wnt.nodes.new("ShaderNodeOutputMaterial")
     wem = wnt.nodes.new("ShaderNodeEmission")
-    wem.inputs["Strength"].default_value = 2.8
+    wem.inputs["Strength"].default_value = 5.2
     wtc = wnt.nodes.new("ShaderNodeTexCoord")
     wn = wnt.nodes.new("ShaderNodeTexNoise")
-    wn.inputs["Scale"].default_value = 7.0
+    wn.inputs["Scale"].default_value = 5.4
     wn.inputs["Detail"].default_value = 12.0
-    wn.inputs["Distortion"].default_value = 2.2
+    wn.inputs["Distortion"].default_value = 3.2
     wnt.links.new(wtc.outputs["Generated"], wn.inputs["Vector"])
     wramp = wnt.nodes.new("ShaderNodeValToRGB")
-    wramp.color_ramp.elements[0].position = 0.34
-    wramp.color_ramp.elements[0].color = (0.04, 0.008, 0.002, 1.0)
+    wramp.color_ramp.elements[0].position = 0.36
+    wramp.color_ramp.elements[0].color = (0.03, 0.005, 0.001, 1.0)
     wramp.color_ramp.elements[1].position = 0.72
-    wramp.color_ramp.elements[1].color = (1.0, 0.88, 0.35, 1.0)
-    we1 = wramp.color_ramp.elements.new(0.50)
-    we1.color = (0.95, 0.24, 0.015, 1.0)
+    wramp.color_ramp.elements[1].color = (1.0, 0.92, 0.44, 1.0)
+    we1 = wramp.color_ramp.elements.new(0.52)
+    we1.color = (0.98, 0.28, 0.015, 1.0)
     wnt.links.new(wn.outputs["Fac"], wramp.inputs["Fac"])
     wnt.links.new(wramp.outputs["Color"], wem.inputs["Color"])
     wnt.links.new(wem.outputs["Emission"], wout.inputs["Surface"])
@@ -1461,10 +1444,10 @@ def build_cut01_cabin(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
                                 bent.translation = fm.translation
                                 fb.matrix = bent
                                 bpy.context.view_layer.update()
-                    # Seat black joystick grip visibly rising directly into her curled palm/fingers (clearly visible in lower-center frame!)
+                    # Seat black joystick grip DIRECTLY inside her curled right fingers (+0.068m in X so stick sits IN palm, NOT left of wrist!)
                     hand_tail = arm.matrix_world @ arm.pose.bones[f"{side}_Hand"].tail
-                    palm_w = hand_tail + Vector((-0.008, -0.018, -0.01))
-                    stick_inst.location = (palm_w.x, palm_w.y, palm_w.z - 0.165)
+                    palm_w = hand_tail + Vector((0.068, -0.015, -0.015))
+                    stick_inst.location = (palm_w.x, palm_w.y, palm_w.z - 0.145)
                     grip_pos = palm_w
                 else:
                     w_goals = (
@@ -1908,9 +1891,10 @@ def build_cut03_tower(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
     mat_steel = make_pbr_mat("Pad_Steel", (0.11, 0.105, 0.10), roughness=0.44, metallic=0.84, noise_scale=0.5, noise_amp=0.32, bump_strength=0.28, use_world_pos=True)
     mat_arm_red = make_pbr_mat("Tower_ArmRed", (0.36, 0.08, 0.05), roughness=0.54, metallic=0.65, noise_scale=0.6, noise_amp=0.25)
 
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, -30.0, 0.25))
+    # Flush ground concrete apron (z=-0.22 -> blends seamlessly into Dawn_SeaBlended with ZERO raised box cliff or black horizon bar!)
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, -30.0, -0.22))
     apron = bpy.context.active_object
-    apron.scale = (260.0, 220.0, 0.5)
+    apron.scale = (460.0, 320.0, 0.4)
     apron.data.materials.append(mat_pad)
 
     for tx in (-12.0, 12.0):
@@ -2120,29 +2104,29 @@ def build_cut03_tower(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
         # Focused tight xenon SPOT lighting ONLY the illuminated mid-body of Saturn V (real chiaroscuro contrast!)
         make_aimed_light(f"SL_Spot_{side_idx}", "SPOT", tuple(sl_pos), tuple(aim_pt), 1450000.0, (0.86, 0.92, 1.0), spot_deg=17.0, spot_blend=0.45, size=2.0, visible_volume=False)
 
-    # Clean distant spherical white NASA LOX tank on far-right coastal horizon (6 steel legs, ZERO floating horizontal pipe!)
-    lox_pos = Vector((118.0, 42.0, 0.0))
+    # Clean distant spherical white NASA LOX tank FAR behind & clearly RIGHT of the right searchlight (ZERO overlap with searchlight!)
+    lox_pos = Vector((185.0, 160.0, 0.0))
     mat_lox_white = make_pbr_mat("Tower_LOXSphereWhite", (0.82, 0.83, 0.84), roughness=0.48, metallic=0.14, noise_scale=0.18, noise_amp=0.15)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=32, radius=11.5, location=(lox_pos.x, lox_pos.y, 14.5))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=32, radius=16.5, location=(lox_pos.x, lox_pos.y, 19.5))
     lox_sph = bpy.context.active_object
     lox_sph.name = "Tower_DistantLOXSphere"
     set_smooth_shading(lox_sph, True)
     lox_sph.data.materials.append(mat_lox_white)
     for leg_i in range(6):
         la = leg_i * (2.0 * math.pi / 6.0)
-        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.45, depth=14.0, location=(lox_pos.x + math.cos(la) * 9.2, lox_pos.y + math.sin(la) * 9.2, 7.0))
+        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.55, depth=18.0, location=(lox_pos.x + math.cos(la) * 13.0, lox_pos.y + math.sin(la) * 13.0, 9.0))
         bpy.context.active_object.data.materials.append(mat_steel)
 
-    # 3-LAYER CINEMA IGNITION PLUME UNDER BELLS (vivid fiery orange-gold exhaust clearly visible below launch deck!)
+    # 3-LAYER CINEMA IGNITION PLUME UNDER BELLS (roaring fiery orange-gold exhaust clearly visible below launch deck!)
     build_cinema_ignition_plume(
         "Tower_CinemaExhaust",
-        loc=(0.0, 0.0, 7.6),
-        radius_bottom=15.5,
-        radius_top=6.2,
-        depth=17.0,
-        core_strength=68.0,
-        outer_strength=38.0,
-        noise_scale=0.32,
+        loc=(0.0, 0.0, 7.2),
+        radius_bottom=20.0,
+        radius_top=7.5,
+        depth=22.0,
+        core_strength=92.0,
+        outer_strength=58.0,
+        noise_scale=0.30,
         spark_count=0,
         spark_radius=0.0,
     )
@@ -2312,40 +2296,43 @@ def build_cut04_ascent(scene: Any, shot: dict[str, Any], lib: AssetLibrary, trip
     ont.links.new(omx.outputs[2], obsdf.inputs["Base Color"])
     ocean.data.materials.append(mat_ocean)
 
-    # STAGGERED MOUNTAINOUS 3D CUMULUS TOWERS AT VARIED HEIGHTS (zero flat top edge, zero stray smoke blob under plume, wide golden ocean on right!)
-    for idx, (loc, scale, dens, nscale, cmin, cmax) in enumerate([
-        ((-1450.0, 1950.0, -165.0), (1650.0, 1150.0, 290.0), 2.45, 0.0085, 0.55, 0.60),
-        ((-580.0, 3800.0, -225.0), (2200.0, 1450.0, 270.0), 1.95, 0.0056, 0.55, 0.60),
-        ((2350.0, 4600.0, -195.0), (2300.0, 1650.0, 280.0), 1.80, 0.0048, 0.56, 0.60),
-        ((-2200.0, 6200.0, -270.0), (3800.0, 2400.0, 310.0), 1.45, 0.0036, 0.54, 0.59),
-    ]):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=loc)
-        slab = bpy.context.active_object
-        slab.name = f"Ascent_CloudDeck_{idx}"
-        slab.scale = scale
-        slab.data.materials.append(make_continuous_cloud_deck_mat(f"Ascent_DeckMat_{idx}", density=dens, color=(1.0, 0.96, 0.90), noise_scale=nscale, coverage_min=cmin, coverage_max=cmax, anisotropy=0.76, shadow_density_mult=0.34))
-
-    # Soft golden atmospheric horizon haze volume softening the curved ocean limb into sunset sky (ZERO hard straight horizon edge!)
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 12500.0, -240.0))
-    h_mist = bpy.context.active_object
-    h_mist.name = "Ascent_HorizonGoldenMist"
-    h_mist.scale = (26000.0, 6800.0, 420.0)
-    h_mist.visible_shadow = False
-    h_mist.data.materials.append(
-        make_continuous_cloud_deck_mat(
-            "Ascent_HorizonMistMat",
-            density=0.22,
-            color=(1.0, 0.82, 0.56),
-            noise_scale=0.0008,
-            coverage_min=0.35,
-            coverage_max=0.65,
-            anisotropy=0.78,
-            shadow_density_mult=0.02,
-        )
+    # ORGANIC 3D SCULPTED CUMULUS CLOUD CLUSTERS (ellipsoid billows -> mountainous cauliflower tops, ZERO flat top wall, ZERO pink cube wall, wide golden ocean on lower-right!)
+    rng_cl = random.Random(404)
+    mat_asc_cumulus = make_continuous_cloud_deck_mat(
+        "Ascent_OrganicCumulusMat",
+        density=2.6,
+        color=(1.0, 0.96, 0.90),
+        noise_scale=0.0085,
+        coverage_min=0.46,
+        coverage_max=0.58,
+        anisotropy=0.76,
+        shadow_density_mult=0.28,
     )
+    cumulus_banks = [
+        # Left foreground & mid-left towering backlit cumulus mountains
+        (-1350.0, 1800.0, -160.0, 520.0, 420.0, 220.0),
+        (-950.0, 2100.0, -200.0, 480.0, 380.0, 190.0),
+        (-1680.0, 2600.0, -130.0, 620.0, 480.0, 260.0),
+        (-620.0, 3400.0, -210.0, 640.0, 460.0, 220.0),
+        (-1250.0, 4200.0, -170.0, 780.0, 560.0, 260.0),
+        # Distant right-side cumulus islands framing the shimmering golden sunset ocean bay!
+        (1950.0, 4200.0, -200.0, 720.0, 520.0, 230.0),
+        (2650.0, 4800.0, -175.0, 820.0, 580.0, 260.0),
+        (1450.0, 6200.0, -240.0, 920.0, 620.0, 240.0),
+        (-1900.0, 6800.0, -220.0, 1200.0, 780.0, 290.0),
+        (-400.0, 9500.0, -280.0, 1650.0, 950.0, 280.0),
+        (2400.0, 10200.0, -290.0, 1550.0, 920.0, 270.0),
+    ]
+    for ci, (cx, cy, cz, rx, ry, rz) in enumerate(cumulus_banks):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=1.0, location=(cx, cy, cz))
+        cl_obj = bpy.context.active_object
+        cl_obj.name = f"Ascent_CumulusPuff_{ci}"
+        cl_obj.scale = (rx, ry, rz)
+        cl_obj.rotation_euler = (0.0, 0.0, rng_cl.uniform(0.0, 6.28))
+        cl_obj.data.materials.append(mat_asc_cumulus)
 
     # Low right-side golden sunset sun angled straight into camera across the lower-right ocean -> blazing golden sun reflection shimmer!
-    make_light("Ascent_Sunrise", "SUN", (1600.0, 4200.0, 75.0), (85.0, 0.0, -14.0), 20.0, (1.0, 0.66, 0.22), angle_deg=3.0)
+    make_light("Ascent_Sunrise", "SUN", (1600.0, 4200.0, 75.0), (85.0, 0.0, -14.0), 22.0, (1.0, 0.66, 0.22), angle_deg=3.0)
     make_light("Ascent_SkyFill", "SUN", (-200.0, -200.0, 300.0), (35.0, 0.0, -135.0), 0.72, (0.36, 0.62, 1.0), angle_deg=20.0)
     make_light("Ascent_ExhaustGlow", "POINT", tuple(rocket["root"].matrix_world @ Vector((0, 0, -24.0))), (0, 0, 0), 2200000.0, (1.0, 0.52, 0.12), size=12.0, visible_volume=False)
 
@@ -2374,14 +2361,9 @@ def build_cut05_onboard(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tri
     # Balanced onboard IMAX fisheye curvature (-0.16) matching realistic ascent altitude!
     setup_cinematic_compositor(scene, glare_threshold=2.0, glare_mix=-0.36, glare_size=7, vignette_strength=0.0, lens_distort=-0.16, lens_dispersion=0.006)
 
-    # VERIFIED Tripo Max HD v3.5 8K PBR Saturn V + bold full-scale 4K F-1 cluster + FLUSH opaque metallic thrust skirt (radius=4.15 matches hull!)
+    # VERIFIED Tripo Max HD v3.5 8K PBR Saturn V (own clean tapered fairings & trapezoidal fins — ZERO extra unnatural cylinder ring!) + bold 4K F-1 bells!
     rocket = place_saturn_v_hero(lib, name="Onboard_SaturnV_Tripo8K", total_height=110.6, loc=(0.0, 0.0, 0.0), rot_deg=(0.0, 0.0, 132.0), mode="full")
-    lib.place("rocket_engines_f1", 14.6, (0.0, 0.0, -2.8), parent=rocket["root"])
-    mat_ob_skirt = make_pbr_mat("Onboard_OpaqueThrustSkirt", (0.08, 0.085, 0.095), roughness=0.42, metallic=0.82, noise_scale=1.5, noise_amp=0.28)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=4.15, depth=4.4, location=(0.0, 0.0, 3.6))
-    ob_skirt = bpy.context.active_object
-    ob_skirt.parent = rocket["root"]
-    ob_skirt.data.materials.append(mat_ob_skirt)
+    lib.place("rocket_engines_f1", 13.8, (0.0, 0.0, -3.4), parent=rocket["root"])
     bpy.context.view_layer.update()
 
     # LC-39A launchpad positioned cleanly at lower-center frame (delta < 12px!)
