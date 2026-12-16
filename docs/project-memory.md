@@ -4,7 +4,7 @@
 
 旧試写は船内、炎と煙、質量感、地形にユーザー不満。既存素材を再利用して[6カット版](opening-previs/TASKS.md)へ移行。途中記録と検証出力は重複を省き約9割削減を目標にする。旧履歴は1c67431。OPの現在地はTASKSに集約し、手順はリポジトリの .agents/skills を正本として3ツールで共有する。
 
-- **追加方針（2026-12-16）**: 新規3Dモデルは **Tripo Max（HD v3.5・約30万ポリゴン・8K PBR・Blender向け内蔵FBX）** での生成を許可（GLB は `EXT_meshopt_compression` により Blender 4.5 非対応のため FBX 採用）。地球・海岸は高精細な衛星画像を利用。手順を `.agents/skills/previs-tripo-hd-asset` / `previs-rocket-vfx` として新規作成。ユーザー指摘を受け **`r25`** で **Scene 4 承認済みヒーロー Saturn V（`s04_launchpad._load_trimmed_saturn_v`）＆赤発射塔（`_build_tripo_lut_tower`）を直接流用**し、Cut 5/6 魚眼歪み・Cut 4〜6 の海/太陽/3層立体雲の誇張・3層マッハダイヤモンド点火＋スパーク粒子へ刷新。単純な Colab 描画待機は軽量サブエージェント委譲可。`r25` を `develop` へ反映・Colab L4 停止・SHA 検証完了。ユーザー確認待ち（動画は未制作）。
+- **追加方針（2026-12-16）**: 新規3Dモデルは **Tripo Max（HD v3.5・約30万ポリゴン・8K PBR・Blender向け内蔵FBX）** での生成を許可（GLB は `EXT_meshopt_compression` により Blender 4.5 非対応のため FBX 採用）。地球・海岸は NASA 8K 高精細衛星画像＋記事（sititou70）＆ボリューム大気方式を利用。単純な Colab 描画待機は軽量サブエージェント委譲可。**`r27`** でユーザー全6点（船内窓炎主照明・クランプ接地・12本個別サーチライト＆繊細夜明け空・ソニックブーム＆夕日海反射・Cut 5 Tripo 8K 復元・Cut 6 謎の線撤去＆NASA大陸/ボリューム大気）を反映し、`develop` へ反映・Colab L4 停止完了。Opus 5.5 厳格レビューは `r27` で **FAIL（0/6 PASS）** 継続のため、次方針（現行調整か OpenVDB 流体/追加アセット導入か）をユーザー確認待ち（動画は未制作）。
 
 ## 2026-12-11 — Scene 4 ユーザー採用・Scene 5へ引継
 
