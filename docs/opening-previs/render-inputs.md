@@ -124,3 +124,13 @@ python3 tools/previs_onecut/v4/colab_bundle_v4.py code --scene s02_mars_sun_sava
 Blender 5.0.1 の FBX インポート後、外部画像の解決を確認し、glTF 2.0 GLB に出力。色・法線・金属度と粗さの合成画像を内蔵し、全メッシュの NORMAL と TEXCOORD_0 を検査した。寸法は正規化単位。正本は [Drive](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7) と tools/previs_onecut/assets/tripo_blender/ の s05_*.glb。既存66件を維持。追加男女は単一メッシュの立像。rocket_engines_f1 は下端の頂点を投影して5開口を確認した一体型で、配置は1個とする。
 
 Drive 正本の新規21件を再取得して SHA-256 一致。既存分を含む87件で shasum -a 256 -c docs/opening-previs/tripo_blender.sha256 に成功。Drive の相対パス版台帳と確認ボードも読み戻し一致。試写は未承認。
+
+### Scene 5 Step A 追加素材（Tripo Max 8K FBX & 衛星地球画像・2026-12-16）
+
+|素材|パス|作者・原典URL|ライセンス・変更|SHA-256|
+|---|---|---|---|---|
+|サターンV本体（30万ポリゴン・8K PBR）|`tools/previs_onecut/assets/tripo_blender/s05_saturn_v_full_8k.fbx`|Tripo Max HD v3.5 (`model_id: 01a27bd1-a842-76ab-ac27-f90614b1fa27`)|自家生成・8K内蔵FBX（`fbx_preset=blender`）|`144456a646cc6906aa0810b5dabf02f3b8b1062b67e78ebc659d273cfd14dc27`|
+|サターンV 第1段分離（30万ポリゴン・8K PBR）|`tools/previs_onecut/assets/tripo_blender/s05_saturn_v_stage1_spent_8k.fbx`|Tripo Max HD v3.5 (`model_id: 01a27bd6-0629-7ee7-b118-2c4246cd9916`)|自家生成・8K内蔵FBX（`fbx_preset=blender`）|`bfbd9fb0568061851c6d38b4b78b8be3eddedd06919a23a2474714145bc8dbb8`|
+|ケープカナベラル衛星写真（2176×3416）|`tools/previs_onecut/assets/s05_earth_sat/cape_canaveral_sat.jpg`|NASA/GSFC/METI/ERSDAC/JAROS & U.S./Japan ASTER Science Team (`https://commons.wikimedia.org/wiki/File:John_F._Kennedy_Space_Center.jpg`)|Public Domain（無改変）|`6251e6c570563e83d63cb8fc415b2e77847317a64e2082ef7845a94de0e0bbfd`|
+|地球 8K 地表マップ（8192×4096）|`tools/previs_onecut/assets/s05_earth_sat/earth_day_8k.jpg`|Solar System Scope / NASA Blue Marble (`https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_earth_daymap.jpg`)|CC BY 4.0（無改変）|`88ab060b6e7d241cfc590c69f528fab2b3247b738d40124cb590999a6fe44abc`|
+|地球 8K 雲マップ（8192×4096）|`tools/previs_onecut/assets/s05_earth_sat/earth_clouds_8k.jpg`|Solar System Scope / NASA (`https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_earth_clouds.jpg`)|CC BY 4.0（無改変）|`c792eca228989d36ebb45d3ea6ff1198be5e21a25d70d2fbcb2124ffd14ba7f5`|

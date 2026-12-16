@@ -4,6 +4,8 @@
 
 旧試写は船内、炎と煙、質量感、地形にユーザー不満。既存素材を再利用して[6カット版](opening-previs/TASKS.md)へ移行。途中記録と検証出力は重複を省き約9割削減を目標にする。旧履歴は1c67431。OPの現在地はTASKSに集約し、手順はリポジトリの .agents/skills を正本として3ツールで共有する。
 
+- **追加方針（2026-12-16）**: 新規3Dモデルは **Tripo Max（HD v3.5・約30万ポリゴン・8K PBR・Blender向け内蔵FBX）** での生成を許可（GLB は `EXT_meshopt_compression` により Blender 4.5 非対応のため FBX 採用）。地球・海岸は高精細な衛星画像を利用。手順を `.agents/skills/previs-tripo-hd-asset` / `previs-rocket-vfx` として新規作成。ユーザー指摘を受け **`r25`** で **Scene 4 承認済みヒーロー Saturn V（`s04_launchpad._load_trimmed_saturn_v`）＆赤発射塔（`_build_tripo_lut_tower`）を直接流用**し、Cut 5/6 魚眼歪み・Cut 4〜6 の海/太陽/3層立体雲の誇張・3層マッハダイヤモンド点火＋スパーク粒子へ刷新。単純な Colab 描画待機は軽量サブエージェント委譲可。`r25` を `develop` へ反映・Colab L4 停止・SHA 検証完了。ユーザー確認待ち（動画は未制作）。
+
 ## 2026-12-11 — Scene 4 ユーザー採用・Scene 5へ引継
 
 ユーザーは `v40_11_master1` の全編を確認し「これでScene 4は完成でOK」と明示。今回の1080p版を採用版として develop と Drive に反映し、Scene 5 は別セッションで扱う。[採用全尺](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk) ／ [Scene 5 再開ガイド](opening-previs/TASKS.md) ／ [引継ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk)。Scene 5 には未承認の仮版コードと4K準備素材があり、制作は始めていない。

@@ -1,0 +1,57 @@
+{
+  "cut": 3,
+  "name": "tower",
+  "first": 121,
+  "last": 192,
+  "frame": 157,
+  "phase": 0.5070422535211268,
+  "lens": 24,
+  "marks": {
+    "nose": [
+      0.5,
+      0.05
+    ],
+    "bells": [
+      0.5,
+      0.69
+    ],
+    "tower_top": [
+      0.4,
+      0.16
+    ],
+    "lox": [
+      0.9,
+      0.85
+    ]
+  },
+  "assets": [
+    "rocket_engines_f1",
+    "command_module_les",
+    "launch_tower_section",
+    "searchlight_array",
+    "lox_tank"
+  ],
+  "delta_px": {
+    "nose": [
+      0.0,
+      0.0
+    ],
+    "bells": [
+      0.0,
+      7.8
+    ],
+    "tower_top": [
+      15.0,
+      -41.1
+    ],
+    "lox": [
+      -0.4,
+      -3.2
+    ]
+  },
+  "verified_assets": {
+    "s05_searchlight_array.glb": "e82d23457f284a67ddd5c4b7ffbb76b8dd9ed6f94158293c5e8a6fef840300df",
+    "s05_lox_tank.glb": "6a379c31fa0ce360f986969d9b710b40a3209951c4ceb5d25d5ed67b147a9e0f"
+  },
+  "blender_version": "4.5.18 LTS"
+}

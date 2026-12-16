@@ -1,0 +1,44 @@
+{
+  "cut": 5,
+  "name": "onboard",
+  "first": 265,
+  "last": 336,
+  "frame": 307,
+  "phase": 0.5915492957746479,
+  "lens": 18,
+  "marks": {
+    "bells": [
+      0.66,
+      0.6
+    ],
+    "pad": [
+      0.55,
+      0.96
+    ],
+    "horizon": [
+      0.42,
+      0.28
+    ]
+  },
+  "assets": [
+    "rocket_engines_f1"
+  ],
+  "delta_px": {
+    "bells": [
+      0.0,
+      -0.0
+    ],
+    "pad": [
+      -10.4,
+      1.4
+    ],
+    "horizon": [
+      -11.9,
+      -23.5
+    ]
+  },
+  "verified_assets": {
+    "cape_canaveral_sat.jpg": "6251e6c570563e83d63cb8fc415b2e77847317a64e2082ef7845a94de0e0bbfd"
+  },
+  "blender_version": "4.5.18 LTS"
+}

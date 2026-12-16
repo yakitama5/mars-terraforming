@@ -1,0 +1,35 @@
+{
+  "cut": 4,
+  "name": "ascent",
+  "first": 193,
+  "last": 264,
+  "frame": 229,
+  "phase": 0.5070422535211268,
+  "lens": 105,
+  "marks": {
+    "nose": [
+      0.72,
+      0.12
+    ],
+    "bells": [
+      0.47,
+      0.49
+    ]
+  },
+  "assets": [
+    "rocket_engines_f1",
+    "command_module_les"
+  ],
+  "delta_px": {
+    "nose": [
+      0.0,
+      -0.0
+    ],
+    "bells": [
+      -3.2,
+      4.5
+    ]
+  },
+  "verified_assets": {},
+  "blender_version": "4.5.18 LTS"
+}

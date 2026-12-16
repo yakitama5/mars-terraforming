@@ -1,0 +1,46 @@
+{
+  "cut": 6,
+  "name": "separation",
+  "first": 337,
+  "last": 420,
+  "frame": 385,
+  "phase": 0.5783132530120482,
+  "lens": 65,
+  "marks": {
+    "nose": [
+      0.8,
+      0.21
+    ],
+    "spent_rim": [
+      0.38,
+      0.59
+    ],
+    "earth_limb": [
+      0.5,
+      0.7
+    ]
+  },
+  "assets": [
+    "rocket_engines_f1",
+    "command_module_les"
+  ],
+  "delta_px": {
+    "nose": [
+      0.0,
+      0.0
+    ],
+    "spent_rim": [
+      6.8,
+      -0.4
+    ],
+    "earth_limb": [
+      -12.2,
+      -20.2
+    ]
+  },
+  "verified_assets": {
+    "earth_day_8k.jpg": "88ab060b6e7d241cfc590c69f528fab2b3247b738d40124cb590999a6fe44abc",
+    "earth_clouds_8k.jpg": "c792eca228989d36ebb45d3ea6ff1198be5e21a25d70d2fbcb2124ffd14ba7f5"
+  },
+  "blender_version": "4.5.18 LTS"
+}

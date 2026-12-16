@@ -1,0 +1,2333 @@
+#!/usr/bin/env python3
+"""Scene 5 Step A (r12+): Photorealistic 6 cuts on Colab L4 Cycles GPU (OptiX, 48 samples, 720p).
+
+Pro VFX & asset architecture:
+- Dedicated Tripo Max HD (300K / 8K PBR FBX): full Saturn V, spent Stage 1, and dedicated Upper Stage (no duplicate fins)
+- Continuous 3D domain-warped volume slabs/cones for clouds, smoke columns, and deluge steam (ZERO cotton-ball spheres)
+- Physical Blackbody (1500K..6800K) vertically-streaked Mach-diamond rocket fire
+- LightPath.IsShadowRay soft cloud shadow attenuation (eliminates black-hole dots on Cape Canaveral)
+- 3-sphere 8K satellite Earth with micro-detail cloud enhancement & Rayleigh cyan-cobalt atmospheric limb
+- Anchored cabin hardware (flush overhead hatch, bolted console+stick, world-space 2-bone IK foreground grip, 35mm grading)
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import random
+import sys
+from pathlib import Path
+from typing import Any
+
+import bpy  # type: ignore[import-not-found]
+from mathutils import Matrix, Vector  # type: ignore[import-not-found]
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+PREVIS_ROOT = SCRIPT_DIR.parent
+REPO_ROOT = SCRIPT_DIR.parents[2]
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+if str(PREVIS_ROOT) not in sys.path:
+    sys.path.insert(0, str(PREVIS_ROOT))
+
+from s05_step_a import DURATIONS, configure_camera, plan, render_still
+from v4.blender_common import apply_mirror_gold_visor, load_tripo_asset, pose_tripo_biped, set_smooth_shading
+from v4.s04_launchpad import _build_tripo_lut_tower, _load_trimmed_saturn_v, _make_saturn_aerospace_materials
+
+
+# ---------------------------------------------------------------------------
+# Strict SHA-256 verification & linked GLB/FBX prototype cache
+# ---------------------------------------------------------------------------
+def load_sha_table(sha_file: Path) -> dict[str, str]:
+    table: dict[str, str] = {}
+    if not sha_file.is_file():
+        return table
+    for line in sha_file.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split(None, 1)
+        if len(parts) == 2:
+            table[Path(parts[1].strip()).name] = parts[0].strip()
+    return table
+
+
+def verify_file_sha(path: Path, sha_table: dict[str, str]) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    digest = h.hexdigest()
+    expected = sha_table.get(path.name)
+    if expected and digest != expected:
+        raise ValueError(f"SHA mismatch for {path.name}: got {digest}, expected {expected}")
+    return digest
+
+
+class AssetLibrary:
+    """Loads GLB/FBX assets once into prototype collections and places linked instances."""
+
+    def __init__(self, tripo_dir: Path, sha_table: dict[str, str]):
+        self.tripo_dir = tripo_dir
+        self.sha_table = sha_table
+        self.groups: dict[tuple[str, float, tuple[float, float, float]], bpy.types.Collection] = {}
+        self.verified: dict[str, str] = {}
+
+    def verify(self, filename: str, base_dir: Path | None = None) -> Path:
+        p = (base_dir or self.tripo_dir) / filename
+        if not p.is_file():
+            raise FileNotFoundError(f"Missing asset: {p}")
+        if filename not in self.verified:
+            self.verified[filename] = verify_file_sha(p, self.sha_table)
+        return p
+
+    def prototype(
+        self,
+        key: str,
+        height: float,
+        base_rot_deg: tuple[float, float, float] = (0.0, 0.0, 0.0),
+        filename: str | None = None,
+        tint_rgb: tuple[float, float, float] | None = None,
+        tint_strength: float = 0.0,
+    ) -> bpy.types.Collection:
+        fname = filename or f"s05_{key}.glb"
+        cache_key = (fname, round(height, 4), tuple(round(a, 2) for a in base_rot_deg))
+        if cache_key in self.groups and tint_rgb is None:
+            return self.groups[cache_key]
+
+        path = self.verify(fname)
+        before = set(bpy.data.objects)
+        if path.suffix.lower() == ".fbx":
+            bpy.ops.import_scene.fbx(filepath=str(path), use_anim=False, use_image_search=True)
+        else:
+            bpy.ops.import_scene.gltf(filepath=str(path))
+        objs = set(bpy.data.objects) - before
+        meshes = [o for o in objs if o.type == "MESH"]
+        if not meshes:
+            raise ValueError(f"No meshes in {fname}")
+
+        # Optional material weathering / tint (e.g. NASA red hold-down clamp)
+        if tint_rgb is not None and tint_strength > 0.0:
+            for mobj in meshes:
+                for slot in mobj.material_slots:
+                    mat = slot.material
+                    if not mat or not mat.use_nodes:
+                        continue
+                    nt = mat.node_tree
+                    bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+                    if not bsdf:
+                        continue
+                    mix = nt.nodes.new("ShaderNodeMix")
+                    mix.data_type = "RGBA"
+                    mix.blend_type = "MULTIPLY"
+                    mix.inputs[0].default_value = tint_strength
+                    mix.inputs[7].default_value = (*tint_rgb, 1.0)
+                    if bsdf.inputs["Base Color"].is_linked:
+                        src = bsdf.inputs["Base Color"].links[0].from_socket
+                        nt.links.new(src, mix.inputs[6])
+                    else:
+                        mix.inputs[6].default_value = bsdf.inputs["Base Color"].default_value
+                    nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+
+        root = bpy.data.objects.new(f"Proto_{key}", None)
+        bpy.context.scene.collection.objects.link(root)
+        for o in objs:
+            if o.parent is None:
+                o.parent = root
+        root.rotation_euler = tuple(math.radians(a) for a in base_rot_deg)
+        bpy.context.view_layer.update()
+
+        corners = [o.matrix_world @ Vector(v) for o in meshes for v in o.bound_box]
+        low = Vector((min(c.x for c in corners), min(c.y for c in corners), min(c.z for c in corners)))
+        high = Vector((max(c.x for c in corners), max(c.y for c in corners), max(c.z for c in corners)))
+        span_z = max(high.z - low.z, 1e-4)
+        scale = height / span_z
+        pivot = Vector(((low.x + high.x) * 0.5, (low.y + high.y) * 0.5, low.z))
+        root.scale = (scale, scale, scale)
+        root.location = -pivot * scale
+        bpy.context.view_layer.update()
+
+        group = bpy.data.collections.new(f"Col_{key}_{len(self.groups)}")
+        for o in [root, *objs]:
+            group.objects.link(o)
+            for col in list(o.users_collection):
+                if col != group:
+                    col.objects.unlink(o)
+        if tint_rgb is None:
+            self.groups[cache_key] = group
+        return group
+
+    def place(
+        self,
+        key: str,
+        height: float,
+        xyz: tuple[float, float, float],
+        rot_deg: tuple[float, float, float] = (0.0, 0.0, 0.0),
+        scale: tuple[float, float, float] = (1.0, 1.0, 1.0),
+        filename: str | None = None,
+        parent: Any = None,
+        tint_rgb: tuple[float, float, float] | None = None,
+        tint_strength: float = 0.0,
+    ) -> Any:
+        group = self.prototype(key, height, filename=filename, tint_rgb=tint_rgb, tint_strength=tint_strength)
+        inst = bpy.data.objects.new(f"{key}_inst", None)
+        inst.instance_type = "COLLECTION"
+        inst.instance_collection = group
+        inst.location = xyz
+        inst.rotation_euler = tuple(math.radians(a) for a in rot_deg)
+        inst.scale = scale
+        bpy.context.scene.collection.objects.link(inst)
+        if parent is not None:
+            inst.parent = parent
+        return inst
+
+
+# ---------------------------------------------------------------------------
+# Common scene / cinematic compositor / lighting / PBR utilities
+# ---------------------------------------------------------------------------
+def reset_scene(frame: int) -> bpy.types.Scene:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.render.fps = 24
+    scene.frame_start = 1
+    scene.frame_end = 420
+    scene.frame_set(frame)
+
+    scene.view_settings.view_transform = "AgX"
+    try:
+        scene.view_settings.look = "AgX - Medium High Contrast"
+    except Exception:
+        scene.view_settings.look = "None"
+    scene.view_settings.exposure = 0.0
+
+    scene.cycles.max_bounces = 8
+    scene.cycles.diffuse_bounces = 4
+    scene.cycles.glossy_bounces = 4
+    scene.cycles.transmission_bounces = 6
+    scene.cycles.volume_bounces = 8
+    scene.cycles.volume_step_rate = 0.30
+    scene.cycles.volume_max_steps = 512
+    scene.cycles.transparent_max_bounces = 24
+    scene.cycles.sample_clamp_direct = 18.0
+    scene.cycles.sample_clamp_indirect = 8.0
+
+    cam_data = bpy.data.cameras.new("S05_Camera")
+    cam_data.clip_start = 0.05
+    cam_data.clip_end = 900000.0
+    cam_obj = bpy.data.objects.new("S05_Camera", cam_data)
+    scene.collection.objects.link(cam_obj)
+    scene.camera = cam_obj
+    return scene
+
+
+def setup_cinematic_compositor(
+    scene: Any,
+    glare_threshold: float = 2.0,
+    glare_mix: float = -0.34,
+    glare_size: int = 7,
+    add_streaks: bool = False,
+    vignette_strength: float = 0.18,
+    lens_dispersion: float = 0.0,
+    lens_distort: float = 0.0,
+    lift: tuple[float, float, float] = (0.98, 0.99, 1.01),
+    gamma: tuple[float, float, float] = (1.0, 1.0, 1.0),
+    gain: tuple[float, float, float] = (1.03, 1.01, 0.97),
+) -> None:
+    scene.use_nodes = True
+    nt = scene.node_tree
+    nt.nodes.clear()
+    rl = nt.nodes.new("CompositorNodeRLayers")
+    cur = rl.outputs["Image"]
+
+    glare = nt.nodes.new("CompositorNodeGlare")
+    glare.glare_type = "FOG_GLOW"
+    glare.quality = "HIGH"
+    glare.threshold = glare_threshold
+    glare.size = glare_size
+    glare.mix = glare_mix
+    nt.links.new(cur, glare.inputs["Image"])
+    cur = glare.outputs["Image"]
+
+    if add_streaks:
+        streaks = nt.nodes.new("CompositorNodeGlare")
+        streaks.glare_type = "STREAKS"
+        streaks.quality = "HIGH"
+        streaks.streaks = 4
+        streaks.threshold = glare_threshold * 1.4
+        streaks.fade = 0.86
+        streaks.mix = -0.58
+        nt.links.new(cur, streaks.inputs["Image"])
+        cur = streaks.outputs["Image"]
+
+    cb = nt.nodes.new("CompositorNodeColorBalance")
+    cb.correction_method = "LIFT_GAMMA_GAIN"
+    cb.lift = lift
+    cb.gamma = gamma
+    cb.gain = gain
+    nt.links.new(cur, cb.inputs["Image"])
+    cur = cb.outputs["Image"]
+
+    if lens_dispersion > 0.0 or lens_distort != 0.0:
+        ld = nt.nodes.new("CompositorNodeLensdist")
+        if hasattr(ld, "use_fit"):
+            ld.use_fit = True
+        for k in ("Distortion", "Distort"):
+            if k in ld.inputs:
+                ld.inputs[k].default_value = lens_distort
+        if "Dispersion" in ld.inputs:
+            ld.inputs["Dispersion"].default_value = lens_dispersion
+        nt.links.new(cur, ld.inputs["Image"])
+        cur = ld.outputs["Image"]
+
+    comp = nt.nodes.new("CompositorNodeComposite")
+    nt.links.new(cur, comp.inputs["Image"])
+
+
+def make_light(
+    name: str,
+    kind: str,
+    loc: tuple[float, float, float],
+    rot_deg: tuple[float, float, float],
+    energy: float,
+    color: tuple[float, float, float] = (1.0, 1.0, 1.0),
+    size: float = 1.0,
+    spot_deg: float = 45.0,
+    spot_blend: float = 0.4,
+    angle_deg: float = 1.0,
+    visible_volume: bool = True,
+) -> Any:
+    ld = bpy.data.lights.new(name, type=kind)
+    ld.energy = energy
+    ld.color = color
+    if kind == "AREA":
+        ld.size = size
+    elif kind == "POINT":
+        ld.shadow_soft_size = size
+    elif kind == "SPOT":
+        ld.spot_size = math.radians(spot_deg)
+        ld.spot_blend = spot_blend
+        ld.shadow_soft_size = size
+    elif kind == "SUN":
+        ld.angle = math.radians(angle_deg)
+    obj = bpy.data.objects.new(name, ld)
+    obj.location = loc
+    obj.rotation_euler = tuple(math.radians(a) for a in rot_deg)
+    if not visible_volume:
+        obj.visible_volume_scatter = False
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
+def make_aimed_light(
+    name: str,
+    kind: str,
+    loc: tuple[float, float, float],
+    target: tuple[float, float, float],
+    energy: float,
+    color: tuple[float, float, float] = (1.0, 1.0, 1.0),
+    **kwargs: Any,
+) -> Any:
+    obj = make_light(name, kind, loc, (0.0, 0.0, 0.0), energy, color, **kwargs)
+    direction = Vector(target) - Vector(loc)
+    obj.rotation_mode = "QUATERNION"
+    obj.rotation_quaternion = direction.to_track_quat("-Z", "Y")
+    return obj
+
+
+def make_pbr_mat(
+    name: str,
+    color: tuple[float, float, float],
+    roughness: float = 0.5,
+    metallic: float = 0.0,
+    noise_scale: float = 0.0,
+    noise_amp: float = 0.16,
+    bump_strength: float = 0.0,
+    use_world_pos: bool = False,
+    ao_darken: float = 0.0,
+) -> bpy.types.Material:
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    bsdf.inputs["Roughness"].default_value = roughness
+    bsdf.inputs["Metallic"].default_value = metallic
+
+    col_sock = None
+    if noise_scale > 0.0:
+        n = nt.nodes.new("ShaderNodeTexNoise")
+        n.inputs["Scale"].default_value = noise_scale
+        n.inputs["Detail"].default_value = 9.0
+        n.inputs["Roughness"].default_value = 0.68
+        if use_world_pos:
+            g = nt.nodes.new("ShaderNodeNewGeometry")
+            nt.links.new(g.outputs["Position"], n.inputs["Vector"])
+        else:
+            tc = nt.nodes.new("ShaderNodeTexCoord")
+            nt.links.new(tc.outputs["Object"], n.inputs["Vector"])
+
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        mix.inputs[6].default_value = (*color, 1.0)
+        mix.inputs[7].default_value = (color[0] * 0.38, color[1] * 0.38, color[2] * 0.38, 1.0)
+        mr = nt.nodes.new("ShaderNodeMapRange")
+        mr.clamp = True
+        mr.inputs["From Min"].default_value = 0.22
+        mr.inputs["From Max"].default_value = 0.78
+        mr.inputs["To Min"].default_value = 0.0
+        mr.inputs["To Max"].default_value = noise_amp
+        nt.links.new(n.outputs["Fac"], mr.inputs["Value"])
+        nt.links.new(mr.outputs["Result"], mix.inputs[0])
+        col_sock = mix.outputs[2]
+
+        rmap = nt.nodes.new("ShaderNodeMapRange")
+        rmap.clamp = True
+        rmap.inputs["To Min"].default_value = max(0.06, roughness - 0.16)
+        rmap.inputs["To Max"].default_value = min(0.98, roughness + 0.16)
+        nt.links.new(n.outputs["Fac"], rmap.inputs["Value"])
+        nt.links.new(rmap.outputs["Result"], bsdf.inputs["Roughness"])
+
+        if bump_strength > 0.0:
+            bump = nt.nodes.new("ShaderNodeBump")
+            bump.inputs["Strength"].default_value = bump_strength
+            bump.inputs["Distance"].default_value = 0.10
+            nt.links.new(n.outputs["Fac"], bump.inputs["Height"])
+            nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+    if ao_darken > 0.0:
+        ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+        ao.samples = 8
+        ao.inputs["Distance"].default_value = 0.45
+        if col_sock is not None:
+            nt.links.new(col_sock, ao.inputs["Color"])
+        else:
+            ao.inputs["Color"].default_value = (*color, 1.0)
+        mix_ao = nt.nodes.new("ShaderNodeMix")
+        mix_ao.data_type = "RGBA"
+        mix_ao.blend_type = "MULTIPLY"
+        mix_ao.inputs[0].default_value = ao_darken
+        if col_sock is not None:
+            nt.links.new(col_sock, mix_ao.inputs[6])
+        else:
+            mix_ao.inputs[6].default_value = (*color, 1.0)
+        nt.links.new(ao.outputs["Color"], mix_ao.inputs[7])
+        nt.links.new(mix_ao.outputs[2], bsdf.inputs["Base Color"])
+    elif col_sock is not None:
+        nt.links.new(col_sock, bsdf.inputs["Base Color"])
+    else:
+        bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+    return mat
+
+
+def make_emissive_mat(name: str, color: tuple[float, float, float], strength: float) -> bpy.types.Material:
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (*color, 1.0)
+    em.inputs["Strength"].default_value = strength
+    nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+    return mat
+
+
+# ---------------------------------------------------------------------------
+# PRO CONTINUOUS 3D VOLUME SHADERS (Zero Cotton Balls / Zero Polygon Spheres!)
+# ---------------------------------------------------------------------------
+def _build_domain_warped_fbm(nt: Any, pos_sock: Any, base_scale: float, warp_strength: float = 0.45) -> Any:
+    """3D Domain-Warped fBm noise: warps world Position with a coarse Noise before sampling fine fBm."""
+    n_warp = nt.nodes.new("ShaderNodeTexNoise")
+    n_warp.inputs["Scale"].default_value = base_scale * 0.55
+    n_warp.inputs["Detail"].default_value = 4.0
+    n_warp.inputs["Roughness"].default_value = 0.55
+    nt.links.new(pos_sock, n_warp.inputs["Vector"])
+
+    # Center warp around 0 (-0.5) and scale by warp_strength / base_scale
+    sub = nt.nodes.new("ShaderNodeVectorMath")
+    sub.operation = "SUBTRACT"
+    sub.inputs[1].default_value = (0.5, 0.5, 0.5)
+    nt.links.new(n_warp.outputs["Color"], sub.inputs[0])
+
+    sc = nt.nodes.new("ShaderNodeVectorMath")
+    sc.operation = "SCALE"
+    sc.inputs["Scale"].default_value = warp_strength / max(base_scale, 1e-5)
+    nt.links.new(sub.outputs["Vector"], sc.inputs[0])
+
+    warped = nt.nodes.new("ShaderNodeVectorMath")
+    warped.operation = "ADD"
+    nt.links.new(pos_sock, warped.inputs[0])
+    nt.links.new(sc.outputs["Vector"], warped.inputs[1])
+
+    n_main = nt.nodes.new("ShaderNodeTexNoise")
+    n_main.inputs["Scale"].default_value = base_scale
+    n_main.inputs["Detail"].default_value = 11.0
+    n_main.inputs["Roughness"].default_value = 0.65
+    nt.links.new(warped.outputs["Vector"], n_main.inputs["Vector"])
+    return n_main.outputs["Fac"]
+
+
+def make_continuous_cloud_deck_mat(
+    name: str,
+    density: float = 0.28,
+    color: tuple[float, float, float] = (0.99, 0.97, 0.94),
+    noise_scale: float = 0.008,
+    coverage_min: float = 0.44,
+    coverage_max: float = 0.68,
+    anisotropy: float = 0.65,
+    shadow_density_mult: float = 0.30,
+) -> bpy.types.Material:
+    """Single continuous 3D horizontal cloud-deck slab with noise-perturbed Z/XY borders (ZERO box walls or flat seams!)."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    pv = nt.nodes.new("ShaderNodeVolumePrincipled")
+    pv.inputs["Color"].default_value = (*color, 1.0)
+    pv.inputs["Anisotropy"].default_value = anisotropy
+
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Generated"], sep.inputs["Vector"])
+
+    geom = nt.nodes.new("ShaderNodeNewGeometry")
+    fbm = _build_domain_warped_fbm(nt, geom.outputs["Position"], noise_scale, warp_strength=0.48)
+
+    # Remap Blender Noise actual 0.28..0.72 output to -1..+1 so Z & XY borders billow dramatically (ZERO flat seams!)
+    fbm_c = nt.nodes.new("ShaderNodeMapRange")
+    fbm_c.clamp = True
+    fbm_c.inputs["From Min"].default_value = 0.28
+    fbm_c.inputs["From Max"].default_value = 0.72
+    fbm_c.inputs["To Min"].default_value = -1.0
+    fbm_c.inputs["To Max"].default_value = 1.0
+    nt.links.new(fbm, fbm_c.inputs["Value"])
+
+    z_jit = nt.nodes.new("ShaderNodeMath")
+    z_jit.operation = "MULTIPLY"
+    z_jit.inputs[1].default_value = 0.34
+    nt.links.new(fbm_c.outputs["Result"], z_jit.inputs[0])
+
+    z_pert = nt.nodes.new("ShaderNodeMath")
+    z_pert.operation = "ADD"
+    nt.links.new(sep.outputs["Z"], z_pert.inputs[0])
+    nt.links.new(z_jit.outputs["Value"], z_pert.inputs[1])
+
+    z_ramp = nt.nodes.new("ShaderNodeValToRGB")
+    z_ramp.color_ramp.elements[0].position = 0.10
+    z_ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+    z_ramp.color_ramp.elements[1].position = 0.86
+    z_ramp.color_ramp.elements[1].color = (0.0, 0.0, 0.0, 1.0)
+    ze1 = z_ramp.color_ramp.elements.new(0.30)
+    ze1.color = (1.0, 1.0, 1.0, 1.0)
+    ze2 = z_ramp.color_ramp.elements.new(0.56)
+    ze2.color = (0.88, 0.88, 0.88, 1.0)
+    nt.links.new(z_pert.outputs["Value"], z_ramp.inputs["Fac"])
+
+    # Noise-perturbed horizontal radial edge fade -> density guaranteed 0.0 well inside cube walls!
+    dx = nt.nodes.new("ShaderNodeMath")
+    dx.operation = "SUBTRACT"
+    dx.inputs[1].default_value = 0.5
+    nt.links.new(sep.outputs["X"], dx.inputs[0])
+    dy = nt.nodes.new("ShaderNodeMath")
+    dy.operation = "SUBTRACT"
+    dy.inputs[1].default_value = 0.5
+    nt.links.new(sep.outputs["Y"], dy.inputs[0])
+    dx2 = nt.nodes.new("ShaderNodeMath")
+    dx2.operation = "MULTIPLY"
+    nt.links.new(dx.outputs["Value"], dx2.inputs[0])
+    nt.links.new(dx.outputs["Value"], dx2.inputs[1])
+    dy2 = nt.nodes.new("ShaderNodeMath")
+    dy2.operation = "MULTIPLY"
+    nt.links.new(dy.outputs["Value"], dy2.inputs[0])
+    nt.links.new(dy.outputs["Value"], dy2.inputs[1])
+    r2 = nt.nodes.new("ShaderNodeMath")
+    r2.operation = "ADD"
+    nt.links.new(dx2.outputs["Value"], r2.inputs[0])
+    nt.links.new(dy2.outputs["Value"], r2.inputs[1])
+
+    r_jit = nt.nodes.new("ShaderNodeMath")
+    r_jit.operation = "MULTIPLY"
+    r_jit.inputs[1].default_value = 0.09
+    nt.links.new(fbm_c.outputs["Result"], r_jit.inputs[0])
+    r2_pert = nt.nodes.new("ShaderNodeMath")
+    r2_pert.operation = "ADD"
+    nt.links.new(r2.outputs["Value"], r2_pert.inputs[0])
+    nt.links.new(r_jit.outputs["Value"], r2_pert.inputs[1])
+
+    edge_fade = nt.nodes.new("ShaderNodeMapRange")
+    edge_fade.clamp = True
+    edge_fade.inputs["From Min"].default_value = 0.05
+    edge_fade.inputs["From Max"].default_value = 0.20
+    edge_fade.inputs["To Min"].default_value = 1.0
+    edge_fade.inputs["To Max"].default_value = 0.0
+    nt.links.new(r2_pert.outputs["Value"], edge_fade.inputs["Value"])
+
+    cloud_mask = nt.nodes.new("ShaderNodeMapRange")
+    cloud_mask.clamp = True
+    cloud_mask.inputs["From Min"].default_value = coverage_min
+    cloud_mask.inputs["From Max"].default_value = coverage_max
+    cloud_mask.inputs["To Min"].default_value = 0.0
+    cloud_mask.inputs["To Max"].default_value = 1.0
+    nt.links.new(fbm, cloud_mask.inputs["Value"])
+
+    m1 = nt.nodes.new("ShaderNodeMath")
+    m1.operation = "MULTIPLY"
+    nt.links.new(cloud_mask.outputs["Result"], m1.inputs[0])
+    nt.links.new(z_ramp.outputs["Color"], m1.inputs[1])
+    m2 = nt.nodes.new("ShaderNodeMath")
+    m2.operation = "MULTIPLY"
+    nt.links.new(m1.outputs["Value"], m2.inputs[0])
+    nt.links.new(edge_fade.outputs["Result"], m2.inputs[1])
+
+    # LightPath shadow ray attenuation so clouds cast realistic soft atmospheric shadows (NEVER pitch-black holes!)
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    sh_mix = nt.nodes.new("ShaderNodeMix")
+    sh_mix.data_type = "FLOAT"
+    sh_mix.inputs[2].default_value = density
+    sh_mix.inputs[3].default_value = density * shadow_density_mult
+    nt.links.new(lp.outputs["Is Shadow Ray"], sh_mix.inputs[0])
+
+    dmul = nt.nodes.new("ShaderNodeMath")
+    dmul.operation = "MULTIPLY"
+    nt.links.new(m2.outputs["Value"], dmul.inputs[0])
+    nt.links.new(sh_mix.outputs[0], dmul.inputs[1])
+    nt.links.new(dmul.outputs["Value"], pv.inputs["Density"])
+
+    nt.links.new(pv.outputs["Volume"], out.inputs["Volume"])
+    return mat
+
+
+def make_continuous_plume_mat(
+    name: str,
+    density: float = 1.6,
+    color: tuple[float, float, float] = (0.98, 0.94, 0.88),
+    noise_scale: float = 0.05,
+    anisotropy: float = 0.62,
+    fire_length_z: float = 0.22,
+    fire_strength: float = 5.0,
+    is_fire_only: bool = False,
+    shadow_density_mult: float = 0.25,
+    taper_ratio: float = 0.20,
+) -> bpy.types.Material:
+    """Single continuous tapered cone rocket exhaust + billowing smoke column with taper-normalized radial falloff!
+
+    taper_ratio = radius2 / radius1 of the cone mesh.
+    Normalizing radial distance by r_wall(z) guarantees ZERO straight geometric cone edges at ANY height!
+    """
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    pv = nt.nodes.new("ShaderNodeVolumePrincipled")
+    pv.inputs["Color"].default_value = (*color, 1.0)
+    pv.inputs["Anisotropy"].default_value = anisotropy
+
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Generated"], sep.inputs["Vector"])
+
+    # Radial distance from cone centerline in Generated XY [0..1] -> center (0.5, 0.5)
+    dx = nt.nodes.new("ShaderNodeMath")
+    dx.operation = "SUBTRACT"
+    dx.inputs[1].default_value = 0.5
+    nt.links.new(sep.outputs["X"], dx.inputs[0])
+    dy = nt.nodes.new("ShaderNodeMath")
+    dy.operation = "SUBTRACT"
+    dy.inputs[1].default_value = 0.5
+    nt.links.new(sep.outputs["Y"], dy.inputs[0])
+    dx2 = nt.nodes.new("ShaderNodeMath")
+    dx2.operation = "MULTIPLY"
+    nt.links.new(dx.outputs["Value"], dx2.inputs[0])
+    nt.links.new(dx.outputs["Value"], dx2.inputs[1])
+    dy2 = nt.nodes.new("ShaderNodeMath")
+    dy2.operation = "MULTIPLY"
+    nt.links.new(dy.outputs["Value"], dy2.inputs[0])
+    nt.links.new(dy.outputs["Value"], dy2.inputs[1])
+    r2 = nt.nodes.new("ShaderNodeMath")
+    r2.operation = "ADD"
+    nt.links.new(dx2.outputs["Value"], r2.inputs[0])
+    nt.links.new(dy2.outputs["Value"], r2.inputs[1])
+    r = nt.nodes.new("ShaderNodeMath")
+    r.operation = "SQRT"
+    nt.links.new(r2.outputs["Value"], r.inputs[0])
+
+    # Actual normalized cone wall radius at height Z: r_wall(z) = 0.5 * (1 - z * (1 - taper_ratio))
+    r_wall = nt.nodes.new("ShaderNodeMapRange")
+    r_wall.clamp = True
+    r_wall.inputs["From Min"].default_value = 0.0
+    r_wall.inputs["From Max"].default_value = 1.0
+    r_wall.inputs["To Min"].default_value = 0.5
+    r_wall.inputs["To Max"].default_value = max(0.02, 0.5 * taper_ratio)
+    nt.links.new(sep.outputs["Z"], r_wall.inputs["Value"])
+
+    # r_norm = r / r_wall(z) -> 0.0 on centerline, 1.0 at cone surface for EVERY Z!
+    r_norm = nt.nodes.new("ShaderNodeMath")
+    r_norm.operation = "DIVIDE"
+    nt.links.new(r.outputs["Value"], r_norm.inputs[0])
+    nt.links.new(r_wall.outputs["Result"], r_norm.inputs[1])
+
+    geom = nt.nodes.new("ShaderNodeNewGeometry")
+    wmap = nt.nodes.new("ShaderNodeMapping")
+    wmap.inputs["Scale"].default_value = (1.0, 1.0, 0.38 if is_fire_only else 0.78)
+    nt.links.new(geom.outputs["Position"], wmap.inputs["Vector"])
+    fbm = _build_domain_warped_fbm(nt, wmap.outputs["Vector"], noise_scale, warp_strength=0.58)
+
+    # Strong radial turbulence on r_norm (remapped from Blender Noise actual 0.30..0.70 range -> dramatic billowing cauliflower smoke & jagged fire!)
+    n_off = nt.nodes.new("ShaderNodeMapRange")
+    n_off.clamp = True
+    n_off.inputs["From Min"].default_value = 0.28
+    n_off.inputs["From Max"].default_value = 0.72
+    n_off.inputs["To Min"].default_value = -0.68
+    n_off.inputs["To Max"].default_value = 0.68
+    nt.links.new(fbm, n_off.inputs["Value"])
+
+    r_pert = nt.nodes.new("ShaderNodeMath")
+    r_pert.operation = "ADD"
+    nt.links.new(r_norm.outputs["Value"], r_pert.inputs[0])
+    nt.links.new(n_off.outputs["Result"], r_pert.inputs[1])
+
+    rad_mask = nt.nodes.new("ShaderNodeMapRange")
+    rad_mask.clamp = True
+    rad_mask.inputs["From Min"].default_value = 0.18
+    rad_mask.inputs["From Max"].default_value = 0.62
+    rad_mask.inputs["To Min"].default_value = 1.0
+    rad_mask.inputs["To Max"].default_value = 0.0
+    nt.links.new(r_pert.outputs["Value"], rad_mask.inputs["Value"])
+
+    # Smooth longitudinal fade to 0.0 at BOTH ends (Z=0.0 AND Z=1.0) -> ZERO circular cap oval boundary!
+    z_fade = nt.nodes.new("ShaderNodeValToRGB")
+    z_fade.color_ramp.elements[0].position = 0.0
+    z_fade.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+    z_fade.color_ramp.elements[1].position = 1.0
+    z_fade.color_ramp.elements[1].color = (0.0, 0.0, 0.0, 1.0)
+    zf1 = z_fade.color_ramp.elements.new(0.07)
+    zf1.color = (1.0, 1.0, 1.0, 1.0)
+    zf2 = z_fade.color_ramp.elements.new(0.93)
+    zf2.color = (1.0, 1.0, 1.0, 1.0)
+    nt.links.new(sep.outputs["Z"], z_fade.inputs["Fac"])
+
+    col_shape = nt.nodes.new("ShaderNodeMath")
+    col_shape.operation = "MULTIPLY"
+    nt.links.new(rad_mask.outputs["Result"], col_shape.inputs[0])
+    nt.links.new(z_fade.outputs["Color"], col_shape.inputs[1])
+
+    # Internal density variation so billowing puffs have rich sunlit crests & shadowed crevices
+    dens_var = nt.nodes.new("ShaderNodeMapRange")
+    dens_var.clamp = True
+    dens_var.inputs["From Min"].default_value = 0.28
+    dens_var.inputs["From Max"].default_value = 0.78
+    dens_var.inputs["To Min"].default_value = 0.25
+    dens_var.inputs["To Max"].default_value = 1.15
+    nt.links.new(fbm, dens_var.inputs["Value"])
+
+    col_dens = nt.nodes.new("ShaderNodeMath")
+    col_dens.operation = "MULTIPLY"
+    nt.links.new(col_shape.outputs["Value"], col_dens.inputs[0])
+    nt.links.new(dens_var.outputs["Result"], col_dens.inputs[1])
+
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    sh_mix = nt.nodes.new("ShaderNodeMix")
+    sh_mix.data_type = "FLOAT"
+    sh_mix.inputs[2].default_value = density
+    sh_mix.inputs[3].default_value = density * shadow_density_mult
+    nt.links.new(lp.outputs["Is Shadow Ray"], sh_mix.inputs[0])
+
+    dmul = nt.nodes.new("ShaderNodeMath")
+    dmul.operation = "MULTIPLY"
+    nt.links.new(col_dens.outputs["Value"], dmul.inputs[0])
+    nt.links.new(sh_mix.outputs[0], dmul.inputs[1])
+    nt.links.new(dmul.outputs["Value"], pv.inputs["Density"])
+
+    # Physical Blackbody fire concentrated in hot core (r_norm < 0.55) near nozzle -> rich orange outer flame + golden core!
+    if fire_strength > 0.0:
+        z_fire = nt.nodes.new("ShaderNodeMapRange")
+        z_fire.clamp = True
+        z_fire.inputs["From Min"].default_value = max(0.0, 1.0 - fire_length_z)
+        z_fire.inputs["From Max"].default_value = 0.98
+        z_fire.inputs["To Min"].default_value = 0.0
+        z_fire.inputs["To Max"].default_value = 1.0
+        nt.links.new(sep.outputs["Z"], z_fire.inputs["Value"])
+
+        # Tighter radial core mask for emission so outer smoke catches warm light without turning solid white!
+        fire_rad = nt.nodes.new("ShaderNodeMapRange")
+        fire_rad.clamp = True
+        fire_rad.inputs["From Min"].default_value = 0.14
+        fire_rad.inputs["From Max"].default_value = 0.58
+        fire_rad.inputs["To Min"].default_value = 1.0
+        fire_rad.inputs["To Max"].default_value = 0.0
+        nt.links.new(r_pert.outputs["Value"], fire_rad.inputs["Value"])
+
+        # Mach-diamond shock wave modulation along Z near nozzle
+        m_wave = nt.nodes.new("ShaderNodeMath")
+        m_wave.operation = "MULTIPLY"
+        m_wave.inputs[1].default_value = 46.0
+        nt.links.new(sep.outputs["Z"], m_wave.inputs[0])
+        m_sin = nt.nodes.new("ShaderNodeMath")
+        m_sin.operation = "SINE"
+        nt.links.new(m_wave.outputs["Value"], m_sin.inputs[0])
+        m_mod = nt.nodes.new("ShaderNodeMapRange")
+        m_mod.inputs["From Min"].default_value = -1.0
+        m_mod.inputs["From Max"].default_value = 1.0
+        m_mod.inputs["To Min"].default_value = 0.65
+        m_mod.inputs["To Max"].default_value = 1.28
+        nt.links.new(m_sin.outputs["Value"], m_mod.inputs["Value"])
+
+        heat0 = nt.nodes.new("ShaderNodeMath")
+        heat0.operation = "MULTIPLY"
+        nt.links.new(fire_rad.outputs["Result"], heat0.inputs[0])
+        nt.links.new(z_fade.outputs["Color"], heat0.inputs[1])
+        heat1 = nt.nodes.new("ShaderNodeMath")
+        heat1.operation = "MULTIPLY"
+        nt.links.new(heat0.outputs["Value"], heat1.inputs[0])
+        nt.links.new(z_fire.outputs["Result"], heat1.inputs[1])
+        heat2 = nt.nodes.new("ShaderNodeMath")
+        heat2.operation = "MULTIPLY"
+        nt.links.new(heat1.outputs["Value"], heat2.inputs[0])
+        nt.links.new(m_mod.outputs["Result"], heat2.inputs[1])
+
+        # Cinema golden-amber kerosene-LOX fire ColorRamp (NO red-white pink cast: pure golden-orange -> incandescent white-yellow!)
+        fire_ramp = nt.nodes.new("ShaderNodeValToRGB")
+        fire_ramp.color_ramp.elements[0].position = 0.06
+        fire_ramp.color_ramp.elements[0].color = (1.0, 0.34, 0.01, 1.0)
+        fire_ramp.color_ramp.elements[1].position = 0.92
+        fire_ramp.color_ramp.elements[1].color = (1.0, 0.98, 0.82, 1.0)
+        fe1 = fire_ramp.color_ramp.elements.new(0.36)
+        fe1.color = (1.0, 0.64, 0.05, 1.0)
+        fe2 = fire_ramp.color_ramp.elements.new(0.68)
+        fe2.color = (1.0, 0.88, 0.32, 1.0)
+        nt.links.new(heat2.outputs["Value"], fire_ramp.inputs["Fac"])
+        nt.links.new(fire_ramp.outputs["Color"], pv.inputs["Emission Color"])
+
+        em_pow = nt.nodes.new("ShaderNodeMath")
+        em_pow.operation = "POWER"
+        em_pow.inputs[1].default_value = 1.8
+        nt.links.new(heat2.outputs["Value"], em_pow.inputs[0])
+        em_mul = nt.nodes.new("ShaderNodeMath")
+        em_mul.operation = "MULTIPLY"
+        em_mul.inputs[1].default_value = fire_strength
+        nt.links.new(em_pow.outputs["Value"], em_mul.inputs[0])
+        nt.links.new(em_mul.outputs["Value"], pv.inputs["Emission Strength"])
+
+    nt.links.new(pv.outputs["Volume"], out.inputs["Volume"])
+    return mat
+
+
+def set_gradient_world(
+    scene: Any,
+    zenith: tuple[float, float, float],
+    mid: tuple[float, float, float],
+    horizon: tuple[float, float, float],
+    strength: float = 1.0,
+    horizon_z: float = 0.02,
+    mid_z: float = 0.18,
+    zenith_z: float = 0.65,
+) -> None:
+    world = bpy.data.worlds.new("S05_World")
+    scene.world = world
+    world.use_nodes = True
+    nt = world.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputWorld")
+    bg = nt.nodes.new("ShaderNodeBackground")
+    bg.inputs["Strength"].default_value = strength
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Generated"], sep.inputs["Vector"])
+    mr = nt.nodes.new("ShaderNodeMapRange")
+    mr.clamp = True
+    mr.inputs["From Min"].default_value = horizon_z
+    mr.inputs["From Max"].default_value = zenith_z
+    nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.0
+    ramp.color_ramp.elements[0].color = (*horizon, 1.0)
+    ramp.color_ramp.elements[1].position = 1.0
+    ramp.color_ramp.elements[1].color = (*zenith, 1.0)
+    e_mid = ramp.color_ramp.elements.new((mid_z - horizon_z) / max(zenith_z - horizon_z, 1e-4))
+    e_mid.color = (*mid, 1.0)
+    nt.links.new(mr.outputs["Result"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
+    nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
+
+
+def _make_aerospace_panel_mat(
+    name: str,
+    color: tuple[float, float, float],
+    roughness: float = 0.44,
+    metallic: float = 0.24,
+    panel_scale: float = 1.4,
+    soot_strength: float = 0.20,
+) -> bpy.types.Material:
+    """Subtle weathered NASA aerospace aluminum hull with fine panel seams & realistic shading (ZERO plastic or toy stripes!)."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    bsdf.inputs["Metallic"].default_value = metallic
+
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    brk = nt.nodes.new("ShaderNodeTexBrick")
+    brk.offset = 0.5
+    brk.inputs["Scale"].default_value = panel_scale
+    brk.inputs["Mortar Size"].default_value = 0.008
+    brk.inputs["Mortar Smooth"].default_value = 0.25
+    brk.inputs["Color1"].default_value = (*color, 1.0)
+    brk.inputs["Color2"].default_value = (color[0] * 0.93, color[1] * 0.93, color[2] * 0.94, 1.0)
+    brk.inputs["Mortar"].default_value = (color[0] * 0.58, color[1] * 0.58, color[2] * 0.60, 1.0)
+    nt.links.new(tc.outputs["Object"], brk.inputs["Vector"])
+
+    n = nt.nodes.new("ShaderNodeTexNoise")
+    n.inputs["Scale"].default_value = 0.38
+    n.inputs["Detail"].default_value = 10.0
+    n.inputs["Roughness"].default_value = 0.65
+    nt.links.new(tc.outputs["Object"], n.inputs["Vector"])
+
+    mix_w = nt.nodes.new("ShaderNodeMix")
+    mix_w.data_type = "RGBA"
+    mix_w.blend_type = "MULTIPLY"
+    mix_w.inputs[0].default_value = soot_strength
+    nt.links.new(brk.outputs["Color"], mix_w.inputs[6])
+    nramp = nt.nodes.new("ShaderNodeValToRGB")
+    nramp.color_ramp.elements[0].position = 0.26
+    nramp.color_ramp.elements[0].color = (0.58, 0.56, 0.54, 1.0)
+    nramp.color_ramp.elements[1].position = 0.74
+    nramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+    nt.links.new(n.outputs["Fac"], nramp.inputs["Fac"])
+    nt.links.new(nramp.outputs["Color"], mix_w.inputs[7])
+    nt.links.new(mix_w.outputs[2], bsdf.inputs["Base Color"])
+
+    rmap = nt.nodes.new("ShaderNodeMapRange")
+    rmap.clamp = True
+    rmap.inputs["From Min"].default_value = 0.30
+    rmap.inputs["From Max"].default_value = 0.70
+    rmap.inputs["To Min"].default_value = max(0.16, roughness - 0.14)
+    rmap.inputs["To Max"].default_value = min(0.90, roughness + 0.20)
+    nt.links.new(n.outputs["Fac"], rmap.inputs["Value"])
+    nt.links.new(rmap.outputs["Result"], bsdf.inputs["Roughness"])
+
+    b_mix = nt.nodes.new("ShaderNodeMath")
+    b_mix.operation = "MULTIPLY"
+    b_mix.inputs[1].default_value = 0.25
+    nt.links.new(n.outputs["Fac"], b_mix.inputs[0])
+    b_sub = nt.nodes.new("ShaderNodeMath")
+    b_sub.operation = "SUBTRACT"
+    nt.links.new(b_mix.outputs["Value"], b_sub.inputs[0])
+    nt.links.new(brk.outputs["Fac"], b_sub.inputs[1])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.18
+    bump.inputs["Distance"].default_value = 0.05
+    nt.links.new(b_sub.outputs["Value"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
+def build_cinema_ignition_plume(
+    name: str,
+    loc: tuple[float, float, float],
+    radius_bottom: float,
+    radius_top: float,
+    depth: float,
+    parent: Any = None,
+    rot_quat: Any = None,
+    core_strength: float = 52.0,
+    outer_strength: float = 16.0,
+    noise_scale: float = 0.85,
+    spark_count: int = 24,
+    spark_radius: float = 1.0,
+) -> list[Any]:
+    """3-Layer Hollywood Cinema Rocket Ignition Plume:
+    1) Incandescent white-gold Mach-diamond inner plasma core (razor-sharp shock nodes)
+    2) Turbulent fiery orange-amber outer flame tongues (Voronoi/fBm jagged licks)
+    3) Glowing incandescent spark/ember streaks erupting outward
+    """
+    objs: list[Any] = []
+
+    # Layer 1: Inner Incandescent White-Gold Mach-Diamond Core
+    mat_core = make_continuous_plume_mat(
+        f"{name}_MachCore",
+        density=0.32,
+        color=(1.0, 0.96, 0.84),
+        noise_scale=noise_scale * 1.4,
+        anisotropy=0.58,
+        fire_length_z=0.96,
+        fire_strength=core_strength,
+        is_fire_only=True,
+        shadow_density_mult=0.08,
+        taper_ratio=(radius_top * 0.65) / max(radius_bottom * 0.55, 0.05),
+    )
+    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=radius_bottom * 0.55, radius2=radius_top * 0.65, depth=depth * 0.92, location=loc)
+    core = bpy.context.active_object
+    core.name = f"{name}_Core"
+    if rot_quat is not None:
+        core.rotation_mode = "QUATERNION"
+        core.rotation_quaternion = rot_quat
+    if parent is not None:
+        core.parent = parent
+    core.visible_shadow = False
+    core.data.materials.append(mat_core)
+    objs.append(core)
+
+    # Layer 2: Turbulent Fiery Orange-Amber Outer Flame Envelope
+    mat_outer = make_continuous_plume_mat(
+        f"{name}_OuterFlame",
+        density=0.95,
+        color=(1.0, 0.72, 0.40),
+        noise_scale=noise_scale * 1.9,
+        anisotropy=0.55,
+        fire_length_z=0.92,
+        fire_strength=outer_strength,
+        is_fire_only=True,
+        shadow_density_mult=0.12,
+        taper_ratio=radius_top / max(radius_bottom, 0.05),
+    )
+    bpy.ops.mesh.primitive_cone_add(vertices=36, radius1=radius_bottom, radius2=radius_top, depth=depth, location=loc)
+    outer = bpy.context.active_object
+    outer.name = f"{name}_Outer"
+    if rot_quat is not None:
+        outer.rotation_mode = "QUATERNION"
+        outer.rotation_quaternion = rot_quat
+    if parent is not None:
+        outer.parent = parent
+    outer.visible_shadow = False
+    outer.data.materials.append(mat_outer)
+    objs.append(outer)
+
+    # Layer 3: Incandescent Spark / Ember Streaks
+    if spark_count > 0:
+        mat_spark = make_emissive_mat(f"{name}_Spark", (1.0, 0.68, 0.16), 36.0)
+        rng = random.Random(hash(name) & 0xFFFF)
+        for i in range(spark_count):
+            ang = rng.uniform(0.0, 2.0 * math.pi)
+            rr = rng.uniform(0.35, 1.35) * spark_radius
+            zz = rng.uniform(-depth * 0.45, depth * 0.35)
+            sloc = Vector(loc) + Vector((math.cos(ang) * rr, math.sin(ang) * rr, zz))
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1.0, location=sloc)
+            sp = bpy.context.active_object
+            sw = max(0.02, spark_radius * rng.uniform(0.012, 0.032))
+            sp.scale = (sw, sw, sw * rng.uniform(3.5, 9.0))
+            sp.rotation_euler = (rng.uniform(-0.35, 0.35), rng.uniform(-0.35, 0.35), ang)
+            if parent is not None:
+                sp.parent = parent
+            sp.visible_shadow = False
+            sp.data.materials.append(mat_spark)
+            objs.append(sp)
+    return objs
+
+
+def place_saturn_v_hero(
+    lib: AssetLibrary,
+    name: str = "SaturnV_Scene4Hero",
+    total_height: float = 110.54,
+    loc: tuple[float, float, float] = (0.0, 0.0, 0.0),
+    rot_deg: tuple[float, float, float] = (0.0, 0.0, 0.0),
+    mode: str = "full",
+    f1_scale: float = 1.0,
+) -> dict[str, Any]:
+    """Reuses the EXACT approved Scene 4 Hero Saturn V (`s04_launchpad._load_trimmed_saturn_v`) for 100% continuity!
+
+    Heroic 1.30x diameter, AO + Coat Weight=0.22 aerospace shader, twin S-IC black columns, S-II checkerboard,
+    3D beveled wedge delta fins, 5 sculpted F-1 bells, and open-lattice LES.
+    For Cut 6 (`stage1` / `upper`), cleanly bisects at z=42.0m and caps with solid titanium dome + 5x J-2 bells!
+    """
+    import bmesh  # type: ignore[import-not-found]
+
+    sc = total_height / 110.54
+    root = bpy.data.objects.new(name, None)
+    bpy.context.scene.collection.objects.link(root)
+    root.location = loc
+    root.rotation_euler = tuple(math.radians(a) for a in rot_deg)
+    root.scale = (sc, sc, sc)
+
+    s4 = _load_trimmed_saturn_v(root, 0.0, 0.0, 0.0, None)
+    sat_obj = s4["meshes"][0]
+    sat_root = s4["root"]
+
+    if mode in ("stage1", "upper"):
+        bm = bmesh.new()
+        bm.from_mesh(sat_obj.data)
+        if mode == "stage1":
+            bmesh.ops.bisect_plane(
+                bm,
+                geom=bm.verts[:] + bm.edges[:] + bm.faces[:],
+                plane_co=Vector((0.0, 0.0, 42.0)),
+                plane_no=Vector((0.0, 0.0, 1.0)),
+                clear_inner=False,
+                clear_outer=True,
+            )
+        else:
+            bmesh.ops.bisect_plane(
+                bm,
+                geom=bm.verts[:] + bm.edges[:] + bm.faces[:],
+                plane_co=Vector((0.0, 0.0, 42.0)),
+                plane_no=Vector((0.0, 0.0, 1.0)),
+                clear_inner=True,
+                clear_outer=False,
+            )
+            for v in bm.verts:
+                v.co.z -= 42.0
+        bm.to_mesh(sat_obj.data)
+        bm.free()
+        sat_obj.data.update()
+
+        mats = _make_saturn_aerospace_materials()
+        r_hero = 5.03 * 1.30
+        if mode == "stage1":
+            # Solid machined titanium separation ring + pressurized dome bulkhead matching heroic 1.30x radius!
+            bpy.ops.mesh.primitive_torus_add(major_segments=64, minor_segments=16, major_radius=r_hero, minor_radius=0.34, location=(0.0, 0.0, 42.0))
+            rim = bpy.context.active_object
+            set_smooth_shading(rim, True)
+            rim.data.materials.append(mats["engine"])
+            rim.parent = sat_root
+            bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=r_hero * 0.98, depth=1.2, location=(0.0, 0.0, 41.3))
+            blk = bpy.context.active_object
+            set_smooth_shading(blk, True)
+            blk.data.materials.append(mats["black"])
+            blk.parent = sat_root
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=20, radius=r_hero * 0.86, location=(0.0, 0.0, 41.5))
+            dome = bpy.context.active_object
+            dome.scale = (1.0, 1.0, 0.30)
+            set_smooth_shading(dome, True)
+            dome.data.materials.append(mats["metal"])
+            dome.parent = sat_root
+        else:
+            # Clean aft interstage flange + 5x J-2 engine bells matching heroic 1.30x radius!
+            bpy.ops.mesh.primitive_torus_add(major_segments=64, minor_segments=16, major_radius=r_hero, minor_radius=0.32, location=(0.0, 0.0, 0.1))
+            rim = bpy.context.active_object
+            set_smooth_shading(rim, True)
+            rim.data.materials.append(mats["engine"])
+            rim.parent = sat_root
+            bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=r_hero * 0.97, depth=1.0, location=(0.0, 0.0, 0.6))
+            blk = bpy.context.active_object
+            set_smooth_shading(blk, True)
+            blk.data.materials.append(mats["black"])
+            blk.parent = sat_root
+            for jx, jy in ((0.0, 0.0), (2.9, 2.9), (-2.9, 2.9), (2.9, -2.9), (-2.9, -2.9)):
+                bpy.ops.mesh.primitive_cone_add(vertices=28, radius1=1.35, radius2=0.48, depth=3.2, location=(jx, jy, -1.2))
+                j2 = bpy.context.active_object
+                set_smooth_shading(j2, True)
+                j2.data.materials.append(mats["engine"])
+                j2.parent = sat_root
+
+    bpy.context.view_layer.update()
+    local_h = 42.0 if mode == "stage1" else (110.54 - 42.0 if mode == "upper" else 110.54)
+    return {
+        "root": root,
+        "nose_local": Vector((0.0, 0.0, local_h)),
+        "bells_local": Vector((0.0, 0.0, 1.2)),
+    }
+
+
+# ---------------------------------------------------------------------------
+# CUT 01: CABIN (f045, 22mm) — Anchored Hatch & Bolted Stick/Console + Foreground Grip + Fiery Window
+# ---------------------------------------------------------------------------
+def build_cut01_cabin(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo_dir: Path, sat_dir: Path) -> tuple[Vector, dict[str, Vector], float]:
+    set_gradient_world(scene, (0.01, 0.014, 0.02), (0.018, 0.016, 0.014), (0.02, 0.012, 0.008), strength=0.08)
+    setup_cinematic_compositor(
+        scene,
+        glare_threshold=2.2,
+        glare_mix=-0.46,
+        glare_size=7,
+        add_streaks=False,
+        vignette_strength=0.26,
+        lens_dispersion=0.0025,
+        lens_distort=-0.010,
+        lift=(0.95, 0.98, 1.03),
+        gamma=(1.0, 0.99, 0.97),
+        gain=(1.05, 1.01, 0.95),
+    )
+
+    mat_hull = make_pbr_mat("Cabin_Hull", (0.14, 0.145, 0.16), roughness=0.46, metallic=0.68, noise_scale=7.0, noise_amp=0.30, bump_strength=0.16, ao_darken=0.72)
+    mat_rib = make_pbr_mat("Cabin_Rib", (0.08, 0.085, 0.095), roughness=0.38, metallic=0.80, noise_scale=9.0, noise_amp=0.24, bump_strength=0.12, ao_darken=0.75)
+
+    # Tight curved ribbed Apollo CM hull (radius=1.48 so EVERY overhead panel & console is bolted flush against the hull — ZERO black void!)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=28, radius=1.48, depth=3.6, location=(0.0, 0.25, 1.24))
+    shell = bpy.context.active_object
+    shell.rotation_euler = (math.radians(90.0), 0.0, 0.0)
+    shell.scale = (1.04, 0.92, 1.0)
+    shell.data.materials.append(mat_hull)
+    for ry in (-0.55, -0.20, 0.15, 0.50, 0.85, 1.15):
+        bpy.ops.mesh.primitive_torus_add(major_radius=1.43, minor_radius=0.042, location=(0.0, ry, 1.24))
+        rib = bpy.context.active_object
+        rib.rotation_euler = (math.radians(90.0), 0.0, 0.0)
+        rib.scale = (1.04, 0.92, 1.0)
+        rib.data.materials.append(mat_rib)
+    for ang_deg in (-65.0, -42.0, -20.0, 0.0, 20.0, 42.0, 65.0):
+        ang = math.radians(ang_deg)
+        sx = math.sin(ang) * 1.40 * 1.04
+        sz = 1.24 + math.cos(ang) * 1.40 * 0.92
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(sx, 0.25, sz))
+        strg = bpy.context.active_object
+        strg.scale = (0.055, 3.4, 0.055)
+        strg.rotation_euler = (0.0, ang, 0.0)
+        strg.data.materials.append(mat_rib)
+
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(-0.10, 1.38, 1.32))
+    rear = bpy.context.active_object
+    rear.scale = (3.4, 0.16, 2.7)
+    rear.data.materials.append(mat_hull)
+
+    # Dense bolted Apollo cockpit equipment lining walls, overhead & right console bulkhead (removed floating right red valve!)
+    lib.place("seat", 1.37, (-0.34, -0.06, 0.18), (0.0, 0.0, 38.0))
+    lib.place("seat", 1.37, (0.28, 0.40, 0.22), (0.0, 0.0, 28.0))
+    lib.place("wall_pipes", 1.25, (-1.14, 0.42, 0.55), (0.0, 0.0, -15.0))
+    lib.place("wall_pipes", 1.25, (0.35, 1.18, 0.60), (0.0, 0.0, -90.0))
+    lib.place("storage_locker", 0.78, (-1.20, -0.15, 0.25), (0.0, 0.0, -8.0))
+    lib.place("oxygen_tanks", 0.72, (-1.00, 0.64, 0.45), (0.0, 0.0, -25.0))
+    lib.place("checklist", 0.028, (0.56, -0.26, 0.80), (18.0, 0.0, 35.0))
+
+    for bx, by, bz, ryaw, rpit in [
+        (-0.92, 0.96, 1.48, -35.0, 16.0),
+        (-0.30, 1.12, 1.62, -82.0, 18.0),
+        (0.28, 1.08, 1.64, -95.0, 18.0),
+        (0.76, 0.82, 1.58, -130.0, 16.0),
+        (0.05, 0.62, 1.88, -90.0, 58.0),
+        (0.55, 0.52, 1.84, -115.0, 54.0),
+    ]:
+        lib.place("panel_breaker", 0.44, (bx, by, bz), (0.0, rpit, ryaw))
+
+    # Solid bolted right-foreground instrument console pedestal + slanted console panels
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.54, -0.44, 0.54))
+    ped = bpy.context.active_object
+    ped.scale = (0.64, 0.92, 0.74)
+    ped.rotation_euler = (0.0, math.radians(-14.0), math.radians(24.0))
+    ped.data.materials.append(mat_rib)
+    lib.place("console_main", 0.48, (0.56, -0.36, 0.52), (0.0, -22.0, 118.0))
+    lib.place("console_main", 0.48, (0.82, 0.16, 0.66), (0.0, -18.0, 128.0))
+    lib.place("console_main", 0.44, (0.88, -0.52, 0.60), (0.0, -24.0, 138.0))
+
+    # Glowing cockpit annunciators & backlit gauges bolted along the console face
+    em_amber = make_emissive_mat("LED_Amber", (1.0, 0.46, 0.06), 14.0)
+    em_cyan = make_emissive_mat("LED_Cyan", (0.12, 0.82, 1.0), 11.0)
+    em_green = make_emissive_mat("LED_Green", (0.15, 0.95, 0.35), 10.0)
+    em_white = make_emissive_mat("LED_White", (1.0, 0.94, 0.80), 9.0)
+    for i in range(26):
+        t = i / 25.0
+        lx = 0.28 + 0.64 * t
+        ly = -0.54 + 0.68 * t
+        lz = 0.78 + 0.075 * (i % 3)
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(lx, ly, lz))
+        led = bpy.context.active_object
+        led.scale = (0.022, 0.015, 0.012)
+        led.rotation_euler = (0.0, 0.0, math.radians(35.0))
+        led.data.materials.append([em_amber, em_cyan, em_amber, em_green, em_white][i % 5])
+
+    # Compact upper-right cockpit window aligned to flash=(0.89, 0.27) with REAL 3D volumetric fire outside!
+    win_center = Vector((0.96, 0.08, 1.62))
+    for wloc, wscale in [
+        ((1.06, 0.08, 1.00), (0.08, 2.2, 0.84)),   # lower right wall below window
+        ((1.06, -0.76, 1.62), (0.08, 0.96, 0.92)), # forward right wall in front of window
+        ((1.06, 0.92, 1.62), (0.08, 0.90, 0.92)),  # aft right wall behind window
+        ((0.98, 0.08, 2.04), (0.30, 2.2, 0.34)),   # upper right header above window
+    ]:
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=wloc)
+        wblk = bpy.context.active_object
+        wblk.scale = wscale
+        wblk.rotation_euler = (0.0, math.radians(-18.0), math.radians(18.0))
+        wblk.data.materials.append(mat_hull)
+
+    lib.place("window_frame", 0.56, (win_center.x - 0.02, win_center.y, win_center.z - 0.27), (0.0, -18.0, 114.0))
+
+    # Real 3D blazing golden-orange flame burst RIGHT outside the cockpit window (vivid fiery orange, NOT blown-out beige!)
+    mat_win_fire = make_continuous_plume_mat(
+        "Cabin_OutsideFireVol",
+        density=0.75,
+        color=(0.95, 0.65, 0.35),
+        noise_scale=5.2,
+        anisotropy=0.58,
+        fire_length_z=0.98,
+        fire_strength=14.0,
+        is_fire_only=True,
+        taper_ratio=0.62,
+    )
+    bpy.ops.mesh.primitive_cone_add(vertices=28, radius1=0.62, radius2=0.38, depth=1.10, location=(win_center.x + 0.36, win_center.y + 0.04, win_center.z + 0.02))
+    wfire = bpy.context.active_object
+    wfire.rotation_euler = (math.radians(-18.0), math.radians(24.0), 0.0)
+    wfire.data.materials.append(mat_win_fire)
+
+    # High-contrast crimson-to-gold turbulent flame backdrop (emission=2.8 -> crisp orange flame tongues, ZERO beige blowout!)
+    bpy.ops.mesh.primitive_plane_add(size=1.8, location=(win_center.x + 0.82, win_center.y + 0.08, win_center.z + 0.04))
+    wback = bpy.context.active_object
+    wback.rotation_euler = (math.radians(-78.0), math.radians(-18.0), math.radians(108.0))
+    mat_wb = bpy.data.materials.new("Cabin_FireBackdrop")
+    mat_wb.use_nodes = True
+    wnt = mat_wb.node_tree
+    wnt.nodes.clear()
+    wout = wnt.nodes.new("ShaderNodeOutputMaterial")
+    wem = wnt.nodes.new("ShaderNodeEmission")
+    wem.inputs["Strength"].default_value = 2.8
+    wtc = wnt.nodes.new("ShaderNodeTexCoord")
+    wn = wnt.nodes.new("ShaderNodeTexNoise")
+    wn.inputs["Scale"].default_value = 7.0
+    wn.inputs["Detail"].default_value = 12.0
+    wn.inputs["Distortion"].default_value = 2.2
+    wnt.links.new(wtc.outputs["Generated"], wn.inputs["Vector"])
+    wramp = wnt.nodes.new("ShaderNodeValToRGB")
+    wramp.color_ramp.elements[0].position = 0.34
+    wramp.color_ramp.elements[0].color = (0.04, 0.008, 0.002, 1.0)
+    wramp.color_ramp.elements[1].position = 0.72
+    wramp.color_ramp.elements[1].color = (1.0, 0.88, 0.35, 1.0)
+    we1 = wramp.color_ramp.elements.new(0.50)
+    we1.color = (0.95, 0.24, 0.015, 1.0)
+    wnt.links.new(wn.outputs["Fac"], wramp.inputs["Fac"])
+    wnt.links.new(wramp.outputs["Color"], wem.inputs["Color"])
+    wnt.links.new(wem.outputs["Emission"], wout.inputs["Surface"])
+    wback.data.materials.append(mat_wb)
+
+    # Load verified 4K rigged Apollo astronauts
+    lib.verify("char_astronaut_apollo_female_4k.glb")
+    lib.verify("char_astronaut_apollo_male_4k.glb")
+    astro_f = load_tripo_asset("s05_astro_female_4k", name="StepA_AstroFemale", target_height=1.74, tripo_dir=tripo_dir)
+    apply_mirror_gold_visor(astro_f, include_dark_visor=True)
+    astro_m = load_tripo_asset("s05_astro_male_4k", name="StepA_AstroMale", target_height=1.82, tripo_dir=tripo_dir)
+    apply_mirror_gold_visor(astro_m, include_dark_visor=True)
+
+    visor_centers: list[Vector] = []
+    # Exact bolted stick position on right-foreground console pedestal (aligned to grip=(0.75, 0.69)!)
+    stick_base = Vector((0.44, -0.78, 0.80))
+    stick_inst = lib.place("control_stick", 0.30, tuple(stick_base), (0.0, -8.0, -25.0), scale=(0.64, 0.64, 0.64))
+    grip_pos = stick_base + Vector((0.0, 0.0, 0.18))
+
+    for k, actor in enumerate((astro_f, astro_m)):
+        root = actor["root"]
+        arm = actor["armature"]
+        if arm:
+            pose_tripo_biped(arm, {
+                "L_Thigh": (0.0, -76.0, 0.0), "R_Thigh": (0.0, -76.0, 0.0),
+                "L_Calf": (0.0, 72.0, 0.0), "R_Calf": (0.0, 72.0, 0.0),
+                "L_Upperarm": (-48.0, 0.0, -34.0), "R_Upperarm": (48.0, 0.0, 34.0),
+                "L_Forearm": (0.0, -42.0, -14.0), "R_Forearm": (0.0, -42.0, 14.0),
+            })
+        root.scale = (2.10 if k == 0 else 1.86,) * 3
+        root.rotation_euler = (math.radians(4.0), math.radians(10.0), math.radians(-42.0 if k == 0 else -18.0))
+        bpy.context.view_layer.update()
+        # Female angled forward-right so her large foreground gloved hand wraps the stick at lower-right (0.75, 0.69)!
+        hip_target = Vector((-0.18, -0.28, 0.86) if k == 0 else (0.26, 0.44, 0.98))
+        if arm and "Hip" in arm.pose.bones:
+            root.location += hip_target - (arm.matrix_world @ arm.pose.bones["Hip"].head)
+            bpy.context.view_layer.update()
+
+        if arm and "Head" in arm.pose.bones:
+            head_w = arm.matrix_world @ arm.pose.bones["Head"].head
+            vcenter = head_w + root.matrix_world.to_3x3() @ Vector((0.025, 0.0, 0.055))
+            visor_centers.append(vcenter)
+            origin = bpy.data.objects.new(f"VisorOrigin_{k}", None)
+            scene.collection.objects.link(origin)
+            origin.parent = root
+            origin.location = root.matrix_world.inverted() @ vcenter
+            for mesh in actor["meshes"]:
+                for mat in mesh.data.materials:
+                    if not mat or not mat.use_nodes:
+                        continue
+                    nt = mat.node_tree
+                    bsdf = nt.nodes.get("Principled BSDF")
+                    if not bsdf or not bsdf.inputs["Coat Weight"].is_linked:
+                        continue
+                    mask = bsdf.inputs["Coat Weight"].links[0].from_socket
+                    coords = nt.nodes.new("ShaderNodeTexCoord")
+                    coords.object = origin
+                    rot_n = nt.nodes.new("ShaderNodeVectorRotate")
+                    rot_n.rotation_type = "EULER_XYZ"
+                    rot_n.inputs["Rotation"].default_value = root.rotation_euler
+                    nt.links.new(coords.outputs["Object"], rot_n.inputs["Vector"])
+                    norm_n = nt.nodes.new("ShaderNodeVectorMath")
+                    norm_n.operation = "NORMALIZE"
+                    nt.links.new(rot_n.outputs[0], norm_n.inputs[0])
+                    mix_n = nt.nodes.new("ShaderNodeMixRGB")
+                    nt.links.new(mask, mix_n.inputs[0])
+                    orig_n = bsdf.inputs["Normal"]
+                    suit_n = orig_n.links[0].from_socket if orig_n.is_linked else nt.nodes.new("ShaderNodeNewGeometry").outputs["Normal"]
+                    nt.links.new(suit_n, mix_n.inputs[1])
+                    nt.links.new(norm_n.outputs[0], mix_n.inputs[2])
+                    nt.links.new(mix_n.outputs[0], orig_n)
+                    nt.links.new(mix_n.outputs[0], bsdf.inputs["Coat Normal"])
+                    bsdf.inputs["Roughness"].default_value = 0.02
+                    bsdf.inputs["Emission Color"].default_value = (0.06, 0.024, 0.002, 1.0)
+                    nt.links.new(mask, bsdf.inputs["Emission Strength"])
+
+        # Exact world-space arm aim directly onto bolted control_stick grip_pos (L_arm is the foreground arm reaching right!)
+        if arm:
+            inv_rot = arm.matrix_world.inverted().to_3x3()
+            for side in ("L", "R"):
+                is_grip = (k == 0 and side == "L")
+                if is_grip:
+                    sh_w = arm.matrix_world @ arm.pose.bones[f"{side}_Upperarm"].head
+                    to_grip = (grip_pos - sh_w).normalized()
+                    u_dir = (to_grip + Vector((0.0, -0.18, -0.25))).normalized()
+                    for bone, w_goal in (("Upperarm", u_dir), ("Forearm", to_grip)):
+                        b = arm.pose.bones[f"{side}_{bone}"]
+                        m = b.matrix.copy()
+                        child = arm.pose.bones[f"{side}_{'Forearm' if bone == 'Upperarm' else 'Hand'}"]
+                        if bone == "Forearm":
+                            elb_w = arm.matrix_world @ b.head
+                            w_goal = (grip_pos - elb_w).normalized()
+                        local_goal = (inv_rot @ w_goal).normalized()
+                        rot = (child.head - b.head).rotation_difference(local_goal)
+                        fixed = rot.to_matrix().to_4x4() @ m
+                        fixed.translation = m.translation
+                        b.matrix = fixed
+                        bpy.context.view_layer.update()
+                    for digit in ("Index", "Mid", "Ring", "Pinky"):
+                        for seg, ang in enumerate((-48.0, -54.0, -34.0), 1):
+                            bname = f"{side}_{digit}{seg}"
+                            if bname in arm.pose.bones:
+                                fb = arm.pose.bones[bname]
+                                fm = fb.matrix.copy()
+                                bent = Matrix.Rotation(math.radians(ang), 4, "Z") @ fm
+                                bent.translation = fm.translation
+                                fb.matrix = bent
+                                bpy.context.view_layer.update()
+                    # Place stick directly inside the closed fist center (L_Hand.tail, NOT wrist head!) with 0mm gap!
+                    hand_tail = arm.matrix_world @ arm.pose.bones[f"{side}_Hand"].tail
+                    hand_head = arm.matrix_world @ arm.pose.bones[f"{side}_Hand"].head
+                    palm_w = hand_head.lerp(hand_tail, 0.65)
+                    stick_inst.location = (palm_w.x, palm_w.y, palm_w.z - 0.16)
+                    grip_pos = palm_w
+                else:
+                    w_goals = (
+                        (("Upperarm", Vector((0.40, 0.10, -0.90))), ("Forearm", Vector((0.88, -0.18, -0.15))))
+                        if k == 0 else
+                        (("Upperarm", Vector((0.55, -0.15, -0.82))), ("Forearm", Vector((0.90, -0.20, -0.12))))
+                    )
+                    for bone, w_goal in w_goals:
+                        b = arm.pose.bones[f"{side}_{bone}"]
+                        m = b.matrix.copy()
+                        child = arm.pose.bones[f"{side}_{'Forearm' if bone == 'Upperarm' else 'Hand'}"]
+                        local_goal = (inv_rot @ w_goal).normalized()
+                        rot = (child.head - b.head).rotation_difference(local_goal)
+                        fixed = rot.to_matrix().to_4x4() @ m
+                        fixed.translation = m.translation
+                        b.matrix = fixed
+                        bpy.context.view_layer.update()
+
+    # Balanced warm window key + strong crisp cool-white interior fill so male astronaut suit stays WHITE (never peach/rubber!)
+    make_aimed_light("Cabin_WindowKey", "AREA", (1.02, 0.05, 1.54), (-0.25, 0.08, 1.24), 52.0, (1.0, 0.56, 0.22), size=0.55)
+    make_aimed_light("Cabin_WindowRim", "SPOT", (0.94, -0.12, 1.58), (-0.30, 0.05, 1.36), 48.0, (1.0, 0.72, 0.36), spot_deg=52.0, size=0.18)
+    make_light("Cabin_ConsoleGlow", "POINT", (0.50, -0.44, 0.92), (0, 0, 0), 18.0, (1.0, 0.60, 0.24), size=0.22)
+    make_light("Cabin_OverheadCool", "AREA", (0.05, -0.10, 1.76), (165.0, 0.0, 0.0), 56.0, (0.86, 0.93, 1.0), size=1.15)
+    make_light("Cabin_KeyFill", "AREA", (-0.84, -0.96, 1.28), (-70.0, 0.0, 145.0), 28.0, (0.88, 0.94, 1.0), size=0.85)
+
+    marks = {
+        "female_visor": visor_centers[0] if len(visor_centers) > 0 else Vector((-0.28, -0.04, 1.38)),
+        "male_visor": visor_centers[1] if len(visor_centers) > 1 else Vector((0.20, 0.48, 1.38)),
+        "grip": grip_pos,
+        "flash": win_center,
+    }
+    eye = Vector((0.06, -1.18, 1.04))
+    return eye, marks, 4.0
+
+
+# ---------------------------------------------------------------------------
+# CUT 02: TRENCH (f100, 20mm) — Vivid Kerosene-LOX 5x F-1 Fire + Red Clamp + Engulfing Deluge Steam
+# ---------------------------------------------------------------------------
+def build_cut02_trench(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo_dir: Path, sat_dir: Path) -> tuple[Vector, dict[str, Vector], float]:
+    # Warm fiery smoke-haze twilight/backlit sky (engulfed in fire & steam, NOT sterile flat daylight blue!)
+    set_gradient_world(
+        scene,
+        zenith=(0.24, 0.34, 0.48),
+        mid=(0.58, 0.46, 0.36),
+        horizon=(0.95, 0.54, 0.22),
+        strength=0.68,
+        horizon_z=-0.02,
+        mid_z=0.20,
+        zenith_z=0.58,
+    )
+    setup_cinematic_compositor(scene, glare_threshold=2.0, glare_mix=-0.38, glare_size=7, add_streaks=False, vignette_strength=0.0, lens_distort=-0.06, lens_dispersion=0.003)
+
+    # Cut 2 close-up: hyper-detailed Tripo 4K 5x F-1 engine cluster (ribbed cooling tubes & manifolds) under dark charred heatshield!
+    lib.place("rocket_engines_f1", 7.6, (0.0, 0.0, 0.0))
+    mat_heatshield = make_pbr_mat("Trench_Heatshield", (0.035, 0.035, 0.04), roughness=0.68, metallic=0.62, noise_scale=1.5, noise_amp=0.35, bump_strength=0.30)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=6.8, depth=1.6, location=(0.0, 0.0, 5.2))
+    bpy.context.active_object.data.materials.append(mat_heatshield)
+
+    # Detailed wet/scorched concrete trench floor (deflector lowered below steam so ZERO straight black bar at y=520!)
+    mat_soot = make_pbr_mat("Trench_Soot", (0.055, 0.050, 0.048), roughness=0.52, metallic=0.14, noise_scale=0.85, noise_amp=0.45, bump_strength=0.65, use_world_pos=True)
+    mat_steel = make_pbr_mat("Trench_Steel", (0.14, 0.13, 0.12), roughness=0.46, metallic=0.82, noise_scale=1.2, noise_amp=0.35, bump_strength=0.38, use_world_pos=True)
+
+    bpy.ops.mesh.primitive_plane_add(size=100.0, location=(0.0, 0.0, -9.2))
+    bpy.context.active_object.data.materials.append(mat_soot)
+
+    for sx in (-1.0, 1.0):
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(sx * 14.5, 0.5, -5.8))
+        pier = bpy.context.active_object
+        pier.scale = (10.0, 22.0, 7.2)
+        pier.data.materials.append(mat_soot)
+        for pz in (-2.8, -4.6, -6.6):
+            bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.28, depth=20.0, location=(sx * 9.3, 0.0, pz))
+            pipe = bpy.context.active_object
+            pipe.rotation_euler = (math.radians(90.0), 0.0, 0.0)
+            pipe.data.materials.append(mat_steel)
+
+    # Weathered NASA rusty-red hold-down clamp on left + heavy dark metallic tail service mast on right
+    lib.place("hold_down_clamp", 8.8, (-6.7, -3.4, -3.4), (0.0, 8.0, 16.0), tint_rgb=(0.82, 0.18, 0.08), tint_strength=0.82)
+    lib.place("tail_service_mast", 12.6, (6.9, -3.4, -5.2), (0.0, 0.0, -162.0))
+    lib.place("water_deluge_manifold", 2.8, (-6.6, 1.5, -7.8), (0.0, 0.0, -15.0))
+    lib.place("water_deluge_manifold", 2.8, (6.6, 1.5, -7.8), (0.0, 0.0, -165.0))
+
+    # 5x 3-LAYER HOLLYWOOD CINEMA IGNITION PLUMES aligned to 4K F-1 cluster bells!
+    bell_offsets = [(0.0, 0.0), (2.7, 2.7), (-2.7, 2.7), (2.7, -2.7), (-2.7, -2.7)]
+    for i, (bx, by) in enumerate(bell_offsets):
+        build_cinema_ignition_plume(
+            f"F1_CinemaJet_{i}",
+            loc=(bx, by, -4.2),
+            radius_bottom=2.1,
+            radius_top=0.95,
+            depth=9.2,
+            core_strength=44.0,
+            outer_strength=16.0,
+            noise_scale=1.55,
+            spark_count=12 if i == 0 else 6,
+            spark_radius=2.0,
+        )
+
+    # SCULPTED TURBULENT WATER-DELUGE STEAM & SPRAY EXPLODING ACROSS LOWER TRENCH + BACKGROUND STEAM WALL (NO flat gray void!)
+    mat_steam_slab = make_continuous_cloud_deck_mat(
+        "Trench_DelugeSteamSlab",
+        density=2.2,
+        color=(1.0, 0.90, 0.78),
+        noise_scale=0.55,
+        coverage_min=0.46,
+        coverage_max=0.56,
+        anisotropy=0.66,
+        shadow_density_mult=0.10,
+    )
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 1.5, -6.4))
+    steam_box = bpy.context.active_object
+    steam_box.scale = (28.0, 16.0, 9.6)
+    steam_box.data.materials.append(mat_steam_slab)
+
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(-6.0, 14.0, -1.0))
+    bg_steam = bpy.context.active_object
+    bg_steam.scale = (34.0, 14.0, 16.0)
+    bg_steam.data.materials.append(mat_steam_slab)
+
+    # Balanced warm firelight (NO white clipping at y=560..720!)
+    make_light("Trench_BellBounce", "AREA", (0.0, 0.0, -3.4), (180.0, 0.0, 0.0), 11000.0, (1.0, 0.48, 0.10), size=5.5, visible_volume=False)
+    make_light("Trench_FireMain", "POINT", (0.0, -0.5, -6.2), (0, 0, 0), 9500.0, (1.0, 0.42, 0.08), size=2.4, visible_volume=False)
+    make_light("Trench_FireFloor", "AREA", (0.0, 0.5, -8.6), (180.0, 0.0, 0.0), 7500.0, (1.0, 0.38, 0.06), size=9.0, visible_volume=False)
+    make_light("Trench_Sun", "SUN", (25.0, -30.0, 40.0), (58.0, 0.0, 35.0), 2.0, (1.0, 0.84, 0.62), angle_deg=2.0)
+
+    marks = {
+        "bell_center": Vector((0.0, 0.0, 0.8)),
+        "clamp": Vector((-6.5, -3.4, 0.8)),
+        "mast": Vector((6.6, -3.4, -1.0)),
+    }
+    eye = Vector((0.0, -12.4, -3.4))
+    return eye, marks, 0.0
+
+
+# ---------------------------------------------------------------------------
+# CUT 03: TOWER (f157, 24mm) — Precision Saturn V + Umbilical Arms + Grounded Pad + Billowing Steam + Coastal Horizon
+# ---------------------------------------------------------------------------
+def build_cut03_tower(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo_dir: Path, sat_dir: Path) -> tuple[Vector, dict[str, Vector], float]:
+    set_gradient_world(
+        scene,
+        zenith=(0.008, 0.024, 0.082),
+        mid=(0.032, 0.068, 0.160),
+        horizon=(0.56, 0.28, 0.11),
+        strength=0.95,
+        horizon_z=-0.06,
+        mid_z=0.12,
+        zenith_z=0.45,
+    )
+    setup_cinematic_compositor(scene, glare_threshold=1.9, glare_mix=-0.38, glare_size=8, add_streaks=False, vignette_strength=0.0)
+
+    rocket = place_saturn_v_hero(lib, name="Tower_SaturnV_Precision", total_height=110.6, loc=(0.0, 0.0, 14.0), mode="full")
+
+    # VISIBLE GROUND: textured concrete apron + detailed steel Mobile Launcher truss base + umbilical swing arms!
+    mat_pad = make_pbr_mat("Pad_Concrete", (0.14, 0.13, 0.12), roughness=0.80, metallic=0.08, noise_scale=0.14, noise_amp=0.45, bump_strength=0.42, use_world_pos=True)
+    mat_asphalt = make_pbr_mat("Pad_Asphalt", (0.065, 0.065, 0.070), roughness=0.86, metallic=0.05, noise_scale=0.22, noise_amp=0.42, bump_strength=0.38, use_world_pos=True)
+    mat_ground = make_pbr_mat("Coastal_Ground", (0.07, 0.075, 0.06), roughness=0.90, metallic=0.04, noise_scale=0.05, noise_amp=0.42, bump_strength=0.35, use_world_pos=True)
+    mat_sea = make_pbr_mat("Dawn_Sea", (0.025, 0.055, 0.095), roughness=0.10, metallic=0.14, noise_scale=0.12, noise_amp=0.14, bump_strength=0.16, use_world_pos=True)
+    mat_steel = make_pbr_mat("Pad_Steel", (0.11, 0.105, 0.10), roughness=0.44, metallic=0.84, noise_scale=0.5, noise_amp=0.32, bump_strength=0.28, use_world_pos=True)
+    mat_arm_red = make_pbr_mat("Tower_ArmRed", (0.36, 0.08, 0.05), roughness=0.54, metallic=0.65, noise_scale=0.6, noise_amp=0.25)
+
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, -30.0, 0.25))
+    apron = bpy.context.active_object
+    apron.scale = (260.0, 220.0, 0.5)
+    apron.data.materials.append(mat_pad)
+
+    for tx in (-12.0, 12.0):
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(tx, -75.0, 0.52))
+        trk = bpy.context.active_object
+        trk.scale = (7.5, 130.0, 0.12)
+        trk.data.materials.append(mat_asphalt)
+
+    # Detailed Mobile Launcher steel pedestal + vertical structural columns + cross-beams + blast deck (NOT a plain box!)
+    for sx in (-21.0, 17.0):
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(sx, 0.0, 6.0))
+        p = bpy.context.active_object
+        p.scale = (12.0, 26.0, 12.0)
+        p.data.materials.append(mat_pad)
+    for col_x in (-26.0, -14.0, 10.0, 22.0):
+        for col_y in (-11.0, 11.0):
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(col_x, col_y, 6.2))
+            col = bpy.context.active_object
+            col.scale = (1.6, 1.6, 12.4)
+            col.data.materials.append(mat_steel)
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(-4.0, 0.0, 12.4))
+    deck = bpy.context.active_object
+    deck.scale = (52.0, 26.0, 2.8)
+    deck.data.materials.append(mat_steel)
+    # 4 Hold-down support pedestals & tail service masts visibly anchoring Saturn V onto the Mobile Launcher deck
+    for hx, hy in ((-6.8, -5.2), (6.8, -5.2), (-6.8, 5.2), (6.8, 5.2)):
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(hx, hy, 15.2))
+        hd = bpy.context.active_object
+        hd.scale = (2.4, 2.4, 4.2)
+        hd.data.materials.append(mat_steel)
+
+    bpy.ops.mesh.primitive_plane_add(size=1800.0, location=(0.0, 520.0, 0.0))
+    bpy.context.active_object.data.materials.append(mat_ground)
+    bpy.ops.mesh.primitive_plane_add(size=8000.0, location=(0.0, 4200.0, -0.2))
+    bpy.context.active_object.data.materials.append(mat_sea)
+    rng_h = random.Random(303)
+    for hi in range(28):
+        hx = -480.0 + hi * 36.0 + rng_h.uniform(-10.0, 10.0)
+        hy = rng_h.uniform(360.0, 520.0)
+        hr = rng_h.uniform(18.0, 34.0)
+        hz = rng_h.uniform(2.0, 7.5)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1.0, location=(hx, hy, hz * 0.35))
+        tr = bpy.context.active_object
+        tr.scale = (hr * 1.4, hr * 0.9, hz)
+        tr.data.materials.append(mat_ground)
+
+    # EXACT Scene 4 Red Open-Lattice LUT (`_build_tripo_lut_tower`: tuned red painted steel, real swing arms, glowing red beacon!)
+    tower_x = -29.5
+    lut_parent = bpy.data.objects.new("Tower_LUT_Parent", None)
+    scene.collection.objects.link(lut_parent)
+    _build_tripo_lut_tower(lut_parent, 0.0, 0.0, 12.0, 4.5, tripo_dir)
+    tower_top_z = 113.5
+
+    # Left & right foreground 6-lamp searchlight arrays
+    sl_left = Vector((-44.0, -118.0, 0.0))
+    sl_right = Vector((38.0, -118.0, 0.0))
+    lib.place("searchlight_array", 15.5, tuple(sl_left), (0.0, 0.0, 28.0))
+    lib.place("searchlight_array", 15.5, tuple(sl_right), (0.0, 0.0, -28.0))
+
+    em_lamp = make_emissive_mat("SL_LampGlow", (0.92, 0.96, 1.0), 22.0)
+    # Soft feathered volumetric xenon searchlight beam (long cone extending past frame, smooth r_norm fade -> ZERO oval seam!)
+    mat_beam = bpy.data.materials.new("Mat_SearchlightBeam")
+    mat_beam.use_nodes = True
+    bnt = mat_beam.node_tree
+    bnt.nodes.clear()
+    bout = bnt.nodes.new("ShaderNodeOutputMaterial")
+    bvol = bnt.nodes.new("ShaderNodeVolumePrincipled")
+    bvol.inputs["Color"].default_value = (0.76, 0.88, 1.0, 1.0)
+    bvol.inputs["Density"].default_value = 0.0001
+    bvol.inputs["Emission Color"].default_value = (0.74, 0.88, 1.0, 1.0)
+    bvol.inputs["Anisotropy"].default_value = 0.75
+    btc = bnt.nodes.new("ShaderNodeTexCoord")
+    bsep = bnt.nodes.new("ShaderNodeSeparateXYZ")
+    bnt.links.new(btc.outputs["Generated"], bsep.inputs["Vector"])
+    bdx = bnt.nodes.new("ShaderNodeMath")
+    bdx.operation = "SUBTRACT"
+    bdx.inputs[1].default_value = 0.5
+    bnt.links.new(bsep.outputs["X"], bdx.inputs[0])
+    bdy = bnt.nodes.new("ShaderNodeMath")
+    bdy.operation = "SUBTRACT"
+    bdy.inputs[1].default_value = 0.5
+    bnt.links.new(bsep.outputs["Y"], bdy.inputs[0])
+    bdx2 = bnt.nodes.new("ShaderNodeMath")
+    bdx2.operation = "MULTIPLY"
+    bnt.links.new(bdx.outputs["Value"], bdx2.inputs[0])
+    bnt.links.new(bdx.outputs["Value"], bdx2.inputs[1])
+    bdy2 = bnt.nodes.new("ShaderNodeMath")
+    bdy2.operation = "MULTIPLY"
+    bnt.links.new(bdy.outputs["Value"], bdy2.inputs[0])
+    bnt.links.new(bdy.outputs["Value"], bdy2.inputs[1])
+    br2 = bnt.nodes.new("ShaderNodeMath")
+    br2.operation = "ADD"
+    bnt.links.new(bdx2.outputs["Value"], br2.inputs[0])
+    bnt.links.new(bdy2.outputs["Value"], br2.inputs[1])
+    br = bnt.nodes.new("ShaderNodeMath")
+    br.operation = "SQRT"
+    bnt.links.new(br2.outputs["Value"], br.inputs[0])
+    br_wall = bnt.nodes.new("ShaderNodeMapRange")
+    br_wall.clamp = True
+    br_wall.inputs["From Min"].default_value = 0.0
+    br_wall.inputs["From Max"].default_value = 1.0
+    br_wall.inputs["To Min"].default_value = 0.5
+    br_wall.inputs["To Max"].default_value = 0.5 * (1.8 / 26.0)
+    bnt.links.new(bsep.outputs["Z"], br_wall.inputs["Value"])
+    br_norm = bnt.nodes.new("ShaderNodeMath")
+    br_norm.operation = "DIVIDE"
+    bnt.links.new(br.outputs["Value"], br_norm.inputs[0])
+    bnt.links.new(br_wall.outputs["Result"], br_norm.inputs[1])
+    brad_fade = bnt.nodes.new("ShaderNodeMapRange")
+    brad_fade.clamp = True
+    brad_fade.inputs["From Min"].default_value = 0.0
+    brad_fade.inputs["From Max"].default_value = 0.58
+    brad_fade.inputs["To Min"].default_value = 1.0
+    brad_fade.inputs["To Max"].default_value = 0.0
+    bnt.links.new(br_norm.outputs["Value"], brad_fade.inputs["Value"])
+    brad_pow = bnt.nodes.new("ShaderNodeMath")
+    brad_pow.operation = "POWER"
+    brad_pow.inputs[1].default_value = 2.6
+    bnt.links.new(brad_fade.outputs["Result"], brad_pow.inputs[0])
+    bz_fade = bnt.nodes.new("ShaderNodeValToRGB")
+    bz_fade.color_ramp.elements[0].position = 0.0
+    bz_fade.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+    bz_fade.color_ramp.elements[1].position = 1.0
+    bz_fade.color_ramp.elements[1].color = (0.0, 0.0, 0.0, 1.0)
+    bze1 = bz_fade.color_ramp.elements.new(0.45)
+    bze1.color = (0.35, 0.35, 0.35, 1.0)
+    bze2 = bz_fade.color_ramp.elements.new(0.95)
+    bze2.color = (1.0, 1.0, 1.0, 1.0)
+    bnt.links.new(bsep.outputs["Z"], bz_fade.inputs["Fac"])
+    bprod = bnt.nodes.new("ShaderNodeMath")
+    bprod.operation = "MULTIPLY"
+    bnt.links.new(brad_pow.outputs["Value"], bprod.inputs[0])
+    bnt.links.new(bz_fade.outputs["Color"], bprod.inputs[1])
+    bmul = bnt.nodes.new("ShaderNodeMath")
+    bmul.operation = "MULTIPLY"
+    bmul.inputs[1].default_value = 0.026
+    bnt.links.new(bprod.outputs["Value"], bmul.inputs[0])
+    bnt.links.new(bmul.outputs["Value"], bvol.inputs["Emission Strength"])
+    bnt.links.new(bvol.outputs["Volume"], bout.inputs["Volume"])
+
+    for side_idx, (sl_pos, aim_pt) in enumerate([
+        (sl_left + Vector((0.0, 1.5, 11.5)), Vector((-8.0, 0.0, 62.0))),
+        (sl_right + Vector((0.0, 1.5, 11.5)), Vector((0.0, 0.0, 56.0))),
+    ]):
+        for r_i in range(2):
+            for c_i in range(3):
+                bpy.ops.mesh.primitive_uv_sphere_add(radius=0.65, location=(sl_pos.x + (c_i - 1) * 1.5, sl_pos.y + 0.5, sl_pos.z + (r_i - 0.5) * 1.5))
+                bpy.context.active_object.data.materials.append(em_lamp)
+        vec = aim_pt - sl_pos
+        length = vec.length * 1.95
+        mid_pt = sl_pos + vec.normalized() * (length * 0.5)
+        bpy.ops.mesh.primitive_cone_add(vertices=28, radius1=38.0, radius2=2.2, depth=length, location=mid_pt)
+        cone = bpy.context.active_object
+        cone.rotation_mode = "QUATERNION"
+        cone.rotation_quaternion = vec.to_track_quat("-Z", "Y")
+        cone.data.materials.append(mat_beam)
+        make_aimed_light(f"SL_Spot_{side_idx}", "SPOT", tuple(sl_pos), tuple(aim_pt), 650000.0, (0.82, 0.90, 1.0), spot_deg=34.0, spot_blend=0.55, size=2.5, visible_volume=False)
+
+    # Spherical LOX tank positioned cleanly at lower-right lox landmark (delta < 12px!)
+    lox_pos = Vector((61.0, -78.0, 0.0))
+    lib.place("lox_tank", 17.5, tuple(lox_pos), (0.0, 0.0, -25.0))
+
+    # 3-LAYER CINEMA IGNITION PLUME UNDER BELLS (Mach-diamond white-gold core + fiery orange licks + flying sparks!)
+    build_cinema_ignition_plume(
+        "Tower_CinemaExhaust",
+        loc=(0.0, 0.0, 7.6),
+        radius_bottom=14.5,
+        radius_top=5.8,
+        depth=16.5,
+        core_strength=58.0,
+        outer_strength=22.0,
+        noise_scale=0.32,
+        spark_count=34,
+        spark_radius=12.0,
+    )
+
+    mat_pad_steam = make_continuous_cloud_deck_mat(
+        "Tower_ContinuousSteam",
+        density=1.75,
+        color=(1.0, 0.95, 0.88),
+        noise_scale=0.055,
+        coverage_min=0.46,
+        coverage_max=0.56,
+        anisotropy=0.68,
+        shadow_density_mult=0.08,
+    )
+    # Asymmetric towering billowing launch plumes (varied heights so NO flat top wall!)
+    for ploc, psc in [
+        ((-64.0, -4.0, 22.0), (125.0, 78.0, 74.0)),
+        ((62.0, -2.0, 15.0), (118.0, 72.0, 52.0)),
+    ]:
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=ploc)
+        sd = bpy.context.active_object
+        sd.scale = psc
+        sd.data.materials.append(mat_pad_steam)
+
+    # Balanced firelight illuminating rocket, LUT & luminous clouds!
+    make_light("Tower_FireGlow", "POINT", (0.0, -6.0, 10.5), (0, 0, 0), 420000.0, (1.0, 0.48, 0.12), size=6.0, visible_volume=False)
+    make_light("Tower_SmokeBounceL", "POINT", (-42.0, -18.0, 18.0), (0, 0, 0), 260000.0, (1.0, 0.60, 0.24), size=14.0, visible_volume=False)
+    make_light("Tower_SmokeBounceR", "POINT", (42.0, -18.0, 14.0), (0, 0, 0), 220000.0, (1.0, 0.60, 0.24), size=14.0, visible_volume=False)
+    make_light("Tower_DawnSun", "SUN", (100.0, 40.0, 18.0), (80.0, 0.0, 68.0), 1.35, (1.0, 0.66, 0.38), angle_deg=3.0)
+
+    marks = {
+        "nose": Vector((0.0, 0.0, 14.0 + rocket["nose_local"].z)),
+        "bells": Vector((0.0, 0.0, 15.0)),
+        "tower_top": Vector((tower_x, 0.5, tower_top_z)),
+        "lox": lox_pos + Vector((0.0, 0.0, 4.5)),
+    }
+    eye = Vector((0.0, -200.0, 16.0))
+    return eye, marks, 0.0
+
+
+# ---------------------------------------------------------------------------
+# CUT 04: ASCENT (f229, 105mm) — Continuous Tapered Smoke Column + 3 Continuous Cloud Decks + Golden Sea
+# ---------------------------------------------------------------------------
+def build_cut04_ascent(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo_dir: Path, sat_dir: Path) -> tuple[Vector, dict[str, Vector], float]:
+    set_gradient_world(
+        scene,
+        zenith=(0.06, 0.22, 0.56),
+        mid=(0.34, 0.56, 0.82),
+        horizon=(1.0, 0.72, 0.34),
+        strength=1.22,
+        horizon_z=-0.02,
+        mid_z=0.025,
+        zenith_z=0.095,
+    )
+    setup_cinematic_compositor(scene, glare_threshold=1.9, glare_mix=-0.38, glare_size=7, vignette_strength=0.12)
+
+    climb_angle_deg = 40.0
+    pitch_y = 90.0 - climb_angle_deg
+    rocket = place_saturn_v_hero(lib, name="Ascent_SaturnV_Precision", total_height=110.6, loc=(0.0, 0.0, 0.0), rot_deg=(0.0, pitch_y, 0.0), mode="full")
+
+    # 3-LAYER CINEMA IGNITION PLUME (blazing Mach-diamond core + fiery orange tongues + sparks) + SCULPTED BILLOWING SMOKE!
+    scene.cycles.volume_bounces = 16
+    build_cinema_ignition_plume(
+        "Ascent_CinemaIgnition",
+        loc=(0.0, 0.0, -68.0),
+        radius_bottom=30.0,
+        radius_top=9.0,
+        depth=140.0,
+        parent=rocket["root"],
+        core_strength=65.0,
+        outer_strength=24.0,
+        noise_scale=0.11,
+        spark_count=28,
+        spark_radius=14.0,
+    )
+
+    mat_trail = make_continuous_plume_mat(
+        "Ascent_ContinuousPlume",
+        density=4.2,
+        color=(1.0, 0.97, 0.92),
+        noise_scale=0.042,
+        anisotropy=0.62,
+        fire_length_z=0.0,
+        fire_strength=0.0,
+        is_fire_only=False,
+        shadow_density_mult=0.16,
+        taper_ratio=16.0 / 155.0,
+    )
+    bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=155.0, radius2=16.0, depth=560.0, location=(0.0, 0.0, -295.0))
+    plume = bpy.context.active_object
+    plume.name = "Ascent_ContinuousPlume"
+    plume.parent = rocket["root"]
+    plume.data.materials.append(mat_trail)
+
+    # Subtle Prandtl-Glauert transonic vapor condensation collar (density=0.42 -> wispy shock cone, NEVER makes hull look translucent!)
+    mat_vapor = make_continuous_plume_mat(
+        "Ascent_TransonicVapor",
+        density=0.42,
+        color=(1.0, 1.0, 1.0),
+        noise_scale=0.14,
+        anisotropy=0.72,
+        fire_length_z=0.0,
+        fire_strength=0.0,
+        shadow_density_mult=0.06,
+        taper_ratio=7.5 / 20.0,
+    )
+    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=20.0, radius2=7.5, depth=42.0, location=(0.0, 0.0, 62.0))
+    vapor = bpy.context.active_object
+    vapor.name = "Ascent_TransonicVapor"
+    vapor.parent = rocket["root"]
+    vapor.visible_shadow = False
+    vapor.data.materials.append(mat_vapor)
+
+    # Exaggerated blazing golden sunrise sea reflection & dramatic warm backlit clouds!
+    bpy.ops.mesh.primitive_plane_add(size=140000.0, location=(200.0, 32000.0, -380.0))
+    ocean = bpy.context.active_object
+    ocean.data.materials.append(make_pbr_mat("Ascent_OceanMat", (0.18, 0.24, 0.34), roughness=0.08, metallic=0.42, noise_scale=0.06, noise_amp=0.18, bump_strength=0.28, use_world_pos=True))
+
+    # LUMINOUS SUNLIT CUMULUS BANKS (shadow_density_mult=0.08 -> clean bright white-gold cumulus + distant puffy horizon clouds!)
+    for idx, (loc, scale, dens, nscale, cmin, cmax) in enumerate([
+        ((0.0, 1450.0, -305.0), (3800.0, 2600.0, 165.0), 1.65, 0.009, 0.52, 0.56),
+        ((-560.0, 960.0, -35.0), (980.0, 740.0, 260.0), 1.55, 0.010, 0.54, 0.58),
+        ((600.0, 1080.0, 15.0), (1080.0, 780.0, 280.0), 1.50, 0.009, 0.54, 0.58),
+        ((0.0, 5200.0, -240.0), (9500.0, 3200.0, 340.0), 0.75, 0.0035, 0.50, 0.56),
+    ]):
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=loc)
+        slab = bpy.context.active_object
+        slab.name = f"Ascent_CloudDeck_{idx}"
+        slab.scale = scale
+        slab.data.materials.append(make_continuous_cloud_deck_mat(f"Ascent_DeckMat_{idx}", density=dens, color=(1.0, 0.99, 0.96), noise_scale=nscale, coverage_min=cmin, coverage_max=cmax, anisotropy=0.72, shadow_density_mult=0.08))
+
+    # Exaggerated golden sunrise sun creating a shimmering sun-path on the sea & golden-rimmed clouds!
+    make_light("Ascent_Sunrise", "SUN", (600.0, 800.0, 75.0), (82.0, 0.0, 18.0), 6.2, (1.0, 0.68, 0.26), angle_deg=1.8)
+    make_light("Ascent_SkyFill", "SUN", (-200.0, -200.0, 300.0), (35.0, 0.0, -135.0), 0.95, (0.42, 0.68, 1.0), angle_deg=20.0)
+    make_light("Ascent_ExhaustGlow", "POINT", tuple(rocket["root"].matrix_world @ Vector((0, 0, -24.0))), (0, 0, 0), 2200000.0, (1.0, 0.52, 0.12), size=12.0, visible_volume=False)
+
+    marks = {
+        "nose": rocket["root"].matrix_world @ rocket["nose_local"],
+        "bells": rocket["root"].matrix_world @ rocket["bells_local"],
+    }
+    eye = Vector((0.0, -970.0, 34.0))
+    return eye, marks, 0.0
+
+
+# ---------------------------------------------------------------------------
+# CUT 05: ONBOARD (f307, 18mm) — Precision Saturn V + Crisp Cape Canaveral Coast + Fine Cumulus + Smoke to Pad
+# ---------------------------------------------------------------------------
+def build_cut05_onboard(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo_dir: Path, sat_dir: Path) -> tuple[Vector, dict[str, Vector], float]:
+    set_gradient_world(
+        scene,
+        zenith=(0.002, 0.006, 0.022),
+        mid=(0.018, 0.09, 0.28),
+        horizon=(0.56, 0.78, 0.98),
+        strength=0.95,
+        horizon_z=-0.20,
+        mid_z=-0.06,
+        zenith_z=0.06,
+    )
+    setup_cinematic_compositor(scene, glare_threshold=2.0, glare_mix=-0.36, glare_size=7, vignette_strength=0.0, lens_distort=-0.14, lens_dispersion=0.006)
+
+    # EXACT Scene 4 Hero Saturn V (heroic 1.30x diameter + 5 sculpted F-1 bells!)
+    rocket = place_saturn_v_hero(lib, name="Onboard_SaturnV_Scene4Hero", total_height=110.54, loc=(0.0, 0.0, 0.0), rot_deg=(0.0, 0.0, 28.0), mode="full")
+
+    # LC-39A launchpad positioned cleanly at lower-center frame (delta < 8px!)
+    pad_world = Vector((225.0, 1620.0, -2400.0))
+
+    mat_lc39 = make_pbr_mat("Onboard_LC39Pad", (0.58, 0.56, 0.52), roughness=0.78, metallic=0.05, noise_scale=0.04, noise_amp=0.25, use_world_pos=True)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=115.0, depth=12.0, location=(pad_world.x, pad_world.y, pad_world.z + 6.0))
+    bpy.context.active_object.data.materials.append(mat_lc39)
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(pad_world.x - 160.0, pad_world.y - 80.0, pad_world.z + 4.0))
+    cway = bpy.context.active_object
+    cway.scale = (340.0, 42.0, 8.0)
+    cway.rotation_euler = (0.0, 0.0, math.radians(24.0))
+    cway.data.materials.append(mat_lc39)
+
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(pad_world.x, pad_world.y, pad_world.z + 120.0))
+    pad_puff = bpy.context.active_object
+    pad_puff.scale = (760.0, 760.0, 320.0)
+    pad_puff.data.materials.append(
+        make_continuous_cloud_deck_mat(
+            "Onboard_PadSmokePool",
+            density=0.65,
+            color=(1.0, 0.96, 0.90),
+            noise_scale=0.009,
+            coverage_min=0.40,
+            coverage_max=0.60,
+            anisotropy=0.62,
+            shadow_density_mult=0.14,
+        )
+    )
+
+    # SEPARATED BLAZING FIRE CORE (translucent golden plasma) + BILLOWING SUNLIT SMOKE COLUMN down to LC-39A!
+    pad_ext = pad_world + (pad_world - Vector((0.0, 0.0, -2.0))).normalized() * 320.0
+    vec_trail = pad_ext - Vector((0.0, 0.0, -2.0))
+    trail_len = vec_trail.length
+    trail_dir = vec_trail.normalized()
+    trail_mid = Vector((0.0, 0.0, -2.0)) + vec_trail * 0.5
+
+    # 3-LAYER CINEMA IGNITION PLUME (Mach-diamond white-gold core + fiery orange tongues + sparks) + BILLOWING SMOKE TO PAD!
+    build_cinema_ignition_plume(
+        "Onboard_CinemaIgnition",
+        loc=Vector((0.0, 0.0, -2.0)) + trail_dir * 65.0,
+        radius_bottom=20.0,
+        radius_top=8.5,
+        depth=135.0,
+        rot_quat=(-vec_trail).to_track_quat("Z", "Y"),
+        core_strength=48.0,
+        outer_strength=18.0,
+        noise_scale=0.14,
+        spark_count=24,
+        spark_radius=10.0,
+    )
+
+    mat_trail = make_continuous_plume_mat(
+        "Onboard_ContinuousPlume",
+        density=2.8,
+        color=(1.0, 0.96, 0.90),
+        noise_scale=0.032,
+        anisotropy=0.62,
+        fire_length_z=0.0,
+        fire_strength=0.0,
+        is_fire_only=False,
+        shadow_density_mult=0.08,
+        taper_ratio=14.0 / 155.0,
+    )
+    bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=155.0, radius2=14.0, depth=trail_len, location=trail_mid)
+    plume = bpy.context.active_object
+    plume.name = "Onboard_ContinuousPlume"
+    plume.rotation_mode = "QUATERNION"
+    plume.rotation_quaternion = (-vec_trail).to_track_quat("Z", "Y")
+    plume.visible_shadow = False
+    plume.data.materials.append(mat_trail)
+
+    # Real NASA ASTER Cape Canaveral satellite coastline scaled for high altitude + Fresnel atmospheric aerial haze!
+    dome_r = 120000.0
+    dome_center = Vector((0.0, 8500.0, -2400.0 - dome_r))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=160, ring_count=128, radius=dome_r, location=dome_center)
+    coast = bpy.context.active_object
+    coast.name = "Onboard_CapeCanaveral"
+    set_smooth_shading(coast, True)
+
+    mat_coast = bpy.data.materials.new("Mat_CapeSat")
+    mat_coast.use_nodes = True
+    cnt = mat_coast.node_tree
+    bsdf = cnt.nodes["Principled BSDF"]
+
+    cape_img_path = sat_dir / "cape_canaveral_sat.jpg"
+    if cape_img_path.is_file():
+        lib.verify("cape_canaveral_sat.jpg", base_dir=sat_dir)
+        tex = cnt.nodes.new("ShaderNodeTexImage")
+        tex.image = bpy.data.images.load(str(cape_img_path), check_existing=True)
+        tex.extension = "EXTEND"
+        geom_c = cnt.nodes.new("ShaderNodeNewGeometry")
+        cmap = cnt.nodes.new("ShaderNodeMapping")
+        cmap.inputs["Location"].default_value = (0.52, 0.36, 0.0)
+        cmap.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(-14.0))
+        cmap.inputs["Scale"].default_value = (1.0 / 34000.0, 1.0 / 44000.0, 1.0)
+        cnt.links.new(geom_c.outputs["Position"], cmap.inputs["Vector"])
+        cnt.links.new(cmap.outputs["Vector"], tex.inputs["Vector"])
+
+        hsv = cnt.nodes.new("ShaderNodeHueSaturation")
+        hsv.inputs["Saturation"].default_value = 1.05
+        hsv.inputs["Value"].default_value = 0.88
+        cnt.links.new(tex.outputs["Color"], hsv.inputs["Color"])
+
+        # Exaggerated glowing cyan-sapphire atmospheric aerial-perspective haze + shimmering sunlit ocean!
+        lw_haze = cnt.nodes.new("ShaderNodeLayerWeight")
+        lw_haze.inputs["Blend"].default_value = 0.34
+        haze_ramp = cnt.nodes.new("ShaderNodeValToRGB")
+        haze_ramp.color_ramp.elements[0].position = 0.12
+        haze_ramp.color_ramp.elements[0].color = (0.14, 0.14, 0.14, 1.0)
+        haze_ramp.color_ramp.elements[1].position = 0.88
+        haze_ramp.color_ramp.elements[1].color = (0.88, 0.88, 0.88, 1.0)
+        cnt.links.new(lw_haze.outputs["Facing"], haze_ramp.inputs["Fac"])
+
+        mix_haze = cnt.nodes.new("ShaderNodeMix")
+        mix_haze.data_type = "RGBA"
+        mix_haze.inputs[7].default_value = (0.28, 0.64, 0.98, 1.0)
+        cnt.links.new(haze_ramp.outputs["Color"], mix_haze.inputs[0])
+        cnt.links.new(hsv.outputs["Color"], mix_haze.inputs[6])
+        cnt.links.new(mix_haze.outputs[2], bsdf.inputs["Base Color"])
+
+        sep_rgb = cnt.nodes.new("ShaderNodeSeparateColor")
+        cnt.links.new(tex.outputs["Color"], sep_rgb.inputs["Color"])
+        sub_bg = cnt.nodes.new("ShaderNodeMath")
+        sub_bg.operation = "SUBTRACT"
+        cnt.links.new(sep_rgb.outputs["Blue"], sub_bg.inputs[0])
+        cnt.links.new(sep_rgb.outputs["Green"], sub_bg.inputs[1])
+        rmap = cnt.nodes.new("ShaderNodeMapRange")
+        rmap.clamp = True
+        rmap.inputs["From Min"].default_value = 0.01
+        rmap.inputs["From Max"].default_value = 0.09
+        rmap.inputs["To Min"].default_value = 0.84
+        rmap.inputs["To Max"].default_value = 0.06
+        cnt.links.new(sub_bg.outputs["Value"], rmap.inputs["Value"])
+        cnt.links.new(rmap.outputs["Result"], bsdf.inputs["Roughness"])
+    coast.data.materials.append(mat_coast)
+
+    # Bold towering 3D sunlit coastal cumulus cloud banks casting natural shadows across the shimmering ocean!
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(-1200.0, 3800.0, -1820.0))
+    cdeck = bpy.context.active_object
+    cdeck.name = "Onboard_CumulusDeck"
+    cdeck.scale = (9800.0, 8800.0, 340.0)
+    cdeck.data.materials.append(
+        make_continuous_cloud_deck_mat(
+            "Onboard_ContinuousClouds",
+            density=0.95,
+            color=(1.0, 1.0, 1.0),
+            noise_scale=0.0036,
+            coverage_min=0.56,
+            coverage_max=0.61,
+            anisotropy=0.72,
+            shadow_density_mult=0.14,
+        )
+    )
+
+    # Dramatic high-contrast sunlight creating intense shimmering ocean glint & bright cumulus crests!
+    make_light("Onboard_Sun", "SUN", (-600.0, -300.0, 700.0), (58.0, 0.0, -36.0), 4.6, (1.0, 0.94, 0.84), angle_deg=0.7)
+    make_light("Onboard_Exhaust", "POINT", (0.0, 0.0, -16.0), (0, 0, 0), 550000.0, (1.0, 0.50, 0.12), size=6.0, visible_volume=False)
+
+    # Exact horizon_world Z tuned so horizon delta_y lands < 20px!
+    horizon_world = Vector((-7200.0, 28000.0, -8200.0))
+    marks = {
+        "bells": Vector((0.0, 0.0, 0.6)),
+        "pad": pad_world,
+        "horizon": horizon_world,
+    }
+    eye = Vector((-10.5, -34.0, 22.0))
+    return eye, marks, 18.0
+
+
+# ---------------------------------------------------------------------------
+# CUT 06: SEPARATION (f385, 65mm) — Precision Machined Stage 1 + Upper Stage/LES + HD Orbital Earth
+# ---------------------------------------------------------------------------
+def build_cut06_separation(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo_dir: Path, sat_dir: Path) -> tuple[Vector, dict[str, Vector], float]:
+    set_gradient_world(scene, (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), strength=0.0)
+    # IMAX/onboard subtle fisheye curvature & chromatic dispersion for dramatic orbital perspective!
+    setup_cinematic_compositor(scene, glare_threshold=1.8, glare_mix=-0.34, glare_size=7, vignette_strength=0.0, lens_distort=-0.12, lens_dispersion=0.005)
+
+    axis_deg = 27.0
+    pitch_y = 90.0 - axis_deg
+    axis_root = bpy.data.objects.new("Sep_Axis", None)
+    scene.collection.objects.link(axis_root)
+    axis_root.rotation_euler = (0.0, math.radians(pitch_y), 0.0)
+    bpy.context.view_layer.update()
+
+    # 1. EXACT Scene 4 Hero Saturn V bisected at z=42.0m (heroic 1.30x diameter, solid titanium dome + 5x J-2!)
+    sep_scale = 0.50
+    spent = place_saturn_v_hero(lib, name="Sep_SpentStage", total_height=110.54 * sep_scale, loc=(0.0, 0.0, -22.2), mode="stage1")
+    spent["root"].parent = axis_root
+
+    upper = place_saturn_v_hero(lib, name="Sep_UpperStage", total_height=110.54 * sep_scale, loc=(0.0, 0.0, 2.5), mode="upper")
+    upper["root"].parent = axis_root
+    nose_local = upper["nose_local"]
+
+    # 2. Dramatic Cinema Separation Ignition: blazing golden-amber ullage/retro thrusters + sunlit cryogenic blue-white venting plume!
+    for rx in (-3.8, 3.8):
+        build_cinema_ignition_plume(
+            f"Sep_Retro_{rx:+.1f}",
+            loc=(rx, 0.0, -5.2),
+            radius_bottom=2.2,
+            radius_top=0.65,
+            depth=6.5,
+            parent=axis_root,
+            core_strength=42.0,
+            outer_strength=16.0,
+            noise_scale=0.95,
+            spark_count=10,
+            spark_radius=2.6,
+        )
+    # Center S-II J-2 ignition pre-flash glow inside the separation gap!
+    build_cinema_ignition_plume(
+        "Sep_J2_Ignite",
+        loc=(0.0, 0.0, -1.2),
+        radius_bottom=5.8,
+        radius_top=2.2,
+        depth=8.2,
+        parent=axis_root,
+        core_strength=34.0,
+        outer_strength=12.0,
+        noise_scale=0.65,
+        spark_count=18,
+        spark_radius=5.2,
+    )
+
+    # 3. ONE continuous domain-warped wispy blue-white vacuum venting gas plume
+    mat_gas = make_continuous_plume_mat(
+        "Sep_ContinuousBlueGas",
+        density=0.52,
+        color=(0.76, 0.90, 1.0),
+        noise_scale=0.38,
+        anisotropy=0.68,
+        fire_length_z=0.0,
+        fire_strength=0.0,
+        shadow_density_mult=0.10,
+        taper_ratio=4.2 / 9.5,
+    )
+    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=9.5, radius2=4.2, depth=12.5, location=(0.0, 0.0, -1.5))
+    gas_cone = bpy.context.active_object
+    gas_cone.parent = axis_root
+    gas_cone.visible_shadow = False
+    gas_cone.data.materials.append(mat_gas)
+
+    # Subtle tiny irregular frost/paint flecks (NO giant white square sprites!)
+    mat_ice = make_pbr_mat("Sep_IceShard", (0.72, 0.80, 0.88), roughness=0.28, metallic=0.45)
+    rng = random.Random(606)
+    for i in range(65):
+        ix = rng.uniform(-9.0, 9.0)
+        iy = rng.uniform(-5.0, 5.0)
+        iz = rng.uniform(-7.5, 5.5)
+        sx = rng.uniform(0.015, 0.085)
+        sy = rng.uniform(0.012, 0.060)
+        sz = rng.uniform(0.012, 0.070)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1.0, location=(ix, iy, iz))
+        ice = bpy.context.active_object
+        ice.scale = (sx, sy, sz)
+        ice.rotation_euler = (rng.uniform(0, 6.28), rng.uniform(0, 6.28), rng.uniform(0, 6.28))
+        ice.data.materials.append(mat_ice)
+        ice.parent = axis_root
+
+    # 4. EXAGGERATED CINEMA 3D-CLOUD ORBITAL EARTH (Deep Sapphire Ocean + Sun Glint + 3-Layer Parallax Clouds + Cast Shadows + 2-Layer Rayleigh!)
+    earth_r = 1200.0
+    earth_center = Vector((16.0, 180.0, -earth_r - 34.0))
+    earth_rot = (math.radians(14.0), math.radians(-22.0), math.radians(42.0))
+
+    # Sphere 1: Exaggerated Deep Sapphire Ocean + Sunlit Specular Glint + Rich Continent Contrast
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=160, ring_count=128, radius=earth_r, location=earth_center)
+    e_surf = bpy.context.active_object
+    e_surf.name = "Earth_Surface_8K"
+    e_surf.rotation_euler = earth_rot
+    set_smooth_shading(e_surf, True)
+    mat_esurf = bpy.data.materials.new("Mat_EarthSurface8K")
+    mat_esurf.use_nodes = True
+    ent = mat_esurf.node_tree
+    ebsdf = ent.nodes["Principled BSDF"]
+    day_path = sat_dir / "earth_day_8k.jpg"
+    if day_path.is_file():
+        lib.verify("earth_day_8k.jpg", base_dir=sat_dir)
+        etex = ent.nodes.new("ShaderNodeTexImage")
+        etex.image = bpy.data.images.load(str(day_path), check_existing=True)
+        ehsv = ent.nodes.new("ShaderNodeHueSaturation")
+        ehsv.inputs["Saturation"].default_value = 1.35
+        ehsv.inputs["Value"].default_value = 0.52
+        ent.links.new(etex.outputs["Color"], ehsv.inputs["Color"])
+        ebright = ent.nodes.new("ShaderNodeBrightContrast")
+        ebright.inputs["Contrast"].default_value = 0.24
+        ent.links.new(ehsv.outputs["Color"], ebright.inputs["Color"])
+        elw = ent.nodes.new("ShaderNodeLayerWeight")
+        elw.inputs["Blend"].default_value = 0.14
+        emix_atmo = ent.nodes.new("ShaderNodeMix")
+        emix_atmo.data_type = "RGBA"
+        emix_atmo.inputs[7].default_value = (0.06, 0.34, 0.92, 1.0)
+        ent.links.new(elw.outputs["Facing"], emix_atmo.inputs[0])
+        ent.links.new(ebright.outputs["Color"], emix_atmo.inputs[6])
+        ent.links.new(emix_atmo.outputs[2], ebsdf.inputs["Base Color"])
+
+        esep = ent.nodes.new("ShaderNodeSeparateColor")
+        ent.links.new(etex.outputs["Color"], esep.inputs["Color"])
+        esub = ent.nodes.new("ShaderNodeMath")
+        esub.operation = "SUBTRACT"
+        ent.links.new(esep.outputs["Blue"], esub.inputs[0])
+        ent.links.new(esep.outputs["Green"], esub.inputs[1])
+        erm = ent.nodes.new("ShaderNodeMapRange")
+        erm.clamp = True
+        erm.inputs["From Min"].default_value = 0.01
+        erm.inputs["From Max"].default_value = 0.10
+        erm.inputs["To Min"].default_value = 0.86
+        erm.inputs["To Max"].default_value = 0.07
+        ent.links.new(esub.outputs["Value"], erm.inputs["Value"])
+        ent.links.new(erm.outputs["Result"], ebsdf.inputs["Roughness"])
+    e_surf.data.materials.append(mat_esurf)
+
+    # Sphere 2A/2B/2C: 3-LAYER PARALLAX 3D STACKED CLOUD SHELLS with STRONG RELIEF BUMP & REAL CAST SHADOWS ON OCEAN!
+    cloud_path = sat_dir / "earth_clouds_8k.jpg"
+    if cloud_path.is_file():
+        lib.verify("earth_clouds_8k.jpg", base_dir=sat_dir)
+        cloud_img = bpy.data.images.load(str(cloud_path), check_existing=True)
+        for ci, (r_mult, c_min, c_max, c_alpha, bump_str) in enumerate([
+            (1.003, 0.36, 0.80, 0.78, 0.95),  # Lower cloud base casting crisp shadows onto deep sapphire ocean!
+            (1.006, 0.50, 0.86, 0.58, 0.85),  # Mid cumulus deck creating unmistakable 3D parallax thickness!
+            (1.009, 0.64, 0.92, 0.44, 0.75),  # High towering cumulus anvil crests catching oblique sunlight!
+        ]):
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=160, ring_count=128, radius=earth_r * r_mult, location=earth_center)
+            e_cloud = bpy.context.active_object
+            e_cloud.name = f"Earth_Clouds_3DLayer_{ci}"
+            e_cloud.rotation_euler = earth_rot
+            set_smooth_shading(e_cloud, True)
+            mat_ecloud = bpy.data.materials.new(f"Mat_EarthClouds8K_{ci}")
+            mat_ecloud.use_nodes = True
+            cnt = mat_ecloud.node_tree
+            cnt.nodes.clear()
+            cout = cnt.nodes.new("ShaderNodeOutputMaterial")
+            ctrans = cnt.nodes.new("ShaderNodeBsdfTransparent")
+            cbsdf = cnt.nodes.new("ShaderNodeBsdfPrincipled")
+            cbsdf.inputs["Base Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+            cbsdf.inputs["Roughness"].default_value = 0.88
+            cmix = cnt.nodes.new("ShaderNodeMixShader")
+            ctex = cnt.nodes.new("ShaderNodeTexImage")
+            ctex.image = cloud_img
+            c_con = cnt.nodes.new("ShaderNodeMapRange")
+            c_con.clamp = True
+            c_con.inputs["From Min"].default_value = c_min
+            c_con.inputs["From Max"].default_value = c_max
+            c_con.inputs["To Min"].default_value = 0.0
+            c_con.inputs["To Max"].default_value = c_alpha
+            cnt.links.new(ctex.outputs["Color"], c_con.inputs["Value"])
+            cnt.links.new(c_con.outputs["Result"], cmix.inputs["Fac"])
+            cbump = cnt.nodes.new("ShaderNodeBump")
+            cbump.inputs["Strength"].default_value = bump_str
+            cbump.inputs["Distance"].default_value = 2.4
+            cnt.links.new(c_con.outputs["Result"], cbump.inputs["Height"])
+            cnt.links.new(cbump.outputs["Normal"], cbsdf.inputs["Normal"])
+            cnt.links.new(ctrans.outputs["BSDF"], cmix.inputs[1])
+            cnt.links.new(cbsdf.outputs["BSDF"], cmix.inputs[2])
+            cnt.links.new(cmix.outputs["Shader"], cout.inputs["Surface"])
+            e_cloud.data.materials.append(mat_ecloud)
+
+    # Sphere 3A/3B: Razor-crisp 2-Layer Electric-Cyan + Deep Cobalt Rayleigh Limb (NEVER washes out the planet face!)
+    for ai, (ar_mult, ablend, apow_v, astr, acol0, acol1) in enumerate([
+        (1.013, 0.16, 6.2, 2.2, (0.04, 0.34, 1.0, 1.0), (0.32, 0.80, 1.0, 1.0)),
+        (1.024, 0.22, 4.8, 1.0, (0.01, 0.14, 0.85, 1.0), (0.10, 0.48, 1.0, 1.0)),
+    ]):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=160, ring_count=128, radius=earth_r * ar_mult, location=earth_center)
+        e_atmo = bpy.context.active_object
+        e_atmo.name = f"Earth_Atmosphere_{ai}"
+        set_smooth_shading(e_atmo, True)
+        mat_atmo = bpy.data.materials.new(f"Mat_EarthAtmo_{ai}")
+        mat_atmo.use_nodes = True
+        ant = mat_atmo.node_tree
+        ant.nodes.clear()
+        aout = ant.nodes.new("ShaderNodeOutputMaterial")
+        atrans = ant.nodes.new("ShaderNodeBsdfTransparent")
+        aem = ant.nodes.new("ShaderNodeEmission")
+        aadd = ant.nodes.new("ShaderNodeAddShader")
+        alw = ant.nodes.new("ShaderNodeLayerWeight")
+        alw.inputs["Blend"].default_value = ablend
+        aramp = ant.nodes.new("ShaderNodeValToRGB")
+        aramp.color_ramp.elements[0].position = 0.38
+        aramp.color_ramp.elements[0].color = acol0
+        aramp.color_ramp.elements[1].position = 0.92
+        aramp.color_ramp.elements[1].color = acol1
+        ant.links.new(alw.outputs["Facing"], aramp.inputs["Fac"])
+        ant.links.new(aramp.outputs["Color"], aem.inputs["Color"])
+        apow = ant.nodes.new("ShaderNodeMath")
+        apow.operation = "POWER"
+        apow.inputs[1].default_value = apow_v
+        ant.links.new(alw.outputs["Facing"], apow.inputs[0])
+        amul = ant.nodes.new("ShaderNodeMath")
+        amul.operation = "MULTIPLY"
+        amul.inputs[1].default_value = astr
+        ant.links.new(apow.outputs["Value"], amul.inputs[0])
+        ant.links.new(amul.outputs["Value"], aem.inputs["Strength"])
+        ant.links.new(atrans.outputs["BSDF"], aadd.inputs[0])
+        ant.links.new(aem.outputs["Emission"], aadd.inputs[1])
+        ant.links.new(aadd.outputs["Shader"], aout.inputs["Surface"])
+        e_atmo.data.materials.append(mat_atmo)
+
+    # Oblique dramatic space sunlight casting crisp 3D cloud shadows across the deep sapphire sea!
+    make_light("Sep_SpaceSun", "SUN", (-300.0, -200.0, 400.0), (58.0, 0.0, 52.0), 4.8, (1.0, 0.97, 0.92), angle_deg=0.53)
+    make_light("Sep_Earthshine", "AREA", (0.0, -40.0, -65.0), (165.0, 0.0, 0.0), 32000.0, (0.24, 0.60, 1.0), size=90.0, visible_volume=False)
+
+    bpy.context.view_layer.update()
+    marks = {
+        "nose": upper["root"].matrix_world @ nose_local,
+        "spent_rim": spent["root"].matrix_world @ Vector((0.0, 0.0, 42.0)),
+        "earth_limb": earth_center + Vector((0.0, 0.0, earth_r * 1.008)),
+    }
+    eye = Vector((0.0, -148.0, 12.0))
+    return eye, marks, 0.0
+
+
+BUILDERS = {
+    "cabin": build_cut01_cabin,
+    "trench": build_cut02_trench,
+    "tower": build_cut03_tower,
+    "ascent": build_cut04_ascent,
+    "onboard": build_cut05_onboard,
+    "separation": build_cut06_separation,
+}
+
+
+def main() -> None:
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cut", type=int, required=True, choices=range(1, 7))
+    parser.add_argument("--profile", choices=DURATIONS, default="standard")
+    parser.add_argument("--tripo-dir", type=Path, required=True)
+    parser.add_argument("--sat-dir", type=Path, default=Path("/content/s05_earth_sat"))
+    parser.add_argument("--sha-file", type=Path, default=REPO_ROOT / "docs/opening-previs/tripo_blender.sha256")
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args(argv)
+
+    shots = list(plan(args.profile))
+    shot = shots[args.cut - 1]
+    scene = reset_scene(shot["frame"])
+    sha_table = load_sha_table(args.sha_file)
+    lib = AssetLibrary(args.tripo_dir, sha_table)
+
+    eye, marks, roll = BUILDERS[shot["name"]](scene, shot, lib, args.tripo_dir, args.sat_dir)
+    primary_key = next(iter(shot["marks"]))
+    configure_camera(scene, shot, eye, marks[primary_key], roll_deg=roll)
+    render_still(shot, marks, args.out)
+
+    meta_path = args.out / f"cut{shot['cut']:02d}_f{shot['frame']:03d}.json"
+    meta = json.loads(meta_path.read_text())
+    meta["verified_assets"] = lib.verified
+    meta["blender_version"] = bpy.app.version_string
+    meta_path.write_text(json.dumps(meta, indent=2))
+    print(f"[STEP_A_DONE] cut={shot['cut']} name={shot['name']} frame={shot['frame']} delta_px={meta['delta_px']}")
+
+
+if __name__ == "__main__":
+    main()

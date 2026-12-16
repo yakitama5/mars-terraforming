@@ -2,7 +2,17 @@
 Scene 1〜4採用済み。次はScene 5の6セット実装と静止画比較。承認まで動画は作らない。全編の現行尺は [spec.py](../../tools/previs_onecut/v4/spec.py) を維持。[Scene 4終端](scene4_handoff.md) からハードカット。Scene 6以降は未確定。
 
 ## Scene 5 の現在地
-添付6枚を順に再現。標準17.5秒（24fps・420コマ）。現状は共通関数のみ。各セットを独立構築し、s05_step_a.py の plan、configure_camera、render_still を利用。旧4カットと全編specは維持。
+添付6枚を順に再現。標準17.5秒（24fps・420コマ）。独立6セット実装（`tools/previs_onecut/v4/s05_step_a_cuts.py` / `run_s05_step_a_colab.sh`）で `s05_step_a.py` の `plan`・`configure_camera`・`render_still` を利用。旧4カットと全編specは維持。動画は未制作（構図承認後）。
+
+- **Step A 描画（`r25`）**: Colab L4、Blender 4.5.18 LTS、Cycles GPU（CUDA）、OptiXデノイズ、48 samples、1280×720 で全6カット描画・`s05_step_a_board.py` 比較ボード生成済み（中間 `r01`〜`r24` は削除済み）。**Scene 4 承認済みヒーロー Saturn V（`s04_launchpad._load_trimmed_saturn_v`・太さ1.30倍・AO＋クリアコート PBR・S-IC 双黒柱・S-II チェッカー・3D楔フィン）および赤発射塔（`_build_tripo_lut_tower`）を直接流用**し、Cut 2 接写は 4K 彫刻 F-1 クラスター＋3層マッハダイヤモンド点火＋スパーク粒子、Cut 5/6 は魚眼レンズ歪み（`lens_distort=-0.14/-0.12`＋色収差）、Cut 4/5 は海・太陽光・立体積雲を誇張、Cut 6 は3層パララックス雲＋実影＋深いサファイア海面＋2層レイリー大気へ刷新。Colab セッション停止確認済み（`No active sessions found on server.`）。成果物: [r25比較ボード](v4-qa/s05_step_a/r25/compare_board.png)
+- **構図収束（`r25` `delta_px`）**:
+  - Cut 1: `male_visor [-10.2, 135.2]` / `grip [-236.2, 189.5]` / `flash [-63.7, 130.7]`（船内把持・窓炎の微調整余地あり）
+  - Cut 2: 最大 `32.6px`（`clamp [5.4, 7.8]` / `mast [5.8, 32.6]`）
+  - Cut 3: `bells [0, 7.8]` / `lox [-0.4, -3.2]` / `tower_top [15.0, -41.1]`
+  - Cut 4: 最大 `4.5px`（`bells [-3.2, 4.5]`）
+  - Cut 5: `pad [-10.4, 1.4]` / `horizon [-11.9, -23.5]`
+  - Cut 6: `spent_rim [6.8, -0.4]` / `earth_limb [-12.2, -20.2]`
+- **次の判断**: [r25比較ボード](v4-qa/s05_step_a/r25/compare_board.png) をユーザー確認し、①そのまま Step A 承認→12fps 試写へ進むか、②残る Cut 1 把持・窓炎や Cut 6 大気層帯の微調整を行うか判断待ち（動画は未制作）。
 
 |画|代表|構図と光|
 |---|---|---|
