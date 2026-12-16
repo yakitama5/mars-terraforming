@@ -1243,13 +1243,13 @@ def build_cut01_cabin(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
 
     # Glowing cockpit annunciators removed (storyboard cabin has NO bright glowing LEDs — lit almost solely by outside fire!)
 
-    # Compact upper-right cockpit window pulled slightly into frame so blazing fire dominates upper-right!
-    win_center = Vector((0.88, 0.04, 1.72))
+    # Flush-mounted upper-right cockpit window cleanly clear of console + solid metallic bulkhead panels enclosing all 4 sides (ZERO floating box!)
+    win_center = Vector((1.02, 0.08, 1.76))
     for wloc, wscale in [
-        ((1.10, 0.08, 1.14), (0.08, 2.2, 0.84)),   # lower right wall below window
-        ((1.10, -0.76, 1.76), (0.08, 0.96, 0.92)), # forward right wall in front of window
-        ((1.10, 0.92, 1.76), (0.08, 0.90, 0.92)),  # aft right wall behind window
-        ((1.02, 0.08, 2.18), (0.30, 2.2, 0.34)),   # upper right header above window
+        ((1.04, 0.08, 1.04), (0.14, 2.6, 1.06)),   # solid lower right bulkhead wall flush under window sill
+        ((1.04, -0.82, 1.76), (0.14, 1.15, 1.10)), # forward right bulkhead wall flush in front of window
+        ((1.04, 0.98, 1.76), (0.14, 1.10, 1.10)),  # aft right bulkhead wall flush behind window
+        ((0.98, 0.08, 2.22), (0.36, 2.6, 0.42)),   # upper right header bulkhead above window
     ]:
         bpy.ops.mesh.primitive_cube_add(size=1.0, location=wloc)
         wblk = bpy.context.active_object
@@ -1424,15 +1424,15 @@ def build_cut01_cabin(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
                         fixed.translation = m.translation
                         b.matrix = fixed
                         bpy.context.view_layer.update()
-                    # Fix right-hand anatomical pronation/roll (180 deg axial roll so thumb sits on TOP & palm wraps inward around stick!)
-                    hb = arm.pose.bones[f"{side}_Hand"]
-                    hm = hb.matrix.copy()
-                    h_rolled = hm @ Matrix.Rotation(math.radians(180.0), 4, "Y")
-                    h_rolled.translation = hm.translation
-                    hb.matrix = h_rolled
+                    # Natural forearm pronation (+55 deg so back of right glove faces camera & palm faces inward toward joystick!)
+                    fb_arm = arm.pose.bones[f"{side}_Forearm"]
+                    fm_arm = fb_arm.matrix.copy()
+                    f_pron = fm_arm @ Matrix.Rotation(math.radians(55.0), 4, "Y")
+                    f_pron.translation = fm_arm.translation
+                    fb_arm.matrix = f_pron
                     bpy.context.view_layer.update()
                     for digit in ("Index", "Mid", "Ring", "Pinky"):
-                        for seg, ang in enumerate((52.0, 58.0, 38.0), 1):
+                        for seg, ang in enumerate((-52.0, -58.0, -42.0), 1):
                             bname = f"{side}_{digit}{seg}"
                             if bname in arm.pose.bones:
                                 fb = arm.pose.bones[bname]
@@ -1441,11 +1441,10 @@ def build_cut01_cabin(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
                                 bent.translation = fm.translation
                                 fb.matrix = bent
                                 bpy.context.view_layer.update()
-                    # Seat black joystick grip DIRECTLY inside the curled right-hand fingers (hand_tail = finger grip center!)
+                    # Seat black joystick grip DIRECTLY inside the curled fingers (hand_tail = finger wrap center — ZERO wrist pass-through!)
                     hand_tail = arm.matrix_world @ arm.pose.bones[f"{side}_Hand"].tail
-                    hand_head = arm.matrix_world @ arm.pose.bones[f"{side}_Hand"].head
-                    palm_w = hand_head.lerp(hand_tail, 0.85) + Vector((0.01, -0.02, -0.015))
-                    stick_inst.location = (palm_w.x, palm_w.y, palm_w.z - 0.11)
+                    palm_w = hand_tail + Vector((-0.02, 0.02, -0.015))
+                    stick_inst.location = (palm_w.x, palm_w.y, palm_w.z - 0.095)
                     grip_pos = palm_w
                 else:
                     w_goals = (
@@ -2096,9 +2095,9 @@ def build_cut03_tower(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
         # Focused tight xenon SPOT lighting ONLY the illuminated mid-body of Saturn V (real chiaroscuro contrast!)
         make_aimed_light(f"SL_Spot_{side_idx}", "SPOT", tuple(sl_pos), tuple(aim_pt), 1450000.0, (0.86, 0.92, 1.0), spot_deg=17.0, spot_blend=0.45, size=2.0, visible_volume=False)
 
-    # Massive spherical white LOX tank placed FAR BEHIND the right searchlight & launchpad (accurate storyboard perspective & scale!)
-    lox_pos = Vector((112.0, 58.0, 0.0))
-    lib.place("lox_tank", 36.0, tuple(lox_pos), (0.0, 0.0, -25.0))
+    # Large spherical white LOX tank positioned cleanly behind right searchlight (full white sphere clearly visible, accurate depth!)
+    lox_pos = Vector((82.0, -32.0, 0.0))
+    lib.place("lox_tank", 26.0, tuple(lox_pos), (0.0, 0.0, -25.0))
 
     # 3-LAYER CINEMA IGNITION PLUME UNDER BELLS (Mach-diamond white-gold core + fiery orange licks + flying sparks!)
     build_cinema_ignition_plume(
@@ -2118,8 +2117,8 @@ def build_cut03_tower(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
     for idx_s, (ploc, psc, prot, nsc, cmin, cmax, dens) in enumerate([
         ((-78.0, -6.0, 26.0), (148.0, 74.0, 82.0), (0.0, -16.0, 8.0), 0.052, 0.46, 0.57, 2.15),
         ((-32.0, 8.0, 38.0), (88.0, 56.0, 68.0), (0.0, -22.0, 12.0), 0.070, 0.48, 0.59, 1.65),
-        ((64.0, 4.0, 14.0), (124.0, 68.0, 44.0), (0.0, -12.0, -6.0), 0.058, 0.46, 0.57, 1.95),
-        ((108.0, 18.0, 28.0), (96.0, 54.0, 48.0), (0.0, -24.0, -10.0), 0.074, 0.50, 0.61, 1.45),
+        ((64.0, 12.0, 14.0), (110.0, 62.0, 44.0), (0.0, -12.0, -6.0), 0.058, 0.46, 0.57, 1.95),
+        ((118.0, 52.0, 28.0), (96.0, 54.0, 48.0), (0.0, -24.0, -10.0), 0.074, 0.50, 0.61, 1.45),
     ]):
         bpy.ops.mesh.primitive_cube_add(size=1.0, location=ploc)
         sd = bpy.context.active_object
@@ -2176,18 +2175,18 @@ def build_cut04_ascent(scene: Any, shot: dict[str, Any], lib: AssetLibrary, trip
     pitch_y = 90.0 - climb_angle_deg
     rocket = place_saturn_v_hero(lib, name="Ascent_SaturnV_Precision", total_height=110.6, loc=(0.0, 0.0, 0.0), rot_deg=(0.0, pitch_y, 0.0), mode="full")
 
-    # 3-LAYER CINEMA IGNITION PLUME (long blazing yellow-white Mach-diamond core + crisp diagonal smoke column!)
+    # 3-LAYER CINEMA IGNITION PLUME (1.5x longer blazing golden-white exhaust core + crisp diagonal smoke column!)
     scene.cycles.volume_bounces = 16
     build_cinema_ignition_plume(
         "Ascent_CinemaIgnition",
-        loc=(0.0, 0.0, -108.0),
-        radius_bottom=28.0,
-        radius_top=7.5,
-        depth=225.0,
+        loc=(0.0, 0.0, -150.0),
+        radius_bottom=34.0,
+        radius_top=7.8,
+        depth=310.0,
         parent=rocket["root"],
-        core_strength=165.0,
-        outer_strength=60.0,
-        noise_scale=0.11,
+        core_strength=195.0,
+        outer_strength=72.0,
+        noise_scale=0.10,
         spark_count=0,
         spark_radius=0.0,
     )
@@ -2229,19 +2228,19 @@ def build_cut04_ascent(scene: Any, shot: dict[str, Any], lib: AssetLibrary, trip
     plume_o.parent = rocket["root"]
     plume_o.data.materials.append(mat_trail_outer)
 
-    # THIN FLARED CONICAL PRANDTL-GLAUERT SHOCKWAVE UMBRELLA SKIRT (sleek supersonic condensation cone along S-II/S-IVB transition — NOT a cotton ball!)
+    # BOLD FLARED CONICAL PRANDTL-GLAUERT SHOCKWAVE UMBRELLA SKIRT (clearly visible 3D condensation cone around mid-body!)
     mat_boom = make_continuous_plume_mat(
         "Ascent_SonicBoomUmbrella",
-        density=1.05,
+        density=1.45,
         color=(1.0, 0.99, 0.98),
-        noise_scale=0.16,
+        noise_scale=0.14,
         anisotropy=0.82,
         fire_length_z=0.0,
         fire_strength=0.0,
-        shadow_density_mult=0.04,
-        taper_ratio=5.2 / 24.0,
+        shadow_density_mult=0.05,
+        taper_ratio=6.5 / 34.0,
     )
-    bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=24.0, radius2=5.2, depth=26.0, location=(0.0, 0.0, 62.0))
+    bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=34.0, radius2=6.5, depth=38.0, location=(0.0, 0.0, 58.0))
     vapor = bpy.context.active_object
     vapor.name = "Ascent_SonicBoomUmbrella"
     vapor.parent = rocket["root"]
@@ -2290,22 +2289,21 @@ def build_cut04_ascent(scene: Any, shot: dict[str, Any], lib: AssetLibrary, trip
     ont.links.new(oml.outputs["Value"], obsdf.inputs["Emission Strength"])
     ocean.data.materials.append(mat_ocean)
 
-    # SCULPTED 3D SUNLIT CUMULUS TOWERS WITH WIDE OPEN GOLDEN-LIT SUNSET OCEAN BAY ON LOWER-RIGHT!
+    # SCULPTED BACKLIT 3D CUMULUS ISLANDS WITH WIDE OPEN GOLDEN SUNSET OCEAN ACROSS LOWER-RIGHT!
     for idx, (loc, scale, dens, nscale, cmin, cmax) in enumerate([
-        ((-980.0, 1450.0, -220.0), (1450.0, 1100.0, 220.0), 2.35, 0.010, 0.56, 0.60),
-        ((1580.0, 2100.0, -230.0), (1250.0, 950.0, 210.0), 2.10, 0.0082, 0.56, 0.60),
-        ((-520.0, 3400.0, -255.0), (1950.0, 1400.0, 230.0), 1.85, 0.0060, 0.55, 0.59),
-        ((-2200.0, 5600.0, -270.0), (3600.0, 2200.0, 260.0), 1.45, 0.0038, 0.54, 0.58),
-        ((1650.0, 8200.0, -310.0), (4200.0, 2800.0, 260.0), 1.25, 0.0028, 0.54, 0.59),
+        ((-1050.0, 1450.0, -210.0), (1450.0, 1100.0, 240.0), 2.55, 0.010, 0.58, 0.61),
+        ((1780.0, 2250.0, -225.0), (1150.0, 900.0, 220.0), 2.25, 0.0082, 0.58, 0.61),
+        ((-680.0, 3600.0, -245.0), (1850.0, 1300.0, 245.0), 1.95, 0.0062, 0.57, 0.60),
+        ((-2300.0, 5800.0, -260.0), (3400.0, 2100.0, 270.0), 1.55, 0.0040, 0.56, 0.60),
     ]):
         bpy.ops.mesh.primitive_cube_add(size=1.0, location=loc)
         slab = bpy.context.active_object
         slab.name = f"Ascent_CloudDeck_{idx}"
         slab.scale = scale
-        slab.data.materials.append(make_continuous_cloud_deck_mat(f"Ascent_DeckMat_{idx}", density=dens, color=(1.0, 0.95, 0.88), noise_scale=nscale, coverage_min=cmin, coverage_max=cmax, anisotropy=0.72, shadow_density_mult=0.36))
+        slab.data.materials.append(make_continuous_cloud_deck_mat(f"Ascent_DeckMat_{idx}", density=dens, color=(1.0, 0.95, 0.88), noise_scale=nscale, coverage_min=cmin, coverage_max=cmax, anisotropy=0.76, shadow_density_mult=0.40))
 
-    # Dramatic low right-side golden sunset sun -> blazing golden reflection path on right ocean + crisp golden rim on rocket!
-    make_light("Ascent_Sunrise", "SUN", (1400.0, 3200.0, 95.0), (83.0, 0.0, -28.0), 11.5, (1.0, 0.64, 0.22), angle_deg=2.2)
+    # Low backlit golden sunset sun -> blinding golden rim on clouds & sparkling sun-path on open lower-right ocean!
+    make_light("Ascent_Sunrise", "SUN", (1400.0, 3800.0, 85.0), (85.0, 0.0, -18.0), 13.5, (1.0, 0.64, 0.22), angle_deg=2.2)
     make_light("Ascent_SkyFill", "SUN", (-200.0, -200.0, 300.0), (35.0, 0.0, -135.0), 0.72, (0.36, 0.62, 1.0), angle_deg=20.0)
     make_light("Ascent_ExhaustGlow", "POINT", tuple(rocket["root"].matrix_world @ Vector((0, 0, -24.0))), (0, 0, 0), 2200000.0, (1.0, 0.52, 0.12), size=12.0, visible_volume=False)
 
@@ -2334,8 +2332,9 @@ def build_cut05_onboard(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tri
     # Balanced onboard IMAX fisheye curvature (-0.16) matching realistic ascent altitude!
     setup_cinematic_compositor(scene, glare_threshold=2.0, glare_mix=-0.36, glare_size=7, vignette_strength=0.0, lens_distort=-0.16, lens_dispersion=0.006)
 
-    # VERIFIED 4-STAGE-REVIEWED Tripo Max HD v3.5 8K PBR Saturn V (5 ribbed F-1 bells, trapezoidal fins, USA markings, riveted hull!)
+    # VERIFIED 4-STAGE-REVIEWED Tripo Max HD v3.5 8K PBR Saturn V + bold 1.6x 4K Tripo F-1 engine cluster at aft skirt!
     rocket = place_saturn_v_hero(lib, name="Onboard_SaturnV_Tripo8K", total_height=110.6, loc=(0.0, 0.0, 0.0), rot_deg=(0.0, 0.0, 132.0), mode="full")
+    lib.place("rocket_engines_f1", 11.4, (0.0, 0.0, -1.6), parent=rocket["root"])
     bpy.context.view_layer.update()
 
     # LC-39A launchpad positioned cleanly at lower-center frame (delta < 12px!)
@@ -2512,8 +2511,8 @@ def build_cut05_onboard(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tri
         ctex.image = bpy.data.images.load(str(cape_path), check_existing=True)
         ctex.extension = "EXTEND"
         chsv = cnt.nodes.new("ShaderNodeHueSaturation")
-        chsv.inputs["Saturation"].default_value = 0.78
-        chsv.inputs["Value"].default_value = 0.78
+        chsv.inputs["Saturation"].default_value = 0.56
+        chsv.inputs["Value"].default_value = 0.80
         cnt.links.new(ctex.outputs["Color"], chsv.inputs["Color"])
         # Crisp orbital haze ONLY at grazing horizon (Blend=0.22 -> deep sapphire ocean & coastline stay razor-clear!)
         clw = cnt.nodes.new("ShaderNodeLayerWeight")

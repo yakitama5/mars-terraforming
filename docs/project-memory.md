@@ -4,7 +4,7 @@
 
 旧試写は船内、炎と煙、質量感、地形にユーザー不満。既存素材を再利用して[6カット版](opening-previs/TASKS.md)へ移行。途中記録と検証出力は重複を省き約9割削減を目標にする。旧履歴は1c67431。OPの現在地はTASKSに集約し、手順はリポジトリの .agents/skills を正本として3ツールで共有する。
 
-- **追加方針（2026-12-16）**: 新規3Dモデルは **Tripo Max 4工程（HD v3.5 20〜25万ポリゴン → 8Kテクスチャ → PBR → 8K embedded FBX、各工程目視レビュー必須）** を `.agents/skills/previs-tripo-hd-asset/SKILL.md` へ定義し、4工程合格した新規 Saturn V（`s05_saturn_v_full_8k.fbx`）を Cut 3〜6 へ統合。`r31`〜`r35` の改善ループにより **Opus 5.5 厳格レビューは PASS 2/6（Cut 3 `tower`・Cut 6 `separation` 合格、中間 `r33` では Cut 5 `onboard` も合格）** へ前進し、`develop` 反映・Colab L4 停止完了。次は [r35比較ボード](opening-previs/v4-qa/s05_step_a/r35/compare_board.png) のユーザー確認と、残り4カット（Cut 1・2・4・5）の `r36` 追い込み方針待ち（動画は未制作）。
+- **追加方針（2026-12-16）**: 新規3Dモデルは **Tripo Max 4工程（HD v3.5 20〜25万ポリゴン → 8Kテクスチャ → PBR → 8K embedded FBX、各工程目視レビュー必須）** を `.agents/skills/previs-tripo-hd-asset/SKILL.md` へ定義し、4工程合格した新規 Saturn V（`s05_saturn_v_full_8k.fbx`）を Cut 3〜6 へ統合。さらに Opus 5.5 厳格レビュー観点に **「オブジェクト同士の重なり・貫通・配置破綻」「人体・手首・指の解剖学的ねじれ」** を追加。`r36`〜`r38` で Cut 1 窓配管重なり解消＆奥の白スーツ化、Cut 2 砂埃＆火花95粒追加（**Opus 5.5 PASS**）、Cut 3 LOX タンク奥行き配置、Cut 4 炎芯1.5倍＆大型ベイパーコーン、Cut 5 4K F-1 接続を反映し、`r38` で **Opus 5.5 PASS 2/6（Cut 2・Cut 6 PASS）**・ユーザー評価は Cut 3〜6 が「ひとまずOK／いい感じ」到達。`develop` 反映・Colab L4 停止完了。次は [r38比較ボード](opening-previs/v4-qa/s05_step_a/r38/compare_board.png) 確認と残課題（Cut 1 グリップ密着等）の `r39` 続行判断待ち（動画は未制作）。
 
 ## 2026-12-11 — Scene 4 ユーザー採用・Scene 5へ引継
 
