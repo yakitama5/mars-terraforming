@@ -1237,10 +1237,9 @@ def build_cut01_cabin(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
     ped.data.materials.append(mat_rib)
     lib.place("console_main", 0.48, (0.56, -0.36, 0.52), (0.0, -22.0, 118.0))
     lib.place("console_main", 0.48, (0.82, 0.16, 0.66), (0.0, -18.0, 128.0))
-    # Right-side backlit console switches & pipes bolted directly onto the right wall below the window (ZERO dark hole!)
-    lib.place("panel_breaker", 0.44, (0.94, -0.34, 0.94), (0.0, -18.0, -155.0))
-    lib.place("panel_breaker", 0.42, (0.96, 0.10, 1.06), (0.0, -16.0, -165.0))
-    lib.place("wall_pipes", 0.95, (0.98, 0.02, 0.82), (0.0, 0.0, -165.0))
+    # Right-side backlit console switches bolted cleanly BELOW the window sill (ZERO overlap with window frame!)
+    lib.place("panel_breaker", 0.42, (0.94, -0.34, 0.82), (0.0, -18.0, -155.0))
+    lib.place("panel_breaker", 0.38, (0.98, 0.14, 0.84), (0.0, -16.0, -165.0))
 
     # Glowing cockpit annunciators removed (storyboard cabin has NO bright glowing LEDs — lit almost solely by outside fire!)
 
@@ -1341,21 +1340,31 @@ def build_cut01_cabin(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
             bpy.context.view_layer.update()
 
         if arm and "Head" in arm.pose.bones:
-            # Ensure background male astronaut's spacesuit stays crisp white fabric (never dark brown/orange leather!)
+            # Ensure background male astronaut's spacesuit stays crisp white fabric (mix via visor mask so gold visor stays gold!)
             if k == 1:
                 for mesh in actor["meshes"]:
                     for mat in mesh.data.materials:
                         if not mat or not mat.use_nodes:
                             continue
-                        bsdf_m = mat.node_tree.nodes.get("Principled BSDF")
-                        if bsdf_m and bsdf_m.inputs["Base Color"].is_linked and not bsdf_m.inputs["Coat Weight"].is_linked:
+                        nt_m = mat.node_tree
+                        bsdf_m = nt_m.nodes.get("Principled BSDF")
+                        if bsdf_m and bsdf_m.inputs["Base Color"].is_linked:
                             src_sock = bsdf_m.inputs["Base Color"].links[0].from_socket
-                            hsv_m = mat.node_tree.nodes.new("ShaderNodeHueSaturation")
-                            hsv_m.inputs["Saturation"].default_value = 0.22
-                            hsv_m.inputs["Value"].default_value = 1.65
-                            mat.node_tree.links.new(src_sock, hsv_m.inputs["Color"])
-                            mat.node_tree.links.new(hsv_m.outputs["Color"], bsdf_m.inputs["Base Color"])
-                            bsdf_m.inputs["Roughness"].default_value = 0.78
+                            hsv_m = nt_m.nodes.new("ShaderNodeHueSaturation")
+                            hsv_m.inputs["Saturation"].default_value = 0.12
+                            hsv_m.inputs["Value"].default_value = 1.95
+                            nt_m.links.new(src_sock, hsv_m.inputs["Color"])
+                            if bsdf_m.inputs["Coat Weight"].is_linked:
+                                vmask = bsdf_m.inputs["Coat Weight"].links[0].from_socket
+                                mix_suit = nt_m.nodes.new("ShaderNodeMix")
+                                mix_suit.data_type = "RGBA"
+                                nt_m.links.new(vmask, mix_suit.inputs[0])
+                                nt_m.links.new(hsv_m.outputs["Color"], mix_suit.inputs[6])
+                                nt_m.links.new(src_sock, mix_suit.inputs[7])
+                                nt_m.links.new(mix_suit.outputs[2], bsdf_m.inputs["Base Color"])
+                            else:
+                                nt_m.links.new(hsv_m.outputs["Color"], bsdf_m.inputs["Base Color"])
+                                bsdf_m.inputs["Roughness"].default_value = 0.82
             head_w = arm.matrix_world @ arm.pose.bones["Head"].head
             vcenter = head_w + root.matrix_world.to_3x3() @ Vector((0.025, 0.0, 0.055))
             visor_centers.append(vcenter)
@@ -1415,21 +1424,28 @@ def build_cut01_cabin(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
                         fixed.translation = m.translation
                         b.matrix = fixed
                         bpy.context.view_layer.update()
+                    # Fix right-hand anatomical pronation/roll (180 deg axial roll so thumb sits on TOP & palm wraps inward around stick!)
+                    hb = arm.pose.bones[f"{side}_Hand"]
+                    hm = hb.matrix.copy()
+                    h_rolled = hm @ Matrix.Rotation(math.radians(180.0), 4, "Y")
+                    h_rolled.translation = hm.translation
+                    hb.matrix = h_rolled
+                    bpy.context.view_layer.update()
                     for digit in ("Index", "Mid", "Ring", "Pinky"):
-                        for seg, ang in enumerate((-58.0, -64.0, -44.0), 1):
+                        for seg, ang in enumerate((52.0, 58.0, 38.0), 1):
                             bname = f"{side}_{digit}{seg}"
                             if bname in arm.pose.bones:
                                 fb = arm.pose.bones[bname]
                                 fm = fb.matrix.copy()
-                                bent = Matrix.Rotation(math.radians(ang), 4, "Z") @ fm
+                                bent = fm @ Matrix.Rotation(math.radians(ang), 4, "Z")
                                 bent.translation = fm.translation
                                 fb.matrix = bent
                                 bpy.context.view_layer.update()
                     # Seat black joystick grip DIRECTLY inside the curled right-hand fingers (hand_tail = finger grip center!)
                     hand_tail = arm.matrix_world @ arm.pose.bones[f"{side}_Hand"].tail
                     hand_head = arm.matrix_world @ arm.pose.bones[f"{side}_Hand"].head
-                    palm_w = hand_tail + Vector((0.025, 0.01, -0.01))
-                    stick_inst.location = (palm_w.x, palm_w.y, palm_w.z - 0.105)
+                    palm_w = hand_head.lerp(hand_tail, 0.85) + Vector((0.01, -0.02, -0.015))
+                    stick_inst.location = (palm_w.x, palm_w.y, palm_w.z - 0.11)
                     grip_pos = palm_w
                 else:
                     w_goals = (
@@ -1632,48 +1648,101 @@ def build_cut02_trench(scene: Any, shot: dict[str, Any], lib: AssetLibrary, trip
         fs.use_initial_velocity = True
         fs.velocity_coord = (0.0, 0.0, -26.0)
 
-        # High-temperature white-gold core -> fiery orange outer kerosene-LOX flame slamming into z=-6.2 floor!
+        # High-temperature yellow-white incandescent throat core + deep fiery orange outer kerosene-LOX flame slamming into z=-6.2 floor!
+        build_cinema_ignition_plume(
+            f"F1_CoreHot_{i}",
+            loc=(bx, by, -0.9),
+            radius_bottom=0.95,
+            radius_top=0.72,
+            depth=2.4,
+            core_strength=68.0,
+            outer_strength=26.0,
+            noise_scale=1.5,
+            spark_count=0,
+            spark_radius=0.0,
+        )
         build_cinema_ignition_plume(
             f"F1_Plume_{i}",
             loc=(bx, by, -2.9),
             radius_bottom=1.85,
             radius_top=0.88,
             depth=6.8,
-            core_strength=36.0,
-            outer_strength=18.0,
+            core_strength=44.0,
+            outer_strength=22.0,
             noise_scale=1.25,
             spark_count=0,
             spark_radius=0.0,
         )
 
-    # Fiery orange floor impact splash + dark smoky outward blast clouds where all 5 plumes hit the wet concrete floor!
+    # Fiery orange floor impact splash + kicked-up sandy concrete dust clouds + glowing incandescent sparks blasting outward!
     build_cinema_ignition_plume(
         "Trench_FloorImpactSplash",
-        loc=(0.0, -0.5, -5.6),
-        radius_bottom=6.2,
+        loc=(0.0, -0.5, -5.5),
+        radius_bottom=6.4,
         radius_top=3.0,
         depth=2.4,
-        core_strength=28.0,
-        outer_strength=16.0,
+        core_strength=38.0,
+        outer_strength=20.0,
         noise_scale=0.95,
         spark_count=0,
         spark_radius=0.0,
     )
 
-    # Low-hugging dense turbulent blast smoke curling outward across z=-5.2 floor (leaving upper trench contrast razor-sharp!)
+    # Crisp tiny glowing incandescent sparks & hot debris droplets blasting outward across the concrete trench floor!
+    mat_trench_spark = make_emissive_mat("Trench_TinyEmber", (1.0, 0.62, 0.12), 42.0)
+    rng_sp = random.Random(2026)
+    for si in range(95):
+        ang = rng_sp.uniform(0.0, 2.0 * math.pi)
+        rad = rng_sp.uniform(1.8, 9.2)
+        sx = math.cos(ang) * rad
+        sy = math.sin(ang) * rad * 0.7 - 1.2
+        sz = rng_sp.uniform(-6.0, -2.2)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1.0, location=(sx, sy, sz))
+        sp = bpy.context.active_object
+        sr = rng_sp.uniform(0.022, 0.055)
+        sp.scale = (sr, sr, sr * rng_sp.uniform(1.8, 3.8))
+        # Tilt sparks radially outward from the floor impact center!
+        out_vec = Vector((sx, sy + 0.5, sz + 6.0)).normalized()
+        sp.rotation_mode = "QUATERNION"
+        sp.rotation_quaternion = out_vec.to_track_quat("Z", "Y")
+        sp.visible_shadow = False
+        sp.data.materials.append(mat_trench_spark)
+
+    # Kicked-up sandy brown concrete dust + dense dark-shadowed billowing deluge smoke walls (hiding empty gray background sky!)
+    mat_trench_dust = make_continuous_cloud_deck_mat(
+        "Trench_SandDustCloud",
+        density=3.6,
+        color=(0.64, 0.48, 0.34),
+        noise_scale=0.52,
+        coverage_min=0.42,
+        coverage_max=0.58,
+        anisotropy=0.58,
+        shadow_density_mult=0.32,
+    )
+    for d_loc, d_sc in [
+        ((-5.8, -1.8, -4.8), (7.6, 6.8, 3.4)),
+        ((5.8, -1.8, -4.8), (7.6, 6.8, 3.4)),
+        ((0.0, -3.2, -5.4), (9.5, 4.2, 2.2)),
+    ]:
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=d_loc)
+        dst = bpy.context.active_object
+        dst.scale = d_sc
+        dst.data.materials.append(mat_trench_dust)
+
     mat_trench_billow = make_continuous_cloud_deck_mat(
         "Trench_FloorBillowSteam",
-        density=3.2,
-        color=(0.72, 0.62, 0.52),
-        noise_scale=0.45,
-        coverage_min=0.44,
-        coverage_max=0.58,
+        density=3.4,
+        color=(0.58, 0.50, 0.44),
+        noise_scale=0.36,
+        coverage_min=0.40,
+        coverage_max=0.56,
         anisotropy=0.62,
-        shadow_density_mult=0.28,
+        shadow_density_mult=0.34,
     )
     for b_loc, b_sc in [
-        ((-6.2, -0.4, -4.6), (8.0, 8.2, 3.8)),
-        ((6.2, -0.4, -4.6), (8.0, 8.2, 3.8)),
+        ((-7.5, 4.5, -1.0), (14.0, 10.0, 12.0)),
+        ((7.5, 4.5, -1.0), (14.0, 10.0, 12.0)),
+        ((0.0, 10.0, 0.5), (26.0, 10.0, 14.0)),
     ]:
         bpy.ops.mesh.primitive_cube_add(size=1.0, location=b_loc)
         blw = bpy.context.active_object
@@ -2027,9 +2096,9 @@ def build_cut03_tower(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
         # Focused tight xenon SPOT lighting ONLY the illuminated mid-body of Saturn V (real chiaroscuro contrast!)
         make_aimed_light(f"SL_Spot_{side_idx}", "SPOT", tuple(sl_pos), tuple(aim_pt), 1450000.0, (0.86, 0.92, 1.0), spot_deg=17.0, spot_blend=0.45, size=2.0, visible_volume=False)
 
-    # Spherical white LOX tank positioned cleanly at lower-right foreground (clearly visible & accurate delta!)
-    lox_pos = Vector((58.0, -96.0, 0.0))
-    lib.place("lox_tank", 19.0, tuple(lox_pos), (0.0, 0.0, -25.0))
+    # Massive spherical white LOX tank placed FAR BEHIND the right searchlight & launchpad (accurate storyboard perspective & scale!)
+    lox_pos = Vector((112.0, 58.0, 0.0))
+    lib.place("lox_tank", 36.0, tuple(lox_pos), (0.0, 0.0, -25.0))
 
     # 3-LAYER CINEMA IGNITION PLUME UNDER BELLS (Mach-diamond white-gold core + fiery orange licks + flying sparks!)
     build_cinema_ignition_plume(
@@ -2107,18 +2176,18 @@ def build_cut04_ascent(scene: Any, shot: dict[str, Any], lib: AssetLibrary, trip
     pitch_y = 90.0 - climb_angle_deg
     rocket = place_saturn_v_hero(lib, name="Ascent_SaturnV_Precision", total_height=110.6, loc=(0.0, 0.0, 0.0), rot_deg=(0.0, pitch_y, 0.0), mode="full")
 
-    # 3-LAYER CINEMA IGNITION PLUME (blindingly bright Mach-diamond core + tight muscular diagonal smoke column separated from clouds!)
+    # 3-LAYER CINEMA IGNITION PLUME (long blazing yellow-white Mach-diamond core + crisp diagonal smoke column!)
     scene.cycles.volume_bounces = 16
     build_cinema_ignition_plume(
         "Ascent_CinemaIgnition",
-        loc=(0.0, 0.0, -90.0),
-        radius_bottom=24.0,
+        loc=(0.0, 0.0, -108.0),
+        radius_bottom=28.0,
         radius_top=7.5,
-        depth=185.0,
+        depth=225.0,
         parent=rocket["root"],
-        core_strength=145.0,
-        outer_strength=52.0,
-        noise_scale=0.12,
+        core_strength=165.0,
+        outer_strength=60.0,
+        noise_scale=0.11,
         spark_count=0,
         spark_radius=0.0,
     )
@@ -2368,9 +2437,9 @@ def build_cut05_onboard(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tri
     bm_c = _bm_ob.new()
     uv_layer = bm_c.loops.layers.uv.new("UVMap")
     nx, ny = 80, 100
-    # True aspect ratio 2176 / 3416 = 0.637 -> high-altitude orbital scale (34km x 53km) so roads are micro-fine and deep sapphire ocean fills right!
-    cap_w, cap_h = 34000.0, 53000.0
-    x_min = pad_world.x - cap_w * 0.66
+    # True aspect ratio 2176 / 3416 = 0.637 -> restore r33 PASSED coastline & sapphire Atlantic framing (24km x 37.6km, deep blue ocean right!)
+    cap_w, cap_h = 24000.0, 37600.0
+    x_min = pad_world.x - cap_w * 0.68
     y_min = pad_world.y - cap_h * 0.24
     verts_grid: list[list[Any]] = []
     for iy in range(ny):
