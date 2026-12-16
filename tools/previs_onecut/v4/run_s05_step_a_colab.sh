@@ -54,11 +54,14 @@ glbs = sorted(p.name for p in tripo_dir.glob("s05_*.glb")) + sorted(p.name for p
     "prop_sivb_spent_stage.glb",
 ]
 sat_files = sorted(p.name for p in sat_dir.glob("*.jpg")) if sat_dir.is_dir() else []
+night_img = repo / "tools/previs_onecut/assets/planets/earth_black_marble_night_2k.jpg"
 with zipfile.ZipFile(glb_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1) as zf:
     for name in glbs:
         zf.write(tripo_dir / name, arcname=f"tripo_blender/{name}")
     for name in sat_files:
         zf.write(sat_dir / name, arcname=f"s05_earth_sat/{name}")
+    if night_img.is_file():
+        zf.write(night_img, arcname="s05_earth_sat/earth_black_marble_night_2k.jpg")
 print(f"[PACK] code={code_zip.stat().st_size/1e3:.1f}KB glbs={len(glbs)} sat={len(sat_files)} ({glb_zip.stat().st_size/1e6:.1f}MB)")
 PYEOF
 
