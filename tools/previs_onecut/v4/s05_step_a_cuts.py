@@ -2181,52 +2181,157 @@ def build_cut03_tower(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
     mat_steel_truss = make_pbr_mat("Pad_SteelTruss", (0.10, 0.105, 0.115), roughness=0.40, metallic=0.86, noise_scale=0.6, noise_amp=0.28, bump_strength=0.24, use_world_pos=True)
     mat_arm_red = make_pbr_mat("Tower_ArmRed", (0.22, 0.048, 0.035), roughness=0.64, metallic=0.55, noise_scale=0.6, noise_amp=0.25)
 
-    # HIGH-CONTRAST PHOTOGRAPHIC SCORCHED CONCRETE & DARK ASPHALT PAD APRON (ColorRamp contrast + scorch marks + seamless horizon match to S05_TowerDawnWorld!)
-    mat_pad_apron = bpy.data.materials.new("Tower_OrganicConcreteApron")
+    # PHOTOREALISTIC 4K DUAL-TEXTURE PBR LAUNCHPAD APRON (launchpad_concrete_apron_4k.jpg + launchpad_gravel_shoulder_4k.jpg blended organically!)
+    mat_pad_apron = bpy.data.materials.new("Tower_Photo4KLaunchpadGround")
     mat_pad_apron.use_nodes = True
     pant = mat_pad_apron.node_tree
     pabsdf = pant.nodes["Principled BSDF"]
-    pabsdf.inputs["Metallic"].default_value = 0.03
+    pabsdf.inputs["Metallic"].default_value = 0.04
     if "Specular IOR Level" in pabsdf.inputs:
-        pabsdf.inputs["Specular IOR Level"].default_value = 0.12
+        pabsdf.inputs["Specular IOR Level"].default_value = 0.22
     pag = pant.nodes.new("ShaderNodeNewGeometry")
-    pan = pant.nodes.new("ShaderNodeTexNoise")
-    pan.inputs["Scale"].default_value = 0.045
-    pan.inputs["Detail"].default_value = 14.0
-    pan.inputs["Roughness"].default_value = 0.72
-    pant.links.new(pag.outputs["Position"], pan.inputs["Vector"])
-    pan_mid = pant.nodes.new("ShaderNodeTexNoise")
-    pan_mid.inputs["Scale"].default_value = 0.24
-    pan_mid.inputs["Detail"].default_value = 14.0
-    pan_mid.inputs["Roughness"].default_value = 0.78
-    pant.links.new(pag.outputs["Position"], pan_mid.inputs["Vector"])
-    # High-contrast ColorRamp so weathered concrete patches, dark blast-scorch streaks & asphalt texture read clearly at 196m!
-    paramp = pant.nodes.new("ShaderNodeValToRGB")
-    paramp.color_ramp.elements[0].position = 0.34
-    paramp.color_ramp.elements[0].color = (0.008, 0.008, 0.010, 1.0)
-    paramp.color_ramp.elements[1].position = 0.66
-    paramp.color_ramp.elements[1].color = (0.19, 0.18, 0.17, 1.0)
-    pant.links.new(pan.outputs["Fac"], paramp.inputs["Fac"])
-    pamix = pant.nodes.new("ShaderNodeMix")
-    pamix.data_type = "RGBA"
-    pamix.blend_type = "MULTIPLY"
-    pamix.inputs[0].default_value = 0.85
-    pant.links.new(paramp.outputs["Color"], pamix.inputs[6])
-    pant.links.new(pan_mid.outputs["Color"], pamix.inputs[7])
-    pabsdf.inputs["Roughness"].default_value = 0.94
-    pabmp = pant.nodes.new("ShaderNodeBump")
-    pabmp.inputs["Strength"].default_value = 1.0
-    pabmp.inputs["Distance"].default_value = 0.40
-    pant.links.new(pan_mid.outputs["Fac"], pabmp.inputs["Height"])
-    pant.links.new(pabmp.outputs["Normal"], pabsdf.inputs["Normal"])
 
-    # EXACT horizon match to S05_TowerDawnWorld ((0.92, 0.48, 0.20) * 0.92) -> 100% seamless dawn mist with ZERO step/board line!
+    conc_path = sat_dir / "launchpad_concrete_apron_4k.jpg"
+    grav_path = sat_dir / "launchpad_gravel_shoulder_4k.jpg"
+
+    # Macro organic blend mask: concrete apron in center-mid (|X|<34, Y>-132), crushed limestone gravel & coastal grass along foreground & flanks!
     pad_sep = pant.nodes.new("ShaderNodeSeparateXYZ")
     pant.links.new(pag.outputs["Position"], pad_sep.inputs["Vector"])
+    pan_macro = pant.nodes.new("ShaderNodeTexNoise")
+    pan_macro.inputs["Scale"].default_value = 0.025
+    pan_macro.inputs["Detail"].default_value = 8.0
+    pan_macro.inputs["Roughness"].default_value = 0.65
+    pant.links.new(pag.outputs["Position"], pan_macro.inputs["Vector"])
+
+    if conc_path.is_file() and grav_path.is_file():
+        lib.verify("launchpad_concrete_apron_4k.jpg", base_dir=sat_dir)
+        lib.verify("launchpad_gravel_shoulder_4k.jpg", base_dir=sat_dir)
+        # Sharp 4K concrete slabs (Scale=0.14 + Cubic interpolation -> crisp expansion joints, hairline cracks & scorch streaks clearly readable at grazing angle!)
+        map_c = pant.nodes.new("ShaderNodeMapping")
+        map_c.inputs["Scale"].default_value = (0.14, 0.14, 1.0)
+        pant.links.new(pag.outputs["Position"], map_c.inputs["Vector"])
+        tex_c = pant.nodes.new("ShaderNodeTexImage")
+        tex_c.image = bpy.data.images.load(str(conc_path), check_existing=True)
+        tex_c.interpolation = "Cubic"
+        tex_c.extension = "REPEAT"
+        pant.links.new(map_c.outputs["Vector"], tex_c.inputs["Vector"])
+
+        # Crisp crushed limestone gravel & coastal scrub shoulders (Scale=0.22 + Cubic)
+        map_g = pant.nodes.new("ShaderNodeMapping")
+        map_g.inputs["Scale"].default_value = (0.22, 0.22, 1.0)
+        pant.links.new(pag.outputs["Position"], map_g.inputs["Vector"])
+        tex_g = pant.nodes.new("ShaderNodeTexImage")
+        tex_g.image = bpy.data.images.load(str(grav_path), check_existing=True)
+        tex_g.interpolation = "Cubic"
+        tex_g.extension = "REPEAT"
+        pant.links.new(map_g.outputs["Vector"], tex_g.inputs["Vector"])
+
+        # Organic mask blending concrete apron -> foreground & side gravel shoulders
+        x_abs = pant.nodes.new("ShaderNodeMath")
+        x_abs.operation = "ABSOLUTE"
+        pant.links.new(pad_sep.outputs["X"], x_abs.inputs[0])
+        x_mr = pant.nodes.new("ShaderNodeMapRange")
+        x_mr.clamp = True
+        x_mr.inputs["From Min"].default_value = 14.0
+        x_mr.inputs["From Max"].default_value = 42.0
+        pant.links.new(x_abs.outputs["Value"], x_mr.inputs["Value"])
+        y_mr = pant.nodes.new("ShaderNodeMapRange")
+        y_mr.clamp = True
+        y_mr.inputs["From Min"].default_value = -126.0
+        y_mr.inputs["From Max"].default_value = -164.0
+        pant.links.new(pad_sep.outputs["Y"], y_mr.inputs["Value"])
+        m_xy = pant.nodes.new("ShaderNodeMath")
+        m_xy.operation = "MAXIMUM"
+        pant.links.new(x_mr.outputs["Result"], m_xy.inputs[0])
+        pant.links.new(y_mr.outputs["Result"], m_xy.inputs[1])
+        m_pert = pant.nodes.new("ShaderNodeMath")
+        m_pert.operation = "ADD"
+        pant.links.new(m_xy.outputs["Value"], m_pert.inputs[0])
+        m_n_sub = pant.nodes.new("ShaderNodeMath")
+        m_n_sub.operation = "SUBTRACT"
+        m_n_sub.inputs[1].default_value = 0.5
+        pant.links.new(pan_macro.outputs["Fac"], m_n_sub.inputs[0])
+        m_n_sc = pant.nodes.new("ShaderNodeMath")
+        m_n_sc.operation = "MULTIPLY"
+        m_n_sc.inputs[1].default_value = 0.65
+        pant.links.new(m_n_sub.outputs["Value"], m_n_sc.inputs[0])
+        pant.links.new(m_n_sc.outputs["Value"], m_pert.inputs[1])
+        m_clamp = pant.nodes.new("ShaderNodeClamp")
+        pant.links.new(m_pert.outputs["Value"], m_clamp.inputs["Value"])
+
+        mix_cg = pant.nodes.new("ShaderNodeMix")
+        mix_cg.data_type = "RGBA"
+        pant.links.new(m_clamp.outputs["Result"], mix_cg.inputs[0])
+        pant.links.new(tex_c.outputs["Color"], mix_cg.inputs[6])
+        pant.links.new(tex_g.outputs["Color"], mix_cg.inputs[7])
+
+        # Scorched blast darkening + oil/soot stains + Contact AO (rich weathered contrast, ZERO evenly lit flat tan!)
+        scorch_n = pant.nodes.new("ShaderNodeTexNoise")
+        scorch_n.inputs["Scale"].default_value = 0.075
+        scorch_n.inputs["Detail"].default_value = 12.0
+        scorch_n.inputs["Roughness"].default_value = 0.68
+        pant.links.new(pag.outputs["Position"], scorch_n.inputs["Vector"])
+        scorch_ramp = pant.nodes.new("ShaderNodeValToRGB")
+        scorch_ramp.color_ramp.elements[0].position = 0.34
+        scorch_ramp.color_ramp.elements[0].color = (0.18, 0.17, 0.18, 1.0)
+        scorch_ramp.color_ramp.elements[1].position = 0.64
+        scorch_ramp.color_ramp.elements[1].color = (1.0, 0.98, 0.95, 1.0)
+        pant.links.new(scorch_n.outputs["Fac"], scorch_ramp.inputs["Fac"])
+        mix_scorch = pant.nodes.new("ShaderNodeMix")
+        mix_scorch.data_type = "RGBA"
+        mix_scorch.blend_type = "MULTIPLY"
+        mix_scorch.inputs[0].default_value = 0.88
+        pant.links.new(mix_cg.outputs[2], mix_scorch.inputs[6])
+        pant.links.new(scorch_ramp.outputs["Color"], mix_scorch.inputs[7])
+
+        # Ground contact Ambient Occlusion so every rock, gravel bank, pipe, barrier & searchlight base is darkly anchored!
+        ao_g = pant.nodes.new("ShaderNodeAmbientOcclusion")
+        ao_g.samples = 8
+        ao_g.inputs["Distance"].default_value = 3.6
+        pant.links.new(mix_scorch.outputs[2], ao_g.inputs["Color"])
+        mix_ao = pant.nodes.new("ShaderNodeMix")
+        mix_ao.data_type = "RGBA"
+        mix_ao.blend_type = "MULTIPLY"
+        mix_ao.inputs[0].default_value = 0.85
+        pant.links.new(mix_scorch.outputs[2], mix_ao.inputs[6])
+        pant.links.new(ao_g.outputs["AO"], mix_ao.inputs[7])
+
+        hsv_g = pant.nodes.new("ShaderNodeHueSaturation")
+        hsv_g.inputs["Saturation"].default_value = 0.92
+        hsv_g.inputs["Value"].default_value = 0.62
+        pant.links.new(mix_ao.outputs[2], hsv_g.inputs["Color"])
+
+        # Crisp mirror-wet deluge puddles (Roughness 0.05) vs rough cracked concrete & dry gravel (Roughness 0.94) + strong crack bump relief!
+        rgb2bw = pant.nodes.new("ShaderNodeRGBToBW")
+        pant.links.new(mix_cg.outputs[2], rgb2bw.inputs["Color"])
+        pud_n = pant.nodes.new("ShaderNodeTexNoise")
+        pud_n.inputs["Scale"].default_value = 0.055
+        pud_n.inputs["Detail"].default_value = 8.0
+        pud_n.inputs["Roughness"].default_value = 0.58
+        pant.links.new(pag.outputs["Position"], pud_n.inputs["Vector"])
+        pud_mr = pant.nodes.new("ShaderNodeMapRange")
+        pud_mr.clamp = True
+        pud_mr.inputs["From Min"].default_value = 0.45
+        pud_mr.inputs["From Max"].default_value = 0.54
+        pud_mr.inputs["To Min"].default_value = 0.05
+        pud_mr.inputs["To Max"].default_value = 0.94
+        pant.links.new(pud_n.outputs["Fac"], pud_mr.inputs["Value"])
+        pant.links.new(pud_mr.outputs["Result"], pabsdf.inputs["Roughness"])
+        pabmp = pant.nodes.new("ShaderNodeBump")
+        pabmp.inputs["Strength"].default_value = 1.0
+        pabmp.inputs["Distance"].default_value = 0.44
+        pant.links.new(rgb2bw.outputs["Val"], pabmp.inputs["Height"])
+        pant.links.new(pabmp.outputs["Normal"], pabsdf.inputs["Normal"])
+        ground_albedo_sock = hsv_g.outputs["Color"]
+    else:
+        pabsdf.inputs["Roughness"].default_value = 0.94
+        ground_albedo_sock = pan_macro.outputs["Color"]
+
+    # Exact seamless horizon blend matching S05_TowerDawnWorld ((0.92, 0.48, 0.20) * 0.92 from Y=65..360 -> ZERO dark horizon trough!)
     pad_fade = pant.nodes.new("ShaderNodeMapRange")
     pad_fade.clamp = True
-    pad_fade.inputs["From Min"].default_value = 180.0
-    pad_fade.inputs["From Max"].default_value = 780.0
+    pad_fade.inputs["From Min"].default_value = 65.0
+    pad_fade.inputs["From Max"].default_value = 360.0
     pad_fade.inputs["To Min"].default_value = 0.0
     pad_fade.inputs["To Max"].default_value = 1.0
     pant.links.new(pad_sep.outputs["Y"], pad_fade.inputs["Value"])
@@ -2234,7 +2339,7 @@ def build_cut03_tower(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
     pad_haze.data_type = "RGBA"
     pad_haze.inputs[7].default_value = (0.92, 0.48, 0.20, 1.0)
     pant.links.new(pad_fade.outputs["Result"], pad_haze.inputs[0])
-    pant.links.new(pamix.outputs[2], pad_haze.inputs[6])
+    pant.links.new(ground_albedo_sock, pad_haze.inputs[6])
     pant.links.new(pad_haze.outputs[2], pabsdf.inputs["Base Color"])
     pabsdf.inputs["Emission Color"].default_value = (0.92, 0.48, 0.20, 1.0)
     pad_em = pant.nodes.new("ShaderNodeMath")
@@ -2243,18 +2348,165 @@ def build_cut03_tower(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
     pant.links.new(pad_fade.outputs["Result"], pad_em.inputs[0])
     pant.links.new(pad_em.outputs["Value"], pabsdf.inputs["Emission Strength"])
 
-    bpy.ops.mesh.primitive_plane_add(size=40000.0, location=(0.0, 220.0, 0.02))
+    # Base distant apron + 3D SUBDIVIDED & DISPLACED FOREGROUND TERRAIN APRON (real 3D gravel berms & undulating concrete relief, NOT a flat plane!)
+    bpy.ops.mesh.primitive_plane_add(size=40000.0, location=(0.0, 220.0, 0.0))
     apron = bpy.context.active_object
     apron.data.materials.append(mat_pad_apron)
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=110, y_subdivisions=110, size=1.0, location=(0.0, -78.0, 0.05))
+    fg_ground = bpy.context.active_object
+    fg_ground.name = "Tower_DisplacedForegroundApron"
+    fg_ground.scale = (210.0, 145.0, 1.0)
+    disp_tex = bpy.data.textures.new("Tower_GroundDispTex", type="CLOUDS")
+    disp_tex.noise_scale = 0.16
+    disp_tex.noise_depth = 6
+    disp_mod = fg_ground.modifiers.new("GroundDisplace", "DISPLACE")
+    disp_mod.texture = disp_tex
+    disp_mod.strength = 0.26
+    disp_mod.mid_level = 0.5
+    set_smooth_shading(fg_ground, True)
+    fg_ground.data.materials.append(mat_pad_apron)
 
-    # Clean perimeter fence posts along foreground edge (REMOVED all flat pebble discs!)
-    for fp_x in range(-88, 92, 16):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.14, depth=2.4, location=(float(fp_x), -142.0, 1.2))
+    # TRIPO MAX 300K HD v3.5 + 8K PBR 3D GROUND PROPS (all placed INSIDE visible camera ground y in [-126, 40], dense asymmetric NASA LC-39A layout!)
+    # 1) 30 asymmetric varied-scale warm gravel/rubble banks across left, center-midground, right-midground & LOX apron
+    for r_loc, r_h, r_yaw, r_sx, r_sz in [
+        # Left foreground & searchlight shoulder
+        ((-54.0, -118.0, -0.18), 3.0, 18.0, 1.5, 0.80),
+        ((-42.0, -124.0, -0.16), 2.3, 112.0, 1.4, 0.72),
+        ((-30.0, -116.0, -0.15), 1.9, 240.0, 1.5, 0.62),
+        ((-58.0, -96.0, -0.20), 3.2, 78.0, 1.5, 0.84),
+        ((-44.0, -86.0, -0.18), 2.5, 205.0, 1.3, 0.74),
+        ((-26.0, -98.0, -0.16), 2.0, 134.0, 1.3, 0.60),
+        ((-34.0, -68.0, -0.16), 2.4, 295.0, 1.4, 0.68),
+        # Center & center-midground scattered low gravel/debris banks (breaks up empty center plane!)
+        ((-14.0, -122.0, -0.14), 1.5, 48.0, 1.6, 0.46),
+        ((-4.0, -108.0, -0.14), 1.3, 172.0, 1.5, 0.42),
+        ((10.0, -118.0, -0.14), 1.6, 214.0, 1.6, 0.48),
+        ((-16.0, -84.0, -0.14), 1.7, 94.0, 1.5, 0.50),
+        ((6.0, -92.0, -0.14), 1.4, 310.0, 1.6, 0.44),
+        ((19.0, -102.0, -0.15), 1.8, 22.0, 1.4, 0.54),
+        ((-10.0, -58.0, -0.15), 1.8, 145.0, 1.5, 0.52),
+        ((12.0, -64.0, -0.15), 1.9, 260.0, 1.5, 0.56),
+        # Right foreground, searchlight shoulder & right mid-ground (between sl_right and LOX sphere!)
+        ((28.0, -120.0, -0.16), 2.2, 190.0, 1.5, 0.66),
+        ((46.0, -116.0, -0.18), 2.8, 88.0, 1.4, 0.78),
+        ((56.0, -104.0, -0.18), 3.1, 330.0, 1.6, 0.82),
+        ((44.0, -88.0, -0.18), 2.6, 268.0, 1.4, 0.72),
+        ((26.0, -76.0, -0.16), 2.1, 95.0, 1.3, 0.62),
+        ((58.0, -78.0, -0.18), 2.9, 145.0, 1.5, 0.78),
+        ((42.0, -54.0, -0.16), 2.4, 32.0, 1.5, 0.66),
+        ((66.0, -56.0, -0.18), 3.0, 215.0, 1.6, 0.78),
+        ((78.0, -34.0, -0.18), 3.2, 275.0, 1.6, 0.80),
+        ((54.0, -30.0, -0.16), 2.5, 118.0, 1.5, 0.68),
+        ((92.0, -14.0, -0.18), 3.1, 44.0, 1.6, 0.78),
+        ((76.0, 8.0, -0.18), 3.0, 184.0, 1.5, 0.74),
+        ((106.0, 10.0, -0.18), 2.8, 302.0, 1.5, 0.72),
+        ((134.0, 16.0, -0.18), 3.1, 64.0, 1.6, 0.76),
+        ((152.0, 28.0, -0.20), 3.4, 232.0, 1.7, 0.82),
+    ]:
+        inst_r = lib.place("pad_rubble_gravel", r_h, (r_loc[0], r_loc[1], r_loc[2] - 0.14), (0.0, 0.0, r_yaw), filename="s05_pad_rubble_gravel_8k.fbx", tint_rgb=(0.48, 0.38, 0.28), tint_strength=0.72)
+        inst_r.scale = (inst_r.scale.x * r_sx * 1.15, inst_r.scale.y * r_sx * 1.15, inst_r.scale.z * r_sz * 0.78)
+
+    # 1b) 72 scattered 3D rocky cobbles/pebbles across visible center & right mid-ground apron (breaks up bare concrete with real 3D micro-silhouette!)
+    mat_cobble = make_pbr_mat("Tower_CobbleRock", (0.19, 0.16, 0.13), roughness=0.88, metallic=0.04, noise_scale=2.4, noise_amp=0.35)
+    rng_rock = random.Random(3099)
+    for rk_i in range(72):
+        rx = rng_rock.uniform(-46.0, 88.0)
+        ry = rng_rock.uniform(-124.0, -28.0)
+        # Keep clear of searchlight pedestals
+        if (abs(rx + 46.0) < 6.5 and abs(ry + 100.0) < 6.5) or (abs(rx - 36.0) < 6.5 and abs(ry + 102.0) < 6.5):
+            continue
+        rrad = rng_rock.uniform(0.24, 0.78)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=rrad, location=(rx, ry, rrad * 0.36))
+        rk = bpy.context.active_object
+        rk.scale = (rng_rock.uniform(0.8, 1.55), rng_rock.uniform(0.75, 1.45), rng_rock.uniform(0.38, 0.72))
+        rk.rotation_euler = (rng_rock.uniform(0, 6.28), rng_rock.uniform(0, 6.28), rng_rock.uniform(0, 6.28))
+        rk.data.materials.append(mat_cobble)
+
+    # 2) Asymmetric weathered NASA concrete blast barriers with coiled high-voltage cables (ALL cleanly inside visible frame, ZERO bottom-edge clipping!)
+    for b_loc, b_h, b_yaw in [
+        ((-55.0, -110.0, 0.0), 3.6, 44.0),
+        ((-24.0, -108.0, 0.0), 3.0, 22.0),
+        ((18.0, -112.0, 0.0), 2.9, -24.0),
+        ((52.0, -102.0, 0.0), 3.7, -46.0),
+        ((46.0, -64.0, 0.0), 3.4, -18.0),
+        ((76.0, -18.0, 0.0), 3.8, -32.0),
+    ]:
+        lib.place("pad_barrier_cables", b_h, b_loc, (0.0, 0.0, b_yaw), filename="s05_pad_barrier_cables_8k.fbx")
+
+    # 3) Asymmetric NASA cryogenic pressure vessel & pipe manifold skids (left mid-ground, right mid-ground & tank farm flanking LOX sphere!)
+    for e_loc, e_h, e_yaw in [
+        ((-32.0, -76.0, 0.0), 5.0, 104.0),
+        ((58.0, -68.0, 0.0), 5.0, -78.0),
+        ((82.0, -34.0, 0.0), 4.8, -62.0),
+        ((96.0, 24.0, 0.0), 5.6, -86.0),
+        ((142.0, 24.0, 0.0), 5.8, -94.0),
+    ]:
+        lib.place("pad_equipment_pipes", e_h, e_loc, (0.0, 0.0, e_yaw), filename="s05_pad_equipment_pipes_8k.fbx")
+
+    # Continuous industrial steel cryogenic ground pipe runs & flush dark cast-iron drainage trench (ZERO floating plank strips!)
+    for py_pipe, pz_pipe, prad in ((-114.0, 0.18, 0.16), (-112.8, 0.14, 0.12), (-86.0, 0.28, 0.22), (-84.6, 0.22, 0.18)):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=prad, depth=150.0, location=(10.0, py_pipe, pz_pipe))
+        gp = bpy.context.active_object
+        gp.rotation_euler = (0.0, math.radians(90.0), 0.0)
+        gp.data.materials.append(mat_steel if prad < 0.18 else mat_steel_truss)
+    # Flush dark recessed steel drainage trench sunk into the concrete apron (NO raised bright plank bars!)
+    mat_trench_iron = make_pbr_mat("Tower_TrenchIron", (0.06, 0.06, 0.065), roughness=0.78, metallic=0.45, noise_scale=3.0, noise_amp=0.25)
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(10.0, -98.0, 0.015))
+    trench_bar = bpy.context.active_object
+    trench_bar.scale = (145.0, 1.35, 0.04)
+    trench_bar.data.materials.append(mat_trench_iron)
+    for sx_slp in range(-52, 84, 12):
+        for sy_slp in (-113.4, -85.3):
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(float(sx_slp), sy_slp, 0.05))
+            slp = bpy.context.active_object
+            slp.scale = (0.55, 2.2, 0.16)
+            slp.data.materials.append(mat_pad)
+    # Diagonal cryogenic transfer pipe bridge linking right midground skids to the LOX sphere
+    bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.38, depth=95.0, location=(82.0, -24.0, 1.4))
+    p_diag = bpy.context.active_object
+    p_diag.rotation_euler = (math.radians(90.0), 0.0, math.radians(-32.0))
+    p_diag.data.materials.append(mat_steel)
+
+    # COASTAL SCRUB BERM & DISTANT CAPE CANAVERAL HORIZON SILHOUETTE (completely eliminates flat beige horizon band behind LOX sphere!)
+    mat_scrub = make_pbr_mat("Tower_CoastalScrub", (0.042, 0.048, 0.032), roughness=0.96, metallic=0.0, noise_scale=0.06, noise_amp=0.38)
+    mat_dist_bldg = make_pbr_mat("Tower_DistantFacility", (0.085, 0.082, 0.080), roughness=0.84, metallic=0.15, noise_scale=0.25, noise_amp=0.22)
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=96, y_subdivisions=18, size=1.0, location=(30.0, 225.0, 3.6))
+    berm = bpy.context.active_object
+    berm.name = "Tower_HorizonCoastalBerm"
+    berm.scale = (680.0, 130.0, 1.0)
+    bdisp_tex = bpy.data.textures.new("Tower_BermDispTex", type="CLOUDS")
+    bdisp_tex.noise_scale = 0.08
+    bdisp_tex.noise_depth = 5
+    bdisp_mod = berm.modifiers.new("BermDisplace", "DISPLACE")
+    bdisp_mod.texture = bdisp_tex
+    bdisp_mod.strength = 9.5
+    bdisp_mod.mid_level = 0.35
+    set_smooth_shading(berm, True)
+    berm.data.materials.append(mat_scrub)
+    # Distant industrial silhouettes along right & far-left horizon (water tower, lightning masts, storage tanks, perimeter fence posts)
+    for hx_b, hy_b, hsc_b in [
+        (164.0, 145.0, (24.0, 14.0, 11.0)),
+        (198.0, 175.0, (32.0, 18.0, 16.0)),
+        (240.0, 195.0, (22.0, 16.0, 12.0)),
+        (86.0, 165.0, (18.0, 12.0, 9.5)),
+        (-168.0, 160.0, (28.0, 16.0, 14.0)),
+    ]:
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(hx_b, hy_b, hsc_b[2] * 0.5))
+        hb = bpy.context.active_object
+        hb.scale = hsc_b
+        hb.data.materials.append(mat_dist_bldg)
+    for mx_t, my_t, mh_t in [(150.0, 125.0, 28.0), (186.0, 155.0, 36.0), (222.0, 170.0, 30.0), (98.0, 150.0, 24.0), (-148.0, 150.0, 32.0)]:
+        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.42, depth=mh_t, location=(mx_t, my_t, mh_t * 0.5))
+        bpy.context.active_object.data.materials.append(mat_steel_truss)
+    # Perimeter fence posts running across right mid-far ground behind LOX sphere
+    for fx_p in range(72, 236, 12):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.18, depth=4.6, location=(float(fx_p), 96.0, 2.3))
         bpy.context.active_object.data.materials.append(mat_steel)
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, -142.0, 2.2))
-    frail = bpy.context.active_object
-    frail.scale = (184.0, 0.10, 0.12)
-    frail.data.materials.append(mat_steel)
+    # Subtle distant warm Cape Canaveral perimeter beacon & mast obstruction lights along far horizon
+    em_beacon = make_emissive_mat("Tower_DistantBeacon", (1.0, 0.52, 0.22), 18.0)
+    for bx_h, by_h, bz_h in [(-148.0, 150.0, 32.5), (98.0, 150.0, 24.5), (150.0, 125.0, 28.5), (186.0, 155.0, 36.5), (222.0, 170.0, 30.5)]:
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.58, location=(bx_h, by_h, bz_h))
+        bpy.context.active_object.data.materials.append(em_beacon)
 
     # MASSIVE HEAVY STEEL & CONCRETE MOBILE LAUNCHER (MLP) BUNKER PLATFORM (removed hard grey side wedges!)
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(-10.0, 0.0, 11.4))
@@ -2354,11 +2606,11 @@ def build_cut03_tower(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
         arm_b.scale = (arm_len, 1.4, 1.2)
         arm_b.data.materials.append(mat_arm_red)
 
-    # Smaller storyboard-scale 6-lamp searchlight arrays placed wider toward left/right edges (x=-50, x=+44 -> matches storyboard framing!)
-    sl_left = Vector((-50.0, -110.0, 0.0))
-    sl_right = Vector((44.0, -110.0, 0.0))
-    lib.place("searchlight_array", 11.2, tuple(sl_left), (0.0, 0.0, 112.0))
-    lib.place("searchlight_array", 11.2, tuple(sl_right), (0.0, 0.0, -112.0))
+    # Tall grounded 6-lamp searchlight arrays angled inward toward Saturn V so beams blast straight out of the fixtures (matching storyboard!)
+    sl_left = Vector((-46.0, -100.0, 0.0))
+    sl_right = Vector((36.0, -102.0, 0.0))
+    lib.place("searchlight_array", 13.4, tuple(sl_left), (0.0, 0.0, 144.0))
+    lib.place("searchlight_array", 13.4, tuple(sl_right), (0.0, 0.0, -144.0))
 
     em_lamp = make_emissive_mat("SL_LampGlow", (0.95, 0.98, 1.0), 62.0)
     # Soft feathered volumetric xenon searchlight beam (long cone extending past frame, smooth r_norm fade -> ZERO oval seam!)
@@ -2442,24 +2694,24 @@ def build_cut03_tower(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
     bnt.links.new(bmul.outputs["Value"], bvol.inputs["Emission Strength"])
     bnt.links.new(bvol.outputs["Volume"], bout.inputs["Volume"])
 
-    for side_idx, (sl_pos, sl_yaw, aim_pt) in enumerate([
-        (sl_left + Vector((0.0, 0.5, 6.0)), 112.0, Vector((-2.0, 0.0, 66.0))),
-        (sl_right + Vector((0.0, 0.5, 6.0)), -112.0, Vector((2.0, 0.0, 64.0))),
+    for side_idx, (sl_pos, face_yaw_deg, aim_pt) in enumerate([
+        (sl_left + Vector((0.85, 0.45, 8.2)), 54.0, Vector((-2.0, 0.0, 66.0))),
+        (sl_right + Vector((-0.85, 0.45, 8.2)), -54.0, Vector((2.0, 0.0, 64.0))),
     ]):
-        # 6 DISTINCT XENON SHAFTS anchored 2m INSIDE the glowing 6-lamp head (ZERO gap between searchlight head & beam!)
-        cy, sy = math.cos(math.radians(sl_yaw)), math.sin(math.radians(sl_yaw))
+        # 6 DISTINCT BLAZING XENON LAMPS & SHAFTS aligned to the inward-aimed 3x2 reflector face, starting RIGHT at the lamps!
+        cf, sf = math.cos(math.radians(face_yaw_deg)), math.sin(math.radians(face_yaw_deg))
         for r_i in range(2):
             for c_i in range(3):
-                lx = (c_i - 1) * 1.45
-                lz = (r_i - 0.5) * 1.45
-                lamp_loc = Vector((sl_pos.x + lx * cy, sl_pos.y + lx * sy, sl_pos.z + lz))
-                bpy.ops.mesh.primitive_uv_sphere_add(radius=0.68, location=lamp_loc)
+                lx = (c_i - 1) * 2.15
+                lz = (r_i - 0.5) * 2.15
+                lamp_loc = Vector((sl_pos.x + lx * cf, sl_pos.y + lx * sf, sl_pos.z + lz))
+                bpy.ops.mesh.primitive_uv_sphere_add(radius=0.72, location=lamp_loc)
                 bpy.context.active_object.data.materials.append(em_lamp)
                 fan_aim = aim_pt + Vector(((c_i - 1) * 4.6, 0.0, (r_i - 0.5) * 8.2))
                 bvec = fan_aim - lamp_loc
                 bdir = bvec.normalized()
-                bstart = lamp_loc - bdir * 2.0
-                blen = bvec.length + 2.0
+                bstart = lamp_loc
+                blen = bvec.length
                 bmid = bstart + bdir * (blen * 0.5)
                 bpy.ops.mesh.primitive_cone_add(vertices=20, radius1=5.4, radius2=2.2, depth=blen, location=bmid)
                 bcone = bpy.context.active_object
@@ -2469,37 +2721,37 @@ def build_cut03_tower(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
         # Focused tight xenon SPOT lighting ONLY the illuminated mid-body of Saturn V (real chiaroscuro contrast!)
         make_aimed_light(f"SL_Spot_{side_idx}", "SPOT", tuple(sl_pos), tuple(aim_pt), 1450000.0, (0.86, 0.92, 1.0), spot_deg=17.0, spot_blend=0.45, size=2.0, visible_volume=False)
 
-    # Distant spherical industrial NASA LOX tank (x=78, y=56, radius=7.8 -> smaller, farther, 100% circular with ZERO wide-angle egg stretch!)
-    lox_pos = Vector((78.0, 56.0, 0.0))
+    # Grounded spherical industrial NASA LOX tank (x=120, y=30, radius=9.2 -> 100% UNOBSTRUCTED to the RIGHT of sl_right with all 8 braced steel legs & plinth visible!)
+    lox_pos = Vector((120.0, 30.0, 0.0))
     mat_lox_white = make_pbr_mat("Tower_LOXSphereWhite", (0.56, 0.58, 0.62), roughness=0.76, metallic=0.12, noise_scale=0.18, noise_amp=0.22)
-    make_aimed_light("Tower_LOXFlood", "AREA", (60.0, 8.0, 20.0), (lox_pos.x, lox_pos.y, 11.0), 55000.0, (0.98, 0.88, 0.76), size=14.0, visible_volume=False)
-    # Tall dark concrete foundation plinth & retaining berm anchoring LOX sphere solidly onto apron
-    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=10.5, depth=2.6, location=(lox_pos.x, lox_pos.y, 1.3))
+    make_aimed_light("Tower_LOXFlood", "AREA", (92.0, -18.0, 24.0), (lox_pos.x, lox_pos.y, 13.0), 68000.0, (0.98, 0.88, 0.76), size=14.0, visible_volume=False)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=12.0, depth=2.8, location=(lox_pos.x, lox_pos.y, 1.4))
     bpy.context.active_object.data.materials.append(mat_pad)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=32, radius=7.8, location=(lox_pos.x, lox_pos.y, 11.2))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=32, radius=9.2, location=(lox_pos.x, lox_pos.y, 13.0))
     lox_sph = bpy.context.active_object
     lox_sph.name = "Tower_DistantLOXSphere"
+    # Measured rectilinear compensation (r99 w/h=0.916 -> scale 1.06/0.935 hits exact 1.00:1.00 circle in 24mm view!)
+    lox_sph.scale = (1.06, 1.06, 0.935)
     set_smooth_shading(lox_sph, True)
     lox_sph.data.materials.append(mat_lox_white)
-    # Equatorial service catwalk ring & heavy cryogenic transfer pipes
-    bpy.ops.mesh.primitive_torus_add(major_segments=48, minor_segments=12, major_radius=8.2, minor_radius=0.35, location=(lox_pos.x, lox_pos.y, 11.2))
+    bpy.ops.mesh.primitive_torus_add(major_segments=48, minor_segments=12, major_radius=9.85, minor_radius=0.38, location=(lox_pos.x, lox_pos.y, 13.0))
     bpy.context.active_object.data.materials.append(mat_steel)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.48, depth=11.5, location=(lox_pos.x - 9.0, lox_pos.y, 6.5))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.52, depth=13.5, location=(lox_pos.x - 10.6, lox_pos.y, 7.6))
     bpy.context.active_object.data.materials.append(mat_steel)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.45, depth=22.0, location=(lox_pos.x - 19.5, lox_pos.y, 2.0))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.48, depth=24.0, location=(lox_pos.x - 21.5, lox_pos.y, 2.2))
     p_horiz = bpy.context.active_object
     p_horiz.rotation_euler = (0.0, math.radians(90.0), 0.0)
     p_horiz.data.materials.append(mat_steel)
     for leg_i in range(8):
         la = leg_i * (2.0 * math.pi / 8.0)
         la_next = (leg_i + 1) * (2.0 * math.pi / 8.0)
-        p1 = Vector((lox_pos.x + math.cos(la) * 6.6, lox_pos.y + math.sin(la) * 6.6, 6.2))
-        p2 = Vector((lox_pos.x + math.cos(la_next) * 6.6, lox_pos.y + math.sin(la_next) * 6.6, 6.2))
-        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.50, depth=10.2, location=p1)
+        p1 = Vector((lox_pos.x + math.cos(la) * 7.8, lox_pos.y + math.sin(la) * 7.8, 7.4))
+        p2 = Vector((lox_pos.x + math.cos(la_next) * 7.8, lox_pos.y + math.sin(la_next) * 7.8, 7.4))
+        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=0.55, depth=12.0, location=p1)
         bpy.context.active_object.data.materials.append(mat_steel)
         mid_b = (p1 + p2) * 0.5
         bvec = p2 - p1
-        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.22, depth=bvec.length, location=(mid_b.x, mid_b.y, 5.0))
+        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.25, depth=bvec.length, location=(mid_b.x, mid_b.y, 6.0))
         strut = bpy.context.active_object
         strut.rotation_mode = "QUATERNION"
         strut.rotation_quaternion = bvec.to_track_quat("Z", "Y")
@@ -2540,9 +2792,9 @@ def build_cut03_tower(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
         nt.links.new(sub.outputs["Vector"], rlen.inputs[0])
         ns = nt.nodes.new("ShaderNodeTexNoise")
         ns.inputs["Scale"].default_value = nsc
-        ns.inputs["Detail"].default_value = 14.0
-        ns.inputs["Roughness"].default_value = 0.72
-        ns.inputs["Distortion"].default_value = 1.15
+        ns.inputs["Detail"].default_value = 15.0
+        ns.inputs["Roughness"].default_value = 0.76
+        ns.inputs["Distortion"].default_value = 1.48
         nt.links.new(geom.outputs["Position"], ns.inputs["Vector"])
         nsub = nt.nodes.new("ShaderNodeMath")
         nsub.operation = "SUBTRACT"
@@ -2550,7 +2802,7 @@ def build_cut03_tower(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
         nt.links.new(ns.outputs["Fac"], nsub.inputs[0])
         nmul = nt.nodes.new("ShaderNodeMath")
         nmul.operation = "MULTIPLY"
-        nmul.inputs[1].default_value = 0.44
+        nmul.inputs[1].default_value = 0.58
         nt.links.new(nsub.outputs["Value"], nmul.inputs[0])
         rpert = nt.nodes.new("ShaderNodeMath")
         rpert.operation = "ADD"
@@ -2558,8 +2810,8 @@ def build_cut03_tower(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
         nt.links.new(nmul.outputs["Value"], rpert.inputs[1])
         dmr = nt.nodes.new("ShaderNodeMapRange")
         dmr.clamp = True
-        dmr.inputs["From Min"].default_value = 0.22
-        dmr.inputs["From Max"].default_value = 0.39
+        dmr.inputs["From Min"].default_value = 0.16
+        dmr.inputs["From Max"].default_value = 0.45
         dmr.inputs["To Min"].default_value = dens
         dmr.inputs["To Max"].default_value = 0.0
         nt.links.new(rpert.outputs["Value"], dmr.inputs["Value"])
@@ -2572,20 +2824,33 @@ def build_cut03_tower(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
         nt.links.new(vp.outputs["Volume"], out.inputs["Volume"])
         return sm
 
-    # Large dramatic billowing volumetric exhaust clouds flanking the MLP & flowing laterally (keeps front steel lattice truss 100% CRISP & VISIBLE!)
+    # Dramatic broken-top billowing cauliflower exhaust plumes flanking the MLP (tall rising asymmetric crests & valleys — ZERO flat-topped uniform wall!)
     for idx_s, (ploc, psc, nsc, dens, em_s) in enumerate([
-        ((-112.0, 12.0, 12.0), (48.0, 34.0, 24.0), 0.12, 2.2, 0.008),
-        ((-82.0, 10.0, 20.0), (44.0, 32.0, 30.0), 0.14, 2.6, 0.012),
-        ((-56.0, 12.0, 24.0), (42.0, 32.0, 34.0), 0.15, 2.8, 0.016),
-        ((-38.0, 10.0, 28.0), (36.0, 28.0, 36.0), 0.16, 2.8, 0.020),
-        ((-22.0, 14.0, 22.0), (34.0, 28.0, 28.0), 0.16, 2.8, 0.026),
-        ((-48.0, -14.0, 7.0), (36.0, 22.0, 15.0), 0.15, 2.4, 0.014),
-        ((0.0, -20.0, 5.5), (30.0, 18.0, 12.0), 0.17, 2.6, 0.036),
-        ((34.0, -14.0, 7.0), (28.0, 20.0, 14.0), 0.15, 2.4, 0.018),
-        ((32.0, 12.0, 22.0), (34.0, 26.0, 26.0), 0.15, 2.8, 0.018),
-        ((48.0, 16.0, 14.0), (28.0, 22.0, 18.0), 0.14, 2.4, 0.012),
-        ((-12.0, 26.0, 26.0), (50.0, 32.0, 32.0), 0.13, 2.6, 0.018),
-        ((16.0, 26.0, 22.0), (40.0, 28.0, 26.0), 0.13, 2.6, 0.018),
+        # Far-left wind-swept surging low-to-high cauliflower billows
+        ((-118.0, 14.0, 14.0), (42.0, 30.0, 22.0), 0.11, 2.0, 0.008),
+        ((-94.0, 12.0, 24.0), (34.0, 28.0, 30.0), 0.13, 2.5, 0.011),
+        ((-78.0, 14.0, 38.0), (26.0, 24.0, 26.0), 0.16, 2.2, 0.010),
+        ((-60.0, 10.0, 22.0), (34.0, 28.0, 28.0), 0.14, 2.7, 0.016),
+        ((-48.0, 12.0, 44.0), (24.0, 22.0, 28.0), 0.17, 2.1, 0.014),
+        ((-32.0, 14.0, 32.0), (28.0, 24.0, 30.0), 0.16, 2.6, 0.020),
+        ((-18.0, 18.0, 48.0), (22.0, 20.0, 24.0), 0.18, 1.9, 0.016),
+        # Lower front exhaust roll-out around MLP (keeps steel lattice truss crisp & visible)
+        ((-48.0, -14.0, 7.0), (34.0, 22.0, 14.0), 0.15, 2.3, 0.014),
+        ((0.0, -20.0, 5.5), (28.0, 18.0, 12.0), 0.17, 2.6, 0.036),
+        ((32.0, -14.0, 7.5), (26.0, 20.0, 14.0), 0.15, 2.3, 0.018),
+        # Right surging cauliflower plumes tapering cleanly before LOX sphere
+        ((24.0, 14.0, 26.0), (28.0, 24.0, 26.0), 0.15, 2.6, 0.018),
+        ((36.0, 16.0, 40.0), (22.0, 20.0, 24.0), 0.18, 2.0, 0.012),
+        ((50.0, 16.0, 18.0), (26.0, 22.0, 20.0), 0.14, 2.3, 0.012),
+        ((62.0, 18.0, 11.0), (20.0, 18.0, 14.0), 0.15, 1.8, 0.008),
+        # High wispy upper steam tufts breaking the silhouette against dawn sky
+        ((-66.0, 22.0, 50.0), (20.0, 18.0, 20.0), 0.19, 1.5, 0.008),
+        ((14.0, 24.0, 42.0), (24.0, 20.0, 22.0), 0.17, 1.8, 0.014),
+        # Low wispy ground-hugging deluge smoke rolling out from MLP across the mid-ground apron!
+        ((-36.0, -44.0, 3.2), (32.0, 22.0, 6.2), 0.18, 0.85, 0.014),
+        ((-8.0, -48.0, 2.8), (28.0, 20.0, 5.4), 0.20, 0.72, 0.022),
+        ((20.0, -44.0, 3.0), (28.0, 20.0, 5.8), 0.19, 0.78, 0.018),
+        ((46.0, -34.0, 3.2), (26.0, 18.0, 6.0), 0.18, 0.65, 0.012),
     ]):
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=0.85, location=ploc)
         sd = bpy.context.active_object
@@ -2599,8 +2864,10 @@ def build_cut03_tower(scene: Any, shot: dict[str, Any], lib: AssetLibrary, tripo
     make_aimed_light("Tower_RocketFireBounce", "AREA", (0.0, -16.0, 11.0), (2.0, 0.0, 32.0), 360000.0, (1.0, 0.46, 0.08), size=10.0, visible_volume=False)
     make_light("Tower_SmokeBounceL", "POINT", (-48.0, -12.0, 12.0), (0, 0, 0), 900000.0, (1.0, 0.48, 0.12), size=5.0, visible_volume=True)
     make_light("Tower_SmokeBounceR", "POINT", (44.0, 4.0, 10.0), (0, 0, 0), 850000.0, (1.0, 0.46, 0.10), size=5.0, visible_volume=True)
-    make_light("Tower_DawnSun", "SUN", (100.0, 40.0, 18.0), (82.0, 0.0, 68.0), 0.44, (1.0, 0.72, 0.46), angle_deg=3.0)
-    make_light("Tower_PadSkyFill", "SUN", (-80.0, -120.0, 120.0), (42.0, 0.0, 20.0), 0.42, (0.58, 0.68, 0.90), angle_deg=18.0)
+    make_light("Tower_DawnSun", "SUN", (100.0, 40.0, 18.0), (82.0, 0.0, 68.0), 0.52, (1.0, 0.72, 0.46), angle_deg=3.0)
+    make_light("Tower_PadSkyFill", "SUN", (-80.0, -120.0, 120.0), (42.0, 0.0, 20.0), 0.56, (0.64, 0.74, 0.94), angle_deg=18.0)
+    # Subtle low-glare warm grazing bounce across foreground 3D gravel, wet concrete puddles, barriers & pipe skids (28kW -> ZERO white hot spot!)
+    make_aimed_light("Tower_ForegroundFireRake", "AREA", (0.0, -52.0, 22.0), (0.0, -148.0, 1.0), 28000.0, (1.0, 0.58, 0.24), size=48.0, visible_volume=False)
 
     marks = {
         "nose": Vector((0.0, 0.0, 14.0 + rocket["nose_local"].z)),

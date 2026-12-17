@@ -45,12 +45,17 @@
       -26.8
     ],
     "lox": [
-      -208.0,
-      -90.0
+      9.6,
+      -89.5
     ]
   },
   "verified_assets": {
     "s05_saturn_v_full_8k.fbx": "d283c9c89b630e2941b299c24e53ec10cb27bc5ec46591581326c21179fe6ae6",
+    "launchpad_concrete_apron_4k.jpg": "0de9fecbf9af42a5c70959b66d713859deeee473a354383a0facfb27aa20897e",
+    "launchpad_gravel_shoulder_4k.jpg": "fb2e80291a29b818af6380000f3142705573448f61641cb4cfc663a93aa17911",
+    "s05_pad_rubble_gravel_8k.fbx": "fd237cdbc62d3dfd61c78e30567582a94d087703c9b13ebc2e5e2311eb6b4b13",
+    "s05_pad_barrier_cables_8k.fbx": "cbfd19c2feeac308a874109e389ce3f3d39de2a4d30accb052a3e7582b6821a6",
+    "s05_pad_equipment_pipes_8k.fbx": "0b43b3d03a1400083a036803a3cdea213f6039190d9673cb9a4afc176728f668",
     "s05_searchlight_array.glb": "e82d23457f284a67ddd5c4b7ffbb76b8dd9ed6f94158293c5e8a6fef840300df"
   },
   "blender_version": "4.5.18 LTS"

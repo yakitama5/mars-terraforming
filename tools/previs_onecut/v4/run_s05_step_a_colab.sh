@@ -127,7 +127,7 @@ WORKSPACE.mkdir(parents=True, exist_ok=True)
 with zipfile.ZipFile("/content/s05_step_a_code.zip", "r") as zf:
     zf.extractall(WORKSPACE)
 
-if not Path("/content/tripo_blender/s05_saturn_v_full_8k.fbx").exists() or not Path("/content/s05_earth_sat/cape_canaveral_sat.jpg").exists():
+if not Path("/content/tripo_blender/s05_pad_rubble_gravel_8k.fbx").exists() or not Path("/content/s05_earth_sat/launchpad_concrete_apron_4k.jpg").exists():
     with zipfile.ZipFile("/content/s05_step_a_glbs.zip", "r") as zf:
         zf.extractall("/content")
 
