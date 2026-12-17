@@ -8,7 +8,8 @@
 - 2026-12-18、ユーザーが Scene 5 の1080p・24fps完成版 `m01` を採用した（17.5秒・420コマ、SHA-256 `8f081f92da05d42a0605fce645e2e2ac9ace2761b631a2052d49c22c481ce4f8`）。統合試写 b05 と同じ動作。[完成版（Drive）](https://drive.google.com/file/d/1Uw-_wwNAxL8F7jpcJgmzVhvjRELAiFBy/view) ／ [検証記録](v4-qa/s05_step_b/review.md#完成版-m011080p24fps)
 - 2026-12-17、Scene 5 Step A の全6カットの構図をユーザーが承認した。Cut 01/02/04/05/06 は r91 の構図、Cut 03 は r100 の改修版を採用する。[検証記録](v4-qa/s05_step_a/review.md)
 - 2026-12-18、ユーザーの判断で Scene 5 から Scene 6 へは時間を省略してハードカットでつなぐ。Scene 5 は第1段分離で終わり、Scene 6 はドッキング済みの CSM＋LM（Frame 23）から始める。トランスポジション・ドッキングの経過は描かない。[spec.py](../../tools/previs_onecut/v4/spec.py) の Scene 5 の出口と Scene 6 の入口を連続からハードカットへ変更した。
-- Scene 4 から Scene 5 へはハードカット。Scene 5 の独立6セットの制作尺は17.5秒、全編の現行尺は [spec.py](../../tools/previs_onecut/v4/spec.py) に従う。
+- Scene 4 から Scene 5 へはハードカット。Scene 5 は独立6セットで17.5秒。
+- 尺は各シーンの演出に合わせて決め、全編や各シーンの尺を事前に固定しない。[spec.py](../../tools/previs_onecut/v4/spec.py) の時刻は暫定値で、制約として扱わない。（2026-12-18 確認。以前の「全編の尺を維持する」方針は廃止）
 
 ## 制作ルール
 

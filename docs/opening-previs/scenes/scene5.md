@@ -4,7 +4,7 @@
 
 ## 現行の制作条件
 
-6セットは独立実装。標準17.5秒、24fps・420コマ。既存4カットおよび全編の [spec.py](../../../tools/previs_onecut/v4/spec.py) の尺は維持する。[Scene 4 採用終端](../scene4_handoff.md#現在地) からハードカットで入る。Scene 6 へは時間を省略してハードカットで出る（2026-12-18 決定）。
+6セットは独立実装。17.5秒、24fps・420コマ。[Scene 4 採用終端](../scene4_handoff.md#現在地) からハードカットで入る。Scene 6 へは時間を省略してハードカットで出る（2026-12-18 決定）。
 
 - [6セットの実装](../../../tools/previs_onecut/v4/s05_step_a_cuts.py) は [Step A の共通処理](../../../tools/previs_onecut/v4/s05_step_a.py) の `plan`・`configure_camera`・`render_still` を利用する。
 - [Step A 描画スクリプト](../../../tools/previs_onecut/v4/run_s05_step_a_colab.sh) は Colab L4、Cycles GPU、OptiX デノイズ、48 samples、720p で実行した。比較ボード生成は `s05_step_a_board.py`。

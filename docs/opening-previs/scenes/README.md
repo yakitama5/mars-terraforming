@@ -1,6 +1,6 @@
 # Dear Mars OP シーン一覧
 
-[OP 資料トップ](../README.md) ／ [全編の尺と接続定義](../../../tools/previs_onecut/v4/spec.py)
+[OP 資料トップ](../README.md) ／ [シーンの接続定義（時刻は暫定）](../../../tools/previs_onecut/v4/spec.py)
 
 | シーン | 絵コンテ | 状態・資料 |
 | --- | --- | --- |
