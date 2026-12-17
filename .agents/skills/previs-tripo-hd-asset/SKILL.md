@@ -10,7 +10,7 @@ description: Dear Mars OP 用の新規3Dモデルを Tripo Max（HD v3.5 20〜25
 1. **工程1: HD v3.5 メッシュ生成（テクスチャなし・20〜25万ポリゴン）**
    - `tripo_text_to_model` または `tripo_image_to_model` を使用。
    - `family: "hd"`, `model_version: "v3.5-20261108"`, `geometry_quality: "detailed"`, `face_limit: 250000`, `texture: false`（`texture: false` のため `pbr`・`texture_quality`・`delight` は省略）。
-   - `idempotency_key` は意図ごとに固定し、並列スロット上限を尊重して 1 件ずつ完了を待つ（待機・ポーリングは軽量サブエージェントへ委譲可）。
+   - `idempotency_key` は意図ごとに固定し、並列スロット上限を尊重して 1 件ずつ完了を待つ。各工程の送信・照会・取得は [軽量担当](../previs-orchestration/SKILL.md) に委譲し、親の目視確認後に次工程へ進む。応答が途絶えたら既存タスクを照合して二重発注を防ぐ。
    - **工程1レビュー**: `tripo_get_model_asset` でプレビュー画像をダウンロード・目視確認し、シルエット・対称性・貫通・欠損がないことを確認する。NG ならプロンプト／参照画像を修正して工程1からやり直す。
 
 2. **工程2: 8K テクスチャ作成（`tripo_texture_model`）**

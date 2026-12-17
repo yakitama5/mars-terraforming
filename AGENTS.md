@@ -13,6 +13,9 @@
 - OP のローカル追加造形には Forma を使い、ユーザーレベルの `forma` Skill を参照する。
   OP は [現在地](docs/opening-previs/TASKS.md) と [.agents/skills](.agents/skills) の該当手順を参照する。
   Claude Code と Antigravity のリンク先は共通。編集は AGENTS.md と .agents/skills で行う。
+- サブエージェントへ委譲する際は、対象・完了条件・返答形式を依頼に明記する。
+  前置きやログ全文は省き、未確認事項や失敗理由は残す。OP 制作の分担と書式は
+  [previs-orchestration](.agents/skills/previs-orchestration/SKILL.md) を参照する。
 - 変更に応じて `bash tools/check.sh` と必要なiOS検証を実行する。
 - 時間、保存、反復の変更では一括/分割、再起動、二重付与、時計前後退、
   異常終了を重点的にテストする。
