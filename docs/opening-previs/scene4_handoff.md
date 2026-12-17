@@ -1,6 +1,6 @@
 # Dear Mars OP Scene 4 の制作・再開ガイド
 
-[OP の TASKS](TASKS.md) の Scene 4 から着手する。制作状況と次の作業は TASKS に記録し、検証結果や成果物は本書の記録手順に沿って残す。
+Scene 4 は採用済み。以下は制作と引き継ぎの記録。現在進行中の制作は [OP の進捗](TASKS.md) を参照。
 
 ## 現在地と再開手順
 
@@ -8,7 +8,7 @@
 
 ### 現在地
 
-- **2026-12-11 Scene 4 ユーザー採用確定・次は Scene 5** — ユーザーが全編を確認し完成・採用を明示。採用版は [v40_11 1080p・24fps 全尺](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk)、18秒・432固有コマ、SHA-256 `29fa130459145785a592e84db9b068e90d58c2dca88343ede3c3b2b76e58a0b2`。Scene 5 は未完了で、[再開ガイド](TASKS.md) と [採用終端・引継ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk) を参照する。ZIP SHA-256 `b02911606e260e8917087eec27fc3f0f9dd577866b842ec621eed04be86af6eb`。今回の Scene 5 制作・描画は未実施。
+- **2026-12-11 Scene 4 ユーザー採用確定・次は Scene 5** — ユーザーが全編を確認し完成・採用を明示。採用版は [v40_11 1080p・24fps 全尺](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk)、18秒・432固有コマ、SHA-256 `29fa130459145785a592e84db9b068e90d58c2dca88343ede3c3b2b76e58a0b2`。Scene 5 は未完了で、[Scene 5 制作ガイド](scenes/scene5.md) と [採用終端・引継ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk) を参照する。ZIP SHA-256 `b02911606e260e8917087eec27fc3f0f9dd577866b842ec621eed04be86af6eb`。今回の Scene 5 制作・描画は未実施。
 
 以下は各制作時点の履歴で、確認待ち等の記述は当時の状態。最新の採用状態は上段を参照。
 
@@ -41,7 +41,7 @@
   - 素材の入手元は [Google Drive char_von_braun_v40](https://drive.google.com/drive/folders/1ZUwUcHhsfcce2ugRGmSERkrG45wSk8lp)（FBX＋65 ボーンのリグ＋`.fbm/` 内の 8K RGB と 4K Normal / Roughness / Metallic）。Git 管理外なので `tools/previs_onecut/assets/tripo_blender/char_von_braun_v40/` に配置する。
   - FBX SHA-256: `6abaa6385fec4377d93622713c288c3a957b3c79c94350a830a52313fd5c8075`
 - **MPFB2 版の研究者は破棄済み**（`S04_CHARACTER=mpfb` に戻さない）。人物の造形・顔・髪・服・構図は絵コンテ v4（`frame_14..18.png`）が正。Civilization VI OP の参考画像は肌・材質・色調・明暗の参考に限る。
-- **素材の取得**: `tools/previs_onecut/assets/tripo_blender/` は Git 管理外。全ファイルを [Drive の tripo_blender フォルダ](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7)（`Dear Mars/3Dモデル/tripo_blender/`）に同じ構成で置いてある。取得・照合・更新の手順は [制作資産と復元手順](render-inputs.md#tripo--blender-用モデル一式google-drive-の写し最優先の取得元) を参照し、作業前に `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256` で照合する。
+- **素材の取得**: `tools/previs_onecut/assets/tripo_blender/` は Git 管理外。全ファイルを [Drive の tripo_blender フォルダ](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7)（`Dear Mars/Assets/3Dモデル/tripo_blender/`）に同じ構成で置いてある。取得・照合・更新の手順は [制作資産と復元手順](render-inputs.md#tripo--blender-用モデル一式google-drive-の写し最優先の取得元) を参照し、作業前に `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256` で照合する。
 - Tripo 新規素材:
   - 鉛筆 v2: task `01a2593f-7ac3-76b9-a6c5-a4442ef1916d` / model `01a25940-aaa7-7e44-a280-27740c9ded2b` → `prop_drafting_pencil_v2_4k.glb`（SHA-256 `9baeae622667defc84b445a0aab2d6495c19b8322b521de70113905ff2cbfe47`）。**軸の下側に金色の小さな突起が 4 つ出る不具合あり**（プロンプトの「金箔の刻印」が原因）。刻印の指定を外して再生成した **v3（`prop_drafting_pencil_v3_4k.glb`）に置き換え済み**（`qa_v40_2` の F15 / F16 で使用）。
   - 赤い発射塔（LUT）: task `01a2593f-7df4-71e3-b307-56cb8e572a0d` / model `01a25942-4f2c-7a33-b128-ddee8ff0962e` → `prop_saturn_v_lut_4k.glb`（展開済み、SHA-256 `4bed317f9e339c31034399b03075d6b04843a128dd5f54df7a7073af0d595757`）。赤い鉄骨・3 本のスイングアームの質感は良いが、実物より**ずんぐりした縦横比**。再生成した **v2 の内部コア除去版（`prop_saturn_v_lut_v2_open_4k.glb`）に置き換え済み**（`qa_v40_2` の F18 で使用）。
@@ -127,7 +127,7 @@ Dear Mars の OP Scene 4 を引き継いでください。会話と記録は日�
 - 描画は Colab（colab CLI、L4）。upload と exec は分け、作業を区切るときは必ず stop して No active sessions を確認する。
 - F17→F18 マッチカット（axis/tip/bot 0.0 px、f331→f332 SSIM ≥ 0.98）と Scene 3→4 シーム（f=1、SSIM 約 0.972）を崩さない。月光の道の 2 状態ラッチがあるので、静止画は S04_QA_REQUIRE_GLINT=0.47 付きで描く。
 - 作業は Terra 6.1 High に任せ、Sol 6.2 Max の統括レビュー通過後、修正した静止画 15 枚（新規 qa_v40_4）とボードを見せて確認を依頼すること。承認が出るまで 720p × 12fps の試写と 1080p × 24fps のマスターは保留。
-- 途中経過はこまめに develop に push し、現在地は TASKS.md と scene4_handoff.md、成果物と実測は review.md に残す。私の方針変更や評価は docs/project-memory.md にも反映する。
+- 途中経過はこまめに develop に push し、現在地は TASKS.md、採用判断は decisions.md、成果物と実測は review.md に残す。私の方針変更や評価は docs/project-memory.md にも反映する。
 - Flutter 領域（lib/, test/, pubspec.yaml, assets/）には触れない。
 ```
 
@@ -147,7 +147,7 @@ Dear Mars の OP Scene 4 を再開してください。
 - 対象は `s04_workshop_to_pad`、絵コンテ Frame 14〜18、Block A 連続ワンカメラの最終区間（現行仕様の尺・コマ指定は [spec.py](../../tools/previs_onecut/v4/spec.py) で確認する。緩やかなカメラワークに尺延長が必要な場合は Scene 2・3 と同様に `spec.py` の時間定義を更新して調整してよい）。
 - 絵コンテの構図・色・動きは [Part 2 の Frame 14〜18](storyboard-v4/part2_moon_workshop_launch.md) を確認する。Frame 18 の直後は Block B（Scene 5・Frame 19）への意図的ハードカットとなる。
 - Scene 3 の採用動画の終盤 1〜2 秒、最終フレーム、終端カメラメタデータを照合し、実際の入りは採用済み映像に合わせる。[Scene 3 採用動画](https://drive.google.com/file/d/1mSGffK7YmDaDrYrTg6KGWJx4MOvWy1H9/view?usp=drivesdk) · [Scene 3 検証記録](v4-qa/s03_hunt_moon_sea/review.md) · [最終フレーム（scene3_last.png）](v4-qa/s03_hunt_moon_sea/scene3_last.png) · [終端カメラメタデータ（endpoint.json）](v4-qa/s03_hunt_moon_sea/endpoint.json) · [S03 終端 vs Frame 14 比較](v4-qa/s03_hunt_moon_sea/compare_s03_end_vs_s04_f14.jpg)
-- 実装の起点は [Scene 4 の現行コード](../../tools/previs_onecut/v4/scenes/s04_workshop_to_pad.py)。作業範囲は Scene 4 の制作、必要な共通処理、次の Scene 5 向け極近素材の先行準備。制作基準、保護するアプリ領域と素材クレジットは [OP 制作フロー](TASKS.md) に従う。
+- 実装の起点は [Scene 4 の現行コード](../../tools/previs_onecut/v4/scenes/s04_workshop_to_pad.py)。作業範囲は Scene 4 の制作、必要な共通処理、次の Scene 5 向け極近素材の先行準備。制作基準、保護するアプリ領域と素材クレジットは [OP 制作ルール](decisions.md#制作ルール) に従う。
 
 ## 演出と前後の接続
 
@@ -215,7 +215,7 @@ claude -p --model claude-opus-5-5 \
 ## マスターの確認と成果物
 
 - **重要（マスター着手の条件）**: **ユーザーの確認・承認を得るまでは `1080p × 24fps` を描画しない**。ユーザー確認は **`720p × 12fps`（`previs_12fps`）** の試写版で行い、OK が出てから初めて `1920×1080`・`24fps`・全フレーム固有の 1080p クリーン版マスター（クレジット焼き込みなし）を Colab 上で描画する。全尺・境界・窓抜け・肩越し回り込み・図面→実機マッチカットを連続コマで確認する。
-- 成果物は `dear_mars_scene4_1080p_24fps_clean.mp4`、`compare_s04_workshop_to_pad.jpg` とキーフレーム PNG（`kf_14.png`〜`kf_18.png`）、`s04_f001.png`、`scene4_last.png`、`endpoint.json`、`previs_v4_code.zip`、`s04_from_base.patch`。完成動画や新規 4K モデルは [既存の Dear Mars Drive フォルダ](https://drive.google.com/drive/folders/1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6) を起点にたどれるようにする（ローカル環境から未アップロードの場合はローカルパスと SHA-256 を明記し保管提案として記録）。
+- 成果物は `dear_mars_scene4_1080p_24fps_clean.mp4`、`compare_s04_workshop_to_pad.jpg` とキーフレーム PNG（`kf_14.png`〜`kf_18.png`）、`s04_f001.png`、`scene4_last.png`、`endpoint.json`、`previs_v4_code.zip`、`s04_from_base.patch`。新規 4K モデルは [素材一覧](../assets/README.md)、完成動画は [Scene 04](https://drive.google.com/drive/folders/18o0A6VU5s1GOrWOV6Qgglv3-kG1etCkJ) を起点にたどれるようにする（ローカル環境から未アップロードの場合はローカルパスと SHA-256 を明記し保管提案として記録）。
 - `colab_bundle_v4.py code --scene s04_workshop_to_pad` で再梱包して作業ツリーと SHA-256 照合・構文検査を通し、基点コミットからのバイナリ差分 `s04_from_base.patch` がクリーンな基点で `git apply --check --binary` を通ることを確認する。
 - 使用した Colab セッションを終了し、`colab --auth=oauth2 sessions` でアクティブ 0 件になったことを確認する。
 

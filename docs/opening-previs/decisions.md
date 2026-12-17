@@ -1,0 +1,19 @@
+# Dear Mars OP の決定事項
+
+[OP 資料トップ](README.md) ／ [制作の進捗](TASKS.md)
+
+## 採用済み
+
+- Scene 1〜4 を採用。Scene 4 は `v40_11_master1` の全尺版を使用する。[Scene 4 の採用記録](scene4_handoff.md#現在地)
+- 2026-12-17、Scene 5 Step A の全6カットの構図をユーザーが承認した。Cut 01/02/04/05/06 は r91 の構図、Cut 03 は r100 の改修版を採用する。[検証記録](v4-qa/s05_step_a/review.md)
+- Scene 4 から Scene 5 へはハードカット。Scene 5 の独立6セットの制作尺は17.5秒、全編の現行尺は [spec.py](../../tools/previs_onecut/v4/spec.py) に従う。
+
+## 制作ルール
+
+- [描画](../../.agents/skills/previs-colab-render/SKILL.md)・[動作検品](../../.agents/skills/previs-motion-qa/SKILL.md)・[納品](../../.agents/skills/previs-scene-handoff/SKILL.md) は作業に応じて参照。[素材台帳](render-inputs.md) は復元・更新時に使用。
+- [絵コンテ](storyboard-v4/README.md) と最新指示を基準に3D CGIで制作。実写は参考用。追加造形はForma、仕上げはBlender。素の基本図形や単色板を避け、映像にクレジットを焼き込まない。外部素材は作品名・作者・変更・原典URL・ライセンスを台帳に記録。
+
+## 未決定
+
+- Scene 5 の動画は Step B で動作と接続を検品し、試写の評価を受けて判断する。
+- Scene 6〜8 の映像化と Scene 5 から Scene 6 への接続は検討中。絵コンテ上の構成は [Part 3](storyboard-v4/part3_orbit_moon_finale.md) にある。

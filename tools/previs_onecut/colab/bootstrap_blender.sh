@@ -3,7 +3,7 @@
 # Usage:
 #   bash tools/previs_onecut/colab/bootstrap_blender.sh [VERSION] [INSTALL_DIR] [CACHE_DIR]
 # Example:
-#   bash tools/previs_onecut/colab/bootstrap_blender.sh latest-4.5 /opt/blender-4.5 /content/drive/MyDrive/DearMarsPrevis/cache
+#   bash tools/previs_onecut/colab/bootstrap_blender.sh latest-4.5 /opt/blender-4.5 '/content/drive/MyDrive/21.App/Dear Mars/OP制作/cache'
 
 set -euo pipefail
 

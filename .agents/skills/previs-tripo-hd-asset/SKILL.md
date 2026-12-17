@@ -29,5 +29,5 @@ description: Dear Mars OP 用の新規3Dモデルを Tripo Max（HD v3.5 20〜25
    - ※ Tripo の GLB 出力は `EXT_meshopt_compression` を含むため Blender 4.5 の標準 glTF アドオンでは直接読込不可。Blender 4.5 へは **8K embedded FBX** を正本として採用する。
 
 5. **台帳登録と Blender 配置**
-   - `shasum -a 256` を `docs/opening-previs/tripo_blender.sha256` と `docs/opening-previs/render-inputs.md` に記録する。
+   - [モデルの登録手順](../mars-model-write/SKILL.md) に従い、SHA-256、出典、取得 ID を記録して台帳を再生成する。
    - Blender ではリンク複製（Collection Instance）で配置し、JSON の `verified_assets` に実読込 SHA を出力する。

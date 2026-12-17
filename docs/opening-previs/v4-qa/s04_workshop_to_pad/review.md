@@ -906,7 +906,7 @@ f331→332 の投影軸・先端・根元は各0.0px。試写の f255/257/259/26
 
 残差は f92 の頬杖による手指と顎・首の意図した接触、上腕の白袖とベストの布同士の重なり。動作検査は評価済み粗メッシュの表面交差で、原メッシュ 53,450 三角形中 3,067 は最大ウェイト骨が混在し、その一部は部位分割から外れる。開放面の法線による上腕軸距離も符号を単独で内外判定に使えない。肩隣接面の除外と合わせ、数値だけで完全な貫通ゼロとは主張せず、左右低角・本編・24fps短尺・全尺を併用した。Flutter / iOS と新規1080pは今回の範囲外。
 
-- **試写** — `dear_mars_scene4_v40_7_720p_12fps_previs.mp4`、8,235,783 bytes、SHA-256 `835fee5b67b554b586b1c47d11d804f86ebb28c740c837296f018ee6482b9e97`。[Driveで見る](https://drive.google.com/file/d/1YWPrMb5Ll2TRpj7FcDULTdeoORIO5uST/view?usp=drivesdk)。指定 `Dear Mars/3Dモデル` へ保存後、Drive メタデータからサイズと SHA-256 の一致を確認。
+- **試写** — `dear_mars_scene4_v40_7_720p_12fps_previs.mp4`、8,235,783 bytes、SHA-256 `835fee5b67b554b586b1c47d11d804f86ebb28c740c837296f018ee6482b9e97`。[Driveで見る](https://drive.google.com/file/d/1YWPrMb5Ll2TRpj7FcDULTdeoORIO5uST/view?usp=drivesdk)。指定 `Dear Mars/OP制作/Scene 04` へ保存後、Drive メタデータからサイズと SHA-256 の一致を確認。
 - **作業出力** — `.previs_colab_dist/s04-stills/v40_7_previs1/` に生の代表コマ、`preview_verify.json`、`ffprobe.json`、月光・接続計測と停止ログを保持。回収ZIPは 25,217,210 bytes、SHA-256 `145d2d2a91d399f090f4057b6c9b8d498bd2ced5d326a681f2a84e3cabf9e3c5`。実行時は演技コード `b5f5020` と同一で、QA入口だけ不採用の実験用分岐を後に削除した。
 - **停止・素材** — 専用Colab L4を回収直後に停止し `No active sessions found on server.` を確認。素材66件は既存の Drive 台帳と照合済みで、新規素材は作成していない。
 
@@ -1002,4 +1002,4 @@ f031〜033 は旧マスター同時刻比SSIM .999899/.999899/.999902。左腕�
 
 [Scene 5 引継ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk) は4,725,998 bytes、SHA-256 `b02911606e260e8917087eec27fc3f0f9dd577866b842ec621eed04be86af6eb`。同じ採用版の f432 原画 `bc5aaac0200dc275185b029a761b55515a7c606e53f67834295317f11ab80da2`、MP4からデコードした f432 `fdd2e038d8e150dda7e643fd52951c15bdd8de04bca4b75a99c5daf91a8eb90d`、endpoint `7a61a7060b22556b94d8294b68b995eb4606da6a2ab0b032a7b90973cfc80c21`、出典とSHAを示す manifest を収録。ZIP展開・CRC・各SHAとDriveのサイズ・SHAを独立照合した。原画とデコード終端の SSIM は native .997109／720 .997858。旧 endpoint とカメラ値は同値だが、採用版由来のZIPを優先する。
 
-Scene 5の仮版と4K素材の実状、復元先、意図的ハードカット、検品箇所とColab手順は [Scene 5 再開ガイド](../../TASKS.md)。今回Scene 5の制作・描画、Colab起動はしていない。
+Scene 5の仮版と4K素材の実状、復元先、意図的ハードカット、検品箇所とColab手順は [Scene 5 制作ガイド](../../scenes/scene5.md)。今回Scene 5の制作・描画、Colab起動はしていない。

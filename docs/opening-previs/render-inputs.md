@@ -2,25 +2,40 @@
 
 `develop` に絵コンテ v4、制作コード、テクスチャと雲の VDB、軽量なモーションクリップ、採用時の検品資料を収録する。Scene 1 の完成動画は小容量で、Scene 2 と Scene 8 の接続基準として使う。[Scene 1 完成動画](v4-qa/s01_space_aurora_mars/dear_mars_scene1_1080p_24fps_clean.mp4)
 
+[OP 資料トップ](README.md) ／ [素材全体の案内](../assets/README.md)
+
+モデルを追加したら [台帳の更新](../assets/README.md#台帳の更新) に従い、Drive ID と配置先を記録する。
+
+## 素材を復元するときの参照先
+
+| 対象 | 入口 |
+| --- | --- |
+| 現行の Tripo / Blender 素材 | [Drive からの取得・配置](#tripo--blender-用モデル一式google-drive-の写し最優先の取得元) ／ [SHA-256 台帳](tripo_blender.sha256)（98件） |
+| Scene 1〜3 の共通・追加素材 ZIP | [新しい作業場所で復元する](#新しい作業場所で復元する) ／ [共通 ZIP の SHA-256 台帳](render-inputs-v4.sha256) |
+| Scene 4 の採用動画・Scene 5 への接続 | [Scene 4 採用版と Scene 5 の引継ぎ](#scene-4-採用版と-scene-5-の引継ぎ2026-12-11) |
+| Scene 5 の r100 用素材 | [Step A 追加素材](#scene-5-step-a-追加素材tripo-max-8k-fbx--衛星地球画像2026-12-16) ／ [r100 検証](v4-qa/s05_step_a/review.md) |
+
+以下の改訂日付きの記録は各時点の構成と照合結果。復元後は使用する作業版の台帳をリポジトリのルートで照合する。
+
 ## Scene 4 採用版と Scene 5 の引継ぎ（2026-12-11）
 
-ユーザー採用版の [1080p・24fps 全尺](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk) は SHA-256 `29fa130459145785a592e84db9b068e90d58c2dca88343ede3c3b2b76e58a0b2`。採用版の終端原画・MP4デコード終端・endpoint・manifest は [Scene 5 引継ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk)、SHA-256 `b02911606e260e8917087eec27fc3f0f9dd577866b842ec621eed04be86af6eb`。中身のSHAとDriveメタデータを照合済み。[再開ガイド](TASKS.md)。
+ユーザー採用版の [1080p・24fps 全尺](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk) は SHA-256 `29fa130459145785a592e84db9b068e90d58c2dca88343ede3c3b2b76e58a0b2`。採用版の終端原画・MP4デコード終端・endpoint・manifest は [Scene 5 引継ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk)、SHA-256 `b02911606e260e8917087eec27fc3f0f9dd577866b842ec621eed04be86af6eb`。中身のSHAとDriveメタデータを照合済み。[Scene 5 制作ガイド](scenes/scene5.md)。
 
 Scene 5 用の女性・男性・F-1 4K GLB は、検索で旧個体を列挙できなかったため、台帳 SHA と一致する3点を正規フォルダへ追加保存した。取得先は [Drive正本](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7)。旧 pass10full ではこの3点を使用した。r22 は男女のみを継続使用し、F20 は下記の5基一体型へ変更した。Colab の実読込で BaseColor・ORM は各4096×4096、Normal は各2048×2048、飛行士は各78ボーンと確認した。Scene 7・8 は従来の素材キーを使用する。 [Scene 5 検証記録](https://github.com/yakitama5/mars-terraforming/blob/1c67431/docs/opening-previs/v4-qa/s05_launch_multicut/review.md)
 
 ## Scene 4 修正後の試写（2026-12-11）
 
-左腕と製図動作を修正した 720p・12fps 試写は [Dear Mars/3Dモデル 内の動画](https://drive.google.com/file/d/1YWPrMb5Ll2TRpj7FcDULTdeoORIO5uST/view?usp=drivesdk) に保存。SHA-256 `835fee5b67b554b586b1c47d11d804f86ebb28c740c837296f018ee6482b9e97` を Drive から読み戻して照合済み。既存の 1080p マスターは履歴として保持し、今回新規素材はない。詳細は [検証記録 §16-3](v4-qa/s04_workshop_to_pad/review.md#16-3-720p12fps-全尺試写の検品と保管)。
+左腕と製図動作を修正した 720p・12fps 試写は [Dear Mars/OP制作/Scene 04 内の動画](https://drive.google.com/file/d/1YWPrMb5Ll2TRpj7FcDULTdeoORIO5uST/view?usp=drivesdk) に保存。SHA-256 `835fee5b67b554b586b1c47d11d804f86ebb28c740c837296f018ee6482b9e97` を Drive から読み戻して照合済み。既存の 1080p マスターは履歴として保持し、今回新規素材はない。詳細は [検証記録 §16-3](v4-qa/s04_workshop_to_pad/review.md#16-3-720p12fps-全尺試写の検品と保管)。
 
 ## Tripo / Blender 用モデル一式（Google Drive の写し・最優先の取得元）
 
 `tools/previs_onecut/assets/tripo_blender/` は容量が大きいため Git 管理外にしている（`.gitignore` 83 行目）。作業に使う全ファイルを、ローカルと**同じ構成**で Google Drive に置いている。
 
-- **Drive の場所**: `Dear Mars/3Dモデル/tripo_blender/` → [tripo_blender フォルダ](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7)（フォルダ ID `12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7`）
+- **Drive の場所**: `Dear Mars/Assets/3Dモデル/tripo_blender/` → [tripo_blender フォルダ](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7)（フォルダ ID `12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7`）
 - **ローカルの配置先**: リポジトリ（または worktree）のルートから `tools/previs_onecut/assets/tripo_blender/`。Drive フォルダの中身を、サブフォルダ `char_von_braun_v40/`（FBX と `.fbm/` テクスチャ）も含めてそのまま置く。
-- **照合**: `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256`（2026-12-10 時点の 66 ファイル分。Drive 側にも同じ内容の `tripo_blender_SHA256SUMS.txt` を置いている）。鉛筆 v3・発射塔 v2・発射塔 v2 open の 3 点は 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認済み。机の小物 8 点（下の表の `prop_drafting_compass_4k.glb` ほか）も 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認、小物を追加した時点では 63 件。`qa_v40_5` の付属品図面 3 点を加え、現在の Drive 台帳も 66 件で一致する。
+- **照合**: `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256`。[現行台帳](tripo_blender.sha256) は Git を正本とし、背景・地面5点は Git の `s05_earth_sat/` で照合する。Drive の `tripo_blender_SHA256SUMS.txt` は旧版。鉛筆 v3・発射塔 v2・発射塔 v2 open の 3 点は 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認済み。机の小物 8 点（下の表の `prop_drafting_compass_4k.glb` ほか）も 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認、小物を追加した時点では 63 件。`qa_v40_5` の付属品図面 3 点を加え、当時の Drive 台帳は 66 件で一致した。
 - **取得方法**: ブラウザでフォルダごとダウンロードして展開するか、`gdrive` CLI（Antigravity の Google Drive プラグイン）の `gdrive readonly ls 12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7` と `gdrive readonly download <FILE_ID> --out <配置先>` を使う。
-- 同じ Mac で作業する場合の取得元: `.previs_colab_dist/worktrees/dear-mars-scene4/tools/previs_onecut/assets/tripo_blender/`。新しい worktree にはここからコピーするのが最も速い。
+- 同じ Mac の既存 worktree から再利用する場合も、配置後に現行台帳との一致を確認する。
 - **更新するときの決まり**: Tripo で素材を作り直して採用したら、(1) ローカルの `tripo_blender/` に置く、(2) Drive の同じフォルダにアップロードする、(3) `tripo_blender.sha256` を作り直す、(4) 下の表に model_id と SHA-256 を記録する、の 4 つをまとめて行う。
 
 ### Scene 4 の付属品図面（`qa_v40_5`）
@@ -68,9 +83,9 @@ Scene 5 用の女性・男性・F-1 4K GLB は、検索で旧個体を列挙で�
 | --- | --- |
 | Scene 2 完成動画（92.7 MiB） | Google Drive に保管済み。1080p・24fps・26.5 秒・636 コマ。[Drive で再生](https://drive.google.com/file/d/13xR13_L9vwor8ep1e_d2rKfKjqlPPGL5/view?usp=drivesdk) |
 | 共通モデル ZIP（155.2 MiB） | Google Drive に保管済み。AURORA、狩人、アポロ系、Scene 3 以降の土台を含む 32 ファイル。[tripo_v4_assets.zip](https://drive.google.com/file/d/1EamOCoephe8_kqovzyJ7HRkCkylBawxf/view?usp=drivesdk) |
-| Scene 2 追加モデル ZIP（60.0 MiB） | `dear_mars_op_v4_scene2_models.zip`。採用マンモス、アカシア 2 種、砂岩地形の 4 ファイル。ローカルで作成・照合済み。[既存の Drive フォルダ](https://drive.google.com/drive/folders/1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6) への保管を提案中。 |
+| Scene 2 追加モデル ZIP（60.0 MiB） | `dear_mars_op_v4_scene2_models.zip`。採用マンモス、アカシア 2 種、砂岩地形の 4 ファイル。作成時に照合済み。現在の所在は未確認。 |
 | Scene 3 完成動画（21.4 MiB） | Google Drive に保管済み。1080p・24fps・14.0 秒・固有 336 コマ・クリーン版（SHA-256: `df7b3d83166c261ad562e04549fbc525b9540f5981d0e95463f711a890fb203f`）。[Drive で再生](https://drive.google.com/file/d/1mSGffK7YmDaDrYrTg6KGWJx4MOvWy1H9/view?usp=drivesdk) |
-| Scene 4 研究者 4K PBR モデル（19.9 MiB） | `char_von_braun_4k.glb`。従来 2K 版のジオメトリ・UV・78 ボーン・法線を無改変保持し BaseColor/ORM を 4K 化（SHA-256: `4925f26b7bacda640a5f93bcc15ec5c00f5c78053a593a56c288fe484f6ce4c4`）。ローカル `tools/previs_onecut/assets/tripo_blender/` で作成・Scene 4 試写採用・Opus 5.5 `PASS` 済み。[既存の Drive フォルダ](https://drive.google.com/drive/folders/1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6) への保管を提案中。 |
+| Scene 4 研究者 4K PBR モデル（19.9 MiB） | `char_von_braun_4k.glb`。従来 2K 版のジオメトリ・UV・78 ボーン・法線を無改変保持し BaseColor/ORM を 4K 化（SHA-256: `4925f26b7bacda640a5f93bcc15ec5c00f5c78053a593a56c288fe484f6ce4c4`）。ローカル `tools/previs_onecut/assets/tripo_blender/` で作成・Scene 4 試写採用・Opus 5.5 `PASS` 済み。[Drive の保存先](https://drive.google.com/file/d/10j0MnQbSSIWEmPgjA_z39u89559hygfe/view) |
 | **旧 v40_6 Scene 4 完成動画（履歴・91.2 MiB）** | `1920×1080`・24fps・18 秒・固有 432 コマ。SHA-256 `c2c5d7f29135c62a36324ec0011867117f3d7abf542a8d2f25a6c2613a1aff90`。 [Drive で再生](https://drive.google.com/file/d/1eF4XwE_jQJi-xPr9r1bjD2KeKiUpxivl/view?usp=drivesdk) ／ [マスターの検証記録](v4-qa/s04_workshop_to_pad/review.md#15-7-採用マスターの検品と保管) |
 | **Scene 4 の承認済み試写（`qa_v40_6`）** | `1280×720`・`12fps`・`18.00 秒`・`216` 固有コマ。SHA-256 `2bbc42dd07d75f7fdb86ef8e65d86e34c95da653b71f5a59a06e87bce42d1243`。 [Drive で再生](https://drive.google.com/file/d/1rMJXBI-mMSxJiNkmFaKoGDWIwX0tSwLP/view?usp=drivesdk) |
 | **Scene 4 の検証資料（`qa_v40_6`）** | 静止画 15 枚・補助ボード 13 点・計測 JSON 4 点。SHA-256 `1a6d2652318fca0336be9aa7a053acbb58a5a2c873c76fe9b79d12479359ce2e`。 [Drive の ZIP](https://drive.google.com/file/d/1-wencDA-DulRyvZvjGqHi5CYwtVQ_mvj/view?usp=drivesdk) ／ [検証記録](v4-qa/s04_workshop_to_pad/review.md) |
@@ -79,7 +94,7 @@ Scene 5 用の女性・男性・F-1 4K GLB は、検索で旧個体を列挙で�
 | Scene 4 の過去の試写（5.5 MiB） | `dear_mars_scene4_720p_12fps_previs.mp4`。720p・12fps・18.0 秒・固有 216 コマ・クリーン版（SHA-256: `3b2dd6823f5adbdd5d66e9acb7c117d0b11aa8054a3c248318e3ae0db4a6629d`）。ローカル `.previs_colab_dist/worktrees/dear-mars-scene4/.previs_colab_dist/s04-previs/` に保管。 |
 | Scene 5 先行 4K PBR モデル 3 体（計 72.7 MiB） | `prop_f1_engine_bell_4k.glb`（25.0 MiB / SHA-256: `4959139d...`）、`char_astronaut_apollo_female_4k.glb`（24.8 MiB / SHA-256: `3eb83949...`）、`char_astronaut_apollo_male_4k.glb`（22.9 MiB / SHA-256: `8b2b643c...`）。従来 2K 版のジオメトリ・UV・法線・78 ボーンを無改変保持し 4K BaseColor/ORM へ差し替え済み（ローカル `tools/previs_onecut/assets/tripo_blender/`）。正規フォルダに同一SHAの復元用個体を保存済み（上の Scene 5 再開ガイド参照）。 |
 
-同じ Mac では Scene 2 の作業ツリーの `~/.codex/worktrees/dear-mars-scene2/mars_terraforming/.previs_colab_dist/opening-develop-handoff/dear_mars_op_v4_scene2_models.zip` が追加モデル ZIP の取得元になる。別端末で復元するときはこの ZIP を使う。Drive に保管した時点で上の表に取得リンクを記す。
+Scene 2 の追加モデル ZIP の旧保管先は `~/.codex/worktrees/dear-mars-scene2/mars_terraforming/.previs_colab_dist/opening-develop-handoff/dear_mars_op_v4_scene2_models.zip` 。2026-12-17 の再確認時には旧保管先に見つからず、Drive の保管状況も未確認。入手時は下記の SHA-256 を照合する。
 
 Scene 2 の追加モデル ZIP の SHA-256 は `c1f300f94a36d7562ba65b7470987f800e784144a8cb8af18c4b291df8b4b5e4`。採用マンモスのファイルは `tools/previs_onecut/assets/s02_mammoth/char_mammoth_s02_anatomical.glb` に展開する。モーションクリップは同じ場所に Git で収録済み。
 
@@ -123,7 +138,7 @@ python3 tools/previs_onecut/v4/colab_bundle_v4.py code --scene s02_mars_sun_sava
 
 Blender 5.0.1 の FBX インポート後、外部画像の解決を確認し、glTF 2.0 GLB に出力。色・法線・金属度と粗さの合成画像を内蔵し、全メッシュの NORMAL と TEXCOORD_0 を検査した。寸法は正規化単位。正本は [Drive](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7) と tools/previs_onecut/assets/tripo_blender/ の s05_*.glb。既存66件を維持。追加男女は単一メッシュの立像。rocket_engines_f1 は下端の頂点を投影して5開口を確認した一体型で、配置は1個とする。
 
-Drive 正本の新規21件を再取得して SHA-256 一致。既存分を含む87件で shasum -a 256 -c docs/opening-previs/tripo_blender.sha256 に成功。Drive の相対パス版台帳と確認ボードも読み戻し一致。試写は未承認。
+Drive 正本の新規21件を再取得して SHA-256 一致。既存分を含む87件で shasum -a 256 -c docs/opening-previs/tripo_blender.sha256 に成功。Drive の相対パス版台帳と確認ボードも読み戻し一致。この旧試写の時点では未承認。現行 Step A の構図承認は [r100 検証](v4-qa/s05_step_a/review.md) を参照。
 
 ### Scene 5 Step A 追加素材（Tripo Max 8K FBX & 衛星地球画像・2026-12-16）
 

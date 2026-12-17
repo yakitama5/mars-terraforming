@@ -1,8 +1,10 @@
 # Dear Mars OP Scene 3 の制作・再開ガイド
 
-[OP の TASKS](TASKS.md) の Scene 3 から着手する。制作状況と次の作業は TASKS に記録し、検証結果や成果物は本書の記録手順に沿って残す。
+Scene 3 は採用済み。以下は制作と引き継ぎの記録。現在進行中の制作は [OP の進捗](TASKS.md) を参照。
 
-## コピペ用の開始文
+[採用 v2 の検証記録](v4-qa/s03_hunt_moon_sea/review.md) では、更新後の尺14秒・336コマと前後接続を確認できる。
+
+## コピペ用の開始文（初回着手時）
 
 ```text
 Dear Mars の OP Scene 3 を再開してください。
@@ -11,13 +13,13 @@ Dear Mars の OP Scene 3 を再開してください。
 現在地と次の作業は TASKS.md に、Opus レビューの結果と成果物の保存先はガイド指定の検証記録に残してください。
 ```
 
-## 起点と接続に使う資料
+## 起点と接続に使う資料（初回着手時）
 
 - 最新の `origin/develop` から専用 worktree と作業ブランチを作り、着手時のコミットを記録する。既存の未コミット変更は保全する。
 - 対象は `s03_hunt_moon_sea`、絵コンテ Frame 11〜13、全編の 37.5〜45.5 秒。8.0 秒・24fps・192 コマの Block A ワンカメラを制作する。全体の尺とコマ指定は [spec.py](../../tools/previs_onecut/v4/spec.py) で確認する。
 - 絵コンテの構図・色・動きは [Part 2 の Frame 11〜14](storyboard-v4/part2_moon_workshop_launch.md) を確認する。Frame 14 は次の Scene 4 への接続基準にする。
 - Scene 2 の採用動画の最後の 1〜2 秒と最終フレームを照合する。絵コンテの Frame 10 も参照し、実際の入りは採用済み映像に合わせる。[Scene 2 採用動画](https://drive.google.com/file/d/13xR13_L9vwor8ep1e_d2rKfKjqlPPGL5/view?usp=drivesdk) · [最終フレーム](v4-qa/s02_mars_sun_savanna/scene2_last.png) · [Scene 2 上下比較](v4-qa/s02_mars_sun_savanna/compare_s02_mars_sun_savanna.jpg)
-- 実装の起点は [Scene 3 の現行コード](../../tools/previs_onecut/v4/scenes/s03_hunt_moon_sea.py)。作業範囲は Scene 3 の制作、必要な共通処理、次の Scene 4 の研究者素材の先行準備。制作基準、保護するアプリ領域と素材クレジットは [OP 制作フロー](TASKS.md) に従う。
+- 実装の起点は [Scene 3 の現行コード](../../tools/previs_onecut/v4/scenes/s03_hunt_moon_sea.py)。作業範囲は Scene 3 の制作、必要な共通処理、次の Scene 4 の研究者素材の先行準備。制作基準、保護するアプリ領域と素材クレジットは [OP 制作ルール](decisions.md#制作ルール) に従う。
 
 ## 演出と前後の接続
 
@@ -76,7 +78,7 @@ claude -p --model claude-opus-5-5 \
 
 - Colab 上で `run_v4.py` の `--mode render --profile master_1080p --scenes s03_hunt_moon_sea` を使う。1920×1080、24fps、8.0 秒、固有 192 コマを確認する。全尺を再生し、前シーンとの境界、太陽から月への変化、海への引きを連続コマでも確認する。
 - 完成動画はクリーン版。素材クレジットは OP の最後かゲーム内へ集約できるように、作品名・作者・原典・ライセンス・改変内容を記録する。
-- 成果物は `dear_mars_scene3_1080p_24fps_clean.mp4`、`compare_s03_hunt_moon_sea.jpg` とキーフレーム PNG、`scene3_last.png`、`previs_v4_code.zip`、`s03_from_base.patch`。完成動画の再生リンクは [既存の Dear Mars Drive フォルダ](https://drive.google.com/drive/folders/1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6) を起点にたどれるようにする。
+- 成果物は `dear_mars_scene3_1080p_24fps_clean.mp4`、`compare_s03_hunt_moon_sea.jpg` とキーフレーム PNG、`scene3_last.png`、`previs_v4_code.zip`、`s03_from_base.patch`。完成動画の再生リンクは [既存の Dear Mars Drive フォルダ](https://drive.google.com/drive/folders/1qJvAAyR7lDammOG7T9nkyc-SDbKPV1uE) を起点にたどれるようにする。
 - `colab_bundle_v4.py code --scene s03_hunt_moon_sea` で採用版を再梱包して作業ツリーと照合し、Python の構文検査を通す。変更ファイルを揃えて記録した着手コミットからバイナリ差分を作り、基点側の作業ツリーで `git apply --check --binary` を通す。
 - 今回使った Colab セッションを終了し、`colab --auth=oauth2 sessions` で今回の稼働が 0 件になったことを確認する。
 

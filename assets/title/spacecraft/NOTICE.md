@@ -18,4 +18,4 @@
 NASAロゴや宇宙飛行士の肖像を本作の宣伝へ使用する許諾は含みません。
 
 固定した取得元・SHA-256・変換方法・確認範囲は
-[タイトルの宇宙機素材](../../../docs/title-spacecraft-assets.md)に記録しています。
+[タイトルの宇宙機素材](../../../docs/game/title/title-spacecraft-assets.md)に記録しています。
