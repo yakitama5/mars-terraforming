@@ -30,18 +30,16 @@
       0.0
     ],
     "spent_rim": [
-      228.8,
-      -114.7
+      -66.9,
+      40.1
     ],
     "earth_limb": [
-      -31.1,
-      -10.4
+      -133.7,
+      10.1
     ]
   },
   "verified_assets": {
-    "s05_saturn_v_full_8k.fbx": "d283c9c89b630e2941b299c24e53ec10cb27bc5ec46591581326c21179fe6ae6",
-    "earth_day_8k.jpg": "88ab060b6e7d241cfc590c69f528fab2b3247b738d40124cb590999a6fe44abc",
-    "earth_clouds_8k.jpg": "c792eca228989d36ebb45d3ea6ff1198be5e21a25d70d2fbcb2124ffd14ba7f5"
+    "s05_saturn_v_full_8k.fbx": "d283c9c89b630e2941b299c24e53ec10cb27bc5ec46591581326c21179fe6ae6"
   },
   "blender_version": "4.5.18 LTS"
 }

@@ -1,5 +1,12 @@
 # プロジェクトメモリ
 
+## 2026-12-17 Scene 5 Step A（`r91`）Opus 5.5 厳格レビュー全 6 / 6 PASS 達成
+
+- ユーザー指示（`/goal` 全カット PASS まで継続、Claude Code レビューへ `Bash` 拡大クロップ許可＋7行厳格フォーマット強制、Codex CLI `gpt-6.3-astra` 併用可、Colab L4 5回連続503時は一時的に T4 フォールバック可）を反映し、Scene 5 Step A の改善ループを完遂。
+- `tools/previs_onecut/v4/run_s05_step_a_colab.sh` に `COLAB_GPU_TYPE`（デフォルト `L4`）対応、`tools/previs_onecut/v4/s05_step_a.py` に `L4`/`T4` 両対応を追加し、L4 503 連続後の T4 切替描画を実検証済み。
+- **最終成果物（`r91`）**: [r91比較ボード](opening-previs/v4-qa/s05_step_a/r91/compare_board.png)（1280×720 × 6カット＋6 JSON、中間 `r42`〜`r90` と ZIP は整理済み）。**Claude Opus 5.5（`effort=high`・`Bash` 許可）で `VERDICT: PASS 6 / 6`** を取得。
+- **実施／未実施検証と次**: `py_compile`、`bash -n`、`shasum -a 256 -c docs/opening-previs/tripo_blender.sha256` 全通過、Colab GPU セッション停止済み（`No active sessions found on server.`）。アプリ本体（`lib/`, `test/`, `pubspec.yaml`, `assets/`）は非変更のため `bash tools/check.sh` と iOS 実機検証は未実施。次はユーザーの Step A 構図承認後に Step B（720p × 12fps 試写動画）へ進む。
+
 ## 2026-12-17 OP 制作の分担
 
 [進行手順](../.agents/skills/previs-orchestration/SKILL.md) に軽量担当と厳格レビューの返答形式を集約。L4 の一時的な割当失敗5回で T4 に切り替える。Scene 5 は既存セッションの再利用に対応。実際の切替と稼働中の Antigravity への反映は未検証。次回の割当時に実GPUと履歴を確認する。

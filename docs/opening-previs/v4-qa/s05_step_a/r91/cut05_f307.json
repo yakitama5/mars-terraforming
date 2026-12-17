@@ -25,22 +25,21 @@
   ],
   "delta_px": {
     "bells": [
-      0.0,
-      -0.0
+      -0.0,
+      0.0
     ],
     "pad": [
-      -10.4,
-      1.4
+      -1.3,
+      -108.7
     ],
     "horizon": [
-      -11.9,
-      -23.5
+      -64.6,
+      -143.2
     ]
   },
   "verified_assets": {
     "s05_saturn_v_full_8k.fbx": "d283c9c89b630e2941b299c24e53ec10cb27bc5ec46591581326c21179fe6ae6",
-    "s05_rocket_engines_f1.glb": "ec7966e380a6d2c2d8749c39b3712967fb130d2adf7bc3b3896bcd09ce039b3c",
-    "cape_canaveral_sat.jpg": "6251e6c570563e83d63cb8fc415b2e77847317a64e2082ef7845a94de0e0bbfd"
+    "s05_rocket_engines_f1.glb": "ec7966e380a6d2c2d8749c39b3712967fb130d2adf7bc3b3896bcd09ce039b3c"
   },
   "blender_version": "4.5.18 LTS"
 }

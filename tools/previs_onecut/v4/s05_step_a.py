@@ -114,9 +114,9 @@ def render_still(shot, landmarks, out):
     prefs.compute_device_type = "CUDA"
     prefs.refresh_devices()
     for d in prefs.devices:
-        d.use = d.type == "CUDA" and "L4" in d.name
+        d.use = d.type == "CUDA" and ("L4" in d.name or "T4" in d.name)
     if not any(d.use for d in prefs.devices):
-        raise RuntimeError("L4 がありません")
+        raise RuntimeError("L4/T4 GPU がありません")
     r = scene.render
     r.engine = "CYCLES"
     r.resolution_x, r.resolution_y, r.resolution_percentage = 1280, 720, 100

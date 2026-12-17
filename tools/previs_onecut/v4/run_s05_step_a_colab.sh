@@ -6,7 +6,7 @@ set -euo pipefail
 RUN="${1:?usage: run_s05_step_a_colab.sh RUN [CUTS_CSV] [SESSION]}"
 CUTS_CSV="${2:-1,2,3,4,5,6}"
 SESSION="${3:-dear-mars-s05-stepa}"
-GPU_TYPE="L4"
+GPU_TYPE="${COLAB_GPU_TYPE:-L4}"
 AUTH_MODE="${COLAB_AUTH_MODE:-oauth2}"
 
 REPO_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
