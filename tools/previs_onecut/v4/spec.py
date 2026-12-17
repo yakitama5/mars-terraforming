@@ -122,9 +122,10 @@ SCENES: tuple[SceneSpec, ...] = (
         storyboard_frames=(19, 20, 21, 22),
         continuous_from_prev=False,
         transition_in="hard_cut",
-        transition_out="continuous",
+        transition_out="hard_cut",
     ),
     # Block C: Return to Continuous One-Camera (storyboard frames 23–32)
+    # Scene 5 の第1段分離から時間を省略し、ドッキング済み CSM+LM へハードカットで入る。
     SceneSpec(
         scene_id="s06_csm_to_moon",
         block="C",
@@ -132,8 +133,8 @@ SCENES: tuple[SceneSpec, ...] = (
         start_s=54.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME + _S04_EXTRA_TIME,
         end_s=60.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME + _S04_EXTRA_TIME,
         storyboard_frames=(23, 24),
-        continuous_from_prev=True,
-        transition_in="continuous",
+        continuous_from_prev=False,
+        transition_in="hard_cut",
         transition_out="continuous",
     ),
     SceneSpec(

@@ -10,8 +10,8 @@
 
 | 対象 | 入口 |
 | --- | --- |
-| 現行の Tripo / Blender 素材 | [Drive からの取得・配置](#tripo--blender-用モデル一式google-drive-の写し最優先の取得元) ／ [SHA-256 台帳](tripo_blender.sha256)（98件） |
-| Scene 1〜3 の共通・追加素材 ZIP | [新しい作業場所で復元する](#新しい作業場所で復元する) ／ [共通 ZIP の SHA-256 台帳](render-inputs-v4.sha256) |
+| 現行の Tripo / Blender 素材 | [Drive からの取得・配置](#tripo--blender-用モデル一式google-drive-の写し最優先の取得元) ／ [SHA-256 台帳](tripo_blender.sha256)（102件） |
+| Scene 1〜3 の共通・追加素材 ZIP | [新しい作業場所で復元する](#新しい作業場所で復元する) ／ [両 ZIP の展開後の SHA-256 台帳](render-inputs-v4.sha256) |
 | Scene 4 の採用動画・Scene 5 への接続 | [Scene 4 採用版と Scene 5 の引継ぎ](#scene-4-採用版と-scene-5-の引継ぎ2026-12-11) |
 | Scene 5 の r100 用素材 | [Step A 追加素材](#scene-5-step-a-追加素材tripo-max-8k-fbx--衛星地球画像2026-12-16) ／ [r100 検証](v4-qa/s05_step_a/review.md) |
 
@@ -33,6 +33,7 @@ Scene 5 用の女性・男性・F-1 4K GLB は、検索で旧個体を列挙で�
 
 - **Drive の場所**: `Dear Mars/Assets/3Dモデル/tripo_blender/` → [tripo_blender フォルダ](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7)（フォルダ ID `12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7`）
 - **ローカルの配置先**: リポジトリ（または worktree）のルートから `tools/previs_onecut/assets/tripo_blender/`。Drive フォルダの中身を、サブフォルダ `char_von_braun_v40/`（FBX と `.fbm/` テクスチャ）も含めてそのまま置く。
+- Scene 2 のマンモスは [s02_mammoth](https://drive.google.com/drive/folders/1Qc_biysD12PB_bX_kcRP1cnK3OuQwwiQ) から取得し、`tools/previs_onecut/assets/s02_mammoth/` に置く。アカシア2点と砂岩は上記の `tripo_blender/` に含まれる。
 - **照合**: `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256`。[現行台帳](tripo_blender.sha256) は Git を正本とし、背景・地面5点は Git の `s05_earth_sat/` で照合する。Drive の `tripo_blender_SHA256SUMS.txt` は旧版。鉛筆 v3・発射塔 v2・発射塔 v2 open の 3 点は 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認済み。机の小物 8 点（下の表の `prop_drafting_compass_4k.glb` ほか）も 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認、小物を追加した時点では 63 件。`qa_v40_5` の付属品図面 3 点を加え、当時の Drive 台帳は 66 件で一致した。
 - **取得方法**: ブラウザでフォルダごとダウンロードして展開するか、`gdrive` CLI（Antigravity の Google Drive プラグイン）の `gdrive readonly ls 12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7` と `gdrive readonly download <FILE_ID> --out <配置先>` を使う。
 - 同じ Mac の既存 worktree から再利用する場合も、配置後に現行台帳との一致を確認する。
@@ -83,7 +84,7 @@ Scene 5 用の女性・男性・F-1 4K GLB は、検索で旧個体を列挙で�
 | --- | --- |
 | Scene 2 完成動画（92.7 MiB） | Google Drive に保管済み。1080p・24fps・26.5 秒・636 コマ。[Drive で再生](https://drive.google.com/file/d/13xR13_L9vwor8ep1e_d2rKfKjqlPPGL5/view?usp=drivesdk) |
 | 共通モデル ZIP（155.2 MiB） | Google Drive に保管済み。AURORA、狩人、アポロ系、Scene 3 以降の土台を含む 32 ファイル。[tripo_v4_assets.zip](https://drive.google.com/file/d/1EamOCoephe8_kqovzyJ7HRkCkylBawxf/view?usp=drivesdk) |
-| Scene 2 追加モデル ZIP（60.0 MiB） | `dear_mars_op_v4_scene2_models.zip`。採用マンモス、アカシア 2 種、砂岩地形の 4 ファイル。作成時に照合済み。現在の所在は未確認。 |
+| Scene 2 追加モデル ZIP（60.0 MiB） | [dear_mars_op_v4_scene2_models.zip](https://drive.google.com/file/d/1c8NECgK_4BAnsWi1aKWppLESGirUgbFF/view)。採用マンモス、アカシア2種、砂岩地形の4ファイル。2026-12-18 に ZIP と各 GLB の SHA-256 を照合済み。 |
 | Scene 3 完成動画（21.4 MiB） | Google Drive に保管済み。1080p・24fps・14.0 秒・固有 336 コマ・クリーン版（SHA-256: `df7b3d83166c261ad562e04549fbc525b9540f5981d0e95463f711a890fb203f`）。[Drive で再生](https://drive.google.com/file/d/1mSGffK7YmDaDrYrTg6KGWJx4MOvWy1H9/view?usp=drivesdk) |
 | Scene 4 研究者 4K PBR モデル（19.9 MiB） | `char_von_braun_4k.glb`。従来 2K 版のジオメトリ・UV・78 ボーン・法線を無改変保持し BaseColor/ORM を 4K 化（SHA-256: `4925f26b7bacda640a5f93bcc15ec5c00f5c78053a593a56c288fe484f6ce4c4`）。ローカル `tools/previs_onecut/assets/tripo_blender/` で作成・Scene 4 試写採用・Opus 5.5 `PASS` 済み。[Drive の保存先](https://drive.google.com/file/d/10j0MnQbSSIWEmPgjA_z39u89559hygfe/view) |
 | **旧 v40_6 Scene 4 完成動画（履歴・91.2 MiB）** | `1920×1080`・24fps・18 秒・固有 432 コマ。SHA-256 `c2c5d7f29135c62a36324ec0011867117f3d7abf542a8d2f25a6c2613a1aff90`。 [Drive で再生](https://drive.google.com/file/d/1eF4XwE_jQJi-xPr9r1bjD2KeKiUpxivl/view?usp=drivesdk) ／ [マスターの検証記録](v4-qa/s04_workshop_to_pad/review.md#15-7-採用マスターの検品と保管) |
@@ -94,7 +95,19 @@ Scene 5 用の女性・男性・F-1 4K GLB は、検索で旧個体を列挙で�
 | Scene 4 の過去の試写（5.5 MiB） | `dear_mars_scene4_720p_12fps_previs.mp4`。720p・12fps・18.0 秒・固有 216 コマ・クリーン版（SHA-256: `3b2dd6823f5adbdd5d66e9acb7c117d0b11aa8054a3c248318e3ae0db4a6629d`）。ローカル `.previs_colab_dist/worktrees/dear-mars-scene4/.previs_colab_dist/s04-previs/` に保管。 |
 | Scene 5 先行 4K PBR モデル 3 体（計 72.7 MiB） | `prop_f1_engine_bell_4k.glb`（25.0 MiB / SHA-256: `4959139d...`）、`char_astronaut_apollo_female_4k.glb`（24.8 MiB / SHA-256: `3eb83949...`）、`char_astronaut_apollo_male_4k.glb`（22.9 MiB / SHA-256: `8b2b643c...`）。従来 2K 版のジオメトリ・UV・法線・78 ボーンを無改変保持し 4K BaseColor/ORM へ差し替え済み（ローカル `tools/previs_onecut/assets/tripo_blender/`）。正規フォルダに同一SHAの復元用個体を保存済み（上の Scene 5 再開ガイド参照）。 |
 
-Scene 2 の追加モデル ZIP の旧保管先は `~/.codex/worktrees/dear-mars-scene2/mars_terraforming/.previs_colab_dist/opening-develop-handoff/dear_mars_op_v4_scene2_models.zip` 。2026-12-17 の再確認時には旧保管先に見つからず、Drive の保管状況も未確認。入手時は下記の SHA-256 を照合する。
+### Scene 2 追加モデルの復元（2026-12-18）
+
+Scene 3 制作時の `s03_mammoth.zip` と `s03_glbs_b.zip` から採用 GLB を回収した。元の更新日時を保持し、パス順に DEFLATE レベル6で再梱包した。個別の取得先と SHA-256 は [モデル台帳](../assets/models.yaml) を参照。
+
+| Tripo の素材 | task_id | model_id |
+| --- | --- | --- |
+| アカシア A | `01a2356f-ba61-7850-b23c-f14573bdbeab` | `01a23572-0e9a-7b0e-b7ce-5a405d5c5842` |
+| アカシア B | `01a23572-3ebe-77e9-a06a-0549088d27b7` | `01a23574-7a4f-754d-9c90-d7862162e1c7` |
+| 砂岩 | `01a23c58-06e8-715e-871a-7dd8b3661d0e` | `01a23c5b-7723-7712-9f56-4ce4c2e0f58a` |
+| マンモス原型 | `01a23f2f-b718-7af4-9061-08e04722e51b` | `01a23f33-c4dd-7569-9559-383a28f9a080` |
+| マンモス四足リグ | `01a23f36-7ba5-7ee3-a87f-73d88106784c` | `01a23f38-4477-77b1-9a0e-e93ef088a578` |
+
+Tripo Studio で5件の成功履歴を確認した。既存エクスポートは0件。アカシアは原型を glTF-Transform と Meshoptimizer で簡略化し、A・B とも採用版のハッシュを再現した。砂岩の簡略化、マンモスの四足リグに対する簡略化と足裏・牙の加工は再実行していない。映像制作には復元済みの GLB を使う。
 
 Scene 2 の追加モデル ZIP の SHA-256 は `c1f300f94a36d7562ba65b7470987f800e784144a8cb8af18c4b291df8b4b5e4`。採用マンモスのファイルは `tools/previs_onecut/assets/s02_mammoth/char_mammoth_s02_anatomical.glb` に展開する。モーションクリップは同じ場所に Git で収録済み。
 
@@ -108,7 +121,8 @@ Scene 3 の最終フレーム、キーフレーム、絵コンテ比較、Opus 5
 
 ```bash
 unzip -n ~/Downloads/tripo_v4_assets.zip -d tools/previs_onecut/assets
-unzip -n ~/Downloads/dear_mars_op_v4_scene2_models.zip -d .
+echo 'c1f300f94a36d7562ba65b7470987f800e784144a8cb8af18c4b291df8b4b5e4  dear_mars_op_v4_scene2_models.zip' | (cd ~/Downloads && shasum -a 256 -c -) &&
+  unzip -n ~/Downloads/dear_mars_op_v4_scene2_models.zip -d .
 shasum -a 256 -c docs/opening-previs/render-inputs-v4.sha256
 ```
 
