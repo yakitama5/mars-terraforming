@@ -5,6 +5,8 @@
 # For Cut 05, fetch-frames also retrieves the original PNGs after fetch-full.
 # To prepare another Cut 05 revision in the same VM, point
 # S05_CUT05_ASSET_ZIP to the verified archive from the first revision.
+# After user approval, S05_PROFILE=master renders every frame at 1920x1080
+# and encodes 24 fps (scope all only). Preview stays 1280x720 at 12 fps.
 set -euo pipefail
 
 stage="${1:?usage: run_s05_step_b_colab.sh STAGE [RUN] [SESSION] [all|cut05]}"
@@ -25,6 +27,16 @@ preview_frames=""
 first_frame=1
 frame_count=210
 keyframe_count=18
+profile="${S05_PROFILE:-standard}"
+width=1280 height=720 fps=12
+case "$profile" in
+  standard) ;;
+  master)
+    [[ "$scope" == all ]] || { echo "master supports scope all only" >&2; exit 2; }
+    width=1920 height=1080 fps=24 frame_count=420
+    ;;
+  *) printf 'Unknown profile %s\n' "$profile" >&2; exit 2 ;;
+esac
 case "$scope" in
   all) ;;
   cut05)
@@ -154,7 +166,7 @@ for cut in $cuts; do
     fi
     /opt/blender-4.5/blender --background --factory-startup --python-exit-code 1 \\
         --python workspace/tools/previs_onecut/v4/s05_step_b.py -- \\
-        --cut "\$cut" --profile standard --samples "${S05_PREVIEW_SAMPLES:-12}" \\
+        --cut "\$cut" --profile $profile --samples "${S05_PREVIEW_SAMPLES:-12}" \\
         --device "${S05_CYCLES_DEVICE:-CUDA}" --denoiser "${S05_DENOISER:-OPENIMAGEDENOISE}" \\
         --tripo-dir /content/tripo_blender --sha-file workspace/docs/opening-previs/tripo_blender.sha256 \\
         --out "\$PWD/frames" "\${args[@]}"
@@ -163,7 +175,7 @@ if [[ "$stage" == keyframes ]]; then
     (cd frames && zip -0 -q ../keyframes.zip f*.png cut*.json)
 else
     test "\$(find frames -name 'f*.png' | wc -l)" -eq $frame_count
-    ffmpeg -hide_banner -loglevel error -y -framerate 12 -start_number $first_frame -i frames/f%04d.png -frames:v $frame_count \\
+    ffmpeg -hide_banner -loglevel error -y -framerate $fps -start_number $first_frame -i frames/f%04d.png -frames:v $frame_count \\
         -vf 'scale=out_color_matrix=bt709,format=yuv420p' -c:v libx264 -preset medium -crf 17 \\
         -colorspace bt709 -color_primaries bt709 -color_trc iec61966-2-1 -color_range tv \\
         -movflags +faststart scene5_step_b_$run.mp4
@@ -227,20 +239,20 @@ PY
         unzip -oq "$out/$product" -d "$out/keyframes"
         test "$(find "$out/keyframes" -name 'f*.png' | wc -l | tr -d ' ')" -eq "$keyframe_count"
     else
-        python3 - "$out" "$frame_count" <<'PY'
+        python3 - "$out" "$frame_count" "$width" "$height" "$fps" <<'PY'
 import json, sys
 from pathlib import Path
 
 out = Path(sys.argv[1])
-count = int(sys.argv[2])
+count, width, height, fps = map(int, sys.argv[2:])
 probe = json.loads((out / "ffprobe.json").read_text())
 video, = probe["streams"]
-assert (video["width"], video["height"]) == (1280, 720), video
-assert video["avg_frame_rate"] == "12/1" and int(video["nb_read_frames"]) == count, video
-assert float(video["duration"]) == count / 12, video
+assert (video["width"], video["height"]) == (width, height), video
+assert video["avg_frame_rate"] == f"{fps}/1" and int(video["nb_read_frames"]) == count, video
+assert float(video["duration"]) == count / fps, video
 assert video["color_space"] == "bt709" and video["color_range"] == "tv", video
 rows = (out / "decoded.framemd5").read_text().splitlines()
-assert "#tb 0: 1/12" in rows, rows[:10]
+assert f"#tb 0: 1/{fps}" in rows, rows[:10]
 frames = [line.split(",") for line in rows if line and not line.startswith("#")]
 assert [int(row[2]) for row in frames] == list(range(count)), "PTS are not contiguous"
 assert all(int(row[3]) == 1 for row in frames), "Frame durations vary"

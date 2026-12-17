@@ -15,5 +15,5 @@
 
 ## 未決定
 
-- Scene 5 の動画は Step B で動作と接続を検品し、試写の評価を受けて判断する。
+- Scene 5 の動画は、2026-12-17 にユーザーが統合試写 b05 の内容を承認した。同じ動作の1080p・24fps完成版 m01 は独立検品合格・ユーザー採用前。[検証記録](v4-qa/s05_step_b/review.md#完成版-m011080p24fps)
 - Scene 6〜8 の映像化と Scene 5 から Scene 6 への接続は検討中。絵コンテ上の構成は [Part 3](storyboard-v4/part3_orbit_moon_finale.md) にある。

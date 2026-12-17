@@ -1,4 +1,4 @@
-"""Scene 5 試写。24fps 基準の奇数コマを 12fps 連番に書き出す。"""
+"""Scene 5 動画。試写は 24fps 基準の奇数コマを 720p・12fps 連番、マスターは全コマを 1080p・24fps 連番に書き出す。"""
 import argparse
 import json
 import sys
@@ -11,6 +11,10 @@ from mathutils import Quaternion, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import s05_step_a_cuts as still
+
+
+# 試写とマスターの差は解像度と採取間隔だけ。動作・カメラ・素材は共通。
+PROFILES = dict(standard=dict(size=(1280, 720), step=2), master=dict(size=(1920, 1080), step=1))
 
 
 def smooth(t):
@@ -129,14 +133,16 @@ def project(scene, marks):
     points = {}
     for key, vec in marks.items():
         x,y,z = world_to_camera_view(scene, scene.camera, Vector(vec))
-        points[key] = dict(world=list(vec), px=[1280*x, 720*(1-y)], depth=z)
+        w, h = scene.render.resolution_x, scene.render.resolution_y
+        points[key] = dict(world=list(vec), px=[w*x, h*(1-y)], depth=z)
     return points
 
 
 def configure_render(scene, args):
     r, c = scene.render, scene.cycles
     r.engine = "CYCLES"
-    r.resolution_x, r.resolution_y, r.resolution_percentage = 1280, 720, 100
+    r.resolution_x, r.resolution_y = PROFILES[args.profile]["size"]
+    r.resolution_percentage = 100
     r.pixel_aspect_x = r.pixel_aspect_y = 1
     r.image_settings.file_format, r.image_settings.color_mode = "PNG", "RGB"
     r.image_settings.compression = 15
@@ -163,7 +169,7 @@ def configure_render(scene, args):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--cut", type=int, choices=range(1,7), required=True)
-    parser.add_argument("--profile", choices=["standard"], default="standard")
+    parser.add_argument("--profile", choices=sorted(PROFILES), default="standard")
     parser.add_argument("--tripo-dir", type=Path, required=True)
     parser.add_argument("--sat-dir", type=Path, default=Path("/content/s05_earth_sat"))
     parser.add_argument("--sha-file", type=Path, default=still.REPO_ROOT/"docs/opening-previs/tripo_blender.sha256")
@@ -178,13 +184,14 @@ def main():
     group.add_argument("--frames")
     args = parser.parse_args(sys.argv[sys.argv.index("--")+1:])
     shot = list(still.plan())[args.cut-1]
-    frames = list(range(shot["first"], shot["last"]+1, 2))
+    step = PROFILES[args.profile]["step"]
+    frames = list(range(shot["first"], shot["last"]+1, step))
     if args.keyframes:
-        frames = [frames[0], (shot["frame"]-1)//2*2+1, frames[-1]]
+        frames = [frames[0], (shot["frame"]-1)//step*step+1, frames[-1]]
     elif args.frames:
         requested = [int(f) for f in args.frames.split(",")]
         if not set(requested).issubset(frames):
-            parser.error("指定カット内の奇数フレームを指定してください")
+            parser.error("指定カット内の描画対象フレームを指定してください")
         frames = requested
     if args.cut == 2:
         shot["fluid_range"] = (shot["first"], shot["last"])
@@ -199,11 +206,12 @@ def main():
     else:
         import s05_step_b_flight
         apply = s05_step_b_flight.prepare(scene, shot, marks)
+    scene.render.resolution_x, scene.render.resolution_y = PROFILES[args.profile]["size"]
     if not args.dry_run:
         configure_render(scene, args)
     samples = []
     for frame in frames:
-        index = (frame+1)//2
+        index = (frame+step-1)//step
         scene.frame_set(frame)
         current = apply(frame)
         bpy.context.view_layer.update()
@@ -221,7 +229,7 @@ def main():
         print(f"STEP_B cut={args.cut} frame={frame} index={index}", flush=True)
         bpy.ops.render.render(write_still=True)
     meta = dict(shot=shot, verified_assets=lib.verified, frames=samples,
-                blender=bpy.app.version_string, samples=args.samples, device=args.device,
+                blender=bpy.app.version_string, profile=args.profile, samples=args.samples, device=args.device,
                 denoiser=bpy.context.scene.cycles.denoiser if not args.dry_run else None,
                 dry_run=args.dry_run)
     (args.out/f"cut{args.cut:02d}.json").write_text(json.dumps(meta, indent=2, allow_nan=False))
