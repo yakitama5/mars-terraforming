@@ -63,11 +63,11 @@
 | [env_lunar_boulder_a.glb](https://drive.google.com/file/d/1NS1oh42wUMWnOGUdLAjMT37fuawM85Go/view) | Drive | — |
 | [env_lunar_boulder_b.glb](https://drive.google.com/file/d/1_fh9L2ZRzcaxy20JtoS9-Ts8Rg6teAXa/view) | Drive | — |
 | [env_lunar_boulder_c.glb](https://drive.google.com/file/d/1uj17OmK9XcpFVFK8NbPZZcWYcGc-7EFg/view) | Drive | — |
-| [env_s02_sandstone_shelves.glb](../opening-previs/render-inputs.md#動画とモデルの保管先) | ZIP（所在未確認） | — |
+| [env_s02_sandstone_shelves.glb](https://drive.google.com/file/d/1OmNh2mFhuiU2aQ0nxPm-IrBTNZNr8fb7/view) | Drive | — |
 | [env_savanna_acacia_a.glb](https://drive.google.com/file/d/1coKqth_-2_NvtbrffgWVQ8JXCySpl1RP/view) | Drive | — |
-| [env_savanna_acacia_a_hero.glb](../opening-previs/render-inputs.md#動画とモデルの保管先) | ZIP（所在未確認） | — |
+| [env_savanna_acacia_a_hero.glb](https://drive.google.com/file/d/1eD1jBvXqmpKi9WtM7Ic1xopWPY8mf0m2/view) | Drive | — |
 | [env_savanna_acacia_b.glb](https://drive.google.com/file/d/1oFBklOfTi5cJdbe05VOywklWEr3TeKCI/view) | Drive | — |
-| [env_savanna_acacia_b_hero.glb](../opening-previs/render-inputs.md#動画とモデルの保管先) | ZIP（所在未確認） | — |
+| [env_savanna_acacia_b_hero.glb](https://drive.google.com/file/d/17Dw2Xt-0QJHu8VBRAPa0lmfe3IBKBSEK/view) | Drive | — |
 
 ### 発射場（22件）
 
@@ -101,7 +101,7 @@
 | ファイル | 保管先 | 加工後 |
 | --- | --- | --- |
 | [anim_mammoth_s02_anatomical_run.glb](../../tools/previs_onecut/assets/s02_mammoth/anim_mammoth_s02_anatomical_run.glb) | Git | — |
-| [char_mammoth_s02_anatomical.glb](../opening-previs/render-inputs.md#動画とモデルの保管先) | ZIP（所在未確認） | — |
+| [char_mammoth_s02_anatomical.glb](https://drive.google.com/file/d/1LDClsNiDsRZuLTrhT3IOjHnK_3nfaOOI/view) | Drive | — |
 | [char_hunter_b_run_inplace.glb](../../tools/previs_onecut/assets/tripo/wave1/char_hunter_b_run_inplace.glb) | Git | — |
 | [char_hunter_c_run_inplace.glb](../../tools/previs_onecut/assets/tripo/wave1/char_hunter_c_run_inplace.glb) | Git | — |
 | [char_hunter_run_inplace.glb](../../tools/previs_onecut/assets/tripo/wave1/char_hunter_run_inplace.glb) | Git | — |

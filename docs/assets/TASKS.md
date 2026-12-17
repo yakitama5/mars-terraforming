@@ -2,6 +2,14 @@
 
 [素材トップ](README.md) ／ [OP の進捗](../opening-previs/TASKS.md)
 
+## 2026-12-18 の Scene 2 復元
+
+- [x] [追加 ZIP と GLB 4点](../opening-previs/render-inputs.md#scene-2-追加モデルの復元2026-12-18) を復元し、元の SHA-256 と照合。ローカルの現行一覧102件と v4 一覧36件も全件一致。
+- [x] 4点を個別の Drive ID で登録し、[一覧](models.md) と [YAML](models.yaml) を再生成。全126件の内訳は Git 19件、Drive 86件、FBX 原本21件。ZIP 限定は0件。マンモスの個別 ID も再生成時に保持する。
+- [x] Drive に個別 GLB 4点、追加 ZIP、[12月18日の台帳と SHA-256 一覧](README.md#3dモデル) を保存。7件の親フォルダ、サイズと Drive 側の SHA-256 を照合。前日の控えは保持。Drive からの全件再ダウンロード、Colab 描画、iOS 実機検証は未実施。
+- [x] Scene 5 の照合処理を共通台帳の `tripo_blender/` 配下に限定。旧 pass10 の読込記録3件に対し、残存 ZIP は10件で一覧不一致を検出。記録に対応する3件を一時 ZIP に取り出し、台帳・ローカル・ZIP・読込記録の一致を確認。
+- [x] 台帳の再生成検査、YAML 解析、ローカルリンク、`mise exec -- bash tools/check.sh` を確認。Flutter テスト711件通過。
+
 ## 2026-12-17 の整理
 
 - [x] 絵コンテ v4 の原画32枚を含む ZIP を展開検査し、3枚の一覧画像と保管。r100 の比較ボードは Scene 05 に分離。
@@ -13,6 +21,5 @@
 
 ## 次の確認
 
-- [ ] Scene 2 の再制作前に追加 ZIP の所在を確認し、ZIP と展開後の4件を照合する。
 - [ ] 新しい環境でモデルを復元するとき、[復元手順](../opening-previs/render-inputs.md) に従い取得後のハッシュを確認する。
 - [ ] 次回のモデル追加時は [台帳の更新](README.md#台帳の更新) に沿って一覧と YAML を同時に更新する。

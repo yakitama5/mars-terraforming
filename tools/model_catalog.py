@@ -33,7 +33,10 @@ NASA_ASSETS = {
     "nasa_mro.glb": "mars-reconnaissance-orbiter-mro-a",
     "nasa_saturn_v.glb": "saturn-v",
 }
-DRIVE_GROUP = "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+DRIVE_FOLDERS = {
+    TRIPO: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7",
+    TRIPO.parent / "s02_mammoth": "1Qc_biysD12PB_bX_kcRP1cnK3OuQwwiQ",
+}
 S05_SOURCE_GROUP = "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
 
 
@@ -108,7 +111,9 @@ def saved_drive_ids():
     for line in CATALOG.read_text(encoding="utf-8").splitlines():
         if line.startswith("    - path: "):
             path = Path(json.loads(line.split(": ", 1)[1]))
-        elif line.startswith("      drive_id: ") and path and TRIPO in path.parents:
+        elif line.startswith("      drive_id: ") and path and (
+            TRIPO in path.parents or path.parent in DRIVE_FOLDERS
+        ):
             identifier = json.loads(line.split(": ", 1)[1])
             if identifier:
                 ids[path.name] = identifier
@@ -167,8 +172,8 @@ def catalog(drive_ids):
         elif path not in hashes:
             record["storage"] = "archive"
         if path in hashes:
-            record["drive_folder_id"] = DRIVE_GROUP
-            if path.parent == TRIPO:
+            if path.parent in DRIVE_FOLDERS:
+                record["drive_folder_id"] = DRIVE_FOLDERS[path.parent]
                 record["drive_id"] = drive_ids.get(path.name)
                 if path.name in converted:
                     conversion = converted[path.name]
@@ -236,7 +241,7 @@ def catalog(drive_ids):
             if derived and derived not in paths:
                 raise ValueError(f"加工後のモデルが未登録: {derived}")
             location = {"git": "Git", "drive": "Drive", "drive_source": "Drive 原本",
-                        "archive": "ZIP（所在未確認）"}[record["storage"]]
+                        "archive": "ZIP（復元手順）"}[record["storage"]]
             name = record.get("drive_path", path.name)
             if record["storage"] == "git":
                 url = f"../../{path}"

@@ -14,7 +14,10 @@ def verify(bundle: Path, report: Path) -> int:
     expected = {}
     for line in ledger.read_text().splitlines():
         digest, path = line.split(maxsplit=1)
-        expected[(ROOT / path).relative_to(ASSETS).as_posix()] = digest
+        # 共通台帳には Scene 2 のマンモスや衛星画像も含まれる。
+        asset = ROOT / path
+        if ASSETS in asset.parents:
+            expected[asset.relative_to(ASSETS).as_posix()] = digest
     actual = json.loads(report.read_text())["sha256"]
     if not actual:
         raise ValueError("実読込ログが空です")

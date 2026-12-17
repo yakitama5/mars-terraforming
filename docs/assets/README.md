@@ -9,10 +9,10 @@
 | 用途 | 入手先と使い方 |
 | --- | --- |
 | ゲームのタイトル | [宇宙機の出典](../game/title/title-spacecraft-assets.md) と [ビルド手順](../game/development.md)。Git の GLB から生成する。 |
-| OP の加工済みモデル | [3Dモデル](https://drive.google.com/drive/folders/1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6) → [tripo_blender](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7)。[復元手順とライセンス](../opening-previs/render-inputs.md) に従う。 |
+| OP の加工済みモデル | [3Dモデル](https://drive.google.com/drive/folders/1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6) → [tripo_blender](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7) ／ [s02_mammoth](https://drive.google.com/drive/folders/1Qc_biysD12PB_bX_kcRP1cnK3OuQwwiQ)。[復元手順とライセンス](../opening-previs/render-inputs.md) に従う。 |
 | Scene 5 の加工前素材 | [原本](https://drive.google.com/drive/folders/13Rhbe-YFGkG7qjyujwdW2RwMRf5gnn51) → [ZIP](https://drive.google.com/drive/folders/1rcdUuO9_K46Ql_hcwEMyv7NA7UoY1XWX) ／ [FBX と付属画像](https://drive.google.com/drive/folders/1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt)。[ファイル別の照合表](../opening-previs/s05-tripo/sources.tsv) から取得する。 |
 
-[2026-12-17 の SHA-256 一覧](https://drive.google.com/file/d/1xs0iHvli_hPNLbaBoG5RPHS45NYUKZmM/view) は復元用の控え。Git の台帳を優先する。
+2026-12-18 の Drive 控えは [モデル台帳（126件）](https://drive.google.com/file/d/13w4JONV99L_DYAW5DNqbdY2AgPYMDhnX/view) と [SHA-256 一覧（付属ファイルを含む102件）](https://drive.google.com/file/d/1LpAzWgcz0sDeTkoz2eC23V2Cdh6gSDCT/view)。Git の台帳を優先する。
 
 ## 絵コンテと映像
 
@@ -26,7 +26,7 @@
 
 Git 管理のモデルはインデックスへ追加してから再生成する。Drive 管理のモデルは [SHA-256 一覧](../opening-previs/tripo_blender.sha256) と取得 ID を更新する。原本の drive_path は FBX フォルダからの相対パス、derived_path は加工後の配置先。Git と ZIP の drive_id は null。
 
-[旧 ZIP の SHA-256 一覧](../opening-previs/render-inputs-v4.sha256) にだけある Scene 2 の4件は `archive` として掲載する。[追加 ZIP の所在](../opening-previs/render-inputs.md#動画とモデルの保管先) は未確認。
+Scene 2 の4件は Drive から個別に取得できる。一括復元には [追加 ZIP と展開手順](../opening-previs/render-inputs.md#動画とモデルの保管先) を使う。[v4 の照合表](../opening-previs/render-inputs-v4.sha256) は共通 ZIP と追加 ZIP の両方を対象とする。
 
 ```bash
 # 新しい加工済みモデルがある場合は {"ファイル名": "DriveのファイルID"} の JSON を渡す
