@@ -1881,8 +1881,8 @@ def build_cut02_trench(scene: Any, shot: dict[str, Any], lib: AssetLibrary, trip
     ds.cache_directory = manta_cache
     ds.cache_type = "MODULAR"
     ds.cache_data_format = "OPENVDB"
-    ds.cache_frame_start = 78
-    ds.cache_frame_end = 101
+    # Step B は点火からカット末までを連続してベイクする。
+    ds.cache_frame_start, ds.cache_frame_end = shot.get("fluid_range", (78, 101))
     ds.cache_frame_offset = 0
 
     # Wet concrete trench floor collider so Mantaflow fire & steam physically splash OUTWARD across the floor!
@@ -2039,8 +2039,7 @@ def build_cut02_trench(scene: Any, shot: dict[str, Any], lib: AssetLibrary, trip
 
     # Bake frames 78..101 directly so frame 100 IS frame 100 (zero cache_frame_offset sign ambiguity!)
     saved_frame = scene.frame_current
-    scene.frame_start = 78
-    scene.frame_end = 101
+    scene.frame_start, scene.frame_end = ds.cache_frame_start, ds.cache_frame_end
     bpy.context.view_layer.objects.active = dom
     dom.select_set(True)
     bpy.ops.fluid.bake_data()
