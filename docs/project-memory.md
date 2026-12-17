@@ -1,13 +1,13 @@
 # プロジェクトメモリ
 
-## 2026-12-17 Scene 5 Step A（`r100`）Cut 03 地面刷新・Opus 5.5 PASS 達成（全 6 / 6 合格）
+## 2026-12-17 Scene 5 Step A（`r100`）全 6 / 6 合格・ユーザー構図承認完了
 
-- ユーザー評価（`r91` の Cut 01/02/04/05/06 は合格で維持、Cut 03 のみ地面の殺風景さを解消するため Tripo Max 30万ポリゴン→8Kテクスチャ→PBR→8K FBX モデルと高精細地面テクスチャを新規生成して厳格レビュー PASS まで継続）に対応。
+- ユーザー評価（`r91` の Cut 01/02/04/05/06 は合格で維持、Cut 03 のみ地面の殺風景さを解消するため Tripo Max 30万ポリゴン→8Kテクスチャ→PBR→8K FBX モデルと高精細地面テクスチャを新規生成して厳格レビュー PASS まで継続）に対応し、`r100` を確認したユーザーより **「OK、いい感じだね」と Step A 全6カットの構図承認** を取得。
 - **新規生成素材（4工程目視レビュー合格・SHA-256 台帳登録済）**:
   - Tripo Max 8K PBR FBX 3点: `s05_pad_rubble_gravel_8k.fbx`（瓦礫・砂利）、`s05_pad_barrier_cables_8k.fbx`（ケーブル付きコンクリート障壁）、`s05_pad_equipment_pipes_8k.fbx`（極低温配管・タンクスキッド）。
   - 4K シームレス地面テクスチャ 2点: `launchpad_concrete_apron_4k.jpg`、`launchpad_gravel_shoulder_4k.jpg`。
-- **最終成果物（`r100`）**: [r100比較ボード](opening-previs/v4-qa/s05_step_a/r100/compare_board.png) ／ [Cut 03 最終静止画](opening-previs/v4-qa/s05_step_a/r100/cut03_f157.png)（Cut 01/02/04/05/06 は `r91` 承認版をそのまま維持、中間 `r91`〜`r99` と ZIP は整理済み）。**Claude Opus 5.5（`effort=high`・`Bash` 許可）で Cut 03 `VERDICT: PASS`** を取得（小修正メモ: 黒配管のわずかな接地影・たわみと LOX 球の微調整は任意）。
-- **実施／未実施検証と次**: `py_compile`、`bash -n`、`shasum -a 256 -c docs/opening-previs/tripo_blender.sha256` 全通過、Colab L4 セッション停止済み（`No active sessions found on server.`）。アプリ本体（`lib/`, `test/`, `pubspec.yaml`, `assets/`）は非変更のため `bash tools/check.sh` と iOS 実機検証は未実施。次はユーザーの Cut 03 最終確認・Step A 承認後に Step B（720p × 12fps 試写動画）へ進む。
+- **最終成果物（`r100`）**: [r100比較ボード](opening-previs/v4-qa/s05_step_a/r100/compare_board.png) ／ [Cut 03 最終静止画](opening-previs/v4-qa/s05_step_a/r100/cut03_f157.png)（Cut 01/02/04/05/06 は `r91` 承認版をそのまま維持、中間 `r91`〜`r99` と ZIP は整理済み）。**Claude Opus 5.5（`effort=high`・`Bash` 許可）で Cut 03 `VERDICT: PASS`** を取得。
+- **実施／未実施検証と次**: `py_compile`、`bash -n`、`shasum -a 256 -c docs/opening-previs/tripo_blender.sha256` 全通過、Colab L4 セッション停止済み（`No active sessions found on server.`）。アプリ本体（`lib/`, `test/`, `pubspec.yaml`, `assets/`）は非変更のため `bash tools/check.sh` と iOS 実機検証は未実施。Step A は承認完了し、次は **Step B（720p × 12fps 試写動画の制作・動作検品）** へ進む。
 
 ## 2026-12-17 Scene 5 Step A（`r91`）Opus 5.5 厳格レビュー全 6 / 6 PASS 達成
 
