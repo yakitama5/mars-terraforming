@@ -4,7 +4,7 @@
 
 ## 完成版 m01（1080p・24fps）
 
-2026-12-17、ユーザーが統合試写 b05 の内容を承認し、1080p・24fps の完成版を依頼した。b05 と同じコード・動作・素材で解像度と採取間隔だけを変えた `m01` を制作し、全6カットが独立検品に合格した。ユーザーの視聴確認と Drive 納品は未実施。
+2026-12-17、ユーザーが統合試写 b05 の内容を承認し、1080p・24fps の完成版を依頼した。b05 と同じコード・動作・素材で解像度と採取間隔だけを変えた `m01` を制作し、全6カットが独立検品に合格した。2026-12-18 にユーザーが Scene 5 の採用版とした。Drive 納品は未実施。
 
 - ローカル保存先は `.previs_colab_dist/s05_step_b/m01/out/scene5_step_b_m01.mp4`。17,568,156 bytes、SHA-256 は `8f081f92da05d42a0605fce645e2e2ac9ace2761b631a2052d49c22c481ce4f8`。同階層に `frames.sha256`、`decoded.framemd5`、`ffprobe.json`、`motion/`、`qa/`、`stop.log`。
 - [描画手順](../../../../tools/previs_onecut/v4/run_s05_step_b_colab.sh) に `S05_PROFILE=master` を追加（1920×1080、f001〜420 全コマ、24fps 書き出し）。`S05_PREVIEW_SAMPLES=24`、Open Image Denoise、Colab L4、Blender 4.5.18 LTS、Cycles CUDA。描画コードは develop `f6dcb3e` にマスター対応の差分を加えたもので、送信した `code.zip`（SHA-256 `0735818a…13daa4`）と作業ツリーが一致。L4 の割当は 503 が4回、5回目で成功。全尺は約3.7時間。回収後に対象セッションの停止と稼働数ゼロを `stop.log` で確認。

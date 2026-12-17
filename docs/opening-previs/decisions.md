@@ -5,6 +5,7 @@
 ## 採用済み
 
 - Scene 1〜4 を採用。Scene 4 は `v40_11_master1` の全尺版を使用する。[Scene 4 の採用記録](scene4_handoff.md#現在地)
+- 2026-12-18、ユーザーが Scene 5 の1080p・24fps完成版 `m01` を採用した（17.5秒・420コマ、SHA-256 `8f081f92da05d42a0605fce645e2e2ac9ace2761b631a2052d49c22c481ce4f8`）。統合試写 b05 と同じ動作。[検証記録](v4-qa/s05_step_b/review.md#完成版-m011080p24fps)
 - 2026-12-17、Scene 5 Step A の全6カットの構図をユーザーが承認した。Cut 01/02/04/05/06 は r91 の構図、Cut 03 は r100 の改修版を採用する。[検証記録](v4-qa/s05_step_a/review.md)
 - Scene 4 から Scene 5 へはハードカット。Scene 5 の独立6セットの制作尺は17.5秒、全編の現行尺は [spec.py](../../tools/previs_onecut/v4/spec.py) に従う。
 
@@ -15,5 +16,4 @@
 
 ## 未決定
 
-- Scene 5 の動画は、2026-12-17 にユーザーが統合試写 b05 の内容を承認した。同じ動作の1080p・24fps完成版 m01 は独立検品合格・ユーザー採用前。[検証記録](v4-qa/s05_step_b/review.md#完成版-m011080p24fps)
 - Scene 6〜8 の映像化と Scene 5 から Scene 6 への接続は検討中。絵コンテ上の構成は [Part 3](storyboard-v4/part3_orbit_moon_finale.md) にある。
