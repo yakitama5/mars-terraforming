@@ -28,4 +28,4 @@
 
 ## 未決定
 
-- Scene 6 の Drive 納品と Scene 7 への接続は未確定。Scene 7〜8 の映像化は検討中。絵コンテ上の構成は [Part 3](storyboard-v4/part3_orbit_moon_finale.md) にある。
+- Scene 6 から Scene 7 への接続は未確定。Scene 7〜8 の映像化は検討中。絵コンテ上の構成は [Part 3](storyboard-v4/part3_orbit_moon_finale.md) にある。

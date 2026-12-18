@@ -11,7 +11,8 @@
 - [x] 2026-12-18、ユーザーが b06 の動きと尺を[承認](decisions.md#scene-6-の機体)した。
 - [x] 2026-12-18、b06 と同じ動作で 1080p・24fps の[完成版 m01](v4-qa/s06_step_b/review.md#完成版-m011080p24fps) を制作した。全192コマの機械検品と独立検品に合格。ローカル `.previs_colab_dist/s06_step_b/m01/out/scene6_step_b_m01.mp4`、SHA-256 `f907caf0…bd7a8e73f`。
 - [x] 2026-12-18、ユーザーが m01 を Scene 6 の[採用版](decisions.md#scene-6-の機体)とした。
-- [ ] **次の作業** — m01 を Drive の OP制作 フォルダへ納品する（Scene 5 は `OP制作/Scene 05`）。Scene 7 の映像化は未確定。
+- [x] 2026-12-18、ユーザーが m01 を Drive の `OP制作/Scene06` に納品した。Drive のメタデータで保存先と 13,086,934 bytes の一致を確認。[完成版（Drive）](https://drive.google.com/file/d/1EsTpODXteJLFJ6KjQsesVF3ykvWrtepF/view)
+- Scene 7 の映像化は未確定。
 
 [Step A r03 の比較ボード](v4-qa/s06_step_a/r03/compare_board.png)は旧機体の比較用の記録。
 
