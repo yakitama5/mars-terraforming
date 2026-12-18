@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dear Mars Tripo v2 Reference Review Gallery</title>
+  <style>
+    :root {
+      --bg: #111317;
+      --surface: #1a1e24;
+      --surface-alt: #232831;
+      --border: #2f3642;
+      --text: #e8ecf2;
+      --muted: #98a2b3;
+      --accent: #d97742;
+      --done-bg: #183526;
+      --done-fg: #6ee7a8;
+      --todo-bg: #31291b;
+      --todo-fg: #f3c46b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(17, 19, 23, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .summary {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .nav-links, .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .nav-pill, .filter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .nav-pill:hover, .filter-btn:hover {
+      border-color: var(--accent);
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #111;
+      font-weight: 600;
+    }
+    .nav-count {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .phase-section {
+      margin-bottom: 42px;
+      scroll-margin-top: 112px;
+    }
+    .phase-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+    .phase-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+    .phase-key {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .phase-stats {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card.hidden {
+      display: none;
+    }
+    .thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+    }
+    .thumb-btn {
+      all: unset;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      cursor: zoom-in;
+      background: #ffffff;
+    }
+    .thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .zoom-hint {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(17, 19, 23, 0.78);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .thumb-btn:hover .zoom-hint {
+      opacity: 1;
+    }
+    .thumb-placeholder {
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--surface-alt),
+        var(--surface-alt) 12px,
+        #1e232b 12px,
+        #1e232b 24px
+      );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--muted);
+      padding: 16px;
+      text-align: center;
+    }
+    .placeholder-icon {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      border: 1px dashed var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .placeholder-file {
+      font-size: 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-all;
+    }
+    .card-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .asset-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      color: #93c5fd;
+      word-break: break-all;
+    }
+    .badge {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .status-done {
+      background: var(--done-bg);
+      color: var(--done-fg);
+    }
+    .status-todo {
+      background: var(--todo-bg);
+      color: var(--todo-fg);
+    }
+    .asset-name {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .meta-line {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .notes {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: #cfd6e2;
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(8, 10, 14, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lightbox.open {
+      display: flex;
+    }
+    .lightbox-dialog {
+      max-width: min(92vw, 1100px);
+      max-height: 92vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .lightbox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .lightbox-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .lightbox-close {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .lightbox-img-wrap {
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      max-height: calc(92vh - 108px);
+    }
+    .lightbox-img-wrap img {
+      max-width: 100%;
+      max-height: calc(92vh - 108px);
+      object-fit: contain;
+      display: block;
+    }
+    .lightbox-notes {
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: #cfd6e2;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <h1>Dear Mars Tripo v2 参照画像レビューギャラリー</h1>
+      <div class="summary">
+        全 79 件 / 画像あり 11 件 / 未生成 68 件 / status=done 11 件 / 生成日時: 2026-12-19 00:57:25
+      </div>
+    </div>
+    <div class="toolbar">
+      <nav class="nav-links">
+        <a class="nav-pill" href="#phase1_launch">Phase 1: Launch &amp; Workshop <span class="nav-count">11/32</span></a><a class="nav-pill" href="#phase2_lunar">Phase 2: Lunar Surface <span class="nav-count">0/16</span></a><a class="nav-pill" href="#phase3_aurora">Phase 3: AURORA Spacecraft <span class="nav-count">0/19</span></a><a class="nav-pill" href="#phase4_prehistoric">Phase 4: Prehistoric Savanna <span class="nav-count">0/12</span></a>
+      </nav>
+      <div class="filter-group" role="group" aria-label="表示フィルタ">
+        <button type="button" class="filter-btn active" data-filter="all">すべて (79)</button>
+        <button type="button" class="filter-btn" data-filter="present">画像あり (11)</button>
+        <button type="button" class="filter-btn" data-filter="missing">未生成 (68)</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+  <section class="phase-section" id="phase1_launch">
+    <div class="phase-header">
+      <h2>Phase 1: Launch &amp; Workshop <span class="phase-key">(phase1_launch)</span></h2>
+      <span class="phase-stats">画像あり: 11 / 32</span>
+    </div>
+    <div class="card-grid">
+      <article class="card" data-has-image="true" data-status="done">
+        <div class="thumb-wrap">
+          <button type="button" class="thumb-btn" data-src="p1_01_s1_fin_fairing_ref.jpg?v=1797602031" data-title="p1_01_s1_fin_fairing — 第1段 尾翼＆エンジンフェアリング" data-notes="1基を高精細生成しBlenderで4方向リンク複製。白黒耐熱パネル・リベット・煤汚れ"><img src="p1_01_s1_fin_fairing_ref.jpg?v=1797602031" alt="p1_01_s1_fin_fairing" loading="lazy"><span class="zoom-hint">クリックで拡大</span></button>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_01_s1_fin_fairing</code>
+            <span class="badge status-done">done</span>
+          </div>
+          <h3 class="asset-name">第1段 尾翼＆エンジンフェアリング</h3>
+          <div class="meta-line">Rank S / 8K / 6.5m / SB #19,21,23</div>
+          <p class="notes">1基を高精細生成しBlenderで4方向リンク複製。白黒耐熱パネル・リベット・煤汚れ</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="true" data-status="done">
+        <div class="thumb-wrap">
+          <button type="button" class="thumb-btn" data-src="p1_02_interstage_s1_s2_ref.jpg?v=1797603513" data-title="p1_02_interstage_s1_s2 — 段間リング（S-IC/S-II 接続部）" data-notes="中空リング形状。内部の縦リブと配管、外側のレトロロケットポッド入り"><img src="p1_02_interstage_s1_s2_ref.jpg?v=1797603513" alt="p1_02_interstage_s1_s2" loading="lazy"><span class="zoom-hint">クリックで拡大</span></button>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_02_interstage_s1_s2</code>
+            <span class="badge status-done">done</span>
+          </div>
+          <h3 class="asset-name">段間リング（S-IC/S-II 接続部）</h3>
+          <div class="meta-line">Rank S / 8K / 6.0m / SB #18,19</div>
+          <p class="notes">中空リング形状。内部の縦リブと配管、外側のレトロロケットポッド入り</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="true" data-status="done">
+        <div class="thumb-wrap">
+          <button type="button" class="thumb-btn" data-src="p1_03_interstage_s2_s4b_ref.jpg?v=1797603513" data-title="p1_03_interstage_s2_s4b — 段間リング（S-II/S-IVB テーパー部）" data-notes="円錐台形状の白黒ロールパターン。点検ハッチと小型スラスター付"><img src="p1_03_interstage_s2_s4b_ref.jpg?v=1797603513" alt="p1_03_interstage_s2_s4b" loading="lazy"><span class="zoom-hint">クリックで拡大</span></button>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_03_interstage_s2_s4b</code>
+            <span class="badge status-done">done</span>
+          </div>
+          <h3 class="asset-name">段間リング（S-II/S-IVB テーパー部）</h3>
+          <div class="meta-line">Rank A / 4K / 5.5m / SB #18,19</div>
+          <p class="notes">円錐台形状の白黒ロールパターン。点検ハッチと小型スラスター付</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="true" data-status="done">
+        <div class="thumb-wrap">
+          <button type="button" class="thumb-btn" data-src="p1_04_service_module_ref.jpg?v=1797603513" data-title="p1_04_service_module — 機械船（サービスモジュール）＋SPSエンジン" data-notes="ヘアライン銀アルミ外板・放熱パネル・下部の大型SPSノズル"><img src="p1_04_service_module_ref.jpg?v=1797603513" alt="p1_04_service_module" loading="lazy"><span class="zoom-hint">クリックで拡大</span></button>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_04_service_module</code>
+            <span class="badge status-done">done</span>
+          </div>
+          <h3 class="asset-name">機械船（サービスモジュール）＋SPSエンジン</h3>
+          <div class="meta-line">Rank S / 8K / 7.5m / SB #18,19</div>
+          <p class="notes">ヘアライン銀アルミ外板・放熱パネル・下部の大型SPSノズル</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="true" data-status="done">
+        <div class="thumb-wrap">
+          <button type="button" class="thumb-btn" data-src="p1_05_cable_tunnel_ref.jpg?v=1797603513" data-title="p1_05_cable_tunnel — 外部ケーブルトンネル＆燃料配管ストリップ" data-notes="Blender製円筒胴体に縦配列で貼る直線配管とクランプ金具"><img src="p1_05_cable_tunnel_ref.jpg?v=1797603513" alt="p1_05_cable_tunnel" loading="lazy"><span class="zoom-hint">クリックで拡大</span></button>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_05_cable_tunnel</code>
+            <span class="badge status-done">done</span>
+          </div>
+          <h3 class="asset-name">外部ケーブルトンネル＆燃料配管ストリップ</h3>
+          <div class="meta-line">Rank A / 4K / 12.0m / SB #19,20,22</div>
+          <p class="notes">Blender製円筒胴体に縦配列で貼る直線配管とクランプ金具</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="true" data-status="done">
+        <div class="thumb-wrap">
+          <button type="button" class="thumb-btn" data-src="p1_06_rcs_pod_ref.jpg?v=1797603513" data-title="p1_06_rcs_pod — 姿勢制御RCSスラスターポッド" data-notes="4方向小型ノズル付きポッド。Blenderで4基リンク複製"><img src="p1_06_rcs_pod_ref.jpg?v=1797603513" alt="p1_06_rcs_pod" loading="lazy"><span class="zoom-hint">クリックで拡大</span></button>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_06_rcs_pod</code>
+            <span class="badge status-done">done</span>
+          </div>
+          <h3 class="asset-name">姿勢制御RCSスラスターポッド</h3>
+          <div class="meta-line">Rank B / 2K / 1.2m / SB #19</div>
+          <p class="notes">4方向小型ノズル付きポッド。Blenderで4基リンク複製</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="true" data-status="done">
+        <div class="thumb-wrap">
+          <button type="button" class="thumb-btn" data-src="p1_07_hammerhead_crane_ref.jpg?v=1797607297" data-title="p1_07_hammerhead_crane — タワー頂上 ハンマーヘッドクレーン" data-notes="既存赤タワー最上部に載せる赤トラス＋黄色の機械室＋フック"><img src="p1_07_hammerhead_crane_ref.jpg?v=1797607297" alt="p1_07_hammerhead_crane" loading="lazy"><span class="zoom-hint">クリックで拡大</span></button>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_07_hammerhead_crane</code>
+            <span class="badge status-done">done</span>
+          </div>
+          <h3 class="asset-name">タワー頂上 ハンマーヘッドクレーン</h3>
+          <div class="meta-line">Rank S / 8K / 8.0m / SB #19,22</div>
+          <p class="notes">既存赤タワー最上部に載せる赤トラス＋黄色の機械室＋フック</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="true" data-status="done">
+        <div class="thumb-wrap">
+          <button type="button" class="thumb-btn" data-src="p1_08_swing_arm_crew_ref.jpg?v=1797607297" data-title="p1_08_swing_arm_crew — アンビリカル・スイングアーム（上段・搭乗橋）" data-notes="赤トラス橋の先端に白いクリーンルーム。カウントダウンで回転退避"><img src="p1_08_swing_arm_crew_ref.jpg?v=1797607297" alt="p1_08_swing_arm_crew" loading="lazy"><span class="zoom-hint">クリックで拡大</span></button>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_08_swing_arm_crew</code>
+            <span class="badge status-done">done</span>
+          </div>
+          <h3 class="asset-name">アンビリカル・スイングアーム（上段・搭乗橋）</h3>
+          <div class="meta-line">Rank A / 4K / 4.5m / SB #19,22</div>
+          <p class="notes">赤トラス橋の先端に白いクリーンルーム。カウントダウンで回転退避</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="true" data-status="done">
+        <div class="thumb-wrap">
+          <button type="button" class="thumb-btn" data-src="p1_09_swing_arm_fuel_ref.jpg?v=1797607297" data-title="p1_09_swing_arm_fuel — アンビリカル・スイングアーム（中・下段燃料用）" data-notes="極低温ホースと配管束付き。Blenderで複数段リンク複製"><img src="p1_09_swing_arm_fuel_ref.jpg?v=1797607297" alt="p1_09_swing_arm_fuel" loading="lazy"><span class="zoom-hint">クリックで拡大</span></button>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_09_swing_arm_fuel</code>
+            <span class="badge status-done">done</span>
+          </div>
+          <h3 class="asset-name">アンビリカル・スイングアーム（中・下段燃料用）</h3>
+          <div class="meta-line">Rank A / 4K / 3.5m / SB #19,20,22</div>
+          <p class="notes">極低温ホースと配管束付き。Blenderで複数段リンク複製</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="true" data-status="done">
+        <div class="thumb-wrap">
+          <button type="button" class="thumb-btn" data-src="p1_10_mlp_side_deck_ref.jpg?v=1797607297" data-title="p1_10_mlp_side_deck — 移動式発射台（MLP）側面トラス＆配管デッキ" data-notes="重厚グレー鋼板・歩道手すり・ハシゴ・配管マニホールド"><img src="p1_10_mlp_side_deck_ref.jpg?v=1797607297" alt="p1_10_mlp_side_deck" loading="lazy"><span class="zoom-hint">クリックで拡大</span></button>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_10_mlp_side_deck</code>
+            <span class="badge status-done">done</span>
+          </div>
+          <h3 class="asset-name">移動式発射台（MLP）側面トラス＆配管デッキ</h3>
+          <div class="meta-line">Rank A / 4K / 7.5m / SB #19,21</div>
+          <p class="notes">重厚グレー鋼板・歩道手すり・ハシゴ・配管マニホールド</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="true" data-status="done">
+        <div class="thumb-wrap">
+          <button type="button" class="thumb-btn" data-src="p1_11_crawler_track_ref.jpg?v=1797607297" data-title="p1_11_crawler_track — クローラー・トランスポーター 履帯ユニット" data-notes="巨大な2連キャタピラ1組。Blenderで4隅にリンク複製"><img src="p1_11_crawler_track_ref.jpg?v=1797607297" alt="p1_11_crawler_track" loading="lazy"><span class="zoom-hint">クリックで拡大</span></button>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_11_crawler_track</code>
+            <span class="badge status-done">done</span>
+          </div>
+          <h3 class="asset-name">クローラー・トランスポーター 履帯ユニット</h3>
+          <div class="meta-line">Rank S / 8K / 3.5m / SB #19,20</div>
+          <p class="notes">巨大な2連キャタピラ1組。Blenderで4隅にリンク複製</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_12_pad_rail_tray_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_12_pad_rail_tray</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">発射台レール＆ケーブルトレイ</h3>
+          <div class="meta-line">Rank B / 2K / 6.0m / SB #20</div>
+          <p class="notes">Beat3回り込み時の手前前ボケ用。延長リンク複製前提</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_13_pipe_rack_valves_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_13_pipe_rack_valves</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">大型配管ラック＆バルブ群</h3>
+          <div class="meta-line">Rank B / 2K / 3.0m / SB #20</div>
+          <p class="notes">発射台足元の地上情報量アップ用</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_14_transformer_a_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_14_transformer_a</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">高圧変圧器ボックスA</h3>
+          <div class="meta-line">Rank B / 2K / 2.5m / SB #20</div>
+          <p class="notes">工業用グレー塗装・放熱フィン・警告ディテール</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_15_control_box_b_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_15_control_box_b</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">発射場制御盤ボックスB</h3>
+          <div class="meta-line">Rank B / 2K / 2.0m / SB #20</div>
+          <p class="notes">コンジット配管付き屋外制御盤</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_16_lightning_mast_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_16_lightning_mast</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">避雷塔（ライトニングマスト）</h3>
+          <div class="meta-line">Rank B / 2K / 35.0m / SB #19</div>
+          <p class="notes">引き画の4隅に置く細身ラティス鉄塔</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_17_water_tower_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_17_water_tower</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">発射場 給水塔</h3>
+          <div class="meta-line">Rank B / 2K / 30.0m / SB #19</div>
+          <p class="notes">引き画の遠景スケール比較用ランドマーク</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_18_lox_tanker_truck_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_18_lox_tanker_truck</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">支援車両：LOX大型タンクローリー</h3>
+          <div class="meta-line">Rank B / 2K / 3.5m / SB #19</div>
+          <p class="notes">1960年代NASA仕様の白い極低温タンク車</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_19_mobile_crane_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_19_mobile_crane</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">支援車両：大型クレーン車</h3>
+          <div class="meta-line">Rank B / 2K / 4.5m / SB #19</div>
+          <p class="notes">1960年代工業用イエロー／グレーの移動式クレーン</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_20_nasa_van_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_20_nasa_van</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">支援車両：NASA機材バン</h3>
+          <div class="meta-line">Rank B / 2K / 2.2m / SB #19</div>
+          <p class="notes">1960年代アメリカンバン。白ベースに青ライン</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_21_nasa_pickup_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_21_nasa_pickup</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">支援車両：NASAピックアップトラック</h3>
+          <div class="meta-line">Rank B / 2K / 2.0m / SB #19</div>
+          <p class="notes">1960年代ピックアップ。荷台に機材ケース</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_22_guardrail_fence_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_22_guardrail_fence</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">工業用ガードレール・安全フェンス＆標識</h3>
+          <div class="meta-line">Rank B / 1K / 1.5m / SB #19,20</div>
+          <p class="notes">地面との接地感を作る直線モジュール</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_23_drafting_table_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_23_drafting_table</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">木製ドラフティングテーブル（製図机）</h3>
+          <div class="meta-line">Rank A / 4K / 1.1m / SB #14,15,16,18</div>
+          <p class="notes">重厚な1960年代ヴィンテージ木製製図机。天板の設計図紙自体はBlender側で切替</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_24_bankers_lamp_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_24_bankers_lamp</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">バンカーズランプ（緑ガラスシェード）</h3>
+          <div class="meta-line">Rank A / 4K / 0.4m / SB #14,15,16</div>
+          <p class="notes">真鍮ベース＋緑シェード（ガラス透過はBlender側で微調整）</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_25_t_square_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_25_t_square</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">製図道具：T定規</h3>
+          <div class="meta-line">Rank B / 4K / 0.7m / SB #15,16,17,18</div>
+          <p class="notes">木製＋真鍮エッジのヴィンテージT定規</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_26_set_square_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_26_set_square</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">製図道具：三角定規</h3>
+          <div class="meta-line">Rank B / 4K / 0.3m / SB #15,16,17,18</div>
+          <p class="notes">目盛り入り透明／黄ばみアクリル風（透過はBlender調整可）</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_27_brass_compass_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_27_brass_compass</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">製図道具：真鍮コンパス</h3>
+          <div class="meta-line">Rank B / 4K / 0.2m / SB #15,16,17,18</div>
+          <p class="notes">精巧な金属ネジ付き真鍮製コンパス。Beat1隅のアップ耐性重視</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_28_desk_model_v2_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_28_desk_model_v2</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">卓上ロケット模型（V-2風）</h3>
+          <div class="meta-line">Rank B / 2K / 0.45m / SB #14,15</div>
+          <p class="notes">窓辺に置く白黒チェック模様の金属スケール模型</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_29_desk_model_saturn_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_29_desk_model_saturn</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">卓上ロケット模型（サターンV風）</h3>
+          <div class="meta-line">Rank B / 2K / 0.6m / SB #14,15</div>
+          <p class="notes">木製台座付きミニチュア模型</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_30_vintage_bookshelf_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_30_vintage_bookshelf</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">アンティーク書棚</h3>
+          <div class="meta-line">Rank B / 2K / 2.1m / SB #14,15</div>
+          <p class="notes">ダークウッドの本棚</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_31_stacked_books_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_31_stacked_books</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">積まれた専門書束</h3>
+          <div class="meta-line">Rank B / 2K / 0.35m / SB #14,15</div>
+          <p class="notes">革装丁・ハードカバー工学書の山</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p1_32_blueprint_rolls_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p1_32_blueprint_rolls</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">丸めた設計図ロール束</h3>
+          <div class="meta-line">Rank B / 2K / 0.7m / SB #14,15</div>
+          <p class="notes">クリーム色の巻いた図面を数本束ねた状態</p>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="phase-section" id="phase2_lunar">
+    <div class="phase-header">
+      <h2>Phase 2: Lunar Surface <span class="phase-key">(phase2_lunar)</span></h2>
+      <span class="phase-stats">画像あり: 0 / 16</span>
+    </div>
+    <div class="card-grid">
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p2_01_lm_ascent_stage_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p2_01_lm_ascent_stage</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">月面着陸船（LM）上昇段キャビン</h3>
+          <div class="meta-line">Rank S / 8K / 3.8m / SB #25</div>
+          <p class="notes">多面体装甲・三角窓枠・小型RCSスラスター群を単体高精細生成</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p2_02_lm_descent_stage_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p2_02_lm_descent_stage</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">月面着陸船（LM）下降段（金箔本体）</h3>
+          <div class="meta-line">Rank S / 8K / 3.2m / SB #25</div>
+          <p class="notes">シワシワの金箔カプトン膜の法線・メタリック質感を最優先</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p2_03_lm_landing_leg_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p2_03_lm_landing_leg</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">月面着陸船（LM）着陸脚＆皿（プローブ付）</h3>
+          <div class="meta-line">Rank S / 4K / 3.5m / SB #25</div>
+          <p class="notes">1本を高精細生成しBlenderで4方向リンク複製。金箔巻きの脚柱と円盤フットパッド</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p2_04_lm_ladder_porch_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p2_04_lm_ladder_porch</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">月面着陸船（LM）はしご＆前面ポーチ</h3>
+          <div class="meta-line">Rank A / 4K / 3.2m / SB #25</div>
+          <p class="notes">細い踏桟と手すりが潰れないよう単体生成</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p2_05_lm_antennas_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p2_05_lm_antennas</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">月面着陸船（LM）上部パラボラ＆Sバンドアンテナ</h3>
+          <div class="meta-line">Rank A / 4K / 1.8m / SB #25</div>
+          <p class="notes">Sバンド円盤アンテナ・レーダー皿の精密シルエット</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p2_06_lunar_astronaut_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p2_06_lunar_astronaut</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">月面EVA宇宙飛行士（PLSS・オーバーブーツ装備）</h3>
+          <div class="meta-line">Rank S / 8K / 1.85m / SB #25,26</div>
+          <p class="notes">Aポーズ/Tポーズ生成。巨大な背負いPLSS・月面ブーツ・膝下レゴリス汚れ。リグ対応Quad</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p2_07_hero_helmet_shell_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p2_07_hero_helmet_shell</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">超アップ専用：ヘルメット外殻＆シェルドーム枠</h3>
+          <div class="meta-line">Rank S / 8K / 0.4m / SB #26</div>
+          <p class="notes">26番バイザー超ドアップ用。金色バイザー曲面ガラス自体はBlenderで真球作成するため外殻・ロック環・サンシェード枠のみ精細生成</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p2_08_lunar_flag_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p2_08_lunar_flag</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">月面用星条旗（L字横棒ポール＋硬く張った布）</h3>
+          <div class="meta-line">Rank S / 4K / 2.4m / SB #24,25</div>
+          <p class="notes">上辺L字横棒で無風でも横に張った星条旗とアルミポール。Beat7の影キャスター兼Beat8主役</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p2_09_lunar_boulder_l1_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p2_09_lunar_boulder_l1</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">月面ボルダー（大型・角張り岩1）</h3>
+          <div class="meta-line">Rank B / 4K / 1.8m / SB #24,25</div>
+          <p class="notes">鋭利なエッジとクレーター状の小穴がある灰色玄武岩</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p2_10_lunar_boulder_l2_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p2_10_lunar_boulder_l2</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">月面ボルダー（大型・扁平岩2）</h3>
+          <div class="meta-line">Rank B / 4K / 1.4m / SB #24,25</div>
+          <p class="notes">鋭い影を落とす低平な月面岩塊</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p2_11_lunar_boulder_m1_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p2_11_lunar_boulder_m1</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">月面ボルダー（中型岩1）</h3>
+          <div class="meta-line">Rank B / 2K / 0.7m / SB #24,25</div>
+          <p class="notes">散布複製用の中型角礫岩</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p2_12_lunar_boulder_m2_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p2_12_lunar_boulder_m2</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">月面ボルダー（中型岩2）</h3>
+          <div class="meta-line">Rank B / 2K / 0.5m / SB #24,25</div>
+          <p class="notes">散布複製用の中型角礫岩バリエーション</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p2_13_lunar_rocks_small_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p2_13_lunar_rocks_small</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">月面砕石クラスタ（小石群）</h3>
+          <div class="meta-line">Rank B / 2K / 0.3m / SB #24,25</div>
+          <p class="notes">Beat7のレゴリス近接周囲に散らす小石セット</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p2_14_alsep_station_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p2_14_alsep_station</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">月面科学観測装置（ALSEP中央局＆アンテナ）</h3>
+          <div class="meta-line">Rank B / 2K / 1.1m / SB #25</div>
+          <p class="notes">背景アクセント用の三脚観測器・太陽電池・アンテナ</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p2_15_laser_reflector_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p2_15_laser_reflector</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">月面レーザー反射鏡パネル</h3>
+          <div class="meta-line">Rank B / 2K / 0.6m / SB #25</div>
+          <p class="notes">格子状ミラーの小型科学装置</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p2_16_chest_camera_tools_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p2_16_chest_camera_tools</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">月面ハッセルブラッド胸部カメラ＆採取ツール</h3>
+          <div class="meta-line">Rank B / 2K / 0.3m / SB #25</div>
+          <p class="notes">飛行士の胸ブラケット用銀色カメラとスコップ</p>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="phase-section" id="phase3_aurora">
+    <div class="phase-header">
+      <h2>Phase 3: AURORA Spacecraft <span class="phase-key">(phase3_aurora)</span></h2>
+      <span class="phase-stats">画像あり: 0 / 19</span>
+    </div>
+    <div class="card-grid">
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_01_aurora_cockpit_hull_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_01_aurora_cockpit_hull</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">AURORA 船首コックピット外殻</h3>
+          <div class="meta-line">Rank S / 8K / 6.0m / SB #27,28</div>
+          <p class="notes">27番超ドアップ主役。耐候塗装の白外板・リベット・手すり・窓枠。窓ガラス自体はBlenderで別作成</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_02_aurora_seat_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_02_aurora_seat</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">AURORA コックピット座席</h3>
+          <div class="meta-line">Rank A / 4K / 1.3m / SB #27</div>
+          <p class="notes">近未来エルゴノミクス仕様の宇宙船パイロットシート</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_03_aurora_console_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_03_aurora_console</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">AURORA 近未来コンソール＆計器盤</h3>
+          <div class="meta-line">Rank A / 4K / 2.5m / SB #27</div>
+          <p class="notes">窓越しに見える計器・スイッチ群（シアン発光面はBlenderで重ねる）</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_04_aurora_pilot_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_04_aurora_pilot</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">AURORA パイロット宇宙飛行士</h3>
+          <div class="meta-line">Rank S / 4K / 1.8m / SB #27,28</div>
+          <p class="notes">アポロより洗練された近未来白EVAスーツ。金色バイザー継承・リグ対応Quad</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_05_aurora_hab_a_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_05_aurora_hab_a</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">中央居住モジュールA（円筒ハッチ付）</h3>
+          <div class="meta-line">Rank S / 8K / 8.0m / SB #02,28,29,30</div>
+          <p class="notes">28番Fly-past主役。リブ補強・船外手すり・微小隕石バンパー・焼き色ウェザリング</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_06_aurora_hab_b_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_06_aurora_hab_b</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">中央居住モジュールB（観測窓・配管付）</h3>
+          <div class="meta-line">Rank S / 8K / 8.0m / SB #02,28,29,30</div>
+          <p class="notes">Aと連結する別デザイン円筒モジュール</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_07_docking_ring_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_07_docking_ring</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">エアロック＆ドッキングリング接続部</h3>
+          <div class="meta-line">Rank A / 4K / 4.5m / SB #28,29,30</div>
+          <p class="notes">モジュール間の継ぎ目に複数リンク複製する精密結合リング</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_08_truss_backbone_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_08_truss_backbone</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">中央トラス構造フレーム（バックボーン）</h3>
+          <div class="meta-line">Rank A / 4K / 6.0m / SB #02,29,30</div>
+          <p class="notes">細いトラスが抜ける1ユニット分。Blenderで直列リンク複製</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_09_solar_wing_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_09_solar_wing</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">大型展開式ソーラーパネルアレイ（1翼）</h3>
+          <div class="meta-line">Rank S / 4K / 14.0m / SB #02,28,29,30,31</div>
+          <p class="notes">展開ヒンジ・支持トラス・深青太陽電池セル。4〜6方向へリンク複製</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_10_radiator_panel_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_10_radiator_panel</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">放熱ラジエーターパネル＆支持アーム</h3>
+          <div class="meta-line">Rank A / 2K / 8.0m / SB #29,30</div>
+          <p class="notes">白銀の薄型放熱翼。ソーラーと直交配置</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_11_propellant_tank_a_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_11_propellant_tank_a</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">外部推進剤タンククラスタ（球形＋配管）</h3>
+          <div class="meta-line">Rank A / 4K / 5.0m / SB #02,29,30</div>
+          <p class="notes">銀・白の球形タンク群と断熱パイプ</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_12_propellant_tank_b_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_12_propellant_tank_b</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">外部推進剤タンククラスタ（円筒＋枠）</h3>
+          <div class="meta-line">Rank A / 4K / 7.0m / SB #02,29,30</div>
+          <p class="notes">円筒タンクとトラス固定枠</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_13_aft_gold_foil_ring_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_13_aft_gold_foil_ring</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">後部推進セクション 断熱金箔リング＆マウント</h3>
+          <div class="meta-line">Rank S / 8K / 6.0m / SB #02,29,30</div>
+          <p class="notes">絵コンテにある後部の金箔ラップ構造・配管束を忠実再現</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_14_main_engine_nozzle_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_14_main_engine_nozzle</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">核熱／大型推進エンジンノズル</h3>
+          <div class="meta-line">Rank S / 8K / 4.0m / SB #02,29,30</div>
+          <p class="notes">1基を高精細生成しBlenderで3〜4基リンク複製。再生冷却管ディテール重視</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_15_aurora_rcs_block_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_15_aurora_rcs_block</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">船外RCS姿勢制御スラスターブロック</h3>
+          <div class="meta-line">Rank B / 2K / 1.0m / SB #28,29,30</div>
+          <p class="notes">船体各所へ配置する小型姿勢制御ノズル群</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_16_high_gain_dish_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_16_high_gain_dish</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">高利得パラボラ通信アンテナ</h3>
+          <div class="meta-line">Rank A / 4K / 3.0m / SB #28,29,30</div>
+          <p class="notes">メッシュ状パラボラ皿＋支持ジンバル</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_17_sensor_mast_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_17_sensor_mast</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">船外センサー＆航法マスト</h3>
+          <div class="meta-line">Rank A / 4K / 3.5m / SB #28,29,30</div>
+          <p class="notes">宇宙空間シルエットに精密感を出すアンテナ塔</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_18_robotic_arm_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_18_robotic_arm</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">船外ロボットアーム（格納状態）</h3>
+          <div class="meta-line">Rank A / 2K / 4.0m / SB #28,29</div>
+          <p class="notes">居住モジュール側面に沿わせる多関節アーム</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p3_19_pipe_module_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p3_19_pipe_module</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">船外配管＆ジャンクションモジュール</h3>
+          <div class="meta-line">Rank B / 2K / 3.0m / SB #28,29</div>
+          <p class="notes">船体外壁の密度を底上げする配管ボックス</p>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="phase-section" id="phase4_prehistoric">
+    <div class="phase-header">
+      <h2>Phase 4: Prehistoric Savanna <span class="phase-key">(phase4_prehistoric)</span></h2>
+      <span class="phase-stats">画像あり: 0 / 12</span>
+    </div>
+    <div class="card-grid">
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p4_01_woolly_mammoth_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p4_01_woolly_mammoth</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">ケナガマンモス（ベース素体＋牙）</h3>
+          <div class="meta-line">Rank S / 8K / 3.8m / SB #08,09,10,11</div>
+          <p class="notes">8番腹下くぐり超ドアップ対応。長毛はBlenderのHair/Furで足すため素体＋巨牙＋皮膚質感を重視・リグ対応Quad</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p4_02_hunter_a_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p4_02_hunter_a</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">原始人ハンターA（毛皮装備・槍持ち用）</h3>
+          <div class="meta-line">Rank S / 4K / 1.75m / SB #09,10,11</div>
+          <p class="notes">Aポーズ/Tポーズ生成。毛皮マント・腰巻き・リグ対応Quad</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p4_03_hunter_b_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p4_03_hunter_b</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">原始人ハンターB（別髪型・毛皮装備）</h3>
+          <div class="meta-line">Rank A / 4K / 1.75m / SB #09,10,11</div>
+          <p class="notes">クローン感回避の体格・衣装違い。リグ対応Quad</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p4_04_hunter_c_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p4_04_hunter_c</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">原始人ハンターC（軽量装備・走者）</h3>
+          <div class="meta-line">Rank A / 4K / 1.72m / SB #09,10,11</div>
+          <p class="notes">3人目のバリエーション。リグ対応Quad</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p4_05_stone_spear_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p4_05_stone_spear</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">石槍（フリント穂先＋木柄＋革紐）</h3>
+          <div class="meta-line">Rank B / 2K / 2.2m / SB #09,10,11</div>
+          <p class="notes">ハンターの手ボーンに親子付け</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p4_06_stone_axe_pouch_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p4_06_stone_axe_pouch</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">石製手斧＆革腰袋</h3>
+          <div class="meta-line">Rank B / 2K / 0.45m / SB #09,10,11</div>
+          <p class="notes">腰・手元の装備小道具</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p4_07_acacia_tree_a_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p4_07_acacia_tree_a</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">サバンナのアカシアの木A（傘状樹冠）</h3>
+          <div class="meta-line">Rank A / 2K / 9.0m / SB #07,09,10,11</div>
+          <p class="notes">夕景シルエットが映える広がる枝ぶり</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p4_08_acacia_tree_b_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p4_08_acacia_tree_b</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">サバンナのアカシアの木B（傾いた幹）</h3>
+          <div class="meta-line">Rank A / 2K / 7.5m / SB #07,09,10,11</div>
+          <p class="notes">中遠景のバリエーション用</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p4_09_savanna_rock_a_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p4_09_savanna_rock_a</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">草原の大型岩塊A</h3>
+          <div class="meta-line">Rank B / 2K / 2.5m / SB #08,09,10,11</div>
+          <p class="notes">風化した赤茶〜灰色のサバンナ岩</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p4_10_savanna_rock_b_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p4_10_savanna_rock_b</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">草原の中型岩塊B</h3>
+          <div class="meta-line">Rank B / 2K / 1.2m / SB #08,09,10,11</div>
+          <p class="notes">散布用バリエーション</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p4_11_dead_log_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p4_11_dead_log</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">サバンナの枯れ倒木</h3>
+          <div class="meta-line">Rank B / 2K / 3.0m / SB #08,09,10,11</div>
+          <p class="notes">草原の地面アクセント</p>
+        </div>
+      </article>
+      <article class="card" data-has-image="false" data-status="todo">
+        <div class="thumb-wrap">
+          <div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span><span class="placeholder-file">p4_12_tall_grass_cluster_ref.jpg</span></div>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <code class="asset-id">p4_12_tall_grass_cluster</code>
+            <span class="badge status-todo">todo</span>
+          </div>
+          <h3 class="asset-name">黄金の丈の高い草クラスタ（軽量）</h3>
+          <div class="meta-line">Rank B / 1K / 0.9m / SB #08,09,10,11</div>
+          <p class="notes">Blender Geometry Nodesで数万本散布するため超軽量Quad必須</p>
+        </div>
+      </article>
+    </div>
+  </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lightbox-dialog" role="dialog" aria-modal="true">
+      <div class="lightbox-top">
+        <div class="lightbox-title" id="lightbox-title"></div>
+        <button type="button" class="lightbox-close" id="lightbox-close">閉じる (Esc)</button>
+      </div>
+      <div class="lightbox-img-wrap">
+        <img id="lightbox-img" src="" alt="">
+      </div>
+      <div class="lightbox-notes" id="lightbox-notes"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const cards = document.querySelectorAll('.card');
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const mode = btn.dataset.filter;
+          cards.forEach((card) => {
+            const hasImg = card.dataset.hasImage === 'true';
+            const show =
+              mode === 'all' ||
+              (mode === 'present' && hasImg) ||
+              (mode === 'missing' && !hasImg);
+            card.classList.toggle('hidden', !show);
+          });
+        });
+      });
+
+      const lightbox = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lightbox-img');
+      const lbTitle = document.getElementById('lightbox-title');
+      const lbNotes = document.getElementById('lightbox-notes');
+      const lbClose = document.getElementById('lightbox-close');
+
+      function openLightbox(src, title, notes) {
+        lbImg.src = src;
+        lbImg.alt = title;
+        lbTitle.textContent = title;
+        lbNotes.textContent = notes || '';
+        lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        lbImg.src = '';
+      }
+
+      document.querySelectorAll('.thumb-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openLightbox(btn.dataset.src, btn.dataset.title, btn.dataset.notes);
+        });
+      });
+
+      lbClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lightbox.classList.contains('open')) {
+          closeLightbox();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
