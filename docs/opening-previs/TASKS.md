@@ -2,18 +2,26 @@
 
 [OP 資料トップ](README.md) ／ [決定事項](decisions.md)
 
-> 絵コンテを一部見直すため、ロケット打ち上げのシーンから撮り直しが発生する予定（2026-12-18、ユーザー）。
-> 2026-12-18、見直し案の [絵コンテ v5](storyboard-v5/README.md) を作成し、全31コマを個別ファイルにした。Drive の `絵コンテ/v5`（フレームは `v5/frames`）にフレーム31枚・一覧シート5枚・README を納品し、Drive のメタデータで全37件のファイル名とバイト数の一致を確認した。[v5（Drive）](https://drive.google.com/drive/folders/1Vvahokdx8uqGQ3mT8N7-axaQYGqzJHlP)次はユーザーが v5 の採用とシーンの組み替えを判断する（[未決定](decisions.md#未決定)）。
+> 2026-12-18、[絵コンテ v5](storyboard-v5/README.md) を作成し、全31コマを個別ファイルにした。Drive の `絵コンテ/v5`（フレームは `v5/frames`）にフレーム31枚・一覧シート5枚・README を納品し、Drive のメタデータで全37件のファイル名とバイト数の一致を確認した。[v5（Drive）](https://drive.google.com/drive/folders/1Vvahokdx8uqGQ3mT8N7-axaQYGqzJHlP)
+>
+> 2026-12-18、ユーザーが v5 を制作の基準とし、Scene 5・6 の採用動画を作り直すと決めた。旗は国際探査旗、月面の飛行士は1人（[決定事項](decisions.md#採用済み)）。
 
-## Scene 7
+## v5 への移行
 
-方針は[決定事項](decisions.md#採用済み)（2026-12-18）。Scene 6 からハードカットで入る2カット構成。
+- [ ] Scene 4 を作り直すかをユーザーが決める（[未決定](decisions.md#未決定)）。
+- [ ] v5 に合わせてシーンの区切りを決め、[spec.py](../../tools/previs_onecut/v4/spec.py) を更新する。
+- [ ] v5 の 18〜25 を新しいシーンとして制作する（設計図の実体化・組み立て・5カウント・点火・ホワイトアウト・月面）。
+- [ ] 26〜31（v4 の Scene 7 の F27 と Scene 8）を v5 の流れに合わせて制作する。
+
+## Scene 7（v4 基準・v5 採用で方針を置き換え）
+
+v4 の方針は[置き換えた判断](decisions.md#v5-採用で置き換えた判断)に移した。下のヘルメット参照画像は、v5 の 26 のバイザーで使える見込み。
 
 - [x] 2026-12-18、F27 のバイザーアップ用ヘルメットの[参照画像 v01](v4-qa/s07_step_a/review.md)を Antigravity CLI の画像生成で作成した。Opus 5.5 High の独立検品で PASS。Tripo の入力として保存。
 - [ ] ユーザーが参照画像 v01 から Tripo でヘルメットを制作する。
-- [ ] 絵コンテの見直し後に、着陸形態の LM の参照画像と Step A の静止画（F25・F26・F27）を作る。
+- [ ] 着陸形態の LM の参照画像を作る（v5 の 25 で使う）。
 
-## Scene 6
+## Scene 6（v4 基準・作り直し対象）
 
 - [x] 2026-12-18、ユーザーが承認した[参照画像](decisions.md#scene-6-の機体)から CSM・LM を Tripo Max 8K で再制作。[FBX 原本と部品の接触を調整した Blender 版](render-inputs.md#scene-6-の機体-v01)を Drive に保管し、テクスチャと SHA-256 を照合した。
 - [x] 2026-12-18、調整版を Step A に組み込み、結合部のリング端面を接触させて [r04](v4-qa/s06_step_a/review.md#r04-の静止画と検品) の F23・F24 を同じ機体で描画した。Opus 5.5 High の独立検品で両コマ PASS（2 / 2）。
@@ -26,7 +34,7 @@
 
 [Step A r03 の比較ボード](v4-qa/s06_step_a/r03/compare_board.png)は旧機体の比較用の記録。
 
-## Scene 5
+## Scene 5（v4 基準・作り直し対象）
 
 - **完了** — Step A の全6カットは独立レビューに合格し、2026-12-17 にユーザーが構図を承認した。[r100 比較ボード](v4-qa/s05_step_a/r100/compare_board.png) ／ [検証記録](v4-qa/s05_step_a/review.md)
 - **完了** — Step B の [統合試写 b05](v4-qa/s05_step_b/review.md#統合試写-b05)（720p・12fps）は、2026-12-17 にユーザーが内容を承認した。
@@ -34,5 +42,5 @@
 
 ## その他のシーン
 
-- Scene 1〜6 は採用済み。Scene 7 は方針決定済み、Scene 8 の映像化は未確定。[シーン一覧](scenes/README.md)
+- Scene 1〜4 は採用済み（Scene 4 は作り直すか確認中）。Scene 5・6 は v5 に合わせて作り直す。Scene 8 にあたる 26〜31 の映像化は未確定。[シーン一覧](scenes/README.md)
 - [過去の進捗](https://github.com/yakitama5/mars-terraforming/blob/02672d3/docs/opening-previs/TASKS.md)
