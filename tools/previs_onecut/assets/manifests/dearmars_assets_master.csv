@@ -1,10 +1,10 @@
 id,phase,asset_name,rank,mesh_type,face_limit,texture_res,auto_rig,target_size_m,storyboard_refs,output_subdir,status,generation_notes
 p1_01_s1_fin_fairing,phase1_launch,第1段 尾翼＆エンジンフェアリング,S,tri,100000,8K,false,6.5,"19,21,23",apollo/launch_v2,done,1基を高精細生成しBlenderで4方向リンク複製。白黒耐熱パネル・リベット・煤汚れ
-p1_02_interstage_s1_s2,phase1_launch,段間リング（S-IC/S-II 接続部）,S,tri,100000,8K,false,6.0,"18,19",apollo/launch_v2,todo,中空リング形状。内部の縦リブと配管、外側のレトロロケットポッド入り
-p1_03_interstage_s2_s4b,phase1_launch,段間リング（S-II/S-IVB テーパー部）,A,tri,80000,4K,false,5.5,"18,19",apollo/launch_v2,todo,円錐台形状の白黒ロールパターン。点検ハッチと小型スラスター付
-p1_04_service_module,phase1_launch,機械船（サービスモジュール）＋SPSエンジン,S,tri,120000,8K,false,7.5,"18,19",apollo/launch_v2,todo,ヘアライン銀アルミ外板・放熱パネル・下部の大型SPSノズル
-p1_05_cable_tunnel,phase1_launch,外部ケーブルトンネル＆燃料配管ストリップ,A,tri,50000,4K,false,12.0,"19,20,22",apollo/launch_v2,todo,Blender製円筒胴体に縦配列で貼る直線配管とクランプ金具
-p1_06_rcs_pod,phase1_launch,姿勢制御RCSスラスターポッド,B,tri,30000,2K,false,1.2,"19",apollo/launch_v2,todo,4方向小型ノズル付きポッド。Blenderで4基リンク複製
+p1_02_interstage_s1_s2,phase1_launch,段間リング（S-IC/S-II 接続部）,S,tri,100000,8K,false,6.0,"18,19",apollo/launch_v2,done,中空リング形状。内部の縦リブと配管、外側のレトロロケットポッド入り
+p1_03_interstage_s2_s4b,phase1_launch,段間リング（S-II/S-IVB テーパー部）,A,tri,80000,4K,false,5.5,"18,19",apollo/launch_v2,done,円錐台形状の白黒ロールパターン。点検ハッチと小型スラスター付
+p1_04_service_module,phase1_launch,機械船（サービスモジュール）＋SPSエンジン,S,tri,120000,8K,false,7.5,"18,19",apollo/launch_v2,done,ヘアライン銀アルミ外板・放熱パネル・下部の大型SPSノズル
+p1_05_cable_tunnel,phase1_launch,外部ケーブルトンネル＆燃料配管ストリップ,A,tri,50000,4K,false,12.0,"19,20,22",apollo/launch_v2,done,Blender製円筒胴体に縦配列で貼る直線配管とクランプ金具
+p1_06_rcs_pod,phase1_launch,姿勢制御RCSスラスターポッド,B,tri,30000,2K,false,1.2,"19",apollo/launch_v2,done,4方向小型ノズル付きポッド。Blenderで4基リンク複製
 p1_07_hammerhead_crane,phase1_launch,タワー頂上 ハンマーヘッドクレーン,S,tri,100000,8K,false,8.0,"19,22",apollo/launch_v2,todo,既存赤タワー最上部に載せる赤トラス＋黄色の機械室＋フック
 p1_08_swing_arm_crew,phase1_launch,アンビリカル・スイングアーム（上段・搭乗橋）,A,tri,80000,4K,false,4.5,"19,22",apollo/launch_v2,todo,赤トラス橋の先端に白いクリーンルーム。カウントダウンで回転退避
 p1_09_swing_arm_fuel,phase1_launch,アンビリカル・スイングアーム（中・下段燃料用）,A,tri,60000,4K,false,3.5,"19,20,22",apollo/launch_v2,todo,極低温ホースと配管束付き。Blenderで複数段リンク複製

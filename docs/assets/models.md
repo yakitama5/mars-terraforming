@@ -69,7 +69,7 @@
 | [env_savanna_acacia_b.glb](https://drive.google.com/file/d/1oFBklOfTi5cJdbe05VOywklWEr3TeKCI/view) | Drive | — |
 | [env_savanna_acacia_b_hero.glb](https://drive.google.com/file/d/17Dw2Xt-0QJHu8VBRAPa0lmfe3IBKBSEK/view) | Drive | — |
 
-### 発射場（23件）
+### 発射場（28件）
 
 | ファイル | 保管先 | 加工後 |
 | --- | --- | --- |
@@ -96,6 +96,11 @@
 | [s05_tail_service_mast.glb](https://drive.google.com/file/d/1Nc8ii-SDvnr5C83_KG9GTV8WNKpm1Iwt/view) | Drive | — |
 | [s05_water_deluge_manifold.glb](https://drive.google.com/file/d/1ntrP4gsUvNkqLJfuEEnQnfnh5U0lHE7E/view) | Drive | — |
 | [p1_01_s1_fin_fairing.fbx](https://drive.google.com/file/d/1kQFJF0IVUwZGjJCwjFni9kkds70iqb0e/view) | Drive | — |
+| [p1_02_interstage_s1_s2.fbx](https://drive.google.com/file/d/1bKej75u5ITQFFqCbzFv6HfJ0Rk18Sgal/view) | Drive | — |
+| [p1_03_interstage_s2_s4b.fbx](https://drive.google.com/file/d/1ArTRsuei6sLELDZ3UqfbwgPg3pYLqsWI/view) | Drive | — |
+| [p1_04_service_module.fbx](https://drive.google.com/file/d/1_04N2A1V1BFabQt2wS47GoN11yD6VsXT/view) | Drive | — |
+| [p1_05_cable_tunnel.fbx](https://drive.google.com/file/d/1xngKZb10ayn8q0zj4505vZMy-55O8UnI/view) | Drive | — |
+| [p1_06_rcs_pod.fbx](https://drive.google.com/file/d/1xs9jeE9aLnDlAFZqZ58Okp2kVwc3AmXT/view) | Drive | — |
 
 ### 狩猟・古代（15件）
 
