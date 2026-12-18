@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | [ゲーム開発](game/README.md) | [企画](game/game-design.md) ／ [決定と保留](game/decisions.md) | [実装と次の評価](game/TASKS.md) |
 | [OP 制作](opening-previs/README.md) | [決定と保留](opening-previs/decisions.md) ／ [シーン一覧](opening-previs/scenes/README.md) | [制作と次の検品](opening-previs/TASKS.md) |
-| [Assets](assets/README.md) | [モデル一覧](assets/models.md) ／ [YAML](assets/models.yaml) ／ [絵コンテ](opening-previs/storyboard-v4/README.md) | [保管と復元の確認](assets/TASKS.md) |
+| [Assets](assets/README.md) | [モデル一覧](assets/models.md) ／ [YAML](assets/models.yaml) ／ [絵コンテ v5](opening-previs/storyboard-v5/README.md) ／ [v4](opening-previs/storyboard-v4/README.md) | [保管と復元の確認](assets/TASKS.md) |
 
 決定事項には採用日・理由・対象版を残し、進捗には次の作業と完了条件、検証記録へのリンクを置く。古い判断の調査には [セッション履歴](archive/README.md) を使う。
 
