@@ -116,7 +116,7 @@
 | [char_mammoth.glb](https://drive.google.com/file/d/1CpavZhRMfZhlenZPorjCdyV-2uk98zhT/view) | Drive | — |
 | [prop_prehistoric_spear.glb](https://drive.google.com/file/d/1eayqXfL0Rb58HInoPbCaWdslNlbVrCOH/view) | Drive | — |
 
-### 宇宙機・ロケット（15件）
+### 宇宙機・ロケット（19件）
 
 | ファイル | 保管先 | 加工後 |
 | --- | --- | --- |
@@ -135,6 +135,10 @@
 | [ship_apollo_lm.glb](https://drive.google.com/file/d/1VJ_ve_bivwImUK42XokkBp5wpHyUD0fA/view) | Drive | — |
 | [ship_aurora_36m.glb](https://drive.google.com/file/d/1CHaDmiI29ISDnkXtnEzBP4wssLd3lfI2/view) | Drive | — |
 | [ship_aurora_cockpit_detail.glb](https://drive.google.com/file/d/1c56nGOfq9lp54DB95fKHVfUXceFl599k/view) | Drive | — |
+| [ship_s06_csm_8k.fbx](https://drive.google.com/file/d/1UVz66oxiYBJhnmc8ytkagpjWfR30qNlZ/view) | Drive | — |
+| [ship_s06_csm_8k_connected.blend](https://drive.google.com/file/d/1lQFDVgWk47URZDXPNT6nkj4LSxHuwYQL/view) | Drive | — |
+| [ship_s06_lm_8k.fbx](https://drive.google.com/file/d/1J1i6LokgevVGQ4ZPB4a9ptmG_evI6Nu-/view) | Drive | — |
+| [ship_s06_lm_8k_connected.blend](https://drive.google.com/file/d/1IqbBJtkdgLxAyLUl5OWOhCxJQldNuiTb/view) | Drive | — |
 
 ### 工房（25件）
 

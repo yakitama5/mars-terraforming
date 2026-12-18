@@ -9,3 +9,4 @@
 | 3 | [検証記録と採用 v2 マスター](s03_hunt_moon_sea/review.md) |
 | 4 | [検証記録と採用 v40_11 マスター](s04_workshop_to_pad/review.md#21-承認済み鉛筆動作を反映した全尺マスター) |
 | 5 | [Step B 試写 b05・b01](s05_step_b/review.md) ／ [Step A の検証記録](s05_step_a/review.md) ／ [r100 比較ボード](s05_step_a/r100/compare_board.png) ／ [旧4カットの検証履歴](https://github.com/yakitama5/mars-terraforming/blob/1c67431/docs/opening-previs/v4-qa/s05_launch_multicut/review.md) |
+| 6 | [検証記録・承認済み参照画像](s06_step_a/review.md) ／ Tripo v01 の6方向画像 [CSM](s06_step_a/tripo_v01/csm.png)・[LM](s06_step_a/tripo_v01/lm.png) ／ r03 の [比較ボード](s06_step_a/r03/compare_board.png)・[機体全景](s06_step_a/model_r03/assembly.png) |

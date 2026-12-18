@@ -10,12 +10,53 @@
 
 | 対象 | 入口 |
 | --- | --- |
-| 現行の Tripo / Blender 素材 | [Drive からの取得・配置](#tripo--blender-用モデル一式google-drive-の写し最優先の取得元) ／ [SHA-256 台帳](tripo_blender.sha256)（102件） |
+| 現行の Tripo / Blender 素材 | [Drive からの取得・配置](#tripo--blender-用モデル一式google-drive-の写し最優先の取得元) ／ [SHA-256 台帳](tripo_blender.sha256) |
 | Scene 1〜3 の共通・追加素材 ZIP | [新しい作業場所で復元する](#新しい作業場所で復元する) ／ [両 ZIP の展開後の SHA-256 台帳](render-inputs-v4.sha256) |
 | Scene 4 の採用動画・Scene 5 への接続 | [Scene 4 採用版と Scene 5 の引継ぎ](#scene-4-採用版と-scene-5-の引継ぎ2026-12-11) |
 | Scene 5 の r100 用素材 | [Step A 追加素材](#scene-5-step-a-追加素材tripo-max-8k-fbx--衛星地球画像2026-12-16) ／ [r100 検証](v4-qa/s05_step_a/review.md) |
+| Scene 6 の機体 | [Tripo Max の FBX と生成履歴](#scene-6-の機体-v01) |
+| Scene 6 Step A r03 | [機体と静止画の再現](v4-qa/s06_step_a/review.md#ローカルでの再現) ／ [F24 の月面色と標高](#scene-6-f24-の月面色と標高) |
 
 以下の改訂日付きの記録は各時点の構成と照合結果。復元後は使用する作業版の台帳をリポジトリのルートで照合する。
+
+## Scene 6 の機体 v01
+
+2026-12-18、[承認済みの参照画像](v4-qa/s06_step_a/review.md#再制作用の参照画像) から Tripo Max で制作（Tripo 利用規約に準拠）。Blender 向けにテクスチャを埋め込んだ FBX を原本のまま保管。[モデル一覧](../assets/models.md) から個別に取得し、`tools/previs_onecut/assets/tripo_blender/` へ置いて [SHA-256](tripo_blender.sha256) を照合する。台帳の task と model は FBX 書き出し元の PBR 工程を指す。
+
+Step A の組み込み用には同じ保管先の [CSM 調整版](https://drive.google.com/file/d/1lQFDVgWk47URZDXPNT6nkj4LSxHuwYQL/view?usp=drivesdk)（`ship_s06_csm_8k_connected.blend`）と [LM 調整版](https://drive.google.com/file/d/1IqbBJtkdgLxAyLUl5OWOhCxJQldNuiTb/view?usp=drivesdk)（`ship_s06_lm_8k_connected.blend`）を使う。各ファイルは4種類のテクスチャを内蔵。変更したのは本体から離れていた小部品の位置のみ。[形状の確認事項](v4-qa/s06_step_a/review.md#tripo-max-v01-のモデル確認)
+
+| FBX | PBR | 書き出し（task / export） |
+| --- | --- | --- |
+| `ship_s06_csm_8k.fbx`（21,376,748 バイト） | task `01a2874f-a310-768e-ae93-ef666118ca15`、model `01a28750-f0b6-7863-b08e-fe11d6e0b4f6` | `01a28751-f9af-7bbd-840c-1f75c76b980c` / `01a28752-2b26-7a5e-90a0-8ed16917c395` |
+| `ship_s06_lm_8k.fbx`（20,542,764 バイト） | task `01a28758-f7bb-7d45-a050-8f912f694218`、model `01a28759-d359-704d-b6e5-cd7404726feb` | `01a2875a-b50b-7d94-940c-953b31c68a7f` / `01a2875a-f499-7381-a6dc-0b8e72b936c9` |
+
+| 機体 | HD v3.5 形状（task / model） | 8K テクスチャ（task / model） |
+| --- | --- | --- |
+| CSM | `01a28749-d2cb-7673-945f-e6e542c07ed9` / `01a2874a-b8bc-73bc-a47e-fd0984b8fe7d` | `01a2874b-e709-7807-a15e-f675eb28b242` / `01a2874e-4a85-7760-ae8b-4a3ea68ec647` |
+| LM | `01a28753-6a85-7296-a69e-899e338fe75e` / `01a28754-f26c-7f34-a6bc-6b9465921b21` | `01a28755-c925-7df0-8ff3-19ae427c708e` / `01a28757-f8ac-7be4-a56f-dd88fbdfd1b3` |
+
+## Scene 6 F24 の月面色と標高
+
+2026-12-18 の Step A は [NASA SVS「CGI Moon Kit」#4720](https://science.nasa.gov/svs/cgi-moon-kit/)（Ernie Wright / USRA、LRO の LROC・LOLA データ）を使用。色は Scene 3・4 と共通の 4096 × 2048、標高は近景用の 5760 × 2880（浮動小数点、1度あたり16画素）。[月面の生成処理](../../tools/previs_onecut/v4/s06_moon.py) で一部を投影し、[絵コンテ F24](storyboard-v4/part3_frames/frame_24_zoomout_rocket_moon.png) に合わせて起伏を強調し、大型クレーター、月の海、月縁の暖色を加えた。地形は演出用。NASA の素材は米国では原則として著作権保護の対象外。[NASA の利用条件](https://www.nasa.gov/nasa-brand-center/images-and-media/) に従って提供元を明記し、NASA の推奨・公認を示唆しない。第三者の権利表示がある素材は別途確認する。
+
+リポジトリのルートから次を実行し、SHA-256 が2件とも一致してから描画する。既存ファイルは上書きしない。月面用の実行環境は Forma CLI 0.4.2、bpy 4.5.18、NumPy 1.26.4、SciPy 1.17.1、Pillow 13.0.0 でローカル描画を確認した。Forma は PATH 上に置く。
+
+```bash
+export V4_ENV_CACHE="${V4_ENV_CACHE:-$PWD/.previs_colab_dist/s06_step_a}"
+(
+  set -e
+  mkdir -p "$V4_ENV_CACHE/nasa"
+  cd "$V4_ENV_CACHE/nasa"
+  base="https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720"
+  for file in lroc_color_poles_4k.tif ldem_16.tif; do
+    test -f "$file" || curl -fLSs "$base/$file" -o "$file"
+  done
+  shasum -a 256 -c - <<'SHA256'
+918649a7f8ed2f1329b2cd95bb0d25483befdcb60ae1a66db681a637cc21344f  lroc_color_poles_4k.tif
+1ea42bf44f7e9d694f79c3afa7145f97fbf06cc67372067d9fe73dce43bad796  ldem_16.tif
+SHA256
+)
+```
 
 ## Scene 4 採用版と Scene 5 の引継ぎ（2026-12-11）
 

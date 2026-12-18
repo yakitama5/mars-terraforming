@@ -2,6 +2,11 @@
 
 [素材トップ](README.md) ／ [OP の進捗](../opening-previs/TASKS.md)
 
+## 2026-12-18 の Scene 6 機体 v01
+
+- [x] [CSM・LM の FBX 原本と Blender 調整版](../opening-previs/render-inputs.md#scene-6-の機体-v01) を Drive の `tripo_blender` に保存し、親フォルダ・サイズ・SHA-256 を照合。[台帳](models.yaml) は130件、ローカルの SHA-256 一覧は106件すべて一致。
+- [ ] 組み込み時に [両機の接触と境界辺、LM の脚の非対称性](../opening-previs/v4-qa/s06_step_a/review.md#tripo-max-v01-のモデル確認) を再確認する。
+
 ## 2026-12-18 の Scene 2 復元
 
 - [x] [追加 ZIP と GLB 4点](../opening-previs/render-inputs.md#scene-2-追加モデルの復元2026-12-18) を復元し、元の SHA-256 と照合。ローカルの現行一覧102件と v4 一覧36件も全件一致。

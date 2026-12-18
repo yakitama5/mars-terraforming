@@ -12,7 +12,7 @@
 | OP の加工済みモデル | [3Dモデル](https://drive.google.com/drive/folders/1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6) → [tripo_blender](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7) ／ [s02_mammoth](https://drive.google.com/drive/folders/1Qc_biysD12PB_bX_kcRP1cnK3OuQwwiQ)。[復元手順とライセンス](../opening-previs/render-inputs.md) に従う。 |
 | Scene 5 の加工前素材 | [原本](https://drive.google.com/drive/folders/13Rhbe-YFGkG7qjyujwdW2RwMRf5gnn51) → [ZIP](https://drive.google.com/drive/folders/1rcdUuO9_K46Ql_hcwEMyv7NA7UoY1XWX) ／ [FBX と付属画像](https://drive.google.com/drive/folders/1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt)。[ファイル別の照合表](../opening-previs/s05-tripo/sources.tsv) から取得する。 |
 
-2026-12-18 の Drive 控えは [モデル台帳（126件）](https://drive.google.com/file/d/13w4JONV99L_DYAW5DNqbdY2AgPYMDhnX/view) と [SHA-256 一覧（付属ファイルを含む102件）](https://drive.google.com/file/d/1LpAzWgcz0sDeTkoz2eC23V2Cdh6gSDCT/view)。Git の台帳を優先する。
+Scene 6 の [FBX 原本と Blender 調整版](../opening-previs/render-inputs.md#scene-6-の機体-v01) を追加する前の 2026-12-18 の Drive 控えは [モデル台帳（126件）](https://drive.google.com/file/d/13w4JONV99L_DYAW5DNqbdY2AgPYMDhnX/view) と [SHA-256 一覧（付属ファイルを含む102件）](https://drive.google.com/file/d/1LpAzWgcz0sDeTkoz2eC23V2Cdh6gSDCT/view)。Git の台帳を優先する。
 
 ## 絵コンテと映像
 

@@ -11,6 +11,10 @@
 - Scene 4 から Scene 5 へはハードカット。Scene 5 は独立6セットで17.5秒。
 - 尺は各シーンの演出に合わせて決め、全編や各シーンの尺を事前に固定しない。[spec.py](../../tools/previs_onecut/v4/spec.py) の時刻は暫定値で、制約として扱わない。（2026-12-18 確認。以前の「全編の尺を維持する」方針は廃止）
 
+## Scene 6 の機体
+
+2026-12-18、[Step A r03 の機体確認](v4-qa/s06_step_a/review.md#r03-の機体) を経て、ユーザーが CSM と LM の両方を Tripo Max 8K で再制作すると決定した。r03 の造形は比較用に残す。同日、ユーザーが [F23 を基にした参照画像 v01](v4-qa/s06_step_a/review.md#再制作用の参照画像) を両機とも承認。生成したモデルの採用は別途判断する。
+
 ## 制作ルール
 
 - [描画](../../.agents/skills/previs-colab-render/SKILL.md)・[動作検品](../../.agents/skills/previs-motion-qa/SKILL.md)・[納品](../../.agents/skills/previs-scene-handoff/SKILL.md) は作業に応じて参照。[素材台帳](render-inputs.md) は復元・更新時に使用。
@@ -18,4 +22,4 @@
 
 ## 未決定
 
-- Scene 6〜8 の映像化は検討中。絵コンテ上の構成は [Part 3](storyboard-v4/part3_orbit_moon_finale.md) にある。
+- Scene 6 は新モデルでの構図が未確定。Scene 7〜8 の映像化は検討中。絵コンテ上の構成は [Part 3](storyboard-v4/part3_orbit_moon_finale.md) にある。
