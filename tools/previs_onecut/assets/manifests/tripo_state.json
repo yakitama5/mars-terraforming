@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-18T23:10:00+09:00",
+  "master_csv": "tools/previs_onecut/assets/manifests/dearmars_assets_master.csv",
+  "output_root": "tools/previs_onecut/assets/tripo_v2",
+  "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+  "assets": {
+    "p1_01_s1_fin_fairing": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "apollo/launch_v2",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_01_s1_fin_fairing.fbx",
+      "sha256": "b0f01ac6309906350acb6e418a4225f2fecda1dff4e2297db00d671e60872471",
+      "bytes": 14638988,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1kQFJF0IVUwZGjJCwjFni9kkds70iqb0e",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p1_01_s1_fin_fairing_ref.jpg",
+      "started_at": "2026-12-18T13:54:24Z",
+      "completed_at": "2026-12-18T14:09:15Z",
+      "fbx_verification": {
+        "embedded_textures": [
+          {"name": "p1_01_s1_fin_fairing_basecolor.jpg", "resolution": "8192x8192"},
+          {"name": "p1_01_s1_fin_fairing_normal.jpg", "resolution": "4096x4096"},
+          {"name": "p1_01_s1_fin_fairing_metallic.jpg", "resolution": "4096x4096"},
+          {"name": "p1_01_s1_fin_fairing_roughness.jpg", "resolution": "4096x4096"}
+        ],
+        "pbr_complete": true
+      },
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p1_01_s1_fin_fairing-mesh-v1",
+          "task_id": "01a2896e-b5c6-7abb-b03a-d1b7fe173fe4",
+          "model_id": "01a2896f-fd22-773f-b5f8-1ca8573705df",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 100000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success",
+          "review": "PASS",
+          "create_time": "2026-12-18T13:54:24.484Z",
+          "finish_time": "2026-12-18T13:55:47.619Z"
+        },
+        "texture_v40_attempt": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p1_01_s1_fin_fairing-tex8k-v1",
+          "task_id": "01a28970-f296-7572-b251-fdd933ab9f8a",
+          "source_model_id": "01a2896f-fd22-773f-b5f8-1ca8573705df",
+          "model_id": "01a28973-2dac-7bcc-ae5b-c29ed57cecc6",
+          "params": {
+            "texture_quality": "extreme",
+            "texture_mode": "traditional",
+            "delight": true
+          },
+          "status": "success",
+          "note": "Exported FBX had 8192x8192 BaseColor only (no PBR maps), and tripo_generate_pbr failed on Texture 4.0 S-v1.0-20261209.",
+          "create_time": "2026-12-18T13:56:50.545Z",
+          "finish_time": "2026-12-18T13:59:16.653Z"
+        },
+        "pbr_v40_attempt": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p1_01_s1_fin_fairing-pbr-v1",
+          "task_id": "01a28974-5a4a-744b-ad2f-204ba7e2c836",
+          "source_model_id": "01a28973-2dac-7bcc-ae5b-c29ed57cecc6",
+          "status": "fail",
+          "create_time": "2026-12-18T14:00:33.683Z",
+          "finish_time": "2026-12-18T14:01:05.136Z"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p1_01_s1_fin_fairing-tex8k-v35-v1",
+          "task_id": "01a28976-9aa1-71a8-94e0-6f2f29d49959",
+          "source_model_id": "01a2896f-fd22-773f-b5f8-1ca8573705df",
+          "model_id": "01a28978-9787-717a-b83f-0afda24ea4cc",
+          "params": {
+            "texture_quality": "extreme",
+            "delight": true
+          },
+          "status": "success",
+          "review": "PASS",
+          "create_time": "2026-12-18T14:03:01.254Z",
+          "finish_time": "2026-12-18T14:05:11.431Z"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p1_01_s1_fin_fairing-pbr-v35-v1",
+          "task_id": "01a28979-716a-780d-9844-2a6b7da4bf77",
+          "source_model_id": "01a28978-9787-717a-b83f-0afda24ea4cc",
+          "model_id": "01a2897a-835f-70b0-9b44-63f3d86e1ab5",
+          "status": "success",
+          "review": "PASS",
+          "create_time": "2026-12-18T14:06:07.281Z",
+          "finish_time": "2026-12-18T14:07:17.343Z"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p1_01_s1_fin_fairing-export8k-pbr-v1",
+          "task_id": "01a2897b-a4c4-73c4-ae78-13a7b344cd1c",
+          "export_id": "01a2897b-d501-713a-a11a-1d65b4679021",
+          "source_model_id": "01a2897a-835f-70b0-9b44-63f3d86e1ab5",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 8192
+          },
+          "status": "success",
+          "create_time": "2026-12-18T14:08:31.492Z",
+          "finish_time": "2026-12-18T14:08:43.777Z"
+        }
+      }
+    }
+  }
+}

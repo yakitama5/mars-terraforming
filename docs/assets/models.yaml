@@ -451,6 +451,15 @@ opening:
       drive_id: "1ntrP4gsUvNkqLJfuEEnQnfnh5U0lHE7E"
       drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
       bytes: 34280100
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_01_s1_fin_fairing.fbx"
+      storage: "drive"
+      sha256: "b0f01ac6309906350acb6e418a4225f2fecda1dff4e2297db00d671e60872471"
+      drive_id: "1kQFJF0IVUwZGjJCwjFni9kkds70iqb0e"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 14638988
+      tripo_model_id: "01a2897a-835f-70b0-9b44-63f3d86e1ab5"
+      tripo_task_id: "01a2897b-a4c4-73c4-ae78-13a7b344cd1c"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_01_s1_fin_fairing_ref.jpg"]
   prehistoric:
     - path: "tools/previs_onecut/assets/s02_mammoth/anim_mammoth_s02_anatomical_run.glb"
       storage: "git"
@@ -970,3 +979,8 @@ reference_images:
     bytes: 1213602
     models: []
     note: "Scene 7 F27 ヘルメット v01（Tripo 制作待ち）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_01_s1_fin_fairing_ref.jpg"
+    sha256: "89d52edde7f66a09b12f408a4956fd49116303fd4dfb5bedd0ecb4a60e4f2edf"
+    bytes: 357753
+    models: ["p1_01_s1_fin_fairing.fbx"]
+    note: "v5 Phase 1 第1段 尾翼＆エンジンフェアリング（Tripo v2 8K PBR）"

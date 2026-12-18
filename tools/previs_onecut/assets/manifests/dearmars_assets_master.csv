@@ -1,0 +1,80 @@
+id,phase,asset_name,rank,mesh_type,face_limit,texture_res,auto_rig,target_size_m,storyboard_refs,output_subdir,status,generation_notes
+p1_01_s1_fin_fairing,phase1_launch,第1段 尾翼＆エンジンフェアリング,S,tri,100000,8K,false,6.5,"19,21,23",apollo/launch_v2,done,1基を高精細生成しBlenderで4方向リンク複製。白黒耐熱パネル・リベット・煤汚れ
+p1_02_interstage_s1_s2,phase1_launch,段間リング（S-IC/S-II 接続部）,S,tri,100000,8K,false,6.0,"18,19",apollo/launch_v2,todo,中空リング形状。内部の縦リブと配管、外側のレトロロケットポッド入り
+p1_03_interstage_s2_s4b,phase1_launch,段間リング（S-II/S-IVB テーパー部）,A,tri,80000,4K,false,5.5,"18,19",apollo/launch_v2,todo,円錐台形状の白黒ロールパターン。点検ハッチと小型スラスター付
+p1_04_service_module,phase1_launch,機械船（サービスモジュール）＋SPSエンジン,S,tri,120000,8K,false,7.5,"18,19",apollo/launch_v2,todo,ヘアライン銀アルミ外板・放熱パネル・下部の大型SPSノズル
+p1_05_cable_tunnel,phase1_launch,外部ケーブルトンネル＆燃料配管ストリップ,A,tri,50000,4K,false,12.0,"19,20,22",apollo/launch_v2,todo,Blender製円筒胴体に縦配列で貼る直線配管とクランプ金具
+p1_06_rcs_pod,phase1_launch,姿勢制御RCSスラスターポッド,B,tri,30000,2K,false,1.2,"19",apollo/launch_v2,todo,4方向小型ノズル付きポッド。Blenderで4基リンク複製
+p1_07_hammerhead_crane,phase1_launch,タワー頂上 ハンマーヘッドクレーン,S,tri,100000,8K,false,8.0,"19,22",apollo/launch_v2,todo,既存赤タワー最上部に載せる赤トラス＋黄色の機械室＋フック
+p1_08_swing_arm_crew,phase1_launch,アンビリカル・スイングアーム（上段・搭乗橋）,A,tri,80000,4K,false,4.5,"19,22",apollo/launch_v2,todo,赤トラス橋の先端に白いクリーンルーム。カウントダウンで回転退避
+p1_09_swing_arm_fuel,phase1_launch,アンビリカル・スイングアーム（中・下段燃料用）,A,tri,60000,4K,false,3.5,"19,20,22",apollo/launch_v2,todo,極低温ホースと配管束付き。Blenderで複数段リンク複製
+p1_10_mlp_side_deck,phase1_launch,移動式発射台（MLP）側面トラス＆配管デッキ,A,tri,80000,4K,false,7.5,"19,21",apollo/launch_v2,todo,重厚グレー鋼板・歩道手すり・ハシゴ・配管マニホールド
+p1_11_crawler_track,phase1_launch,クローラー・トランスポーター 履帯ユニット,S,tri,100000,8K,false,3.5,"19,20",apollo/launch_v2,todo,巨大な2連キャタピラ1組。Blenderで4隅にリンク複製
+p1_12_pad_rail_tray,phase1_launch,発射台レール＆ケーブルトレイ,B,tri,40000,2K,false,6.0,"20",apollo/launch_v2,todo,Beat3回り込み時の手前前ボケ用。延長リンク複製前提
+p1_13_pipe_rack_valves,phase1_launch,大型配管ラック＆バルブ群,B,tri,50000,2K,false,3.0,"20",apollo/launch_v2,todo,発射台足元の地上情報量アップ用
+p1_14_transformer_a,phase1_launch,高圧変圧器ボックスA,B,tri,30000,2K,false,2.5,"20",apollo/launch_v2,todo,工業用グレー塗装・放熱フィン・警告ディテール
+p1_15_control_box_b,phase1_launch,発射場制御盤ボックスB,B,tri,30000,2K,false,2.0,"20",apollo/launch_v2,todo,コンジット配管付き屋外制御盤
+p1_16_lightning_mast,phase1_launch,避雷塔（ライトニングマスト）,B,tri,30000,2K,false,35.0,"19",apollo/launch_v2,todo,引き画の4隅に置く細身ラティス鉄塔
+p1_17_water_tower,phase1_launch,発射場 給水塔,B,tri,30000,2K,false,30.0,"19",apollo/launch_v2,todo,引き画の遠景スケール比較用ランドマーク
+p1_18_lox_tanker_truck,phase1_launch,支援車両：LOX大型タンクローリー,B,tri,40000,2K,false,3.5,"19",apollo/launch_v2,todo,1960年代NASA仕様の白い極低温タンク車
+p1_19_mobile_crane,phase1_launch,支援車両：大型クレーン車,B,tri,40000,2K,false,4.5,"19",apollo/launch_v2,todo,1960年代工業用イエロー／グレーの移動式クレーン
+p1_20_nasa_van,phase1_launch,支援車両：NASA機材バン,B,tri,30000,2K,false,2.2,"19",apollo/launch_v2,todo,1960年代アメリカンバン。白ベースに青ライン
+p1_21_nasa_pickup,phase1_launch,支援車両：NASAピックアップトラック,B,tri,30000,2K,false,2.0,"19",apollo/launch_v2,todo,1960年代ピックアップ。荷台に機材ケース
+p1_22_guardrail_fence,phase1_launch,工業用ガードレール・安全フェンス＆標識,B,tri,20000,1K,false,1.5,"19,20",apollo/launch_v2,todo,地面との接地感を作る直線モジュール
+p1_23_drafting_table,phase1_launch,木製ドラフティングテーブル（製図机）,A,tri,80000,4K,false,1.1,"14,15,16,18",apollo/workshop,todo,重厚な1960年代ヴィンテージ木製製図机。天板の設計図紙自体はBlender側で切替
+p1_24_bankers_lamp,phase1_launch,バンカーズランプ（緑ガラスシェード）,A,tri,50000,4K,false,0.4,"14,15,16",apollo/workshop,todo,真鍮ベース＋緑シェード（ガラス透過はBlender側で微調整）
+p1_25_t_square,phase1_launch,製図道具：T定規,B,tri,30000,4K,false,0.7,"15,16,17,18",apollo/workshop,todo,木製＋真鍮エッジのヴィンテージT定規
+p1_26_set_square,phase1_launch,製図道具：三角定規,B,tri,25000,4K,false,0.3,"15,16,17,18",apollo/workshop,todo,目盛り入り透明／黄ばみアクリル風（透過はBlender調整可）
+p1_27_brass_compass,phase1_launch,製図道具：真鍮コンパス,B,tri,35000,4K,false,0.2,"15,16,17,18",apollo/workshop,todo,精巧な金属ネジ付き真鍮製コンパス。Beat1隅のアップ耐性重視
+p1_28_desk_model_v2,phase1_launch,卓上ロケット模型（V-2風）,B,tri,50000,2K,false,0.45,"14,15",apollo/workshop,todo,窓辺に置く白黒チェック模様の金属スケール模型
+p1_29_desk_model_saturn,phase1_launch,卓上ロケット模型（サターンV風）,B,tri,50000,2K,false,0.6,"14,15",apollo/workshop,todo,木製台座付きミニチュア模型
+p1_30_vintage_bookshelf,phase1_launch,アンティーク書棚,B,tri,40000,2K,false,2.1,"14,15",apollo/workshop,todo,ダークウッドの本棚
+p1_31_stacked_books,phase1_launch,積まれた専門書束,B,tri,30000,2K,false,0.35,"14,15",apollo/workshop,todo,革装丁・ハードカバー工学書の山
+p1_32_blueprint_rolls,phase1_launch,丸めた設計図ロール束,B,tri,30000,2K,false,0.7,"14,15",apollo/workshop,todo,クリーム色の巻いた図面を数本束ねた状態
+p2_01_lm_ascent_stage,phase2_lunar,月面着陸船（LM）上昇段キャビン,S,tri,200000,8K,false,3.8,"25",lunar,todo,多面体装甲・三角窓枠・小型RCSスラスター群を単体高精細生成
+p2_02_lm_descent_stage,phase2_lunar,月面着陸船（LM）下降段（金箔本体）,S,tri,200000,8K,false,3.2,"25",lunar,todo,シワシワの金箔カプトン膜の法線・メタリック質感を最優先
+p2_03_lm_landing_leg,phase2_lunar,月面着陸船（LM）着陸脚＆皿（プローブ付）,S,tri,80000,4K,false,3.5,"25",lunar,todo,1本を高精細生成しBlenderで4方向リンク複製。金箔巻きの脚柱と円盤フットパッド
+p2_04_lm_ladder_porch,phase2_lunar,月面着陸船（LM）はしご＆前面ポーチ,A,tri,50000,4K,false,3.2,"25",lunar,todo,細い踏桟と手すりが潰れないよう単体生成
+p2_05_lm_antennas,phase2_lunar,月面着陸船（LM）上部パラボラ＆Sバンドアンテナ,A,tri,60000,4K,false,1.8,"25",lunar,todo,Sバンド円盤アンテナ・レーダー皿の精密シルエット
+p2_06_lunar_astronaut,phase2_lunar,月面EVA宇宙飛行士（PLSS・オーバーブーツ装備）,S,quad,80000,8K,true,1.85,"25,26",lunar,todo,Aポーズ/Tポーズ生成。巨大な背負いPLSS・月面ブーツ・膝下レゴリス汚れ。リグ対応Quad
+p2_07_hero_helmet_shell,phase2_lunar,超アップ専用：ヘルメット外殻＆シェルドーム枠,S,tri,150000,8K,false,0.4,"26",lunar,todo,26番バイザー超ドアップ用。金色バイザー曲面ガラス自体はBlenderで真球作成するため外殻・ロック環・サンシェード枠のみ精細生成
+p2_08_lunar_flag,phase2_lunar,月面用星条旗（L字横棒ポール＋硬く張った布）,S,quad,40000,4K,false,2.4,"24,25",lunar,todo,上辺L字横棒で無風でも横に張った星条旗とアルミポール。Beat7の影キャスター兼Beat8主役
+p2_09_lunar_boulder_l1,phase2_lunar,月面ボルダー（大型・角張り岩1）,B,tri,60000,4K,false,1.8,"24,25",lunar,todo,鋭利なエッジとクレーター状の小穴がある灰色玄武岩
+p2_10_lunar_boulder_l2,phase2_lunar,月面ボルダー（大型・扁平岩2）,B,tri,50000,4K,false,1.4,"24,25",lunar,todo,鋭い影を落とす低平な月面岩塊
+p2_11_lunar_boulder_m1,phase2_lunar,月面ボルダー（中型岩1）,B,tri,40000,2K,false,0.7,"24,25",lunar,todo,散布複製用の中型角礫岩
+p2_12_lunar_boulder_m2,phase2_lunar,月面ボルダー（中型岩2）,B,tri,40000,2K,false,0.5,"24,25",lunar,todo,散布複製用の中型角礫岩バリエーション
+p2_13_lunar_rocks_small,phase2_lunar,月面砕石クラスタ（小石群）,B,tri,30000,2K,false,0.3,"24,25",lunar,todo,Beat7のレゴリス近接周囲に散らす小石セット
+p2_14_alsep_station,phase2_lunar,月面科学観測装置（ALSEP中央局＆アンテナ）,B,tri,50000,2K,false,1.1,"25",lunar,todo,背景アクセント用の三脚観測器・太陽電池・アンテナ
+p2_15_laser_reflector,phase2_lunar,月面レーザー反射鏡パネル,B,tri,40000,2K,false,0.6,"25",lunar,todo,格子状ミラーの小型科学装置
+p2_16_chest_camera_tools,phase2_lunar,月面ハッセルブラッド胸部カメラ＆採取ツール,B,tri,30000,2K,false,0.3,"25",lunar,todo,飛行士の胸ブラケット用銀色カメラとスコップ
+p3_01_aurora_cockpit_hull,phase3_aurora,AURORA 船首コックピット外殻,S,tri,250000,8K,false,6.0,"27,28",aurora,todo,27番超ドアップ主役。耐候塗装の白外板・リベット・手すり・窓枠。窓ガラス自体はBlenderで別作成
+p3_02_aurora_seat,phase3_aurora,AURORA コックピット座席,A,tri,60000,4K,false,1.3,"27",aurora,todo,近未来エルゴノミクス仕様の宇宙船パイロットシート
+p3_03_aurora_console,phase3_aurora,AURORA 近未来コンソール＆計器盤,A,tri,100000,4K,false,2.5,"27",aurora,todo,窓越しに見える計器・スイッチ群（シアン発光面はBlenderで重ねる）
+p3_04_aurora_pilot,phase3_aurora,AURORA パイロット宇宙飛行士,S,quad,60000,4K,true,1.8,"27,28",aurora,todo,アポロより洗練された近未来白EVAスーツ。金色バイザー継承・リグ対応Quad
+p3_05_aurora_hab_a,phase3_aurora,中央居住モジュールA（円筒ハッチ付）,S,tri,150000,8K,false,8.0,"02,28,29,30",aurora,todo,28番Fly-past主役。リブ補強・船外手すり・微小隕石バンパー・焼き色ウェザリング
+p3_06_aurora_hab_b,phase3_aurora,中央居住モジュールB（観測窓・配管付）,S,tri,150000,8K,false,8.0,"02,28,29,30",aurora,todo,Aと連結する別デザイン円筒モジュール
+p3_07_docking_ring,phase3_aurora,エアロック＆ドッキングリング接続部,A,tri,80000,4K,false,4.5,"28,29,30",aurora,todo,モジュール間の継ぎ目に複数リンク複製する精密結合リング
+p3_08_truss_backbone,phase3_aurora,中央トラス構造フレーム（バックボーン）,A,tri,80000,4K,false,6.0,"02,29,30",aurora,todo,細いトラスが抜ける1ユニット分。Blenderで直列リンク複製
+p3_09_solar_wing,phase3_aurora,大型展開式ソーラーパネルアレイ（1翼）,S,tri,80000,4K,false,14.0,"02,28,29,30,31",aurora,todo,展開ヒンジ・支持トラス・深青太陽電池セル。4〜6方向へリンク複製
+p3_10_radiator_panel,phase3_aurora,放熱ラジエーターパネル＆支持アーム,A,tri,50000,2K,false,8.0,"29,30",aurora,todo,白銀の薄型放熱翼。ソーラーと直交配置
+p3_11_propellant_tank_a,phase3_aurora,外部推進剤タンククラスタ（球形＋配管）,A,tri,100000,4K,false,5.0,"02,29,30",aurora,todo,銀・白の球形タンク群と断熱パイプ
+p3_12_propellant_tank_b,phase3_aurora,外部推進剤タンククラスタ（円筒＋枠）,A,tri,100000,4K,false,7.0,"02,29,30",aurora,todo,円筒タンクとトラス固定枠
+p3_13_aft_gold_foil_ring,phase3_aurora,後部推進セクション 断熱金箔リング＆マウント,S,tri,150000,8K,false,6.0,"02,29,30",aurora,todo,絵コンテにある後部の金箔ラップ構造・配管束を忠実再現
+p3_14_main_engine_nozzle,phase3_aurora,核熱／大型推進エンジンノズル,S,tri,120000,8K,false,4.0,"02,29,30",aurora,todo,1基を高精細生成しBlenderで3〜4基リンク複製。再生冷却管ディテール重視
+p3_15_aurora_rcs_block,phase3_aurora,船外RCS姿勢制御スラスターブロック,B,tri,40000,2K,false,1.0,"28,29,30",aurora,todo,船体各所へ配置する小型姿勢制御ノズル群
+p3_16_high_gain_dish,phase3_aurora,高利得パラボラ通信アンテナ,A,tri,60000,4K,false,3.0,"28,29,30",aurora,todo,メッシュ状パラボラ皿＋支持ジンバル
+p3_17_sensor_mast,phase3_aurora,船外センサー＆航法マスト,A,tri,50000,4K,false,3.5,"28,29,30",aurora,todo,宇宙空間シルエットに精密感を出すアンテナ塔
+p3_18_robotic_arm,phase3_aurora,船外ロボットアーム（格納状態）,A,tri,60000,2K,false,4.0,"28,29",aurora,todo,居住モジュール側面に沿わせる多関節アーム
+p3_19_pipe_module,phase3_aurora,船外配管＆ジャンクションモジュール,B,tri,50000,2K,false,3.0,"28,29",aurora,todo,船体外壁の密度を底上げする配管ボックス
+p4_01_woolly_mammoth,phase4_prehistoric,ケナガマンモス（ベース素体＋牙）,S,quad,100000,8K,true,3.8,"08,09,10,11",prehistoric,todo,8番腹下くぐり超ドアップ対応。長毛はBlenderのHair/Furで足すため素体＋巨牙＋皮膚質感を重視・リグ対応Quad
+p4_02_hunter_a,phase4_prehistoric,原始人ハンターA（毛皮装備・槍持ち用）,S,quad,60000,4K,true,1.75,"09,10,11",prehistoric,todo,Aポーズ/Tポーズ生成。毛皮マント・腰巻き・リグ対応Quad
+p4_03_hunter_b,phase4_prehistoric,原始人ハンターB（別髪型・毛皮装備）,A,quad,55000,4K,true,1.75,"09,10,11",prehistoric,todo,クローン感回避の体格・衣装違い。リグ対応Quad
+p4_04_hunter_c,phase4_prehistoric,原始人ハンターC（軽量装備・走者）,A,quad,55000,4K,true,1.72,"09,10,11",prehistoric,todo,3人目のバリエーション。リグ対応Quad
+p4_05_stone_spear,phase4_prehistoric,石槍（フリント穂先＋木柄＋革紐）,B,tri,20000,2K,false,2.2,"09,10,11",prehistoric,todo,ハンターの手ボーンに親子付け
+p4_06_stone_axe_pouch,phase4_prehistoric,石製手斧＆革腰袋,B,tri,20000,2K,false,0.45,"09,10,11",prehistoric,todo,腰・手元の装備小道具
+p4_07_acacia_tree_a,phase4_prehistoric,サバンナのアカシアの木A（傘状樹冠）,A,tri,80000,2K,false,9.0,"07,09,10,11",prehistoric,todo,夕景シルエットが映える広がる枝ぶり
+p4_08_acacia_tree_b,phase4_prehistoric,サバンナのアカシアの木B（傾いた幹）,A,tri,60000,2K,false,7.5,"07,09,10,11",prehistoric,todo,中遠景のバリエーション用
+p4_09_savanna_rock_a,phase4_prehistoric,草原の大型岩塊A,B,tri,35000,2K,false,2.5,"08,09,10,11",prehistoric,todo,風化した赤茶〜灰色のサバンナ岩
+p4_10_savanna_rock_b,phase4_prehistoric,草原の中型岩塊B,B,tri,30000,2K,false,1.2,"08,09,10,11",prehistoric,todo,散布用バリエーション
+p4_11_dead_log,phase4_prehistoric,サバンナの枯れ倒木,B,tri,30000,2K,false,3.0,"08,09,10,11",prehistoric,todo,草原の地面アクセント
+p4_12_tall_grass_cluster,phase4_prehistoric,黄金の丈の高い草クラスタ（軽量）,B,quad,5000,1K,false,0.9,"08,09,10,11",prehistoric,todo,Blender Geometry Nodesで数万本散布するため超軽量Quad必須

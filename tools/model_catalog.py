@@ -21,6 +21,7 @@ LABELS = {
     "workshop": "工房", "celestial_bodies": "天体", "other": "その他", "models": "モデル",
 }
 TRIPO = Path("tools/previs_onecut/assets/tripo_blender")
+TRIPO_V2_STATE = ROOT / "tools/previs_onecut/assets/manifests/tripo_state.json"
 MODEL_EXTENSIONS = {".glb", ".gltf", ".fbx", ".obj", ".blend", ".stl", ".usd",
                     ".usda", ".usdc", ".usdz", ".ply", ".dae", ".abc", ".3ds"}
 INTERIOR = {
@@ -45,6 +46,27 @@ def group(path):
     name = path.stem
     if path.parts[0] == "assets":
         return "title", "celestial_bodies" if name == "nasa_bennu" else "spacecraft"
+    if "tripo_v2" in path.parts:
+        subdir = "/".join(path.parts[path.parts.index("tripo_v2") + 1:-1])
+        if subdir == "apollo/launch_v2":
+            return "opening", "launch"
+        if subdir == "apollo/workshop":
+            return "opening", "workshop"
+        if subdir == "lunar":
+            if "astronaut" in name or "helmet" in name:
+                return "opening", "characters"
+            if "boulder" in name or "rocks" in name:
+                return "opening", "environments"
+            return "opening", "spacecraft"
+        if subdir == "aurora":
+            if "pilot" in name:
+                return "opening", "characters"
+            if "seat" in name or "console" in name:
+                return "opening", "cockpit"
+            return "opening", "spacecraft"
+        if subdir == "prehistoric":
+            return "opening", "prehistoric"
+        return "opening", "models"
     is_s05 = name.startswith("s05_") or "forma_s05" in path.parts
     if name.startswith(("anim_", "char_hunter", "char_mammoth", "prop_prehistoric")):
         return "opening", "prehistoric"
@@ -239,6 +261,36 @@ def catalog(drive_ids):
                 "bytes": int(row["bytes"]),
                 "derived_path": (TRIPO / f"s05_{name}.glb").as_posix(),
             })
+
+    if TRIPO_V2_STATE.exists():
+        v2_state = json.loads(TRIPO_V2_STATE.read_text(encoding="utf-8"))
+        for asset_id, entry in sorted(v2_state.get("assets", {}).items()):
+            if entry.get("status") != "done":
+                continue
+            rel_path = Path(entry["output_path"])
+            sha = entry.get("sha256", "")
+            if not re.fullmatch("[0-9a-f]{64}", sha):
+                raise ValueError(f"tripo_v2 の SHA-256 が不正です: {asset_id}")
+            rec = {
+                "path": rel_path.as_posix(),
+                "storage": "drive",
+                "sha256": sha,
+                "drive_id": entry.get("drive_id") or None,
+                "drive_folder_id": entry.get("drive_folder_id") or v2_state.get("drive_folder_id"),
+                "bytes": int(entry["bytes"]),
+            }
+            steps = entry.get("steps", {})
+            final_model_id = (
+                steps.get("rig", {}).get("model_id")
+                or steps.get("pbr", {}).get("model_id")
+                or steps.get("texture", {}).get("model_id")
+                or steps.get("mesh", {}).get("model_id")
+            )
+            if final_model_id:
+                rec["tripo_model_id"] = final_model_id
+            if steps.get("export", {}).get("task_id"):
+                rec["tripo_task_id"] = steps["export"]["task_id"]
+            groups[group(rel_path)].append(rec)
 
     names = defaultdict(int)
     for records in groups.values():

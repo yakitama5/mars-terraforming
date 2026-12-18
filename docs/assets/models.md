@@ -69,7 +69,7 @@
 | [env_savanna_acacia_b.glb](https://drive.google.com/file/d/1oFBklOfTi5cJdbe05VOywklWEr3TeKCI/view) | Drive | — |
 | [env_savanna_acacia_b_hero.glb](https://drive.google.com/file/d/17Dw2Xt-0QJHu8VBRAPa0lmfe3IBKBSEK/view) | Drive | — |
 
-### 発射場（22件）
+### 発射場（23件）
 
 | ファイル | 保管先 | 加工後 |
 | --- | --- | --- |
@@ -95,6 +95,7 @@
 | [s05_searchlight_array.glb](https://drive.google.com/file/d/1Imscx2C6kYWD_-Uusby7wRP4bDUHQETu/view) | Drive | — |
 | [s05_tail_service_mast.glb](https://drive.google.com/file/d/1Nc8ii-SDvnr5C83_KG9GTV8WNKpm1Iwt/view) | Drive | — |
 | [s05_water_deluge_manifold.glb](https://drive.google.com/file/d/1ntrP4gsUvNkqLJfuEEnQnfnh5U0lHE7E/view) | Drive | — |
+| [p1_01_s1_fin_fairing.fbx](https://drive.google.com/file/d/1kQFJF0IVUwZGjJCwjFni9kkds70iqb0e/view) | Drive | — |
 
 ### 狩猟・古代（15件）
 
@@ -187,7 +188,7 @@
 
 ## 参照画像
 
-Tripo に入力した参照画像（30件）。対応は [references.tsv](../opening-previs/tripo-refs/references.tsv) で管理する。
+Tripo に入力した参照画像（31件）。対応は [references.tsv](../opening-previs/tripo-refs/references.tsv) で管理する。
 
 | 画像 | 内容 | 生成したモデル |
 | --- | --- | --- |
@@ -221,3 +222,4 @@ Tripo に入力した参照画像（30件）。対応は [references.tsv](../ope
 | [csm.png](../../docs/opening-previs/v4-qa/s06_step_a/tripo_ref_v01/csm.png) | Scene 6 CSM v01（ユーザー承認済み） | ship_s06_csm_8k.fbx |
 | [lm.png](../../docs/opening-previs/v4-qa/s06_step_a/tripo_ref_v01/lm.png) | Scene 6 LM v01（ユーザー承認済み） | ship_s06_lm_8k.fbx |
 | [helmet.png](../../docs/opening-previs/v4-qa/s07_step_a/tripo_ref_v01/helmet.png) | Scene 7 F27 ヘルメット v01（Tripo 制作待ち） | — |
+| [p1_01_s1_fin_fairing_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_01_s1_fin_fairing_ref.jpg) | v5 Phase 1 第1段 尾翼＆エンジンフェアリング（Tripo v2 8K PBR） | p1_01_s1_fin_fairing.fbx |

@@ -15,7 +15,8 @@ description: Dear Mars OP 用の新規3Dモデルを Tripo Max（HD v3.5 20〜25
 
 2. **工程2: 8K テクスチャ作成（`tripo_texture_model`）**
    - `source_model_id` に工程1の `model_id` を指定。
-   - `texture_quality: "extreme"`（8K）, `delight: true`, `prompt_text`（またはアップロード済み参照画像）を指定。
+   - `texture_quality: "extreme"`（8K、4K は `"detailed"`、2K は `"standard"`）, `delight: true`, `prompt_text`（またはアップロード済み参照画像 `image_key`）を指定。
+   - **重要**: `texture_mode` は**必ず省略**し、デフォルトの **Texture 3.5** を使用する（Texture 4.0 `"traditional"` は後続の `tripo_generate_pbr` が `fail` し BaseColor のみになるため禁止。`"native"` も 2K 固定のため 8K 時は禁止）。
    - **工程2レビュー**: `tripo_get_model_asset` でテクスチャ付きプレビューを目視確認し、配色・マーキング・パネルライン・破綻の有無を確認する。
 
 3. **工程3: PBR マップ生成（`tripo_generate_pbr`）**
@@ -28,6 +29,13 @@ description: Dear Mars OP 用の新規3Dモデルを Tripo Max（HD v3.5 20〜25
    - 完了後、`task.export_id` を `tripo_get_model_export` へ渡してダウンロード URL を取得し、`tools/previs_onecut/assets/tripo_blender/` へ保存する。
    - ※ Tripo の GLB 出力は `EXT_meshopt_compression` を含むため Blender 4.5 の標準 glTF アドオンでは直接読込不可。Blender 4.5 へは **8K embedded FBX** を正本として採用する。
 
-5. **台帳登録と Blender 配置**
-   - [モデルの登録手順](../mars-model-write/SKILL.md) に従い、SHA-256、出典、取得 ID を記録して台帳を再生成する。
+5. **台帳登録と Drive 保管・Blender 配置**
+   - [モデルの登録手順](../mars-model-write/SKILL.md) に従い、SHA-256、出典、取得 ID を記録して台帳を再生成する（`tripo_v2` ワークフローでは `tools/previs_onecut/assets/manifests/tripo_state.json` と `dearmars_assets_master.csv` を更新し、`python3 tools/model_catalog.py` で `models.yaml` / `models.md` を同期する）。
+   - Google Drive 上の既存モデルを再生成・差し替えする場合は、同名ファイル重複を防ぐため `gdrive mutate update <drive_id> <filepath>` でインプレース更新する。
    - Blender ではリンク複製（Collection Instance）で配置し、JSON の `verified_assets` に実読込 SHA を出力する。
+
+## 初回ポーリング待機時間の目安（無駄な細切れ待機を避ける）
+- 工程1（HD v3.5 メッシュ生成）：**`90s`**
+- 工程2（Texture 3.5・8K テクスチャ）：**`135s`**
+- 工程3（PBR マップ生成）：**`75s`**
+- 工程4（8K FBX エクスポート）：**`15s`**

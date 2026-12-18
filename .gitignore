@@ -81,6 +81,7 @@ tools/previs_onecut/assets/tripo/wave*/*.glb
 !tools/previs_onecut/assets/tripo/wave*/*_clip.glb
 !tools/previs_onecut/assets/tripo/wave*/*_inplace.glb
 tools/previs_onecut/assets/tripo_blender/
+tools/previs_onecut/assets/tripo_v2/
 tools/previs_onecut/assets/s02_mammoth/char_mammoth_s02_anatomical.glb
 docs/opening-previs/tripo-refs/wave*_ready/
 .previs_colab_dist/
