@@ -3,7 +3,7 @@
 [OP 資料トップ](README.md) ／ [決定事項](decisions.md)
 
 > 絵コンテを一部見直すため、ロケット打ち上げのシーンから撮り直しが発生する予定（2026-12-18、ユーザー）。
-> 2026-12-18、見直し案の [絵コンテ v5](storyboard-v5/README.md) を作成し、全31コマを個別ファイルにした。次はユーザーが v5 の採用とシーンの組み替えを判断する（[未決定](decisions.md#未決定)）。
+> 2026-12-18、見直し案の [絵コンテ v5](storyboard-v5/README.md) を作成し、全31コマを個別ファイルにした。Drive の `絵コンテ/v5`（フレームは `v5/frames`）にフレーム31枚・一覧シート5枚・README を納品し、Drive のメタデータで全37件のファイル名とバイト数の一致を確認した。[v5（Drive）](https://drive.google.com/drive/folders/1Vvahokdx8uqGQ3mT8N7-axaQYGqzJHlP)次はユーザーが v5 の採用とシーンの組み替えを判断する（[未決定](decisions.md#未決定)）。
 
 ## Scene 7
 
