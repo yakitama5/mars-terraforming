@@ -243,6 +243,10 @@ def plume(root):
                 link(x, n.inputs[idx])
         return n.outputs[0]
 
+    # Step B で SPS 停止を描くため、全成分の発光量に共通の係数を掛ける。
+    throttle = node("ShaderNodeValue")
+    throttle.name = "Throttle"
+    throttle.outputs[0].default_value = 1.0
     coord = node("ShaderNodeTexCoord").outputs["Object"]
     xyz = node("ShaderNodeSeparateXYZ")
     link(coord, xyz.inputs[0])
@@ -286,7 +290,11 @@ def plume(root):
         emission = node("ShaderNodeEmission")
         emission.inputs[0].default_value = (*color, 1.0)
         link(
-            op("EXPONENT", op("SUBTRACT", op("MULTIPLY", d, -1), falloff)),
+            op(
+                "MULTIPLY",
+                op("EXPONENT", op("SUBTRACT", op("MULTIPLY", d, -1), falloff)),
+                throttle.outputs[0],
+            ),
             emission.inputs[1],
         )
         parts.append(emission.outputs[0])
@@ -296,6 +304,7 @@ def plume(root):
         link(parts.pop(), add.inputs[1])
         parts.append(add.outputs[0])
     link(parts[0], node("ShaderNodeOutputMaterial").inputs["Volume"])
+    return throttle
 
 
 def composite(scene, cut):

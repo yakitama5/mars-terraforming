@@ -7,7 +7,11 @@
 - [x] 2026-12-18、ユーザーが承認した[参照画像](decisions.md#scene-6-の機体)から CSM・LM を Tripo Max 8K で再制作。[FBX 原本と部品の接触を調整した Blender 版](render-inputs.md#scene-6-の機体-v01)を Drive に保管し、テクスチャと SHA-256 を照合した。
 - [x] 2026-12-18、調整版を Step A に組み込み、結合部のリング端面を接触させて [r04](v4-qa/s06_step_a/review.md#r04-の静止画と検品) の F23・F24 を同じ機体で描画した。Opus 5.5 High の独立検品で両コマ PASS（2 / 2）。
 - [x] 2026-12-18、ユーザーが [r04 比較ボード](v4-qa/s06_step_a/r04/compare_board.png) の構図と新モデルを[承認](decisions.md#scene-6-の機体)した。
-- [ ] **次の作業** — r04 の機体・構図で動画（Step B）の動作を決めて試写を作る。F23 の寄りから F24 の引きへの移行と噴射停止の時機を確認する。
+- [x] 2026-12-18、Step B の[試写 b06](v4-qa/s06_step_b/review.md)（720p・12fps・8秒）を制作。Opus 5.5 High の独立検品で b01〜b05 の指摘を修正し、b06 が PASS（1 / 1）。
+- [x] 2026-12-18、ユーザーが b06 の動きと尺を[承認](decisions.md#scene-6-の機体)した。
+- [x] 2026-12-18、b06 と同じ動作で 1080p・24fps の[完成版 m01](v4-qa/s06_step_b/review.md#完成版-m011080p24fps) を制作した。全192コマの機械検品と独立検品に合格。ローカル `.previs_colab_dist/s06_step_b/m01/out/scene6_step_b_m01.mp4`、SHA-256 `f907caf0…bd7a8e73f`。
+- [x] 2026-12-18、ユーザーが m01 を Scene 6 の[採用版](decisions.md#scene-6-の機体)とした。
+- [ ] **次の作業** — m01 を Drive の OP制作 フォルダへ納品する（Scene 5 は `OP制作/Scene 05`）。Scene 7 の映像化は未確定。
 
 [Step A r03 の比較ボード](v4-qa/s06_step_a/r03/compare_board.png)は旧機体の比較用の記録。
 

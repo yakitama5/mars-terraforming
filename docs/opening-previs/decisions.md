@@ -15,7 +15,11 @@
 
 2026-12-18、[Step A r03 の機体確認](v4-qa/s06_step_a/review.md#r03-の機体) を経て、ユーザーが CSM と LM の両方を Tripo Max 8K で再制作すると決定した。r03 の造形は比較用に残す。同日、ユーザーが [F23 を基にした参照画像 v01](v4-qa/s06_step_a/review.md#再制作用の参照画像) を両機とも承認。
 
-2026-12-18、ユーザーが [Step A r04](v4-qa/s06_step_a/review.md#r04-の静止画と検品) を承認し、Tripo Max v01 の CSM・LM 調整版を Scene 6 の機体として採用した。採用範囲は F23・F24 の構図、機体の縮尺（LM のリング外径は CSM の 0.92 倍）、結合位置と色の調整。独立検品は両コマ PASS。r03 の Forma 造形は比較用の記録とし、採用しない。動画（Step B）の動作・尺は未決定。
+2026-12-18、ユーザーが [Step A r04](v4-qa/s06_step_a/review.md#r04-の静止画と検品) を承認し、Tripo Max v01 の CSM・LM 調整版を Scene 6 の機体として採用した。採用範囲は F23・F24 の構図、機体の縮尺（LM のリング外径は CSM の 0.92 倍）、結合位置と色の調整。独立検品は両コマ PASS。r03 の Forma 造形は比較用の記録とし、採用しない。
+
+2026-12-18、ユーザーが [Step B 試写 b06](v4-qa/s06_step_b/review.md) を承認した。8秒・1ショット（24fps・192コマ）で、F23 への寄り、SPS 停止、F24 への引きと月の入りの動きと尺を採用。独立検品は PASS。同じコード・動作で 1080p・24fps の完成版を制作する。
+
+2026-12-18、ユーザーが [完成版 m01](v4-qa/s06_step_b/review.md#完成版-m011080p24fps)（1080p・24fps・8秒、SHA-256 `f907caf0…bd7a8e73f`）を Scene 6 の採用版とした。独立検品は PASS。
 
 ## 制作ルール
 
@@ -24,4 +28,4 @@
 
 ## 未決定
 
-- Scene 6 は Step B（動画）の動作と尺が未確定。Scene 7〜8 の映像化は検討中。絵コンテ上の構成は [Part 3](storyboard-v4/part3_orbit_moon_finale.md) にある。
+- Scene 6 の Drive 納品と Scene 7 への接続は未確定。Scene 7〜8 の映像化は検討中。絵コンテ上の構成は [Part 3](storyboard-v4/part3_orbit_moon_finale.md) にある。
