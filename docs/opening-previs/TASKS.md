@@ -4,11 +4,11 @@
 
 > 2026-12-18、[絵コンテ v5](storyboard-v5/README.md) を作成し、全31コマを個別ファイルにした。Drive の `絵コンテ/v5`（フレームは `v5/frames`）にフレーム31枚・一覧シート5枚・README を納品し、Drive のメタデータで全37件のファイル名とバイト数の一致を確認した。[v5（Drive）](https://drive.google.com/drive/folders/1Vvahokdx8uqGQ3mT8N7-axaQYGqzJHlP)
 >
-> 2026-12-18、ユーザーが v5 を制作の基準とし、Scene 5・6 の採用動画を作り直すと決めた。旗は国際探査旗、月面の飛行士は1人（[決定事項](decisions.md#採用済み)）。
+> 2026-12-18、ユーザーが v5 を制作の基準とし、Scene 5・6 の採用動画を作り直すと決めた。旗は国際探査旗、月面の飛行士は女性1人。Scene 4 は一部を作り直す（[決定事項](decisions.md#採用済み)）。
 
 ## v5 への移行
 
-- [ ] Scene 4 を作り直すかをユーザーが決める（[未決定](decisions.md#未決定)）。
+- [ ] Scene 4 の作り直す範囲を決める（終端の 18 が Beat 1 に替わる。[未決定](decisions.md#未決定)）。
 - [ ] v5 に合わせてシーンの区切りを決め、[spec.py](../../tools/previs_onecut/v4/spec.py) を更新する。
 - [ ] v5 の 18〜25 を新しいシーンとして制作する（設計図の実体化・組み立て・5カウント・点火・ホワイトアウト・月面）。
 - [ ] 26〜31（v4 の Scene 7 の F27 と Scene 8）を v5 の流れに合わせて制作する。
@@ -42,5 +42,5 @@ v4 の方針は[置き換えた判断](decisions.md#v5-採用で置き換えた�
 
 ## その他のシーン
 
-- Scene 1〜4 は採用済み（Scene 4 は作り直すか確認中）。Scene 5・6 は v5 に合わせて作り直す。Scene 8 にあたる 26〜31 の映像化は未確定。[シーン一覧](scenes/README.md)
+- Scene 1〜4 は採用済み（Scene 4 は一部を作り直す）。Scene 5・6 は v5 に合わせて作り直す。Scene 8 にあたる 26〜31 の映像化は未確定。[シーン一覧](scenes/README.md)
 - [過去の進捗](https://github.com/yakitama5/mars-terraforming/blob/02672d3/docs/opening-previs/TASKS.md)
