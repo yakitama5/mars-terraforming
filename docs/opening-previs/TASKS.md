@@ -8,10 +8,10 @@
 
 ## v5 への移行
 
-- [ ] Scene 4 の作り直す範囲を決める（終端の 18 が Beat 1 に替わる。[未決定](decisions.md#未決定)）。
+- [x] 2026-12-18、Scene 4 は最後の切り替わり（18）だけを作り直すとユーザーが決めた。
 - [ ] v5 に合わせてシーンの区切りを決め、[spec.py](../../tools/previs_onecut/v4/spec.py) を更新する。
-- [ ] v5 の 18〜25 を新しいシーンとして制作する（設計図の実体化・組み立て・5カウント・点火・ホワイトアウト・月面）。
-- [ ] 26〜31（v4 の Scene 7 の F27 と Scene 8）を v5 の流れに合わせて制作する。
+- [ ] v5 の 18〜25 を制作する（設計図の実体化・組み立て・5カウント・点火・ホワイトアウト・月面）。20 は夕景で進める。
+- [ ] 26〜31（v4 の Scene 7 の F27 と Scene 8）を Blender で制作する。モデルは基本 Tripo。
 
 ## Scene 7（v4 基準・v5 採用で方針を置き換え）
 
@@ -42,5 +42,5 @@ v4 の方針は[置き換えた判断](decisions.md#v5-採用で置き換えた�
 
 ## その他のシーン
 
-- Scene 1〜4 は採用済み（Scene 4 は一部を作り直す）。Scene 5・6 は v5 に合わせて作り直す。Scene 8 にあたる 26〜31 の映像化は未確定。[シーン一覧](scenes/README.md)
+- Scene 1〜4 は採用済み（Scene 4 は 18 だけを作り直す）。Scene 5・6 は v5 に合わせて作り直す。Scene 8 にあたる 26〜31 の映像化は未確定。[シーン一覧](scenes/README.md)
 - [過去の進捗](https://github.com/yakitama5/mars-terraforming/blob/02672d3/docs/opening-previs/TASKS.md)
