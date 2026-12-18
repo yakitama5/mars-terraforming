@@ -24,7 +24,7 @@ Scene 6 の [FBX 原本と Blender 調整版](../opening-previs/render-inputs.md
 
 ## 台帳の更新
 
-Git 管理のモデルはインデックスへ追加してから再生成する。Drive 管理のモデルは [SHA-256 一覧](../opening-previs/tripo_blender.sha256) と取得 ID を更新する。原本の drive_path は FBX フォルダからの相対パス、derived_path は加工後の配置先。Git と ZIP の drive_id は null。
+Git 管理のモデルはインデックスへ追加してから再生成する。Drive 管理のモデルは [SHA-256 一覧](../opening-previs/tripo_blender.sha256) と取得 ID を更新する。原本の drive_path は FBX フォルダからの相対パス、derived_path は加工後の配置先。Git と ZIP の drive_id は null。Tripo に入力した参照画像は Git に置き、[対応表](../opening-previs/tripo-refs/references.tsv) に画像と生成したモデルのファイル名を追記して再生成する。台帳では各モデルの reference_images と末尾の reference_images 一覧に出る。
 
 Scene 2 の4件は Drive から個別に取得できる。一括復元には [追加 ZIP と展開手順](../opening-previs/render-inputs.md#動画とモデルの保管先) を使う。[v4 の照合表](../opening-previs/render-inputs-v4.sha256) は共通 ZIP と追加 ZIP の両方を対象とする。
 

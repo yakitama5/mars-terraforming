@@ -2,6 +2,11 @@
 
 [素材トップ](README.md) ／ [OP の進捗](../opening-previs/TASKS.md)
 
+## 2026-12-18 の参照画像の台帳登録
+
+- [x] Git にある Tripo の参照画像30件を[対応表](../opening-previs/tripo-refs/references.tsv)に登録し、[台帳](models.yaml)と[一覧](models.md#参照画像)に生成したモデルとの対応と SHA-256 を出力。対応はファイル名と記録から確かなものだけで、リグ・動作付きの派生モデルは含めない。工房の机と工具は対応モデル未確認。F27 ヘルメットは Tripo 制作待ち。
+- 照合用の合成画像（`_contact_sheet.jpg`）と、Git 管理外の分割画像（`tripo-refs/wave*_ready/`）は対象外。
+
 ## 2026-12-18 の Scene 6 機体 v01
 
 - [x] [CSM・LM の FBX 原本と Blender 調整版](../opening-previs/render-inputs.md#scene-6-の機体-v01) を Drive の `tripo_blender` に保存し、親フォルダ・サイズ・SHA-256 を照合。[台帳](models.yaml) は130件、ローカルの SHA-256 一覧は106件すべて一致。

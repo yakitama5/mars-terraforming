@@ -38,6 +38,7 @@ DRIVE_FOLDERS = {
     TRIPO.parent / "s02_mammoth": "1Qc_biysD12PB_bX_kcRP1cnK3OuQwwiQ",
 }
 S05_SOURCE_GROUP = "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+REFERENCES = DOCS / "tripo-refs/references.tsv"
 
 
 def group(path):
@@ -140,6 +141,33 @@ def file_digest(path):
     return digest.hexdigest()
 
 
+def references(tracked_names):
+    """Tripo に入力した参照画像と、それから生成したモデルの対応を読む。"""
+    images = []
+    by_model = defaultdict(list)
+    tracked = set(subprocess.check_output(
+        ["git", "ls-files", "-z"], cwd=ROOT
+    ).decode().split("\0"))
+    with REFERENCES.open(encoding="utf-8", newline="") as tsv:
+        for row in csv.DictReader(tsv, delimiter="\t"):
+            image = row["image"]
+            if image not in tracked:
+                raise ValueError(f"参照画像が Git に未登録: {image}")
+            models = [name for name in row["models"].split(",") if name]
+            for name in models:
+                if tracked_names.get(name) != 1:
+                    raise ValueError(f"参照画像の対応モデルが未登録または同名複数: {name}")
+                by_model[name].append(image)
+            images.append({
+                "image": image, "sha256": file_digest(ROOT / image),
+                "bytes": (ROOT / image).stat().st_size, "models": models,
+                "note": row["note"],
+            })
+    if len({item["image"] for item in images}) != len(images):
+        raise ValueError("参照画像が重複しています")
+    return images, by_model
+
+
 def catalog(drive_ids):
     groups = defaultdict(list)
     hashes = checksums("tripo_blender.sha256")
@@ -212,6 +240,16 @@ def catalog(drive_ids):
                 "derived_path": (TRIPO / f"s05_{name}.glb").as_posix(),
             })
 
+    names = defaultdict(int)
+    for records in groups.values():
+        for record in records:
+            names[Path(record["path"]).name] += 1
+    images, by_model = references(names)
+    for records in groups.values():
+        for record in records:
+            if Path(record["path"]).name in by_model:
+                record["reference_images"] = by_model[Path(record["path"]).name]
+
     lines = [
         "# 3Dモデル台帳。再生成は python3 tools/model_catalog.py",
         "# Drive直下のID更新は --drive-ids にファイル名 → ID の JSON を指定する。",
@@ -219,6 +257,7 @@ def catalog(drive_ids):
         "# path はリポジトリ相対。Scene 5 の FBX 原本は Colab の同期先を記載。",
         "# 出典は docs/opening-previs/render-inputs.md と docs/game/title/title-spacecraft-assets.md。",
         "# トップレベルは用途、その下はカテゴリ、各リスト項目は個体ファイル。",
+        "# reference_images は Tripo に入力した参照画像。対応は docs/opening-previs/tripo-refs/references.tsv。",
     ]
     index = ["# 3Dモデル一覧", "", "[素材トップ](README.md) ／ [YAML 台帳](models.yaml)", "",
              "ファイル名から Git・Drive の素材または ZIP の復元手順を参照できる。各分類の原本からは加工後のファイル名も確認できる。", "",
@@ -257,6 +296,17 @@ def catalog(drive_ids):
                 prefix = "    - " if key == "path" else "      "
                 lines.append(f"{prefix}{key}: {json.dumps(value, ensure_ascii=False)}")
         index.append("")
+    lines.append("reference_images:")
+    index.extend(["## 参照画像", "",
+                  f"Tripo に入力した参照画像（{len(images)}件）。対応は [references.tsv](../opening-previs/tripo-refs/references.tsv) で管理する。", "",
+                  "| 画像 | 内容 | 生成したモデル |", "| --- | --- | --- |"])
+    for item in images:
+        models = "、".join(item["models"]) or "—"
+        index.append(f"| [{Path(item['image']).name}](../../{item['image']}) | {item['note']} | {models} |")
+        for key, value in item.items():
+            prefix = "  - " if key == "image" else "    "
+            lines.append(f"{prefix}{key}: {json.dumps(value, ensure_ascii=False)}")
+    index.append("")
     return {CATALOG: "\n".join(lines) + "\n", INDEX: "\n".join(index)}, len(paths)
 
 

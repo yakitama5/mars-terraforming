@@ -184,3 +184,40 @@
 | --- | --- | --- |
 | [nasa_mro.glb](../../assets/title/spacecraft/nasa_mro.glb) | Git | — |
 | [nasa_saturn_v.glb](../../assets/title/spacecraft/nasa_saturn_v.glb) | Git | — |
+
+## 参照画像
+
+Tripo に入力した参照画像（30件）。対応は [references.tsv](../opening-previs/tripo-refs/references.tsv) で管理する。
+
+| 画像 | 内容 | 生成したモデル |
+| --- | --- | --- |
+| [char_hunter_a_4view.png](../../docs/opening-previs/tripo-refs/batch_a1_characters/char_hunter_a_4view.png) | 狩人A | char_hunter_a.glb |
+| [char_hunter_b_4view.png](../../docs/opening-previs/tripo-refs/batch_a1_characters/char_hunter_b_4view.png) | 狩人B | char_hunter_b.glb |
+| [char_hunter_c_4view.png](../../docs/opening-previs/tripo-refs/batch_a1_characters/char_hunter_c_4view.png) | 狩人C | char_hunter_c.glb |
+| [char_mammoth_4view.png](../../docs/opening-previs/tripo-refs/batch_a1_characters/char_mammoth_4view.png) | マンモス（Scene 2 採用版の s02_anatomical は含めない） | char_mammoth.glb |
+| [char_von_braun_4view.png](../../docs/opening-previs/tripo-refs/batch_a1_characters/char_von_braun_4view.png) | 研究者 | char_von_braun.glb、char_von_braun_4k.glb |
+| [char_astronaut_apollo_female_4view.png](../../docs/opening-previs/tripo-refs/batch_a2_astronauts/char_astronaut_apollo_female_4view.png) | アポロ飛行士（女性） | char_astronaut_apollo_female.glb、char_astronaut_apollo_female_4k.glb |
+| [char_astronaut_apollo_male_4view.png](../../docs/opening-previs/tripo-refs/batch_a2_astronauts/char_astronaut_apollo_male_4view.png) | アポロ飛行士（男性） | char_astronaut_apollo_male.glb、char_astronaut_apollo_male_4k.glb |
+| [char_astronaut_mars_future_4view.png](../../docs/opening-previs/tripo-refs/batch_a2_astronauts/char_astronaut_mars_future_4view.png) | 火星の未来の飛行士 | char_astronaut_mars_future.glb |
+| [prop_f1_engine_bell_3view.png](../../docs/opening-previs/tripo-refs/batch_b_spacecraft/prop_f1_engine_bell_3view.png) | F-1 エンジンのベル | prop_f1_engine_bell.glb、prop_f1_engine_bell_4k.glb |
+| [prop_holddown_clamp_3view.png](../../docs/opening-previs/tripo-refs/batch_b_spacecraft/prop_holddown_clamp_3view.png) | ホールドダウンクランプ | prop_holddown_clamp.glb |
+| [prop_sivb_spent_stage_3view.png](../../docs/opening-previs/tripo-refs/batch_b_spacecraft/prop_sivb_spent_stage_3view.png) | 使用済み S-IVB | prop_sivb_spent_stage.glb |
+| [ship_apollo_csm_4view.png](../../docs/opening-previs/tripo-refs/batch_b_spacecraft/ship_apollo_csm_4view.png) | CSM 旧版 | ship_apollo_csm.glb |
+| [ship_apollo_lm_4view.png](../../docs/opening-previs/tripo-refs/batch_b_spacecraft/ship_apollo_lm_4view.png) | LM 旧版 | ship_apollo_lm.glb |
+| [ship_aurora_36m_4view.png](../../docs/opening-previs/tripo-refs/batch_b_spacecraft/ship_aurora_36m_4view.png) | オーロラ号 | ship_aurora_36m.glb |
+| [ship_aurora_cockpit_detail.png](../../docs/opening-previs/tripo-refs/batch_b_spacecraft/ship_aurora_cockpit_detail.png) | オーロラ号の操縦席 | ship_aurora_cockpit_detail.glb |
+| [prop_bankers_lamp_3view.png](../../docs/opening-previs/tripo-refs/batch_c_props/prop_bankers_lamp_3view.png) | 工房のランプ | prop_bankers_lamp.glb |
+| [prop_model_rocket_1_small.png](../../docs/opening-previs/tripo-refs/batch_c_props/prop_model_rocket_1_small.png) | 模型ロケット（小） | prop_model_rocket_1.glb |
+| [prop_model_rocket_2_medium.png](../../docs/opening-previs/tripo-refs/batch_c_props/prop_model_rocket_2_medium.png) | 模型ロケット（中） | prop_model_rocket_2.glb |
+| [prop_model_rocket_3_saturn_v.png](../../docs/opening-previs/tripo-refs/batch_c_props/prop_model_rocket_3_saturn_v.png) | 模型ロケット（サターンV） | prop_model_rocket_3_saturn_v.glb |
+| [prop_prehistoric_spear_2view.png](../../docs/opening-previs/tripo-refs/batch_c_props/prop_prehistoric_spear_2view.png) | 槍 | prop_prehistoric_spear.glb |
+| [prop_workshop_chair_3view.png](../../docs/opening-previs/tripo-refs/batch_c_props/prop_workshop_chair_3view.png) | 工房の椅子 | prop_workshop_chair.glb |
+| [prop_workshop_desk_tools_set.png](../../docs/opening-previs/tripo-refs/batch_c_props/prop_workshop_desk_tools_set.png) | 工房の机と工具（対応モデル未確認） | — |
+| [env_lunar_boulders_3variants.png](../../docs/opening-previs/tripo-refs/batch_d_env_textures/env_lunar_boulders_3variants.png) | 月面の岩 | env_lunar_boulder_a.glb、env_lunar_boulder_b.glb、env_lunar_boulder_c.glb |
+| [env_savanna_acacia_2variants.png](../../docs/opening-previs/tripo-refs/batch_d_env_textures/env_savanna_acacia_2variants.png) | サバンナのアカシア | env_savanna_acacia_a.glb、env_savanna_acacia_a_hero.glb、env_savanna_acacia_b.glb、env_savanna_acacia_b_hero.glb |
+| [prop_apollo_cockpit_chair_3view.png](../../docs/opening-previs/tripo-refs/batch_d_env_textures/prop_apollo_cockpit_chair_3view.png) | アポロ船内の座席 | prop_apollo_cockpit_chair.glb |
+| [tex_international_flag_clean.png](../../docs/opening-previs/tripo-refs/batch_d_env_textures/tex_international_flag_clean.png) | テクスチャ（国際旗） | — |
+| [tex_saturn_v_blueprint_clean.png](../../docs/opening-previs/tripo-refs/batch_d_env_textures/tex_saturn_v_blueprint_clean.png) | テクスチャ（サターンV の設計図） | — |
+| [csm.png](../../docs/opening-previs/v4-qa/s06_step_a/tripo_ref_v01/csm.png) | Scene 6 CSM v01（ユーザー承認済み） | ship_s06_csm_8k.fbx |
+| [lm.png](../../docs/opening-previs/v4-qa/s06_step_a/tripo_ref_v01/lm.png) | Scene 6 LM v01（ユーザー承認済み） | ship_s06_lm_8k.fbx |
+| [helmet.png](../../docs/opening-previs/v4-qa/s07_step_a/tripo_ref_v01/helmet.png) | Scene 7 F27 ヘルメット v01（Tripo 制作待ち） | — |

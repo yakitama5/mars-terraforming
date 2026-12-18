@@ -15,6 +15,7 @@ description: Dear Mars の3D素材を登録・差し替え・移動・復元す�
 | --- | --- |
 | Git のモデル | 配置先と出典・利用条件。生成器は git ls-files を使うため、新規登録は対象ファイルだけをインデックスに追加してから再生成する。 |
 | OP の加工済みモデル | [SHA 一覧](../../../docs/opening-previs/tripo_blender.sha256) の対象行と [出典・復元手順](../../../docs/opening-previs/render-inputs.md)。個別 ID はファイル名をキーとする JSON で渡す。 |
+| Tripo の参照画像 | 画像を Git に置き、[対応表](../../../docs/opening-previs/tripo-refs/references.tsv) に画像・生成したモデルのファイル名・内容を追記。モデル未制作なら models を空にする。 |
 | ZIP 限定のモデル | [ZIP の SHA 一覧](../../../docs/opening-previs/render-inputs-v4.sha256) と復元手順。所在を確認できない場合はその旨を明記する。 |
 | Scene 5 の原本・変換 | [原本 TSV](../../../docs/opening-previs/s05-tripo/sources.tsv) に FBX と付属画像を記録し、変換した場合は [変換記録](../../../docs/opening-previs/s05-tripo/models.json) と加工後の SHA も照合する。 |
 
