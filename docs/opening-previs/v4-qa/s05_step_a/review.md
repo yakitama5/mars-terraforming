@@ -1,6 +1,6 @@
 # Scene 5 Step A 検証記録
 
-[検証一覧](../README.md) ／ [Scene 5 進捗](../../TASKS.md#scene-5)
+[検証一覧](../README.md) ／ [Scene 5 進捗](../../TASKS.md#scene-5v4-基準作り直し対象)
 
 ## r100 の採用記録（2026-12-17）
 

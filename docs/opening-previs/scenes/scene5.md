@@ -1,6 +1,6 @@
 # Scene 5 打ち上げ
 
-[シーン一覧](README.md) ／ [進捗](../TASKS.md#scene-5) ／ [採用静止画の検証](../v4-qa/s05_step_a/review.md)
+[シーン一覧](README.md) ／ [進捗](../TASKS.md#scene-5v4-基準作り直し対象) ／ [採用静止画の検証](../v4-qa/s05_step_a/review.md)
 
 ## 現行の制作条件
 

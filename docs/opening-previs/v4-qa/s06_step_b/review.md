@@ -1,6 +1,6 @@
 # Scene 6 Step B 試写（2026-12-18）
 
-[制作進捗](../../TASKS.md#scene-6) ／ [検証一覧](../README.md) ／ [承認済み構図 r04](../s06_step_a/review.md#r04-の静止画と検品) ／ [絵コンテ Part 3](../../storyboard-v4/part3_orbit_moon_finale.md)
+[制作進捗](../../TASKS.md#scene-6v4-基準作り直し対象) ／ [検証一覧](../README.md) ／ [承認済み構図 r04](../s06_step_a/review.md#r04-の静止画と検品) ／ [絵コンテ Part 3](../../storyboard-v4/part3_orbit_moon_finale.md)
 
 ## 完成版 m01（1080p・24fps）
 

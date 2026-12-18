@@ -1,6 +1,6 @@
 # Scene 5 Step B 試写（2026-12-17）
 
-[制作進捗](../../TASKS.md#scene-5) ／ [検証一覧](../README.md) ／ [承認済み構図](../s05_step_a/review.md)
+[制作進捗](../../TASKS.md#scene-5v4-基準作り直し対象) ／ [検証一覧](../README.md) ／ [承認済み構図](../s05_step_a/review.md)
 
 ## 完成版 m01（1080p・24fps）
 
