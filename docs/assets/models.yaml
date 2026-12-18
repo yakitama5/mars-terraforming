@@ -500,6 +500,51 @@ opening:
       bytes: 3046812
       tripo_model_id: "01a2898a-6276-7633-b552-4e314e7f09f8"
       tripo_task_id: "01a2898a-943c-716d-b8ee-bf54420ef240"
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_07_hammerhead_crane.fbx"
+      storage: "drive"
+      sha256: "5b8c86cecd0df3d6455c2995aa240d818a63af316f7096339c265e696c200c9b"
+      drive_id: "1oCihCX_zpQlxObUjQTursjOigrnkF004"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 18041580
+      tripo_model_id: "01a289c9-1fe2-7a22-b632-decc98d668aa"
+      tripo_task_id: "01a289ca-330b-7712-84c6-79f3e5965b60"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_07_hammerhead_crane_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_08_swing_arm_crew.fbx"
+      storage: "drive"
+      sha256: "1039893dd9415843ac03337db4ebe9172c6bd764adb5dfb638229b8101f5514a"
+      drive_id: "1-NNW_5-oOChI1oatOXTHcfmPrM34a5xv"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 7829292
+      tripo_model_id: "01a289cb-3581-7837-94ab-bb4f71ffae9f"
+      tripo_task_id: "01a289cb-9b59-7ba2-a17e-580c30c97252"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_08_swing_arm_crew_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_09_swing_arm_fuel.fbx"
+      storage: "drive"
+      sha256: "eccf092f39d9ff27df91fd58cff47e702b77a95e110950c89204eb8afe3e1ae3"
+      drive_id: "1nNe8eJ-3y8PoyuKNajN2X8FkSyougGbD"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 11850412
+      tripo_model_id: "01a289cb-2f72-7241-a59b-cb18e8346044"
+      tripo_task_id: "01a289cb-9d56-7010-bb53-f5c6713dada7"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_09_swing_arm_fuel_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_10_mlp_side_deck.fbx"
+      storage: "drive"
+      sha256: "25b56b23bf34ae88752ce0f993ba7c5ee289fa91a483b1b229b861e37d735cf5"
+      drive_id: "1w3KdteCui9cEDoIMdxiQs8eryCVz3tUR"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 12466524
+      tripo_model_id: "01a289c9-a206-781d-b31e-49d52ce966ea"
+      tripo_task_id: "01a289ca-350d-7939-aea8-48e3437f156a"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_10_mlp_side_deck_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_11_crawler_track.fbx"
+      storage: "drive"
+      sha256: "d408de1525f9186ab05d9e50c11919cd09c694e4d9f28c362b30b9a311eee2af"
+      drive_id: "1T61kank3YZn1IqDV1IeO0r91NOjmxx4I"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 18510748
+      tripo_model_id: "01a289c9-97d0-7e50-818b-292e23fccf58"
+      tripo_task_id: "01a289ca-36b6-7a74-9e48-8767d5f13801"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_11_crawler_track_ref.jpg"]
   prehistoric:
     - path: "tools/previs_onecut/assets/s02_mammoth/anim_mammoth_s02_anatomical_run.glb"
       storage: "git"
@@ -1024,3 +1069,28 @@ reference_images:
     bytes: 357753
     models: ["p1_01_s1_fin_fairing.fbx"]
     note: "v5 Phase 1 第1段 尾翼＆エンジンフェアリング（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_07_hammerhead_crane_ref.jpg"
+    sha256: "7c72c6e5b4265a0f20eaff0d4dce7661bc6707afa3edc2ee0538275005239c2e"
+    bytes: 435870
+    models: ["p1_07_hammerhead_crane.fbx"]
+    note: "v5 Phase 1 タワー頂上 ハンマーヘッドクレーン（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_08_swing_arm_crew_ref.jpg"
+    sha256: "41e9f366ad22bd93995e6829633e276ce924a13566375a60b56d05361e51325a"
+    bytes: 431781
+    models: ["p1_08_swing_arm_crew.fbx"]
+    note: "v5 Phase 1 アンビリカル・スイングアーム（上段・搭乗橋）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_09_swing_arm_fuel_ref.jpg"
+    sha256: "9bdd61120c5341c30e9e8f3a07773b90cca12881cdf7b3dd2d1332ce1aef3572"
+    bytes: 386974
+    models: ["p1_09_swing_arm_fuel.fbx"]
+    note: "v5 Phase 1 アンビリカル・スイングアーム（中・下段燃料用）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_10_mlp_side_deck_ref.jpg"
+    sha256: "30c803ce91161f08ff299c0a1b319bacdaab4bafc30305333c8d9762d1102ae2"
+    bytes: 584619
+    models: ["p1_10_mlp_side_deck.fbx"]
+    note: "v5 Phase 1 MLP 側面トラス＆配管デッキ（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_11_crawler_track_ref.jpg"
+    sha256: "627691eef1b742dde78d2a2af772e2b6518cc467c4c88d165e9df0bdd1e8f479"
+    bytes: 462156
+    models: ["p1_11_crawler_track.fbx"]
+    note: "v5 Phase 1 クローラー・トランスポーター 履帯ユニット（Tripo v2 8K PBR）"

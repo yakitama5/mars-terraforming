@@ -69,7 +69,7 @@
 | [env_savanna_acacia_b.glb](https://drive.google.com/file/d/1oFBklOfTi5cJdbe05VOywklWEr3TeKCI/view) | Drive | — |
 | [env_savanna_acacia_b_hero.glb](https://drive.google.com/file/d/17Dw2Xt-0QJHu8VBRAPa0lmfe3IBKBSEK/view) | Drive | — |
 
-### 発射場（28件）
+### 発射場（33件）
 
 | ファイル | 保管先 | 加工後 |
 | --- | --- | --- |
@@ -101,6 +101,11 @@
 | [p1_04_service_module.fbx](https://drive.google.com/file/d/1_04N2A1V1BFabQt2wS47GoN11yD6VsXT/view) | Drive | — |
 | [p1_05_cable_tunnel.fbx](https://drive.google.com/file/d/1xngKZb10ayn8q0zj4505vZMy-55O8UnI/view) | Drive | — |
 | [p1_06_rcs_pod.fbx](https://drive.google.com/file/d/1xs9jeE9aLnDlAFZqZ58Okp2kVwc3AmXT/view) | Drive | — |
+| [p1_07_hammerhead_crane.fbx](https://drive.google.com/file/d/1oCihCX_zpQlxObUjQTursjOigrnkF004/view) | Drive | — |
+| [p1_08_swing_arm_crew.fbx](https://drive.google.com/file/d/1-NNW_5-oOChI1oatOXTHcfmPrM34a5xv/view) | Drive | — |
+| [p1_09_swing_arm_fuel.fbx](https://drive.google.com/file/d/1nNe8eJ-3y8PoyuKNajN2X8FkSyougGbD/view) | Drive | — |
+| [p1_10_mlp_side_deck.fbx](https://drive.google.com/file/d/1w3KdteCui9cEDoIMdxiQs8eryCVz3tUR/view) | Drive | — |
+| [p1_11_crawler_track.fbx](https://drive.google.com/file/d/1T61kank3YZn1IqDV1IeO0r91NOjmxx4I/view) | Drive | — |
 
 ### 狩猟・古代（15件）
 
@@ -193,7 +198,7 @@
 
 ## 参照画像
 
-Tripo に入力した参照画像（31件）。対応は [references.tsv](../opening-previs/tripo-refs/references.tsv) で管理する。
+Tripo に入力した参照画像（36件）。対応は [references.tsv](../opening-previs/tripo-refs/references.tsv) で管理する。
 
 | 画像 | 内容 | 生成したモデル |
 | --- | --- | --- |
@@ -228,3 +233,8 @@ Tripo に入力した参照画像（31件）。対応は [references.tsv](../ope
 | [lm.png](../../docs/opening-previs/v4-qa/s06_step_a/tripo_ref_v01/lm.png) | Scene 6 LM v01（ユーザー承認済み） | ship_s06_lm_8k.fbx |
 | [helmet.png](../../docs/opening-previs/v4-qa/s07_step_a/tripo_ref_v01/helmet.png) | Scene 7 F27 ヘルメット v01（Tripo 制作待ち） | — |
 | [p1_01_s1_fin_fairing_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_01_s1_fin_fairing_ref.jpg) | v5 Phase 1 第1段 尾翼＆エンジンフェアリング（Tripo v2 8K PBR） | p1_01_s1_fin_fairing.fbx |
+| [p1_07_hammerhead_crane_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_07_hammerhead_crane_ref.jpg) | v5 Phase 1 タワー頂上 ハンマーヘッドクレーン（Tripo v2 8K PBR） | p1_07_hammerhead_crane.fbx |
+| [p1_08_swing_arm_crew_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_08_swing_arm_crew_ref.jpg) | v5 Phase 1 アンビリカル・スイングアーム（上段・搭乗橋）（Tripo v2 4K PBR） | p1_08_swing_arm_crew.fbx |
+| [p1_09_swing_arm_fuel_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_09_swing_arm_fuel_ref.jpg) | v5 Phase 1 アンビリカル・スイングアーム（中・下段燃料用）（Tripo v2 4K PBR） | p1_09_swing_arm_fuel.fbx |
+| [p1_10_mlp_side_deck_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_10_mlp_side_deck_ref.jpg) | v5 Phase 1 MLP 側面トラス＆配管デッキ（Tripo v2 4K PBR） | p1_10_mlp_side_deck.fbx |
+| [p1_11_crawler_track_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_11_crawler_track_ref.jpg) | v5 Phase 1 クローラー・トランスポーター 履帯ユニット（Tripo v2 8K PBR） | p1_11_crawler_track.fbx |
