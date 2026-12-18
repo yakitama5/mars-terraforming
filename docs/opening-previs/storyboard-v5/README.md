@@ -59,8 +59,8 @@ v4 の 18〜26（発射台・船内・F-1・ロケットロード・段分離・
 | 23 | <img src="frames/23_lunar_regolith.jpg" width="200"> | **Beat 6** 月面レゴリス | 約2.5秒 | 白煙が晴れると、地上の発射場ではなく無音の月面 | 無音 |
 | 24 | <img src="frames/24_lunar_flag_shadow.jpg" width="200"> | **Beat 7** 旗の影 | 約2.5秒 | 旗竿が刺さり、星条旗の影が月面に落ちる | 無音（必要なら刺さる音だけ） |
 | 25 | <img src="frames/25_lunar_pullout_reveal.jpg" width="200"> | **Beat 8** 月面の全貌 | 約3秒 | ズームアウトで宇宙飛行士・着陸船・地球を見せる | 無音のまま |
-| 26 | <img src="frames/26_visor_closeup.jpg" width="200"> | Visor Close-up | 約2秒 | 25 の飛行士のバイザーへ寄る。アポロ時代から未来への転換点 | 無音から音楽が戻り始める |
-| 27 | <img src="frames/27_window_pullout.jpg" width="200"> | Window Pull-out | 約1.5秒 | バイザーから引き、AURORA の台形3面窓のすぐ外へ | v4 と同じ |
+| 26 | <img src="frames/26_visor_closeup.jpg" width="200"> | Visor Close-up | 約2秒 | 25 の飛行士のバイザーへズームアップ。アポロ時代から未来への転換点 | 無音から音楽が戻り始める |
+| 27 | <img src="frames/27_window_pullout.jpg" width="200"> | Window Pull-out | 約1.5秒 | 26 と同じバイザーからそのままズームアウトすると、AURORA の台形3面窓の外へ場面が変わっている | v4 と同じ |
 | 28 | <img src="frames/28_aurora_flypast.jpg" width="200"> | AURORA Fly-past | 約1.5秒 | カメラ横を AURORA が追い越し、後方へ回り込む | v4 と同じ |
 | 29 | <img src="frames/29_aurora_reveal.jpg" width="200"> | AURORA Reveal | 約1.5秒 | 後方から全景を見せる | v4 と同じ |
 | 30 | <img src="frames/30_toward_mars.jpg" width="200"> | Toward Mars | 約1.5秒 | ズームアウトで火星へ向かう AURORA | v4 と同じ |
