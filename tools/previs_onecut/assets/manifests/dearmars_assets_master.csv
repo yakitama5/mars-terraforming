@@ -5,11 +5,11 @@ p1_03_interstage_s2_s4b,phase1_launch,段間リング（S-II/S-IVB テーパー�
 p1_04_service_module,phase1_launch,機械船（サービスモジュール）＋SPSエンジン,S,tri,120000,8K,false,7.5,"18,19",apollo/launch_v2,done,ヘアライン銀アルミ外板・放熱パネル・下部の大型SPSノズル
 p1_05_cable_tunnel,phase1_launch,外部ケーブルトンネル＆燃料配管ストリップ,A,tri,50000,4K,false,12.0,"19,20,22",apollo/launch_v2,done,Blender製円筒胴体に縦配列で貼る直線配管とクランプ金具
 p1_06_rcs_pod,phase1_launch,姿勢制御RCSスラスターポッド,B,tri,30000,2K,false,1.2,"19",apollo/launch_v2,done,4方向小型ノズル付きポッド。Blenderで4基リンク複製
-p1_07_hammerhead_crane,phase1_launch,タワー頂上 ハンマーヘッドクレーン,S,tri,100000,8K,false,8.0,"19,22",apollo/launch_v2,todo,既存赤タワー最上部に載せる赤トラス＋黄色の機械室＋フック
-p1_08_swing_arm_crew,phase1_launch,アンビリカル・スイングアーム（上段・搭乗橋）,A,tri,80000,4K,false,4.5,"19,22",apollo/launch_v2,todo,赤トラス橋の先端に白いクリーンルーム。カウントダウンで回転退避
-p1_09_swing_arm_fuel,phase1_launch,アンビリカル・スイングアーム（中・下段燃料用）,A,tri,60000,4K,false,3.5,"19,20,22",apollo/launch_v2,todo,極低温ホースと配管束付き。Blenderで複数段リンク複製
-p1_10_mlp_side_deck,phase1_launch,移動式発射台（MLP）側面トラス＆配管デッキ,A,tri,80000,4K,false,7.5,"19,21",apollo/launch_v2,todo,重厚グレー鋼板・歩道手すり・ハシゴ・配管マニホールド
-p1_11_crawler_track,phase1_launch,クローラー・トランスポーター 履帯ユニット,S,tri,100000,8K,false,3.5,"19,20",apollo/launch_v2,todo,巨大な2連キャタピラ1組。Blenderで4隅にリンク複製
+p1_07_hammerhead_crane,phase1_launch,タワー頂上 ハンマーヘッドクレーン,S,tri,100000,8K,false,8.0,"19,22",apollo/launch_v2,done,既存赤タワー最上部に載せる赤トラス＋黄色の機械室＋フック
+p1_08_swing_arm_crew,phase1_launch,アンビリカル・スイングアーム（上段・搭乗橋）,A,tri,80000,4K,false,4.5,"19,22",apollo/launch_v2,done,赤トラス橋の先端に白いクリーンルーム。カウントダウンで回転退避
+p1_09_swing_arm_fuel,phase1_launch,アンビリカル・スイングアーム（中・下段燃料用）,A,tri,60000,4K,false,3.5,"19,20,22",apollo/launch_v2,done,極低温ホースと配管束付き。Blenderで複数段リンク複製
+p1_10_mlp_side_deck,phase1_launch,移動式発射台（MLP）側面トラス＆配管デッキ,A,tri,80000,4K,false,7.5,"19,21",apollo/launch_v2,done,重厚グレー鋼板・歩道手すり・ハシゴ・配管マニホールド
+p1_11_crawler_track,phase1_launch,クローラー・トランスポーター 履帯ユニット,S,tri,100000,8K,false,3.5,"19,20",apollo/launch_v2,done,巨大な2連キャタピラ1組。Blenderで4隅にリンク複製
 p1_12_pad_rail_tray,phase1_launch,発射台レール＆ケーブルトレイ,B,tri,40000,2K,false,6.0,"20",apollo/launch_v2,todo,Beat3回り込み時の手前前ボケ用。延長リンク複製前提
 p1_13_pipe_rack_valves,phase1_launch,大型配管ラック＆バルブ群,B,tri,50000,2K,false,3.0,"20",apollo/launch_v2,todo,発射台足元の地上情報量アップ用
 p1_14_transformer_a,phase1_launch,高圧変圧器ボックスA,B,tri,30000,2K,false,2.5,"20",apollo/launch_v2,todo,工業用グレー塗装・放熱フィン・警告ディテール
