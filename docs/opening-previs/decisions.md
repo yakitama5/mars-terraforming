@@ -13,7 +13,9 @@
 
 ## Scene 6 の機体
 
-2026-12-18、[Step A r03 の機体確認](v4-qa/s06_step_a/review.md#r03-の機体) を経て、ユーザーが CSM と LM の両方を Tripo Max 8K で再制作すると決定した。r03 の造形は比較用に残す。同日、ユーザーが [F23 を基にした参照画像 v01](v4-qa/s06_step_a/review.md#再制作用の参照画像) を両機とも承認。生成したモデルの採用は別途判断する。
+2026-12-18、[Step A r03 の機体確認](v4-qa/s06_step_a/review.md#r03-の機体) を経て、ユーザーが CSM と LM の両方を Tripo Max 8K で再制作すると決定した。r03 の造形は比較用に残す。同日、ユーザーが [F23 を基にした参照画像 v01](v4-qa/s06_step_a/review.md#再制作用の参照画像) を両機とも承認。
+
+2026-12-18、ユーザーが [Step A r04](v4-qa/s06_step_a/review.md#r04-の静止画と検品) を承認し、Tripo Max v01 の CSM・LM 調整版を Scene 6 の機体として採用した。採用範囲は F23・F24 の構図、機体の縮尺（LM のリング外径は CSM の 0.92 倍）、結合位置と色の調整。独立検品は両コマ PASS。r03 の Forma 造形は比較用の記録とし、採用しない。動画（Step B）の動作・尺は未決定。
 
 ## 制作ルール
 
@@ -22,4 +24,4 @@
 
 ## 未決定
 
-- Scene 6 は新モデルでの構図が未確定。Scene 7〜8 の映像化は検討中。絵コンテ上の構成は [Part 3](storyboard-v4/part3_orbit_moon_finale.md) にある。
+- Scene 6 は Step B（動画）の動作と尺が未確定。Scene 7〜8 の映像化は検討中。絵コンテ上の構成は [Part 3](storyboard-v4/part3_orbit_moon_finale.md) にある。

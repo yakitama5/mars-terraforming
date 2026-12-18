@@ -5,10 +5,11 @@
 ## Scene 6
 
 - [x] 2026-12-18、ユーザーが承認した[参照画像](decisions.md#scene-6-の機体)から CSM・LM を Tripo Max 8K で再制作。[FBX 原本と部品の接触を調整した Blender 版](render-inputs.md#scene-6-の機体-v01)を Drive に保管し、テクスチャと SHA-256 を照合した。
-- [ ] **次の作業** — [LM の脚の非対称性と両機の境界辺](v4-qa/s06_step_a/review.md#tripo-max-v01-のモデル確認)を確認し、調整版を Step A に組み込む。結合部の径と接触を合わせ、F23・F24 を同じ機体で再描画する。
-- [ ] Claude Code の利用可否を再確認し、Opus 5.5 High で両コマが PASS するまで修正・再検品する。ユーザーの構図承認後に動画へ進む。
+- [x] 2026-12-18、調整版を Step A に組み込み、結合部のリング端面を接触させて [r04](v4-qa/s06_step_a/review.md#r04-の静止画と検品) の F23・F24 を同じ機体で描画した。Opus 5.5 High の独立検品で両コマ PASS（2 / 2）。
+- [x] 2026-12-18、ユーザーが [r04 比較ボード](v4-qa/s06_step_a/r04/compare_board.png) の構図と新モデルを[承認](decisions.md#scene-6-の機体)した。
+- [ ] **次の作業** — r04 の機体・構図で動画（Step B）の動作を決めて試写を作る。F23 の寄りから F24 の引きへの移行と噴射停止の時機を確認する。
 
-[Step A r03 の比較ボード](v4-qa/s06_step_a/r03/compare_board.png)は旧機体の記録。新モデルの採用と構図の承認は未確定。
+[Step A r03 の比較ボード](v4-qa/s06_step_a/r03/compare_board.png)は旧機体の比較用の記録。
 
 ## Scene 5
 

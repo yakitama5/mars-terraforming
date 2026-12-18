@@ -15,7 +15,7 @@
 | Scene 4 の採用動画・Scene 5 への接続 | [Scene 4 採用版と Scene 5 の引継ぎ](#scene-4-採用版と-scene-5-の引継ぎ2026-12-11) |
 | Scene 5 の r100 用素材 | [Step A 追加素材](#scene-5-step-a-追加素材tripo-max-8k-fbx--衛星地球画像2026-12-16) ／ [r100 検証](v4-qa/s05_step_a/review.md) |
 | Scene 6 の機体 | [Tripo Max の FBX と生成履歴](#scene-6-の機体-v01) |
-| Scene 6 Step A r03 | [機体と静止画の再現](v4-qa/s06_step_a/review.md#ローカルでの再現) ／ [F24 の月面色と標高](#scene-6-f24-の月面色と標高) |
+| Scene 6 Step A r04（r03 は比較用） | [機体と静止画の再現](v4-qa/s06_step_a/review.md#ローカルでの再現) ／ [F24 の月面色と標高](#scene-6-f24-の月面色と標高) |
 
 以下の改訂日付きの記録は各時点の構成と照合結果。復元後は使用する作業版の台帳をリポジトリのルートで照合する。
 

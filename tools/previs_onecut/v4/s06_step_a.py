@@ -139,10 +139,17 @@ def fair_hull(ob):
     bsdf.inputs["Coat Roughness"].default_value = 0.20
 
 
-def assemble():
+def assemble(ship="v01"):
     # ドッキング部を原点、+Y を進行方向とする。各原本の外接箱中心と軸心の差を補正。
     root = bpy.data.objects.new("S06_CSM_LM", None)
     bpy.context.scene.collection.objects.link(root)
+    if ship == "v01":
+        # r04 以降は Tripo Max v01 の接触調整版。r03 の Forma 造形は比較用に残す。
+        from .s06_tripo import build_ships
+
+        build_ships(root)
+        root.rotation_euler = (rotate(-10, "Y") @ rotate(-74, "Z")).to_euler()
+        return root
     if Path(__file__).with_name("s06_csm.py").exists():
         from .s06_csm import build_csm
 
@@ -346,7 +353,7 @@ def render(cut, args):
     aim_camera(cam, (0, -100, 0), (0, 0, 0))
     cam.data.type = "ORTHO"
     cam.data.ortho_scale = 26.5 if cut == 23 else 60.0
-    root = assemble()
+    root = assemble(args.ship)
     root.location = (4.05, 0, 1.0) if cut == 23 else (-11.0, 0, 2.4)
     bpy.context.view_layer.update()
     lighting(root, cut == 23)
@@ -387,7 +394,8 @@ def compare(out):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--out", type=Path, default=DOCS / "v4-qa/s06_step_a/r03")
+    parser.add_argument("--out", type=Path, default=DOCS / "v4-qa/s06_step_a/r04")
+    parser.add_argument("--ship", choices=["v01", "r03"], default="v01")
     parser.add_argument("--width", type=int, default=1664)
     parser.add_argument("--samples", type=int, default=32)
     parser.add_argument("--cut", type=int, choices=[23, 24])
