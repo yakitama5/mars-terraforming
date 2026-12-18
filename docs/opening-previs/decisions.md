@@ -8,6 +8,7 @@
 - 2026-12-18、ユーザーが Scene 5 の1080p・24fps完成版 `m01` を採用した（17.5秒・420コマ、SHA-256 `8f081f92da05d42a0605fce645e2e2ac9ace2761b631a2052d49c22c481ce4f8`）。統合試写 b05 と同じ動作。[完成版（Drive）](https://drive.google.com/file/d/1Uw-_wwNAxL8F7jpcJgmzVhvjRELAiFBy/view) ／ [検証記録](v4-qa/s05_step_b/review.md#完成版-m011080p24fps)
 - 2026-12-17、Scene 5 Step A の全6カットの構図をユーザーが承認した。Cut 01/02/04/05/06 は r91 の構図、Cut 03 は r100 の改修版を採用する。[検証記録](v4-qa/s05_step_a/review.md)
 - 2026-12-18、ユーザーの判断で Scene 5 から Scene 6 へは時間を省略してハードカットでつなぐ。Scene 5 は第1段分離で終わり、Scene 6 はドッキング済みの CSM＋LM（Frame 23）から始める。トランスポジション・ドッキングの経過は描かない。[spec.py](../../tools/previs_onecut/v4/spec.py) の Scene 5 の出口と Scene 6 の入口を連続からハードカットへ変更した。
+- 2026-12-18、ユーザーと相談して Scene 7 の進め方を決めた。Scene 6 から Scene 7 へは時間を省略してハードカットでつなぎ、LM の分離と軌道からの降下は描かない。[spec.py](../../tools/previs_onecut/v4/spec.py) の Scene 6 の出口と Scene 7 の入口を連続からハードカットへ変更した。Scene 7 は2カットとする。カット1は F25 の降下・着地。時間を省略してカット2に切り替え、F26 の旗立てから F27 の女性飛行士のバイザーへの寄りまでを1ショットでつなぐ（絵コンテの「25〜26 を同じ月面ワンカット」は採用しない）。F25・F26 の LM は着陸形態を Tripo Max 8K で新規制作する（Scene 6 の v01 は流用しない）。飛行士の全身は Scene 5 の男女モデル（リグ付き）を流用し、F27 の極端な寄りのヘルメットだけを新規制作する。尺は試写で決める。
 - Scene 4 から Scene 5 へはハードカット。Scene 5 は独立6セットで17.5秒。
 - 尺は各シーンの演出に合わせて決め、全編や各シーンの尺を事前に固定しない。[spec.py](../../tools/previs_onecut/v4/spec.py) の時刻は暫定値で、制約として扱わない。（2026-12-18 確認。以前の「全編の尺を維持する」方針は廃止）
 
@@ -28,4 +29,5 @@
 
 ## 未決定
 
-- Scene 6 から Scene 7 への接続は未確定。Scene 7〜8 の映像化は検討中。絵コンテ上の構成は [Part 3](storyboard-v4/part3_orbit_moon_finale.md) にある。
+- 絵コンテを一部見直すため、ロケット打ち上げのシーンから撮り直しが発生する予定（2026-12-18、ユーザー）。
+- Scene 7 の着陸形態の LM の参照画像は、絵コンテの見直し後に作る。Scene 7 から Scene 8 への接続（F27 のバイザーから F28 の窓への引き）と Scene 8 の映像化は検討中。絵コンテ上の構成は [Part 3](storyboard-v4/part3_orbit_moon_finale.md) にある。

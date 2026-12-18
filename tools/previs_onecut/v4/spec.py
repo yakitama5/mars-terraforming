@@ -126,6 +126,7 @@ SCENES: tuple[SceneSpec, ...] = (
     ),
     # Block C: Return to Continuous One-Camera (storyboard frames 23–32)
     # Scene 5 の第1段分離から時間を省略し、ドッキング済み CSM+LM へハードカットで入る。
+    # Scene 6 の月の引きから時間を省略し、Scene 7 の LM 降下へハードカットで入る。
     SceneSpec(
         scene_id="s06_csm_to_moon",
         block="C",
@@ -135,7 +136,7 @@ SCENES: tuple[SceneSpec, ...] = (
         storyboard_frames=(23, 24),
         continuous_from_prev=False,
         transition_in="hard_cut",
-        transition_out="continuous",
+        transition_out="hard_cut",
     ),
     SceneSpec(
         scene_id="s07_lunar_landing_visor",
@@ -144,8 +145,8 @@ SCENES: tuple[SceneSpec, ...] = (
         start_s=60.0 + _S02_EXTRA_TIME + _S03_EXTRA_TIME + _S04_EXTRA_TIME,
         end_s=67.5 + _S02_EXTRA_TIME + _S03_EXTRA_TIME + _S04_EXTRA_TIME,
         storyboard_frames=(25, 26, 27),
-        continuous_from_prev=True,
-        transition_in="continuous",
+        continuous_from_prev=False,
+        transition_in="hard_cut",
         transition_out="continuous",
     ),
     SceneSpec(

@@ -2,6 +2,16 @@
 
 [OP 資料トップ](README.md) ／ [決定事項](decisions.md)
 
+> 絵コンテを一部見直すため、ロケット打ち上げのシーンから撮り直しが発生する予定（2026-12-18、ユーザー）。
+
+## Scene 7
+
+方針は[決定事項](decisions.md#採用済み)（2026-12-18）。Scene 6 からハードカットで入る2カット構成。
+
+- [x] 2026-12-18、F27 のバイザーアップ用ヘルメットの[参照画像 v01](v4-qa/s07_step_a/review.md)を Antigravity CLI の画像生成で作成した。Opus 5.5 High の独立検品で PASS。Tripo の入力として保存。
+- [ ] ユーザーが参照画像 v01 から Tripo でヘルメットを制作する。
+- [ ] 絵コンテの見直し後に、着陸形態の LM の参照画像と Step A の静止画（F25・F26・F27）を作る。
+
 ## Scene 6
 
 - [x] 2026-12-18、ユーザーが承認した[参照画像](decisions.md#scene-6-の機体)から CSM・LM を Tripo Max 8K で再制作。[FBX 原本と部品の接触を調整した Blender 版](render-inputs.md#scene-6-の機体-v01)を Drive に保管し、テクスチャと SHA-256 を照合した。
@@ -12,7 +22,6 @@
 - [x] 2026-12-18、b06 と同じ動作で 1080p・24fps の[完成版 m01](v4-qa/s06_step_b/review.md#完成版-m011080p24fps) を制作した。全192コマの機械検品と独立検品に合格。ローカル `.previs_colab_dist/s06_step_b/m01/out/scene6_step_b_m01.mp4`、SHA-256 `f907caf0…bd7a8e73f`。
 - [x] 2026-12-18、ユーザーが m01 を Scene 6 の[採用版](decisions.md#scene-6-の機体)とした。
 - [x] 2026-12-18、ユーザーが m01 を Drive の `OP制作/Scene06` に納品した。Drive のメタデータで保存先と 13,086,934 bytes の一致を確認。[完成版（Drive）](https://drive.google.com/file/d/1EsTpODXteJLFJ6KjQsesVF3ykvWrtepF/view)
-- Scene 7 の映像化は未確定。
 
 [Step A r03 の比較ボード](v4-qa/s06_step_a/r03/compare_board.png)は旧機体の比較用の記録。
 
@@ -24,5 +33,5 @@
 
 ## その他のシーン
 
-- Scene 1〜5 は採用済み。Scene 7〜8 の映像化は未確定。[シーン一覧](scenes/README.md)
+- Scene 1〜6 は採用済み。Scene 7 は方針決定済み、Scene 8 の映像化は未確定。[シーン一覧](scenes/README.md)
 - [過去の進捗](https://github.com/yakitama5/mars-terraforming/blob/02672d3/docs/opening-previs/TASKS.md)
