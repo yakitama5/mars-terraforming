@@ -13,6 +13,20 @@
 - [ ] v5 の 18（Scene 4 の最後）と Scene 5・6（19〜25）を制作する（設計図の実体化・組み立て・5カウント・点火・ホワイトアウト・月面）。20 は夕景で進める。
 - [ ] Scene 7（26〜31）を Blender で制作する。モデルは基本 Tripo。26→27 は同じバイザーへのズームアップからズームアウトで場面を転換する。
 
+## Tripo v2 参照画像 79 件の重複棚卸し（2026-12-19）
+
+画像生成・Tripo 呼び出し・Drive 書き込み・`status` 変更は行っていない。Drive は読み取り専用（`gdrive files list/info` のみ）。
+
+- [x] Drive 棚卸しを [gdrive_dearmars_inventory.json](../../tools/previs_onecut/assets/manifests/gdrive_dearmars_inventory.json) に保存（`python3 tools/gdrive_inventory.py` で再取得）。
+  - **`DearMarsPrevis` 直下は空フォルダ `out_v4` と `cache` だけ**（ファイル 0）。3D 素材の実体は `21.App/Dear Mars/Assets/3Dモデル`（380 エントリ・315 ファイル・約 2.9 GB）にあり、`models.yaml` の `drive_folder_id` もここを指す。そのため両方を棚卸しの対象にした。
+  - `tripo_v2` には p1_01〜p1_11 の FBX が 12 ファイルある。`p1_08_swing_arm_crew.fbx` は同名が 2 件重複。
+- [x] 突合は [existing_assets.py](../../tools/existing_assets.py)（`models.yaml`・Drive 棚卸し・`tripo-refs/` から 112 グループを構築し、新規 79 件へ強/弱の候補を付ける）。候補ありは 72 件、候補なしは 7 件（p1_19〜p1_21、p2_14・p2_15、p4_11・p4_12）。強/弱は手書きヒントとファイル名の語の重なりによる**緩い判定**で、流用可否の結論ではない。
+- [x] [review_gallery.html](tripo-refs/v2/review_gallery.html) に、既存候補の比較表示、フィルタ（重複候補あり・Drive実体あり・未仕分けのみ）、ビュー切替タブ、5 状態の仕分け＋メモ（`localStorage`）、Markdown コピーを追加。`python3 tools/build_ref_gallery.py` で再生成する（Drive へ接続せず、スナップショットだけで動く）。
+- [ ] 人間レビューの仕分けを行う。仕分け結果はブラウザの `localStorage` にしかないため、決めたら「Markdown でコピー」でこの文書か `decisions.md` に転記する。
+- [ ] `models.yaml` の整合の確認: Drive に同名の重複がある `char_astronaut_apollo_female_4k.glb`・`char_astronaut_apollo_male_4k.glb`・`char_von_braun_v35_4k.glb`・FBX 1 件・`prop_f1_engine_bell_4k.glb`・`p1_08_swing_arm_crew.fbx`。台帳外のコピーなので、整理するかはユーザーが決める（今回は触っていない）。
+
+検証: `build_ref_gallery.py` がローカル画像リンク 155 件の存在を確認（切れ 0）。ブラウザで 79 カード・既存 112 件の表示、フィルタ件数、仕分けの保存、画像の読み込みを確認した。`bash tools/check.sh` は実行していない（ゲーム本体に変更なし）。「Markdown でコピー」は、クリップボードを差し替えて出力内容（区分ごとの ID とメモ）を確認した。実際のクリップボードへの書き込みは未確認。
+
 ## Scene 7（v4 基準・v5 採用で方針を置き換え）
 
 v4 の方針は[置き換えた判断](decisions.md#v5-採用で置き換えた判断)に移した。下のヘルメット参照画像は、v5 の 26 のバイザーで使える見込み。
