@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T06:29:07+00:00",
+ "generated_at": "2026-12-19T07:55:35+00:00",
  "source": "gdrive CLI v3 (read-only: files list / files info)",
  "roots": {
   "DearMarsPrevis": {
@@ -50,6 +50,110 @@
      "created": "2026-12-18 22:58:04",
      "modified": "2026-12-18 22:58:04",
      "web_url": "https://drive.google.com/drive/folders/1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+    },
+    {
+     "id": "1tjSabteiFLdSQ0tU4m4cPYYKDZm8b94W",
+     "name": "p4_12_tall_grass_cluster.fbx",
+     "rel_path": "tripo_v2/p4_12_tall_grass_cluster.fbx",
+     "is_folder": false,
+     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+     "mime": "application/octet-stream",
+     "ext": "fbx",
+     "size_bytes": 2540252,
+     "created": "2026-12-19 16:53:33",
+     "modified": "2026-12-19 16:53:33",
+     "web_url": "https://drive.google.com/file/d/1tjSabteiFLdSQ0tU4m4cPYYKDZm8b94W/view?usp=drivesdk"
+    },
+    {
+     "id": "1buIBUcdCgGtdcKx1UJWnNKi-K_GXI2cB",
+     "name": "p4_11_dead_log.fbx",
+     "rel_path": "tripo_v2/p4_11_dead_log.fbx",
+     "is_folder": false,
+     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+     "mime": "application/octet-stream",
+     "ext": "fbx",
+     "size_bytes": 3519084,
+     "created": "2026-12-19 16:52:10",
+     "modified": "2026-12-19 16:52:10",
+     "web_url": "https://drive.google.com/file/d/1buIBUcdCgGtdcKx1UJWnNKi-K_GXI2cB/view?usp=drivesdk"
+    },
+    {
+     "id": "1gYJ2FlAV4a_972OwIx8nMfxZx7gLT0Ba",
+     "name": "p4_10_savanna_rock_b.fbx",
+     "rel_path": "tripo_v2/p4_10_savanna_rock_b.fbx",
+     "is_folder": false,
+     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+     "mime": "application/octet-stream",
+     "ext": "fbx",
+     "size_bytes": 3404812,
+     "created": "2026-12-19 16:52:08",
+     "modified": "2026-12-19 16:52:08",
+     "web_url": "https://drive.google.com/file/d/1gYJ2FlAV4a_972OwIx8nMfxZx7gLT0Ba/view?usp=drivesdk"
+    },
+    {
+     "id": "1u8cuPuTYZTRyJWQxy0TBJL2OcFaCdS43",
+     "name": "p4_09_savanna_rock_a.fbx",
+     "rel_path": "tripo_v2/p4_09_savanna_rock_a.fbx",
+     "is_folder": false,
+     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+     "mime": "application/octet-stream",
+     "ext": "fbx",
+     "size_bytes": 3814092,
+     "created": "2026-12-19 16:52:05",
+     "modified": "2026-12-19 16:52:05",
+     "web_url": "https://drive.google.com/file/d/1u8cuPuTYZTRyJWQxy0TBJL2OcFaCdS43/view?usp=drivesdk"
+    },
+    {
+     "id": "1g8Z809HvI6i_R1k33IPeej2R7GS7wiXr",
+     "name": "p4_08_acacia_tree_b.fbx",
+     "rel_path": "tripo_v2/p4_08_acacia_tree_b.fbx",
+     "is_folder": false,
+     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+     "mime": "application/octet-stream",
+     "ext": "fbx",
+     "size_bytes": 5337500,
+     "created": "2026-12-19 16:51:12",
+     "modified": "2026-12-19 16:51:12",
+     "web_url": "https://drive.google.com/file/d/1g8Z809HvI6i_R1k33IPeej2R7GS7wiXr/view?usp=drivesdk"
+    },
+    {
+     "id": "14QmJo-dyRWZ2O2wxihd924U3QwK7JOHW",
+     "name": "p4_07_acacia_tree_a.fbx",
+     "rel_path": "tripo_v2/p4_07_acacia_tree_a.fbx",
+     "is_folder": false,
+     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+     "mime": "application/octet-stream",
+     "ext": "fbx",
+     "size_bytes": 5545612,
+     "created": "2026-12-19 16:50:14",
+     "modified": "2026-12-19 16:50:14",
+     "web_url": "https://drive.google.com/file/d/14QmJo-dyRWZ2O2wxihd924U3QwK7JOHW/view?usp=drivesdk"
+    },
+    {
+     "id": "1qJqKToLj3Ov1EK-Y6jTbyVmXaUKUzLZi",
+     "name": "p4_06b_leather_pouch.fbx",
+     "rel_path": "tripo_v2/p4_06b_leather_pouch.fbx",
+     "is_folder": false,
+     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+     "mime": "application/octet-stream",
+     "ext": "fbx",
+     "size_bytes": 3064556,
+     "created": "2026-12-19 16:50:11",
+     "modified": "2026-12-19 16:50:11",
+     "web_url": "https://drive.google.com/file/d/1qJqKToLj3Ov1EK-Y6jTbyVmXaUKUzLZi/view?usp=drivesdk"
+    },
+    {
+     "id": "1gxj9h-4JUFy381apT_2ybQN0dEnY8Yeq",
+     "name": "p4_06a_stone_axe.fbx",
+     "rel_path": "tripo_v2/p4_06a_stone_axe.fbx",
+     "is_folder": false,
+     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+     "mime": "application/octet-stream",
+     "ext": "fbx",
+     "size_bytes": 2777084,
+     "created": "2026-12-19 16:48:58",
+     "modified": "2026-12-19 16:48:58",
+     "web_url": "https://drive.google.com/file/d/1gxj9h-4JUFy381apT_2ybQN0dEnY8Yeq/view?usp=drivesdk"
     },
     {
      "id": "1-9ip8lXDWw7nZFGBFDWjOAKMf9cRjbtz",

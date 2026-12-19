@@ -71,11 +71,11 @@ p4_02_hunter_a,phase4_prehistoric,原始人ハンターA（毛皮装備・槍持
 p4_03_hunter_b,phase4_prehistoric,原始人ハンターB（別髪型・毛皮装備）,A,quad,55000,4K,true,1.75,"09,10,11",prehistoric,reuse,クローン感回避の体格・衣装違い。リグ対応Quad / 既存アセット流用（3D化スキップ）
 p4_04_hunter_c,phase4_prehistoric,原始人ハンターC（軽量装備・走者）,A,quad,55000,4K,true,1.72,"09,10,11",prehistoric,reuse,3人目のバリエーション。リグ対応Quad / 既存アセット流用（3D化スキップ）
 p4_05_stone_spear,phase4_prehistoric,石槍（フリント穂先＋木柄＋革紐）,B,tri,20000,2K,false,2.2,"09,10,11",prehistoric,reuse,ハンターの手ボーンに親子付け / 既存アセット流用（3D化スキップ）
-p4_06a_stone_axe,phase4_prehistoric,石製手斧（単体）,B,tri,20000,2K,false,0.45,"09,10,11",prehistoric,todo,石製手斧の単体。腰・手元の装備小道具 / 旧p4_06を分割済
-p4_06b_leather_pouch,phase4_prehistoric,原始時代の革製腰袋（単体）,B,tri,20000,2K,false,0.45,"09,10,11",prehistoric,todo,原始時代の革製腰袋の単体。腰・手元の装備小道具 / 旧p4_06を分割済
-p4_07_acacia_tree_a,phase4_prehistoric,サバンナのアカシアの木A（傘状樹冠）,A,tri,80000,2K,false,9.0,"07,09,10,11",prehistoric,todo,夕景シルエットが映える広がる枝ぶり
-p4_08_acacia_tree_b,phase4_prehistoric,サバンナのアカシアの木B（傾いた幹）,A,tri,60000,2K,false,7.5,"07,09,10,11",prehistoric,todo,中遠景のバリエーション用
-p4_09_savanna_rock_a,phase4_prehistoric,草原の大型岩塊A,B,tri,35000,2K,false,2.5,"08,09,10,11",prehistoric,todo,風化した赤茶〜灰色のサバンナ岩
-p4_10_savanna_rock_b,phase4_prehistoric,草原の中型岩塊B,B,tri,30000,2K,false,1.2,"08,09,10,11",prehistoric,todo,散布用バリエーション
-p4_11_dead_log,phase4_prehistoric,サバンナの枯れ倒木,B,tri,30000,2K,false,3.0,"08,09,10,11",prehistoric,todo,草原の地面アクセント
-p4_12_tall_grass_cluster,phase4_prehistoric,黄金の丈の高い草クラスタ（軽量）,B,quad,5000,1K,false,0.9,"08,09,10,11",prehistoric,todo,Blender Geometry Nodesで数万本散布するため超軽量Quad必須 / 大量散布は既存Scene2の草を流用し、アップで映す草だけTripoで高精細に1モデル新規作成
+p4_06a_stone_axe,phase4_prehistoric,石製手斧（単体）,B,tri,20000,2K,false,0.45,"09,10,11",prehistoric,done,石製手斧の単体。腰・手元の装備小道具 / 旧p4_06を分割済
+p4_06b_leather_pouch,phase4_prehistoric,原始時代の革製腰袋（単体）,B,tri,20000,2K,false,0.45,"09,10,11",prehistoric,done,原始時代の革製腰袋の単体。腰・手元の装備小道具 / 旧p4_06を分割済
+p4_07_acacia_tree_a,phase4_prehistoric,サバンナのアカシアの木A（傘状樹冠）,A,tri,80000,2K,false,9.0,"07,09,10,11",prehistoric,done,夕景シルエットが映える広がる枝ぶり
+p4_08_acacia_tree_b,phase4_prehistoric,サバンナのアカシアの木B（傾いた幹）,A,tri,60000,2K,false,7.5,"07,09,10,11",prehistoric,done,中遠景のバリエーション用
+p4_09_savanna_rock_a,phase4_prehistoric,草原の大型岩塊A,B,tri,35000,2K,false,2.5,"08,09,10,11",prehistoric,done,風化した赤茶〜灰色のサバンナ岩
+p4_10_savanna_rock_b,phase4_prehistoric,草原の中型岩塊B,B,tri,30000,2K,false,1.2,"08,09,10,11",prehistoric,done,散布用バリエーション
+p4_11_dead_log,phase4_prehistoric,サバンナの枯れ倒木,B,tri,30000,2K,false,3.0,"08,09,10,11",prehistoric,done,草原の地面アクセント
+p4_12_tall_grass_cluster,phase4_prehistoric,黄金の丈の高い草クラスタ（軽量）,B,quad,5000,1K,false,0.9,"08,09,10,11",prehistoric,done,Blender Geometry Nodesで数万本散布するため超軽量Quad必須 / 大量散布は既存Scene2の草を流用し、アップで映す草だけTripoで高精細に1モデル新規作成

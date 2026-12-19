@@ -32,11 +32,16 @@
   - `p2_06_lunar_astronaut` は 4面図（front/right/back/left）のマルチビュー生成（HD v3.5・detailed・80000 面・三角形）→ テクスチャ 8K（4面図参照）→ PBR → Auto-Rig（biped・mixamo 規約）→ FBX（blender プリセット・8K・アニメーションなし）。FBX にスケルトン（ボーン 65 本）と PBR 4 マップ名を確認。CSV は quad 指定だが HD v3.5 は三角形のみのため三角形で生成した。
   - 未実施: 生成物のプレビューの目視レビュー（形状・テクスチャ）と Blender への読込・リグ動作確認。FBX の PBR 4 マップ名の有無のみ確認。
   - 解決済み: Drive の `p1_08_swing_arm_crew.fbx` 重複コピー（`13zYk1Gv9a4DfLzqxOfISUGklOMVIsH3M`）を、ユーザーの承認のうえ `gdrive files delete` で完全削除した（コネクタではゴミ箱移動が権限なしで拒否されたため）。台帳参照中の `1-NNW_5-oOChI1oatOXTHcfmPrM34a5xv` は残存を確認。`gdrive_dearmars_inventory.json` は次回の棚卸し再取得で重複が消える。
-  - 残り: Phase 3〜4 の計 27 件。
+  - 残り: Phase 3〜4 の計 27 件。（→ Batch 3・4 で完了）
 - [x] **Batch 3（2026-12-19）**: Phase 3 の未生成 19 件（p3_01〜p3_19）を Tripo（HD v3.5 detailed・三角形 → Texture 3.5 → PBR → FBX（blender プリセット・埋め込みテクスチャ）、解像度は CSV 準拠: 2K は 2048 / 4K は 4096 / 8K は 8192）で 3D 化し、Drive の `tripo_v2` に `<id>.fbx` で保管した（失敗 0 件・再試行 0 件）。ローカルは `tools/previs_onecut/assets/tripo_v2/aurora/`（Git 対象外）。`dearmars_assets_master.csv` は `done` 61 / `todo` 8（Phase 4）/ `reuse` 11。**残りは Phase 4 の計 8 件**（p4_06a・p4_06b・p4_07〜p4_12）。
   - `p3_04_aurora_pilot` は `p3_04_aurora_pilot_views/` の 4 面図（front/right/back/left）からマルチビュー生成（60000 面・三角形）→ テクスチャ 4K（4 面図参照）→ PBR → Auto-Rig（biped・mixamo 規約。p2_06 と同じ）→ FBX（blender プリセット・4K・アニメーションなし）。FBX にスケルトン（LimbNode 130 出現 = ボーン 65 本。p2_06 と同数）とスキンと PBR 4 マップ名を確認、アニメーションスタックは 0。CSV は quad 指定だが HD v3.5 は三角形のみのため三角形で生成した。
   - CSV と `references.tsv` の解像度の食い違いは CSV を優先した（`p3_17_sensor_mast` は CSV が 4K、`references.tsv` の注記が 2K だったため注記を 4K に直した）。`references.tsv` の p3 行は models 欄を埋めた。
   - 未実施: 生成物のプレビューの目視レビュー（形状・テクスチャ）、Blender への読込、窓ガラス・発光面の別作成が前提のもの（p3_01・p3_03）の確認、リグ動作確認。FBX の PBR 4 マップ名（basecolor / normal / metallic / roughness）の有無のみ確認。
+- [x] **Batch 4（最終・2026-12-19）**: Phase 4 の未生成 8 件（p4_06a・p4_06b・p4_07〜p4_12）を Tripo（HD v3.5 detailed・三角形・単体画像 → Texture 3.5 standard + delight → PBR → FBX（blender プリセット・埋め込みテクスチャ））で 3D 化し、Drive の `tripo_v2` に `<id>.fbx` で保管した（失敗 0 件・再試行 0 件）。ローカルは `tools/previs_onecut/assets/tripo_v2/prehistoric/`（Git 対象外）。`dearmars_assets_master.csv` は **`done` 69 / `reuse` 11 / `todo` 0（計 80 件）**。
+  - **全 Phase 完了**: v2 新規 69 件の 3D 化＋既存流用 11 件＝全 80 件。台帳は `models.yaml` 199 件で `model_catalog.py --check` 合格、`gdrive_dearmars_inventory.json` 439 件、`review_gallery.html` は 80 アセット・ローカル画像リンク 156 件で切れ 0。
+  - 解像度は CSV 準拠（2K は 2048・1K は 1024 で書き出し。Tripo のテクスチャ生成は最小 2K のため p4_12 も 2K で作って 1024 で書き出した）。面数は CSV の `face_limit`（p4_06a/b 20000・p4_07 80000・p4_08 60000・p4_09 35000・p4_10/p4_11 30000）。
+  - `p4_12_tall_grass_cluster` は CSV が quad 5000 面の超軽量だが、依頼が「アップ用高精細 1 モデル」であり、HD v3.5 は三角形のみのため **三角形 50000 面**で生成した（大量散布用ではなく、アップで映す 1 モデル）。散布に使うなら Blender 側で間引く。
+  - 未実施: 生成物のプレビューの目視レビュー（形状・テクスチャ）、Blender への読込、スケール（CSV の `target_size_m`）の確認。FBX の PBR 4 マップ名（basecolor / normal / metallic / roughness）の有無のみ確認。次は `f3d` での一括目視確認。
 - [ ] `models.yaml` の整合の確認: Drive に同名の重複がある `char_astronaut_apollo_female_4k.glb`・`char_astronaut_apollo_male_4k.glb`・`char_von_braun_v35_4k.glb`・FBX 1 件・`prop_f1_engine_bell_4k.glb`・`p1_08_swing_arm_crew.fbx`。台帳外のコピーなので、整理するかはユーザーが決める（今回は触っていない）。
 
 検証: `build_ref_gallery.py` がローカル画像リンク 155 件の存在を確認（切れ 0）。ブラウザで 79 カード・既存 112 件の表示、フィルタ件数、仕分けの保存、画像の読み込みを確認した。`bash tools/check.sh` は実行していない（ゲーム本体に変更なし）。「Markdown でコピー」は、クリップボードを差し替えて出力内容（区分ごとの ID とメモ）を確認した。実際のクリップボードへの書き込みは未確認。

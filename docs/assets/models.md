@@ -128,7 +128,7 @@
 | [p1_21_nasa_pickup.fbx](https://drive.google.com/file/d/1bkUGBJAN5ob6Qs87Mf-Z9xVNFxXf4soQ/view) | Drive | — |
 | [p1_22_guardrail_fence.fbx](https://drive.google.com/file/d/1OtBSfk9dBgP0BPmYHmwUDACcGIOu-DFH/view) | Drive | — |
 
-### 狩猟・古代（15件）
+### 狩猟・古代（23件）
 
 | ファイル | 保管先 | 加工後 |
 | --- | --- | --- |
@@ -147,6 +147,14 @@
 | [char_hunter_c.glb](https://drive.google.com/file/d/1dOq6OJT4t0k4-eMYofzN3O-O-wPRm8cz/view) | Drive | — |
 | [char_mammoth.glb](https://drive.google.com/file/d/1CpavZhRMfZhlenZPorjCdyV-2uk98zhT/view) | Drive | — |
 | [prop_prehistoric_spear.glb](https://drive.google.com/file/d/1eayqXfL0Rb58HInoPbCaWdslNlbVrCOH/view) | Drive | — |
+| [p4_06a_stone_axe.fbx](https://drive.google.com/file/d/1gxj9h-4JUFy381apT_2ybQN0dEnY8Yeq/view) | Drive | — |
+| [p4_06b_leather_pouch.fbx](https://drive.google.com/file/d/1qJqKToLj3Ov1EK-Y6jTbyVmXaUKUzLZi/view) | Drive | — |
+| [p4_07_acacia_tree_a.fbx](https://drive.google.com/file/d/14QmJo-dyRWZ2O2wxihd924U3QwK7JOHW/view) | Drive | — |
+| [p4_08_acacia_tree_b.fbx](https://drive.google.com/file/d/1g8Z809HvI6i_R1k33IPeej2R7GS7wiXr/view) | Drive | — |
+| [p4_09_savanna_rock_a.fbx](https://drive.google.com/file/d/1u8cuPuTYZTRyJWQxy0TBJL2OcFaCdS43/view) | Drive | — |
+| [p4_10_savanna_rock_b.fbx](https://drive.google.com/file/d/1gYJ2FlAV4a_972OwIx8nMfxZx7gLT0Ba/view) | Drive | — |
+| [p4_11_dead_log.fbx](https://drive.google.com/file/d/1buIBUcdCgGtdcKx1UJWnNKi-K_GXI2cB/view) | Drive | — |
+| [p4_12_tall_grass_cluster.fbx](https://drive.google.com/file/d/1tjSabteiFLdSQ0tU4m4cPYYKDZm8b94W/view) | Drive | — |
 
 ### 宇宙機・ロケット（43件）
 
@@ -354,11 +362,11 @@ Tripo に入力した参照画像（110件）。対応は [references.tsv](../op
 | [p4_03_hunter_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_03_hunter_b_ref.jpg) | v5 Phase 4 原始人ハンターB（別髪型・毛皮装備）（Tripo v2 4K PBR） | — |
 | [p4_04_hunter_c_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_04_hunter_c_ref.jpg) | v5 Phase 4 原始人ハンターC（軽量装備・走者）（Tripo v2 4K PBR） | — |
 | [p4_05_stone_spear_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_05_stone_spear_ref.jpg) | v5 Phase 4 石槍（フリント穂先＋木柄＋革紐）（Tripo v2 2K PBR） | — |
-| [p4_06a_stone_axe_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_06a_stone_axe_ref.jpg) | v5 Phase 4 石斧（p4_06 を分割。Tripo v2 未生成） | — |
-| [p4_06b_leather_pouch_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_06b_leather_pouch_ref.jpg) | v5 Phase 4 革の小袋（p4_06 を分割。Tripo v2 未生成） | — |
-| [p4_07_acacia_tree_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_07_acacia_tree_a_ref.jpg) | v5 Phase 4 サバンナのアカシアの木A（傘状樹冠）（Tripo v2 2K PBR） | — |
-| [p4_08_acacia_tree_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_08_acacia_tree_b_ref.jpg) | v5 Phase 4 サバンナのアカシアの木B（傾いた幹）（Tripo v2 2K PBR） | — |
-| [p4_09_savanna_rock_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_09_savanna_rock_a_ref.jpg) | v5 Phase 4 草原の大型岩塊A（Tripo v2 2K PBR） | — |
-| [p4_10_savanna_rock_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_10_savanna_rock_b_ref.jpg) | v5 Phase 4 草原の中型岩塊B（Tripo v2 2K PBR） | — |
-| [p4_11_dead_log_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_11_dead_log_ref.jpg) | v5 Phase 4 サバンナの枯れ倒木（Tripo v2 2K PBR） | — |
-| [p4_12_tall_grass_cluster_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_12_tall_grass_cluster_ref.jpg) | v5 Phase 4 黄金の丈の高い草クラスタ（軽量）（Tripo v2 1K PBR） | — |
+| [p4_06a_stone_axe_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_06a_stone_axe_ref.jpg) | v5 Phase 4 石斧（p4_06 を分割。Tripo v2 2K PBR） | p4_06a_stone_axe.fbx |
+| [p4_06b_leather_pouch_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_06b_leather_pouch_ref.jpg) | v5 Phase 4 革の小袋（p4_06 を分割。Tripo v2 2K PBR） | p4_06b_leather_pouch.fbx |
+| [p4_07_acacia_tree_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_07_acacia_tree_a_ref.jpg) | v5 Phase 4 サバンナのアカシアの木A（傘状樹冠）（Tripo v2 2K PBR） | p4_07_acacia_tree_a.fbx |
+| [p4_08_acacia_tree_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_08_acacia_tree_b_ref.jpg) | v5 Phase 4 サバンナのアカシアの木B（傾いた幹）（Tripo v2 2K PBR） | p4_08_acacia_tree_b.fbx |
+| [p4_09_savanna_rock_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_09_savanna_rock_a_ref.jpg) | v5 Phase 4 草原の大型岩塊A（Tripo v2 2K PBR） | p4_09_savanna_rock_a.fbx |
+| [p4_10_savanna_rock_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_10_savanna_rock_b_ref.jpg) | v5 Phase 4 草原の中型岩塊B（Tripo v2 2K PBR） | p4_10_savanna_rock_b.fbx |
+| [p4_11_dead_log_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_11_dead_log_ref.jpg) | v5 Phase 4 サバンナの枯れ倒木（Tripo v2 2K PBR） | p4_11_dead_log.fbx |
+| [p4_12_tall_grass_cluster_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_12_tall_grass_cluster_ref.jpg) | v5 Phase 4 黄金の丈の高い草クラスタ（軽量）（Tripo v2 1K PBR） | p4_12_tall_grass_cluster.fbx |

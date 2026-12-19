@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-19T15:26:55+09:00",
+  "updated_at": "2026-12-19T16:53:41+09:00",
   "master_csv": "tools/previs_onecut/assets/manifests/dearmars_assets_master.csv",
   "output_root": "tools/previs_onecut/assets/tripo_v2",
   "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
@@ -4067,6 +4067,526 @@
       "completed_at": "2026-12-19T06:25:14Z",
       "fbx_verification": {
         "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p4_06a_stone_axe": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "prehistoric",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p4_06a_stone_axe_ref.jpg",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p4_06a_stone_axe-mesh-v1",
+          "task_id": "01a28d42-f6d9-7c57-99a0-26b99c7ea66b",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 20000
+          },
+          "status": "success",
+          "model_id": "01a28d43-a093-7615-8771-6af3edd8ee56"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p4_06a_stone_axe-tex2k-v1",
+          "task_id": "01a28d44-0500-742e-bc74-a2785d1bcd8c",
+          "source_model_id": "01a28d43-a093-7615-8771-6af3edd8ee56",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28d44-7c3c-7315-a972-da8fc0e0c925"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p4_06a_stone_axe-pbr-v1",
+          "task_id": "01a28d44-b156-70ac-b376-59fb6672f254",
+          "status": "success",
+          "model_id": "01a28d45-50b4-7910-8679-57c3b094c7fd"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p4_06a_stone_axe-export-v1",
+          "task_id": "01a28d45-7322-7044-9f89-fc65320bb6a9",
+          "source_model_id": "01a28d45-50b4-7910-8679-57c3b094c7fd",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_06a_stone_axe.fbx",
+      "sha256": "c861680ec086bec17ae41ac835d0d98721a615f3e2a4fa6768cac44b37461a7c",
+      "bytes": 2777084,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1gxj9h-4JUFy381apT_2ybQN0dEnY8Yeq",
+      "completed_at": "2026-12-19T07:49:00Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p4_06b_leather_pouch": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "prehistoric",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p4_06b_leather_pouch_ref.jpg",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p4_06b_leather_pouch-mesh-v1",
+          "task_id": "01a28d42-fa50-7a3e-a81e-28f24262db3d",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 20000
+          },
+          "status": "success",
+          "model_id": "01a28d44-451c-7c43-90ca-00277029e59d"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p4_06b_leather_pouch-tex2k-v1",
+          "task_id": "01a28d44-b34a-7b7e-90ad-42cda1faa5e2",
+          "source_model_id": "01a28d44-451c-7c43-90ca-00277029e59d",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28d45-4975-7977-8e7c-4775ebc2a602"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p4_06b_leather_pouch-pbr-v1",
+          "task_id": "01a28d45-7539-73a4-be61-60823cb49f51",
+          "status": "success",
+          "model_id": "01a28d46-17c6-7e14-96da-ee6a29332921"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p4_06b_leather_pouch-export-v1",
+          "task_id": "01a28d46-9b96-7769-9bb7-2c9e8bda80e5",
+          "source_model_id": "01a28d46-17c6-7e14-96da-ee6a29332921",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_06b_leather_pouch.fbx",
+      "sha256": "3747e2a6811be4f0515b8f37694ab437de81244df4d88c089da78a701b85b469",
+      "bytes": 3064556,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1qJqKToLj3Ov1EK-Y6jTbyVmXaUKUzLZi",
+      "completed_at": "2026-12-19T07:50:21Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p4_07_acacia_tree_a": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "prehistoric",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p4_07_acacia_tree_a_ref.jpg",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p4_07_acacia_tree_a-mesh-v1",
+          "task_id": "01a28d42-fe92-7edc-acdf-248ea5981f9a",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 80000
+          },
+          "status": "success",
+          "model_id": "01a28d44-3ab4-7352-846a-f10c180b021c"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p4_07_acacia_tree_a-tex2k-v1",
+          "task_id": "01a28d44-b552-7097-8ac2-e760f32dda24",
+          "source_model_id": "01a28d44-3ab4-7352-846a-f10c180b021c",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28d45-5511-755a-bc06-0fa6822de66b"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p4_07_acacia_tree_a-pbr-v1",
+          "task_id": "01a28d45-774d-7e4f-8304-334906dae176",
+          "status": "success",
+          "model_id": "01a28d46-18cd-7ea5-8dd0-19d1f28f33f2"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p4_07_acacia_tree_a-export-v1",
+          "task_id": "01a28d46-9d87-7d10-8588-d309932f8446",
+          "source_model_id": "01a28d46-18cd-7ea5-8dd0-19d1f28f33f2",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_07_acacia_tree_a.fbx",
+      "sha256": "d17d48dfa0dd2edacddfbc2c6942c8b80bdc200e91c1cf98af4327ef772ec2db",
+      "bytes": 5545612,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "14QmJo-dyRWZ2O2wxihd924U3QwK7JOHW",
+      "completed_at": "2026-12-19T07:50:21Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p4_08_acacia_tree_b": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "prehistoric",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p4_08_acacia_tree_b_ref.jpg",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p4_08_acacia_tree_b-mesh-v1",
+          "task_id": "01a28d43-01b7-70a7-b2f2-24d76e0c1995",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 60000
+          },
+          "status": "success",
+          "model_id": "01a28d44-51b5-7b12-8f18-0962266cc542"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p4_08_acacia_tree_b-tex2k-v1",
+          "task_id": "01a28d44-b748-7bf8-b704-7d03bcdfbc65",
+          "source_model_id": "01a28d44-51b5-7b12-8f18-0962266cc542",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28d45-4ae4-7438-8f5d-bc238f527255"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p4_08_acacia_tree_b-pbr-v1",
+          "task_id": "01a28d45-7988-7b6d-8c24-293288571159",
+          "status": "success",
+          "model_id": "01a28d46-c36a-7ea5-8d24-e62719ece0cb"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p4_08_acacia_tree_b-export-v1",
+          "task_id": "01a28d47-446c-7c2b-aa4c-5f4a78603f6b",
+          "source_model_id": "01a28d46-c36a-7ea5-8d24-e62719ece0cb",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_08_acacia_tree_b.fbx",
+      "sha256": "b3b7607a1fb9bc79a0a142295916042abc26bfce8235ab676959ea80344f384a",
+      "bytes": 5337500,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1g8Z809HvI6i_R1k33IPeej2R7GS7wiXr",
+      "completed_at": "2026-12-19T07:51:40Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p4_09_savanna_rock_a": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "prehistoric",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p4_09_savanna_rock_a_ref.jpg",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p4_09_savanna_rock_a-mesh-v1",
+          "task_id": "01a28d44-b93f-75f6-9f41-97a7d8b755f6",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 35000
+          },
+          "status": "success",
+          "model_id": "01a28d45-fea6-702c-aa29-3ad159cc5104"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p4_09_savanna_rock_a-tex2k-v1",
+          "task_id": "01a28d46-18f7-7190-b40e-8c6788a8d5ed",
+          "source_model_id": "01a28d45-fea6-702c-aa29-3ad159cc5104",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28d46-b172-7728-8ca9-49a02c8ca37e"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p4_09_savanna_rock_a-pbr-v1",
+          "task_id": "01a28d47-4647-7602-aca3-6a82cc0aa532",
+          "status": "success",
+          "model_id": "01a28d47-fb5d-7617-be8f-64a92deb6527"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p4_09_savanna_rock_a-export-v1",
+          "task_id": "01a28d48-5318-72cb-9cb7-b47a14abf70b",
+          "source_model_id": "01a28d47-fb5d-7617-be8f-64a92deb6527",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_09_savanna_rock_a.fbx",
+      "sha256": "181488c5703b37fa773c856ca631726990dcf67b36f59f109910d9b2dc69c747",
+      "bytes": 3814092,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1u8cuPuTYZTRyJWQxy0TBJL2OcFaCdS43",
+      "completed_at": "2026-12-19T07:52:20Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p4_10_savanna_rock_b": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "prehistoric",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p4_10_savanna_rock_b_ref.jpg",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p4_10_savanna_rock_b-mesh-v1",
+          "task_id": "01a28d44-bcd4-76af-a030-723a9fdc9ec1",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 30000
+          },
+          "status": "success",
+          "model_id": "01a28d45-e886-7140-91d1-034adfebdb03"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p4_10_savanna_rock_b-tex2k-v1",
+          "task_id": "01a28d46-1af8-7dd5-beb2-c3ab6a561d19",
+          "source_model_id": "01a28d45-e886-7140-91d1-034adfebdb03",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28d46-a7ac-7dea-a4b0-aff3b621eddf"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p4_10_savanna_rock_b-pbr-v1",
+          "task_id": "01a28d47-4830-74f1-95c5-dce23b9f239a",
+          "status": "success",
+          "model_id": "01a28d47-f201-7ec2-855e-b7034a6507c9"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p4_10_savanna_rock_b-export-v1",
+          "task_id": "01a28d48-553a-7590-ab73-38da52870276",
+          "source_model_id": "01a28d47-f201-7ec2-855e-b7034a6507c9",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_10_savanna_rock_b.fbx",
+      "sha256": "ddf6c5c8bfe0f1d1ac6ae570bbddcafb6aac1f6a85f5c38efdd1fe8576627635",
+      "bytes": 3404812,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1gYJ2FlAV4a_972OwIx8nMfxZx7gLT0Ba",
+      "completed_at": "2026-12-19T07:52:20Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p4_11_dead_log": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "prehistoric",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p4_11_dead_log_ref.jpg",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p4_11_dead_log-mesh-v1",
+          "task_id": "01a28d44-c047-72d9-bd70-27b7c0496c3c",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 30000
+          },
+          "status": "success",
+          "model_id": "01a28d45-c3a9-7497-b0b9-70939adab3c3"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p4_11_dead_log-tex2k-v1",
+          "task_id": "01a28d46-1d01-7da7-a98f-e5e6e071de57",
+          "source_model_id": "01a28d45-c3a9-7497-b0b9-70939adab3c3",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28d47-2448-77f0-9611-80fa6f3f016e"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p4_11_dead_log-pbr-v1",
+          "task_id": "01a28d47-49e0-7905-922e-0a440b7c2803",
+          "status": "success",
+          "model_id": "01a28d47-d989-7036-b365-16438a57130b"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p4_11_dead_log-export-v1",
+          "task_id": "01a28d48-5737-7e33-8961-ad19aec8028d",
+          "source_model_id": "01a28d47-d989-7036-b365-16438a57130b",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_11_dead_log.fbx",
+      "sha256": "cc5092d934b61f0c623071f071eb2b5bf2e26af3ad887378e55fa54ec096bd96",
+      "bytes": 3519084,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1buIBUcdCgGtdcKx1UJWnNKi-K_GXI2cB",
+      "completed_at": "2026-12-19T07:52:20Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p4_12_tall_grass_cluster": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "prehistoric",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p4_12_tall_grass_cluster_ref.jpg",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p4_12_tall_grass_cluster-mesh-v1",
+          "task_id": "01a28d44-c375-77ea-87d2-95b49bce1cbd",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 50000
+          },
+          "status": "success",
+          "model_id": "01a28d47-1e6a-7244-adb6-bfe6299d140b"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p4_12_tall_grass_cluster-tex2k-v1",
+          "task_id": "01a28d47-4bd2-771b-be56-2c436c852a5e",
+          "source_model_id": "01a28d47-1e6a-7244-adb6-bfe6299d140b",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28d47-c063-75f7-8d55-a90f191173e8"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p4_12_tall_grass_cluster-pbr-v1",
+          "task_id": "01a28d48-591a-7b1f-ad3b-c0feadbe3371",
+          "status": "success",
+          "model_id": "01a28d49-82cb-7ef8-a7d6-d17b85833529"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p4_12_tall_grass_cluster-export-v1",
+          "task_id": "01a28d4a-0aa2-752c-8778-d2f17bd6d130",
+          "source_model_id": "01a28d49-82cb-7ef8-a7d6-d17b85833529",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 1024
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_12_tall_grass_cluster.fbx",
+      "sha256": "1019176e75392cd873957e39a60696d5474bfc0c0e98a0953e0dbe055dbedda5",
+      "bytes": 2540252,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1tjSabteiFLdSQ0tU4m4cPYYKDZm8b94W",
+      "completed_at": "2026-12-19T07:53:41Z",
+      "fbx_verification": {
+        "texture_size_requested": 1024,
         "pbr_maps_named_in_fbx": true
       }
     }

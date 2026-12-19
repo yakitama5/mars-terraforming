@@ -818,6 +818,78 @@ opening:
       drive_id: "1eayqXfL0Rb58HInoPbCaWdslNlbVrCOH"
       drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
       reference_images: ["docs/opening-previs/tripo-refs/batch_c_props/prop_prehistoric_spear_2view.png"]
+    - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_06a_stone_axe.fbx"
+      storage: "drive"
+      sha256: "c861680ec086bec17ae41ac835d0d98721a615f3e2a4fa6768cac44b37461a7c"
+      drive_id: "1gxj9h-4JUFy381apT_2ybQN0dEnY8Yeq"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 2777084
+      tripo_model_id: "01a28d45-50b4-7910-8679-57c3b094c7fd"
+      tripo_task_id: "01a28d45-7322-7044-9f89-fc65320bb6a9"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p4_06a_stone_axe_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_06b_leather_pouch.fbx"
+      storage: "drive"
+      sha256: "3747e2a6811be4f0515b8f37694ab437de81244df4d88c089da78a701b85b469"
+      drive_id: "1qJqKToLj3Ov1EK-Y6jTbyVmXaUKUzLZi"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3064556
+      tripo_model_id: "01a28d46-17c6-7e14-96da-ee6a29332921"
+      tripo_task_id: "01a28d46-9b96-7769-9bb7-2c9e8bda80e5"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p4_06b_leather_pouch_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_07_acacia_tree_a.fbx"
+      storage: "drive"
+      sha256: "d17d48dfa0dd2edacddfbc2c6942c8b80bdc200e91c1cf98af4327ef772ec2db"
+      drive_id: "14QmJo-dyRWZ2O2wxihd924U3QwK7JOHW"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 5545612
+      tripo_model_id: "01a28d46-18cd-7ea5-8dd0-19d1f28f33f2"
+      tripo_task_id: "01a28d46-9d87-7d10-8588-d309932f8446"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p4_07_acacia_tree_a_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_08_acacia_tree_b.fbx"
+      storage: "drive"
+      sha256: "b3b7607a1fb9bc79a0a142295916042abc26bfce8235ab676959ea80344f384a"
+      drive_id: "1g8Z809HvI6i_R1k33IPeej2R7GS7wiXr"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 5337500
+      tripo_model_id: "01a28d46-c36a-7ea5-8d24-e62719ece0cb"
+      tripo_task_id: "01a28d47-446c-7c2b-aa4c-5f4a78603f6b"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p4_08_acacia_tree_b_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_09_savanna_rock_a.fbx"
+      storage: "drive"
+      sha256: "181488c5703b37fa773c856ca631726990dcf67b36f59f109910d9b2dc69c747"
+      drive_id: "1u8cuPuTYZTRyJWQxy0TBJL2OcFaCdS43"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3814092
+      tripo_model_id: "01a28d47-fb5d-7617-be8f-64a92deb6527"
+      tripo_task_id: "01a28d48-5318-72cb-9cb7-b47a14abf70b"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p4_09_savanna_rock_a_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_10_savanna_rock_b.fbx"
+      storage: "drive"
+      sha256: "ddf6c5c8bfe0f1d1ac6ae570bbddcafb6aac1f6a85f5c38efdd1fe8576627635"
+      drive_id: "1gYJ2FlAV4a_972OwIx8nMfxZx7gLT0Ba"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3404812
+      tripo_model_id: "01a28d47-f201-7ec2-855e-b7034a6507c9"
+      tripo_task_id: "01a28d48-553a-7590-ab73-38da52870276"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p4_10_savanna_rock_b_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_11_dead_log.fbx"
+      storage: "drive"
+      sha256: "cc5092d934b61f0c623071f071eb2b5bf2e26af3ad887378e55fa54ec096bd96"
+      drive_id: "1buIBUcdCgGtdcKx1UJWnNKi-K_GXI2cB"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3519084
+      tripo_model_id: "01a28d47-d989-7036-b365-16438a57130b"
+      tripo_task_id: "01a28d48-5737-7e33-8961-ad19aec8028d"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p4_11_dead_log_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_12_tall_grass_cluster.fbx"
+      storage: "drive"
+      sha256: "1019176e75392cd873957e39a60696d5474bfc0c0e98a0953e0dbe055dbedda5"
+      drive_id: "1tjSabteiFLdSQ0tU4m4cPYYKDZm8b94W"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 2540252
+      tripo_model_id: "01a28d49-82cb-7ef8-a7d6-d17b85833529"
+      tripo_task_id: "01a28d4a-0aa2-752c-8778-d2f17bd6d130"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p4_12_tall_grass_cluster_ref.jpg"]
   spacecraft:
     - path: "/content/assets/apollo/launch/command_module_les/tripo_convert_afb5d8d6-9727-4d7f-ba7a-c55b5c96a2d6.fbx"
       storage: "drive_source"
@@ -1874,40 +1946,40 @@ reference_images:
   - image: "docs/opening-previs/tripo-refs/v2/p4_06a_stone_axe_ref.jpg"
     sha256: "1b6fc2940bead8c0102f6914436d0529800d3caed85110748780f9bb252c8126"
     bytes: 165445
-    models: []
-    note: "v5 Phase 4 石斧（p4_06 を分割。Tripo v2 未生成）"
+    models: ["p4_06a_stone_axe.fbx"]
+    note: "v5 Phase 4 石斧（p4_06 を分割。Tripo v2 2K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p4_06b_leather_pouch_ref.jpg"
     sha256: "28eaec3a3804f989c9a677b3843a6ae490abe3d942bda096bab9318c0aa30509"
     bytes: 246983
-    models: []
-    note: "v5 Phase 4 革の小袋（p4_06 を分割。Tripo v2 未生成）"
+    models: ["p4_06b_leather_pouch.fbx"]
+    note: "v5 Phase 4 革の小袋（p4_06 を分割。Tripo v2 2K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p4_07_acacia_tree_a_ref.jpg"
     sha256: "75c558b9ceac40cf80fab4748c09f55a519cd5fa25f333e3cb7f3c849ba62a21"
     bytes: 449173
-    models: []
+    models: ["p4_07_acacia_tree_a.fbx"]
     note: "v5 Phase 4 サバンナのアカシアの木A（傘状樹冠）（Tripo v2 2K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p4_08_acacia_tree_b_ref.jpg"
     sha256: "9918a751fd7b63c3cea6a2734c8dda39cd4021db086c5cdb6731b419dc1f6c14"
     bytes: 531315
-    models: []
+    models: ["p4_08_acacia_tree_b.fbx"]
     note: "v5 Phase 4 サバンナのアカシアの木B（傾いた幹）（Tripo v2 2K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p4_09_savanna_rock_a_ref.jpg"
     sha256: "3f0c1d3376d70cff8cf57ef90c7c32897fab369457f35867adb327f98e43c55f"
     bytes: 606876
-    models: []
+    models: ["p4_09_savanna_rock_a.fbx"]
     note: "v5 Phase 4 草原の大型岩塊A（Tripo v2 2K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p4_10_savanna_rock_b_ref.jpg"
     sha256: "569db6d19a68b5032db996f8259ab485a18f5ad4f73d6c32f214e704072154a2"
     bytes: 464502
-    models: []
+    models: ["p4_10_savanna_rock_b.fbx"]
     note: "v5 Phase 4 草原の中型岩塊B（Tripo v2 2K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p4_11_dead_log_ref.jpg"
     sha256: "a585d6f51b92dd3f94f053ed49f4101a74d40d50b637280debaec52369fed622"
     bytes: 480717
-    models: []
+    models: ["p4_11_dead_log.fbx"]
     note: "v5 Phase 4 サバンナの枯れ倒木（Tripo v2 2K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p4_12_tall_grass_cluster_ref.jpg"
     sha256: "9fb3457679744c48f35b660b524cb13820b90d34eac2a077686692ad532ffaf8"
     bytes: 590097
-    models: []
+    models: ["p4_12_tall_grass_cluster.fbx"]
     note: "v5 Phase 4 黄金の丈の高い草クラスタ（軽量）（Tripo v2 1K PBR）"
