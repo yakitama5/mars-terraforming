@@ -36,7 +36,7 @@ import scene1_v2_plan as P  # noqa: E402
 OUT = os.path.join(_HERE, "assets", "v2_gallery_models", "_scene1_v2_check")
 PLANETS = os.path.join(_HERE, "assets", "planets")
 RES = (960, 540)
-TITLE_FONTS = ("/System/Library/Fonts/Supplemental/Georgia.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
+TITLE_FONTS = ("/System/Library/Fonts/Supplemental/Times New Roman.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
                "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf")
 MARS_ROT = (0.0, 0.0, math.radians(125))     # Valles Marineris を F4 のタイトル直下へ置く回転（試行で決定）
 
@@ -158,7 +158,7 @@ def build_world(sc):
         nt.links.new(vec.outputs[0], vor.inputs["Vector"])
         sep = mk_node(nt, "ShaderNodeSeparateColor")
         nt.links.new(vor.outputs["Color"], sep.inputs["Color"])
-        keep = math("LESS_THAN", sep.outputs["Red"], keep_p)
+        keep = math("LESS_THAN", sep.outputs["Red"], keep_p * 0.72)
         # 半径: 角半径 rad_px[px] ≒ rad_px*1e-3 rad → セル単位は ×scale。G でばらつかせる
         rad = math("MULTIPLY", math("ADD", 0.65, math("MULTIPLY", sep.outputs["Green"], 0.55)), rad_px * 1.0e-3 * scale)
         d = math("DIVIDE", vor.outputs["Distance"], rad)
@@ -188,7 +188,7 @@ def build_world(sc):
         nt.links.new(l, add.inputs[1])
         acc = add.outputs[0]
     base = mk_node(nt, "ShaderNodeRGB")
-    base.outputs[0].default_value = (0.0016, 0.0021, 0.0034, 1)       # M11: 影側が潰れすぎない微かな冷色
+    base.outputs[0].default_value = (0.003, 0.0038, 0.006, 1)       # M11: 影側が潰れすぎない微かな冷色
     add = mk_node(nt, "ShaderNodeVectorMath", operation="ADD")
     nt.links.new(acc, add.inputs[0])
     nt.links.new(base.outputs[0], add.inputs[1])
@@ -251,6 +251,8 @@ def build_mars(sc, sun_dir_mars):
     nt.links.new(hsv.outputs["Color"], mixp.inputs["A"])
     nt.links.new(pal.outputs["Color"], mixp.inputs["B"])
     nt.links.new(mixp.outputs["Result"], b.inputs["Base Color"])
+    b.inputs["Emission Color"].default_value = (0.012, 0.004, 0.003, 1)
+    b.inputs["Emission Strength"].default_value = 1.0
     nrm = mk_node(nt, "ShaderNodeTexImage")
     nrm.image = bpy.data.images.load(os.path.join(PLANETS, "mars_mola_normal_2k.png"))
     nrm.image.colorspace_settings.name = "Non-Color"
@@ -374,6 +376,8 @@ def key_camera(cam, f_end=P.F_END):
         if prev is not None and q.dot(prev) < 0:
             q.negate()
         prev = q
+        cam.location = tuple(P.camera_position(f))
+        cam.keyframe_insert("location", frame=f)
         cam.rotation_quaternion = q
         cam.keyframe_insert("rotation_quaternion", frame=f)
         cam.data.lens = P.focal(f)
@@ -410,10 +414,10 @@ def build_title(sc, cam):
         print("[scene1] WARNING: serif font not found; falling back to Blender default font")
     font = bpy.data.fonts.load(fp) if fp else None
     dist = 1000.0
-    ty = (0.5 - 0.39) * 2 * (P.SENSOR_H / 2) / 35.0          # 35mm 時の画面 y=39%
+    ty = (0.5 - 0.41) * 2 * (P.SENSOR_H / 2) / 35.0          # 35mm 時の画面 y=39%
     objs = []
-    for name, off, col, strength, base_alpha in (("title_glow", (0.0, 0.0), (1.0, 0.80, 0.55), 1.0, 0.20),
-                                                   ("title_shadow", (0.004, -0.006), (0.0, 0.0, 0.0), 0.0, 0.38),
+    for name, off, col, strength, base_alpha in (("title_glow", (0.0, 0.0), (1.0, 0.80, 0.55), 1.0, 0.06),
+                                                   ("title_shadow", (0.004, -0.006), (0.0, 0.0, 0.0), 0.0, 0.27),
                                                    ("title", (0.0, 0.0), (1.0, 0.955, 0.86), 2.2, 1.0)):
         cu = bpy.data.curves.new(name, "FONT")
         cu.body = "Dear Mars"
@@ -425,7 +429,7 @@ def build_title(sc, cam):
         sc.collection.objects.link(o)
         bpy.context.view_layer.update()
         w = o.dimensions.x or 1.0
-        target_w = dist * 0.34 * 2 * (P.SENSOR_W / 2) / 35.0
+        target_w = dist * 0.39 * 2 * (P.SENSOR_W / 2) / 35.0
         sc_ = target_w / w * (1.035 if name == "title_glow" else 1.0)
         o.scale = (sc_, sc_, sc_)
         o.parent = cam
@@ -451,6 +455,10 @@ def build_title(sc, cam):
         o.data.materials.append(m)
         o.visible_shadow = False
         for f in range(P.F_TITLE0 - 2, P.F_END + 1):
+            o.scale = (sc_ * 35 / P.focal(f),) * 3
+            o.location.y = (ty * dist + off[1] * target_w) * 35 / P.focal(f)
+            o.keyframe_insert("scale", frame=f)
+            o.keyframe_insert("location", frame=f)
             fac.outputs[0].default_value = P.title_alpha(f) * base_alpha
             fac.outputs[0].keyframe_insert("default_value", frame=f)
         objs.append(o)
@@ -511,14 +519,14 @@ def build_scene1(samples=48, engine="CYCLES", interior="light", f_end=P.F_END):
     key_ship(ship, f_end)
 
     # --- ライト（ライトリンキング）。火星用/船用で完全に分離 ---
-    mk_light(sc, "Sun_Mars", "SUN", (1.0, 0.96, 0.90), 6.5, direction=s_mars, link=mars_col)
+    mk_light(sc, "Sun_Mars", "SUN", (1.0, 0.96, 0.90), 5.3, direction=s_mars, link=mars_col)
     mk_light(sc, "Sun_Ship", "SUN", (1.0, 0.97, 0.93), 4.4, direction=s_ship, link=ship.collection)
     # 火星の照り返し（船のみ）: 船→火星方向にある大きな橙の面光源。船へ追従
     bounce = mk_light(sc, "Mars_bounce", "AREA", (1.0, 0.42, 0.17), 4.0e5, size=120.0, link=ship.collection)
-    fill = mk_light(sc, "Cold_fill", "AREA", (0.55, 0.65, 1.0), 1.5e4, size=200.0, link=ship.collection)
+    fill = mk_light(sc, "Cold_fill", "AREA", (0.55, 0.65, 1.0), 5.5e4, size=200.0, link=ship.collection)
     # 背面リム: 船のみ。ベルの口縁・翼の縁を拾う（太陽側と反対の上寄り）
     r_dir = P.unit(-np.asarray(s_ship) + 0.3 * np.array([0, 0, 1.0]))
-    mk_light(sc, "Rim_ship", "SUN", (1.0, 0.85, 0.7), 1.3, direction=r_dir, link=ship.collection)
+    mk_light(sc, "Rim_ship", "SUN", (1.0, 0.85, 0.7), 2.1, direction=r_dir, link=ship.collection)
     bounce.rotation_mode = fill.rotation_mode = "QUATERNION"
     m = P.MARS_DIR
     for f in range(1, f_end + 1):
@@ -558,7 +566,7 @@ def _fcurves(action):
 
 # ================================================================ 検査
 def audit_scene(ship):
-    """全フレームで船メッシュ頂点とカメラ(原点)の最小距離、火星の画面外条件を検査。"""
+    """全フレームで船メッシュ頂点とカメラの最小距離、火星の画面外条件を検査。"""
     bpy.context.scene.frame_set(1)
     bpy.context.view_layer.update()
     vs = []
@@ -578,7 +586,7 @@ def audit_scene(ship):
     worst = (1e9, 0)
     for f in range(30, 140):
         Mf = np.array(ship_matrix(f))[:3, :3]
-        W = Vl @ (Mf @ np.diag([ship.root.scale[0]] * 3)).T + np.array(P.ship_rel(f))
+        W = Vl @ (Mf @ np.diag([ship.root.scale[0]] * 3)).T + P.relative(f)
         d = float(np.linalg.norm(W, axis=1).min())
         if d < worst[0]:
             worst = (d, f)

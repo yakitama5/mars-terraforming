@@ -175,7 +175,7 @@ def _silver_mli_material():
     t.links.new(vor.outputs["Distance"], mix.inputs[0])
     t.links.new(noi.outputs["Fac"], mix.inputs[1])
     bump = t.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.35
+    bump.inputs["Strength"].default_value = 0.64
     bump.inputs["Distance"].default_value = 0.08
     t.links.new(mix.outputs[0], bump.inputs["Height"])
     t.links.new(bump.outputs["Normal"], b.inputs["Normal"])
@@ -201,6 +201,38 @@ def _cylinder(name, r, length, col, mat, segments=96, axis_y=True, caps=True):
         p.use_smooth = True
     bpy.context.view_layer.update()
     return o
+
+
+def _shade_bell(root):
+    """開口縁の反射を残し、噴口奥の遮光を半径で補う。複製前に共有メッシュへ設定。"""
+    points = _pts(root)
+    radius = np.max(np.linalg.norm(points[:, [0, 2]], axis=1))
+    materials = set()
+    for obj in _meshes(root):
+        mesh = obj.data
+        xyz = np.empty(len(mesh.vertices) * 3, dtype=np.float32)
+        mesh.vertices.foreach_get("co", xyz)
+        m = np.array(obj.matrix_world)
+        world = xyz.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+        r = np.linalg.norm(world[:, [0, 2]], axis=1) / radius
+        depth = (world[:, 1] - points[:, 1].min()) / np.ptp(points[:, 1])
+        shade = np.clip((0.94 - r) * 5, 0, 1) * np.clip(1 - depth * 3, 0, 1)
+        attr = mesh.attributes.new("bell_shadow", "FLOAT", "POINT")
+        attr.data.foreach_set("value", shade.astype(np.float32))
+        materials.update(mesh.materials)
+    for mat in materials:
+        tree = mat.node_tree
+        surface = next(n for n in tree.nodes if n.type == "OUTPUT_MATERIAL").inputs["Surface"]
+        original = surface.links[0].from_socket
+        mask = tree.nodes.new("ShaderNodeAttribute")
+        mask.attribute_name = "bell_shadow"
+        dark = tree.nodes.new("ShaderNodeBsdfDiffuse")
+        dark.inputs["Color"].default_value = (0.003, 0.002, 0.002, 1)
+        mix = tree.nodes.new("ShaderNodeMixShader")
+        tree.links.new(mask.outputs["Fac"], mix.inputs[0])
+        tree.links.new(original, mix.inputs[1])
+        tree.links.new(dark.outputs[0], mix.inputs[2])
+        tree.links.new(mix.outputs[0], surface)
 
 
 def _thrust_plate(col):
@@ -235,6 +267,7 @@ def build_aurora(
     # --- 1) メインエンジン×3（開口を -Y。喉が +Y） ---
     bell0 = _load("p3_14", "bell_0", col, RX(-90), BELL_SCALE)
     _place(bell0, y_min=0.0, cx=0.0, cz=0.0, axis=False)
+    _shade_bell(bell0)
     bells = [bell0]
     for i in (1, 2):
         bells.append(_clone(bell0, f"bell_{i}", col))
@@ -278,6 +311,9 @@ def build_aurora(
     parts["p3_11_tank_cage_x2"] = [tank0, tank1]
     # 実際の取付は radial 関数で後述（pivot）
     # --- 5) 居住区A / 継手 / 居住区B ---
+    sleeve = _collar(col, r=2.03, length=1.15)
+    sleeve.location = (0, y + 0.28, 0)
+    top.append(sleeve)
     habA = _load("p3_05", "hab_A", col)
     _place(habA, y_min=y - 0.08, cx=0.0, cz=0.0)
     top.append(habA)
@@ -410,7 +446,7 @@ def build_aurora(
     top += glass_objs + interior_objs
 
     # --- 12) 航行灯 ---
-    ship.nav_lights = _nav_lights(col, wings, hull, bells)
+    ship.nav_lights = _nav_lights(col, wings, hull, plate)
     top += [n[0] for n in ship.nav_lights]
     for k, w in wings.items():
         p = _pts(w)
@@ -643,7 +679,7 @@ def _build_cockpit(hull, interior, col):
 
 
 # ---------------------------------------------------------------- 航行灯
-def _nav_lights(col, wings, hull, bells):
+def _nav_lights(col, wings, hull, plate):
     out = []
 
     def sph(name, pos, color, size=0.09):
@@ -663,18 +699,16 @@ def _nav_lights(col, wings, hull, bells):
         w = wings[k]
         p = _pts(w)
         tip = p[np.argmax(np.abs(p[:, 0]))]
-        mid = (p[:, 1].min() + p[:, 1].max()) / 2
         right = tip[0] > 0
         color = (0.1, 1.0, 0.2) if right else (1.0, 0.05, 0.05)
-        pos = (tip[0] * 1.0, mid, tip[2] + 0.12)
+        pos = (tip[0], tip[1], tip[2] + 0.035)
         o, m = sph(f"nav_{k}", pos, color)
         out.append((o, m, "steady" if k.startswith("aft") else "steady"))
     t0 = hull.matrix_world.translation
     hit = _hull_bvh(hull).ray_cast(Vector((t0.x, t0.y - 1.6, 9.0)), Vector((0, 0, -1)))
     o, m = sph("strobe_top", (t0.x, t0.y - 1.6, (hit[0].z if hit[0] else t0.z + 3.4) + 0.08), (1, 1, 1), size=0.12)
     out.append((o, m, "strobe"))
-    mn_b = min(_bounds(b)[0][1] for b in bells)
-    o, m = sph("strobe_aft", (0, mn_b + 0.2, BELL_R + 1.8), (1, 1, 1))
+    o, m = sph("strobe_aft", (0, plate.location.y, 2.58), (1, 1, 1))
     out.append((o, m, "strobe"))
     return out
 

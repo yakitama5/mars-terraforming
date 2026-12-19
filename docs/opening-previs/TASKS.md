@@ -97,3 +97,10 @@ v4 の方針は[置き換えた判断](decisions.md#v5-採用で置き換えた�
 - 未反映・先送り: ラジエーターを放熱フィンとして立てる造形（M5）、窓の暖色/シアンの透け、Sun_Ship 方向の定数化、後退速度の指数増加（慣性飛行との矛盾）、火星位相 58°→40〜45° の再検討。
 - 未検証: EEVEE（試写は Cycles 10spp）、ffmpeg 不在のため Blender FFMPEG で mp4 化、コンソール/座席の内装配置の目視、Scene 2 開始状態との接続、`tools/check.sh`。MLI↔居住区A の隙間 0.49 units（浮いて見える可能性）。火星リムは f92 頃から右端に先出しされる（意図した予告）。
 - 次の判断: ラジエーター造形の修正有無、火星位相、Colab 本描画へ移す時期。
+
+### Scene 1 v2 本番出力済み（上記ローカル検証版を更新）
+
+- v5 01〜04。旧組立・共通ローダーを使用。カメラの曲線移動、追尾遅延、MLI継手、尾灯の接地、噴口の陰影、遠景の機首方向を修正。非人型キーフレーム制御で Tripo モーション生成なし。
+- 独立検品は Cycles 960×540 40 spp が3回目、EEVEE 854×480 12fps が初回で全4カット合格。ユーザー採用は別。L4切断後、Drive経由で Tesla T4 OptiX、Blender 5.3.1 Cycles 64 spp。全264枚と進捗ログを [Drive](https://drive.google.com/drive/folders/1bCWneYtMgknBOSeDaREf6thOlWX8Lo5w) に保存。MP4のSHA一致、全コマ復号・代表画確認、VM停止済み。
+- 出力基点は `tools/previs_onecut/assets/v2_gallery_models/_pipeline_runs/`（Git対象外）。`scene01/` に `keyframes_iter_3.png`、`scene01_480p12_iter_1.mp4`、`motion_metrics_iter_1.json`、`review_log.json`、`scene01_720p24_final.mp4`、`handoff.json`。終端は36.5mm、AgX Medium High Contrast。次はScene 2の発光開始と照合。
+- `bash tools/check.sh` 合格（Flutter 711件）。旧版SHAリストの91件はローカルに無く照合不可。今回のパックは再読込で未格納画像なし。遮蔽部全接触、VM消失後の途中再開、iOS実機は未検証。

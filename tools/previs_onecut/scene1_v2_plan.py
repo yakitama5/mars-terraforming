@@ -119,9 +119,23 @@ MARS_DIR = az_el(M_AZ, M_EL)
 D0 = az_el(D0_AZ, D0_EL)
 
 
+def camera_position(f):
+    t = ease(30, 150, f)
+    v = 1 - t
+    right = unit(np.cross(D0, [0, 0, 1]))
+    x, y, z = (3*v*v*t*np.array([0.6, 1, 1.2]) +
+               3*v*t*t*np.array([2.4, 5, 1.6]) + t**3*np.array([1.2, 9, 0.5]))
+    return x*right + y*D0 + z*np.cross(right, D0)
+
+
+def relative(f):
+    return ship_rel(f) - camera_position(f)
+
+
 def heading(f: float) -> np.ndarray:
     """進行方向。遠方で火星へゆるく曲げる（見えない距離で）。"""
-    return slerp(D0, MARS_DIR, 0.85 * ease(100, 190, f))
+    turn = slerp(D0, az_el(78, 44), ease(95, 165, f))
+    return slerp(turn, MARS_DIR, ease(165, 218, f))
 
 
 def ship_basis(f: float):
@@ -152,8 +166,8 @@ def near_rel(f: float) -> np.ndarray:
 
 def _far_anchor_dirs():
     """F3/F4 アンカー（視線＝火星位置から逆算）と船方向。"""
-    v3 = aim_for_screen(MARS_DIR, 46.0, 0.82, 0.30)
-    d3 = dir_from_screen(v3, 46.0, 0.43, 0.41)
+    v3 = aim_for_screen(MARS_DIR, 46.0, 0.77, 0.30)
+    d3 = dir_from_screen(v3, 46.0, 0.39, 0.41)
     v4 = aim_for_screen(MARS_DIR, 35.0, 0.50, 0.50)
     d4 = dir_from_screen(v4, 35.0, 0.40, 0.62)
     return v3, d3, v4, d4
@@ -163,10 +177,11 @@ V3, S3, V4, S4 = _far_anchor_dirs()
 
 
 def far_dist(f: float) -> float:
-    d = 20.0 * math.exp(0.05 * (f - F_NEAR))
-    if f <= F_F4:
-        return d
-    return 20.0 * math.exp(0.05 * (F_F4 - F_NEAR)) * (1.0 + 0.0015 * (f - F_F4))
+    d = 20.0 * math.exp(0.05 * (f - F_NEAR) - 0.26 * ease(120, 159, f))
+    # 対数距離の速度を20fで減速し、接線を連続に保つ。
+    start = F_F4 - 20
+    t = min(20, max(0, f - start))
+    return d * math.exp(-0.0485 * (t*t / 40 + max(0, f - F_F4)))
 
 
 def far_dir(f: float) -> np.ndarray:
@@ -190,9 +205,9 @@ def ship_rel(f: float) -> np.ndarray:
 # ------------------------------------------------------------------ カメラ視線
 def aim_track(f: float) -> np.ndarray:
     """船を追う視線。船の画面位置を f80 付近で左下に置く。"""
-    rel = ship_rel(f)
-    sx = 0.36 + 0.10 * ease(80, 135, f)
-    sy = 0.58 - 0.12 * ease(80, 135, f)
+    rel = 0.86 * relative(f) + 0.14 * (ship_rel(f - 4) - camera_position(f))
+    sx = 0.45 + 0.01 * ease(80, 135, f)
+    sy = 0.41 + 0.05 * ease(80, 135, f)
     return aim_for_screen(unit(rel), focal(f), sx, sy)
 
 
@@ -214,17 +229,17 @@ def cam_roll(f: float) -> float:
     """度。f190 で 0 に収束。無重力の漂い + 横加速度バンク。"""
     base = 1.6 * math.sin(2 * math.pi * f / 210.0 + 0.4) + 1.0 * math.sin(2 * math.pi * f / 97.0)
     bank = -2.2 * math.sin(math.pi * ease(50, 125, f))
-    return (base + bank) * (1.0 - ease(150, 200, f))
+    return (base + bank - 1.8 * ease(14, 174, f)) * (1.0 - ease(150, 200, f))
 
 
 def dof_focus(f: float) -> float:
-    d = float(np.linalg.norm(ship_rel(f)))
+    d = float(np.linalg.norm(relative(f)))
     return min(d, 400.0) if f < 150 else 400.0 + 20000.0 * ease(150, 200, f)
 
 
 def dof_fstop(f: float) -> float:
     # 近接(f50〜110)だけ浅く、以降はパンフォーカス寄りへ連続的に絞る
-    return 1.6 + 30.0 * ease(105, 175, f)
+    return 5.6 + 26.0 * ease(105, 175, f)
 
 
 def title_alpha(f: float) -> float:
@@ -267,13 +282,13 @@ def audit(verbose: bool = True) -> dict:
     for name, f in (("F3", F_F3), ("F4", F_F4)):
         aim, fl = cam_aim(f), focal(f)
         mars = screen_xy(MARS_DIR, aim, fl, cam_roll(f))
-        ship = screen_xy(unit(ship_rel(f)), aim, fl, cam_roll(f))
+        ship = screen_xy(unit(relative(f)), aim, fl, cam_roll(f))
         res[name] = {"mars_xy": tuple(round(v, 3) for v in mars), "ship_xy": tuple(round(v, 3) for v in ship),
-                     "ship_dist_m": round(float(np.linalg.norm(ship_rel(f))), 1), "focal": round(fl, 1)}
+                     "ship_dist_m": round(float(np.linalg.norm(relative(f))), 1), "focal": round(fl, 1)}
     f2 = F_NEAR
     aim, fl = cam_aim(f2), focal(f2)
-    res["F2"] = {"ship_xy": tuple(round(v, 3) for v in screen_xy(unit(ship_rel(f2)), aim, fl, cam_roll(f2))),
-                 "dist_m": round(float(np.linalg.norm(ship_rel(f2))), 1)}
+    res["F2"] = {"ship_xy": tuple(round(v, 3) for v in screen_xy(unit(relative(f2)), aim, fl, cam_roll(f2))),
+                 "dist_m": round(float(np.linalg.norm(relative(f2))), 1)}
     res["start_dir_to_mars_deg"] = round(math.degrees(math.acos(float(cam_aim(1) @ MARS_DIR))), 1)
     if verbose:
         for k, v in res.items():
