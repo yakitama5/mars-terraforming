@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-19T00:50:00+09:00",
+  "updated_at": "2026-12-19T13:40:00+09:00",
   "master_csv": "tools/previs_onecut/assets/manifests/dearmars_assets_master.csv",
   "output_root": "tools/previs_onecut/assets/tripo_v2",
   "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
@@ -995,6 +995,918 @@
             "fbx_preset": "blender",
             "texture_packaging": "embedded",
             "texture_size": 8192
+          },
+          "status": "success"
+        }
+      }
+    },
+    "p1_12_pad_rail_tray": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "apollo/launch_v2",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_12_pad_rail_tray.fbx",
+      "sha256": "f1f61f66ae5156c44ac4639348ed1f7553d0e86a6cb5a7c42f914f5250ab4168",
+      "bytes": 3719212,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "18lEYdS4h10hq9_5gdvwszrsL1EypQfI-",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p1_12_pad_rail_tray_ref.jpg",
+      "completed_at": "2026-12-19T04:40:00Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      },
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "model_id": "01a28c5e-7f39-7814-9b37-3c46f5f81281",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 40000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "model_id": "01a28c5f-9366-772f-bfea-0e91ab230945",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "model_id": "01a28c61-72ef-7a1b-97c0-1d12dcab5ee0",
+          "status": "success"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28c62-5f11-7e9b-9c05-e9f86412e155",
+          "source_model_id": "01a28c61-72ef-7a1b-97c0-1d12dcab5ee0",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      }
+    },
+    "p1_13_pipe_rack_valves": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "apollo/launch_v2",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_13_pipe_rack_valves.fbx",
+      "sha256": "dd8dc16fc5a1dedb1a012bebe4462983958486d9ba0abdc22076dca704238e2f",
+      "bytes": 4128252,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1LFMXo1gdDEWG3Nc51AbjrGoXbthxXDCj",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p1_13_pipe_rack_valves_ref.jpg",
+      "completed_at": "2026-12-19T04:40:00Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      },
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "model_id": "01a28c5e-c16d-74be-9906-39bc2c476214",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 50000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "model_id": "01a28c5f-ce5d-798c-9037-cb8e754faf51",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "model_id": "01a28c61-a1da-790e-a375-9471bf0e4d1c",
+          "status": "success"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28c62-60f5-7aad-ab75-71f1b0908aa0",
+          "source_model_id": "01a28c61-a1da-790e-a375-9471bf0e4d1c",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      }
+    },
+    "p1_14_transformer_a": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "apollo/launch_v2",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_14_transformer_a.fbx",
+      "sha256": "dc6866c79820d8ca9dd2715a2327bcb83e40ae7470d60ca491a2b5b2f793570d",
+      "bytes": 3266364,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1-wT2JxDJLUW-SGfcy3_YPqIiSh2gCr_H",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p1_14_transformer_a_ref.jpg",
+      "completed_at": "2026-12-19T04:40:00Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      },
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "model_id": "01a28c61-1b7d-7b54-ada5-049497c57456",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 30000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "model_id": "01a28c62-f374-723e-80fc-4bd7e74a9613",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "model_id": "01a28c64-4f56-7b37-a4cd-a1278224e943",
+          "status": "success"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28c64-df3a-7a44-a2b7-023354a58a94",
+          "source_model_id": "01a28c64-4f56-7b37-a4cd-a1278224e943",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      }
+    },
+    "p1_15_control_box_b": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "apollo/launch_v2",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_15_control_box_b.fbx",
+      "sha256": "7e58938516079487e81ba7e9cb3b161b4021e71cdb28fbe1a6b59ce0c8bfbf69",
+      "bytes": 2834156,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1DreeJBIZx4s4Qk9jIgZRwgA_JGV0jaAe",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p1_15_control_box_b_ref.jpg",
+      "completed_at": "2026-12-19T04:40:00Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      },
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "model_id": "01a28c5e-c5d9-704a-8d80-9b8c9495871d",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 30000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "model_id": "01a28c5f-c3f2-79e7-a369-c9d82abb47c7",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "model_id": "01a28c61-a51d-74be-888a-ea02174a62d1",
+          "status": "success"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28c62-63e9-76ca-96b3-07cb93764997",
+          "source_model_id": "01a28c61-a51d-74be-888a-ea02174a62d1",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      }
+    },
+    "p1_16_lightning_mast": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "apollo/launch_v2",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_16_lightning_mast.fbx",
+      "sha256": "f6ea81cb735ea92e1eefa6a66ea26a30baee52c5b226bbde717debf3a7fb4463",
+      "bytes": 3744796,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "19LtskG9cGopJfg1yfdpcxMW5iLwoDq-J",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p1_16_lightning_mast_ref.jpg",
+      "completed_at": "2026-12-19T04:40:00Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      },
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "model_id": "01a28c64-00e0-7408-85fc-e25e96203d7a",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 30000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "model_id": "01a28c65-46a9-7247-b292-cae74610784e",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "model_id": "01a28c66-4b63-7ac2-8af1-3450045aea97",
+          "status": "success"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28c66-7e2d-76b5-beec-933081f411a8",
+          "source_model_id": "01a28c66-4b63-7ac2-8af1-3450045aea97",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      }
+    },
+    "p1_17_water_tower": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "apollo/launch_v2",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_17_water_tower.fbx",
+      "sha256": "86a0a5ab6a725396351299cfb1d6f906f4e77823b986c0640c132697ceba6482",
+      "bytes": 3547788,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1DU8zl9gVvN-HXNuAEG82cD0RnA8-86iE",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p1_17_water_tower_ref.jpg",
+      "completed_at": "2026-12-19T04:40:00Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      },
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "model_id": "01a28c64-5862-7283-b76d-42f59c7ba84c",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 30000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "model_id": "01a28c65-7888-7a43-98ae-6fb5bc44e5b3",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "model_id": "01a28c66-bb86-72aa-9bb9-9d3b253351ee",
+          "status": "success"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28c92-5c49-76ed-98a2-a8f0afacfffd",
+          "source_model_id": "01a28c66-bb86-72aa-9bb9-9d3b253351ee",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      }
+    },
+    "p1_18_lox_tanker_truck": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "apollo/launch_v2",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_18_lox_tanker_truck.fbx",
+      "sha256": "3e4c0bd431037cd63d847a90fa3e7b3cb9654896f41dadbafc653cb5b876070a",
+      "bytes": 3580364,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1AkdOmhJKDJCPBbNjl4IeK_q0Qh87HjDt",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p1_18_lox_tanker_truck_ref.jpg",
+      "completed_at": "2026-12-19T04:40:00Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      },
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "model_id": "01a28c64-ad5e-7e9c-a017-bafc45aa3c18",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 40000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "model_id": "01a28c65-6d07-78da-a671-1973fa37e65b",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "model_id": "01a28c66-27f7-7594-97a1-1f94f774cf4c",
+          "status": "success"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28c66-805d-7031-82dc-ce467cba40ca",
+          "source_model_id": "01a28c66-27f7-7594-97a1-1f94f774cf4c",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      }
+    },
+    "p1_19_mobile_crane": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "apollo/launch_v2",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_19_mobile_crane.fbx",
+      "sha256": "6ec3f5d5f504114507559a294bdd517ee56dbbf9f80ab4dd8ac1c957c818b8aa",
+      "bytes": 4065628,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1Ot9rN3oU2DXHjpXX7apOUoUYzlYHHmw4",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p1_19_mobile_crane_ref.jpg",
+      "completed_at": "2026-12-19T04:40:00Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      },
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "model_id": "01a28c64-d354-7447-86b9-eacbeaac57dc",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 40000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "model_id": "01a28c65-5efe-7a1c-b492-34dbab08231f",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "model_id": "01a28c66-3472-742d-a17a-67c18ec01356",
+          "status": "success"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28c66-836b-7a7e-84b5-18eef393c7cf",
+          "source_model_id": "01a28c66-3472-742d-a17a-67c18ec01356",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      }
+    },
+    "p1_20_nasa_van": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "apollo/launch_v2",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_20_nasa_van.fbx",
+      "sha256": "1f0db087b51ec6a0356159746c8bc5c02f40e152f29712d37d43a34e6d746e7d",
+      "bytes": 3288748,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1pC1y7v3Gdo27zfqGeBGiapFCz1N-_4b4",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p1_20_nasa_van_ref.jpg",
+      "completed_at": "2026-12-19T04:40:00Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      },
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "model_id": "01a28c66-b072-7c5d-8772-6e8154dda5ee",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 30000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "model_id": "01a28c93-0e4c-7aad-a3e1-978cf298f2f4",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "model_id": "01a28c94-3bbf-7497-9f6f-b4d8b926dbe7",
+          "status": "success"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28c94-6ac4-7a1e-8bb3-f5aa58c9374e",
+          "source_model_id": "01a28c94-3bbf-7497-9f6f-b4d8b926dbe7",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      }
+    },
+    "p1_21_nasa_pickup": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "apollo/launch_v2",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_21_nasa_pickup.fbx",
+      "sha256": "ff01b29a4171b1943f2afb949149c859da6fba8e0b673403c179144b75b2b4dc",
+      "bytes": 3637196,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1bkUGBJAN5ob6Qs87Mf-Z9xVNFxXf4soQ",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p1_21_nasa_pickup_ref.jpg",
+      "completed_at": "2026-12-19T04:40:00Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      },
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "model_id": "01a28c66-9a92-70e2-b5c8-f061f8d326de",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 30000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "model_id": "01a28c93-0f21-7ba8-a0fc-1d4113d15306",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "model_id": "01a28c94-2641-7695-92eb-d1f4c1bb9d13",
+          "status": "success"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28c94-6c76-7d63-b087-324af55c9138",
+          "source_model_id": "01a28c94-2641-7695-92eb-d1f4c1bb9d13",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      }
+    },
+    "p1_22_guardrail_fence": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "apollo/launch_v2",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_22_guardrail_fence.fbx",
+      "sha256": "42a1d5d37fb0ad22ca4ecfa4f74a75e1166f646631a328cfc5836bd59294394c",
+      "bytes": 1261356,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1OtBSfk9dBgP0BPmYHmwUDACcGIOu-DFH",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p1_22_guardrail_fence_ref.jpg",
+      "completed_at": "2026-12-19T04:40:00Z",
+      "fbx_verification": {
+        "texture_size_requested": 1024,
+        "pbr_maps_named_in_fbx": true
+      },
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "model_id": "01a28c66-1271-7b57-94bd-441409c126f7",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 20000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "model_id": "01a28c66-ffb9-74f9-859b-a9794e922648",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "model_id": "01a28c92-d5d6-76d9-b88e-ff2c0528c7c9",
+          "status": "success"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28c93-a0f6-72a5-95ed-e7dd5c287be6",
+          "source_model_id": "01a28c92-d5d6-76d9-b88e-ff2c0528c7c9",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 1024
+          },
+          "status": "success"
+        }
+      }
+    },
+    "p1_23_drafting_table": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "apollo/workshop",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/apollo/workshop/p1_23_drafting_table.fbx",
+      "sha256": "32c1b513cbb6bbcbaa482bec353a981b0715bcf53b2d872111fb58f62e98c84a",
+      "bytes": 9339164,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1_09gFaTu8G0sb9BgWWw5-IeiLvJbTBLr",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p1_23_drafting_table_ref.jpg",
+      "completed_at": "2026-12-19T04:40:00Z",
+      "fbx_verification": {
+        "texture_size_requested": 4096,
+        "pbr_maps_named_in_fbx": true
+      },
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "model_id": "01a28c67-54e1-7656-b394-e310b37d9f5f",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 80000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "model_id": "01a28c93-8a74-77b4-ade9-8fcdd29f0e19",
+          "params": {
+            "texture_quality": "detailed",
+            "delight": true
+          },
+          "status": "success"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "model_id": "01a28c95-87f1-7a1e-b613-adafd0563365",
+          "status": "success"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28c96-1c20-7ecb-97ac-81943f36f01b",
+          "source_model_id": "01a28c95-87f1-7a1e-b613-adafd0563365",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 4096
+          },
+          "status": "success"
+        }
+      }
+    },
+    "p1_25_t_square": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "apollo/workshop",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/apollo/workshop/p1_25_t_square.fbx",
+      "sha256": "9814855c923da06f97a31c25a95e4dbedddfee008767007013bfaddaea17bb41",
+      "bytes": 7379724,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1db7uO9tsTbvhvOiIPaN3X86qKcm-G7uH",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p1_25_t_square_ref.jpg",
+      "completed_at": "2026-12-19T04:40:00Z",
+      "fbx_verification": {
+        "texture_size_requested": 4096,
+        "pbr_maps_named_in_fbx": true
+      },
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "model_id": "01a28c66-8a91-76ec-9a1a-1e62fe41320c",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 30000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "model_id": "01a28c93-4b35-729c-ba1b-4c1a6e613165",
+          "params": {
+            "texture_quality": "detailed",
+            "delight": true
+          },
+          "status": "success"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "model_id": "01a28c94-21ba-78e0-a3e2-9ac2856209f3",
+          "status": "success"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28c94-6e26-7a21-b0c4-f08ee2329b72",
+          "source_model_id": "01a28c94-21ba-78e0-a3e2-9ac2856209f3",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 4096
+          },
+          "status": "success"
+        }
+      }
+    },
+    "p1_28_desk_model_v2": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "apollo/workshop",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/apollo/workshop/p1_28_desk_model_v2.fbx",
+      "sha256": "d6bf78a0098db69e66789ecee37ededea344b9f09134cf5607d9bb7be8e57898",
+      "bytes": 3120988,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "187hzsHzHwxyNnrdAN4UuLWfOldVAeMjk",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p1_28_desk_model_v2_ref.jpg",
+      "completed_at": "2026-12-19T04:40:00Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      },
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "model_id": "01a28c67-2d1e-7a32-9e42-70aa96f289d8",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 50000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "model_id": "01a28c93-0785-7c68-b29d-c9e2a58963f6",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "model_id": "01a28c94-3558-7332-83b1-f9244ce30beb",
+          "status": "success"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28c94-6fd9-7330-b242-afd0f8536035",
+          "source_model_id": "01a28c94-3558-7332-83b1-f9244ce30beb",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      }
+    },
+    "p1_29_desk_model_saturn": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "apollo/workshop",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/apollo/workshop/p1_29_desk_model_saturn.fbx",
+      "sha256": "ccac21ad1505721d137d9e12d40ebc4f17fce1d6ede2e2bee8c1013dbbb9aaec",
+      "bytes": 3581420,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1E7OwbwOyF3GjXwJ0ThFrkDHQVqRNB1me",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p1_29_desk_model_saturn_ref.jpg",
+      "completed_at": "2026-12-19T04:40:00Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      },
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "model_id": "01a28c67-14f4-7d81-98eb-99f9dcca0b80",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 50000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "model_id": "01a28c93-0d60-7aa2-a85f-e500ea7f58c7",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "model_id": "01a28c94-90cb-75ba-8eab-4d3ae40f8e31",
+          "status": "success"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28c95-22d3-7c42-afe0-25f300c44ab9",
+          "source_model_id": "01a28c94-90cb-75ba-8eab-4d3ae40f8e31",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      }
+    },
+    "p1_32_blueprint_rolls": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "apollo/workshop",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/apollo/workshop/p1_32_blueprint_rolls.fbx",
+      "sha256": "ff5f9a2f15f57816b0ed7570daf32ccb70e3c4a52a2ccb34b06fbc6902bf4b00",
+      "bytes": 3047964,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1koSOsJwMvZ3G2cuTgj5dQj1rL8y7IlPR",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p1_32_blueprint_rolls_ref.jpg",
+      "completed_at": "2026-12-19T04:40:00Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      },
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "model_id": "01a28c68-7936-7076-8867-9c869e312955",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 30000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "model_id": "01a28c92-cb52-71e0-9292-136e6dbda6dd",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "model_id": "01a28c94-91de-74f3-a715-076ebc031b02",
+          "status": "success"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28c95-24ba-7eb6-8be2-e39df27b50c4",
+          "source_model_id": "01a28c94-91de-74f3-a715-076ebc031b02",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
           },
           "status": "success"
         }

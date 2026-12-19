@@ -69,7 +69,7 @@
 | [env_savanna_acacia_b.glb](https://drive.google.com/file/d/1oFBklOfTi5cJdbe05VOywklWEr3TeKCI/view) | Drive | — |
 | [env_savanna_acacia_b_hero.glb](https://drive.google.com/file/d/17Dw2Xt-0QJHu8VBRAPa0lmfe3IBKBSEK/view) | Drive | — |
 
-### 発射場（33件）
+### 発射場（44件）
 
 | ファイル | 保管先 | 加工後 |
 | --- | --- | --- |
@@ -106,6 +106,17 @@
 | [p1_09_swing_arm_fuel.fbx](https://drive.google.com/file/d/1nNe8eJ-3y8PoyuKNajN2X8FkSyougGbD/view) | Drive | — |
 | [p1_10_mlp_side_deck.fbx](https://drive.google.com/file/d/1w3KdteCui9cEDoIMdxiQs8eryCVz3tUR/view) | Drive | — |
 | [p1_11_crawler_track.fbx](https://drive.google.com/file/d/1T61kank3YZn1IqDV1IeO0r91NOjmxx4I/view) | Drive | — |
+| [p1_12_pad_rail_tray.fbx](https://drive.google.com/file/d/18lEYdS4h10hq9_5gdvwszrsL1EypQfI-/view) | Drive | — |
+| [p1_13_pipe_rack_valves.fbx](https://drive.google.com/file/d/1LFMXo1gdDEWG3Nc51AbjrGoXbthxXDCj/view) | Drive | — |
+| [p1_14_transformer_a.fbx](https://drive.google.com/file/d/1-wT2JxDJLUW-SGfcy3_YPqIiSh2gCr_H/view) | Drive | — |
+| [p1_15_control_box_b.fbx](https://drive.google.com/file/d/1DreeJBIZx4s4Qk9jIgZRwgA_JGV0jaAe/view) | Drive | — |
+| [p1_16_lightning_mast.fbx](https://drive.google.com/file/d/19LtskG9cGopJfg1yfdpcxMW5iLwoDq-J/view) | Drive | — |
+| [p1_17_water_tower.fbx](https://drive.google.com/file/d/1DU8zl9gVvN-HXNuAEG82cD0RnA8-86iE/view) | Drive | — |
+| [p1_18_lox_tanker_truck.fbx](https://drive.google.com/file/d/1AkdOmhJKDJCPBbNjl4IeK_q0Qh87HjDt/view) | Drive | — |
+| [p1_19_mobile_crane.fbx](https://drive.google.com/file/d/1Ot9rN3oU2DXHjpXX7apOUoUYzlYHHmw4/view) | Drive | — |
+| [p1_20_nasa_van.fbx](https://drive.google.com/file/d/1pC1y7v3Gdo27zfqGeBGiapFCz1N-_4b4/view) | Drive | — |
+| [p1_21_nasa_pickup.fbx](https://drive.google.com/file/d/1bkUGBJAN5ob6Qs87Mf-Z9xVNFxXf4soQ/view) | Drive | — |
+| [p1_22_guardrail_fence.fbx](https://drive.google.com/file/d/1OtBSfk9dBgP0BPmYHmwUDACcGIOu-DFH/view) | Drive | — |
 
 ### 狩猟・古代（15件）
 
@@ -151,7 +162,7 @@
 | [ship_s06_lm_8k.fbx](https://drive.google.com/file/d/1J1i6LokgevVGQ4ZPB4a9ptmG_evI6Nu-/view) | Drive | — |
 | [ship_s06_lm_8k_connected.blend](https://drive.google.com/file/d/1IqbBJtkdgLxAyLUl5OWOhCxJQldNuiTb/view) | Drive | — |
 
-### 工房（25件）
+### 工房（30件）
 
 | ファイル | 保管先 | 加工後 |
 | --- | --- | --- |
@@ -180,6 +191,11 @@
 | [prop_vintage_mug_4k.glb](https://drive.google.com/file/d/16P_WDbpqPhEsvdQIF2RcW1cPnaaOjKly/view) | Drive | — |
 | [prop_workshop_books.glb](https://drive.google.com/file/d/1FUFaVcTv3lBWOcSskG3Xx-wO9oaGR_Mm/view) | Drive | — |
 | [prop_workshop_chair.glb](https://drive.google.com/file/d/1-jStPkdP46_t15ku29G1MriDzJCvdF_6/view) | Drive | — |
+| [p1_23_drafting_table.fbx](https://drive.google.com/file/d/1_09gFaTu8G0sb9BgWWw5-IeiLvJbTBLr/view) | Drive | — |
+| [p1_25_t_square.fbx](https://drive.google.com/file/d/1db7uO9tsTbvhvOiIPaN3X86qKcm-G7uH/view) | Drive | — |
+| [p1_28_desk_model_v2.fbx](https://drive.google.com/file/d/187hzsHzHwxyNnrdAN4UuLWfOldVAeMjk/view) | Drive | — |
+| [p1_29_desk_model_saturn.fbx](https://drive.google.com/file/d/1E7OwbwOyF3GjXwJ0ThFrkDHQVqRNB1me/view) | Drive | — |
+| [p1_32_blueprint_rolls.fbx](https://drive.google.com/file/d/1koSOsJwMvZ3G2cuTgj5dQj1rL8y7IlPR/view) | Drive | — |
 
 ## ゲームのタイトル
 
@@ -198,7 +214,7 @@
 
 ## 参照画像
 
-Tripo に入力した参照画像（36件）。対応は [references.tsv](../opening-previs/tripo-refs/references.tsv) で管理する。
+Tripo に入力した参照画像（110件）。対応は [references.tsv](../opening-previs/tripo-refs/references.tsv) で管理する。
 
 | 画像 | 内容 | 生成したモデル |
 | --- | --- | --- |
@@ -233,8 +249,82 @@ Tripo に入力した参照画像（36件）。対応は [references.tsv](../ope
 | [lm.png](../../docs/opening-previs/v4-qa/s06_step_a/tripo_ref_v01/lm.png) | Scene 6 LM v01（ユーザー承認済み） | ship_s06_lm_8k.fbx |
 | [helmet.png](../../docs/opening-previs/v4-qa/s07_step_a/tripo_ref_v01/helmet.png) | Scene 7 F27 ヘルメット v01（Tripo 制作待ち） | — |
 | [p1_01_s1_fin_fairing_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_01_s1_fin_fairing_ref.jpg) | v5 Phase 1 第1段 尾翼＆エンジンフェアリング（Tripo v2 8K PBR） | p1_01_s1_fin_fairing.fbx |
+| [p1_02_interstage_s1_s2_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_02_interstage_s1_s2_ref.jpg) | v5 Phase 1 段間リング（S-IC/S-II 接続部）（Tripo v2 8K PBR） | p1_02_interstage_s1_s2.fbx |
+| [p1_03_interstage_s2_s4b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_03_interstage_s2_s4b_ref.jpg) | v5 Phase 1 段間リング（S-II/S-IVB テーパー部）（Tripo v2 4K PBR） | p1_03_interstage_s2_s4b.fbx |
+| [p1_04_service_module_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_04_service_module_ref.jpg) | v5 Phase 1 機械船（サービスモジュール）＋SPSエンジン（Tripo v2 8K PBR） | p1_04_service_module.fbx |
+| [p1_05_cable_tunnel_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_05_cable_tunnel_ref.jpg) | v5 Phase 1 外部ケーブルトンネル＆燃料配管ストリップ（Tripo v2 4K PBR） | p1_05_cable_tunnel.fbx |
+| [p1_06_rcs_pod_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_06_rcs_pod_ref.jpg) | v5 Phase 1 姿勢制御RCSスラスターポッド（Tripo v2 2K PBR） | p1_06_rcs_pod.fbx |
 | [p1_07_hammerhead_crane_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_07_hammerhead_crane_ref.jpg) | v5 Phase 1 タワー頂上 ハンマーヘッドクレーン（Tripo v2 8K PBR） | p1_07_hammerhead_crane.fbx |
 | [p1_08_swing_arm_crew_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_08_swing_arm_crew_ref.jpg) | v5 Phase 1 アンビリカル・スイングアーム（上段・搭乗橋）（Tripo v2 4K PBR） | p1_08_swing_arm_crew.fbx |
 | [p1_09_swing_arm_fuel_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_09_swing_arm_fuel_ref.jpg) | v5 Phase 1 アンビリカル・スイングアーム（中・下段燃料用）（Tripo v2 4K PBR） | p1_09_swing_arm_fuel.fbx |
 | [p1_10_mlp_side_deck_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_10_mlp_side_deck_ref.jpg) | v5 Phase 1 MLP 側面トラス＆配管デッキ（Tripo v2 4K PBR） | p1_10_mlp_side_deck.fbx |
 | [p1_11_crawler_track_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_11_crawler_track_ref.jpg) | v5 Phase 1 クローラー・トランスポーター 履帯ユニット（Tripo v2 8K PBR） | p1_11_crawler_track.fbx |
+| [p1_12_pad_rail_tray_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_12_pad_rail_tray_ref.jpg) | v5 Phase 1 発射台レール＆ケーブルトレイ（Tripo v2 2K PBR） | p1_12_pad_rail_tray.fbx |
+| [p1_13_pipe_rack_valves_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_13_pipe_rack_valves_ref.jpg) | v5 Phase 1 大型配管ラック＆バルブ群（Tripo v2 2K PBR） | p1_13_pipe_rack_valves.fbx |
+| [p1_14_transformer_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_14_transformer_a_ref.jpg) | v5 Phase 1 高圧変圧器ボックスA（Tripo v2 2K PBR） | p1_14_transformer_a.fbx |
+| [p1_15_control_box_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_15_control_box_b_ref.jpg) | v5 Phase 1 発射場制御盤ボックスB（Tripo v2 2K PBR） | p1_15_control_box_b.fbx |
+| [p1_16_lightning_mast_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_16_lightning_mast_ref.jpg) | v5 Phase 1 避雷塔（ライトニングマスト）（Tripo v2 2K PBR） | p1_16_lightning_mast.fbx |
+| [p1_17_water_tower_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_17_water_tower_ref.jpg) | v5 Phase 1 発射場 給水塔（Tripo v2 2K PBR） | p1_17_water_tower.fbx |
+| [p1_18_lox_tanker_truck_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_18_lox_tanker_truck_ref.jpg) | v5 Phase 1 支援車両：LOX大型タンクローリー（Tripo v2 2K PBR） | p1_18_lox_tanker_truck.fbx |
+| [p1_19_mobile_crane_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_19_mobile_crane_ref.jpg) | v5 Phase 1 支援車両：大型クレーン車（Tripo v2 2K PBR） | p1_19_mobile_crane.fbx |
+| [p1_20_nasa_van_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_20_nasa_van_ref.jpg) | v5 Phase 1 支援車両：NASA機材バン（Tripo v2 2K PBR） | p1_20_nasa_van.fbx |
+| [p1_21_nasa_pickup_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_21_nasa_pickup_ref.jpg) | v5 Phase 1 支援車両：NASAピックアップトラック（Tripo v2 2K PBR） | p1_21_nasa_pickup.fbx |
+| [p1_22_guardrail_fence_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_22_guardrail_fence_ref.jpg) | v5 Phase 1 工業用ガードレール・安全フェンス＆標識（Tripo v2 1K PBR） | p1_22_guardrail_fence.fbx |
+| [p1_23_drafting_table_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_23_drafting_table_ref.jpg) | v5 Phase 1 木製ドラフティングテーブル（製図机）（Tripo v2 4K PBR） | p1_23_drafting_table.fbx |
+| [p1_24_bankers_lamp_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_24_bankers_lamp_ref.jpg) | v5 Phase 1 バンカーズランプ（緑ガラスシェード）（Tripo v2 4K PBR） | — |
+| [p1_25_t_square_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_25_t_square_ref.jpg) | v5 Phase 1 製図道具：T定規（Tripo v2 4K PBR） | p1_25_t_square.fbx |
+| [p1_26_set_square_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_26_set_square_ref.jpg) | v5 Phase 1 製図道具：三角定規（Tripo v2 4K PBR） | — |
+| [p1_27_brass_compass_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_27_brass_compass_ref.jpg) | v5 Phase 1 製図道具：真鍮コンパス（Tripo v2 4K PBR） | — |
+| [p1_28_desk_model_v2_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_28_desk_model_v2_ref.jpg) | v5 Phase 1 卓上ロケット模型（V-2風）（Tripo v2 2K PBR） | p1_28_desk_model_v2.fbx |
+| [p1_29_desk_model_saturn_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_29_desk_model_saturn_ref.jpg) | v5 Phase 1 卓上ロケット模型（サターンV風）（Tripo v2 2K PBR） | p1_29_desk_model_saturn.fbx |
+| [p1_30_vintage_bookshelf_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_30_vintage_bookshelf_ref.jpg) | v5 Phase 1 アンティーク書棚（Tripo v2 2K PBR） | — |
+| [p1_31_stacked_books_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_31_stacked_books_ref.jpg) | v5 Phase 1 積まれた専門書束（Tripo v2 2K PBR） | — |
+| [p1_32_blueprint_rolls_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_32_blueprint_rolls_ref.jpg) | v5 Phase 1 丸めた設計図ロール束（Tripo v2 2K PBR） | p1_32_blueprint_rolls.fbx |
+| [p2_01_lm_ascent_stage_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_01_lm_ascent_stage_ref.jpg) | v5 Phase 2 月面着陸船（LM）上昇段キャビン（Tripo v2 8K PBR） | — |
+| [p2_02_lm_descent_stage_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_02_lm_descent_stage_ref.jpg) | v5 Phase 2 月面着陸船（LM）下降段（金箔本体）（Tripo v2 8K PBR） | — |
+| [p2_03_lm_landing_leg_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_03_lm_landing_leg_ref.jpg) | v5 Phase 2 月面着陸船（LM）着陸脚＆皿（プローブ付）（Tripo v2 4K PBR） | — |
+| [p2_04_lm_ladder_porch_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_04_lm_ladder_porch_ref.jpg) | v5 Phase 2 月面着陸船（LM）はしご＆前面ポーチ（Tripo v2 4K PBR） | — |
+| [p2_05_lm_antennas_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_05_lm_antennas_ref.jpg) | v5 Phase 2 月面着陸船（LM）上部パラボラ＆Sバンドアンテナ（Tripo v2 4K PBR） | — |
+| [p2_06_lunar_astronaut_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_06_lunar_astronaut_ref.jpg) | v5 Phase 2 月面EVA宇宙飛行士（PLSS・オーバーブーツ装備）（Tripo v2 8K PBR） | — |
+| [p2_07_hero_helmet_shell_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_07_hero_helmet_shell_ref.jpg) | v5 Phase 2 超アップ専用：ヘルメット外殻＆シェルドーム枠（Tripo v2 8K PBR） | — |
+| [p2_08_lunar_flag_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_08_lunar_flag_ref.jpg) | v5 Phase 2 月面用国際探査旗（L字横棒ポール＋硬く張った布）（Tripo v2 4K PBR） | — |
+| [p2_09_lunar_boulder_l1_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_09_lunar_boulder_l1_ref.jpg) | v5 Phase 2 月面ボルダー（大型・角張り岩1）（Tripo v2 4K PBR） | — |
+| [p2_10_lunar_boulder_l2_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_10_lunar_boulder_l2_ref.jpg) | v5 Phase 2 月面ボルダー（大型・扁平岩2）（Tripo v2 4K PBR） | — |
+| [p2_11_lunar_boulder_m1_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_11_lunar_boulder_m1_ref.jpg) | v5 Phase 2 月面ボルダー（中型岩1）（Tripo v2 2K PBR） | — |
+| [p2_12_lunar_boulder_m2_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_12_lunar_boulder_m2_ref.jpg) | v5 Phase 2 月面ボルダー（中型岩2）（Tripo v2 2K PBR） | — |
+| [p2_13_lunar_rocks_small_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_13_lunar_rocks_small_ref.jpg) | v5 Phase 2 月面砕石クラスタ（小石群）（Tripo v2 2K PBR） | — |
+| [p2_14_alsep_station_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_14_alsep_station_ref.jpg) | v5 Phase 2 月面科学観測装置（ALSEP中央局＆アンテナ）（Tripo v2 2K PBR） | — |
+| [p2_15_laser_reflector_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_15_laser_reflector_ref.jpg) | v5 Phase 2 月面レーザー反射鏡パネル（Tripo v2 2K PBR） | — |
+| [p2_16_chest_camera_tools_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_16_chest_camera_tools_ref.jpg) | v5 Phase 2 月面ハッセルブラッド胸部カメラ＆採取ツール（Tripo v2 2K PBR） | — |
+| [p3_01_aurora_cockpit_hull_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_01_aurora_cockpit_hull_ref.jpg) | v5 Phase 3 AURORA 船首コックピット外殻（Tripo v2 8K PBR） | — |
+| [p3_02_aurora_seat_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_02_aurora_seat_ref.jpg) | v5 Phase 3 AURORA コックピット座席（Tripo v2 4K PBR） | — |
+| [p3_03_aurora_console_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_03_aurora_console_ref.jpg) | v5 Phase 3 AURORA 近未来コンソール＆計器盤（Tripo v2 4K PBR） | — |
+| [p3_04_aurora_pilot_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_04_aurora_pilot_ref.jpg) | v5 Phase 3 AURORA パイロット宇宙飛行士（Tripo v2 4K PBR） | — |
+| [p3_05_aurora_hab_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_05_aurora_hab_a_ref.jpg) | v5 Phase 3 中央居住モジュールA（円筒ハッチ付）（Tripo v2 8K PBR） | — |
+| [p3_06_aurora_hab_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_06_aurora_hab_b_ref.jpg) | v5 Phase 3 中央居住モジュールB（観測窓・配管付）（Tripo v2 8K PBR） | — |
+| [p3_07_docking_ring_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_07_docking_ring_ref.jpg) | v5 Phase 3 エアロック＆ドッキングリング接続部（Tripo v2 4K PBR） | — |
+| [p3_08_truss_backbone_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_08_truss_backbone_ref.jpg) | v5 Phase 3 中央トラス構造フレーム（バックボーン）（Tripo v2 4K PBR） | — |
+| [p3_09_solar_wing_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_09_solar_wing_ref.jpg) | v5 Phase 3 大型展開式ソーラーパネルアレイ（1翼）（Tripo v2 4K PBR） | — |
+| [p3_10_radiator_panel_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_10_radiator_panel_ref.jpg) | v5 Phase 3 放熱ラジエーターパネル＆支持アーム（Tripo v2 2K PBR） | — |
+| [p3_11_propellant_tank_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_11_propellant_tank_a_ref.jpg) | v5 Phase 3 外部推進剤タンククラスタ（球形＋配管）（Tripo v2 4K PBR） | — |
+| [p3_12_propellant_tank_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_12_propellant_tank_b_ref.jpg) | v5 Phase 3 外部推進剤タンククラスタ（円筒＋枠）（Tripo v2 4K PBR） | — |
+| [p3_13_aft_gold_foil_ring_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_13_aft_gold_foil_ring_ref.jpg) | v5 Phase 3 後部推進セクション 断熱金箔リング＆マウント（Tripo v2 8K PBR） | — |
+| [p3_14_main_engine_nozzle_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_14_main_engine_nozzle_ref.jpg) | v5 Phase 3 核熱／大型推進エンジンノズル（Tripo v2 8K PBR） | — |
+| [p3_15_aurora_rcs_block_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_15_aurora_rcs_block_ref.jpg) | v5 Phase 3 船外RCS姿勢制御スラスターブロック（Tripo v2 2K PBR） | — |
+| [p3_16_high_gain_dish_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_16_high_gain_dish_ref.jpg) | v5 Phase 3 高利得パラボラ通信アンテナ（Tripo v2 4K PBR） | — |
+| [p3_17_sensor_mast_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_17_sensor_mast_ref.jpg) | v5 Phase 3 船外センサー＆航法マスト（Tripo v2 2K PBR） | — |
+| [p3_18_robotic_arm_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_18_robotic_arm_ref.jpg) | v5 Phase 3 船外ロボットアーム（格納状態）（Tripo v2 2K PBR） | — |
+| [p3_19_pipe_module_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_19_pipe_module_ref.jpg) | v5 Phase 3 船外配管＆ジャンクションモジュール（Tripo v2 2K PBR） | — |
+| [p4_01_woolly_mammoth_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_01_woolly_mammoth_ref.jpg) | v5 Phase 4 ケナガマンモス（ベース素体＋牙）（Tripo v2 8K PBR） | — |
+| [p4_02_hunter_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_02_hunter_a_ref.jpg) | v5 Phase 4 原始人ハンターA（毛皮装備・槍持ち用）（Tripo v2 4K PBR） | — |
+| [p4_03_hunter_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_03_hunter_b_ref.jpg) | v5 Phase 4 原始人ハンターB（別髪型・毛皮装備）（Tripo v2 4K PBR） | — |
+| [p4_04_hunter_c_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_04_hunter_c_ref.jpg) | v5 Phase 4 原始人ハンターC（軽量装備・走者）（Tripo v2 4K PBR） | — |
+| [p4_05_stone_spear_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_05_stone_spear_ref.jpg) | v5 Phase 4 石槍（フリント穂先＋木柄＋革紐）（Tripo v2 2K PBR） | — |
+| [p4_06a_stone_axe_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_06a_stone_axe_ref.jpg) | v5 Phase 4 石斧（p4_06 を分割。Tripo v2 未生成） | — |
+| [p4_06b_leather_pouch_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_06b_leather_pouch_ref.jpg) | v5 Phase 4 革の小袋（p4_06 を分割。Tripo v2 未生成） | — |
+| [p4_07_acacia_tree_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_07_acacia_tree_a_ref.jpg) | v5 Phase 4 サバンナのアカシアの木A（傘状樹冠）（Tripo v2 2K PBR） | — |
+| [p4_08_acacia_tree_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_08_acacia_tree_b_ref.jpg) | v5 Phase 4 サバンナのアカシアの木B（傾いた幹）（Tripo v2 2K PBR） | — |
+| [p4_09_savanna_rock_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_09_savanna_rock_a_ref.jpg) | v5 Phase 4 草原の大型岩塊A（Tripo v2 2K PBR） | — |
+| [p4_10_savanna_rock_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_10_savanna_rock_b_ref.jpg) | v5 Phase 4 草原の中型岩塊B（Tripo v2 2K PBR） | — |
+| [p4_11_dead_log_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_11_dead_log_ref.jpg) | v5 Phase 4 サバンナの枯れ倒木（Tripo v2 2K PBR） | — |
+| [p4_12_tall_grass_cluster_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_12_tall_grass_cluster_ref.jpg) | v5 Phase 4 黄金の丈の高い草クラスタ（軽量）（Tripo v2 1K PBR） | — |

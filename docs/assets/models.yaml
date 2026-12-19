@@ -468,6 +468,7 @@ opening:
       bytes: 17073804
       tripo_model_id: "01a2898c-98e0-7eca-99b7-3448bf50cc8f"
       tripo_task_id: "01a2898c-e167-7318-9194-2f329b5497a1"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_02_interstage_s1_s2_ref.jpg"]
     - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_03_interstage_s2_s4b.fbx"
       storage: "drive"
       sha256: "f12a385693b3d10b7753a3ea6fb53f1e2ad81525dc6cef3a989fe78b8dd4fb08"
@@ -476,6 +477,7 @@ opening:
       bytes: 11964940
       tripo_model_id: "01a2898a-b3ef-7b8e-b755-22e6ee1957ca"
       tripo_task_id: "01a2898b-7250-707f-a9f6-7eabab468bb8"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_03_interstage_s2_s4b_ref.jpg"]
     - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_04_service_module.fbx"
       storage: "drive"
       sha256: "4846b7c1e8e35b5d7249a9176343004eb6ef39245755fa205cb82901d7a4280a"
@@ -484,6 +486,7 @@ opening:
       bytes: 14508028
       tripo_model_id: "01a2898c-edc8-720b-9b77-229999d0e982"
       tripo_task_id: "01a2898d-3d3a-7ddf-9791-78ead657ff4e"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_04_service_module_ref.jpg"]
     - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_05_cable_tunnel.fbx"
       storage: "drive"
       sha256: "99b59b6ec1765574218b2d8a5d4e1209ec564ebdd216ea98f27e4a35a467c4ec"
@@ -492,6 +495,7 @@ opening:
       bytes: 7523596
       tripo_model_id: "01a2898a-9f67-7029-ad84-b64e62983b6b"
       tripo_task_id: "01a2898b-7980-7c53-a2a5-02926980ad81"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_05_cable_tunnel_ref.jpg"]
     - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_06_rcs_pod.fbx"
       storage: "drive"
       sha256: "fd96037747b99aa80c7512f5160bb237d8f3465323bf807359ff1375594d3e26"
@@ -500,6 +504,7 @@ opening:
       bytes: 3046812
       tripo_model_id: "01a2898a-6276-7633-b552-4e314e7f09f8"
       tripo_task_id: "01a2898a-943c-716d-b8ee-bf54420ef240"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_06_rcs_pod_ref.jpg"]
     - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_07_hammerhead_crane.fbx"
       storage: "drive"
       sha256: "5b8c86cecd0df3d6455c2995aa240d818a63af316f7096339c265e696c200c9b"
@@ -545,6 +550,105 @@ opening:
       tripo_model_id: "01a289c9-97d0-7e50-818b-292e23fccf58"
       tripo_task_id: "01a289ca-36b6-7a74-9e48-8767d5f13801"
       reference_images: ["docs/opening-previs/tripo-refs/v2/p1_11_crawler_track_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_12_pad_rail_tray.fbx"
+      storage: "drive"
+      sha256: "f1f61f66ae5156c44ac4639348ed1f7553d0e86a6cb5a7c42f914f5250ab4168"
+      drive_id: "18lEYdS4h10hq9_5gdvwszrsL1EypQfI-"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3719212
+      tripo_model_id: "01a28c61-72ef-7a1b-97c0-1d12dcab5ee0"
+      tripo_task_id: "01a28c62-5f11-7e9b-9c05-e9f86412e155"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_12_pad_rail_tray_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_13_pipe_rack_valves.fbx"
+      storage: "drive"
+      sha256: "dd8dc16fc5a1dedb1a012bebe4462983958486d9ba0abdc22076dca704238e2f"
+      drive_id: "1LFMXo1gdDEWG3Nc51AbjrGoXbthxXDCj"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 4128252
+      tripo_model_id: "01a28c61-a1da-790e-a375-9471bf0e4d1c"
+      tripo_task_id: "01a28c62-60f5-7aad-ab75-71f1b0908aa0"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_13_pipe_rack_valves_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_14_transformer_a.fbx"
+      storage: "drive"
+      sha256: "dc6866c79820d8ca9dd2715a2327bcb83e40ae7470d60ca491a2b5b2f793570d"
+      drive_id: "1-wT2JxDJLUW-SGfcy3_YPqIiSh2gCr_H"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3266364
+      tripo_model_id: "01a28c64-4f56-7b37-a4cd-a1278224e943"
+      tripo_task_id: "01a28c64-df3a-7a44-a2b7-023354a58a94"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_14_transformer_a_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_15_control_box_b.fbx"
+      storage: "drive"
+      sha256: "7e58938516079487e81ba7e9cb3b161b4021e71cdb28fbe1a6b59ce0c8bfbf69"
+      drive_id: "1DreeJBIZx4s4Qk9jIgZRwgA_JGV0jaAe"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 2834156
+      tripo_model_id: "01a28c61-a51d-74be-888a-ea02174a62d1"
+      tripo_task_id: "01a28c62-63e9-76ca-96b3-07cb93764997"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_15_control_box_b_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_16_lightning_mast.fbx"
+      storage: "drive"
+      sha256: "f6ea81cb735ea92e1eefa6a66ea26a30baee52c5b226bbde717debf3a7fb4463"
+      drive_id: "19LtskG9cGopJfg1yfdpcxMW5iLwoDq-J"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3744796
+      tripo_model_id: "01a28c66-4b63-7ac2-8af1-3450045aea97"
+      tripo_task_id: "01a28c66-7e2d-76b5-beec-933081f411a8"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_16_lightning_mast_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_17_water_tower.fbx"
+      storage: "drive"
+      sha256: "86a0a5ab6a725396351299cfb1d6f906f4e77823b986c0640c132697ceba6482"
+      drive_id: "1DU8zl9gVvN-HXNuAEG82cD0RnA8-86iE"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3547788
+      tripo_model_id: "01a28c66-bb86-72aa-9bb9-9d3b253351ee"
+      tripo_task_id: "01a28c92-5c49-76ed-98a2-a8f0afacfffd"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_17_water_tower_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_18_lox_tanker_truck.fbx"
+      storage: "drive"
+      sha256: "3e4c0bd431037cd63d847a90fa3e7b3cb9654896f41dadbafc653cb5b876070a"
+      drive_id: "1AkdOmhJKDJCPBbNjl4IeK_q0Qh87HjDt"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3580364
+      tripo_model_id: "01a28c66-27f7-7594-97a1-1f94f774cf4c"
+      tripo_task_id: "01a28c66-805d-7031-82dc-ce467cba40ca"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_18_lox_tanker_truck_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_19_mobile_crane.fbx"
+      storage: "drive"
+      sha256: "6ec3f5d5f504114507559a294bdd517ee56dbbf9f80ab4dd8ac1c957c818b8aa"
+      drive_id: "1Ot9rN3oU2DXHjpXX7apOUoUYzlYHHmw4"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 4065628
+      tripo_model_id: "01a28c66-3472-742d-a17a-67c18ec01356"
+      tripo_task_id: "01a28c66-836b-7a7e-84b5-18eef393c7cf"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_19_mobile_crane_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_20_nasa_van.fbx"
+      storage: "drive"
+      sha256: "1f0db087b51ec6a0356159746c8bc5c02f40e152f29712d37d43a34e6d746e7d"
+      drive_id: "1pC1y7v3Gdo27zfqGeBGiapFCz1N-_4b4"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3288748
+      tripo_model_id: "01a28c94-3bbf-7497-9f6f-b4d8b926dbe7"
+      tripo_task_id: "01a28c94-6ac4-7a1e-8bb3-f5aa58c9374e"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_20_nasa_van_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_21_nasa_pickup.fbx"
+      storage: "drive"
+      sha256: "ff01b29a4171b1943f2afb949149c859da6fba8e0b673403c179144b75b2b4dc"
+      drive_id: "1bkUGBJAN5ob6Qs87Mf-Z9xVNFxXf4soQ"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3637196
+      tripo_model_id: "01a28c94-2641-7695-92eb-d1f4c1bb9d13"
+      tripo_task_id: "01a28c94-6c76-7d63-b087-324af55c9138"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_21_nasa_pickup_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_22_guardrail_fence.fbx"
+      storage: "drive"
+      sha256: "42a1d5d37fb0ad22ca4ecfa4f74a75e1166f646631a328cfc5836bd59294394c"
+      drive_id: "1OtBSfk9dBgP0BPmYHmwUDACcGIOu-DFH"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 1261356
+      tripo_model_id: "01a28c92-d5d6-76d9-b88e-ff2c0528c7c9"
+      tripo_task_id: "01a28c93-a0f6-72a5-95ed-e7dd5c287be6"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_22_guardrail_fence_ref.jpg"]
   prehistoric:
     - path: "tools/previs_onecut/assets/s02_mammoth/anim_mammoth_s02_anatomical_run.glb"
       storage: "git"
@@ -889,6 +993,51 @@ opening:
       drive_id: "1-jStPkdP46_t15ku29G1MriDzJCvdF_6"
       drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
       reference_images: ["docs/opening-previs/tripo-refs/batch_c_props/prop_workshop_chair_3view.png"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/workshop/p1_23_drafting_table.fbx"
+      storage: "drive"
+      sha256: "32c1b513cbb6bbcbaa482bec353a981b0715bcf53b2d872111fb58f62e98c84a"
+      drive_id: "1_09gFaTu8G0sb9BgWWw5-IeiLvJbTBLr"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 9339164
+      tripo_model_id: "01a28c95-87f1-7a1e-b613-adafd0563365"
+      tripo_task_id: "01a28c96-1c20-7ecb-97ac-81943f36f01b"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_23_drafting_table_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/workshop/p1_25_t_square.fbx"
+      storage: "drive"
+      sha256: "9814855c923da06f97a31c25a95e4dbedddfee008767007013bfaddaea17bb41"
+      drive_id: "1db7uO9tsTbvhvOiIPaN3X86qKcm-G7uH"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 7379724
+      tripo_model_id: "01a28c94-21ba-78e0-a3e2-9ac2856209f3"
+      tripo_task_id: "01a28c94-6e26-7a21-b0c4-f08ee2329b72"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_25_t_square_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/workshop/p1_28_desk_model_v2.fbx"
+      storage: "drive"
+      sha256: "d6bf78a0098db69e66789ecee37ededea344b9f09134cf5607d9bb7be8e57898"
+      drive_id: "187hzsHzHwxyNnrdAN4UuLWfOldVAeMjk"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3120988
+      tripo_model_id: "01a28c94-3558-7332-83b1-f9244ce30beb"
+      tripo_task_id: "01a28c94-6fd9-7330-b242-afd0f8536035"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_28_desk_model_v2_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/workshop/p1_29_desk_model_saturn.fbx"
+      storage: "drive"
+      sha256: "ccac21ad1505721d137d9e12d40ebc4f17fce1d6ede2e2bee8c1013dbbb9aaec"
+      drive_id: "1E7OwbwOyF3GjXwJ0ThFrkDHQVqRNB1me"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3581420
+      tripo_model_id: "01a28c94-90cb-75ba-8eab-4d3ae40f8e31"
+      tripo_task_id: "01a28c95-22d3-7c42-afe0-25f300c44ab9"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_29_desk_model_saturn_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/workshop/p1_32_blueprint_rolls.fbx"
+      storage: "drive"
+      sha256: "ff5f9a2f15f57816b0ed7570daf32ccb70e3c4a52a2ccb34b06fbc6902bf4b00"
+      drive_id: "1koSOsJwMvZ3G2cuTgj5dQj1rL8y7IlPR"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3047964
+      tripo_model_id: "01a28c94-91de-74f3-a715-076ebc031b02"
+      tripo_task_id: "01a28c95-24ba-7eb6-8be2-e39df27b50c4"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_32_blueprint_rolls_ref.jpg"]
 title:
   celestial_bodies:
     - path: "assets/title/spacecraft/nasa_bennu.glb"
@@ -1069,14 +1218,39 @@ reference_images:
     bytes: 357753
     models: ["p1_01_s1_fin_fairing.fbx"]
     note: "v5 Phase 1 第1段 尾翼＆エンジンフェアリング（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_02_interstage_s1_s2_ref.jpg"
+    sha256: "79fb4a60e861b31262b9a00624343d21ed0eeab1c1dd6972801d2e91a467ad73"
+    bytes: 591398
+    models: ["p1_02_interstage_s1_s2.fbx"]
+    note: "v5 Phase 1 段間リング（S-IC/S-II 接続部）（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_03_interstage_s2_s4b_ref.jpg"
+    sha256: "985044ef056c87c5fd974098a8fe82f9bede476f0c506c2890190d38c2bd44ff"
+    bytes: 388829
+    models: ["p1_03_interstage_s2_s4b.fbx"]
+    note: "v5 Phase 1 段間リング（S-II/S-IVB テーパー部）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_04_service_module_ref.jpg"
+    sha256: "7395be2b0cd4805fd0b43c3f4b2cf423f5ff38cf7d3fc2a144ad774cedd6a499"
+    bytes: 398788
+    models: ["p1_04_service_module.fbx"]
+    note: "v5 Phase 1 機械船（サービスモジュール）＋SPSエンジン（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_05_cable_tunnel_ref.jpg"
+    sha256: "65b070bce6da83c7cb41515d2a4afb4bebdf7196b786b881a0e188644add3f7a"
+    bytes: 319360
+    models: ["p1_05_cable_tunnel.fbx"]
+    note: "v5 Phase 1 外部ケーブルトンネル＆燃料配管ストリップ（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_06_rcs_pod_ref.jpg"
+    sha256: "cb813ede4241d589e856da5c219e21afdc40f7948f4519ad664dceef2b4f0a36"
+    bytes: 362000
+    models: ["p1_06_rcs_pod.fbx"]
+    note: "v5 Phase 1 姿勢制御RCSスラスターポッド（Tripo v2 2K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p1_07_hammerhead_crane_ref.jpg"
-    sha256: "7c72c6e5b4265a0f20eaff0d4dce7661bc6707afa3edc2ee0538275005239c2e"
-    bytes: 435870
+    sha256: "2c8043be73c0d0a6bc6cb458f7c5bb0111fa0963d49614252022c13ef513691c"
+    bytes: 534275
     models: ["p1_07_hammerhead_crane.fbx"]
     note: "v5 Phase 1 タワー頂上 ハンマーヘッドクレーン（Tripo v2 8K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p1_08_swing_arm_crew_ref.jpg"
-    sha256: "41e9f366ad22bd93995e6829633e276ce924a13566375a60b56d05361e51325a"
-    bytes: 431781
+    sha256: "b412aaea3474f3333ecf470d6a96870005d5e4ff5f43cd9dcd5bb075db04f91f"
+    bytes: 388295
     models: ["p1_08_swing_arm_crew.fbx"]
     note: "v5 Phase 1 アンビリカル・スイングアーム（上段・搭乗橋）（Tripo v2 4K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p1_09_swing_arm_fuel_ref.jpg"
@@ -1085,12 +1259,357 @@ reference_images:
     models: ["p1_09_swing_arm_fuel.fbx"]
     note: "v5 Phase 1 アンビリカル・スイングアーム（中・下段燃料用）（Tripo v2 4K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p1_10_mlp_side_deck_ref.jpg"
-    sha256: "30c803ce91161f08ff299c0a1b319bacdaab4bafc30305333c8d9762d1102ae2"
-    bytes: 584619
+    sha256: "5a53281daee5f76cd0c58134a88a1f04f8555d4593ffd3ac42dac44cb3106e86"
+    bytes: 532575
     models: ["p1_10_mlp_side_deck.fbx"]
     note: "v5 Phase 1 MLP 側面トラス＆配管デッキ（Tripo v2 4K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p1_11_crawler_track_ref.jpg"
-    sha256: "627691eef1b742dde78d2a2af772e2b6518cc467c4c88d165e9df0bdd1e8f479"
-    bytes: 462156
+    sha256: "70af210a9d9dcaedeac64b0c5cd9120a9625606cb44d7b3c95ca5fd26cb4c67d"
+    bytes: 457289
     models: ["p1_11_crawler_track.fbx"]
     note: "v5 Phase 1 クローラー・トランスポーター 履帯ユニット（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_12_pad_rail_tray_ref.jpg"
+    sha256: "22a0af6701eca513ee76263e0bece24472fb0ab4a7818f02390138fd310218c1"
+    bytes: 482643
+    models: ["p1_12_pad_rail_tray.fbx"]
+    note: "v5 Phase 1 発射台レール＆ケーブルトレイ（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_13_pipe_rack_valves_ref.jpg"
+    sha256: "6e6f96738ba0dcf1b8b4d7aef65faf27ff8da871c005d2ef033c82857e4a25c0"
+    bytes: 524467
+    models: ["p1_13_pipe_rack_valves.fbx"]
+    note: "v5 Phase 1 大型配管ラック＆バルブ群（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_14_transformer_a_ref.jpg"
+    sha256: "148a619d3f8437b608b49b711f7c1c9ef143510bb7dfd0aa6753d795d0ba6b8e"
+    bytes: 494028
+    models: ["p1_14_transformer_a.fbx"]
+    note: "v5 Phase 1 高圧変圧器ボックスA（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_15_control_box_b_ref.jpg"
+    sha256: "3c255071820eca7a1e13b25a447b5fc44e94732a5c1b0386122d4a3f0ff864fa"
+    bytes: 412309
+    models: ["p1_15_control_box_b.fbx"]
+    note: "v5 Phase 1 発射場制御盤ボックスB（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_16_lightning_mast_ref.jpg"
+    sha256: "72075d8ba55bc36666ea1f35be6db65d799c9ee63fa72493ce1384c6b1bbe7ea"
+    bytes: 331878
+    models: ["p1_16_lightning_mast.fbx"]
+    note: "v5 Phase 1 避雷塔（ライトニングマスト）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_17_water_tower_ref.jpg"
+    sha256: "a5293f49aee14e32101b582600ae6cf32bbfd6cea83d87603320a3c8d0642bf8"
+    bytes: 448460
+    models: ["p1_17_water_tower.fbx"]
+    note: "v5 Phase 1 発射場 給水塔（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_18_lox_tanker_truck_ref.jpg"
+    sha256: "15ad995e408ef19b8acb81f2357334e5fe3d5c8caf46e7102e8d9b6f224da9f3"
+    bytes: 426291
+    models: ["p1_18_lox_tanker_truck.fbx"]
+    note: "v5 Phase 1 支援車両：LOX大型タンクローリー（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_19_mobile_crane_ref.jpg"
+    sha256: "6d61ae199e722c53db217618381210afa86762860364e07ecbc75f90c97da636"
+    bytes: 527341
+    models: ["p1_19_mobile_crane.fbx"]
+    note: "v5 Phase 1 支援車両：大型クレーン車（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_20_nasa_van_ref.jpg"
+    sha256: "28e897807df5aa763df9805a5058982e74271dbffb123d2a0807c681a6359fa7"
+    bytes: 421292
+    models: ["p1_20_nasa_van.fbx"]
+    note: "v5 Phase 1 支援車両：NASA機材バン（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_21_nasa_pickup_ref.jpg"
+    sha256: "497ccdf1ebfa56dde7d57c8d25a4bfc2983add98b05e65aec4319512c422ac21"
+    bytes: 380877
+    models: ["p1_21_nasa_pickup.fbx"]
+    note: "v5 Phase 1 支援車両：NASAピックアップトラック（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_22_guardrail_fence_ref.jpg"
+    sha256: "dd8408cba506b1e03c3a2822080c181b6674784f95ea6bbddddcf27df535c705"
+    bytes: 438525
+    models: ["p1_22_guardrail_fence.fbx"]
+    note: "v5 Phase 1 工業用ガードレール・安全フェンス＆標識（Tripo v2 1K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_23_drafting_table_ref.jpg"
+    sha256: "73c6274ea10d96b80654b2a077aebd5e05f599fae027306b47cf26533a4b4bda"
+    bytes: 470450
+    models: ["p1_23_drafting_table.fbx"]
+    note: "v5 Phase 1 木製ドラフティングテーブル（製図机）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_24_bankers_lamp_ref.jpg"
+    sha256: "ba3fa88fc953dd445834332dfde4bc2626180be4fd39c7cba8ee6f88387b4f67"
+    bytes: 313257
+    models: []
+    note: "v5 Phase 1 バンカーズランプ（緑ガラスシェード）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_25_t_square_ref.jpg"
+    sha256: "bb0b2bd1c441dc43003cc722b1e01ea726c9b22db163a0b298c008be07d2091b"
+    bytes: 348213
+    models: ["p1_25_t_square.fbx"]
+    note: "v5 Phase 1 製図道具：T定規（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_26_set_square_ref.jpg"
+    sha256: "75a8d4dc1cb93bc8c0a094c7f89e967e5652064a8e961c83f46f2c7330bb83ec"
+    bytes: 275524
+    models: []
+    note: "v5 Phase 1 製図道具：三角定規（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_27_brass_compass_ref.jpg"
+    sha256: "44317de89ecb595b37c5f0e481884486e576cbc53c5a9c984d3109a3d75e1582"
+    bytes: 290293
+    models: []
+    note: "v5 Phase 1 製図道具：真鍮コンパス（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_28_desk_model_v2_ref.jpg"
+    sha256: "a4119325837ffd10ba1ee529163551f91d3f2b08e12190eec09a7efe6f3be77e"
+    bytes: 289530
+    models: ["p1_28_desk_model_v2.fbx"]
+    note: "v5 Phase 1 卓上ロケット模型（V-2風）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_29_desk_model_saturn_ref.jpg"
+    sha256: "e33ca425351a2e4df12cc002e297f551a941f3bb32341bb939253336e5de89f3"
+    bytes: 264422
+    models: ["p1_29_desk_model_saturn.fbx"]
+    note: "v5 Phase 1 卓上ロケット模型（サターンV風）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_30_vintage_bookshelf_ref.jpg"
+    sha256: "77452161b017088662183b1992638ac844f402a55293d882a83536d526aa4dd7"
+    bytes: 421273
+    models: []
+    note: "v5 Phase 1 アンティーク書棚（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_31_stacked_books_ref.jpg"
+    sha256: "fdaa1fb783e7db6c5520dd85ef49aeeefd30a97d6e7282c780f4a8d85b8d5b2d"
+    bytes: 509781
+    models: []
+    note: "v5 Phase 1 積まれた専門書束（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_32_blueprint_rolls_ref.jpg"
+    sha256: "abb121c928cc69b12560769cd23764f6a5a1c60359b8debfff1f661c0b34a736"
+    bytes: 409700
+    models: ["p1_32_blueprint_rolls.fbx"]
+    note: "v5 Phase 1 丸めた設計図ロール束（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_01_lm_ascent_stage_ref.jpg"
+    sha256: "7415d59ffd75f441b647e23c124d587192cc4d98d97a67bed66ea243f1cec8a3"
+    bytes: 486112
+    models: []
+    note: "v5 Phase 2 月面着陸船（LM）上昇段キャビン（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_02_lm_descent_stage_ref.jpg"
+    sha256: "89a6bf3c8b56a342286b8ba315779ae0af3f5c879cb7f05793d4169be1fc3a19"
+    bytes: 538107
+    models: []
+    note: "v5 Phase 2 月面着陸船（LM）下降段（金箔本体）（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_03_lm_landing_leg_ref.jpg"
+    sha256: "466a957839469d88cbb79a7bd6f00c58e75e14bf2456e5cc16d0fc8fbe0706ea"
+    bytes: 359345
+    models: []
+    note: "v5 Phase 2 月面着陸船（LM）着陸脚＆皿（プローブ付）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_04_lm_ladder_porch_ref.jpg"
+    sha256: "2b2e1abd2040e6d535e61bf5010001e9c187c4af280426bd2a094c519016f4ab"
+    bytes: 321730
+    models: []
+    note: "v5 Phase 2 月面着陸船（LM）はしご＆前面ポーチ（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_05_lm_antennas_ref.jpg"
+    sha256: "e6a96959cdb2de0a811f0d2a96f1f5ed6fd12cea2b0931dc03b6a27de73127ae"
+    bytes: 424271
+    models: []
+    note: "v5 Phase 2 月面着陸船（LM）上部パラボラ＆Sバンドアンテナ（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_06_lunar_astronaut_ref.jpg"
+    sha256: "f4f6646f452fe6db867d4c7639a16bd57d814fbdec6eda7592b41fa2c3b24f34"
+    bytes: 872411
+    models: []
+    note: "v5 Phase 2 月面EVA宇宙飛行士（PLSS・オーバーブーツ装備）（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_07_hero_helmet_shell_ref.jpg"
+    sha256: "718ee20618b4ba43076166cd6407ed84418eb57be715012fac92cd1084d02d72"
+    bytes: 492297
+    models: []
+    note: "v5 Phase 2 超アップ専用：ヘルメット外殻＆シェルドーム枠（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_08_lunar_flag_ref.jpg"
+    sha256: "7af0cb5b586225c2527be0b531f76bf7408c3ba63aed393e9225816c5ac6e142"
+    bytes: 122685
+    models: []
+    note: "v5 Phase 2 月面用国際探査旗（L字横棒ポール＋硬く張った布）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_09_lunar_boulder_l1_ref.jpg"
+    sha256: "1a6b50cb1f21d9c7fdf59a9709faafd8669ee3256f45d613635384e89b81d886"
+    bytes: 568693
+    models: []
+    note: "v5 Phase 2 月面ボルダー（大型・角張り岩1）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_10_lunar_boulder_l2_ref.jpg"
+    sha256: "3d957f419fd472b8f335e2138d66e5f758691ff6a35177f35d7821130dc5e377"
+    bytes: 446756
+    models: []
+    note: "v5 Phase 2 月面ボルダー（大型・扁平岩2）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_11_lunar_boulder_m1_ref.jpg"
+    sha256: "b6e3b9e893eddd4f88f7b599f26a83d5addeffa493b32aa95cbf43b78d32559c"
+    bytes: 567408
+    models: []
+    note: "v5 Phase 2 月面ボルダー（中型岩1）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_12_lunar_boulder_m2_ref.jpg"
+    sha256: "570c802aee7c8e9b59fabadaa3c4a6a86c8eb8052ba146d0b673a8a0cd9548b8"
+    bytes: 506026
+    models: []
+    note: "v5 Phase 2 月面ボルダー（中型岩2）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_13_lunar_rocks_small_ref.jpg"
+    sha256: "6e79e9119b303107244005c6b4efdd3109aa350e81beef9ccd915a198d56c335"
+    bytes: 450013
+    models: []
+    note: "v5 Phase 2 月面砕石クラスタ（小石群）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_14_alsep_station_ref.jpg"
+    sha256: "7373fe74d2ee72ca47db770127a55019a8bb4f0c5750ea89f84433c864e24d8d"
+    bytes: 406476
+    models: []
+    note: "v5 Phase 2 月面科学観測装置（ALSEP中央局＆アンテナ）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_15_laser_reflector_ref.jpg"
+    sha256: "8387ac209a0986e05b2391e4c2d64c9f7c8164e185165ad244c5ab732465d046"
+    bytes: 509645
+    models: []
+    note: "v5 Phase 2 月面レーザー反射鏡パネル（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_16_chest_camera_tools_ref.jpg"
+    sha256: "492403eb29ecd66df0fb112afe6fe5a31ecc1976c0f30276827150bef7ba6cbc"
+    bytes: 471962
+    models: []
+    note: "v5 Phase 2 月面ハッセルブラッド胸部カメラ＆採取ツール（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_01_aurora_cockpit_hull_ref.jpg"
+    sha256: "c8a3e254cdbc817e262fcfed5dfb6954e0d9c66f11f77b9f13efefb0f58a330e"
+    bytes: 466505
+    models: []
+    note: "v5 Phase 3 AURORA 船首コックピット外殻（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_02_aurora_seat_ref.jpg"
+    sha256: "5c41a9a8edd332daf5dfe0e74ec80ec080f6067c7476ce130e9bc5fec781cd69"
+    bytes: 423149
+    models: []
+    note: "v5 Phase 3 AURORA コックピット座席（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_03_aurora_console_ref.jpg"
+    sha256: "403b33fa6c710d8a984315366db315dddec54187338db460ed524c088ba7553a"
+    bytes: 521155
+    models: []
+    note: "v5 Phase 3 AURORA 近未来コンソール＆計器盤（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_04_aurora_pilot_ref.jpg"
+    sha256: "5b70783068cc1c0f21c81879683526b94f8f5cd0101465db963c103f26544c77"
+    bytes: 776468
+    models: []
+    note: "v5 Phase 3 AURORA パイロット宇宙飛行士（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_05_aurora_hab_a_ref.jpg"
+    sha256: "071431afbfff3566b24fc329f982292c7ac83d913af28c517dad046bbb61f819"
+    bytes: 480384
+    models: []
+    note: "v5 Phase 3 中央居住モジュールA（円筒ハッチ付）（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_06_aurora_hab_b_ref.jpg"
+    sha256: "0097229eb54709c58aa5f6481b7fc6993a159c981011253a3ea8a4ba7a30f4c2"
+    bytes: 477286
+    models: []
+    note: "v5 Phase 3 中央居住モジュールB（観測窓・配管付）（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_07_docking_ring_ref.jpg"
+    sha256: "b32dc57d9f62932da43e643bce9e7223ff65a553803cd2b6b9936587fef3ded4"
+    bytes: 561591
+    models: []
+    note: "v5 Phase 3 エアロック＆ドッキングリング接続部（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_08_truss_backbone_ref.jpg"
+    sha256: "f7628516afb1507d2e75e50733e6176a7798c18c5544d6448e922629480c2625"
+    bytes: 485395
+    models: []
+    note: "v5 Phase 3 中央トラス構造フレーム（バックボーン）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_09_solar_wing_ref.jpg"
+    sha256: "a4a0f0aed6158d6f02c13f92de984a711592fe48e85c854414aa928020471b9a"
+    bytes: 419270
+    models: []
+    note: "v5 Phase 3 大型展開式ソーラーパネルアレイ（1翼）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_10_radiator_panel_ref.jpg"
+    sha256: "c679eab7c73d66a09576f909d959748aa3a62e4a06c7dc9b1b2416ae4621168d"
+    bytes: 509205
+    models: []
+    note: "v5 Phase 3 放熱ラジエーターパネル＆支持アーム（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_11_propellant_tank_a_ref.jpg"
+    sha256: "805781754eef2fd095f6565f9bd84a9155ff2858d8ae2f5b2eed1c2741f3654e"
+    bytes: 585905
+    models: []
+    note: "v5 Phase 3 外部推進剤タンククラスタ（球形＋配管）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_12_propellant_tank_b_ref.jpg"
+    sha256: "5790163e0c041a3a676d0e6b53970f90563298fcb45c13807a2d0e1c447fd0b4"
+    bytes: 447427
+    models: []
+    note: "v5 Phase 3 外部推進剤タンククラスタ（円筒＋枠）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_13_aft_gold_foil_ring_ref.jpg"
+    sha256: "9e78af825cd9b5374e3b66c2da1045e84814606c07d0e6533686eaa42d76b0e0"
+    bytes: 703335
+    models: []
+    note: "v5 Phase 3 後部推進セクション 断熱金箔リング＆マウント（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_14_main_engine_nozzle_ref.jpg"
+    sha256: "c0fa06d1ad501bc74ea30021ab7ef1a1b499cf42600bcff589c141bf97cddc45"
+    bytes: 520280
+    models: []
+    note: "v5 Phase 3 核熱／大型推進エンジンノズル（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_15_aurora_rcs_block_ref.jpg"
+    sha256: "935156f99a146cb4abd7403e888a45ca54ecd5976ec929035ce4a34795906d2f"
+    bytes: 443450
+    models: []
+    note: "v5 Phase 3 船外RCS姿勢制御スラスターブロック（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_16_high_gain_dish_ref.jpg"
+    sha256: "f5a721c9117971e15f8408e71307a7ea96ca1dd357d9f5d402da6742724b2b6d"
+    bytes: 504746
+    models: []
+    note: "v5 Phase 3 高利得パラボラ通信アンテナ（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_17_sensor_mast_ref.jpg"
+    sha256: "7a3d16d45184b2d82093372b2cd26eb52a6794692b74ab12c6dd683204d9829d"
+    bytes: 456320
+    models: []
+    note: "v5 Phase 3 船外センサー＆航法マスト（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_18_robotic_arm_ref.jpg"
+    sha256: "2623b7f169e28dde7ba28994d40724dd75c2ce8bbd9a8457c35c24fa620e3d2f"
+    bytes: 510647
+    models: []
+    note: "v5 Phase 3 船外ロボットアーム（格納状態）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_19_pipe_module_ref.jpg"
+    sha256: "5de1dae821383aa832892a760f257029158d66ff683eb805ec5307f597c51968"
+    bytes: 454785
+    models: []
+    note: "v5 Phase 3 船外配管＆ジャンクションモジュール（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_01_woolly_mammoth_ref.jpg"
+    sha256: "50826cf9cfd8b6cea9b96d929ee1709c4da03025073e5bafed60d651f26bfff7"
+    bytes: 463156
+    models: []
+    note: "v5 Phase 4 ケナガマンモス（ベース素体＋牙）（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_02_hunter_a_ref.jpg"
+    sha256: "629366fb57a224649ea5b5c750bac9b6b5448d11811be655c3a8a1c358401348"
+    bytes: 415024
+    models: []
+    note: "v5 Phase 4 原始人ハンターA（毛皮装備・槍持ち用）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_03_hunter_b_ref.jpg"
+    sha256: "64dd05a9ac45519e45428ccb643eb20558389c039045fad7d3aa743994ede0d3"
+    bytes: 386752
+    models: []
+    note: "v5 Phase 4 原始人ハンターB（別髪型・毛皮装備）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_04_hunter_c_ref.jpg"
+    sha256: "a2590d3dfa8d17fa7e9aa7c7df639c213eeb270864364077df8461b2552ec0c8"
+    bytes: 357153
+    models: []
+    note: "v5 Phase 4 原始人ハンターC（軽量装備・走者）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_05_stone_spear_ref.jpg"
+    sha256: "b37eeeb52d9aedfca7bbc26e891e0f23214f9f5c1041280595865b2ec03bd1f7"
+    bytes: 274937
+    models: []
+    note: "v5 Phase 4 石槍（フリント穂先＋木柄＋革紐）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_06a_stone_axe_ref.jpg"
+    sha256: "1b6fc2940bead8c0102f6914436d0529800d3caed85110748780f9bb252c8126"
+    bytes: 165445
+    models: []
+    note: "v5 Phase 4 石斧（p4_06 を分割。Tripo v2 未生成）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_06b_leather_pouch_ref.jpg"
+    sha256: "28eaec3a3804f989c9a677b3843a6ae490abe3d942bda096bab9318c0aa30509"
+    bytes: 246983
+    models: []
+    note: "v5 Phase 4 革の小袋（p4_06 を分割。Tripo v2 未生成）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_07_acacia_tree_a_ref.jpg"
+    sha256: "75c558b9ceac40cf80fab4748c09f55a519cd5fa25f333e3cb7f3c849ba62a21"
+    bytes: 449173
+    models: []
+    note: "v5 Phase 4 サバンナのアカシアの木A（傘状樹冠）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_08_acacia_tree_b_ref.jpg"
+    sha256: "9918a751fd7b63c3cea6a2734c8dda39cd4021db086c5cdb6731b419dc1f6c14"
+    bytes: 531315
+    models: []
+    note: "v5 Phase 4 サバンナのアカシアの木B（傾いた幹）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_09_savanna_rock_a_ref.jpg"
+    sha256: "3f0c1d3376d70cff8cf57ef90c7c32897fab369457f35867adb327f98e43c55f"
+    bytes: 606876
+    models: []
+    note: "v5 Phase 4 草原の大型岩塊A（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_10_savanna_rock_b_ref.jpg"
+    sha256: "569db6d19a68b5032db996f8259ab485a18f5ad4f73d6c32f214e704072154a2"
+    bytes: 464502
+    models: []
+    note: "v5 Phase 4 草原の中型岩塊B（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_11_dead_log_ref.jpg"
+    sha256: "a585d6f51b92dd3f94f053ed49f4101a74d40d50b637280debaec52369fed622"
+    bytes: 480717
+    models: []
+    note: "v5 Phase 4 サバンナの枯れ倒木（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_12_tall_grass_cluster_ref.jpg"
+    sha256: "9fb3457679744c48f35b660b524cb13820b90d34eac2a077686692ad532ffaf8"
+    bytes: 590097
+    models: []
+    note: "v5 Phase 4 黄金の丈の高い草クラスタ（軽量）（Tripo v2 1K PBR）"

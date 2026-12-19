@@ -24,6 +24,10 @@
 - [x] [review_gallery.html](tripo-refs/v2/review_gallery.html) に、既存候補の比較表示、フィルタ（重複候補あり・Drive実体あり・未仕分けのみ）、ビュー切替タブ、5 状態の仕分け＋メモ（`localStorage`）、Markdown コピーを追加。`python3 tools/build_ref_gallery.py` で再生成する（Drive へ接続せず、スナップショットだけで動く）。
 - [x] 79件の重複棚卸し＆仕分け完了（新規3D化53件＋要リテイク4件[5モデル]＋生成済11件＋既存流用11件）。結果は [decisions.md](tripo-refs/v2/decisions.md)。`dearmars_assets_master.csv` の `status` に反映済み（`reuse`・`retake` を追加）。次は todo 53件の Tripo 3D 化と、retake 4件の参照画像修正。
 - [x] retake 4件（5モデル）の参照画像修正・4面図が完了（2026-12-19）。p4_06 は 2 件に分割し、CSV は全 80 件（`done` 11 / `todo` 58 / `retake` 0 / `reuse` 11）。次は todo 58件の Tripo 3D 化。`_retake_backup/` は `.gitignore` で除外。
+- [x] **Batch 1（2026-12-19）**: Phase 1 の残り 16 件（p1_12〜p1_23・p1_25・p1_28・p1_29・p1_32）を Tripo（HD v3.5 → Texture 3.5 → PBR → FBX、解像度は CSV 準拠: 1K は 1024 / 2K は 2048 / 4K は 4096 で書き出し）で 3D 化し、Drive の `tripo_v2` へ `<id>.fbx` でアップロード、CSV を `done` へ更新、`tripo_state.json` と `models.yaml` に Drive ID・SHA-256・Tripo ID を記録した。**Phase 1 の 3D 化は全 32 件で完了**（done 27 / reuse 5）。残りは Phase 2〜4 の todo 42 件。FBX 自体は Git に含めない（`tripo_v2/` は ignore）。
+  - 1K（p1_22）は Tripo のテクスチャ生成が最小 2K のため、2K で作って 1024 で書き出した。4K（p1_23・p1_25）のテクスチャ生成は `detailed`（p1_09 の `extreme` より低コスト）。
+  - 併せて `references.tsv` の未生成モデル欄（52 行）を空にし、p4_06 を p4_06a/b の 2 行へ分割して `tools/model_catalog.py` が通る状態に直した。
+  - 未実施: 生成物のプレビューの目視レビュー（形状・テクスチャ）は行っていない。FBX の PBR 4 マップ名の有無のみ確認。Blender への読込は未検証。
 - [ ] `models.yaml` の整合の確認: Drive に同名の重複がある `char_astronaut_apollo_female_4k.glb`・`char_astronaut_apollo_male_4k.glb`・`char_von_braun_v35_4k.glb`・FBX 1 件・`prop_f1_engine_bell_4k.glb`・`p1_08_swing_arm_crew.fbx`。台帳外のコピーなので、整理するかはユーザーが決める（今回は触っていない）。
 
 検証: `build_ref_gallery.py` がローカル画像リンク 155 件の存在を確認（切れ 0）。ブラウザで 79 カード・既存 112 件の表示、フィルタ件数、仕分けの保存、画像の読み込みを確認した。`bash tools/check.sh` は実行していない（ゲーム本体に変更なし）。「Markdown でコピー」は、クリップボードを差し替えて出力内容（区分ごとの ID とメモ）を確認した。実際のクリップボードへの書き込みは未確認。
