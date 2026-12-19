@@ -88,6 +88,24 @@ opening:
       drive_id: "1hQnuYQ6oBdFOrqFYTPdw1vwv3Upx2ML6"
       drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
       bytes: 22060568
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_06_lunar_astronaut.fbx"
+      storage: "drive"
+      sha256: "19198f9fa7f698ff6c0b25a465116c5786f538c076d9e4d3a11961dbbed1f4cf"
+      drive_id: "1DDysdECZOtRxDjVFZjJcndbJL0p3fwNp"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 14695596
+      tripo_model_id: "01a28cb2-50e8-7233-8ae5-347fce90d84b"
+      tripo_task_id: "01a28cb2-f7c4-7cea-8b52-7c7ef3394987"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_06_lunar_astronaut_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_07_hero_helmet_shell.fbx"
+      storage: "drive"
+      sha256: "87a0f842969243528e376c4912ebc4b62e7dd374193d0ff6f129cc4d9766c3ad"
+      drive_id: "1lJTcajraEQV7lMqIDoq9naBkNBr2ICIS"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 14764188
+      tripo_model_id: "01a28cbd-d4fa-711b-8ada-6c331d805257"
+      tripo_task_id: "01a28cbe-1a32-7548-bbc2-82c2572283e9"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_07_hero_helmet_shell_ref.jpg"]
   cockpit:
     - path: "/content/assets/apollo/interior/ceiling_hatch/tripo_convert_67751852-5ca3-4703-ac3b-597512c30ecb.fbx"
       storage: "drive_source"
@@ -307,6 +325,51 @@ opening:
       drive_id: "17Dw2Xt-0QJHu8VBRAPa0lmfe3IBKBSEK"
       drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
       reference_images: ["docs/opening-previs/tripo-refs/batch_d_env_textures/env_savanna_acacia_2variants.png"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_09_lunar_boulder_l1.fbx"
+      storage: "drive"
+      sha256: "9bb26bae91220f602e069f21738bca929626f211ed5c4a638f63cbb244096ecc"
+      drive_id: "1Lsi5tKeQwue6t1xyA4YPLHdeRAr5D-Bn"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 11145916
+      tripo_model_id: "01a28cbb-1e53-7d2a-a21a-1e712961c31b"
+      tripo_task_id: "01a28cbb-d7cd-7beb-ab07-c67fd6cd8420"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_09_lunar_boulder_l1_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_10_lunar_boulder_l2.fbx"
+      storage: "drive"
+      sha256: "b1d1bb3adc4701fa1ef790ea0beb71c9401484a7ed4cd56748f3d3b8ec8c04a4"
+      drive_id: "1MyxZwUnr89dnAvsXsT6HTycuwZsbtjjk"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 10083356
+      tripo_model_id: "01a28cb9-7e80-7573-993e-0741d20d5190"
+      tripo_task_id: "01a28cba-c565-7ed9-8cfe-a3232728b65f"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_10_lunar_boulder_l2_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_11_lunar_boulder_m1.fbx"
+      storage: "drive"
+      sha256: "aad93fe3c678b23991219d3d309c38bfc13856bc23257207751c6fe9a6b30215"
+      drive_id: "1k8_S7sn40-q4ZY-v7qTfnJMtirFPhgdy"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3869292
+      tripo_model_id: "01a28cba-a17f-71ba-9881-9ae9e82245d0"
+      tripo_task_id: "01a28cba-e5f9-7216-8a6f-bf0fa3d83616"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_11_lunar_boulder_m1_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_12_lunar_boulder_m2.fbx"
+      storage: "drive"
+      sha256: "d69466e60069136e596b22f6f9d71b1dffdc858db4de410cb612dd7a2612b56e"
+      drive_id: "1pcrwSdVhHo7YLN8hC-nBBgJEigu-GTuU"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3851036
+      tripo_model_id: "01a28cba-6ef4-7b9a-a00c-26458ecf6da1"
+      tripo_task_id: "01a28cba-e9e8-777e-945a-0cf1c48fd1bf"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_12_lunar_boulder_m2_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_13_lunar_rocks_small.fbx"
+      storage: "drive"
+      sha256: "9e264be0012646569228297456fe0307ab784a366f86f5d8910b9c5bc091b727"
+      drive_id: "1s8wt-faCoOMX__98Kht1BEyCP3mgiZEM"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3672060
+      tripo_model_id: "01a28cbc-8498-7886-b9d3-065b7fc12038"
+      tripo_task_id: "01a28cbd-532a-7638-bf6f-9bf3157cf315"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_13_lunar_rocks_small_ref.jpg"]
   launch:
     - path: "/content/assets/apollo/launch/hold_down_clamp/tripo_convert_5a6c440e-c950-4c91-b6ce-b4898a288a50.fbx"
       storage: "drive_source"
@@ -848,6 +911,77 @@ opening:
       sha256: "5d11ec36bbb2439ee3bb581b033e6f7db29105f281120d8e97d0e69035fd884a"
       drive_id: "1IqbBJtkdgLxAyLUl5OWOhCxJQldNuiTb"
       drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_01_lm_ascent_stage.fbx"
+      storage: "drive"
+      sha256: "89784e6526b21378ac3ad4187609c81d73a98a70ccf6f705b5c4b8de00c6da18"
+      drive_id: "1M4JJelcCfjLWWHZqnXBOKU0wuFbQs4ue"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 19465356
+      tripo_model_id: "01a28cb4-2dff-726f-aae9-99227fdf663d"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_01_lm_ascent_stage_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_02_lm_descent_stage.fbx"
+      storage: "drive"
+      sha256: "b5d57e7939d69b4c047e187a2d57a40b505a24cad6f3360306360377fd76d77f"
+      drive_id: "17SM1p-feQ9CG5uvouQyUhc_8p84JnCY-"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 19907868
+      tripo_model_id: "01a28cb2-e0d8-74b1-84f8-f30a3da74d03"
+      tripo_task_id: "01a28cb2-f975-7988-8a2d-40b31c90ad30"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_02_lm_descent_stage_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_03_lm_landing_leg.fbx"
+      storage: "drive"
+      sha256: "0d3327d364da200a6ab5cebc91bd1c876b8553805784343417ac6541e0df2157"
+      drive_id: "1LC0L4adoGrrL7yjBNvezGrLCNxW4RDQd"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 9673100
+      tripo_model_id: "01a28cb3-22db-7b7e-8ec2-1283f0989541"
+      tripo_task_id: "01a28cb3-a423-7e2b-b9f7-d1c0f58964c8"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_03_lm_landing_leg_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_04_lm_ladder_porch.fbx"
+      storage: "drive"
+      sha256: "502fd34b0af63ef1805cce96ccec7d934e2c20d5438e667f1b7186f3defb1b32"
+      drive_id: "1zwzrp0dGrRK3jkfWN_vJhQLKWWWbDMO6"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 9098300
+      tripo_model_id: "01a28cb3-303a-770e-a9c1-b427fe93fd71"
+      tripo_task_id: "01a28cb3-a60a-7eda-bc75-4f7dd0dea2e9"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_04_lm_ladder_porch_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_05_lm_antennas.fbx"
+      storage: "drive"
+      sha256: "2364195f10a5c6fb53a6200a17dc84fc2d2d7aaf806321ece3f55d423e482a94"
+      drive_id: "10U1vgacLYEy5oAeBen3a_5k2mdOjQwMw"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 8831692
+      tripo_model_id: "01a28cb8-3a9f-71ea-a588-47462e6bccb7"
+      tripo_task_id: "01a28cb8-b4be-704b-91a1-9f99a1195f27"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_05_lm_antennas_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_08_lunar_flag.fbx"
+      storage: "drive"
+      sha256: "eae971babe61a60a64ae96e07a1cf75fd0951bd7d1564f5036791ecb1b96edc2"
+      drive_id: "1OAj4ftRiP7qaTBtrgqRPEwOmOnVXXxNP"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 6094876
+      tripo_model_id: "01a28cb7-da2a-7c05-8816-9ddc4ae16dcc"
+      tripo_task_id: "01a28cb8-b30c-7bc3-acc0-a9bcdfba1ca2"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_08_lunar_flag_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_14_alsep_station.fbx"
+      storage: "drive"
+      sha256: "1710be9deb25472a7a8f9702754ccecd49855b069afa92463826bc9bd7fe3686"
+      drive_id: "1o-ipz73dKAxorttp9G9e_uC_s-phxX0g"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 4227596
+      tripo_model_id: "01a28cbc-91ce-7680-97f5-4c193f4e67f1"
+      tripo_task_id: "01a28cbd-54da-7511-94b3-a812105e8f95"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_14_alsep_station_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_15_laser_reflector.fbx"
+      storage: "drive"
+      sha256: "05496f255856fc85b71f139cbf9edd5198bdea68c3168fde20e366d013c3d544"
+      drive_id: "1Hzm1u-1Z7_mdnRFW5hIRTICAOdYa5fOC"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 4510268
+      tripo_model_id: "01a28cbd-7d75-7e9b-844f-a4129de65516"
+      tripo_task_id: "01a28cbe-1c23-793c-8732-44fc332a43c4"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_15_laser_reflector_ref.jpg"]
   workshop:
     - path: "tools/previs_onecut/assets/forma_s04/s04_brass_compass_case.glb"
       storage: "git"
@@ -1376,77 +1510,77 @@ reference_images:
   - image: "docs/opening-previs/tripo-refs/v2/p2_01_lm_ascent_stage_ref.jpg"
     sha256: "7415d59ffd75f441b647e23c124d587192cc4d98d97a67bed66ea243f1cec8a3"
     bytes: 486112
-    models: []
+    models: ["p2_01_lm_ascent_stage.fbx"]
     note: "v5 Phase 2 月面着陸船（LM）上昇段キャビン（Tripo v2 8K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p2_02_lm_descent_stage_ref.jpg"
     sha256: "89a6bf3c8b56a342286b8ba315779ae0af3f5c879cb7f05793d4169be1fc3a19"
     bytes: 538107
-    models: []
+    models: ["p2_02_lm_descent_stage.fbx"]
     note: "v5 Phase 2 月面着陸船（LM）下降段（金箔本体）（Tripo v2 8K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p2_03_lm_landing_leg_ref.jpg"
     sha256: "466a957839469d88cbb79a7bd6f00c58e75e14bf2456e5cc16d0fc8fbe0706ea"
     bytes: 359345
-    models: []
+    models: ["p2_03_lm_landing_leg.fbx"]
     note: "v5 Phase 2 月面着陸船（LM）着陸脚＆皿（プローブ付）（Tripo v2 4K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p2_04_lm_ladder_porch_ref.jpg"
     sha256: "2b2e1abd2040e6d535e61bf5010001e9c187c4af280426bd2a094c519016f4ab"
     bytes: 321730
-    models: []
+    models: ["p2_04_lm_ladder_porch.fbx"]
     note: "v5 Phase 2 月面着陸船（LM）はしご＆前面ポーチ（Tripo v2 4K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p2_05_lm_antennas_ref.jpg"
     sha256: "e6a96959cdb2de0a811f0d2a96f1f5ed6fd12cea2b0931dc03b6a27de73127ae"
     bytes: 424271
-    models: []
+    models: ["p2_05_lm_antennas.fbx"]
     note: "v5 Phase 2 月面着陸船（LM）上部パラボラ＆Sバンドアンテナ（Tripo v2 4K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p2_06_lunar_astronaut_ref.jpg"
     sha256: "f4f6646f452fe6db867d4c7639a16bd57d814fbdec6eda7592b41fa2c3b24f34"
     bytes: 872411
-    models: []
+    models: ["p2_06_lunar_astronaut.fbx"]
     note: "v5 Phase 2 月面EVA宇宙飛行士（PLSS・オーバーブーツ装備）（Tripo v2 8K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p2_07_hero_helmet_shell_ref.jpg"
     sha256: "718ee20618b4ba43076166cd6407ed84418eb57be715012fac92cd1084d02d72"
     bytes: 492297
-    models: []
+    models: ["p2_07_hero_helmet_shell.fbx"]
     note: "v5 Phase 2 超アップ専用：ヘルメット外殻＆シェルドーム枠（Tripo v2 8K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p2_08_lunar_flag_ref.jpg"
     sha256: "7af0cb5b586225c2527be0b531f76bf7408c3ba63aed393e9225816c5ac6e142"
     bytes: 122685
-    models: []
+    models: ["p2_08_lunar_flag.fbx"]
     note: "v5 Phase 2 月面用国際探査旗（L字横棒ポール＋硬く張った布）（Tripo v2 4K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p2_09_lunar_boulder_l1_ref.jpg"
     sha256: "1a6b50cb1f21d9c7fdf59a9709faafd8669ee3256f45d613635384e89b81d886"
     bytes: 568693
-    models: []
+    models: ["p2_09_lunar_boulder_l1.fbx"]
     note: "v5 Phase 2 月面ボルダー（大型・角張り岩1）（Tripo v2 4K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p2_10_lunar_boulder_l2_ref.jpg"
     sha256: "3d957f419fd472b8f335e2138d66e5f758691ff6a35177f35d7821130dc5e377"
     bytes: 446756
-    models: []
+    models: ["p2_10_lunar_boulder_l2.fbx"]
     note: "v5 Phase 2 月面ボルダー（大型・扁平岩2）（Tripo v2 4K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p2_11_lunar_boulder_m1_ref.jpg"
     sha256: "b6e3b9e893eddd4f88f7b599f26a83d5addeffa493b32aa95cbf43b78d32559c"
     bytes: 567408
-    models: []
+    models: ["p2_11_lunar_boulder_m1.fbx"]
     note: "v5 Phase 2 月面ボルダー（中型岩1）（Tripo v2 2K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p2_12_lunar_boulder_m2_ref.jpg"
     sha256: "570c802aee7c8e9b59fabadaa3c4a6a86c8eb8052ba146d0b673a8a0cd9548b8"
     bytes: 506026
-    models: []
+    models: ["p2_12_lunar_boulder_m2.fbx"]
     note: "v5 Phase 2 月面ボルダー（中型岩2）（Tripo v2 2K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p2_13_lunar_rocks_small_ref.jpg"
     sha256: "6e79e9119b303107244005c6b4efdd3109aa350e81beef9ccd915a198d56c335"
     bytes: 450013
-    models: []
+    models: ["p2_13_lunar_rocks_small.fbx"]
     note: "v5 Phase 2 月面砕石クラスタ（小石群）（Tripo v2 2K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p2_14_alsep_station_ref.jpg"
     sha256: "7373fe74d2ee72ca47db770127a55019a8bb4f0c5750ea89f84433c864e24d8d"
     bytes: 406476
-    models: []
+    models: ["p2_14_alsep_station.fbx"]
     note: "v5 Phase 2 月面科学観測装置（ALSEP中央局＆アンテナ）（Tripo v2 2K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p2_15_laser_reflector_ref.jpg"
     sha256: "8387ac209a0986e05b2391e4c2d64c9f7c8164e185165ad244c5ab732465d046"
     bytes: 509645
-    models: []
+    models: ["p2_15_laser_reflector.fbx"]
     note: "v5 Phase 2 月面レーザー反射鏡パネル（Tripo v2 2K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p2_16_chest_camera_tools_ref.jpg"
     sha256: "492403eb29ecd66df0fb112afe6fe5a31ecc1976c0f30276827150bef7ba6cbc"

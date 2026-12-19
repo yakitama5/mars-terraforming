@@ -1911,6 +1911,970 @@
           "status": "success"
         }
       }
+    },
+    "p2_06_lunar_astronaut": {
+      "status": "done",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_multiview_to_model",
+          "idempotency_key": "dearmars-v2-p2_06_lunar_astronaut-mesh-v1",
+          "task_id": "01a28caa-d02e-7def-8ff7-e225df03a3e4",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 80000
+          },
+          "status": "success",
+          "model_id": "01a28cac-43dd-73ae-94eb-b8432b357965"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p2_06_lunar_astronaut-tex8k-v1",
+          "task_id": "01a28cac-abb2-78c8-8710-9fce97c6a722",
+          "source_model_id": "01a28cac-43dd-73ae-94eb-b8432b357965",
+          "params": {
+            "texture_quality": "extreme",
+            "delight": true,
+            "images": "4 views"
+          },
+          "status": "success",
+          "model_id": "01a28cae-3b02-7491-b139-6606e7937d93"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p2_06_lunar_astronaut-pbr-v1",
+          "task_id": "01a28caf-3f7f-7d8f-b150-bab76865657f",
+          "source_model_id": "01a28cae-3b02-7491-b139-6606e7937d93",
+          "status": "success",
+          "model_id": "01a28cb0-99a4-771a-8bab-46cab722c187"
+        },
+        "rig": {
+          "tool": "tripo_rig_model",
+          "idempotency_key": "dearmars-v2-p2_06_lunar_astronaut-rig-v1",
+          "task_id": "01a28cb1-e11a-701e-a237-2ee32dc0fdc0",
+          "source_model_id": "01a28cb0-99a4-771a-8bab-46cab722c187",
+          "params": {
+            "topology": "biped",
+            "spec": "mixamo"
+          },
+          "status": "success",
+          "model_id": "01a28cb2-50e8-7233-8ae5-347fce90d84b"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p2_06_lunar_astronaut-export-v1",
+          "task_id": "01a28cb2-f7c4-7cea-8b52-7c7ef3394987",
+          "source_model_id": "01a28cb2-50e8-7233-8ae5-347fce90d84b",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 8192
+          },
+          "status": "success"
+        }
+      },
+      "current_stage": "done",
+      "output_subdir": "lunar",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/lunar/p2_06_lunar_astronaut.fbx",
+      "sha256": "19198f9fa7f698ff6c0b25a465116c5786f538c076d9e4d3a11961dbbed1f4cf",
+      "bytes": 14695596,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1DDysdECZOtRxDjVFZjJcndbJL0p3fwNp",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p2_06_lunar_astronaut_ref.jpg",
+      "completed_at": "2026-12-19T05:10:09Z",
+      "fbx_verification": {
+        "texture_size_requested": 8192,
+        "pbr_maps_named_in_fbx": true,
+        "rigged": true,
+        "rig": {
+          "topology": "biped",
+          "spec": "mixamo"
+        },
+        "bone_count": 65,
+        "animation_exported": false
+      }
+    },
+    "p2_01_lm_ascent_stage": {
+      "status": "done",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p2_01_lm_ascent_stage-mesh-v1",
+          "task_id": "01a28caa-d58c-71b3-838a-9f9331c3fe72",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 200000
+          },
+          "status": "success",
+          "model_id": "01a28cac-aab2-7bb2-8fd5-5d9fad7537cc"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "task_id": "01a28cac-f9eb-7262-b591-5b3ebc623546",
+          "source_model_id": "01a28cac-aab2-7bb2-8fd5-5d9fad7537cc",
+          "params": {
+            "texture_quality": "extreme",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cb0-f554-71ee-9b1e-d1949a6d52ee"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p2_01_lm_ascent_stage-pbr-v1",
+          "task_id": "01a28cb2-fb1a-7373-ac57-f68a5536f208",
+          "status": "success",
+          "model_id": "01a28cb4-2dff-726f-aae9-99227fdf663d"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p2_01_lm_ascent_stage-export-v1",
+          "source_model_id": "01a28cb4-2dff-726f-aae9-99227fdf663d",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 8192
+          },
+          "status": "submit"
+        }
+      },
+      "current_stage": "done",
+      "output_subdir": "lunar",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/lunar/p2_01_lm_ascent_stage.fbx",
+      "sha256": "89784e6526b21378ac3ad4187609c81d73a98a70ccf6f705b5c4b8de00c6da18",
+      "bytes": 19465356,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1M4JJelcCfjLWWHZqnXBOKU0wuFbQs4ue",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p2_01_lm_ascent_stage_ref.jpg",
+      "completed_at": "2026-12-19T05:11:14Z",
+      "fbx_verification": {
+        "texture_size_requested": 8192,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p2_02_lm_descent_stage": {
+      "status": "done",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p2_02_lm_descent_stage-mesh-v1",
+          "task_id": "01a28caa-d920-7031-8ed3-1e1b0fba66ce",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 200000
+          },
+          "status": "success",
+          "model_id": "01a28cac-33b7-767b-833d-3d578131b58f"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p2_02_lm_descent_stage-tex8k-v1",
+          "task_id": "01a28cac-ad86-7cdc-8303-5112eac12aab",
+          "source_model_id": "01a28cac-33b7-767b-833d-3d578131b58f",
+          "params": {
+            "texture_quality": "extreme",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cb0-4ea8-7c4f-be18-ff37bd0fc855"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p2_02_lm_descent_stage-pbr-v1",
+          "task_id": "01a28cb1-e332-712a-8272-e26e7856d918",
+          "status": "success",
+          "model_id": "01a28cb2-e0d8-74b1-84f8-f30a3da74d03"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p2_02_lm_descent_stage-export-v1",
+          "task_id": "01a28cb2-f975-7988-8a2d-40b31c90ad30",
+          "source_model_id": "01a28cb2-e0d8-74b1-84f8-f30a3da74d03",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 8192
+          },
+          "status": "success"
+        }
+      },
+      "current_stage": "done",
+      "output_subdir": "lunar",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/lunar/p2_02_lm_descent_stage.fbx",
+      "sha256": "b5d57e7939d69b4c047e187a2d57a40b505a24cad6f3360306360377fd76d77f",
+      "bytes": 19907868,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "17SM1p-feQ9CG5uvouQyUhc_8p84JnCY-",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p2_02_lm_descent_stage_ref.jpg",
+      "completed_at": "2026-12-19T05:10:09Z",
+      "fbx_verification": {
+        "texture_size_requested": 8192,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p2_03_lm_landing_leg": {
+      "status": "done",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p2_03_lm_landing_leg-mesh-v1",
+          "task_id": "01a28cad-0ef7-782f-8fb1-0aef106fa8dc",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 80000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success",
+          "model_id": "01a28cad-ce37-7ed2-a0b4-9838b589688d"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p2_03_lm_landing_leg-tex4k-v1",
+          "task_id": "01a28caf-419c-7e23-b9a7-1cc4b45575ae",
+          "params": {
+            "texture_quality": "detailed",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cb0-9e10-7416-9864-73c4b5a936b8"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p2_03_lm_landing_leg-pbr-v1",
+          "task_id": "01a28cb1-e520-76fb-a9bf-e19b366ec616",
+          "status": "success",
+          "model_id": "01a28cb3-22db-7b7e-8ec2-1283f0989541"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p2_03_lm_landing_leg-export-v1",
+          "task_id": "01a28cb3-a423-7e2b-b9f7-d1c0f58964c8",
+          "source_model_id": "01a28cb3-22db-7b7e-8ec2-1283f0989541",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 4096
+          },
+          "status": "success"
+        }
+      },
+      "current_stage": "done",
+      "output_subdir": "lunar",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/lunar/p2_03_lm_landing_leg.fbx",
+      "sha256": "0d3327d364da200a6ab5cebc91bd1c876b8553805784343417ac6541e0df2157",
+      "bytes": 9673100,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1LC0L4adoGrrL7yjBNvezGrLCNxW4RDQd",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p2_03_lm_landing_leg_ref.jpg",
+      "completed_at": "2026-12-19T05:10:09Z",
+      "fbx_verification": {
+        "texture_size_requested": 4096,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p2_04_lm_ladder_porch": {
+      "status": "done",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p2_04_lm_ladder_porch-mesh-v1",
+          "task_id": "01a28cad-1271-7d4f-a649-924d0ceb83fd",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 50000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success",
+          "model_id": "01a28cad-da2d-7973-a110-c44b553f821b"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p2_04_lm_ladder_porch-tex4k-v1",
+          "task_id": "01a28caf-4369-78e3-82ae-2e51e160f9f4",
+          "params": {
+            "texture_quality": "detailed",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28caf-ebbe-7e3e-8d18-80fcef4c2da4"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p2_04_lm_ladder_porch-pbr-v1",
+          "task_id": "01a28cb1-e719-7d1f-84e2-27897933b6e9",
+          "status": "success",
+          "model_id": "01a28cb3-303a-770e-a9c1-b427fe93fd71"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p2_04_lm_ladder_porch-export-v1",
+          "task_id": "01a28cb3-a60a-7eda-bc75-4f7dd0dea2e9",
+          "source_model_id": "01a28cb3-303a-770e-a9c1-b427fe93fd71",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 4096
+          },
+          "status": "success"
+        }
+      },
+      "current_stage": "done",
+      "output_subdir": "lunar",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/lunar/p2_04_lm_ladder_porch.fbx",
+      "sha256": "502fd34b0af63ef1805cce96ccec7d934e2c20d5438e667f1b7186f3defb1b32",
+      "bytes": 9098300,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1zwzrp0dGrRK3jkfWN_vJhQLKWWWbDMO6",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p2_04_lm_ladder_porch_ref.jpg",
+      "completed_at": "2026-12-19T05:10:09Z",
+      "fbx_verification": {
+        "texture_size_requested": 4096,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p2_05_lm_antennas": {
+      "status": "done",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p2_05_lm_antennas-mesh-v1",
+          "task_id": "01a28cb4-daa6-78bd-81dd-b32159163318",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 60000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success",
+          "model_id": "01a28cb6-04c0-7048-a579-d0d00527f601"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p2_05_lm_antennas-tex4k-v1",
+          "task_id": "01a28cb6-2fe9-7ebc-be25-521ee5bb5684",
+          "params": {
+            "texture_quality": "detailed",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cb6-e204-7d46-a09a-c8bd0c216fd7"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p2_05_lm_antennas-pbr-v1",
+          "task_id": "01a28cb7-4386-74b0-ae59-342b37ae4618",
+          "status": "success",
+          "model_id": "01a28cb8-3a9f-71ea-a588-47462e6bccb7"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p2_05_lm_antennas-export-v1",
+          "task_id": "01a28cb8-b4be-704b-91a1-9f99a1195f27",
+          "source_model_id": "01a28cb8-3a9f-71ea-a588-47462e6bccb7",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 4096
+          },
+          "status": "submit"
+        }
+      },
+      "current_stage": "done",
+      "output_subdir": "lunar",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/lunar/p2_05_lm_antennas.fbx",
+      "sha256": "2364195f10a5c6fb53a6200a17dc84fc2d2d7aaf806321ece3f55d423e482a94",
+      "bytes": 8831692,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "10U1vgacLYEy5oAeBen3a_5k2mdOjQwMw",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p2_05_lm_antennas_ref.jpg",
+      "completed_at": "2026-12-19T05:15:42Z",
+      "fbx_verification": {
+        "texture_size_requested": 4096,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p2_07_hero_helmet_shell": {
+      "status": "done",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p2_07_hero_helmet_shell-mesh-v1",
+          "task_id": "01a28cb4-deb1-7cb1-9ae3-39f470056b83",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 150000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success",
+          "model_id": "01a28cb7-b79c-7a1e-9a5a-c861a6dd19bd"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p2_07_hero_helmet_shell-tex8k-v1",
+          "task_id": "01a28cb7-fba8-7ae0-ac34-832318fb077c",
+          "params": {
+            "texture_quality": "extreme",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cbb-ec23-7df0-9dd7-d283f9411e84"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "task_id": "01a28cbc-8bb5-701a-9b73-9881c972ca2c",
+          "status": "success",
+          "model_id": "01a28cbd-d4fa-711b-8ada-6c331d805257"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28cbe-1a32-7548-bbc2-82c2572283e9",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 8192
+          },
+          "status": "submit"
+        }
+      },
+      "current_stage": "done",
+      "output_subdir": "lunar",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/lunar/p2_07_hero_helmet_shell.fbx",
+      "sha256": "87a0f842969243528e376c4912ebc4b62e7dd374193d0ff6f129cc4d9766c3ad",
+      "bytes": 14764188,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1lJTcajraEQV7lMqIDoq9naBkNBr2ICIS",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p2_07_hero_helmet_shell_ref.jpg",
+      "completed_at": "2026-12-19T05:20:45Z",
+      "fbx_verification": {
+        "texture_size_requested": 8192,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p2_08_lunar_flag": {
+      "status": "done",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p2_08_lunar_flag-mesh-v1",
+          "task_id": "01a28cb4-e276-7721-b9fe-5ff63f59f8a8",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 40000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success",
+          "model_id": "01a28cb5-5fc6-7eb8-839a-a97ceac182a6"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p2_08_lunar_flag-tex4k-v1",
+          "task_id": "01a28cb5-9564-7a17-8d64-2d7b628c12d8",
+          "params": {
+            "texture_quality": "detailed",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cb5-f765-7043-a6d4-5ee1ae4c2782"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p2_08_lunar_flag-pbr-v1",
+          "task_id": "01a28cb7-419c-7e9c-af60-ea7ea1693246",
+          "status": "success",
+          "model_id": "01a28cb7-da2a-7c05-8816-9ddc4ae16dcc"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p2_08_lunar_flag-export-v1",
+          "task_id": "01a28cb8-b30c-7bc3-acc0-a9bcdfba1ca2",
+          "source_model_id": "01a28cb7-da2a-7c05-8816-9ddc4ae16dcc",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 4096
+          },
+          "status": "submit"
+        }
+      },
+      "current_stage": "done",
+      "output_subdir": "lunar",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/lunar/p2_08_lunar_flag.fbx",
+      "sha256": "eae971babe61a60a64ae96e07a1cf75fd0951bd7d1564f5036791ecb1b96edc2",
+      "bytes": 6094876,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1OAj4ftRiP7qaTBtrgqRPEwOmOnVXXxNP",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p2_08_lunar_flag_ref.jpg",
+      "completed_at": "2026-12-19T05:15:37Z",
+      "fbx_verification": {
+        "texture_size_requested": 4096,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p2_09_lunar_boulder_l1": {
+      "status": "done",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p2_09_lunar_boulder_l1-mesh-v1",
+          "task_id": "01a28cb5-f892-7843-b5aa-454f7923364c",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 60000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success",
+          "model_id": "01a28cb7-8779-73fc-a74e-1afd9acfd854"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p2_09_lunar_boulder_l1-tex4k-v1",
+          "task_id": "01a28cb7-fdb8-7d7a-acb1-f065ddcf286a",
+          "params": {
+            "texture_quality": "detailed",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cb9-4044-769c-b2f8-d5e2458b192f"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p2_09_lunar_boulder_l1-pbr-v1",
+          "task_id": "01a28cb9-c569-7d5f-b60e-095e632c5424",
+          "status": "success",
+          "model_id": "01a28cbb-1e53-7d2a-a21a-1e712961c31b"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28cbb-d7cd-7beb-ab07-c67fd6cd8420",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 4096
+          },
+          "status": "submit"
+        }
+      },
+      "current_stage": "done",
+      "output_subdir": "lunar",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/lunar/p2_09_lunar_boulder_l1.fbx",
+      "sha256": "9bb26bae91220f602e069f21738bca929626f211ed5c4a638f63cbb244096ecc",
+      "bytes": 11145916,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1Lsi5tKeQwue6t1xyA4YPLHdeRAr5D-Bn",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p2_09_lunar_boulder_l1_ref.jpg",
+      "completed_at": "2026-12-19T05:18:32Z",
+      "fbx_verification": {
+        "texture_size_requested": 4096,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p2_10_lunar_boulder_l2": {
+      "status": "done",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p2_10_lunar_boulder_l2-mesh-v1",
+          "task_id": "01a28cb5-fe5b-7968-b9f6-faa9ebe9312a",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 50000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success",
+          "model_id": "01a28cb7-0a1c-7ce0-b711-7a1ccd7721de"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p2_10_lunar_boulder_l2-tex4k-v1",
+          "task_id": "01a28cb7-46f7-75a0-8a04-3343a287ed82",
+          "params": {
+            "texture_quality": "detailed",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cb8-424b-751f-a428-e2873e0edd50"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p2_10_lunar_boulder_l2-pbr-v1",
+          "task_id": "01a28cb8-b6a9-72e2-bdf5-f49f304a1ecb",
+          "status": "success",
+          "model_id": "01a28cb9-7e80-7573-993e-0741d20d5190"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p2_10_lunar_boulder_l2-export-v1",
+          "task_id": "01a28cba-c565-7ed9-8cfe-a3232728b65f",
+          "source_model_id": "01a28cb9-7e80-7573-993e-0741d20d5190",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 4096
+          },
+          "status": "submit"
+        }
+      },
+      "current_stage": "done",
+      "output_subdir": "lunar",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/lunar/p2_10_lunar_boulder_l2.fbx",
+      "sha256": "b1d1bb3adc4701fa1ef790ea0beb71c9401484a7ed4cd56748f3d3b8ec8c04a4",
+      "bytes": 10083356,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1MyxZwUnr89dnAvsXsT6HTycuwZsbtjjk",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p2_10_lunar_boulder_l2_ref.jpg",
+      "completed_at": "2026-12-19T05:17:20Z",
+      "fbx_verification": {
+        "texture_size_requested": 4096,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p2_11_lunar_boulder_m1": {
+      "status": "done",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p2_11_lunar_boulder_m1-mesh-v1",
+          "task_id": "01a28cb6-6896-7604-9aed-b667f12dcfa2",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 40000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success",
+          "model_id": "01a28cb7-ce15-76e1-9926-9b96fcc91fab"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p2_11_lunar_boulder_m1-tex2k-v1",
+          "task_id": "01a28cb7-ffbc-7c9a-95e5-7c9a20e2e626",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cb8-7d62-7d60-83a4-353d130f923c"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p2_11_lunar_boulder_m1-pbr-v1",
+          "task_id": "01a28cb9-c722-7b4c-9168-f4b17cdc7d23",
+          "status": "success",
+          "model_id": "01a28cba-a17f-71ba-9881-9ae9e82245d0"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28cba-e5f9-7216-8a6f-bf0fa3d83616",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      },
+      "current_stage": "done",
+      "output_subdir": "lunar",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/lunar/p2_11_lunar_boulder_m1.fbx",
+      "sha256": "aad93fe3c678b23991219d3d309c38bfc13856bc23257207751c6fe9a6b30215",
+      "bytes": 3869292,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1k8_S7sn40-q4ZY-v7qTfnJMtirFPhgdy",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p2_11_lunar_boulder_m1_ref.jpg",
+      "completed_at": "2026-12-19T05:17:24Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p2_12_lunar_boulder_m2": {
+      "status": "done",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p2_12_lunar_boulder_m2-mesh-v1",
+          "task_id": "01a28cb6-6c34-707f-9db8-cbcfc90b96a9",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 40000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success",
+          "model_id": "01a28cb7-811f-7ce9-aa73-a02d2cc1e556"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p2_12_lunar_boulder_m2-tex2k-v1",
+          "task_id": "01a28cb8-0178-75dc-ae11-eedf02afdb14",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cb8-954c-784f-b789-268dd2892f7e"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p2_12_lunar_boulder_m2-pbr-v1",
+          "task_id": "01a28cb9-c924-7347-b296-97059d925caf",
+          "status": "success",
+          "model_id": "01a28cba-6ef4-7b9a-a00c-26458ecf6da1"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28cba-e9e8-777e-945a-0cf1c48fd1bf",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "submit"
+        }
+      },
+      "current_stage": "done",
+      "output_subdir": "lunar",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/lunar/p2_12_lunar_boulder_m2.fbx",
+      "sha256": "d69466e60069136e596b22f6f9d71b1dffdc858db4de410cb612dd7a2612b56e",
+      "bytes": 3851036,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1pcrwSdVhHo7YLN8hC-nBBgJEigu-GTuU",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p2_12_lunar_boulder_m2_ref.jpg",
+      "completed_at": "2026-12-19T05:17:46Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p2_13_lunar_rocks_small": {
+      "status": "done",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p2_13_lunar_rocks_small-mesh-v1",
+          "task_id": "01a28cb9-0b1d-7815-8c2b-b32b5176055e",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 30000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success",
+          "model_id": "01a28cba-2931-7869-8a0a-24a375390f3e"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p2_13_lunar_rocks_small-tex2k-v1",
+          "task_id": "01a28cba-c161-707d-8167-13d1bf01f362",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cbb-6614-76b2-adb0-a0c2d5ca64bc"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "task_id": "01a28cbb-d97e-7a37-9241-dd5fff03db5a",
+          "status": "success",
+          "model_id": "01a28cbc-8498-7886-b9d3-065b7fc12038"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28cbd-532a-7638-bf6f-9bf3157cf315",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      },
+      "current_stage": "done",
+      "output_subdir": "lunar",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/lunar/p2_13_lunar_rocks_small.fbx",
+      "sha256": "9e264be0012646569228297456fe0307ab784a366f86f5d8910b9c5bc091b727",
+      "bytes": 3672060,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1s8wt-faCoOMX__98Kht1BEyCP3mgiZEM",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p2_13_lunar_rocks_small_ref.jpg",
+      "completed_at": "2026-12-19T05:20:20Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p2_14_alsep_station": {
+      "status": "done",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p2_14_alsep_station-mesh-v1",
+          "task_id": "01a28cb9-0ef9-75eb-a8f8-29a86333bb6f",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 50000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success",
+          "model_id": "01a28cba-3444-73f4-bbfa-1f217974c377"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p2_14_alsep_station-tex2k-v1",
+          "task_id": "01a28cba-c36b-72f6-a715-6cfccf48f84d",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cbb-5d9c-7ec6-9b47-454e4d05312b"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "task_id": "01a28cbb-dbb0-7711-93fd-c2caa256e236",
+          "status": "success",
+          "model_id": "01a28cbc-91ce-7680-97f5-4c193f4e67f1"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28cbd-54da-7511-94b3-a812105e8f95",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      },
+      "current_stage": "done",
+      "output_subdir": "lunar",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/lunar/p2_14_alsep_station.fbx",
+      "sha256": "1710be9deb25472a7a8f9702754ccecd49855b069afa92463826bc9bd7fe3686",
+      "bytes": 4227596,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1o-ipz73dKAxorttp9G9e_uC_s-phxX0g",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p2_14_alsep_station_ref.jpg",
+      "completed_at": "2026-12-19T05:20:24Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p2_15_laser_reflector": {
+      "status": "done",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p2_15_laser_reflector-mesh-v1",
+          "task_id": "01a28cb9-1452-7996-b817-7f509314e0d4",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "face_limit": 40000,
+            "quad": false,
+            "texture": false
+          },
+          "status": "success",
+          "model_id": "01a28cba-e4b2-7472-a92a-2bd12ff6ab5a"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p2_15_laser_reflector-tex2k-v1",
+          "task_id": "01a28cbb-5e39-7bef-9c19-c57efc8df9ff",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cbb-ed24-7de1-bf28-dbd805f9951d"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "task_id": "01a28cbc-8d95-77e1-9a56-d1cb32d5a10b",
+          "status": "success",
+          "model_id": "01a28cbd-7d75-7e9b-844f-a4129de65516"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "task_id": "01a28cbe-1c23-793c-8732-44fc332a43c4",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "submit"
+        }
+      },
+      "current_stage": "done",
+      "output_subdir": "lunar",
+      "output_path": "tools/previs_onecut/assets/tripo_v2/lunar/p2_15_laser_reflector.fbx",
+      "sha256": "05496f255856fc85b71f139cbf9edd5198bdea68c3168fde20e366d013c3d544",
+      "bytes": 4510268,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1Hzm1u-1Z7_mdnRFW5hIRTICAOdYa5fOC",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p2_15_laser_reflector_ref.jpg",
+      "completed_at": "2026-12-19T05:20:49Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      }
     }
   }
 }

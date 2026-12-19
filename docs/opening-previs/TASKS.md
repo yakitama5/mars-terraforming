@@ -28,6 +28,11 @@
   - 1K（p1_22）は Tripo のテクスチャ生成が最小 2K のため、2K で作って 1024 で書き出した。4K（p1_23・p1_25）のテクスチャ生成は `detailed`（p1_09 の `extreme` より低コスト）。
   - 併せて `references.tsv` の未生成モデル欄（52 行）を空にし、p4_06 を p4_06a/b の 2 行へ分割して `tools/model_catalog.py` が通る状態に直した。
   - 未実施: 生成物のプレビューの目視レビュー（形状・テクスチャ）は行っていない。FBX の PBR 4 マップ名の有無のみ確認。Blender への読込は未検証。
+- [x] **Batch 2（2026-12-19）**: Phase 2 の未生成 15 件（p2_01〜p2_15。p2_16 は既存流用）を Tripo（HD v3.5 → Texture 3.5 → PBR → FBX、解像度は CSV 準拠: 2K は 2048 / 4K は 4096 / 8K は 8192）で 3D 化し、Drive の `tripo_v2` に `<id>.fbx` で保管した（失敗 0 件）。`dearmars_assets_master.csv` は `done` 42 / `todo` 27（Phase 3〜4）/ `reuse` 11。ローカルは `tools/previs_onecut/assets/tripo_v2/lunar/`（Git 対象外）。
+  - `p2_06_lunar_astronaut` は 4面図（front/right/back/left）のマルチビュー生成（HD v3.5・detailed・80000 面・三角形）→ テクスチャ 8K（4面図参照）→ PBR → Auto-Rig（biped・mixamo 規約）→ FBX（blender プリセット・8K・アニメーションなし）。FBX にスケルトン（ボーン 65 本）と PBR 4 マップ名を確認。CSV は quad 指定だが HD v3.5 は三角形のみのため三角形で生成した。
+  - 未実施: 生成物のプレビューの目視レビュー（形状・テクスチャ）と Blender への読込・リグ動作確認。FBX の PBR 4 マップ名の有無のみ確認。
+  - 未解決: Drive の `p1_08_swing_arm_crew.fbx` 重複コピー（File ID `13zYk1Gv9a4DfLzqxOfISUGklOMVIsH3M`）はゴミ箱へ移動できていない（Drive コネクタが権限なしで拒否。`gdrive files delete` は完全削除のため未実行）。ユーザーが Drive 上で削除するか、完全削除の可否を決める。
+  - 残り: Phase 3〜4 の計 27 件。
 - [ ] `models.yaml` の整合の確認: Drive に同名の重複がある `char_astronaut_apollo_female_4k.glb`・`char_astronaut_apollo_male_4k.glb`・`char_von_braun_v35_4k.glb`・FBX 1 件・`prop_f1_engine_bell_4k.glb`・`p1_08_swing_arm_crew.fbx`。台帳外のコピーなので、整理するかはユーザーが決める（今回は触っていない）。
 
 検証: `build_ref_gallery.py` がローカル画像リンク 155 件の存在を確認（切れ 0）。ブラウザで 79 カード・既存 112 件の表示、フィルタ件数、仕分けの保存、画像の読み込みを確認した。`bash tools/check.sh` は実行していない（ゲーム本体に変更なし）。「Markdown でコピー」は、クリップボードを差し替えて出力内容（区分ごとの ID とメモ）を確認した。実際のクリップボードへの書き込みは未確認。

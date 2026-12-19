@@ -31,21 +31,21 @@ p1_29_desk_model_saturn,phase1_launch,卓上ロケット模型（サターンV�
 p1_30_vintage_bookshelf,phase1_launch,アンティーク書棚,B,tri,40000,2K,false,2.1,"14,15",apollo/workshop,reuse,ダークウッドの本棚 / 既存アセット流用（3D化スキップ）
 p1_31_stacked_books,phase1_launch,積まれた専門書束,B,tri,30000,2K,false,0.35,"14,15",apollo/workshop,reuse,革装丁・ハードカバー工学書の山 / 既存アセット流用（3D化スキップ）
 p1_32_blueprint_rolls,phase1_launch,丸めた設計図ロール束,B,tri,30000,2K,false,0.7,"14,15",apollo/workshop,done,クリーム色の巻いた図面を数本束ねた状態
-p2_01_lm_ascent_stage,phase2_lunar,月面着陸船（LM）上昇段キャビン,S,tri,200000,8K,false,3.8,25,lunar,todo,多面体装甲・三角窓枠・小型RCSスラスター群を単体高精細生成
-p2_02_lm_descent_stage,phase2_lunar,月面着陸船（LM）下降段（金箔本体）,S,tri,200000,8K,false,3.2,25,lunar,todo,シワシワの金箔カプトン膜の法線・メタリック質感を最優先
-p2_03_lm_landing_leg,phase2_lunar,月面着陸船（LM）着陸脚＆皿（プローブ付）,S,tri,80000,4K,false,3.5,25,lunar,todo,1本を高精細生成しBlenderで4方向リンク複製。金箔巻きの脚柱と円盤フットパッド
-p2_04_lm_ladder_porch,phase2_lunar,月面着陸船（LM）はしご＆前面ポーチ,A,tri,50000,4K,false,3.2,25,lunar,todo,細い踏桟と手すりが潰れないよう単体生成
-p2_05_lm_antennas,phase2_lunar,月面着陸船（LM）上部パラボラ＆Sバンドアンテナ,A,tri,60000,4K,false,1.8,25,lunar,todo,Sバンド円盤アンテナ・レーダー皿の精密シルエット
-p2_06_lunar_astronaut,phase2_lunar,月面EVA宇宙飛行士（PLSS・オーバーブーツ装備）,S,quad,80000,8K,true,1.85,"25,26",lunar,todo,Aポーズ/Tポーズ生成。巨大な背負いPLSS・月面ブーツ・膝下レゴリス汚れ。リグ対応Quad / 4面図リテイク済（p2_06_lunar_astronaut_views/01_front〜04_left.jpg でマルチビュー生成＋Auto-Rig）
-p2_07_hero_helmet_shell,phase2_lunar,超アップ専用：ヘルメット外殻＆シェルドーム枠,S,tri,150000,8K,false,0.4,26,lunar,todo,26番バイザー超ドアップ用。金色バイザー曲面ガラス自体はBlenderで真球作成するため外殻・ロック環・サンシェード枠のみ精細生成
-p2_08_lunar_flag,phase2_lunar,月面用星条旗（L字横棒ポール＋硬く張った布）,S,quad,40000,4K,false,2.4,"24,25",lunar,todo,上辺L字横棒で無風でも横に張った星条旗とアルミポール。Beat7の影キャスター兼Beat8主役 / 縦ポール延長リテイク済
-p2_09_lunar_boulder_l1,phase2_lunar,月面ボルダー（大型・角張り岩1）,B,tri,60000,4K,false,1.8,"24,25",lunar,todo,鋭利なエッジとクレーター状の小穴がある灰色玄武岩
-p2_10_lunar_boulder_l2,phase2_lunar,月面ボルダー（大型・扁平岩2）,B,tri,50000,4K,false,1.4,"24,25",lunar,todo,鋭い影を落とす低平な月面岩塊
-p2_11_lunar_boulder_m1,phase2_lunar,月面ボルダー（中型岩1）,B,tri,40000,2K,false,0.7,"24,25",lunar,todo,散布複製用の中型角礫岩
-p2_12_lunar_boulder_m2,phase2_lunar,月面ボルダー（中型岩2）,B,tri,40000,2K,false,0.5,"24,25",lunar,todo,散布複製用の中型角礫岩バリエーション
-p2_13_lunar_rocks_small,phase2_lunar,月面砕石クラスタ（小石群）,B,tri,30000,2K,false,0.3,"24,25",lunar,todo,Beat7のレゴリス近接周囲に散らす小石セット
-p2_14_alsep_station,phase2_lunar,月面科学観測装置（ALSEP中央局＆アンテナ）,B,tri,50000,2K,false,1.1,25,lunar,todo,背景アクセント用の三脚観測器・太陽電池・アンテナ
-p2_15_laser_reflector,phase2_lunar,月面レーザー反射鏡パネル,B,tri,40000,2K,false,0.6,25,lunar,todo,格子状ミラーの小型科学装置
+p2_01_lm_ascent_stage,phase2_lunar,月面着陸船（LM）上昇段キャビン,S,tri,200000,8K,false,3.8,25,lunar,done,多面体装甲・三角窓枠・小型RCSスラスター群を単体高精細生成
+p2_02_lm_descent_stage,phase2_lunar,月面着陸船（LM）下降段（金箔本体）,S,tri,200000,8K,false,3.2,25,lunar,done,シワシワの金箔カプトン膜の法線・メタリック質感を最優先
+p2_03_lm_landing_leg,phase2_lunar,月面着陸船（LM）着陸脚＆皿（プローブ付）,S,tri,80000,4K,false,3.5,25,lunar,done,1本を高精細生成しBlenderで4方向リンク複製。金箔巻きの脚柱と円盤フットパッド
+p2_04_lm_ladder_porch,phase2_lunar,月面着陸船（LM）はしご＆前面ポーチ,A,tri,50000,4K,false,3.2,25,lunar,done,細い踏桟と手すりが潰れないよう単体生成
+p2_05_lm_antennas,phase2_lunar,月面着陸船（LM）上部パラボラ＆Sバンドアンテナ,A,tri,60000,4K,false,1.8,25,lunar,done,Sバンド円盤アンテナ・レーダー皿の精密シルエット
+p2_06_lunar_astronaut,phase2_lunar,月面EVA宇宙飛行士（PLSS・オーバーブーツ装備）,S,quad,80000,8K,true,1.85,"25,26",lunar,done,Aポーズ/Tポーズ生成。巨大な背負いPLSS・月面ブーツ・膝下レゴリス汚れ。リグ対応Quad / 4面図リテイク済（p2_06_lunar_astronaut_views/01_front〜04_left.jpg でマルチビュー生成＋Auto-Rig）
+p2_07_hero_helmet_shell,phase2_lunar,超アップ専用：ヘルメット外殻＆シェルドーム枠,S,tri,150000,8K,false,0.4,26,lunar,done,26番バイザー超ドアップ用。金色バイザー曲面ガラス自体はBlenderで真球作成するため外殻・ロック環・サンシェード枠のみ精細生成
+p2_08_lunar_flag,phase2_lunar,月面用星条旗（L字横棒ポール＋硬く張った布）,S,quad,40000,4K,false,2.4,"24,25",lunar,done,上辺L字横棒で無風でも横に張った星条旗とアルミポール。Beat7の影キャスター兼Beat8主役 / 縦ポール延長リテイク済
+p2_09_lunar_boulder_l1,phase2_lunar,月面ボルダー（大型・角張り岩1）,B,tri,60000,4K,false,1.8,"24,25",lunar,done,鋭利なエッジとクレーター状の小穴がある灰色玄武岩
+p2_10_lunar_boulder_l2,phase2_lunar,月面ボルダー（大型・扁平岩2）,B,tri,50000,4K,false,1.4,"24,25",lunar,done,鋭い影を落とす低平な月面岩塊
+p2_11_lunar_boulder_m1,phase2_lunar,月面ボルダー（中型岩1）,B,tri,40000,2K,false,0.7,"24,25",lunar,done,散布複製用の中型角礫岩
+p2_12_lunar_boulder_m2,phase2_lunar,月面ボルダー（中型岩2）,B,tri,40000,2K,false,0.5,"24,25",lunar,done,散布複製用の中型角礫岩バリエーション
+p2_13_lunar_rocks_small,phase2_lunar,月面砕石クラスタ（小石群）,B,tri,30000,2K,false,0.3,"24,25",lunar,done,Beat7のレゴリス近接周囲に散らす小石セット
+p2_14_alsep_station,phase2_lunar,月面科学観測装置（ALSEP中央局＆アンテナ）,B,tri,50000,2K,false,1.1,25,lunar,done,背景アクセント用の三脚観測器・太陽電池・アンテナ
+p2_15_laser_reflector,phase2_lunar,月面レーザー反射鏡パネル,B,tri,40000,2K,false,0.6,25,lunar,done,格子状ミラーの小型科学装置
 p2_16_chest_camera_tools,phase2_lunar,月面ハッセルブラッド胸部カメラ＆採取ツール,B,tri,30000,2K,false,0.3,25,lunar,reuse,飛行士の胸ブラケット用銀色カメラとスコップ / 既存アセット流用（3D化スキップ）
 p3_01_aurora_cockpit_hull,phase3_aurora,AURORA 船首コックピット外殻,S,tri,250000,8K,false,6.0,"27,28",aurora,todo,27番超ドアップ主役。耐候塗装の白外板・リベット・手すり・窓枠。窓ガラス自体はBlenderで別作成
 p3_02_aurora_seat,phase3_aurora,AURORA コックピット座席,A,tri,60000,4K,false,1.3,27,aurora,todo,近未来エルゴノミクス仕様の宇宙船パイロットシート

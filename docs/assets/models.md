@@ -8,7 +8,7 @@
 
 ## OP
 
-### 人物（13件）
+### 人物（15件）
 
 | ファイル | 保管先 | 加工後 |
 | --- | --- | --- |
@@ -25,6 +25,8 @@
 | [tripo_convert_fda613f5-835b-4ab1-be1c-37c1e6397c1e.fbx](https://drive.google.com/file/d/1y1V_aduRBpevqPUQdLbJy8wdEY6ctzML/view) | Drive | — |
 | [s05_astronaut_female.glb](https://drive.google.com/file/d/1s1c-Q2RLUPP7mGFdWGZ7QaGscbGlhhc8/view) | Drive | — |
 | [s05_astronaut_male.glb](https://drive.google.com/file/d/1hQnuYQ6oBdFOrqFYTPdw1vwv3Upx2ML6/view) | Drive | — |
+| [p2_06_lunar_astronaut.fbx](https://drive.google.com/file/d/1DDysdECZOtRxDjVFZjJcndbJL0p3fwNp/view) | Drive | — |
+| [p2_07_hero_helmet_shell.fbx](https://drive.google.com/file/d/1lJTcajraEQV7lMqIDoq9naBkNBr2ICIS/view) | Drive | — |
 
 ### 船内（25件）
 
@@ -56,7 +58,7 @@
 | [s05_wall_pipes.glb](https://drive.google.com/file/d/1sJPjmUV9DWyyt6AvRn1rKwSVSkV8vaXz/view) | Drive | — |
 | [s05_window_frame.glb](https://drive.google.com/file/d/12oadSq2DAvONr8JJAqjKquVzp92WNgFX/view) | Drive | — |
 
-### 地形・植生（8件）
+### 地形・植生（13件）
 
 | ファイル | 保管先 | 加工後 |
 | --- | --- | --- |
@@ -68,6 +70,11 @@
 | [env_savanna_acacia_a_hero.glb](https://drive.google.com/file/d/1eD1jBvXqmpKi9WtM7Ic1xopWPY8mf0m2/view) | Drive | — |
 | [env_savanna_acacia_b.glb](https://drive.google.com/file/d/1oFBklOfTi5cJdbe05VOywklWEr3TeKCI/view) | Drive | — |
 | [env_savanna_acacia_b_hero.glb](https://drive.google.com/file/d/17Dw2Xt-0QJHu8VBRAPa0lmfe3IBKBSEK/view) | Drive | — |
+| [p2_09_lunar_boulder_l1.fbx](https://drive.google.com/file/d/1Lsi5tKeQwue6t1xyA4YPLHdeRAr5D-Bn/view) | Drive | — |
+| [p2_10_lunar_boulder_l2.fbx](https://drive.google.com/file/d/1MyxZwUnr89dnAvsXsT6HTycuwZsbtjjk/view) | Drive | — |
+| [p2_11_lunar_boulder_m1.fbx](https://drive.google.com/file/d/1k8_S7sn40-q4ZY-v7qTfnJMtirFPhgdy/view) | Drive | — |
+| [p2_12_lunar_boulder_m2.fbx](https://drive.google.com/file/d/1pcrwSdVhHo7YLN8hC-nBBgJEigu-GTuU/view) | Drive | — |
+| [p2_13_lunar_rocks_small.fbx](https://drive.google.com/file/d/1s8wt-faCoOMX__98Kht1BEyCP3mgiZEM/view) | Drive | — |
 
 ### 発射場（44件）
 
@@ -138,7 +145,7 @@
 | [char_mammoth.glb](https://drive.google.com/file/d/1CpavZhRMfZhlenZPorjCdyV-2uk98zhT/view) | Drive | — |
 | [prop_prehistoric_spear.glb](https://drive.google.com/file/d/1eayqXfL0Rb58HInoPbCaWdslNlbVrCOH/view) | Drive | — |
 
-### 宇宙機・ロケット（19件）
+### 宇宙機・ロケット（27件）
 
 | ファイル | 保管先 | 加工後 |
 | --- | --- | --- |
@@ -161,6 +168,14 @@
 | [ship_s06_csm_8k_connected.blend](https://drive.google.com/file/d/1lQFDVgWk47URZDXPNT6nkj4LSxHuwYQL/view) | Drive | — |
 | [ship_s06_lm_8k.fbx](https://drive.google.com/file/d/1J1i6LokgevVGQ4ZPB4a9ptmG_evI6Nu-/view) | Drive | — |
 | [ship_s06_lm_8k_connected.blend](https://drive.google.com/file/d/1IqbBJtkdgLxAyLUl5OWOhCxJQldNuiTb/view) | Drive | — |
+| [p2_01_lm_ascent_stage.fbx](https://drive.google.com/file/d/1M4JJelcCfjLWWHZqnXBOKU0wuFbQs4ue/view) | Drive | — |
+| [p2_02_lm_descent_stage.fbx](https://drive.google.com/file/d/17SM1p-feQ9CG5uvouQyUhc_8p84JnCY-/view) | Drive | — |
+| [p2_03_lm_landing_leg.fbx](https://drive.google.com/file/d/1LC0L4adoGrrL7yjBNvezGrLCNxW4RDQd/view) | Drive | — |
+| [p2_04_lm_ladder_porch.fbx](https://drive.google.com/file/d/1zwzrp0dGrRK3jkfWN_vJhQLKWWWbDMO6/view) | Drive | — |
+| [p2_05_lm_antennas.fbx](https://drive.google.com/file/d/10U1vgacLYEy5oAeBen3a_5k2mdOjQwMw/view) | Drive | — |
+| [p2_08_lunar_flag.fbx](https://drive.google.com/file/d/1OAj4ftRiP7qaTBtrgqRPEwOmOnVXXxNP/view) | Drive | — |
+| [p2_14_alsep_station.fbx](https://drive.google.com/file/d/1o-ipz73dKAxorttp9G9e_uC_s-phxX0g/view) | Drive | — |
+| [p2_15_laser_reflector.fbx](https://drive.google.com/file/d/1Hzm1u-1Z7_mdnRFW5hIRTICAOdYa5fOC/view) | Drive | — |
 
 ### 工房（30件）
 
@@ -280,21 +295,21 @@ Tripo に入力した参照画像（110件）。対応は [references.tsv](../op
 | [p1_30_vintage_bookshelf_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_30_vintage_bookshelf_ref.jpg) | v5 Phase 1 アンティーク書棚（Tripo v2 2K PBR） | — |
 | [p1_31_stacked_books_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_31_stacked_books_ref.jpg) | v5 Phase 1 積まれた専門書束（Tripo v2 2K PBR） | — |
 | [p1_32_blueprint_rolls_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_32_blueprint_rolls_ref.jpg) | v5 Phase 1 丸めた設計図ロール束（Tripo v2 2K PBR） | p1_32_blueprint_rolls.fbx |
-| [p2_01_lm_ascent_stage_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_01_lm_ascent_stage_ref.jpg) | v5 Phase 2 月面着陸船（LM）上昇段キャビン（Tripo v2 8K PBR） | — |
-| [p2_02_lm_descent_stage_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_02_lm_descent_stage_ref.jpg) | v5 Phase 2 月面着陸船（LM）下降段（金箔本体）（Tripo v2 8K PBR） | — |
-| [p2_03_lm_landing_leg_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_03_lm_landing_leg_ref.jpg) | v5 Phase 2 月面着陸船（LM）着陸脚＆皿（プローブ付）（Tripo v2 4K PBR） | — |
-| [p2_04_lm_ladder_porch_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_04_lm_ladder_porch_ref.jpg) | v5 Phase 2 月面着陸船（LM）はしご＆前面ポーチ（Tripo v2 4K PBR） | — |
-| [p2_05_lm_antennas_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_05_lm_antennas_ref.jpg) | v5 Phase 2 月面着陸船（LM）上部パラボラ＆Sバンドアンテナ（Tripo v2 4K PBR） | — |
-| [p2_06_lunar_astronaut_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_06_lunar_astronaut_ref.jpg) | v5 Phase 2 月面EVA宇宙飛行士（PLSS・オーバーブーツ装備）（Tripo v2 8K PBR） | — |
-| [p2_07_hero_helmet_shell_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_07_hero_helmet_shell_ref.jpg) | v5 Phase 2 超アップ専用：ヘルメット外殻＆シェルドーム枠（Tripo v2 8K PBR） | — |
-| [p2_08_lunar_flag_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_08_lunar_flag_ref.jpg) | v5 Phase 2 月面用国際探査旗（L字横棒ポール＋硬く張った布）（Tripo v2 4K PBR） | — |
-| [p2_09_lunar_boulder_l1_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_09_lunar_boulder_l1_ref.jpg) | v5 Phase 2 月面ボルダー（大型・角張り岩1）（Tripo v2 4K PBR） | — |
-| [p2_10_lunar_boulder_l2_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_10_lunar_boulder_l2_ref.jpg) | v5 Phase 2 月面ボルダー（大型・扁平岩2）（Tripo v2 4K PBR） | — |
-| [p2_11_lunar_boulder_m1_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_11_lunar_boulder_m1_ref.jpg) | v5 Phase 2 月面ボルダー（中型岩1）（Tripo v2 2K PBR） | — |
-| [p2_12_lunar_boulder_m2_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_12_lunar_boulder_m2_ref.jpg) | v5 Phase 2 月面ボルダー（中型岩2）（Tripo v2 2K PBR） | — |
-| [p2_13_lunar_rocks_small_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_13_lunar_rocks_small_ref.jpg) | v5 Phase 2 月面砕石クラスタ（小石群）（Tripo v2 2K PBR） | — |
-| [p2_14_alsep_station_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_14_alsep_station_ref.jpg) | v5 Phase 2 月面科学観測装置（ALSEP中央局＆アンテナ）（Tripo v2 2K PBR） | — |
-| [p2_15_laser_reflector_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_15_laser_reflector_ref.jpg) | v5 Phase 2 月面レーザー反射鏡パネル（Tripo v2 2K PBR） | — |
+| [p2_01_lm_ascent_stage_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_01_lm_ascent_stage_ref.jpg) | v5 Phase 2 月面着陸船（LM）上昇段キャビン（Tripo v2 8K PBR） | p2_01_lm_ascent_stage.fbx |
+| [p2_02_lm_descent_stage_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_02_lm_descent_stage_ref.jpg) | v5 Phase 2 月面着陸船（LM）下降段（金箔本体）（Tripo v2 8K PBR） | p2_02_lm_descent_stage.fbx |
+| [p2_03_lm_landing_leg_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_03_lm_landing_leg_ref.jpg) | v5 Phase 2 月面着陸船（LM）着陸脚＆皿（プローブ付）（Tripo v2 4K PBR） | p2_03_lm_landing_leg.fbx |
+| [p2_04_lm_ladder_porch_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_04_lm_ladder_porch_ref.jpg) | v5 Phase 2 月面着陸船（LM）はしご＆前面ポーチ（Tripo v2 4K PBR） | p2_04_lm_ladder_porch.fbx |
+| [p2_05_lm_antennas_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_05_lm_antennas_ref.jpg) | v5 Phase 2 月面着陸船（LM）上部パラボラ＆Sバンドアンテナ（Tripo v2 4K PBR） | p2_05_lm_antennas.fbx |
+| [p2_06_lunar_astronaut_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_06_lunar_astronaut_ref.jpg) | v5 Phase 2 月面EVA宇宙飛行士（PLSS・オーバーブーツ装備）（Tripo v2 8K PBR） | p2_06_lunar_astronaut.fbx |
+| [p2_07_hero_helmet_shell_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_07_hero_helmet_shell_ref.jpg) | v5 Phase 2 超アップ専用：ヘルメット外殻＆シェルドーム枠（Tripo v2 8K PBR） | p2_07_hero_helmet_shell.fbx |
+| [p2_08_lunar_flag_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_08_lunar_flag_ref.jpg) | v5 Phase 2 月面用国際探査旗（L字横棒ポール＋硬く張った布）（Tripo v2 4K PBR） | p2_08_lunar_flag.fbx |
+| [p2_09_lunar_boulder_l1_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_09_lunar_boulder_l1_ref.jpg) | v5 Phase 2 月面ボルダー（大型・角張り岩1）（Tripo v2 4K PBR） | p2_09_lunar_boulder_l1.fbx |
+| [p2_10_lunar_boulder_l2_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_10_lunar_boulder_l2_ref.jpg) | v5 Phase 2 月面ボルダー（大型・扁平岩2）（Tripo v2 4K PBR） | p2_10_lunar_boulder_l2.fbx |
+| [p2_11_lunar_boulder_m1_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_11_lunar_boulder_m1_ref.jpg) | v5 Phase 2 月面ボルダー（中型岩1）（Tripo v2 2K PBR） | p2_11_lunar_boulder_m1.fbx |
+| [p2_12_lunar_boulder_m2_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_12_lunar_boulder_m2_ref.jpg) | v5 Phase 2 月面ボルダー（中型岩2）（Tripo v2 2K PBR） | p2_12_lunar_boulder_m2.fbx |
+| [p2_13_lunar_rocks_small_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_13_lunar_rocks_small_ref.jpg) | v5 Phase 2 月面砕石クラスタ（小石群）（Tripo v2 2K PBR） | p2_13_lunar_rocks_small.fbx |
+| [p2_14_alsep_station_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_14_alsep_station_ref.jpg) | v5 Phase 2 月面科学観測装置（ALSEP中央局＆アンテナ）（Tripo v2 2K PBR） | p2_14_alsep_station.fbx |
+| [p2_15_laser_reflector_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_15_laser_reflector_ref.jpg) | v5 Phase 2 月面レーザー反射鏡パネル（Tripo v2 2K PBR） | p2_15_laser_reflector.fbx |
 | [p2_16_chest_camera_tools_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_16_chest_camera_tools_ref.jpg) | v5 Phase 2 月面ハッセルブラッド胸部カメラ＆採取ツール（Tripo v2 2K PBR） | — |
 | [p3_01_aurora_cockpit_hull_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_01_aurora_cockpit_hull_ref.jpg) | v5 Phase 3 AURORA 船首コックピット外殻（Tripo v2 8K PBR） | — |
 | [p3_02_aurora_seat_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_02_aurora_seat_ref.jpg) | v5 Phase 3 AURORA コックピット座席（Tripo v2 4K PBR） | — |
