@@ -10,6 +10,7 @@ import scene1_v2 as first
 
 
 def preview(scene, directory, frames):
+    lunar="Lunar noon" in scene.objects
     night="S03_Full_Moon" in scene.objects
     workshop="Workshop_Root" in scene.objects
     launch="F1 port 0" in scene.objects
@@ -44,7 +45,7 @@ def preview(scene, directory, frames):
     scene.eevee.volumetric_tile_size = '4'
     # EEVEE の影用メモリは主光に集中。リンクされた補助灯は鏡面と霧への漏れを抑える。
     for obj in scene.objects:
-        if launch or obj.type!="LIGHT" or obj.name in ("Sun_Mars","Savanna • warm sunlight"):
+        if lunar or launch or obj.type!="LIGHT" or obj.name in ("Sun_Mars","Savanna • warm sunlight"):
             continue
         obj.data.use_shadow=False
         obj.data.specular_factor=0.
@@ -112,6 +113,12 @@ def preview(scene, directory, frames):
             scene.eevee.volumetric_samples=96 if f<127 else 128
             scene.eevee.volumetric_tile_size="4"
             scene.eevee.volumetric_sample_distribution=.23
+        if lunar:
+            scene.eevee.taa_render_samples=16 if f<56 or 83<=f<=113 else 12
+            scene.eevee.volumetric_end=1.3
+            scene.eevee.volumetric_samples=96
+            scene.eevee.volumetric_sample_distribution=.25
+            scene.eevee.volumetric_tile_size="2"
         raw=directory.name.startswith("originals_")
         assert raw or f%2 or f==scene.frame_end
         dest = directory / (f"frame_{(f+1)//2:04d}.png" if f%2 else "end.png")

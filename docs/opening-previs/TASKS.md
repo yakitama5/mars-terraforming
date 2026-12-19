@@ -132,3 +132,10 @@ v4 の方針は[置き換えた判断](decisions.md#v5-採用で置き換えた�
 - [Drive本番一式](https://drive.google.com/drive/folders/1amoUSHFxEP8G604AJdD3uHhbln0ViHqD) はSHA一致、パック画像69、外部依存0。本番の処理時間と白終端は未検証。
 - 検査記録は `_pipeline_runs/scene05/` の `review_log.json`、`motion_metrics_iter_4.json`、`handoff.json`。`bash tools/check.sh` 合格。iOS実機は対象外。次の接続条件は「Scene 6は試写f288の白から月面に移行。カメラは継承しない」。
 - **NEEDS_HUMAN**。L4のDrive本人認証が2回とも未完了。VM停止済。再認証後にrun_cell.pyで描画して回収する。
+
+### Scene 6 v2
+
+- 23〜25。v2着陸船、女性飛行士1人、青金の国際探査旗、月面と地球。Tripoの旗立てを胴・首・右腕に使用。静止画4回目5/5、動画2回目3/3。旗竿の継ぎ手、影、地球の出現を修正。96枚全固有、192原画で足滑り・握りの交差0、前作白と試写冒頭は画素一致。粉塵は控えめ。
+- [Drive本番一式](https://drive.google.com/drive/folders/1_j0PVeqOVELi5TX0HYRGDTPVMLirrH7I) はSHA一致、画像52、外部依存0。本番接続は未検証。再構築はscene6_v2、原画計測はscene6_metrics、2回目のカメラ補正はscene6_arc.py -- --saveの順。
+- 検査記録は `_pipeline_runs/scene06/` の `review_log.json`、`motion_metrics_iter_2.json`、`handoff.json`。`bash tools/check.sh` 合格。iOS実機は対象外。次の接続条件は「Scene 7はScene 6 f191/192の65骨と金面・開口・殻・光源を継承し、同じバイザーへ接近」。
+- **NEEDS_HUMAN**。L4のDrive本人認証が2回とも未完了。VM停止済。再認証後にrun_cell.pyで描画して回収する。

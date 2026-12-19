@@ -65,7 +65,10 @@ def state(sc, frame):
                 color=[sc.view_settings.view_transform,sc.view_settings.look,sc.view_settings.exposure],
                 dof=dict(active=dof.use_dof,distance=dof.focus_distance,fstop=dof.aperture_fstop),
                 shutter=sc.render.motion_blur_shutter)
-    if sc.objects.get("F1 port 0"):
+    if sc.objects.get("Lunar noon"):
+        from scene6_state import state as lunar_state
+        result.update(lunar_state(sc))
+    elif sc.objects.get("F1 port 0"):
         from scene5_state import state as launch_state
         result.update(launch_state(sc))
     elif sc.objects.get("Workshop_Root") and frame>=332:
@@ -129,6 +132,15 @@ def pack(sc,path):
         ocean=sc.objects["S03_Ocean_Hero"].modifiers["Ocean"]
         assert not ocean.is_cached
         ocean.filepath=""
+    if sc.objects.get("Lunar noon"):
+        assert sc.frame_end==192 and sc.render.use_motion_blur
+        sc.cycles.samples=64
+        sc.cycles.max_bounces=6
+        sc.cycles.volume_bounces=2
+        sc.cycles.volume_step_rate=.5
+        sc.cycles.sample_clamp_indirect=4.
+        sc.cycles.caustics_reflective=False
+        sc.cycles.caustics_refractive=False
     sc.cycles.use_adaptive_sampling=True
     sc.cycles.adaptive_threshold=.028
     sc.cycles.adaptive_min_samples=8
@@ -178,6 +190,9 @@ def verify(sc,path):
         import numpy as np
         assert np.allclose(a["camera_world"],b["camera_world"],atol=1.e-6,rtol=0.)
         assert abs(a["lens_mm"]-b["lens_mm"])<1.e-5
+        if "visor" in a:
+            for k in ("pose_world","sun","visor","helmet","earth","flag","lander","visible","color"):
+                assert a[k]==b[k],k
         if "whiteout" in a:
             for k in ("gaps","arm_yaw","shift","hull_z","ignition","whiteout","lights","color"):
                 assert a[k]==b[k],k
@@ -197,6 +212,9 @@ def verify(sc,path):
     (folder/"pack_audit.json").write_text(json.dumps(data,indent=2,ensure_ascii=False))
     end=data["snapshots"][-1]
     end["previous"]=data["snapshots"][-2]
+    if "visor" in end:
+        from scene6_state import audit as audit_lunar
+        audit_lunar(sc,folder,data,end)
     if "whiteout" in end:
         from scene5_state import audit as audit_launch
         audit_launch(sc,folder,data,end)
