@@ -190,7 +190,7 @@ def build_new_card(ctx: Ctx, item: dict, cat: dict, cands: list[dict], refs_dir:
     ) or bool(self_g and self_g["drive_actual"])
     n_strong = sum(1 for c in cands if c["strength"] == "強")
 
-    badges = [f'<span class="badge {"status-done" if status == "done" else "status-todo"}">{e(status)}</span>']
+    badges = [f'<span class="badge status-{e(status) if status in ("done", "todo", "reuse", "retake") else "todo"}">{e(status)}</span>']
     if has_cand:
         badges.append(f'<span class="badge b-cand">既存候補あり {len(cands)}'
                       + (f"（強{n_strong}）" if n_strong else "") + "</span>")
@@ -238,7 +238,7 @@ def build_new_card(ctx: Ctx, item: dict, cat: dict, cands: list[dict], refs_dir:
         f'<p class="notes">{e(notes)}</p>{compare}{review}</div></article>'
     )
     return card, {"has_image": has_image, "has_cand": has_cand, "drive": drive_real,
-                  "self": bool(self_g), "done": status == "done"}
+                  "self": bool(self_g), "done": status == "done", "status": status}
 
 
 # ------------------------------------------------------------ 既存アセット一覧
@@ -300,6 +300,7 @@ def build_html(rows: list[dict[str, str]], refs_dir: Path, ctx: Ctx, cat: dict, 
         phases.setdefault(row.get("phase", "unknown").strip() or "unknown", []).append(row)
 
     totals = {"present": 0, "done": 0, "cand": 0, "drive": 0, "self": 0}
+    status_counts = {"reuse": 0, "retake": 0, "todo": 0}
     sections, nav = [], []
     rev: dict[str, list[tuple[str, str]]] = {}
     for rid, cs in matches.items():
@@ -315,6 +316,8 @@ def build_html(rows: list[dict[str, str]], refs_dir: Path, ctx: Ctx, cat: dict, 
             present += st["has_image"]
             totals["present"] += st["has_image"]
             totals["done"] += st["done"]
+            if st["status"] in status_counts:
+                status_counts[st["status"]] += 1
             totals["cand"] += st["has_cand"]
             totals["drive"] += st["drive"]
             totals["self"] += st["self"]
@@ -347,6 +350,9 @@ def build_html(rows: list[dict[str, str]], refs_dir: Path, ctx: Ctx, cat: dict, 
         "__PRESENT__": str(totals["present"]),
         "__MISSING__": str(total - totals["present"]),
         "__DONE__": str(totals["done"]),
+        "__REUSE__": str(status_counts["reuse"]),
+        "__RETAKE__": str(status_counts["retake"]),
+        "__TODO__": str(status_counts["todo"]),
         "__CAND__": str(totals["cand"]),
         "__DRIVE__": str(totals["drive"]),
         "__SELF__": str(totals["self"]),
@@ -422,6 +428,7 @@ main{max-width:1760px;margin:0 auto;padding:20px 24px}
 .badges,.chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .badge{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px}
 .status-done{background:var(--done-bg);color:var(--done-fg)}.status-todo{background:var(--todo-bg);color:var(--todo-fg)}
+.status-reuse{background:#0f3d4a;color:#67e8f9}.status-retake{background:#4a1f2a;color:#fda4af}
 .b-cand{background:#3b2a5c;color:#d8b4fe}.b-drive{background:#0f3d4a;color:#67e8f9}.b-self{background:#4a2a1a;color:#fdba74}
 .asset-name{margin:0;font-size:.96rem;font-weight:600}
 .meta-line{font-size:.76rem;color:var(--muted)}.notes{margin:2px 0 0;font-size:.8rem;color:#cfd6e2}
@@ -487,7 +494,7 @@ a{color:#7dd3fc}
 <header>
   <div class="header-top">
     <h1>Dear Mars Tripo v2 参照画像レビューギャラリー</h1>
-    <div class="summary">全 __TOTAL__ 件 / 画像あり __PRESENT__ / 未生成 __MISSING__ / status=done __DONE__ / 既存候補あり __CAND__ / Drive実体あり __DRIVE__ / 同ID生成済 __SELF__ ／ 生成: __GENERATED__ ／ Drive棚卸し: __INV__</div>
+    <div class="summary">全 __TOTAL__ 件 / 画像あり __PRESENT__ / 未生成 __MISSING__ / status=done __DONE__ / reuse __REUSE__ / retake __RETAKE__ / todo __TODO__ / 既存候補あり __CAND__ / Drive実体あり __DRIVE__ / 同ID生成済 __SELF__ ／ 生成: __GENERATED__ ／ Drive棚卸し: __INV__</div>
   </div>
   <div class="toolbar">
     <div class="tabs" role="tablist">
