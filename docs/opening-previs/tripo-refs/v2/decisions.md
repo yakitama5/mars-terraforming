@@ -1,4 +1,4 @@
-# Tripo v2 参照画像 79件の仕分け結果（確定）
+# Tripo v2 参照画像 79件の仕分け結果（確定）／リテイク完了で全80件
 
 人間レビューによる全79件の仕分け。[review_gallery.html](review_gallery.html) の `status` と
 `tools/previs_onecut/assets/manifests/dearmars_assets_master.csv` に反映済み。
@@ -8,9 +8,9 @@
 |---|---|---|---|
 | 生成済み | `done` | 11 | Drive `tripo_v2` に FBX 生成済み（p1_01〜p1_11） |
 | 既存流用 | `reuse` | 11 | 既存アセットを使い、3D化をスキップ |
-| 要リテイク | `retake` | 4（5モデル） | 参照画像を修正してから3D化 |
-| 新規3D化 | `todo` | 53 | 今の参照画像のまま Tripo 3D 化へ投入 |
-| 計 | | 79 | |
+| 要リテイク | `retake` | 0（完了。下記） | リテイク済みで `todo` へ移行 |
+| 新規3D化 | `todo` | 58 | 参照画像のまま Tripo 3D 化へ投入（旧53＋リテイク完了5モデル） |
+| 計 | | 80 | p4_06 を 2 モデルに分割したため 79 → 80 |
 
 ## 生成済み（done 11件）
 - `p1_01_s1_fin_fairing`
@@ -38,15 +38,17 @@
 - `p4_04_hunter_c`
 - `p4_05_stone_spear`
 
-## 要リテイク（retake 4件・5モデル）
+## リテイク完了（retake 4件・5モデル → すべて todo）
 | ID | リテイク内容 |
 |---|---|
-| `p2_06_lunar_astronaut` | 4面の画像が必要 |
-| `p2_08_lunar_flag` | 下向きの棒部分を全体で150cmぐらいまで伸ばす |
-| `p3_04_aurora_pilot` | 4面の画像が必要 |
-| `p4_06_stone_axe_pouch` | 石製手斧と革腰袋の2つの画像に分割してから3D化（2モデルになる） |
+| `p2_06_lunar_astronaut` | 4面図リテイク済（`p2_06_lunar_astronaut_views/01_front〜04_left.jpg` でマルチビュー生成＋Auto-Rig） |
+| `p2_08_lunar_flag` | 縦ポール延長リテイク済 |
+| `p3_04_aurora_pilot` | 4面図リテイク済（`p3_04_aurora_pilot_views/01_front〜04_left.jpg` でマルチビュー生成＋Auto-Rig） |
+| `p4_06a_stone_axe` / `p4_06b_leather_pouch` | 旧 `p4_06_stone_axe_pouch` を石製手斧・革製腰袋の単体 2 件に分割 |
 
-## 新規3D化（todo 53件）
+旧画像は `_retake_backup/`（手元のみ・コミット対象外）に退避。
+
+## 新規3D化（todo 53件＋リテイク完了5モデル）
 `p4_12_tall_grass_cluster`: 大量散布は既存Scene2の草を流用し、アップで映す草だけTripoで高精細に1モデル新規作成。
 
 - `p1_12_pad_rail_tray`
