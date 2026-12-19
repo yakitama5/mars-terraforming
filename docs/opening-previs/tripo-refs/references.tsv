@@ -77,25 +77,25 @@ docs/opening-previs/tripo-refs/v2/p2_13_lunar_rocks_small_ref.jpg	p2_13_lunar_ro
 docs/opening-previs/tripo-refs/v2/p2_14_alsep_station_ref.jpg	p2_14_alsep_station.fbx	v5 Phase 2 月面科学観測装置（ALSEP中央局＆アンテナ）（Tripo v2 2K PBR）
 docs/opening-previs/tripo-refs/v2/p2_15_laser_reflector_ref.jpg	p2_15_laser_reflector.fbx	v5 Phase 2 月面レーザー反射鏡パネル（Tripo v2 2K PBR）
 docs/opening-previs/tripo-refs/v2/p2_16_chest_camera_tools_ref.jpg		v5 Phase 2 月面ハッセルブラッド胸部カメラ＆採取ツール（Tripo v2 2K PBR）
-docs/opening-previs/tripo-refs/v2/p3_01_aurora_cockpit_hull_ref.jpg		v5 Phase 3 AURORA 船首コックピット外殻（Tripo v2 8K PBR）
-docs/opening-previs/tripo-refs/v2/p3_02_aurora_seat_ref.jpg		v5 Phase 3 AURORA コックピット座席（Tripo v2 4K PBR）
-docs/opening-previs/tripo-refs/v2/p3_03_aurora_console_ref.jpg		v5 Phase 3 AURORA 近未来コンソール＆計器盤（Tripo v2 4K PBR）
-docs/opening-previs/tripo-refs/v2/p3_04_aurora_pilot_ref.jpg		v5 Phase 3 AURORA パイロット宇宙飛行士（Tripo v2 4K PBR）
-docs/opening-previs/tripo-refs/v2/p3_05_aurora_hab_a_ref.jpg		v5 Phase 3 中央居住モジュールA（円筒ハッチ付）（Tripo v2 8K PBR）
-docs/opening-previs/tripo-refs/v2/p3_06_aurora_hab_b_ref.jpg		v5 Phase 3 中央居住モジュールB（観測窓・配管付）（Tripo v2 8K PBR）
-docs/opening-previs/tripo-refs/v2/p3_07_docking_ring_ref.jpg		v5 Phase 3 エアロック＆ドッキングリング接続部（Tripo v2 4K PBR）
-docs/opening-previs/tripo-refs/v2/p3_08_truss_backbone_ref.jpg		v5 Phase 3 中央トラス構造フレーム（バックボーン）（Tripo v2 4K PBR）
-docs/opening-previs/tripo-refs/v2/p3_09_solar_wing_ref.jpg		v5 Phase 3 大型展開式ソーラーパネルアレイ（1翼）（Tripo v2 4K PBR）
-docs/opening-previs/tripo-refs/v2/p3_10_radiator_panel_ref.jpg		v5 Phase 3 放熱ラジエーターパネル＆支持アーム（Tripo v2 2K PBR）
-docs/opening-previs/tripo-refs/v2/p3_11_propellant_tank_a_ref.jpg		v5 Phase 3 外部推進剤タンククラスタ（球形＋配管）（Tripo v2 4K PBR）
-docs/opening-previs/tripo-refs/v2/p3_12_propellant_tank_b_ref.jpg		v5 Phase 3 外部推進剤タンククラスタ（円筒＋枠）（Tripo v2 4K PBR）
-docs/opening-previs/tripo-refs/v2/p3_13_aft_gold_foil_ring_ref.jpg		v5 Phase 3 後部推進セクション 断熱金箔リング＆マウント（Tripo v2 8K PBR）
-docs/opening-previs/tripo-refs/v2/p3_14_main_engine_nozzle_ref.jpg		v5 Phase 3 核熱／大型推進エンジンノズル（Tripo v2 8K PBR）
-docs/opening-previs/tripo-refs/v2/p3_15_aurora_rcs_block_ref.jpg		v5 Phase 3 船外RCS姿勢制御スラスターブロック（Tripo v2 2K PBR）
-docs/opening-previs/tripo-refs/v2/p3_16_high_gain_dish_ref.jpg		v5 Phase 3 高利得パラボラ通信アンテナ（Tripo v2 4K PBR）
-docs/opening-previs/tripo-refs/v2/p3_17_sensor_mast_ref.jpg		v5 Phase 3 船外センサー＆航法マスト（Tripo v2 2K PBR）
-docs/opening-previs/tripo-refs/v2/p3_18_robotic_arm_ref.jpg		v5 Phase 3 船外ロボットアーム（格納状態）（Tripo v2 2K PBR）
-docs/opening-previs/tripo-refs/v2/p3_19_pipe_module_ref.jpg		v5 Phase 3 船外配管＆ジャンクションモジュール（Tripo v2 2K PBR）
+docs/opening-previs/tripo-refs/v2/p3_01_aurora_cockpit_hull_ref.jpg	p3_01_aurora_cockpit_hull.fbx	v5 Phase 3 AURORA 船首コックピット外殻（Tripo v2 8K PBR）
+docs/opening-previs/tripo-refs/v2/p3_02_aurora_seat_ref.jpg	p3_02_aurora_seat.fbx	v5 Phase 3 AURORA コックピット座席（Tripo v2 4K PBR）
+docs/opening-previs/tripo-refs/v2/p3_03_aurora_console_ref.jpg	p3_03_aurora_console.fbx	v5 Phase 3 AURORA 近未来コンソール＆計器盤（Tripo v2 4K PBR）
+docs/opening-previs/tripo-refs/v2/p3_04_aurora_pilot_ref.jpg	p3_04_aurora_pilot.fbx	v5 Phase 3 AURORA パイロット宇宙飛行士（Tripo v2 4K PBR・4面図マルチビュー・biped Auto-Rig）
+docs/opening-previs/tripo-refs/v2/p3_05_aurora_hab_a_ref.jpg	p3_05_aurora_hab_a.fbx	v5 Phase 3 中央居住モジュールA（円筒ハッチ付）（Tripo v2 8K PBR）
+docs/opening-previs/tripo-refs/v2/p3_06_aurora_hab_b_ref.jpg	p3_06_aurora_hab_b.fbx	v5 Phase 3 中央居住モジュールB（観測窓・配管付）（Tripo v2 8K PBR）
+docs/opening-previs/tripo-refs/v2/p3_07_docking_ring_ref.jpg	p3_07_docking_ring.fbx	v5 Phase 3 エアロック＆ドッキングリング接続部（Tripo v2 4K PBR）
+docs/opening-previs/tripo-refs/v2/p3_08_truss_backbone_ref.jpg	p3_08_truss_backbone.fbx	v5 Phase 3 中央トラス構造フレーム（バックボーン）（Tripo v2 4K PBR）
+docs/opening-previs/tripo-refs/v2/p3_09_solar_wing_ref.jpg	p3_09_solar_wing.fbx	v5 Phase 3 大型展開式ソーラーパネルアレイ（1翼）（Tripo v2 4K PBR）
+docs/opening-previs/tripo-refs/v2/p3_10_radiator_panel_ref.jpg	p3_10_radiator_panel.fbx	v5 Phase 3 放熱ラジエーターパネル＆支持アーム（Tripo v2 2K PBR）
+docs/opening-previs/tripo-refs/v2/p3_11_propellant_tank_a_ref.jpg	p3_11_propellant_tank_a.fbx	v5 Phase 3 外部推進剤タンククラスタ（球形＋配管）（Tripo v2 4K PBR）
+docs/opening-previs/tripo-refs/v2/p3_12_propellant_tank_b_ref.jpg	p3_12_propellant_tank_b.fbx	v5 Phase 3 外部推進剤タンククラスタ（円筒＋枠）（Tripo v2 4K PBR）
+docs/opening-previs/tripo-refs/v2/p3_13_aft_gold_foil_ring_ref.jpg	p3_13_aft_gold_foil_ring.fbx	v5 Phase 3 後部推進セクション 断熱金箔リング＆マウント（Tripo v2 8K PBR）
+docs/opening-previs/tripo-refs/v2/p3_14_main_engine_nozzle_ref.jpg	p3_14_main_engine_nozzle.fbx	v5 Phase 3 核熱／大型推進エンジンノズル（Tripo v2 8K PBR）
+docs/opening-previs/tripo-refs/v2/p3_15_aurora_rcs_block_ref.jpg	p3_15_aurora_rcs_block.fbx	v5 Phase 3 船外RCS姿勢制御スラスターブロック（Tripo v2 2K PBR）
+docs/opening-previs/tripo-refs/v2/p3_16_high_gain_dish_ref.jpg	p3_16_high_gain_dish.fbx	v5 Phase 3 高利得パラボラ通信アンテナ（Tripo v2 4K PBR）
+docs/opening-previs/tripo-refs/v2/p3_17_sensor_mast_ref.jpg	p3_17_sensor_mast.fbx	v5 Phase 3 船外センサー＆航法マスト（Tripo v2 4K PBR）
+docs/opening-previs/tripo-refs/v2/p3_18_robotic_arm_ref.jpg	p3_18_robotic_arm.fbx	v5 Phase 3 船外ロボットアーム（格納状態）（Tripo v2 2K PBR）
+docs/opening-previs/tripo-refs/v2/p3_19_pipe_module_ref.jpg	p3_19_pipe_module.fbx	v5 Phase 3 船外配管＆ジャンクションモジュール（Tripo v2 2K PBR）
 docs/opening-previs/tripo-refs/v2/p4_01_woolly_mammoth_ref.jpg		v5 Phase 4 ケナガマンモス（ベース素体＋牙）（Tripo v2 8K PBR）
 docs/opening-previs/tripo-refs/v2/p4_02_hunter_a_ref.jpg		v5 Phase 4 原始人ハンターA（毛皮装備・槍持ち用）（Tripo v2 4K PBR）
 docs/opening-previs/tripo-refs/v2/p4_03_hunter_b_ref.jpg		v5 Phase 4 原始人ハンターB（別髪型・毛皮装備）（Tripo v2 4K PBR）

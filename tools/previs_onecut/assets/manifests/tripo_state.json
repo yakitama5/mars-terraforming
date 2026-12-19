@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-19T13:40:00+09:00",
+  "updated_at": "2026-12-19T15:26:55+09:00",
   "master_csv": "tools/previs_onecut/assets/manifests/dearmars_assets_master.csv",
   "output_root": "tools/previs_onecut/assets/tripo_v2",
   "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
@@ -2871,6 +2871,1200 @@
       "drive_id": "1Hzm1u-1Z7_mdnRFW5hIRTICAOdYa5fOC",
       "reference_image": "docs/opening-previs/tripo-refs/v2/p2_15_laser_reflector_ref.jpg",
       "completed_at": "2026-12-19T05:20:49Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p3_01_aurora_cockpit_hull": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p3_01_aurora_cockpit_hull-mesh-v1",
+          "task_id": "01a28ce3-a3f3-7901-aa1a-98465b44d861",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 250000
+          },
+          "status": "success",
+          "model_id": "01a28ce5-4059-770d-908f-11f4f400cdb3"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_01_aurora_cockpit_hull-tex8k-v1",
+          "task_id": "01a28ce5-73b2-70b5-b113-652780bfa54a",
+          "source_model_id": "01a28ce5-4059-770d-908f-11f4f400cdb3",
+          "params": {
+            "texture_quality": "extreme",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28ce8-5943-74a4-a521-84c817b11495"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_01_aurora_cockpit_hull-pbr-v1",
+          "task_id": "01a28ce9-2859-785c-a733-715e403134b6",
+          "source_model_id": "01a28ce8-5943-74a4-a521-84c817b11495",
+          "status": "success",
+          "model_id": "01a28cea-2693-7ed9-b593-0e615c210fbd"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p3_01_aurora_cockpit_hull-export-v1",
+          "source_model_id": "01a28cea-2693-7ed9-b593-0e615c210fbd",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 8192
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_01_aurora_cockpit_hull.fbx",
+      "sha256": "6d0a7db493d6bec8f524644ca937da26cefdb68a02aa5d3604da058322f4b641",
+      "bytes": 20024876,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1rxqv5fECEbWign2zSCyhnnMJ9StSnv7z",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_01_aurora_cockpit_hull_ref.jpg",
+      "completed_at": "2026-12-19T06:09:23Z",
+      "fbx_verification": {
+        "texture_size_requested": 8192,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p3_02_aurora_seat": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p3_02_aurora_seat-mesh-v1",
+          "task_id": "01a28ce3-aee2-7de2-b1d5-947f35a6aba7",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 60000
+          },
+          "status": "success",
+          "model_id": "01a28ce4-dcca-7734-80ea-96aabc940648"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_02_aurora_seat-tex4k-v1",
+          "task_id": "01a28ce5-75c1-7d08-a4e8-a74d1627f3a5",
+          "source_model_id": "01a28ce4-dcca-7734-80ea-96aabc940648",
+          "params": {
+            "texture_quality": "detailed",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28ce6-7c77-7e75-9fb3-6b83fc113c9d"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_02_aurora_seat-pbr-v1",
+          "task_id": "01a28ce6-9aa1-7230-95a1-48d0e332bb3c",
+          "status": "success",
+          "model_id": "01a28ce7-5cbd-7599-ba19-5ccd93f6464a"
+        },
+        "export": {
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_02_aurora_seat.fbx",
+      "sha256": "dae9b3f081fe93c1b5d1f6705016f93f5380dd0318ca07445e73ca7e372abf68",
+      "bytes": 10147884,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1Ds8NF--ndCOW_0JWbwPVQK7RMMOkfWyX",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_02_aurora_seat_ref.jpg",
+      "completed_at": "2026-12-19T06:06:33Z",
+      "fbx_verification": {
+        "texture_size_requested": 4096,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p3_03_aurora_console": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p3_03_aurora_console-mesh-v1",
+          "task_id": "01a28ce3-b45a-7df0-b7bc-e534d2481ff6",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 100000
+          },
+          "status": "success",
+          "model_id": "01a28ce5-4875-7860-8fc3-0408ff8022da"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_03_aurora_console-tex4k-v1",
+          "task_id": "01a28ce5-77c9-781e-ba52-9fc16eca17f6",
+          "source_model_id": "01a28ce5-4875-7860-8fc3-0408ff8022da",
+          "params": {
+            "texture_quality": "detailed",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28ce6-49ed-75c8-aa4f-4c3443b8bd95"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_03_aurora_console-pbr-v1",
+          "task_id": "01a28ce6-9c81-7ea1-9335-76537830f16b",
+          "status": "success",
+          "model_id": "01a28ce8-1ace-7b6a-b2da-eb8f4ecd9c26"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p3_03_aurora_console-export-v1",
+          "task_id": "01a28ce9-2a57-72e4-8771-1430ab6128b4",
+          "source_model_id": "01a28ce8-1ace-7b6a-b2da-eb8f4ecd9c26",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 4096
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_03_aurora_console.fbx",
+      "sha256": "498e0baa58034b0e3c74e2009c801ac4b093d02d6de05067ceddab91722d9b46",
+      "bytes": 9959436,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1Gfvs5H_qlRJk4UJsmu_ohoTYhulMITMx",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_03_aurora_console_ref.jpg",
+      "completed_at": "2026-12-19T06:08:03Z",
+      "fbx_verification": {
+        "texture_size_requested": 4096,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p3_04_aurora_pilot": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_multiview_to_model",
+          "idempotency_key": "dearmars-v2-p3_04_aurora_pilot-mesh-v1",
+          "task_id": "01a28ce3-b821-7ba6-8f80-c1b82d8cdfc1",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 60000
+          },
+          "status": "success",
+          "model_id": "01a28ce4-c5f0-7709-998f-c82fb560c880"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_04_aurora_pilot-tex4k-v1",
+          "task_id": "01a28ce4-ddf6-7969-9107-d854e169eda8",
+          "source_model_id": "01a28ce4-c5f0-7709-998f-c82fb560c880",
+          "params": {
+            "texture_quality": "detailed",
+            "delight": true,
+            "images": "4 views"
+          },
+          "status": "success",
+          "model_id": "01a28ce5-83a1-7a31-a1e3-c62d8157ea2f"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_04_aurora_pilot-pbr-v1",
+          "task_id": "01a28ce6-10aa-727c-ab4d-f64cbabdbb97",
+          "source_model_id": "01a28ce5-83a1-7a31-a1e3-c62d8157ea2f",
+          "status": "success",
+          "model_id": "01a28ce6-de48-7ac7-b605-9aa7ba5f1ecb"
+        },
+        "rig": {
+          "tool": "tripo_rig_model",
+          "idempotency_key": "dearmars-v2-p3_04_aurora_pilot-rig-v1",
+          "task_id": "01a28ce7-11dd-7036-b106-929b5ffea555",
+          "source_model_id": "01a28ce6-de48-7ac7-b605-9aa7ba5f1ecb",
+          "params": {
+            "topology": "biped",
+            "spec": "mixamo"
+          },
+          "status": "success",
+          "model_id": "01a28ce7-4b33-7ef6-8973-c45dfe74a288"
+        },
+        "export": {
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_04_aurora_pilot.fbx",
+      "sha256": "2a8b4b355f5935e284caf7258ae38df07aba1bddf7ed327c8850ae731a35d4e0",
+      "bytes": 8953772,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1gHqpCrG7RZ-Ja0YtmWnPsn-Ts9hRLQoK",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_04_aurora_pilot_ref.jpg",
+      "completed_at": "2026-12-19T06:06:30Z",
+      "fbx_verification": {
+        "texture_size_requested": 4096,
+        "pbr_maps_named_in_fbx": true,
+        "rigged": true,
+        "rig": {
+          "topology": "biped",
+          "spec": "mixamo"
+        },
+        "bone_count": 65,
+        "animation_exported": false,
+        "skin_present": true
+      }
+    },
+    "p3_05_aurora_hab_a": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p3_05_aurora_hab_a-mesh-v1",
+          "task_id": "01a28ce9-45a4-752c-9a98-0ffae60105af",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 150000
+          },
+          "status": "success",
+          "model_id": "01a28cea-7dfc-78c7-8949-3f9f4ffd6e29"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_05_aurora_hab_a-tex8k-v1",
+          "task_id": "01a28cea-995c-7225-a045-2ec1c8fe3290",
+          "source_model_id": "01a28cea-7dfc-78c7-8949-3f9f4ffd6e29",
+          "params": {
+            "texture_quality": "extreme",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cec-3666-71c1-ae3c-942af7a77667"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_05_aurora_hab_a-pbr-v1",
+          "task_id": "01a28cec-c438-7f29-a824-6b7f28ab9140",
+          "status": "success",
+          "model_id": "01a28cee-14f5-73b6-9872-e80f49005529"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p3_05_aurora_hab_a-export-v1",
+          "task_id": "01a28cee-a5e9-79a2-9194-f1d05260edf8",
+          "source_model_id": "01a28cee-14f5-73b6-9872-e80f49005529",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 8192
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_05_aurora_hab_a.fbx",
+      "sha256": "c10fc665e2722328929eface5d3e3b67a3b423dd2e3b1eb2142c2085e257e07b",
+      "bytes": 19848588,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1j47j_9-rFZhbe-v_4XpkXt5zBdLdIZpC",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_05_aurora_hab_a_ref.jpg",
+      "completed_at": "2026-12-19T06:14:03Z",
+      "fbx_verification": {
+        "texture_size_requested": 8192,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p3_06_aurora_hab_b": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p3_06_aurora_hab_b-mesh-v1",
+          "task_id": "01a28ce9-48ec-704d-a158-a037dd40dcbe",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 150000
+          },
+          "status": "success",
+          "model_id": "01a28cea-aa52-7af9-b279-80988986479d"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_06_aurora_hab_b-tex8k-v1",
+          "task_id": "01a28ceb-1b6f-71d3-9561-a7afff3a613c",
+          "source_model_id": "01a28cea-aa52-7af9-b279-80988986479d",
+          "params": {
+            "texture_quality": "extreme",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28ced-c973-7573-9b72-eac7b4bc4fc7"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_06_aurora_hab_b-pbr-v1",
+          "task_id": "01a28cee-a7a1-7d8c-8fab-dcccc16d393d",
+          "status": "success",
+          "model_id": "01a28cef-9c45-78d4-bcb3-58347a031ba8"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p3_06_aurora_hab_b-export-v1",
+          "task_id": "01a28cf0-041f-7cd6-841e-0887594e619d",
+          "source_model_id": "01a28cef-9c45-78d4-bcb3-58347a031ba8",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 8192
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_06_aurora_hab_b.fbx",
+      "sha256": "8aee05f11542f9b9868ad441289cbd16549ff660d06905a54a4f0f925cb4fdc7",
+      "bytes": 20093628,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "17nmKiGgEOZ2mjllagPs0cPG0Hsv_2mhz",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_06_aurora_hab_b_ref.jpg",
+      "completed_at": "2026-12-19T06:15:26Z",
+      "fbx_verification": {
+        "texture_size_requested": 8192,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p3_07_docking_ring": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p3_07_docking_ring-mesh-v1",
+          "task_id": "01a28ce9-4e84-7407-974c-9f5de3fa885e",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 80000
+          },
+          "status": "success",
+          "model_id": "01a28ceb-9067-7a10-b34c-bff677555b21"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_07_docking_ring-tex4k-v1",
+          "task_id": "01a28ceb-b434-753a-93c1-1c3cab1f9d79",
+          "source_model_id": "01a28ceb-9067-7a10-b34c-bff677555b21",
+          "params": {
+            "texture_quality": "detailed",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cec-e7fe-7d21-844c-a07faceec971"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_07_docking_ring-pbr-v1",
+          "task_id": "01a28ced-5441-7749-a561-4967821f8e32",
+          "status": "success",
+          "model_id": "01a28cee-cdb7-7a9b-b58f-1f1107a024e4"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p3_07_docking_ring-export-v1",
+          "task_id": "01a28cef-5c35-7481-9f96-1578a99cbcfa",
+          "source_model_id": "01a28cee-cdb7-7a9b-b58f-1f1107a024e4",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 4096
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_07_docking_ring.fbx",
+      "sha256": "bea63ece2476aada1d3beb4a7e408c195aadeeabd8d9265375f68ed08ee2ebbb",
+      "bytes": 11924876,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "19JRvN8U6nTyHn9zaf62whUdsXL2OM4xx",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_07_docking_ring_ref.jpg",
+      "completed_at": "2026-12-19T06:14:46Z",
+      "fbx_verification": {
+        "texture_size_requested": 4096,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p3_08_truss_backbone": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p3_08_truss_backbone-mesh-v1",
+          "task_id": "01a28ce9-51e5-7af0-af61-51b3b76b7e9c",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 80000
+          },
+          "status": "success",
+          "model_id": "01a28cea-a7ce-7663-9e79-9ae0371c54bc"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_08_truss_backbone-tex4k-v1",
+          "task_id": "01a28ceb-1d90-7a99-8674-4a41863de44a",
+          "source_model_id": "01a28cea-a7ce-7663-9e79-9ae0371c54bc",
+          "params": {
+            "texture_quality": "detailed",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cec-0a5a-7523-badb-db145c6f23a6"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_08_truss_backbone-pbr-v1",
+          "task_id": "01a28cec-4062-7939-b304-fa9fac47bab9",
+          "status": "success",
+          "model_id": "01a28ced-02d9-70c8-9701-09df92fcc275"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p3_08_truss_backbone-export-v1",
+          "task_id": "01a28ced-52a4-727e-ab79-73d29702d3cd",
+          "source_model_id": "01a28ced-02d9-70c8-9701-09df92fcc275",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 4096
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_08_truss_backbone.fbx",
+      "sha256": "06942dae9dd2da05b963ccb3334271eafd26a68b956373dd8f8c4f5b8d69bab8",
+      "bytes": 10882812,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1kSVJ7b-_DLyTSO14ODdv05D_xzMtSXll",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_08_truss_backbone_ref.jpg",
+      "completed_at": "2026-12-19T06:13:15Z",
+      "fbx_verification": {
+        "texture_size_requested": 4096,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p3_09_solar_wing": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p3_09_solar_wing-mesh-v1",
+          "task_id": "01a28cee-01a1-7a59-94e7-bb9cca68ca1b",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 80000
+          },
+          "status": "success",
+          "model_id": "01a28cee-94e8-72b2-b46a-0f62ae203739"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_09_solar_wing-tex4k-v1",
+          "task_id": "01a28cef-5f12-7122-9351-9dc049c5bfc1",
+          "source_model_id": "01a28cee-94e8-72b2-b46a-0f62ae203739",
+          "params": {
+            "texture_quality": "detailed",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cf0-3074-7667-8cf3-f01c4d547531"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_09_solar_wing-pbr-v1",
+          "task_id": "01a28cf0-a150-702f-9b70-d2e443203734",
+          "status": "success",
+          "model_id": "01a28cf1-38eb-7080-bd06-db66f74bb0d8"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p3_09_solar_wing-export-v1",
+          "task_id": "01a28cf1-b0b4-7904-96b5-0180587100a7",
+          "source_model_id": "01a28cf1-38eb-7080-bd06-db66f74bb0d8",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 4096
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_09_solar_wing.fbx",
+      "sha256": "bb78941d0cb206955bd98f6709867ed702d135344a698b0a9d8133a3d9aa86b9",
+      "bytes": 10862012,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1cGoCEVWwBGqC7Af4RQtEauWHIIIgBV7R",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_09_solar_wing_ref.jpg",
+      "completed_at": "2026-12-19T06:17:17Z",
+      "fbx_verification": {
+        "texture_size_requested": 4096,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p3_10_radiator_panel": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p3_10_radiator_panel-mesh-v1",
+          "task_id": "01a28cee-06f9-7868-a548-2502a5363008",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 50000
+          },
+          "status": "success",
+          "model_id": "01a28cee-9f83-7e2d-9e89-4ba444d03813"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_10_radiator_panel-tex2k-v1",
+          "task_id": "01a28cef-6118-7b1b-9d96-3e97b64e9fb2",
+          "source_model_id": "01a28cee-9f83-7e2d-9e89-4ba444d03813",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cef-d7a7-71bb-bad5-bd7eddb1a694"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_10_radiator_panel-pbr-v1",
+          "task_id": "01a28cf0-06b5-731d-819d-0787c4697109",
+          "status": "success",
+          "model_id": "01a28cf0-82ad-780f-840c-be1479470cc9"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p3_10_radiator_panel-export-v1",
+          "task_id": "01a28cf0-9f70-7da8-8ac9-21f1070de595",
+          "source_model_id": "01a28cf0-82ad-780f-840c-be1479470cc9",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_10_radiator_panel.fbx",
+      "sha256": "75fe8cdd88a660795cc1ec6c36dda48ef894c102289fe97526b4256abfcdedd3",
+      "bytes": 4799116,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1_0OwfYDQd9AHLpT-U4-psLbsx1N6apvu",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_10_radiator_panel_ref.jpg",
+      "completed_at": "2026-12-19T06:16:34Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p3_11_propellant_tank_a": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p3_11_propellant_tank_a-mesh-v1",
+          "task_id": "01a28cee-0a63-7b2a-bbcd-70f421be1d2d",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 100000
+          },
+          "status": "success",
+          "model_id": "01a28cef-dd62-7bd0-b930-f4b4761d2e90"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_11_propellant_tank_a-tex4k-v1",
+          "task_id": "01a28cf0-08b1-76cc-b53e-6bae91dc1338",
+          "source_model_id": "01a28cef-dd62-7bd0-b930-f4b4761d2e90",
+          "params": {
+            "texture_quality": "detailed",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cf0-f102-7b38-8118-1a07649a55cf"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_11_propellant_tank_a-pbr-v1",
+          "task_id": "01a28cf1-b25e-7853-adbf-673a004cd31e",
+          "status": "success",
+          "model_id": "01a28cf2-8270-7dc7-b8b7-afe897affc83"
+        },
+        "export": {
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_11_propellant_tank_a.fbx",
+      "sha256": "b4352bae12d1df7a6030d07c538412d93c3ed1da8cc7bca3d59c30dc819f6fde",
+      "bytes": 11881772,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1dQTlzksRPP5ii7pt4YyY29lRAY0iss9R",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_11_propellant_tank_a_ref.jpg",
+      "completed_at": "2026-12-19T06:18:35Z",
+      "fbx_verification": {
+        "texture_size_requested": 4096,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p3_12_propellant_tank_b": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p3_12_propellant_tank_b-mesh-v1",
+          "task_id": "01a28cee-0e30-70db-a136-d91cc0e41231",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 100000
+          },
+          "status": "success",
+          "model_id": "01a28cf0-2645-786f-a1c9-fdfd38295446"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_12_propellant_tank_b-tex4k-v1",
+          "task_id": "01a28cf0-a33f-7c98-9bce-4c09730db142",
+          "source_model_id": "01a28cf0-2645-786f-a1c9-fdfd38295446",
+          "params": {
+            "texture_quality": "detailed",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cf1-b133-7167-bf41-0904544392f4"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_12_propellant_tank_b-pbr-v1",
+          "task_id": "01a28cf2-5667-7b15-a41d-a161621c4feb",
+          "status": "success",
+          "model_id": "01a28cf3-620c-70ba-870c-3714e661bdbe"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p3_12_propellant_tank_b-export-v1",
+          "task_id": "01a28cf3-8837-72f7-aff4-31b0f3f2543e",
+          "source_model_id": "01a28cf3-620c-70ba-870c-3714e661bdbe",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 4096
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_12_propellant_tank_b.fbx",
+      "sha256": "27df0ada74947d501e1080421aee3b783facb1a1a3c41dac53238f6400dc3f7b",
+      "bytes": 11062940,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1jF4Qz4tydLhZ_2-41vUD3uO6rIGFr1cs",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_12_propellant_tank_b_ref.jpg",
+      "completed_at": "2026-12-19T06:19:22Z",
+      "fbx_verification": {
+        "texture_size_requested": 4096,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p3_13_aft_gold_foil_ring": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p3_13_aft_gold_foil_ring-mesh-v1",
+          "task_id": "01a28cf1-9734-778f-9916-a7f8bd5e564f",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 150000
+          },
+          "status": "success",
+          "model_id": "01a28cf4-554d-7a27-9dcc-e56d17ee7f7e"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_13_aft_gold_foil_ring-tex8k-v1",
+          "task_id": "01a28cf4-e0f6-73d0-ace5-5e48057d4c7f",
+          "source_model_id": "01a28cf4-554d-7a27-9dcc-e56d17ee7f7e",
+          "params": {
+            "texture_quality": "extreme",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cf8-28df-7680-a368-4b48a2fa1617"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_13_aft_gold_foil_ring-pbr-v1",
+          "task_id": "01a28cf8-9758-77ac-9aca-66295de35a18",
+          "status": "submit"
+        },
+        "export": {
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_13_aft_gold_foil_ring.fbx",
+      "sha256": "67d18d8d2f013f107890faab43cf549dd56a84eb45ac052d66503a146dc1a829",
+      "bytes": 18492364,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1mRhbUeHbPDeacxVXsieewONoBuIj4Oqf",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_13_aft_gold_foil_ring_ref.jpg",
+      "completed_at": "2026-12-19T06:26:24Z",
+      "fbx_verification": {
+        "texture_size_requested": 8192,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p3_14_main_engine_nozzle": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p3_14_main_engine_nozzle-mesh-v1",
+          "task_id": "01a28cf1-9afb-7168-80cc-0f10566f0d8d",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 120000
+          },
+          "status": "success",
+          "model_id": "01a28cf4-2d85-773c-b010-71a9909ab345"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_14_main_engine_nozzle-tex8k-v1",
+          "task_id": "01a28cf4-e32b-7e79-afb3-51d3f2cac7c3",
+          "source_model_id": "01a28cf4-2d85-773c-b010-71a9909ab345",
+          "params": {
+            "texture_quality": "extreme",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cf8-cd02-7517-be18-061453cc92c1"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_14_main_engine_nozzle-pbr-v1",
+          "task_id": "01a28cf9-3c8b-74ee-b406-df8f1886ed1b",
+          "status": "submit"
+        },
+        "export": {
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_14_main_engine_nozzle.fbx",
+      "sha256": "bdce3962810f32a30a950b4eb4db7e305a71b89b948e207e9a68f651584a546f",
+      "bytes": 17485628,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1-9ip8lXDWw7nZFGBFDWjOAKMf9cRjbtz",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_14_main_engine_nozzle_ref.jpg",
+      "completed_at": "2026-12-19T06:26:55Z",
+      "fbx_verification": {
+        "texture_size_requested": 8192,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p3_15_aurora_rcs_block": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p3_15_aurora_rcs_block-mesh-v1",
+          "task_id": "01a28cf2-5862-7ef5-bb19-e2e67fb66db4",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 40000
+          },
+          "status": "success",
+          "model_id": "01a28cf4-5625-79bd-abde-17ac409ec532"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_15_aurora_rcs_block-tex2k-v1",
+          "task_id": "01a28cf4-e56d-7648-a567-351d8d9a42fb",
+          "source_model_id": "01a28cf4-5625-79bd-abde-17ac409ec532",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cf5-630a-7036-9798-090a161b267c"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_15_aurora_rcs_block-pbr-v1",
+          "task_id": "01a28cf5-923e-7739-a72b-37e18b74c2f6",
+          "status": "success",
+          "model_id": "01a28cf6-e6b0-7dd9-b1af-3496f5c6062b"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p3_15_aurora_rcs_block-export-v1",
+          "task_id": "01a28cf7-6eb1-7ab7-a1f5-e9d34ce457f1",
+          "source_model_id": "01a28cf6-e6b0-7dd9-b1af-3496f5c6062b",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_15_aurora_rcs_block.fbx",
+      "sha256": "7ed5678e3202f7b340df7eb6763f6f24336ea25f5686ed9b66a79d08473c6122",
+      "bytes": 3685132,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1ZRx4-Gxd73W0EgK7lx-xscINGYJYDknH",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_15_aurora_rcs_block_ref.jpg",
+      "completed_at": "2026-12-19T06:23:27Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p3_16_high_gain_dish": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p3_16_high_gain_dish-mesh-v1",
+          "task_id": "01a28cf2-5baa-7da6-908f-59404467df14",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 60000
+          },
+          "status": "success",
+          "model_id": "01a28cf4-1a2e-70ec-9a0f-40ec33b9d618"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_16_high_gain_dish-tex4k-v1",
+          "task_id": "01a28cf4-e731-707f-983e-46328e6c3ad3",
+          "source_model_id": "01a28cf4-1a2e-70ec-9a0f-40ec33b9d618",
+          "params": {
+            "texture_quality": "detailed",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cf6-172b-7c38-98e6-fe915bfb2bf8"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_16_high_gain_dish-pbr-v1",
+          "task_id": "01a28cf6-302b-700e-93e3-4490e54dcea8",
+          "status": "success",
+          "model_id": "01a28cf7-9f55-712a-8b32-b0dcb565b357"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p3_16_high_gain_dish-export-v1",
+          "task_id": "01a28cf7-fe6f-7142-bfb8-97b3e868f0fd",
+          "source_model_id": "01a28cf7-9f55-712a-8b32-b0dcb565b357",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 4096
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_16_high_gain_dish.fbx",
+      "sha256": "466834032e05cc9a3214f6729d72fc18cf68fff2604adf65b6600eb3d5aafd61",
+      "bytes": 9460940,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1nASiPQh9-BXicgVP0zzLhQdXJeIFU-tx",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_16_high_gain_dish_ref.jpg",
+      "completed_at": "2026-12-19T06:24:09Z",
+      "fbx_verification": {
+        "texture_size_requested": 4096,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p3_17_sensor_mast": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p3_17_sensor_mast-mesh-v1",
+          "task_id": "01a28cf3-035f-77fe-928d-6faccb67c872",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 50000
+          },
+          "status": "success",
+          "model_id": "01a28cf4-0fe8-7929-aee4-f2ae0c281cac"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_17_sensor_mast-tex4k-v1",
+          "task_id": "01a28cf4-2c2a-7d3c-95b2-aedf3727421c",
+          "source_model_id": "01a28cf4-0fe8-7929-aee4-f2ae0c281cac",
+          "params": {
+            "texture_quality": "detailed",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cf5-0ae5-716c-8936-e20c2e60ae16"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_17_sensor_mast-pbr-v1",
+          "task_id": "01a28cf5-903f-72fd-a5fb-ed80e9ca0d13",
+          "status": "success",
+          "model_id": "01a28cf6-42b1-7aa5-8967-82ac03e6d46f"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p3_17_sensor_mast-export-v1",
+          "task_id": "01a28cf6-cbaf-7af4-91aa-f2cbb10e8952",
+          "source_model_id": "01a28cf6-42b1-7aa5-8967-82ac03e6d46f",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 4096
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_17_sensor_mast.fbx",
+      "sha256": "2bc8689333fb79976a98a5909462cc016d4178dd0894f156d5b50372cfdefc09",
+      "bytes": 10869532,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1kGd7K0OkHXBJdbLYC5MhD_vDDKxkSjJw",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_17_sensor_mast_ref.jpg",
+      "completed_at": "2026-12-19T06:22:49Z",
+      "fbx_verification": {
+        "texture_size_requested": 4096,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p3_18_robotic_arm": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p3_18_robotic_arm-mesh-v1",
+          "task_id": "01a28cf3-89df-771f-a48a-2d9826e3c5ac",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 60000
+          },
+          "status": "success",
+          "model_id": "01a28cf5-7742-7b12-9f86-f385bfe24b3b"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_18_robotic_arm-tex2k-v1",
+          "task_id": "01a28cf5-9449-7145-9046-ca6f28c90d48",
+          "source_model_id": "01a28cf5-7742-7b12-9f86-f385bfe24b3b",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cf6-3d18-7995-ad0a-64bb7a36d1f1"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_18_robotic_arm-pbr-v1",
+          "task_id": "01a28cf6-cda3-77e8-a7c9-942c04b744d2",
+          "status": "success",
+          "model_id": "01a28cf7-d5db-7603-9843-de39716ad847"
+        },
+        "export": {
+          "tool": "tripo_export_model",
+          "idempotency_key": "dearmars-v2-p3_18_robotic_arm-export-v1",
+          "task_id": "01a28cf8-0010-71b6-8ddb-24b006406c78",
+          "source_model_id": "01a28cf7-d5db-7603-9843-de39716ad847",
+          "params": {
+            "format": "fbx",
+            "fbx_preset": "blender",
+            "texture_packaging": "embedded",
+            "texture_size": 2048
+          },
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_18_robotic_arm.fbx",
+      "sha256": "ce108a72049a81f5ad0999ab9b24dc8b398ada3a6ccc080697cec8b0ac2118bf",
+      "bytes": 4718764,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1witicihJ383ae_Pg74UA7bkODn3pGTBM",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_18_robotic_arm_ref.jpg",
+      "completed_at": "2026-12-19T06:24:13Z",
+      "fbx_verification": {
+        "texture_size_requested": 2048,
+        "pbr_maps_named_in_fbx": true
+      }
+    },
+    "p3_19_pipe_module": {
+      "status": "done",
+      "current_stage": "done",
+      "output_subdir": "aurora",
+      "steps": {
+        "mesh": {
+          "tool": "tripo_image_to_model",
+          "idempotency_key": "dearmars-v2-p3_19_pipe_module-mesh-v1",
+          "task_id": "01a28cf4-e93e-7611-b0ee-b952359f00b0",
+          "params": {
+            "family": "hd",
+            "model_version": "v3.5-20261108",
+            "geometry_quality": "detailed",
+            "quad": false,
+            "texture": false,
+            "face_limit": 50000
+          },
+          "status": "success",
+          "model_id": "01a28cf6-608e-7061-b56c-a5baed3273ea"
+        },
+        "texture": {
+          "tool": "tripo_texture_model",
+          "idempotency_key": "dearmars-v2-p3_19_pipe_module-tex2k-v1",
+          "task_id": "01a28cf6-cf9a-7ecf-9946-cfd6bc6a3b68",
+          "source_model_id": "01a28cf6-608e-7061-b56c-a5baed3273ea",
+          "params": {
+            "texture_quality": "standard",
+            "delight": true
+          },
+          "status": "success",
+          "model_id": "01a28cf7-6426-74b5-bf1c-c209f3b5f40a"
+        },
+        "pbr": {
+          "tool": "tripo_generate_pbr",
+          "idempotency_key": "dearmars-v2-p3_19_pipe_module-pbr-v1",
+          "task_id": "01a28cf8-01f5-713a-a86f-3c4347aaff88",
+          "status": "submit"
+        },
+        "export": {
+          "status": "success"
+        }
+      },
+      "output_path": "tools/previs_onecut/assets/tripo_v2/aurora/p3_19_pipe_module.fbx",
+      "sha256": "a3eafeb077bd20436c48bb48a0fcf68cadb3f22b29f36355fa57e2b7069b9cee",
+      "bytes": 4013372,
+      "drive_folder_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+      "drive_id": "1w1NqbfcZB8lyHTsH02M3JLhY_lioLTh6",
+      "reference_image": "docs/opening-previs/tripo-refs/v2/p3_19_pipe_module_ref.jpg",
+      "completed_at": "2026-12-19T06:25:14Z",
       "fbx_verification": {
         "texture_size_requested": 2048,
         "pbr_maps_named_in_fbx": true

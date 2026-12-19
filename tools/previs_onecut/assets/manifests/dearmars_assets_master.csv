@@ -47,25 +47,25 @@ p2_13_lunar_rocks_small,phase2_lunar,月面砕石クラスタ（小石群）,B,t
 p2_14_alsep_station,phase2_lunar,月面科学観測装置（ALSEP中央局＆アンテナ）,B,tri,50000,2K,false,1.1,25,lunar,done,背景アクセント用の三脚観測器・太陽電池・アンテナ
 p2_15_laser_reflector,phase2_lunar,月面レーザー反射鏡パネル,B,tri,40000,2K,false,0.6,25,lunar,done,格子状ミラーの小型科学装置
 p2_16_chest_camera_tools,phase2_lunar,月面ハッセルブラッド胸部カメラ＆採取ツール,B,tri,30000,2K,false,0.3,25,lunar,reuse,飛行士の胸ブラケット用銀色カメラとスコップ / 既存アセット流用（3D化スキップ）
-p3_01_aurora_cockpit_hull,phase3_aurora,AURORA 船首コックピット外殻,S,tri,250000,8K,false,6.0,"27,28",aurora,todo,27番超ドアップ主役。耐候塗装の白外板・リベット・手すり・窓枠。窓ガラス自体はBlenderで別作成
-p3_02_aurora_seat,phase3_aurora,AURORA コックピット座席,A,tri,60000,4K,false,1.3,27,aurora,todo,近未来エルゴノミクス仕様の宇宙船パイロットシート
-p3_03_aurora_console,phase3_aurora,AURORA 近未来コンソール＆計器盤,A,tri,100000,4K,false,2.5,27,aurora,todo,窓越しに見える計器・スイッチ群（シアン発光面はBlenderで重ねる）
-p3_04_aurora_pilot,phase3_aurora,AURORA パイロット宇宙飛行士,S,quad,60000,4K,true,1.8,"27,28",aurora,todo,アポロより洗練された近未来白EVAスーツ。金色バイザー継承・リグ対応Quad / 4面図リテイク済（p3_04_aurora_pilot_views/01_front〜04_left.jpg でマルチビュー生成＋Auto-Rig）
-p3_05_aurora_hab_a,phase3_aurora,中央居住モジュールA（円筒ハッチ付）,S,tri,150000,8K,false,8.0,"02,28,29,30",aurora,todo,28番Fly-past主役。リブ補強・船外手すり・微小隕石バンパー・焼き色ウェザリング
-p3_06_aurora_hab_b,phase3_aurora,中央居住モジュールB（観測窓・配管付）,S,tri,150000,8K,false,8.0,"02,28,29,30",aurora,todo,Aと連結する別デザイン円筒モジュール
-p3_07_docking_ring,phase3_aurora,エアロック＆ドッキングリング接続部,A,tri,80000,4K,false,4.5,"28,29,30",aurora,todo,モジュール間の継ぎ目に複数リンク複製する精密結合リング
-p3_08_truss_backbone,phase3_aurora,中央トラス構造フレーム（バックボーン）,A,tri,80000,4K,false,6.0,"02,29,30",aurora,todo,細いトラスが抜ける1ユニット分。Blenderで直列リンク複製
-p3_09_solar_wing,phase3_aurora,大型展開式ソーラーパネルアレイ（1翼）,S,tri,80000,4K,false,14.0,"02,28,29,30,31",aurora,todo,展開ヒンジ・支持トラス・深青太陽電池セル。4〜6方向へリンク複製
-p3_10_radiator_panel,phase3_aurora,放熱ラジエーターパネル＆支持アーム,A,tri,50000,2K,false,8.0,"29,30",aurora,todo,白銀の薄型放熱翼。ソーラーと直交配置
-p3_11_propellant_tank_a,phase3_aurora,外部推進剤タンククラスタ（球形＋配管）,A,tri,100000,4K,false,5.0,"02,29,30",aurora,todo,銀・白の球形タンク群と断熱パイプ
-p3_12_propellant_tank_b,phase3_aurora,外部推進剤タンククラスタ（円筒＋枠）,A,tri,100000,4K,false,7.0,"02,29,30",aurora,todo,円筒タンクとトラス固定枠
-p3_13_aft_gold_foil_ring,phase3_aurora,後部推進セクション 断熱金箔リング＆マウント,S,tri,150000,8K,false,6.0,"02,29,30",aurora,todo,絵コンテにある後部の金箔ラップ構造・配管束を忠実再現
-p3_14_main_engine_nozzle,phase3_aurora,核熱／大型推進エンジンノズル,S,tri,120000,8K,false,4.0,"02,29,30",aurora,todo,1基を高精細生成しBlenderで3〜4基リンク複製。再生冷却管ディテール重視
-p3_15_aurora_rcs_block,phase3_aurora,船外RCS姿勢制御スラスターブロック,B,tri,40000,2K,false,1.0,"28,29,30",aurora,todo,船体各所へ配置する小型姿勢制御ノズル群
-p3_16_high_gain_dish,phase3_aurora,高利得パラボラ通信アンテナ,A,tri,60000,4K,false,3.0,"28,29,30",aurora,todo,メッシュ状パラボラ皿＋支持ジンバル
-p3_17_sensor_mast,phase3_aurora,船外センサー＆航法マスト,A,tri,50000,4K,false,3.5,"28,29,30",aurora,todo,宇宙空間シルエットに精密感を出すアンテナ塔
-p3_18_robotic_arm,phase3_aurora,船外ロボットアーム（格納状態）,A,tri,60000,2K,false,4.0,"28,29",aurora,todo,居住モジュール側面に沿わせる多関節アーム
-p3_19_pipe_module,phase3_aurora,船外配管＆ジャンクションモジュール,B,tri,50000,2K,false,3.0,"28,29",aurora,todo,船体外壁の密度を底上げする配管ボックス
+p3_01_aurora_cockpit_hull,phase3_aurora,AURORA 船首コックピット外殻,S,tri,250000,8K,false,6.0,"27,28",aurora,done,27番超ドアップ主役。耐候塗装の白外板・リベット・手すり・窓枠。窓ガラス自体はBlenderで別作成
+p3_02_aurora_seat,phase3_aurora,AURORA コックピット座席,A,tri,60000,4K,false,1.3,27,aurora,done,近未来エルゴノミクス仕様の宇宙船パイロットシート
+p3_03_aurora_console,phase3_aurora,AURORA 近未来コンソール＆計器盤,A,tri,100000,4K,false,2.5,27,aurora,done,窓越しに見える計器・スイッチ群（シアン発光面はBlenderで重ねる）
+p3_04_aurora_pilot,phase3_aurora,AURORA パイロット宇宙飛行士,S,quad,60000,4K,true,1.8,"27,28",aurora,done,アポロより洗練された近未来白EVAスーツ。金色バイザー継承・リグ対応Quad / 4面図リテイク済（p3_04_aurora_pilot_views/01_front〜04_left.jpg でマルチビュー生成＋Auto-Rig）
+p3_05_aurora_hab_a,phase3_aurora,中央居住モジュールA（円筒ハッチ付）,S,tri,150000,8K,false,8.0,"02,28,29,30",aurora,done,28番Fly-past主役。リブ補強・船外手すり・微小隕石バンパー・焼き色ウェザリング
+p3_06_aurora_hab_b,phase3_aurora,中央居住モジュールB（観測窓・配管付）,S,tri,150000,8K,false,8.0,"02,28,29,30",aurora,done,Aと連結する別デザイン円筒モジュール
+p3_07_docking_ring,phase3_aurora,エアロック＆ドッキングリング接続部,A,tri,80000,4K,false,4.5,"28,29,30",aurora,done,モジュール間の継ぎ目に複数リンク複製する精密結合リング
+p3_08_truss_backbone,phase3_aurora,中央トラス構造フレーム（バックボーン）,A,tri,80000,4K,false,6.0,"02,29,30",aurora,done,細いトラスが抜ける1ユニット分。Blenderで直列リンク複製
+p3_09_solar_wing,phase3_aurora,大型展開式ソーラーパネルアレイ（1翼）,S,tri,80000,4K,false,14.0,"02,28,29,30,31",aurora,done,展開ヒンジ・支持トラス・深青太陽電池セル。4〜6方向へリンク複製
+p3_10_radiator_panel,phase3_aurora,放熱ラジエーターパネル＆支持アーム,A,tri,50000,2K,false,8.0,"29,30",aurora,done,白銀の薄型放熱翼。ソーラーと直交配置
+p3_11_propellant_tank_a,phase3_aurora,外部推進剤タンククラスタ（球形＋配管）,A,tri,100000,4K,false,5.0,"02,29,30",aurora,done,銀・白の球形タンク群と断熱パイプ
+p3_12_propellant_tank_b,phase3_aurora,外部推進剤タンククラスタ（円筒＋枠）,A,tri,100000,4K,false,7.0,"02,29,30",aurora,done,円筒タンクとトラス固定枠
+p3_13_aft_gold_foil_ring,phase3_aurora,後部推進セクション 断熱金箔リング＆マウント,S,tri,150000,8K,false,6.0,"02,29,30",aurora,done,絵コンテにある後部の金箔ラップ構造・配管束を忠実再現
+p3_14_main_engine_nozzle,phase3_aurora,核熱／大型推進エンジンノズル,S,tri,120000,8K,false,4.0,"02,29,30",aurora,done,1基を高精細生成しBlenderで3〜4基リンク複製。再生冷却管ディテール重視
+p3_15_aurora_rcs_block,phase3_aurora,船外RCS姿勢制御スラスターブロック,B,tri,40000,2K,false,1.0,"28,29,30",aurora,done,船体各所へ配置する小型姿勢制御ノズル群
+p3_16_high_gain_dish,phase3_aurora,高利得パラボラ通信アンテナ,A,tri,60000,4K,false,3.0,"28,29,30",aurora,done,メッシュ状パラボラ皿＋支持ジンバル
+p3_17_sensor_mast,phase3_aurora,船外センサー＆航法マスト,A,tri,50000,4K,false,3.5,"28,29,30",aurora,done,宇宙空間シルエットに精密感を出すアンテナ塔
+p3_18_robotic_arm,phase3_aurora,船外ロボットアーム（格納状態）,A,tri,60000,2K,false,4.0,"28,29",aurora,done,居住モジュール側面に沿わせる多関節アーム
+p3_19_pipe_module,phase3_aurora,船外配管＆ジャンクションモジュール,B,tri,50000,2K,false,3.0,"28,29",aurora,done,船体外壁の密度を底上げする配管ボックス
 p4_01_woolly_mammoth,phase4_prehistoric,ケナガマンモス（ベース素体＋牙）,S,quad,100000,8K,true,3.8,"08,09,10,11",prehistoric,reuse,8番腹下くぐり超ドアップ対応。長毛はBlenderのHair/Furで足すため素体＋巨牙＋皮膚質感を重視・リグ対応Quad / 既存アセット流用（3D化スキップ）
 p4_02_hunter_a,phase4_prehistoric,原始人ハンターA（毛皮装備・槍持ち用）,S,quad,60000,4K,true,1.75,"09,10,11",prehistoric,reuse,Aポーズ/Tポーズ生成。毛皮マント・腰巻き・リグ対応Quad / 既存アセット流用（3D化スキップ）
 p4_03_hunter_b,phase4_prehistoric,原始人ハンターB（別髪型・毛皮装備）,A,quad,55000,4K,true,1.75,"09,10,11",prehistoric,reuse,クローン感回避の体格・衣装違い。リグ対応Quad / 既存アセット流用（3D化スキップ）

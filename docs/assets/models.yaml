@@ -88,6 +88,14 @@ opening:
       drive_id: "1hQnuYQ6oBdFOrqFYTPdw1vwv3Upx2ML6"
       drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
       bytes: 22060568
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_04_aurora_pilot.fbx"
+      storage: "drive"
+      sha256: "2a8b4b355f5935e284caf7258ae38df07aba1bddf7ed327c8850ae731a35d4e0"
+      drive_id: "1gHqpCrG7RZ-Ja0YtmWnPsn-Ts9hRLQoK"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 8953772
+      tripo_model_id: "01a28ce7-4b33-7ef6-8973-c45dfe74a288"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_04_aurora_pilot_ref.jpg"]
     - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_06_lunar_astronaut.fbx"
       storage: "drive"
       sha256: "19198f9fa7f698ff6c0b25a465116c5786f538c076d9e4d3a11961dbbed1f4cf"
@@ -277,6 +285,23 @@ opening:
       drive_id: "12oadSq2DAvONr8JJAqjKquVzp92WNgFX"
       drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
       bytes: 36349132
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_02_aurora_seat.fbx"
+      storage: "drive"
+      sha256: "dae9b3f081fe93c1b5d1f6705016f93f5380dd0318ca07445e73ca7e372abf68"
+      drive_id: "1Ds8NF--ndCOW_0JWbwPVQK7RMMOkfWyX"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 10147884
+      tripo_model_id: "01a28ce7-5cbd-7599-ba19-5ccd93f6464a"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_02_aurora_seat_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_03_aurora_console.fbx"
+      storage: "drive"
+      sha256: "498e0baa58034b0e3c74e2009c801ac4b093d02d6de05067ceddab91722d9b46"
+      drive_id: "1Gfvs5H_qlRJk4UJsmu_ohoTYhulMITMx"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 9959436
+      tripo_model_id: "01a28ce8-1ace-7b6a-b2da-eb8f4ecd9c26"
+      tripo_task_id: "01a28ce9-2a57-72e4-8771-1430ab6128b4"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_03_aurora_console_ref.jpg"]
   environments:
     - path: "tools/previs_onecut/assets/tripo_blender/env_lunar_boulder_a.glb"
       storage: "drive"
@@ -911,6 +936,145 @@ opening:
       sha256: "5d11ec36bbb2439ee3bb581b033e6f7db29105f281120d8e97d0e69035fd884a"
       drive_id: "1IqbBJtkdgLxAyLUl5OWOhCxJQldNuiTb"
       drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_01_aurora_cockpit_hull.fbx"
+      storage: "drive"
+      sha256: "6d0a7db493d6bec8f524644ca937da26cefdb68a02aa5d3604da058322f4b641"
+      drive_id: "1rxqv5fECEbWign2zSCyhnnMJ9StSnv7z"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 20024876
+      tripo_model_id: "01a28cea-2693-7ed9-b593-0e615c210fbd"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_01_aurora_cockpit_hull_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_05_aurora_hab_a.fbx"
+      storage: "drive"
+      sha256: "c10fc665e2722328929eface5d3e3b67a3b423dd2e3b1eb2142c2085e257e07b"
+      drive_id: "1j47j_9-rFZhbe-v_4XpkXt5zBdLdIZpC"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 19848588
+      tripo_model_id: "01a28cee-14f5-73b6-9872-e80f49005529"
+      tripo_task_id: "01a28cee-a5e9-79a2-9194-f1d05260edf8"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_05_aurora_hab_a_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_06_aurora_hab_b.fbx"
+      storage: "drive"
+      sha256: "8aee05f11542f9b9868ad441289cbd16549ff660d06905a54a4f0f925cb4fdc7"
+      drive_id: "17nmKiGgEOZ2mjllagPs0cPG0Hsv_2mhz"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 20093628
+      tripo_model_id: "01a28cef-9c45-78d4-bcb3-58347a031ba8"
+      tripo_task_id: "01a28cf0-041f-7cd6-841e-0887594e619d"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_06_aurora_hab_b_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_07_docking_ring.fbx"
+      storage: "drive"
+      sha256: "bea63ece2476aada1d3beb4a7e408c195aadeeabd8d9265375f68ed08ee2ebbb"
+      drive_id: "19JRvN8U6nTyHn9zaf62whUdsXL2OM4xx"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 11924876
+      tripo_model_id: "01a28cee-cdb7-7a9b-b58f-1f1107a024e4"
+      tripo_task_id: "01a28cef-5c35-7481-9f96-1578a99cbcfa"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_07_docking_ring_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_08_truss_backbone.fbx"
+      storage: "drive"
+      sha256: "06942dae9dd2da05b963ccb3334271eafd26a68b956373dd8f8c4f5b8d69bab8"
+      drive_id: "1kSVJ7b-_DLyTSO14ODdv05D_xzMtSXll"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 10882812
+      tripo_model_id: "01a28ced-02d9-70c8-9701-09df92fcc275"
+      tripo_task_id: "01a28ced-52a4-727e-ab79-73d29702d3cd"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_08_truss_backbone_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_09_solar_wing.fbx"
+      storage: "drive"
+      sha256: "bb78941d0cb206955bd98f6709867ed702d135344a698b0a9d8133a3d9aa86b9"
+      drive_id: "1cGoCEVWwBGqC7Af4RQtEauWHIIIgBV7R"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 10862012
+      tripo_model_id: "01a28cf1-38eb-7080-bd06-db66f74bb0d8"
+      tripo_task_id: "01a28cf1-b0b4-7904-96b5-0180587100a7"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_09_solar_wing_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_10_radiator_panel.fbx"
+      storage: "drive"
+      sha256: "75fe8cdd88a660795cc1ec6c36dda48ef894c102289fe97526b4256abfcdedd3"
+      drive_id: "1_0OwfYDQd9AHLpT-U4-psLbsx1N6apvu"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 4799116
+      tripo_model_id: "01a28cf0-82ad-780f-840c-be1479470cc9"
+      tripo_task_id: "01a28cf0-9f70-7da8-8ac9-21f1070de595"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_10_radiator_panel_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_11_propellant_tank_a.fbx"
+      storage: "drive"
+      sha256: "b4352bae12d1df7a6030d07c538412d93c3ed1da8cc7bca3d59c30dc819f6fde"
+      drive_id: "1dQTlzksRPP5ii7pt4YyY29lRAY0iss9R"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 11881772
+      tripo_model_id: "01a28cf2-8270-7dc7-b8b7-afe897affc83"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_11_propellant_tank_a_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_12_propellant_tank_b.fbx"
+      storage: "drive"
+      sha256: "27df0ada74947d501e1080421aee3b783facb1a1a3c41dac53238f6400dc3f7b"
+      drive_id: "1jF4Qz4tydLhZ_2-41vUD3uO6rIGFr1cs"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 11062940
+      tripo_model_id: "01a28cf3-620c-70ba-870c-3714e661bdbe"
+      tripo_task_id: "01a28cf3-8837-72f7-aff4-31b0f3f2543e"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_12_propellant_tank_b_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_13_aft_gold_foil_ring.fbx"
+      storage: "drive"
+      sha256: "67d18d8d2f013f107890faab43cf549dd56a84eb45ac052d66503a146dc1a829"
+      drive_id: "1mRhbUeHbPDeacxVXsieewONoBuIj4Oqf"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 18492364
+      tripo_model_id: "01a28cf8-28df-7680-a368-4b48a2fa1617"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_13_aft_gold_foil_ring_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_14_main_engine_nozzle.fbx"
+      storage: "drive"
+      sha256: "bdce3962810f32a30a950b4eb4db7e305a71b89b948e207e9a68f651584a546f"
+      drive_id: "1-9ip8lXDWw7nZFGBFDWjOAKMf9cRjbtz"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 17485628
+      tripo_model_id: "01a28cf8-cd02-7517-be18-061453cc92c1"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_14_main_engine_nozzle_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_15_aurora_rcs_block.fbx"
+      storage: "drive"
+      sha256: "7ed5678e3202f7b340df7eb6763f6f24336ea25f5686ed9b66a79d08473c6122"
+      drive_id: "1ZRx4-Gxd73W0EgK7lx-xscINGYJYDknH"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3685132
+      tripo_model_id: "01a28cf6-e6b0-7dd9-b1af-3496f5c6062b"
+      tripo_task_id: "01a28cf7-6eb1-7ab7-a1f5-e9d34ce457f1"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_15_aurora_rcs_block_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_16_high_gain_dish.fbx"
+      storage: "drive"
+      sha256: "466834032e05cc9a3214f6729d72fc18cf68fff2604adf65b6600eb3d5aafd61"
+      drive_id: "1nASiPQh9-BXicgVP0zzLhQdXJeIFU-tx"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 9460940
+      tripo_model_id: "01a28cf7-9f55-712a-8b32-b0dcb565b357"
+      tripo_task_id: "01a28cf7-fe6f-7142-bfb8-97b3e868f0fd"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_16_high_gain_dish_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_17_sensor_mast.fbx"
+      storage: "drive"
+      sha256: "2bc8689333fb79976a98a5909462cc016d4178dd0894f156d5b50372cfdefc09"
+      drive_id: "1kGd7K0OkHXBJdbLYC5MhD_vDDKxkSjJw"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 10869532
+      tripo_model_id: "01a28cf6-42b1-7aa5-8967-82ac03e6d46f"
+      tripo_task_id: "01a28cf6-cbaf-7af4-91aa-f2cbb10e8952"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_17_sensor_mast_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_18_robotic_arm.fbx"
+      storage: "drive"
+      sha256: "ce108a72049a81f5ad0999ab9b24dc8b398ada3a6ccc080697cec8b0ac2118bf"
+      drive_id: "1witicihJ383ae_Pg74UA7bkODn3pGTBM"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 4718764
+      tripo_model_id: "01a28cf7-d5db-7603-9843-de39716ad847"
+      tripo_task_id: "01a28cf8-0010-71b6-8ddb-24b006406c78"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_18_robotic_arm_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_19_pipe_module.fbx"
+      storage: "drive"
+      sha256: "a3eafeb077bd20436c48bb48a0fcf68cadb3f22b29f36355fa57e2b7069b9cee"
+      drive_id: "1w1NqbfcZB8lyHTsH02M3JLhY_lioLTh6"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 4013372
+      tripo_model_id: "01a28cf7-6426-74b5-bf1c-c209f3b5f40a"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_19_pipe_module_ref.jpg"]
     - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_01_lm_ascent_stage.fbx"
       storage: "drive"
       sha256: "89784e6526b21378ac3ad4187609c81d73a98a70ccf6f705b5c4b8de00c6da18"
@@ -1590,97 +1754,97 @@ reference_images:
   - image: "docs/opening-previs/tripo-refs/v2/p3_01_aurora_cockpit_hull_ref.jpg"
     sha256: "c8a3e254cdbc817e262fcfed5dfb6954e0d9c66f11f77b9f13efefb0f58a330e"
     bytes: 466505
-    models: []
+    models: ["p3_01_aurora_cockpit_hull.fbx"]
     note: "v5 Phase 3 AURORA 船首コックピット外殻（Tripo v2 8K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_02_aurora_seat_ref.jpg"
     sha256: "5c41a9a8edd332daf5dfe0e74ec80ec080f6067c7476ce130e9bc5fec781cd69"
     bytes: 423149
-    models: []
+    models: ["p3_02_aurora_seat.fbx"]
     note: "v5 Phase 3 AURORA コックピット座席（Tripo v2 4K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_03_aurora_console_ref.jpg"
     sha256: "403b33fa6c710d8a984315366db315dddec54187338db460ed524c088ba7553a"
     bytes: 521155
-    models: []
+    models: ["p3_03_aurora_console.fbx"]
     note: "v5 Phase 3 AURORA 近未来コンソール＆計器盤（Tripo v2 4K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_04_aurora_pilot_ref.jpg"
     sha256: "5b70783068cc1c0f21c81879683526b94f8f5cd0101465db963c103f26544c77"
     bytes: 776468
-    models: []
-    note: "v5 Phase 3 AURORA パイロット宇宙飛行士（Tripo v2 4K PBR）"
+    models: ["p3_04_aurora_pilot.fbx"]
+    note: "v5 Phase 3 AURORA パイロット宇宙飛行士（Tripo v2 4K PBR・4面図マルチビュー・biped Auto-Rig）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_05_aurora_hab_a_ref.jpg"
     sha256: "071431afbfff3566b24fc329f982292c7ac83d913af28c517dad046bbb61f819"
     bytes: 480384
-    models: []
+    models: ["p3_05_aurora_hab_a.fbx"]
     note: "v5 Phase 3 中央居住モジュールA（円筒ハッチ付）（Tripo v2 8K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_06_aurora_hab_b_ref.jpg"
     sha256: "0097229eb54709c58aa5f6481b7fc6993a159c981011253a3ea8a4ba7a30f4c2"
     bytes: 477286
-    models: []
+    models: ["p3_06_aurora_hab_b.fbx"]
     note: "v5 Phase 3 中央居住モジュールB（観測窓・配管付）（Tripo v2 8K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_07_docking_ring_ref.jpg"
     sha256: "b32dc57d9f62932da43e643bce9e7223ff65a553803cd2b6b9936587fef3ded4"
     bytes: 561591
-    models: []
+    models: ["p3_07_docking_ring.fbx"]
     note: "v5 Phase 3 エアロック＆ドッキングリング接続部（Tripo v2 4K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_08_truss_backbone_ref.jpg"
     sha256: "f7628516afb1507d2e75e50733e6176a7798c18c5544d6448e922629480c2625"
     bytes: 485395
-    models: []
+    models: ["p3_08_truss_backbone.fbx"]
     note: "v5 Phase 3 中央トラス構造フレーム（バックボーン）（Tripo v2 4K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_09_solar_wing_ref.jpg"
     sha256: "a4a0f0aed6158d6f02c13f92de984a711592fe48e85c854414aa928020471b9a"
     bytes: 419270
-    models: []
+    models: ["p3_09_solar_wing.fbx"]
     note: "v5 Phase 3 大型展開式ソーラーパネルアレイ（1翼）（Tripo v2 4K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_10_radiator_panel_ref.jpg"
     sha256: "c679eab7c73d66a09576f909d959748aa3a62e4a06c7dc9b1b2416ae4621168d"
     bytes: 509205
-    models: []
+    models: ["p3_10_radiator_panel.fbx"]
     note: "v5 Phase 3 放熱ラジエーターパネル＆支持アーム（Tripo v2 2K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_11_propellant_tank_a_ref.jpg"
     sha256: "805781754eef2fd095f6565f9bd84a9155ff2858d8ae2f5b2eed1c2741f3654e"
     bytes: 585905
-    models: []
+    models: ["p3_11_propellant_tank_a.fbx"]
     note: "v5 Phase 3 外部推進剤タンククラスタ（球形＋配管）（Tripo v2 4K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_12_propellant_tank_b_ref.jpg"
     sha256: "5790163e0c041a3a676d0e6b53970f90563298fcb45c13807a2d0e1c447fd0b4"
     bytes: 447427
-    models: []
+    models: ["p3_12_propellant_tank_b.fbx"]
     note: "v5 Phase 3 外部推進剤タンククラスタ（円筒＋枠）（Tripo v2 4K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_13_aft_gold_foil_ring_ref.jpg"
     sha256: "9e78af825cd9b5374e3b66c2da1045e84814606c07d0e6533686eaa42d76b0e0"
     bytes: 703335
-    models: []
+    models: ["p3_13_aft_gold_foil_ring.fbx"]
     note: "v5 Phase 3 後部推進セクション 断熱金箔リング＆マウント（Tripo v2 8K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_14_main_engine_nozzle_ref.jpg"
     sha256: "c0fa06d1ad501bc74ea30021ab7ef1a1b499cf42600bcff589c141bf97cddc45"
     bytes: 520280
-    models: []
+    models: ["p3_14_main_engine_nozzle.fbx"]
     note: "v5 Phase 3 核熱／大型推進エンジンノズル（Tripo v2 8K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_15_aurora_rcs_block_ref.jpg"
     sha256: "935156f99a146cb4abd7403e888a45ca54ecd5976ec929035ce4a34795906d2f"
     bytes: 443450
-    models: []
+    models: ["p3_15_aurora_rcs_block.fbx"]
     note: "v5 Phase 3 船外RCS姿勢制御スラスターブロック（Tripo v2 2K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_16_high_gain_dish_ref.jpg"
     sha256: "f5a721c9117971e15f8408e71307a7ea96ca1dd357d9f5d402da6742724b2b6d"
     bytes: 504746
-    models: []
+    models: ["p3_16_high_gain_dish.fbx"]
     note: "v5 Phase 3 高利得パラボラ通信アンテナ（Tripo v2 4K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_17_sensor_mast_ref.jpg"
     sha256: "7a3d16d45184b2d82093372b2cd26eb52a6794692b74ab12c6dd683204d9829d"
     bytes: 456320
-    models: []
-    note: "v5 Phase 3 船外センサー＆航法マスト（Tripo v2 2K PBR）"
+    models: ["p3_17_sensor_mast.fbx"]
+    note: "v5 Phase 3 船外センサー＆航法マスト（Tripo v2 4K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_18_robotic_arm_ref.jpg"
     sha256: "2623b7f169e28dde7ba28994d40724dd75c2ce8bbd9a8457c35c24fa620e3d2f"
     bytes: 510647
-    models: []
+    models: ["p3_18_robotic_arm.fbx"]
     note: "v5 Phase 3 船外ロボットアーム（格納状態）（Tripo v2 2K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_19_pipe_module_ref.jpg"
     sha256: "5de1dae821383aa832892a760f257029158d66ff683eb805ec5307f597c51968"
     bytes: 454785
-    models: []
+    models: ["p3_19_pipe_module.fbx"]
     note: "v5 Phase 3 船外配管＆ジャンクションモジュール（Tripo v2 2K PBR）"
   - image: "docs/opening-previs/tripo-refs/v2/p4_01_woolly_mammoth_ref.jpg"
     sha256: "50826cf9cfd8b6cea9b96d929ee1709c4da03025073e5bafed60d651f26bfff7"

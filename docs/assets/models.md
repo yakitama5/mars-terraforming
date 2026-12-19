@@ -8,7 +8,7 @@
 
 ## OP
 
-### 人物（15件）
+### 人物（16件）
 
 | ファイル | 保管先 | 加工後 |
 | --- | --- | --- |
@@ -25,10 +25,11 @@
 | [tripo_convert_fda613f5-835b-4ab1-be1c-37c1e6397c1e.fbx](https://drive.google.com/file/d/1y1V_aduRBpevqPUQdLbJy8wdEY6ctzML/view) | Drive | — |
 | [s05_astronaut_female.glb](https://drive.google.com/file/d/1s1c-Q2RLUPP7mGFdWGZ7QaGscbGlhhc8/view) | Drive | — |
 | [s05_astronaut_male.glb](https://drive.google.com/file/d/1hQnuYQ6oBdFOrqFYTPdw1vwv3Upx2ML6/view) | Drive | — |
+| [p3_04_aurora_pilot.fbx](https://drive.google.com/file/d/1gHqpCrG7RZ-Ja0YtmWnPsn-Ts9hRLQoK/view) | Drive | — |
 | [p2_06_lunar_astronaut.fbx](https://drive.google.com/file/d/1DDysdECZOtRxDjVFZjJcndbJL0p3fwNp/view) | Drive | — |
 | [p2_07_hero_helmet_shell.fbx](https://drive.google.com/file/d/1lJTcajraEQV7lMqIDoq9naBkNBr2ICIS/view) | Drive | — |
 
-### 船内（25件）
+### 船内（27件）
 
 | ファイル | 保管先 | 加工後 |
 | --- | --- | --- |
@@ -57,6 +58,8 @@
 | [s05_storage_locker.glb](https://drive.google.com/file/d/1a_1p4Uz-Ye5EtwrbAYIfJswdh67FSwde/view) | Drive | — |
 | [s05_wall_pipes.glb](https://drive.google.com/file/d/1sJPjmUV9DWyyt6AvRn1rKwSVSkV8vaXz/view) | Drive | — |
 | [s05_window_frame.glb](https://drive.google.com/file/d/12oadSq2DAvONr8JJAqjKquVzp92WNgFX/view) | Drive | — |
+| [p3_02_aurora_seat.fbx](https://drive.google.com/file/d/1Ds8NF--ndCOW_0JWbwPVQK7RMMOkfWyX/view) | Drive | — |
+| [p3_03_aurora_console.fbx](https://drive.google.com/file/d/1Gfvs5H_qlRJk4UJsmu_ohoTYhulMITMx/view) | Drive | — |
 
 ### 地形・植生（13件）
 
@@ -145,7 +148,7 @@
 | [char_mammoth.glb](https://drive.google.com/file/d/1CpavZhRMfZhlenZPorjCdyV-2uk98zhT/view) | Drive | — |
 | [prop_prehistoric_spear.glb](https://drive.google.com/file/d/1eayqXfL0Rb58HInoPbCaWdslNlbVrCOH/view) | Drive | — |
 
-### 宇宙機・ロケット（27件）
+### 宇宙機・ロケット（43件）
 
 | ファイル | 保管先 | 加工後 |
 | --- | --- | --- |
@@ -168,6 +171,22 @@
 | [ship_s06_csm_8k_connected.blend](https://drive.google.com/file/d/1lQFDVgWk47URZDXPNT6nkj4LSxHuwYQL/view) | Drive | — |
 | [ship_s06_lm_8k.fbx](https://drive.google.com/file/d/1J1i6LokgevVGQ4ZPB4a9ptmG_evI6Nu-/view) | Drive | — |
 | [ship_s06_lm_8k_connected.blend](https://drive.google.com/file/d/1IqbBJtkdgLxAyLUl5OWOhCxJQldNuiTb/view) | Drive | — |
+| [p3_01_aurora_cockpit_hull.fbx](https://drive.google.com/file/d/1rxqv5fECEbWign2zSCyhnnMJ9StSnv7z/view) | Drive | — |
+| [p3_05_aurora_hab_a.fbx](https://drive.google.com/file/d/1j47j_9-rFZhbe-v_4XpkXt5zBdLdIZpC/view) | Drive | — |
+| [p3_06_aurora_hab_b.fbx](https://drive.google.com/file/d/17nmKiGgEOZ2mjllagPs0cPG0Hsv_2mhz/view) | Drive | — |
+| [p3_07_docking_ring.fbx](https://drive.google.com/file/d/19JRvN8U6nTyHn9zaf62whUdsXL2OM4xx/view) | Drive | — |
+| [p3_08_truss_backbone.fbx](https://drive.google.com/file/d/1kSVJ7b-_DLyTSO14ODdv05D_xzMtSXll/view) | Drive | — |
+| [p3_09_solar_wing.fbx](https://drive.google.com/file/d/1cGoCEVWwBGqC7Af4RQtEauWHIIIgBV7R/view) | Drive | — |
+| [p3_10_radiator_panel.fbx](https://drive.google.com/file/d/1_0OwfYDQd9AHLpT-U4-psLbsx1N6apvu/view) | Drive | — |
+| [p3_11_propellant_tank_a.fbx](https://drive.google.com/file/d/1dQTlzksRPP5ii7pt4YyY29lRAY0iss9R/view) | Drive | — |
+| [p3_12_propellant_tank_b.fbx](https://drive.google.com/file/d/1jF4Qz4tydLhZ_2-41vUD3uO6rIGFr1cs/view) | Drive | — |
+| [p3_13_aft_gold_foil_ring.fbx](https://drive.google.com/file/d/1mRhbUeHbPDeacxVXsieewONoBuIj4Oqf/view) | Drive | — |
+| [p3_14_main_engine_nozzle.fbx](https://drive.google.com/file/d/1-9ip8lXDWw7nZFGBFDWjOAKMf9cRjbtz/view) | Drive | — |
+| [p3_15_aurora_rcs_block.fbx](https://drive.google.com/file/d/1ZRx4-Gxd73W0EgK7lx-xscINGYJYDknH/view) | Drive | — |
+| [p3_16_high_gain_dish.fbx](https://drive.google.com/file/d/1nASiPQh9-BXicgVP0zzLhQdXJeIFU-tx/view) | Drive | — |
+| [p3_17_sensor_mast.fbx](https://drive.google.com/file/d/1kGd7K0OkHXBJdbLYC5MhD_vDDKxkSjJw/view) | Drive | — |
+| [p3_18_robotic_arm.fbx](https://drive.google.com/file/d/1witicihJ383ae_Pg74UA7bkODn3pGTBM/view) | Drive | — |
+| [p3_19_pipe_module.fbx](https://drive.google.com/file/d/1w1NqbfcZB8lyHTsH02M3JLhY_lioLTh6/view) | Drive | — |
 | [p2_01_lm_ascent_stage.fbx](https://drive.google.com/file/d/1M4JJelcCfjLWWHZqnXBOKU0wuFbQs4ue/view) | Drive | — |
 | [p2_02_lm_descent_stage.fbx](https://drive.google.com/file/d/17SM1p-feQ9CG5uvouQyUhc_8p84JnCY-/view) | Drive | — |
 | [p2_03_lm_landing_leg.fbx](https://drive.google.com/file/d/1LC0L4adoGrrL7yjBNvezGrLCNxW4RDQd/view) | Drive | — |
@@ -311,25 +330,25 @@ Tripo に入力した参照画像（110件）。対応は [references.tsv](../op
 | [p2_14_alsep_station_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_14_alsep_station_ref.jpg) | v5 Phase 2 月面科学観測装置（ALSEP中央局＆アンテナ）（Tripo v2 2K PBR） | p2_14_alsep_station.fbx |
 | [p2_15_laser_reflector_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_15_laser_reflector_ref.jpg) | v5 Phase 2 月面レーザー反射鏡パネル（Tripo v2 2K PBR） | p2_15_laser_reflector.fbx |
 | [p2_16_chest_camera_tools_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p2_16_chest_camera_tools_ref.jpg) | v5 Phase 2 月面ハッセルブラッド胸部カメラ＆採取ツール（Tripo v2 2K PBR） | — |
-| [p3_01_aurora_cockpit_hull_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_01_aurora_cockpit_hull_ref.jpg) | v5 Phase 3 AURORA 船首コックピット外殻（Tripo v2 8K PBR） | — |
-| [p3_02_aurora_seat_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_02_aurora_seat_ref.jpg) | v5 Phase 3 AURORA コックピット座席（Tripo v2 4K PBR） | — |
-| [p3_03_aurora_console_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_03_aurora_console_ref.jpg) | v5 Phase 3 AURORA 近未来コンソール＆計器盤（Tripo v2 4K PBR） | — |
-| [p3_04_aurora_pilot_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_04_aurora_pilot_ref.jpg) | v5 Phase 3 AURORA パイロット宇宙飛行士（Tripo v2 4K PBR） | — |
-| [p3_05_aurora_hab_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_05_aurora_hab_a_ref.jpg) | v5 Phase 3 中央居住モジュールA（円筒ハッチ付）（Tripo v2 8K PBR） | — |
-| [p3_06_aurora_hab_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_06_aurora_hab_b_ref.jpg) | v5 Phase 3 中央居住モジュールB（観測窓・配管付）（Tripo v2 8K PBR） | — |
-| [p3_07_docking_ring_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_07_docking_ring_ref.jpg) | v5 Phase 3 エアロック＆ドッキングリング接続部（Tripo v2 4K PBR） | — |
-| [p3_08_truss_backbone_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_08_truss_backbone_ref.jpg) | v5 Phase 3 中央トラス構造フレーム（バックボーン）（Tripo v2 4K PBR） | — |
-| [p3_09_solar_wing_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_09_solar_wing_ref.jpg) | v5 Phase 3 大型展開式ソーラーパネルアレイ（1翼）（Tripo v2 4K PBR） | — |
-| [p3_10_radiator_panel_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_10_radiator_panel_ref.jpg) | v5 Phase 3 放熱ラジエーターパネル＆支持アーム（Tripo v2 2K PBR） | — |
-| [p3_11_propellant_tank_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_11_propellant_tank_a_ref.jpg) | v5 Phase 3 外部推進剤タンククラスタ（球形＋配管）（Tripo v2 4K PBR） | — |
-| [p3_12_propellant_tank_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_12_propellant_tank_b_ref.jpg) | v5 Phase 3 外部推進剤タンククラスタ（円筒＋枠）（Tripo v2 4K PBR） | — |
-| [p3_13_aft_gold_foil_ring_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_13_aft_gold_foil_ring_ref.jpg) | v5 Phase 3 後部推進セクション 断熱金箔リング＆マウント（Tripo v2 8K PBR） | — |
-| [p3_14_main_engine_nozzle_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_14_main_engine_nozzle_ref.jpg) | v5 Phase 3 核熱／大型推進エンジンノズル（Tripo v2 8K PBR） | — |
-| [p3_15_aurora_rcs_block_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_15_aurora_rcs_block_ref.jpg) | v5 Phase 3 船外RCS姿勢制御スラスターブロック（Tripo v2 2K PBR） | — |
-| [p3_16_high_gain_dish_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_16_high_gain_dish_ref.jpg) | v5 Phase 3 高利得パラボラ通信アンテナ（Tripo v2 4K PBR） | — |
-| [p3_17_sensor_mast_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_17_sensor_mast_ref.jpg) | v5 Phase 3 船外センサー＆航法マスト（Tripo v2 2K PBR） | — |
-| [p3_18_robotic_arm_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_18_robotic_arm_ref.jpg) | v5 Phase 3 船外ロボットアーム（格納状態）（Tripo v2 2K PBR） | — |
-| [p3_19_pipe_module_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_19_pipe_module_ref.jpg) | v5 Phase 3 船外配管＆ジャンクションモジュール（Tripo v2 2K PBR） | — |
+| [p3_01_aurora_cockpit_hull_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_01_aurora_cockpit_hull_ref.jpg) | v5 Phase 3 AURORA 船首コックピット外殻（Tripo v2 8K PBR） | p3_01_aurora_cockpit_hull.fbx |
+| [p3_02_aurora_seat_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_02_aurora_seat_ref.jpg) | v5 Phase 3 AURORA コックピット座席（Tripo v2 4K PBR） | p3_02_aurora_seat.fbx |
+| [p3_03_aurora_console_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_03_aurora_console_ref.jpg) | v5 Phase 3 AURORA 近未来コンソール＆計器盤（Tripo v2 4K PBR） | p3_03_aurora_console.fbx |
+| [p3_04_aurora_pilot_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_04_aurora_pilot_ref.jpg) | v5 Phase 3 AURORA パイロット宇宙飛行士（Tripo v2 4K PBR・4面図マルチビュー・biped Auto-Rig） | p3_04_aurora_pilot.fbx |
+| [p3_05_aurora_hab_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_05_aurora_hab_a_ref.jpg) | v5 Phase 3 中央居住モジュールA（円筒ハッチ付）（Tripo v2 8K PBR） | p3_05_aurora_hab_a.fbx |
+| [p3_06_aurora_hab_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_06_aurora_hab_b_ref.jpg) | v5 Phase 3 中央居住モジュールB（観測窓・配管付）（Tripo v2 8K PBR） | p3_06_aurora_hab_b.fbx |
+| [p3_07_docking_ring_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_07_docking_ring_ref.jpg) | v5 Phase 3 エアロック＆ドッキングリング接続部（Tripo v2 4K PBR） | p3_07_docking_ring.fbx |
+| [p3_08_truss_backbone_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_08_truss_backbone_ref.jpg) | v5 Phase 3 中央トラス構造フレーム（バックボーン）（Tripo v2 4K PBR） | p3_08_truss_backbone.fbx |
+| [p3_09_solar_wing_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_09_solar_wing_ref.jpg) | v5 Phase 3 大型展開式ソーラーパネルアレイ（1翼）（Tripo v2 4K PBR） | p3_09_solar_wing.fbx |
+| [p3_10_radiator_panel_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_10_radiator_panel_ref.jpg) | v5 Phase 3 放熱ラジエーターパネル＆支持アーム（Tripo v2 2K PBR） | p3_10_radiator_panel.fbx |
+| [p3_11_propellant_tank_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_11_propellant_tank_a_ref.jpg) | v5 Phase 3 外部推進剤タンククラスタ（球形＋配管）（Tripo v2 4K PBR） | p3_11_propellant_tank_a.fbx |
+| [p3_12_propellant_tank_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_12_propellant_tank_b_ref.jpg) | v5 Phase 3 外部推進剤タンククラスタ（円筒＋枠）（Tripo v2 4K PBR） | p3_12_propellant_tank_b.fbx |
+| [p3_13_aft_gold_foil_ring_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_13_aft_gold_foil_ring_ref.jpg) | v5 Phase 3 後部推進セクション 断熱金箔リング＆マウント（Tripo v2 8K PBR） | p3_13_aft_gold_foil_ring.fbx |
+| [p3_14_main_engine_nozzle_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_14_main_engine_nozzle_ref.jpg) | v5 Phase 3 核熱／大型推進エンジンノズル（Tripo v2 8K PBR） | p3_14_main_engine_nozzle.fbx |
+| [p3_15_aurora_rcs_block_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_15_aurora_rcs_block_ref.jpg) | v5 Phase 3 船外RCS姿勢制御スラスターブロック（Tripo v2 2K PBR） | p3_15_aurora_rcs_block.fbx |
+| [p3_16_high_gain_dish_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_16_high_gain_dish_ref.jpg) | v5 Phase 3 高利得パラボラ通信アンテナ（Tripo v2 4K PBR） | p3_16_high_gain_dish.fbx |
+| [p3_17_sensor_mast_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_17_sensor_mast_ref.jpg) | v5 Phase 3 船外センサー＆航法マスト（Tripo v2 4K PBR） | p3_17_sensor_mast.fbx |
+| [p3_18_robotic_arm_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_18_robotic_arm_ref.jpg) | v5 Phase 3 船外ロボットアーム（格納状態）（Tripo v2 2K PBR） | p3_18_robotic_arm.fbx |
+| [p3_19_pipe_module_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_19_pipe_module_ref.jpg) | v5 Phase 3 船外配管＆ジャンクションモジュール（Tripo v2 2K PBR） | p3_19_pipe_module.fbx |
 | [p4_01_woolly_mammoth_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_01_woolly_mammoth_ref.jpg) | v5 Phase 4 ケナガマンモス（ベース素体＋牙）（Tripo v2 8K PBR） | — |
 | [p4_02_hunter_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_02_hunter_a_ref.jpg) | v5 Phase 4 原始人ハンターA（毛皮装備・槍持ち用）（Tripo v2 4K PBR） | — |
 | [p4_03_hunter_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_03_hunter_b_ref.jpg) | v5 Phase 4 原始人ハンターB（別髪型・毛皮装備）（Tripo v2 4K PBR） | — |
