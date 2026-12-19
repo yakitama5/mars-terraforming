@@ -118,3 +118,10 @@ v4 の方針は[置き換えた判断](decisions.md#v5-採用で置き換えた�
 - [Drive本番一式](https://drive.google.com/drive/folders/10NtjzmWTYPHnpJIJ83AwpkgEYgGKhLEc) をSHA照合。画像51、VDB4。前作との平均差1.36/255、旧Scene 4開始位置・レンズ差0。
 - 検査記録は `_pipeline_runs/scene03/` の `review_log.json`、`motion_metrics_iter_2.json`、`handoff.json`。`bash tools/check.sh` 合格。iOS実機は対象外。次の接続条件は「Scene 4 は月・海・巻雲・World、43.5mmと波時刻7.66667を継承」。
 - **NEEDS_HUMAN**。L4のDrive本人認証が2回とも未完了。VM停止済。再認証後にrun_cell.pyで描画して回収する。
+
+### Scene 4 v2
+
+- 14〜18。旧版の人物・完成動画は使わず、p4_04と既存工房・道具・図面で架空の設計者を構成。Tripo作図動作を胸などに反映。静止画4回目5/5、動画4回目5/5。前腕が一時的に主図を隠す。手首・鉛筆と衣装・塔腕の交差を修正し、試写の一過性発光は再描画比較で除外。全216枚復号、432原画検査。ユーザー採用と本番未確認。
+- [Drive本番一式](https://drive.google.com/drive/folders/1wZQH52NuDp4K2IEU4KJsbwwQYQqN6rKK) はSHA一致、パック画像82、外部依存0。
+- 検査記録は `_pipeline_runs/scene04/` の `review_log.json`、`motion_metrics_iter_4.json`、`handoff.json`。`bash tools/check.sh` 合格。iOS実機は対象外。次の接続条件は「Scene 5 は最終カメラ速度と各4mの段間、右の支持腕と機体の親子関係を継承」。
+- **NEEDS_HUMAN**。L4のDrive本人認証が2回とも未完了。VM停止済。再認証後にrun_cell.pyで描画して回収する。

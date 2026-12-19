@@ -11,7 +11,16 @@ import scene1_v2 as first
 
 def preview(scene, directory, frames):
     night="S03_Full_Moon" in scene.objects
+    workshop="Workshop_Root" in scene.objects
     first.setup_eevee(scene)
+    if workshop:
+        for name in ("Mat_WS_WindowGlass","Mat_S04_MaterializeOverlay"):
+            bpy.data.materials[name].surface_render_method="BLENDED"
+        for ob in scene.objects:
+            if ob.type=="LIGHT" and ob.name.startswith("WS_"):
+                ob.data.use_custom_distance=True
+                ob.data.cutoff_distance=5.
+
     scene.render.resolution_x, scene.render.resolution_y = 854, 480
     scene.render.resolution_percentage = 100
     scene.render.use_motion_blur = False
@@ -69,7 +78,10 @@ def preview(scene, directory, frames):
         for (a,x),(b,y) in zip(ranges,ranges[1:]):
             if a<=f<=b:
                 scene.eevee.volumetric_end=x+(y-x)*(f-a)/(b-a)
-        if 431<=f<=541:
+        if workshop:
+            scene.eevee.taa_render_samples=24 if f<62 or f>=332 else 12
+            scene.eevee.volumetric_end=520.
+        if 431<=f<=541 and not workshop:
             scene.eevee.volumetric_samples=128
             scene.eevee.volumetric_tile_size="2"
             scene.eevee.volumetric_end=32.

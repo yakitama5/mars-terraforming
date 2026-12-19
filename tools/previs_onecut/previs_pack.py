@@ -65,7 +65,10 @@ def state(sc, frame):
                 color=[sc.view_settings.view_transform,sc.view_settings.look,sc.view_settings.exposure],
                 dof=dict(active=dof.use_dof,distance=dof.focus_distance,fstop=dof.aperture_fstop),
                 shutter=sc.render.motion_blur_shutter)
-    if sc.objects.get("S03_Full_Moon"):
+    if sc.objects.get("Workshop_Root") and frame>=332:
+        from scene4_state import pad_state
+        result.update(pad_state(sc))
+    elif sc.objects.get("S03_Full_Moon"):
         result.update(night_state(sc,frame))
     elif sc.objects.get("Woolly Mammoth"):
         from v4.s02_timing import motion_frame,look_frame
@@ -116,7 +119,7 @@ def pack(sc,path):
     sc.frame_set(1)
     if sc.objects.get("S03_Full_Moon"):
         assert sc.render.engine=="CYCLES" and sc.render.use_motion_blur
-        assert sc.frame_end==336 and sc.objects["S03_Ocean_MoonGlint"].data.specular_factor==1.
+        assert sc.frame_end==(432 if sc.objects.get("Workshop_Root") else 336) and sc.objects["S03_Ocean_MoonGlint"].data.specular_factor==1.
         sc.render.resolution_x,sc.render.resolution_y=1280,720
         sc.render.resolution_percentage=100
         sc.cycles.samples=64
@@ -140,6 +143,19 @@ def pack(sc,path):
             bpy.context.view_layer.objects.active=obj
             bpy.ops.object.convert(target="MESH")
     bpy.data.orphans_purge(do_recursive=True)
+    if sc.objects.get("Workshop_Root"):
+        # Append元の弱参照を独立化する。既にパック済みの画像もデータを保持したまま複製。
+        assert not bpy.data.libraries
+        for old in list(bpy.data.user_map()):
+            if not old.library_weak_reference:
+                continue
+            name=old.name
+            copy=old.copy()
+            old.user_remap(copy)
+            old.use_fake_user=False
+            old.name="unused_"+name
+            copy.name=name
+        bpy.data.orphans_purge(do_recursive=True)
     bpy.ops.file.pack_all()
     data=audit(sc)
     (path.parent.parent/"prepack.json").write_text(json.dumps(data,indent=2,ensure_ascii=False))
@@ -156,6 +172,9 @@ def verify(sc,path):
         import numpy as np
         assert np.allclose(a["camera_world"],b["camera_world"],atol=1.e-6,rtol=0.)
         assert abs(a["lens_mm"]-b["lens_mm"])<1.e-5
+        if "stages" in a:
+            for k in ("stages","hardware","arms","lights","shift"):
+                assert a[k]==b[k],k
         if "moon" in a:
             assert a["moon"]["image_sha256"]==b["moon"]["image_sha256"]
             assert abs(a["ocean"]["wave_time"]-b["ocean"]["wave_time"])<1.e-6
@@ -169,6 +188,15 @@ def verify(sc,path):
     (folder/"pack_audit.json").write_text(json.dumps(data,indent=2,ensure_ascii=False))
     end=data["snapshots"][-1]
     end["previous"]=data["snapshots"][-2]
+    if "stages" in end:
+        from scene4_state import motion
+        motion(end,end["previous"])
+        end["packed_sha256"]=data["sha256"]
+        prior=json.loads((folder.parent/"scene03/end_state.json").read_text())
+        a=data["snapshots"][0]
+        assert np.allclose(a["camera_world"],prior["camera_world"],atol=1.e-6,rtol=0.)
+        assert a["moon"]["image_sha256"]==prior["moon"]["image_sha256"]
+        assert abs(a["ocean"]["wave_time"]-prior["ocean"]["wave_time"])<1.e-6
     (folder/"end_state.json").write_text(json.dumps(end,indent=2,ensure_ascii=False))
     print("VERIFIED",data["sha256"],data["images"],data["volumes"],flush=True)
 

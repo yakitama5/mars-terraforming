@@ -71,7 +71,7 @@ def render():
     assert scene.render.engine == "CYCLES" and scene.render.fps == 24 and scene.frame_end == COUNT
     assert bpy.app.version[:3] == (5,3,1)
     paths=list(bpy.utils.blend_paths(absolute=True, packed=False))
-    if SCENE_ID=="scene03":
+    if SCENE_ID in ("scene03","scene04"):
         ocean=scene.objects["S03_Ocean_Hero"].modifiers["Ocean"]
         assert not ocean.is_cached and not ocean.filepath
         assert paths in ([],[""])
