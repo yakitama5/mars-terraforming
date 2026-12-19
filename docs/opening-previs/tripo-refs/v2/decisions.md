@@ -104,3 +104,31 @@
 - `p4_10_savanna_rock_b`
 - `p4_11_dead_log`
 - `p4_12_tall_grass_cluster`
+
+## FBX 7件リテイク完了（2026-12-19・`done` 70 / `reuse` 10 / 計 80 件）
+
+一次検品と目視を受け、HD v3.5 `detailed`・単体参照画像から再生成。`face_limit` はすべて指定値で受理された。
+
+| ID | face_limit | 解像度 | FBX bytes | 新 Drive File ID |
+|---|---:|---|---:|---|
+| `p1_07_hammerhead_crane` | 100,000 | 8K | 17,290,028 | `1Ix3QFkU10g1NsEoJa-w_SO76CzGB71_t` |
+| `p1_08_swing_arm_crew` | 100,000 | 4K | 12,353,004 | `1u1UeXcRRziIEUrya2XYlvnyTcC8XZb9L` |
+| `p1_10_mlp_side_deck` | 100,000 | 4K | 10,671,612 | `1B5QCjOuEUgiafsqynFO9QNcSAIgldO-E` |
+| `p1_11_crawler_track` | 100,000 | 8K | 17,384,796 | `1OEkZzedZKvJVtJnZVqJZj6hoYP0H51BK` |
+| `p4_05_stone_spear` | 50,000 | 4K | 7,725,596 | `1lE_S2g4TybsUBZo18c0nO3Ny4NWyM5fX` |
+| `p1_14_transformer_a` | 80,000 | 4K | 9,669,804 | `1sX7Njd2cwB8oUxGgC7A9DXsPQFXfjAEd` |
+| `p3_10_radiator_panel` | 80,000 | 4K | 14,521,132 | `1rMYuQ_I-iOyl6_LpkDDNqKT-wwKe55vn` |
+
+`p4_05_stone_spear` は `reuse`→`done`（旧流用 GLB は 3 本癒着のため廃止。ギャラリーの REUSE 対応表からも除外）。
+
+### 削除候補の旧 Drive File ID（手動整理用・自動削除なし）
+
+- `p1_07_hammerhead_crane`: `1oCihCX_zpQlxObUjQTursjOigrnkF004`
+- `p1_08_swing_arm_crew`: `1-NNW_5-oOChI1oatOXTHcfmPrM34a5xv`
+- `p1_10_mlp_side_deck`: `1w3KdteCui9cEDoIMdxiQs8eryCVz3tUR`
+- `p1_11_crawler_track`: `1T61kank3YZn1IqDV1IeO0r91NOjmxx4I`
+- `p1_14_transformer_a`: `1-wT2JxDJLUW-SGfcy3_YPqIiSh2gCr_H`
+- `p3_10_radiator_panel`: `1_0OwfYDQd9AHLpT-U4-psLbsx1N6apvu`
+- `p1_08_swing_arm_crew` 前回残りの重複コピー: `13zYk1Gv9a4DfLzqxOfISUGklOMVIsH3M`
+
+旧ローカル FBX は `tools/previs_onecut/assets/tripo_v2/_retake_backup/`（Git 対象外）。比較シートは `v2_gallery_models/_f3d_check/retake_v2/retake_compare.jpg`（Git 対象外）。

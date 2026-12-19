@@ -595,21 +595,21 @@ opening:
       reference_images: ["docs/opening-previs/tripo-refs/v2/p1_06_rcs_pod_ref.jpg"]
     - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_07_hammerhead_crane.fbx"
       storage: "drive"
-      sha256: "5b8c86cecd0df3d6455c2995aa240d818a63af316f7096339c265e696c200c9b"
-      drive_id: "1oCihCX_zpQlxObUjQTursjOigrnkF004"
+      sha256: "28497fd28c791748061d2df9c6eee65519b0623dd5f0f6c22b2c8d952eb74973"
+      drive_id: "1Ix3QFkU10g1NsEoJa-w_SO76CzGB71_t"
       drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
-      bytes: 18041580
-      tripo_model_id: "01a289c9-1fe2-7a22-b632-decc98d668aa"
-      tripo_task_id: "01a289ca-330b-7712-84c6-79f3e5965b60"
+      bytes: 17290028
+      tripo_model_id: "01a28d78-d6b1-79b0-9798-5163d398eba3"
+      tripo_task_id: "01a28d79-3084-7664-8d09-69b34d96dc49"
       reference_images: ["docs/opening-previs/tripo-refs/v2/p1_07_hammerhead_crane_ref.jpg"]
     - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_08_swing_arm_crew.fbx"
       storage: "drive"
-      sha256: "1039893dd9415843ac03337db4ebe9172c6bd764adb5dfb638229b8101f5514a"
-      drive_id: "1-NNW_5-oOChI1oatOXTHcfmPrM34a5xv"
+      sha256: "5867fe47fb29d5fe806d7413f636e6bb1ce49cb96e053d197a54e98f9b8fa7d3"
+      drive_id: "1u1UeXcRRziIEUrya2XYlvnyTcC8XZb9L"
       drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
-      bytes: 7829292
-      tripo_model_id: "01a289cb-3581-7837-94ab-bb4f71ffae9f"
-      tripo_task_id: "01a289cb-9b59-7ba2-a17e-580c30c97252"
+      bytes: 12353004
+      tripo_model_id: "01a28d78-7738-7015-a821-83650a368e5e"
+      tripo_task_id: "01a28d78-99f2-77dd-aa3d-5d53356c8d92"
       reference_images: ["docs/opening-previs/tripo-refs/v2/p1_08_swing_arm_crew_ref.jpg"]
     - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_09_swing_arm_fuel.fbx"
       storage: "drive"
@@ -622,21 +622,21 @@ opening:
       reference_images: ["docs/opening-previs/tripo-refs/v2/p1_09_swing_arm_fuel_ref.jpg"]
     - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_10_mlp_side_deck.fbx"
       storage: "drive"
-      sha256: "25b56b23bf34ae88752ce0f993ba7c5ee289fa91a483b1b229b861e37d735cf5"
-      drive_id: "1w3KdteCui9cEDoIMdxiQs8eryCVz3tUR"
+      sha256: "3f734e6e92bd511d827fd5d902493629b661ba750e1612f17af1f2bea405d2ba"
+      drive_id: "1B5QCjOuEUgiafsqynFO9QNcSAIgldO-E"
       drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
-      bytes: 12466524
-      tripo_model_id: "01a289c9-a206-781d-b31e-49d52ce966ea"
-      tripo_task_id: "01a289ca-350d-7939-aea8-48e3437f156a"
+      bytes: 10671612
+      tripo_model_id: "01a28d78-c988-742b-9ef3-5a3dcf657ada"
+      tripo_task_id: "01a28d79-322a-789f-86e7-9e620801982e"
       reference_images: ["docs/opening-previs/tripo-refs/v2/p1_10_mlp_side_deck_ref.jpg"]
     - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_11_crawler_track.fbx"
       storage: "drive"
-      sha256: "d408de1525f9186ab05d9e50c11919cd09c694e4d9f28c362b30b9a311eee2af"
-      drive_id: "1T61kank3YZn1IqDV1IeO0r91NOjmxx4I"
+      sha256: "ee191bbd96301a74e07bac61cf1c81338eb5ecee32ec034655d1b233e1578699"
+      drive_id: "1OEkZzedZKvJVtJnZVqJZj6hoYP0H51BK"
       drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
-      bytes: 18510748
-      tripo_model_id: "01a289c9-97d0-7e50-818b-292e23fccf58"
-      tripo_task_id: "01a289ca-36b6-7a74-9e48-8767d5f13801"
+      bytes: 17384796
+      tripo_model_id: "01a28d7c-1a4c-7bb3-aeab-53304140fdbf"
+      tripo_task_id: "01a28d7c-42ee-7dbf-a8a1-6f54abab7f99"
       reference_images: ["docs/opening-previs/tripo-refs/v2/p1_11_crawler_track_ref.jpg"]
     - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_12_pad_rail_tray.fbx"
       storage: "drive"
@@ -658,12 +658,12 @@ opening:
       reference_images: ["docs/opening-previs/tripo-refs/v2/p1_13_pipe_rack_valves_ref.jpg"]
     - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_14_transformer_a.fbx"
       storage: "drive"
-      sha256: "dc6866c79820d8ca9dd2715a2327bcb83e40ae7470d60ca491a2b5b2f793570d"
-      drive_id: "1-wT2JxDJLUW-SGfcy3_YPqIiSh2gCr_H"
+      sha256: "6406cb871b65d232e5a2333546e7fdcafb5b4e1a20d85bab1ab6e47c6d07abdb"
+      drive_id: "1sX7Njd2cwB8oUxGgC7A9DXsPQFXfjAEd"
       drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
-      bytes: 3266364
-      tripo_model_id: "01a28c64-4f56-7b37-a4cd-a1278224e943"
-      tripo_task_id: "01a28c64-df3a-7a44-a2b7-023354a58a94"
+      bytes: 9669804
+      tripo_model_id: "01a28d7e-462b-72f5-8495-086dac53321b"
+      tripo_task_id: "01a28d7e-61fc-7b34-99a4-a1a39cf927bc"
       reference_images: ["docs/opening-previs/tripo-refs/v2/p1_14_transformer_a_ref.jpg"]
     - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_15_control_box_b.fbx"
       storage: "drive"
@@ -818,6 +818,15 @@ opening:
       drive_id: "1eayqXfL0Rb58HInoPbCaWdslNlbVrCOH"
       drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
       reference_images: ["docs/opening-previs/tripo-refs/batch_c_props/prop_prehistoric_spear_2view.png"]
+    - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_05_stone_spear.fbx"
+      storage: "drive"
+      sha256: "f158fb00d1c2fea2bc92d1404c6e9698b5f0f568dadb1707c585cdce87b40aa0"
+      drive_id: "1lE_S2g4TybsUBZo18c0nO3Ny4NWyM5fX"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 7725596
+      tripo_model_id: "01a28d79-fe82-7619-9919-ad05706f407a"
+      tripo_task_id: "01a28d7b-4437-7aff-acfa-ca20fa6e067b"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p4_05_stone_spear_ref.jpg"]
     - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_06a_stone_axe.fbx"
       storage: "drive"
       sha256: "c861680ec086bec17ae41ac835d0d98721a615f3e2a4fa6768cac44b37461a7c"
@@ -1063,12 +1072,12 @@ opening:
       reference_images: ["docs/opening-previs/tripo-refs/v2/p3_09_solar_wing_ref.jpg"]
     - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_10_radiator_panel.fbx"
       storage: "drive"
-      sha256: "75fe8cdd88a660795cc1ec6c36dda48ef894c102289fe97526b4256abfcdedd3"
-      drive_id: "1_0OwfYDQd9AHLpT-U4-psLbsx1N6apvu"
+      sha256: "6990b3a382c9d40acab4df322d8317946e5da90b0e9ca964374fd77c9cfe13d4"
+      drive_id: "1rMYuQ_I-iOyl6_LpkDDNqKT-wwKe55vn"
       drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
-      bytes: 4799116
-      tripo_model_id: "01a28cf0-82ad-780f-840c-be1479470cc9"
-      tripo_task_id: "01a28cf0-9f70-7da8-8ac9-21f1070de595"
+      bytes: 14521132
+      tripo_model_id: "01a28d7a-1d63-7ba6-98bc-deb28a2806c8"
+      tripo_task_id: "01a28d7b-4640-7748-be02-a18daf06ab91"
       reference_images: ["docs/opening-previs/tripo-refs/v2/p3_10_radiator_panel_ref.jpg"]
     - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_11_propellant_tank_a.fbx"
       storage: "drive"
@@ -1652,7 +1661,7 @@ reference_images:
     sha256: "148a619d3f8437b608b49b711f7c1c9ef143510bb7dfd0aa6753d795d0ba6b8e"
     bytes: 494028
     models: ["p1_14_transformer_a.fbx"]
-    note: "v5 Phase 1 高圧変圧器ボックスA（Tripo v2 2K PBR）"
+    note: "v5 Phase 1 高圧変圧器ボックスA（Tripo v2 4K PBR・HD v3.5 リテイク）"
   - image: "docs/opening-previs/tripo-refs/v2/p1_15_control_box_b_ref.jpg"
     sha256: "3c255071820eca7a1e13b25a447b5fc44e94732a5c1b0386122d4a3f0ff864fa"
     bytes: 412309
@@ -1872,7 +1881,7 @@ reference_images:
     sha256: "c679eab7c73d66a09576f909d959748aa3a62e4a06c7dc9b1b2416ae4621168d"
     bytes: 509205
     models: ["p3_10_radiator_panel.fbx"]
-    note: "v5 Phase 3 放熱ラジエーターパネル＆支持アーム（Tripo v2 2K PBR）"
+    note: "v5 Phase 3 放熱ラジエーターパネル＆支持アーム（Tripo v2 4K PBR・HD v3.5 リテイク）"
   - image: "docs/opening-previs/tripo-refs/v2/p3_11_propellant_tank_a_ref.jpg"
     sha256: "805781754eef2fd095f6565f9bd84a9155ff2858d8ae2f5b2eed1c2741f3654e"
     bytes: 585905
@@ -1941,8 +1950,8 @@ reference_images:
   - image: "docs/opening-previs/tripo-refs/v2/p4_05_stone_spear_ref.jpg"
     sha256: "b37eeeb52d9aedfca7bbc26e891e0f23214f9f5c1041280595865b2ec03bd1f7"
     bytes: 274937
-    models: []
-    note: "v5 Phase 4 石槍（フリント穂先＋木柄＋革紐）（Tripo v2 2K PBR）"
+    models: ["p4_05_stone_spear.fbx"]
+    note: "v5 Phase 4 石槍（フリント穂先＋木柄＋革紐）（Tripo v2 4K PBR・HD v3.5 新規3D化）"
   - image: "docs/opening-previs/tripo-refs/v2/p4_06a_stone_axe_ref.jpg"
     sha256: "1b6fc2940bead8c0102f6914436d0529800d3caed85110748780f9bb252c8126"
     bytes: 165445

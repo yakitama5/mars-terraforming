@@ -77,3 +77,4 @@ v4 の方針は[置き換えた判断](decisions.md#v5-採用で置き換えた�
 
 - Scene 1〜4 は採用済み（Scene 4 は 18 だけを作り直す）。Scene 5・6 は v5 に合わせて作り直す。Scene 8 にあたる 26〜31 の映像化は未確定。[シーン一覧](scenes/README.md)
 - [過去の進捗](https://github.com/yakitama5/mars-terraforming/blob/02672d3/docs/opening-previs/TASKS.md)
+- [x] **FBX 7件リテイク（2026-12-19）**: 一次検品（[f3d_qa_report.md](tripo-refs/v2/f3d_qa_report.md)）と目視の結果を受け、`p1_07`（8K/10万面）・`p1_08`（4K/10万面）・`p1_10`（4K/10万面）・`p1_11`（8K/10万面）・`p4_05`（4K/5万面・`reuse`→`done`）・`p1_14`（4K/8万面）・`p3_10`（4K/8万面）を HD v3.5 `detailed`・単体参照画像で作り直した。いずれも `face_limit` 上限エラーなし（指定値のまま）。FBX は PBR 4 マップ埋め込みを確認し、Drive `tripo_v2` へ新規アップロード、`tripo_state.json`・CSV・`models.yaml`・`references.tsv`・ギャラリーを更新。**`done` 70 / `reuse` 10 / 計 80 件**。旧ローカル FBX は `tripo_v2/_retake_backup/`（Git 対象外）に退避。旧 Drive ファイルは自動削除せず、旧 File ID 一覧を [decisions.md](tripo-refs/v2/decisions.md) に残した（手動整理待ち）。未実施: Blender への実読込確認、各メッシュ工程のプレビュー目視（最終 f3d 比較のみ実施）。

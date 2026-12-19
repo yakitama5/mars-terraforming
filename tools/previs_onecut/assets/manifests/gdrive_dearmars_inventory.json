@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T07:55:35+00:00",
+ "generated_at": "2026-12-19T08:53:48+00:00",
  "source": "gdrive CLI v3 (read-only: files list / files info)",
  "roots": {
   "DearMarsPrevis": {
@@ -50,6 +50,97 @@
      "created": "2026-12-18 22:58:04",
      "modified": "2026-12-18 22:58:04",
      "web_url": "https://drive.google.com/drive/folders/1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+    },
+    {
+     "id": "1sX7Njd2cwB8oUxGgC7A9DXsPQFXfjAEd",
+     "name": "p1_14_transformer_a.fbx",
+     "rel_path": "tripo_v2/p1_14_transformer_a.fbx",
+     "is_folder": false,
+     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+     "mime": "application/octet-stream",
+     "ext": "fbx",
+     "size_bytes": 9669804,
+     "created": "2026-12-19 17:51:02",
+     "modified": "2026-12-19 17:51:02",
+     "web_url": "https://drive.google.com/file/d/1sX7Njd2cwB8oUxGgC7A9DXsPQFXfjAEd/view?usp=drivesdk"
+    },
+    {
+     "id": "1OEkZzedZKvJVtJnZVqJZj6hoYP0H51BK",
+     "name": "p1_11_crawler_track.fbx",
+     "rel_path": "tripo_v2/p1_11_crawler_track.fbx",
+     "is_folder": false,
+     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+     "mime": "application/octet-stream",
+     "ext": "fbx",
+     "size_bytes": 17384796,
+     "created": "2026-12-19 17:48:24",
+     "modified": "2026-12-19 17:48:24",
+     "web_url": "https://drive.google.com/file/d/1OEkZzedZKvJVtJnZVqJZj6hoYP0H51BK/view?usp=drivesdk"
+    },
+    {
+     "id": "1rMYuQ_I-iOyl6_LpkDDNqKT-wwKe55vn",
+     "name": "p3_10_radiator_panel.fbx",
+     "rel_path": "tripo_v2/p3_10_radiator_panel.fbx",
+     "is_folder": false,
+     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+     "mime": "application/octet-stream",
+     "ext": "fbx",
+     "size_bytes": 14521132,
+     "created": "2026-12-19 17:47:33",
+     "modified": "2026-12-19 17:47:33",
+     "web_url": "https://drive.google.com/file/d/1rMYuQ_I-iOyl6_LpkDDNqKT-wwKe55vn/view?usp=drivesdk"
+    },
+    {
+     "id": "1lE_S2g4TybsUBZo18c0nO3Ny4NWyM5fX",
+     "name": "p4_05_stone_spear.fbx",
+     "rel_path": "tripo_v2/p4_05_stone_spear.fbx",
+     "is_folder": false,
+     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+     "mime": "application/octet-stream",
+     "ext": "fbx",
+     "size_bytes": 7725596,
+     "created": "2026-12-19 17:47:30",
+     "modified": "2026-12-19 17:47:30",
+     "web_url": "https://drive.google.com/file/d/1lE_S2g4TybsUBZo18c0nO3Ny4NWyM5fX/view?usp=drivesdk"
+    },
+    {
+     "id": "1B5QCjOuEUgiafsqynFO9QNcSAIgldO-E",
+     "name": "p1_10_mlp_side_deck.fbx",
+     "rel_path": "tripo_v2/p1_10_mlp_side_deck.fbx",
+     "is_folder": false,
+     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+     "mime": "application/octet-stream",
+     "ext": "fbx",
+     "size_bytes": 10671612,
+     "created": "2026-12-19 17:46:25",
+     "modified": "2026-12-19 17:46:25",
+     "web_url": "https://drive.google.com/file/d/1B5QCjOuEUgiafsqynFO9QNcSAIgldO-E/view?usp=drivesdk"
+    },
+    {
+     "id": "1u1UeXcRRziIEUrya2XYlvnyTcC8XZb9L",
+     "name": "p1_08_swing_arm_crew.fbx",
+     "rel_path": "tripo_v2/p1_08_swing_arm_crew.fbx",
+     "is_folder": false,
+     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+     "mime": "application/octet-stream",
+     "ext": "fbx",
+     "size_bytes": 12353004,
+     "created": "2026-12-19 17:46:22",
+     "modified": "2026-12-19 17:46:22",
+     "web_url": "https://drive.google.com/file/d/1u1UeXcRRziIEUrya2XYlvnyTcC8XZb9L/view?usp=drivesdk"
+    },
+    {
+     "id": "1Ix3QFkU10g1NsEoJa-w_SO76CzGB71_t",
+     "name": "p1_07_hammerhead_crane.fbx",
+     "rel_path": "tripo_v2/p1_07_hammerhead_crane.fbx",
+     "is_folder": false,
+     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
+     "mime": "application/octet-stream",
+     "ext": "fbx",
+     "size_bytes": 17290028,
+     "created": "2026-12-19 17:46:19",
+     "modified": "2026-12-19 17:46:19",
+     "web_url": "https://drive.google.com/file/d/1Ix3QFkU10g1NsEoJa-w_SO76CzGB71_t/view?usp=drivesdk"
     },
     {
      "id": "1tjSabteiFLdSQ0tU4m4cPYYKDZm8b94W",

@@ -111,14 +111,14 @@
 | [p1_04_service_module.fbx](https://drive.google.com/file/d/1_04N2A1V1BFabQt2wS47GoN11yD6VsXT/view) | Drive | — |
 | [p1_05_cable_tunnel.fbx](https://drive.google.com/file/d/1xngKZb10ayn8q0zj4505vZMy-55O8UnI/view) | Drive | — |
 | [p1_06_rcs_pod.fbx](https://drive.google.com/file/d/1xs9jeE9aLnDlAFZqZ58Okp2kVwc3AmXT/view) | Drive | — |
-| [p1_07_hammerhead_crane.fbx](https://drive.google.com/file/d/1oCihCX_zpQlxObUjQTursjOigrnkF004/view) | Drive | — |
-| [p1_08_swing_arm_crew.fbx](https://drive.google.com/file/d/1-NNW_5-oOChI1oatOXTHcfmPrM34a5xv/view) | Drive | — |
+| [p1_07_hammerhead_crane.fbx](https://drive.google.com/file/d/1Ix3QFkU10g1NsEoJa-w_SO76CzGB71_t/view) | Drive | — |
+| [p1_08_swing_arm_crew.fbx](https://drive.google.com/file/d/1u1UeXcRRziIEUrya2XYlvnyTcC8XZb9L/view) | Drive | — |
 | [p1_09_swing_arm_fuel.fbx](https://drive.google.com/file/d/1nNe8eJ-3y8PoyuKNajN2X8FkSyougGbD/view) | Drive | — |
-| [p1_10_mlp_side_deck.fbx](https://drive.google.com/file/d/1w3KdteCui9cEDoIMdxiQs8eryCVz3tUR/view) | Drive | — |
-| [p1_11_crawler_track.fbx](https://drive.google.com/file/d/1T61kank3YZn1IqDV1IeO0r91NOjmxx4I/view) | Drive | — |
+| [p1_10_mlp_side_deck.fbx](https://drive.google.com/file/d/1B5QCjOuEUgiafsqynFO9QNcSAIgldO-E/view) | Drive | — |
+| [p1_11_crawler_track.fbx](https://drive.google.com/file/d/1OEkZzedZKvJVtJnZVqJZj6hoYP0H51BK/view) | Drive | — |
 | [p1_12_pad_rail_tray.fbx](https://drive.google.com/file/d/18lEYdS4h10hq9_5gdvwszrsL1EypQfI-/view) | Drive | — |
 | [p1_13_pipe_rack_valves.fbx](https://drive.google.com/file/d/1LFMXo1gdDEWG3Nc51AbjrGoXbthxXDCj/view) | Drive | — |
-| [p1_14_transformer_a.fbx](https://drive.google.com/file/d/1-wT2JxDJLUW-SGfcy3_YPqIiSh2gCr_H/view) | Drive | — |
+| [p1_14_transformer_a.fbx](https://drive.google.com/file/d/1sX7Njd2cwB8oUxGgC7A9DXsPQFXfjAEd/view) | Drive | — |
 | [p1_15_control_box_b.fbx](https://drive.google.com/file/d/1DreeJBIZx4s4Qk9jIgZRwgA_JGV0jaAe/view) | Drive | — |
 | [p1_16_lightning_mast.fbx](https://drive.google.com/file/d/19LtskG9cGopJfg1yfdpcxMW5iLwoDq-J/view) | Drive | — |
 | [p1_17_water_tower.fbx](https://drive.google.com/file/d/1DU8zl9gVvN-HXNuAEG82cD0RnA8-86iE/view) | Drive | — |
@@ -128,7 +128,7 @@
 | [p1_21_nasa_pickup.fbx](https://drive.google.com/file/d/1bkUGBJAN5ob6Qs87Mf-Z9xVNFxXf4soQ/view) | Drive | — |
 | [p1_22_guardrail_fence.fbx](https://drive.google.com/file/d/1OtBSfk9dBgP0BPmYHmwUDACcGIOu-DFH/view) | Drive | — |
 
-### 狩猟・古代（23件）
+### 狩猟・古代（24件）
 
 | ファイル | 保管先 | 加工後 |
 | --- | --- | --- |
@@ -147,6 +147,7 @@
 | [char_hunter_c.glb](https://drive.google.com/file/d/1dOq6OJT4t0k4-eMYofzN3O-O-wPRm8cz/view) | Drive | — |
 | [char_mammoth.glb](https://drive.google.com/file/d/1CpavZhRMfZhlenZPorjCdyV-2uk98zhT/view) | Drive | — |
 | [prop_prehistoric_spear.glb](https://drive.google.com/file/d/1eayqXfL0Rb58HInoPbCaWdslNlbVrCOH/view) | Drive | — |
+| [p4_05_stone_spear.fbx](https://drive.google.com/file/d/1lE_S2g4TybsUBZo18c0nO3Ny4NWyM5fX/view) | Drive | — |
 | [p4_06a_stone_axe.fbx](https://drive.google.com/file/d/1gxj9h-4JUFy381apT_2ybQN0dEnY8Yeq/view) | Drive | — |
 | [p4_06b_leather_pouch.fbx](https://drive.google.com/file/d/1qJqKToLj3Ov1EK-Y6jTbyVmXaUKUzLZi/view) | Drive | — |
 | [p4_07_acacia_tree_a.fbx](https://drive.google.com/file/d/14QmJo-dyRWZ2O2wxihd924U3QwK7JOHW/view) | Drive | — |
@@ -185,7 +186,7 @@
 | [p3_07_docking_ring.fbx](https://drive.google.com/file/d/19JRvN8U6nTyHn9zaf62whUdsXL2OM4xx/view) | Drive | — |
 | [p3_08_truss_backbone.fbx](https://drive.google.com/file/d/1kSVJ7b-_DLyTSO14ODdv05D_xzMtSXll/view) | Drive | — |
 | [p3_09_solar_wing.fbx](https://drive.google.com/file/d/1cGoCEVWwBGqC7Af4RQtEauWHIIIgBV7R/view) | Drive | — |
-| [p3_10_radiator_panel.fbx](https://drive.google.com/file/d/1_0OwfYDQd9AHLpT-U4-psLbsx1N6apvu/view) | Drive | — |
+| [p3_10_radiator_panel.fbx](https://drive.google.com/file/d/1rMYuQ_I-iOyl6_LpkDDNqKT-wwKe55vn/view) | Drive | — |
 | [p3_11_propellant_tank_a.fbx](https://drive.google.com/file/d/1dQTlzksRPP5ii7pt4YyY29lRAY0iss9R/view) | Drive | — |
 | [p3_12_propellant_tank_b.fbx](https://drive.google.com/file/d/1jF4Qz4tydLhZ_2-41vUD3uO6rIGFr1cs/view) | Drive | — |
 | [p3_13_aft_gold_foil_ring.fbx](https://drive.google.com/file/d/1mRhbUeHbPDeacxVXsieewONoBuIj4Oqf/view) | Drive | — |
@@ -303,7 +304,7 @@ Tripo に入力した参照画像（110件）。対応は [references.tsv](../op
 | [p1_11_crawler_track_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_11_crawler_track_ref.jpg) | v5 Phase 1 クローラー・トランスポーター 履帯ユニット（Tripo v2 8K PBR） | p1_11_crawler_track.fbx |
 | [p1_12_pad_rail_tray_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_12_pad_rail_tray_ref.jpg) | v5 Phase 1 発射台レール＆ケーブルトレイ（Tripo v2 2K PBR） | p1_12_pad_rail_tray.fbx |
 | [p1_13_pipe_rack_valves_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_13_pipe_rack_valves_ref.jpg) | v5 Phase 1 大型配管ラック＆バルブ群（Tripo v2 2K PBR） | p1_13_pipe_rack_valves.fbx |
-| [p1_14_transformer_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_14_transformer_a_ref.jpg) | v5 Phase 1 高圧変圧器ボックスA（Tripo v2 2K PBR） | p1_14_transformer_a.fbx |
+| [p1_14_transformer_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_14_transformer_a_ref.jpg) | v5 Phase 1 高圧変圧器ボックスA（Tripo v2 4K PBR・HD v3.5 リテイク） | p1_14_transformer_a.fbx |
 | [p1_15_control_box_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_15_control_box_b_ref.jpg) | v5 Phase 1 発射場制御盤ボックスB（Tripo v2 2K PBR） | p1_15_control_box_b.fbx |
 | [p1_16_lightning_mast_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_16_lightning_mast_ref.jpg) | v5 Phase 1 避雷塔（ライトニングマスト）（Tripo v2 2K PBR） | p1_16_lightning_mast.fbx |
 | [p1_17_water_tower_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p1_17_water_tower_ref.jpg) | v5 Phase 1 発射場 給水塔（Tripo v2 2K PBR） | p1_17_water_tower.fbx |
@@ -347,7 +348,7 @@ Tripo に入力した参照画像（110件）。対応は [references.tsv](../op
 | [p3_07_docking_ring_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_07_docking_ring_ref.jpg) | v5 Phase 3 エアロック＆ドッキングリング接続部（Tripo v2 4K PBR） | p3_07_docking_ring.fbx |
 | [p3_08_truss_backbone_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_08_truss_backbone_ref.jpg) | v5 Phase 3 中央トラス構造フレーム（バックボーン）（Tripo v2 4K PBR） | p3_08_truss_backbone.fbx |
 | [p3_09_solar_wing_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_09_solar_wing_ref.jpg) | v5 Phase 3 大型展開式ソーラーパネルアレイ（1翼）（Tripo v2 4K PBR） | p3_09_solar_wing.fbx |
-| [p3_10_radiator_panel_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_10_radiator_panel_ref.jpg) | v5 Phase 3 放熱ラジエーターパネル＆支持アーム（Tripo v2 2K PBR） | p3_10_radiator_panel.fbx |
+| [p3_10_radiator_panel_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_10_radiator_panel_ref.jpg) | v5 Phase 3 放熱ラジエーターパネル＆支持アーム（Tripo v2 4K PBR・HD v3.5 リテイク） | p3_10_radiator_panel.fbx |
 | [p3_11_propellant_tank_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_11_propellant_tank_a_ref.jpg) | v5 Phase 3 外部推進剤タンククラスタ（球形＋配管）（Tripo v2 4K PBR） | p3_11_propellant_tank_a.fbx |
 | [p3_12_propellant_tank_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_12_propellant_tank_b_ref.jpg) | v5 Phase 3 外部推進剤タンククラスタ（円筒＋枠）（Tripo v2 4K PBR） | p3_12_propellant_tank_b.fbx |
 | [p3_13_aft_gold_foil_ring_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p3_13_aft_gold_foil_ring_ref.jpg) | v5 Phase 3 後部推進セクション 断熱金箔リング＆マウント（Tripo v2 8K PBR） | p3_13_aft_gold_foil_ring.fbx |
@@ -361,7 +362,7 @@ Tripo に入力した参照画像（110件）。対応は [references.tsv](../op
 | [p4_02_hunter_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_02_hunter_a_ref.jpg) | v5 Phase 4 原始人ハンターA（毛皮装備・槍持ち用）（Tripo v2 4K PBR） | — |
 | [p4_03_hunter_b_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_03_hunter_b_ref.jpg) | v5 Phase 4 原始人ハンターB（別髪型・毛皮装備）（Tripo v2 4K PBR） | — |
 | [p4_04_hunter_c_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_04_hunter_c_ref.jpg) | v5 Phase 4 原始人ハンターC（軽量装備・走者）（Tripo v2 4K PBR） | — |
-| [p4_05_stone_spear_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_05_stone_spear_ref.jpg) | v5 Phase 4 石槍（フリント穂先＋木柄＋革紐）（Tripo v2 2K PBR） | — |
+| [p4_05_stone_spear_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_05_stone_spear_ref.jpg) | v5 Phase 4 石槍（フリント穂先＋木柄＋革紐）（Tripo v2 4K PBR・HD v3.5 新規3D化） | p4_05_stone_spear.fbx |
 | [p4_06a_stone_axe_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_06a_stone_axe_ref.jpg) | v5 Phase 4 石斧（p4_06 を分割。Tripo v2 2K PBR） | p4_06a_stone_axe.fbx |
 | [p4_06b_leather_pouch_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_06b_leather_pouch_ref.jpg) | v5 Phase 4 革の小袋（p4_06 を分割。Tripo v2 2K PBR） | p4_06b_leather_pouch.fbx |
 | [p4_07_acacia_tree_a_ref.jpg](../../docs/opening-previs/tripo-refs/v2/p4_07_acacia_tree_a_ref.jpg) | v5 Phase 4 サバンナのアカシアの木A（傘状樹冠）（Tripo v2 2K PBR） | p4_07_acacia_tree_a.fbx |

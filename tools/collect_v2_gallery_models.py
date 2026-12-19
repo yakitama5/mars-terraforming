@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ギャラリー全80件（done 69 + reuse 11）の3Dモデルを1フォルダにシンボリックリンクで集約する。
+"""ギャラリー全80件（done 70 + reuse 10）の3Dモデルを1フォルダにシンボリックリンクで集約する。
 
 出力先 tools/previs_onecut/assets/v2_gallery_models/ は Git 管理外。実行の度に作り直す。
 元ファイルの移動・削除、Drive・Tripo へのアクセスは行わない。標準ライブラリのみ。
@@ -30,7 +30,6 @@ REUSE = {
     "p4_02_hunter_a": ("tripo_blender/char_hunter_a.glb", "唯一の候補"),
     "p4_03_hunter_b": ("tripo_blender/char_hunter_b.glb", "本体（run_inplaceはアニメのみ）"),
     "p4_04_hunter_c": ("tripo_blender/char_hunter_c.glb", "唯一の候補"),
-    "p4_05_stone_spear": ("tripo_blender/prop_prehistoric_spear.glb", "唯一の候補"),
 }
 
 
@@ -41,8 +40,14 @@ def fmt(n: int) -> str:
 def main() -> int:
     rows = list(csv.DictReader(MASTER.open(encoding="utf-8", newline="")))
     if OUT.exists():
-        shutil.rmtree(OUT)  # リンクのみ。実体には触れない
-    OUT.mkdir(parents=True)
+        for child in OUT.iterdir():  # リンクのみ。実体と `_` 始まりの作業フォルダには触れない
+            if child.name.startswith('_'):
+                continue
+            if child.is_dir() and not child.is_symlink():
+                shutil.rmtree(child)
+            else:
+                child.unlink()
+    OUT.mkdir(parents=True, exist_ok=True)
     v2 = {p.stem: p for p in V2.rglob("*.fbx")}
     lines, missing, broken = [], [], []
     n = {"done": 0, "reuse": 0}
