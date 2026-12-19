@@ -104,3 +104,10 @@ v4 の方針は[置き換えた判断](decisions.md#v5-採用で置き換えた�
 - 独立検品は Cycles 960×540 40 spp が3回目、EEVEE 854×480 12fps が初回で全4カット合格。ユーザー採用は別。L4切断後、Drive経由で Tesla T4 OptiX、Blender 5.3.1 Cycles 64 spp。全264枚と進捗ログを [Drive](https://drive.google.com/drive/folders/1bCWneYtMgknBOSeDaREf6thOlWX8Lo5w) に保存。MP4のSHA一致、全コマ復号・代表画確認、VM停止済み。
 - 出力基点は `tools/previs_onecut/assets/v2_gallery_models/_pipeline_runs/`（Git対象外）。`scene01/` に `keyframes_iter_3.png`、`scene01_480p12_iter_1.mp4`、`motion_metrics_iter_1.json`、`review_log.json`、`scene01_720p24_final.mp4`、`handoff.json`。終端は36.5mm、AgX Medium High Contrast。次はScene 2の発光開始と照合。
 - `bash tools/check.sh` 合格（Flutter 711件）。旧版SHAリストの91件はローカルに無く照合不可。今回のパックは再読込で未格納画像なし。遮蔽部全接触、VM消失後の途中再開、iOS実機は未検証。
+
+### Scene 2 v2（05〜10）試写合格・本番認証待ち
+
+- v2マンモス・狩人3人・槍・木・岩と旧版の走路を使用。Tripo生成の走りは20f以降に両足が止まるため、胸の前傾を既存走行に重ねた。`assets/motion_cache/scene02_p4_02_run.fbx`、同03・04を保存。以降はキャッシュを使う。
+- 静止画5回目5/5、動画2回目6/6。岩・脚の裂け・鼻・槍と草の重なり、二重の太陽、急回転を修正。全318枚の復号とPTS・636原画の数値検査済み。等速目視と別角度の全接地実測は未実施。前作とのカメラ行列・レンズ差0。ゲーム変更なし、`bash tools/check.sh` 合格、iOS未実施。
+- `_pipeline_runs/scene02/` の `keyframes_iter_5.png`、`scene02_480p12_iter_2.mp4`、`motion_metrics_iter_2.json`、`review_log.json`、`handoff.json` を参照。画像52・VDB5・外部参照0。[本番一式](https://drive.google.com/drive/folders/1pywY3InCmyBrZFxqn8GrX104PdV0Nbic) はgdriveで読み戻しSHA一致。共通の公式配布はRenderWork/_cacheに保存。
+- **NEEDS_HUMAN**。L4のDrive接続が2回失敗しVM停止。本人認証後に `colab_bundle/run_cell.py` を1セルで実行、720p24の636枚と完成MP4を確認・回収する。Scene 3への接続は試写とパック済みの終端を基準にする。
