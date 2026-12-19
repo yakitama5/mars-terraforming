@@ -125,3 +125,10 @@ v4 の方針は[置き換えた判断](decisions.md#v5-採用で置き換えた�
 - [Drive本番一式](https://drive.google.com/drive/folders/1wZQH52NuDp4K2IEU4KJsbwwQYQqN6rKK) はSHA一致、パック画像82、外部依存0。
 - 検査記録は `_pipeline_runs/scene04/` の `review_log.json`、`motion_metrics_iter_4.json`、`handoff.json`。`bash tools/check.sh` 合格。iOS実機は対象外。次の接続条件は「Scene 5 は最終カメラ速度と各4mの段間、右の支持腕と機体の親子関係を継承」。
 - **NEEDS_HUMAN**。L4のDrive本人認証が2回とも未完了。VM停止済。再認証後にrun_cell.pyで描画して回収する。
+
+### Scene 5 v2
+
+- 19〜22。前作の段と右塔、v2機器、5基のノズルをキーフレーム制御。Tripo追加なし。噴流、放水、支持腕、灯具と終端の白を調整。静止画4回目4/4、動画4回目4/4。EEVEEで影バッファ警告と黄変があり、再描画照合で黄変を解消。全144枚と原画288コマの干渉を検査。試写の飛沫はやや粗い。
+- [Drive本番一式](https://drive.google.com/drive/folders/1amoUSHFxEP8G604AJdD3uHhbln0ViHqD) はSHA一致、パック画像69、外部依存0。本番の処理時間と白終端は未検証。
+- 検査記録は `_pipeline_runs/scene05/` の `review_log.json`、`motion_metrics_iter_4.json`、`handoff.json`。`bash tools/check.sh` 合格。iOS実機は対象外。次の接続条件は「Scene 6は試写f288の白から月面に移行。カメラは継承しない」。
+- **NEEDS_HUMAN**。L4のDrive本人認証が2回とも未完了。VM停止済。再認証後にrun_cell.pyで描画して回収する。

@@ -1,0 +1,338 @@
+{
+  "frame": 288,
+  "fps": 24,
+  "camera_world": [
+    [
+      -0.7193398475646973,
+      0.6946582198143005,
+      6.072895075703855e-08,
+      800.0
+    ],
+    [
+      0.6946582198143005,
+      0.719339907169342,
+      6.288669140985803e-08,
+      0.0
+    ],
+    [
+      2.804985603732874e-16,
+      8.742277657347586e-08,
+      -0.9999999403953552,
+      26.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "lens_mm": 36.0,
+  "sensor_mm": 36.0,
+  "color": [
+    "AgX",
+    "AgX - Medium High Contrast",
+    9.0
+  ],
+  "dof": {
+    "active": false,
+    "distance": 200.0,
+    "fstop": 16.0
+  },
+  "shutter": 0.03999999910593033,
+  "camera_position": [
+    800.0,
+    0.0,
+    26.0
+  ],
+  "camera_quaternion_wxyz": [
+    1.637457280878607e-08,
+    0.37460654973983765,
+    0.9271838665008545,
+    4.0528497891045845e-08
+  ],
+  "shift": [
+    0.0,
+    0.0
+  ],
+  "clip": [
+    0.029999999329447746,
+    25000.0
+  ],
+  "world_name": "S1_space",
+  "hull_z": 93.31967163085938,
+  "gaps": [
+    0.0,
+    0.0
+  ],
+  "arm_yaw": {
+    "Swing arm 88.0": -1.25,
+    "Swing arm 63.0": -1.25,
+    "Swing arm 36.0": -1.25
+  },
+  "ignition": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "whiteout": {
+    "hidden": false,
+    "position": [
+      800.0,
+      0.0,
+      28.0
+    ],
+    "scale": [
+      23.0,
+      23.0,
+      19.0
+    ],
+    "noise_offset": [
+      0.3199999928474426,
+      0.0,
+      -0.5400000214576721
+    ],
+    "density_gain": 0.4000000059604645,
+    "exposure": 9.0,
+    "glare_strength": 0.4000000059604645
+  },
+  "lights": {
+    "Pad_Sun_SunriseKey": {
+      "energy": 14.0,
+      "color": [
+        1.0,
+        0.5199999809265137,
+        0.18000000715255737
+      ]
+    },
+    "Pad_Sun_CobaltSkyFill": {
+      "energy": 0.41999998688697815,
+      "color": [
+        0.18000000715255737,
+        0.41999998688697815,
+        1.0
+      ]
+    },
+    "Pad_Sun_WarmBounce": {
+      "energy": 0.550000011920929,
+      "color": [
+        1.0,
+        0.7200000286102295,
+        0.41999998688697815
+      ]
+    }
+  },
+  "previous": {
+    "frame": 287,
+    "fps": 24,
+    "camera_world": [
+      [
+        -0.7193398475646973,
+        0.6946582198143005,
+        6.072895075703855e-08,
+        800.0
+      ],
+      [
+        0.6946582198143005,
+        0.719339907169342,
+        6.288669140985803e-08,
+        0.0
+      ],
+      [
+        2.804985603732874e-16,
+        8.742277657347586e-08,
+        -0.9999999403953552,
+        26.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "lens_mm": 36.0,
+    "sensor_mm": 36.0,
+    "color": [
+      "AgX",
+      "AgX - Medium High Contrast",
+      9.0
+    ],
+    "dof": {
+      "active": false,
+      "distance": 200.0,
+      "fstop": 16.0
+    },
+    "shutter": 0.03999999910593033,
+    "camera_position": [
+      800.0,
+      0.0,
+      26.0
+    ],
+    "camera_quaternion_wxyz": [
+      1.637457280878607e-08,
+      0.37460654973983765,
+      0.9271838665008545,
+      4.0528497891045845e-08
+    ],
+    "shift": [
+      0.0,
+      0.0
+    ],
+    "clip": [
+      0.029999999329447746,
+      25000.0
+    ],
+    "world_name": "S1_space",
+    "hull_z": 91.434814453125,
+    "gaps": [
+      0.0,
+      0.0
+    ],
+    "arm_yaw": {
+      "Swing arm 88.0": -1.25,
+      "Swing arm 63.0": -1.25,
+      "Swing arm 36.0": -1.25
+    },
+    "ignition": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "whiteout": {
+      "hidden": false,
+      "position": [
+        800.0,
+        0.0,
+        28.0
+      ],
+      "scale": [
+        23.0,
+        23.0,
+        19.0
+      ],
+      "noise_offset": [
+        0.31998831033706665,
+        0.0,
+        -0.5399802923202515
+      ],
+      "density_gain": 0.39171576499938965,
+      "exposure": 9.0,
+      "glare_strength": 0.4000000059604645
+    },
+    "lights": {
+      "Pad_Sun_SunriseKey": {
+        "energy": 14.0,
+        "color": [
+          1.0,
+          0.5199999809265137,
+          0.18000000715255737
+        ]
+      },
+      "Pad_Sun_CobaltSkyFill": {
+        "energy": 0.41999998688697815,
+        "color": [
+          0.18000000715255737,
+          0.41999998688697815,
+          1.0
+        ]
+      },
+      "Pad_Sun_WarmBounce": {
+        "energy": 0.550000011920929,
+        "color": [
+          1.0,
+          0.7200000286102295,
+          0.41999998688697815
+        ]
+      }
+    },
+    "preview_eevee_rgb": {
+      "mean": [
+        254.9199,
+        254.9199,
+        254.9199
+      ],
+      "minimum": 254,
+      "pct250": 100.0
+    }
+  },
+  "rates": {
+    "camera_mps": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rocket_mps": 45.236572265625
+  },
+  "preview_eevee_rgb": {
+    "mean": [
+      254.9199,
+      254.9199,
+      254.9199
+    ],
+    "minimum": 254,
+    "pct250": 100.0
+  },
+  "packed_sha256": "25228b9914054de5dec0508a38a1ef45c616ffe5d7e110f582ec57aeb1a5fabe",
+  "continuity": "Scene06の冒頭は同じ白で開始。轟音を切って無音へ移り、画面右下から月面を現す。カメラは天頂向きで停止。RGBはEEVEE試写の測定値で本番回収後に再照合する。",
+  "motion_cache": [],
+  "markers": {
+    "19 Assembly": 1,
+    "Radio cue": 69,
+    "20 Countdown 5": 73,
+    "4 Vent": 97,
+    "3 Floodlights": 121,
+    "2 Deluge": 145,
+    "1 Release": 169,
+    "21 Ignition 0": 193,
+    "Liftoff": 199,
+    "22 Underflight": 241,
+    "Silence": 287
+  },
+  "scene": "scene05",
+  "next": "scene06",
+  "modules": [
+    "scene5_v2",
+    "scene4_v2",
+    "scene5_state",
+    "v2_asset_loader"
+  ],
+  "NEEDS_HUMAN": [
+    "L4のDrive本人認証が2回とも未完了。VM停止済。再認証後にrun_cell.pyで描画して回収する。"
+  ],
+  "keys": 4,
+  "motion": 4,
+  "preview": "scene05/scene05_480p12_iter_4.mp4",
+  "drive": {
+    "work": "14x4DLFJvzh6OJN2VN8MIDeMsvuxT_i9F",
+    "scene": "1amoUSHFxEP8G604AJdD3uHhbln0ViHqD",
+    "frames": "1-HEGgNKxS9YIzyP4AdJZVB89cqpgYEm4",
+    "cache": "1vdhnu1wFQvFybeZuHP1m4-QeBhAEEyrm",
+    "archive": "1SN1AXxf9VLnwA2BDauB9XRfHTH-9zwd4",
+    "archive_sha256": "32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe",
+    "sha256": "25228b9914054de5dec0508a38a1ef45c616ffe5d7e110f582ec57aeb1a5fabe",
+    "inputs": {
+      "scene05.blend": {
+        "id": "19_qP6pg71AaXBgeij5efI66kDwUTrWC6",
+        "sha256": "25228b9914054de5dec0508a38a1ef45c616ffe5d7e110f582ec57aeb1a5fabe",
+        "bytes": 174542433
+      },
+      "previs_colab.py": {
+        "id": "1l07L8bjXUNf6MZSH6n-5kfckNjqjkqmN",
+        "sha256": "49159fd0e5033f1a35dec9a0d1d4f6cb87580f5627e8ce3612d5de17547274f9",
+        "bytes": 6586
+      },
+      "run_cell.py": {
+        "id": "1O1GloPXhkpwbO-c9TG0mfPT59u1tAIoN",
+        "sha256": "7c364e5f2360afda42ad941d22262869762f928c5fe6e882806674bdaf5f5679",
+        "bytes": 724
+      }
+    },
+    "blend": "19_qP6pg71AaXBgeij5efI66kDwUTrWC6"
+  },
+  "transition": "Scene 6は試写f288の白から月面に移行。カメラは継承しない"
+}

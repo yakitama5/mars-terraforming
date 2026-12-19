@@ -65,7 +65,10 @@ def state(sc, frame):
                 color=[sc.view_settings.view_transform,sc.view_settings.look,sc.view_settings.exposure],
                 dof=dict(active=dof.use_dof,distance=dof.focus_distance,fstop=dof.aperture_fstop),
                 shutter=sc.render.motion_blur_shutter)
-    if sc.objects.get("Workshop_Root") and frame>=332:
+    if sc.objects.get("F1 port 0"):
+        from scene5_state import state as launch_state
+        result.update(launch_state(sc))
+    elif sc.objects.get("Workshop_Root") and frame>=332:
         from scene4_state import pad_state
         result.update(pad_state(sc))
     elif sc.objects.get("S03_Full_Moon"):
@@ -129,6 +132,9 @@ def pack(sc,path):
     sc.cycles.use_adaptive_sampling=True
     sc.cycles.adaptive_threshold=.028
     sc.cycles.adaptive_min_samples=8
+    if sc.objects.get("F1 port 0"):
+        assert sc.frame_end==288 and sc.cycles.samples==64
+        assert sc.cycles.volume_step_rate<=.35 and sc.cycles.volume_bounces>=8
     sc.cycles.use_denoising=True
     sc.cycles.denoiser="OPENIMAGEDENOISE"
     sc.cycles.device="GPU"
@@ -172,6 +178,9 @@ def verify(sc,path):
         import numpy as np
         assert np.allclose(a["camera_world"],b["camera_world"],atol=1.e-6,rtol=0.)
         assert abs(a["lens_mm"]-b["lens_mm"])<1.e-5
+        if "whiteout" in a:
+            for k in ("gaps","arm_yaw","shift","hull_z","ignition","whiteout","lights","color"):
+                assert a[k]==b[k],k
         if "stages" in a:
             for k in ("stages","hardware","arms","lights","shift"):
                 assert a[k]==b[k],k
@@ -188,6 +197,9 @@ def verify(sc,path):
     (folder/"pack_audit.json").write_text(json.dumps(data,indent=2,ensure_ascii=False))
     end=data["snapshots"][-1]
     end["previous"]=data["snapshots"][-2]
+    if "whiteout" in end:
+        from scene5_state import audit as audit_launch
+        audit_launch(sc,folder,data,end)
     if "stages" in end:
         from scene4_state import motion
         motion(end,end["previous"])

@@ -20,6 +20,10 @@ def render_keys(scene, folder, frames, iteration, samples):
     scene.cycles.max_bounces = 3
     scene.cycles.volume_bounces = 0
     scene.cycles.volume_step_rate = 3.0
+    if scene.objects.get("F1 port 0"):
+        scene.cycles.max_bounces = 10
+        scene.cycles.volume_bounces = 8
+        scene.cycles.volume_step_rate = .35
     scene.cycles.use_adaptive_sampling = False
     directory = folder / f"keys_iter_{iteration}"
     directory.mkdir(exist_ok=True)

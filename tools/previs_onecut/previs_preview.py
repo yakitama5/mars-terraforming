@@ -12,7 +12,22 @@ import scene1_v2 as first
 def preview(scene, directory, frames):
     night="S03_Full_Moon" in scene.objects
     workshop="Workshop_Root" in scene.objects
+    launch="F1 port 0" in scene.objects
     first.setup_eevee(scene)
+    if launch:
+        for o in scene.objects:
+            if o.type!="LIGHT":
+                continue
+            o.data.use_shadow=False
+            o.data.specular_factor=0.
+            o.data.volume_factor=.01
+            # 前作の終端から補助光を連続させる。体積散乱の影響は噴射区間にも残す。
+            if o.name.startswith("Pad_Sun_"):
+                o.data.keyframe_insert("volume_factor",frame=1)
+                o.data.volume_factor=.65
+                o.data.keyframe_insert("volume_factor",frame=30)
+            elif not o.name.startswith(("Water rim","Clamp fill")):
+                o.data.volume_factor=.28
     if workshop:
         for name in ("Mat_WS_WindowGlass","Mat_S04_MaterializeOverlay"):
             bpy.data.materials[name].surface_render_method="BLENDED"
@@ -29,7 +44,7 @@ def preview(scene, directory, frames):
     scene.eevee.volumetric_tile_size = '4'
     # EEVEE の影用メモリは主光に集中。リンクされた補助灯は鏡面と霧への漏れを抑える。
     for obj in scene.objects:
-        if obj.type!="LIGHT" or obj.name in ("Sun_Mars","Savanna • warm sunlight"):
+        if launch or obj.type!="LIGHT" or obj.name in ("Sun_Mars","Savanna • warm sunlight"):
             continue
         obj.data.use_shadow=False
         obj.data.specular_factor=0.
@@ -91,8 +106,16 @@ def preview(scene, directory, frames):
         for obj in scene.objects:
             if obj.name.startswith("Under the mammoth • reflected"):
                 obj.data.diffuse_factor=.34 if 431<=f<=541 else 1.
-        assert f%2 or f==scene.frame_end
+        if launch:
+            scene.eevee.taa_render_samples=24 if f<=21 or f>189 else 12
+            scene.eevee.volumetric_end=max(60.,430.-min(370.,max(0.,(f-51)*4.3)))
+            scene.eevee.volumetric_samples=96 if f<127 else 128
+            scene.eevee.volumetric_tile_size="4"
+            scene.eevee.volumetric_sample_distribution=.23
+        raw=directory.name.startswith("originals_")
+        assert raw or f%2 or f==scene.frame_end
         dest = directory / (f"frame_{(f+1)//2:04d}.png" if f%2 else "end.png")
+        if raw: dest=directory/f'original_{f:04d}.png'
         if dest.exists() and dest.read_bytes()[-8:-4]==b"IEND":
             continue
         print("RENDER",f,flush=True)
