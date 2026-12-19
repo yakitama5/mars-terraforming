@@ -84,4 +84,16 @@ v4 の方針は[置き換えた判断](decisions.md#v5-採用で置き換えた�
 
 - [x] [v2_asset_loader.py](../../tools/previs_onecut/v2_asset_loader.py) を追加。`load_v2_asset(id, target_size_m=, scale_mult=, tilt_fix_deg=, ground=, center_xy=)` が root Empty を返す。階層は `root(スケール) > fix(傾き補正＋接地オフセット) > 取り込み物` で、Apply Scale を使わず「傾き補正 → 寸法スケーリング → 接地」の順を構造で固定する。ボーン球は `pose_bone.custom_shape` から厳密に特定して除外し、PBR は Base Color=sRGB・他3マップ=Non-Color を検査・修正する。傾き補正は `p1_04` Y+5°・`p4_05` X+46° を内蔵。
 - [x] Blender 5.3.1 の実読込で確認（`p1_04`・`p4_05`・`p2_06`・`p3_04`・`p4_02`・`p1_08`）: 補正後の主軸の Z からのずれは p1_04 0.5°・p4_05 0.2°、接地後の底面 Z は 0、65ボーンの p2_06/p3_04 とボーン球を持つ reuse GLB（p4_02）も寸法が崩れず Icosphere は 0、PBR 異常 0。
-- **既存 Scene 1 にロケットは登場しない**: Scene 1 は星空→AURORA→火星→タイトル（Frame 01〜04）。ロケット発射は **Scene 5（Frame 19〜22、組み立て→5カウント→点火→ホワイトアウト）**。このため Scene 1 v2 の組み直しは未着手で、対象シーンの指示待ち。ローカルに Scene 1 の動画は無く、旧版の参照フレーム切り出しも未実施。
+- **既存 Scene 1 にロケットは登場しない**: Scene 1 は星空→AURORA→火星→タイトル（Frame 01〜04）。ロケット発射は **Scene 5（Frame 19〜22、組み立て→5カウント→点火→ホワイトアウト）**。Scene 1 v2 の組み直しは下記「Scene 1 v2」で着手済み（ローカル検証まで）。
+
+## Scene 1 v2（Frame 01〜04）組み直し — ローカル検証版
+
+- 実装: `tools/previs_onecut/aurora_assembly_v2.py`（AURORA 19 部品の組立モジュール・親 Empty 1 つ）/ `scene1_v2.py`（World・火星・ライト・カメラ・タイトル・出力）/ `scene1_v2_plan.py`（numpy のみの軌道計画と audit）。旧 `v4/scenes/s01_*` は無変更で比較用に残す。
+- 実行: `blender -b --python tools/previs_onecut/scene1_v2.py -- all`（audit / turnaround / keyframes / playblast / encode 単独も可。約 11 分）。
+- 出力（gitignore 済み・非コミット）: `tools/previs_onecut/assets/v2_gallery_models/_scene1_v2_check/` の `aurora_v2_turnaround.png` / `scene1_v2_keyframes.png` / `scene1_v2_motion_preview.mp4`。
+- 設計: 船は 36m に正規化、機首 +Y・上 +Z。カメラは原点固定で回転・焦点距離・DoF・ロールのみ動かし、船が相対移動する（log 距離）。ライトは `light_linking` で Sun_Mars（火星のみ）/ Sun_Ship（船のみ）に分離。
+- Gate 1（Opus）反映: 絵コンテ座標からの軌道逆算、ライト分離、方向 slerp 照準、タイトルの透明ミックスフェード、星 ~1px、ラジエーター/翼の配置、テクスチャ 2048 制限。
+- Gate 2（Opus）反映: 大気リムの符号（位置ベクトルで昼側マスク化）、火星暗部のパレット補正と法線弱化、火星テクスチャ回転、タイトル幅 34%・字間・疑似グロー・フォント候補、ベル/翼の照り返し強化と背面リム Sun、船の姿勢を火星へ向ける、F3 までのパン緩和（ピーク約 31°/s）、F4 の遅いプッシュ、代表コマ差し替え。
+- 未反映・先送り: ラジエーターを放熱フィンとして立てる造形（M5）、窓の暖色/シアンの透け、Sun_Ship 方向の定数化、後退速度の指数増加（慣性飛行との矛盾）、火星位相 58°→40〜45° の再検討。
+- 未検証: EEVEE（試写は Cycles 10spp）、ffmpeg 不在のため Blender FFMPEG で mp4 化、コンソール/座席の内装配置の目視、Scene 2 開始状態との接続、`tools/check.sh`。MLI↔居住区A の隙間 0.49 units（浮いて見える可能性）。火星リムは f92 頃から右端に先出しされる（意図した予告）。
+- 次の判断: ラジエーター造形の修正有無、火星位相、Colab 本描画へ移す時期。
