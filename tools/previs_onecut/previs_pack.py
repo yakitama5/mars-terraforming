@@ -10,6 +10,52 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 
 
+def night_state(sc, frame):
+    import math
+    from mathutils import Vector
+    from v4.scenes import s04_workshop_to_pad as next_scene
+    moon=sc.objects["S03_Full_Moon"]
+    ocean=sc.objects["S03_Ocean_Hero"]
+    mod=ocean.modifiers["Ocean"]
+    cloud=sc.objects["S03_Moon_CirrusVeil"]
+    def get_value(obj,label):
+        return next(n for n in obj.active_material.node_tree.nodes if n.label==label).outputs[0].default_value
+    mapping=next(n for n in cloud.active_material.node_tree.nodes if n.type=="MAPPING")
+    image=next(n.image for n in moon.active_material.node_tree.nodes if n.type=="TEX_IMAGE" and n.image)
+    assert image.packed_file
+    cam=sc.camera.matrix_world
+    center=moon.matrix_world.translation
+    ray=(center-cam.translation).normalized()
+    q=cam.to_quaternion()
+    origin=next_scene.S03_CAM_LOC.copy()
+    origin.z=next_scene.OCEAN_LEVEL_Z
+    origin+=18*Vector((math.sin(next_scene.MOON_AZIMUTH),math.cos(next_scene.MOON_AZIMUTH),0.))
+    result=dict(camera_quaternion_wxyz=list(q),
+        moon=dict(position=list(center),direction=list(ray),rotation=list(moon.matrix_world.to_quaternion()),
+                  radius_m=moon.dimensions.x/2,image=image.name,image_sha256=hashlib.sha256(image.packed_file.data).hexdigest(),
+                  emission=get_value(moon,"Moon_Emit_Strength"),halo=get_value(sc.objects["S03_Full_Moon_Halo"],"Moon_Halo_Gain")),
+        cloud=dict(mapping=list(mapping.inputs["Location"].default_value),position=list(cloud.matrix_world.translation),
+                   local=list(cloud.location),scale=list(cloud.scale),gain=get_value(cloud,"Cirrus_Veil_Gain")),
+        ocean=dict(center=list(origin),position=list(ocean.location),wave_time=mod.time,seed=mod.random_seed,
+                   resolution=mod.resolution,scale=mod.wave_scale,alignment=mod.wave_alignment,
+                   spatial_size=mod.spatial_size,repeat=[mod.repeat_x,mod.repeat_y],wind=mod.wind_velocity,
+                   displacement=mod.choppiness,direction=mod.wave_direction),
+        lights={o.name:dict(energy=o.data.energy,color=list(o.data.color),angle=o.data.angle,
+                            rotation=list(o.matrix_world.to_quaternion()),specular=o.data.specular_factor)
+                for o in sc.objects if o.type=="LIGHT" and o.name.startswith(("S03_Ocean","S03_Moon"))},
+        continuity="Scene04はScene03の月面・薄雲・海・Worldを継承。旧Scene04の月材質・薄雲ゲイン・反射灯角度は置換が必要。")
+    if frame==sc.frame_end:
+        target=next_scene.S03_CAM_QUAT.normalized()
+        delta=dict(position=(cam.translation-next_scene.S03_CAM_LOC).length,
+                   rotation=min((q-target).magnitude,(q+target).magnitude),
+                   lens=abs(sc.camera.data.lens-next_scene.S03_CAM_LENS),
+                   wave=abs(mod.time-(1.+160./24.)))
+        assert max(delta.values())<.00002,delta
+        assert abs((center-cam.translation).length-480.)<.0001
+        result["scene04_delta"]=delta
+    return result
+
+
 def state(sc, frame):
     sc.frame_set(frame)
     cam=sc.camera
@@ -19,7 +65,9 @@ def state(sc, frame):
                 color=[sc.view_settings.view_transform,sc.view_settings.look,sc.view_settings.exposure],
                 dof=dict(active=dof.use_dof,distance=dof.focus_distance,fstop=dof.aperture_fstop),
                 shutter=sc.render.motion_blur_shutter)
-    if sc.objects.get("Woolly Mammoth"):
+    if sc.objects.get("S03_Full_Moon"):
+        result.update(night_state(sc,frame))
+    elif sc.objects.get("Woolly Mammoth"):
         from v4.s02_timing import motion_frame,look_frame
         from v4.s02_mammoth_motion import gait_phase
         from v4.s02_skies import SUN_DIRECTION
@@ -43,6 +91,12 @@ def audit(sc):
     assert sc.render.engine=="CYCLES" and sc.render.image_settings.file_format=="PNG"
     assert sc.cycles.use_adaptive_sampling and sc.cycles.use_denoising
     external=list(bpy.utils.blend_paths(absolute=True,packed=False))
+    if sc.objects.get("S03_Ocean_Hero"):
+        ocean=sc.objects["S03_Ocean_Hero"].modifiers["Ocean"]
+        assert not ocean.is_cached and not ocean.filepath
+        # Blender は空の未ベイクキャッシュ名も一覧に含める。
+        if external==[""]:
+            external=[]
     if external:
         raise ValueError(external)
     volumes={}
@@ -50,13 +104,25 @@ def audit(sc):
         if not volume.packed_file or not volume.grids.load() or "density" not in volume.grids:
             raise ValueError(volume.name)
         volumes[volume.name]=volume.packed_file.size
-    return dict(volumes=volumes,images=sum(bool(i.packed_file) for i in bpy.data.images),
+    return dict(settings=dict(samples=sc.cycles.samples,adaptive=sc.cycles.adaptive_threshold,
+                    denoise=sc.cycles.use_denoising,motion_blur=sc.render.use_motion_blur,
+                    bounces=sc.cycles.max_bounces,volume_bounces=sc.cycles.volume_bounces),
+                volumes=volumes,images=sum(bool(i.packed_file) for i in bpy.data.images),
                 external=external,frames=sc.frame_end,
                 snapshots=[state(sc,f) for f in (1,sc.frame_end-1,sc.frame_end)])
 
 
 def pack(sc,path):
     sc.frame_set(1)
+    if sc.objects.get("S03_Full_Moon"):
+        assert sc.render.engine=="CYCLES" and sc.render.use_motion_blur
+        assert sc.frame_end==336 and sc.objects["S03_Ocean_MoonGlint"].data.specular_factor==1.
+        sc.render.resolution_x,sc.render.resolution_y=1280,720
+        sc.render.resolution_percentage=100
+        sc.cycles.samples=64
+        ocean=sc.objects["S03_Ocean_Hero"].modifiers["Ocean"]
+        assert not ocean.is_cached
+        ocean.filepath=""
     sc.cycles.use_adaptive_sampling=True
     sc.cycles.adaptive_threshold=.028
     sc.cycles.adaptive_min_samples=8
@@ -90,6 +156,12 @@ def verify(sc,path):
         import numpy as np
         assert np.allclose(a["camera_world"],b["camera_world"],atol=1.e-6,rtol=0.)
         assert abs(a["lens_mm"]-b["lens_mm"])<1.e-5
+        if "moon" in a:
+            assert a["moon"]["image_sha256"]==b["moon"]["image_sha256"]
+            assert abs(a["ocean"]["wave_time"]-b["ocean"]["wave_time"])<1.e-6
+            assert np.allclose(a["moon"]["position"],b["moon"]["position"],atol=.0001,rtol=0.)
+            assert np.allclose(a["cloud"]["mapping"],b["cloud"]["mapping"])
+    assert data["settings"]==saved["settings"]
     assert data["images"]==saved["images"] and data["volumes"]==saved["volumes"]
     with path.open("rb") as f:
         data["sha256"]=hashlib.file_digest(f,"sha256").hexdigest()

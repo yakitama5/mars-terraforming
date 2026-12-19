@@ -70,7 +70,8 @@ def scene02(sc):
         groups[key]=[o for o in root.children_recursive if o.type=="MESH" and o not in spear and o not in shapes and not o.name.startswith("Icosphere")]
         if grip is not None:
             groups["Spear "+key[-1]]=spear
-    groups["glint"]=[sc.objects["ship_glint"]]
+    if "ship_glint" in sc.objects:
+        groups["glint"]=[sc.objects["ship_glint"]]
     return groups
 
 

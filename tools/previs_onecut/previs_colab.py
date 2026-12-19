@@ -70,7 +70,13 @@ def render():
     scene = bpy.context.scene
     assert scene.render.engine == "CYCLES" and scene.render.fps == 24 and scene.frame_end == COUNT
     assert bpy.app.version[:3] == (5,3,1)
-    assert not list(bpy.utils.blend_paths(absolute=True, packed=False))
+    paths=list(bpy.utils.blend_paths(absolute=True, packed=False))
+    if SCENE_ID=="scene03":
+        ocean=scene.objects["S03_Ocean_Hero"].modifiers["Ocean"]
+        assert not ocean.is_cached and not ocean.filepath
+        assert paths in ([],[""])
+    else:
+        assert not paths
     assert all(v.packed_file and v.grids.load() and "density" in v.grids for v in bpy.data.volumes)
     assert scene.render.resolution_x==1280 and scene.render.resolution_y==720
     assert scene.render.resolution_percentage==100 and scene.frame_start==1

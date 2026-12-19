@@ -111,3 +111,10 @@ v4 の方針は[置き換えた判断](decisions.md#v5-採用で置き換えた�
 - 静止画5回目5/5、動画2回目6/6。岩・脚の裂け・鼻・槍と草の重なり、二重の太陽、急回転を修正。全318枚の復号とPTS・636原画の数値検査済み。等速目視と別角度の全接地実測は未実施。前作とのカメラ行列・レンズ差0。ゲーム変更なし、`bash tools/check.sh` 合格、iOS未実施。
 - `_pipeline_runs/scene02/` の `keyframes_iter_5.png`、`scene02_480p12_iter_2.mp4`、`motion_metrics_iter_2.json`、`review_log.json`、`handoff.json` を参照。画像52・VDB5・外部参照0。[本番一式](https://drive.google.com/drive/folders/1pywY3InCmyBrZFxqn8GrX104PdV0Nbic) はgdriveで読み戻しSHA一致。共通の公式配布はRenderWork/_cacheに保存。
 - **NEEDS_HUMAN**。L4のDrive接続が2回失敗しVM停止。本人認証後に `colab_bundle/run_cell.py` を1セルで実行、720p24の636枚と完成MP4を確認・回収する。Scene 3への接続は試写とパック済みの終端を基準にする。
+
+### Scene 3 v2
+
+- 11〜13。Scene 2 のマンモス・狩人3人・槍・走行FBXを継承。月面、走者の接地、波頭、終端減速を修正。静止画4回目5/5、試写2回目3/3。EEVEEの赤い閃光は再撮影で解消。168コマ復号、336原画検査。右母趾球の支持標本不足、等速目視と本番は未検証。
+- [Drive本番一式](https://drive.google.com/drive/folders/10NtjzmWTYPHnpJIJ83AwpkgEYgGKhLEc) をSHA照合。画像51、VDB4。前作との平均差1.36/255、旧Scene 4開始位置・レンズ差0。
+- 検査記録は `_pipeline_runs/scene03/` の `review_log.json`、`motion_metrics_iter_2.json`、`handoff.json`。`bash tools/check.sh` 合格。iOS実機は対象外。次の接続条件は「Scene 4 は月・海・巻雲・World、43.5mmと波時刻7.66667を継承」。
+- **NEEDS_HUMAN**。L4のDrive本人認証が2回とも未完了。VM停止済。再認証後にrun_cell.pyで描画して回収する。

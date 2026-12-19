@@ -10,6 +10,7 @@ import scene1_v2 as first
 
 
 def preview(scene, directory, frames):
+    night="S03_Full_Moon" in scene.objects
     first.setup_eevee(scene)
     scene.render.resolution_x, scene.render.resolution_y = 854, 480
     scene.render.resolution_percentage = 100
@@ -23,6 +24,10 @@ def preview(scene, directory, frames):
             continue
         obj.data.use_shadow=False
         obj.data.specular_factor=0.
+        if obj.name.startswith("S03_Ocean_"):
+            obj.data.specular_factor=.0024 if "MoonGlint" in obj.name else .18
+            if "MoonGlint" in obj.name:
+                obj.data.angle=.092
         obj.data.volume_factor=.01
     for obj in scene.objects:
         if obj.name.startswith("Savanna • warm sunlight"):
@@ -38,15 +43,29 @@ def preview(scene, directory, frames):
             nt.links.new(bsdf.inputs["Base Color"].links[0].from_socket,bsdf.inputs["Emission Color"])
             for link in list(bsdf.inputs["Emission Strength"].links):
                 nt.links.remove(link)
-            bsdf.inputs["Emission Strength"].default_value=.48
+            gain=bsdf.inputs["Emission Strength"]
+            gain.default_value=.48
+            if night:
+                gain.keyframe_insert("default_value",frame=1)
+                gain.default_value=.035
+                gain.keyframe_insert("default_value",frame=76)
             nt.links.new(bsdf.outputs[0],nt.nodes.get("Material Output").inputs["Surface"])
     scene.eevee.use_volume_custom_range=True
     ranges = [(1,92000.),(145,92000.),(200,2000.),(267,2000.),(308,100.),(636,100.)]
+    if night:
+        ranges=[(1,100.),(148,100.),(336,100.)]
+        # 薄雲と光輪の透過を少数サンプルでも安定させる。
+        for name in ("Mat_S03_Moon_Halo","Mat_S03_MoonCirrus"):
+            mat=bpy.data.materials[name]
+            mat.surface_render_method="BLENDED"
+            mat.use_backface_culling=True
     scene.eevee.volumetric_start=.08
     scene.eevee.volumetric_samples=64
     scene.eevee.volumetric_sample_distribution=.64
     directory.mkdir(exist_ok=True)
     for f in frames:
+        if night:
+            scene.eevee.taa_render_samples=24 if f>=216 else 6
         for (a,x),(b,y) in zip(ranges,ranges[1:]):
             if a<=f<=b:
                 scene.eevee.volumetric_end=x+(y-x)*(f-a)/(b-a)
