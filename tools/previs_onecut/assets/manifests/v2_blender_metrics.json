@@ -1,0 +1,7506 @@
+{
+ "blender": "5.3.1",
+ "count": 80,
+ "assets": [
+  {
+   "id": "p1_01_s1_fin_fairing",
+   "status": "done",
+   "target_size_m": 6.5,
+   "file": "p1_01_s1_fin_fairing.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 14638988,
+   "principal_axis": [
+    -0.4031,
+    -0.2177,
+    0.8889
+   ],
+   "principal_tilt_from_z_deg": 27.3,
+   "axis_ratio": 1.23,
+   "mesh_objects": 1,
+   "vertices": 48434,
+   "faces": 97706,
+   "bbox_min": [
+    -0.4021,
+    -0.3034,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4025,
+    0.3031,
+    0.9812
+   ],
+   "dims_m": [
+    0.8047,
+    0.6065,
+    0.9812
+   ],
+   "max_dim_m": 0.9812,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a2897b",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_01_s1_fin_fairing_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_01_s1_fin_fairing_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_01_s1_fin_fairing_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_01_s1_fin_fairing_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 6.62454,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.19
+  },
+  {
+   "id": "p1_02_interstage_s1_s2",
+   "status": "done",
+   "target_size_m": 6.0,
+   "file": "p1_02_interstage_s1_s2.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 17073804,
+   "principal_axis": [
+    0.9986,
+    0.0508,
+    0.0111
+   ],
+   "principal_tilt_from_z_deg": 89.4,
+   "axis_ratio": 1.04,
+   "mesh_objects": 1,
+   "vertices": 47531,
+   "faces": 98626,
+   "bbox_min": [
+    -0.4908,
+    -0.4833,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4913,
+    0.4828,
+    0.5309
+   ],
+   "dims_m": [
+    0.9821,
+    0.966,
+    0.5309
+   ],
+   "max_dim_m": 0.9821,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a2898c",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_02_interstage_s1_s2_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_02_interstage_s1_s2_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_02_interstage_s1_s2_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_02_interstage_s1_s2_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 6.10936,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.16
+  },
+  {
+   "id": "p1_03_interstage_s2_s4b",
+   "status": "done",
+   "target_size_m": 5.5,
+   "file": "p1_03_interstage_s2_s4b.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 11964940,
+   "principal_axis": [
+    0.9999,
+    -0.0077,
+    0.0141
+   ],
+   "principal_tilt_from_z_deg": 89.2,
+   "axis_ratio": 1.05,
+   "mesh_objects": 1,
+   "vertices": 35468,
+   "faces": 74324,
+   "bbox_min": [
+    -0.4902,
+    -0.4903,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4904,
+    0.4901,
+    0.5256
+   ],
+   "dims_m": [
+    0.9806,
+    0.9804,
+    0.5256
+   ],
+   "max_dim_m": 0.9806,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a2898b",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_03_interstage_s2_s4b_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_03_interstage_s2_s4b_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_03_interstage_s2_s4b_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_03_interstage_s2_s4b_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 5.60881,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.09
+  },
+  {
+   "id": "p1_04_service_module",
+   "status": "done",
+   "target_size_m": 7.5,
+   "file": "p1_04_service_module.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 14508028,
+   "principal_axis": [
+    -0.0827,
+    -0.0079,
+    0.9965
+   ],
+   "principal_tilt_from_z_deg": 4.8,
+   "axis_ratio": 1.5,
+   "mesh_objects": 1,
+   "vertices": 59507,
+   "faces": 119232,
+   "bbox_min": [
+    -0.3381,
+    -0.3427,
+    -0.0
+   ],
+   "bbox_max": [
+    0.339,
+    0.3423,
+    0.9804
+   ],
+   "dims_m": [
+    0.6771,
+    0.6849,
+    0.9804
+   ],
+   "max_dim_m": 0.9804,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a2898d",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_04_service_module_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_04_service_module_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_04_service_module_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_04_service_module_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 7.64994,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.17
+  },
+  {
+   "id": "p1_05_cable_tunnel",
+   "status": "done",
+   "target_size_m": 12.0,
+   "file": "p1_05_cable_tunnel.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 7523596,
+   "principal_axis": [
+    1.0,
+    -0.0,
+    0.0001
+   ],
+   "principal_tilt_from_z_deg": 90.0,
+   "axis_ratio": 10.04,
+   "mesh_objects": 1,
+   "vertices": 24164,
+   "faces": 48568,
+   "bbox_min": [
+    -0.4902,
+    -0.0594,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4901,
+    0.0591,
+    0.0536
+   ],
+   "dims_m": [
+    0.9802,
+    0.1186,
+    0.0536
+   ],
+   "max_dim_m": 0.9802,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a2898b",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_05_cable_tunnel_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_05_cable_tunnel_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_05_cable_tunnel_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_05_cable_tunnel_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 12.2424,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.07
+  },
+  {
+   "id": "p1_06_rcs_pod",
+   "status": "done",
+   "target_size_m": 1.2,
+   "file": "p1_06_rcs_pod.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 3046812,
+   "principal_axis": [
+    -0.0428,
+    0.1825,
+    0.9823
+   ],
+   "principal_tilt_from_z_deg": 10.8,
+   "axis_ratio": 1.05,
+   "mesh_objects": 1,
+   "vertices": 14369,
+   "faces": 28894,
+   "bbox_min": [
+    -0.2224,
+    -0.4827,
+    -0.0
+   ],
+   "bbox_max": [
+    0.2222,
+    0.4829,
+    0.9814
+   ],
+   "dims_m": [
+    0.4446,
+    0.9656,
+    0.9814
+   ],
+   "max_dim_m": 0.9814,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a2898a",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_06_rcs_pod_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_06_rcs_pod_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_06_rcs_pod_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_06_rcs_pod_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 1.22274,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.05
+  },
+  {
+   "id": "p1_07_hammerhead_crane",
+   "status": "done",
+   "target_size_m": 8.0,
+   "file": "p1_07_hammerhead_crane.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 17290028,
+   "principal_axis": [
+    -0.0002,
+    -0.9998,
+    0.0208
+   ],
+   "principal_tilt_from_z_deg": 88.8,
+   "axis_ratio": 2.66,
+   "mesh_objects": 1,
+   "vertices": 47265,
+   "faces": 97976,
+   "bbox_min": [
+    -0.1248,
+    -0.4906,
+    -0.0
+   ],
+   "bbox_max": [
+    0.1246,
+    0.4915,
+    0.458
+   ],
+   "dims_m": [
+    0.2494,
+    0.9821,
+    0.458
+   ],
+   "max_dim_m": 0.9821,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28d79",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_07_hammerhead_crane_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_07_hammerhead_crane_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_07_hammerhead_crane_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_07_hammerhead_crane_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 8.14581,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.17
+  },
+  {
+   "id": "p1_08_swing_arm_crew",
+   "status": "done",
+   "target_size_m": 4.5,
+   "file": "p1_08_swing_arm_crew.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 12353004,
+   "principal_axis": [
+    0.0002,
+    1.0,
+    0.0033
+   ],
+   "principal_tilt_from_z_deg": 89.8,
+   "axis_ratio": 4.84,
+   "mesh_objects": 1,
+   "vertices": 45232,
+   "faces": 92724,
+   "bbox_min": [
+    -0.0998,
+    -0.4912,
+    -0.0
+   ],
+   "bbox_max": [
+    0.1001,
+    0.4906,
+    0.2335
+   ],
+   "dims_m": [
+    0.1999,
+    0.9818,
+    0.2335
+   ],
+   "max_dim_m": 0.9818,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28d78",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_08_swing_arm_crew_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_08_swing_arm_crew_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_08_swing_arm_crew_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_08_swing_arm_crew_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 4.58342,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.1
+  },
+  {
+   "id": "p1_09_swing_arm_fuel",
+   "status": "done",
+   "target_size_m": 3.5,
+   "file": "p1_09_swing_arm_fuel.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 11850412,
+   "principal_axis": [
+    -0.0007,
+    -1.0,
+    0.0013
+   ],
+   "principal_tilt_from_z_deg": 89.9,
+   "axis_ratio": 7.87,
+   "mesh_objects": 1,
+   "vertices": 26440,
+   "faces": 57464,
+   "bbox_min": [
+    -0.0832,
+    -0.4904,
+    -0.0
+   ],
+   "bbox_max": [
+    0.0832,
+    0.4904,
+    0.1887
+   ],
+   "dims_m": [
+    0.1664,
+    0.9808,
+    0.1887
+   ],
+   "max_dim_m": 0.9808,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a289cb",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 3.56852,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.08
+  },
+  {
+   "id": "p1_10_mlp_side_deck",
+   "status": "done",
+   "target_size_m": 7.5,
+   "file": "p1_10_mlp_side_deck.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 10671612,
+   "principal_axis": [
+    0.0355,
+    -0.9979,
+    0.0541
+   ],
+   "principal_tilt_from_z_deg": 86.9,
+   "axis_ratio": 1.73,
+   "mesh_objects": 1,
+   "vertices": 47341,
+   "faces": 95134,
+   "bbox_min": [
+    -0.1649,
+    -0.4904,
+    -0.0
+   ],
+   "bbox_max": [
+    0.1648,
+    0.4905,
+    0.6971
+   ],
+   "dims_m": [
+    0.3296,
+    0.9809,
+    0.6971
+   ],
+   "max_dim_m": 0.9809,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28d79",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_10_mlp_side_deck_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_10_mlp_side_deck_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_10_mlp_side_deck_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_10_mlp_side_deck_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 7.64604,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.1
+  },
+  {
+   "id": "p1_11_crawler_track",
+   "status": "done",
+   "target_size_m": 3.5,
+   "file": "p1_11_crawler_track.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 17384796,
+   "principal_axis": [
+    -0.9998,
+    -0.0189,
+    0.0011
+   ],
+   "principal_tilt_from_z_deg": 89.9,
+   "axis_ratio": 1.1,
+   "mesh_objects": 1,
+   "vertices": 47856,
+   "faces": 97448,
+   "bbox_min": [
+    -0.4017,
+    -0.4903,
+    -0.0
+   ],
+   "bbox_max": [
+    0.402,
+    0.4902,
+    0.3712
+   ],
+   "dims_m": [
+    0.8037,
+    0.9804,
+    0.3712
+   ],
+   "max_dim_m": 0.9804,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28d7c",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_11_crawler_track_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_11_crawler_track_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_11_crawler_track_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_11_crawler_track_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 3.56997,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.16
+  },
+  {
+   "id": "p1_12_pad_rail_tray",
+   "status": "done",
+   "target_size_m": 6.0,
+   "file": "p1_12_pad_rail_tray.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 3719212,
+   "principal_axis": [
+    -0.0269,
+    -0.9996,
+    0.0044
+   ],
+   "principal_tilt_from_z_deg": 89.7,
+   "axis_ratio": 2.13,
+   "mesh_objects": 1,
+   "vertices": 19092,
+   "faces": 38952,
+   "bbox_min": [
+    -0.2167,
+    -0.4905,
+    -0.0
+   ],
+   "bbox_max": [
+    0.2168,
+    0.4905,
+    0.1333
+   ],
+   "dims_m": [
+    0.4335,
+    0.981,
+    0.1333
+   ],
+   "max_dim_m": 0.981,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28c62",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 6.11621,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.05
+  },
+  {
+   "id": "p1_13_pipe_rack_valves",
+   "status": "done",
+   "target_size_m": 3.0,
+   "file": "p1_13_pipe_rack_valves.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 4128252,
+   "principal_axis": [
+    -0.0075,
+    -0.9994,
+    0.035
+   ],
+   "principal_tilt_from_z_deg": 88.0,
+   "axis_ratio": 2.06,
+   "mesh_objects": 1,
+   "vertices": 23374,
+   "faces": 47388,
+   "bbox_min": [
+    -0.2012,
+    -0.4876,
+    -0.0
+   ],
+   "bbox_max": [
+    0.2011,
+    0.4877,
+    0.5266
+   ],
+   "dims_m": [
+    0.4024,
+    0.9753,
+    0.5266
+   ],
+   "max_dim_m": 0.9753,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28c62",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 3.07598,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.06
+  },
+  {
+   "id": "p1_14_transformer_a",
+   "status": "done",
+   "target_size_m": 2.5,
+   "file": "p1_14_transformer_a.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 9669804,
+   "principal_axis": [
+    -0.0008,
+    -1.0,
+    0.0035
+   ],
+   "principal_tilt_from_z_deg": 89.8,
+   "axis_ratio": 1.27,
+   "mesh_objects": 1,
+   "vertices": 38801,
+   "faces": 78348,
+   "bbox_min": [
+    -0.3004,
+    -0.4485,
+    -0.0
+   ],
+   "bbox_max": [
+    0.3003,
+    0.4485,
+    0.981
+   ],
+   "dims_m": [
+    0.6006,
+    0.897,
+    0.981
+   ],
+   "max_dim_m": 0.981,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28d7e",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_14_transformer_a_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_14_transformer_a_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_14_transformer_a_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p1_14_transformer_a_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 2.54842,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.09
+  },
+  {
+   "id": "p1_15_control_box_b",
+   "status": "done",
+   "target_size_m": 2.0,
+   "file": "p1_15_control_box_b.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 2834156,
+   "principal_axis": [
+    0.1059,
+    -0.0265,
+    0.994
+   ],
+   "principal_tilt_from_z_deg": 6.3,
+   "axis_ratio": 1.28,
+   "mesh_objects": 1,
+   "vertices": 14515,
+   "faces": 29202,
+   "bbox_min": [
+    -0.1884,
+    -0.2865,
+    -0.0
+   ],
+   "bbox_max": [
+    0.1884,
+    0.2863,
+    0.9803
+   ],
+   "dims_m": [
+    0.3768,
+    0.5728,
+    0.9803
+   ],
+   "max_dim_m": 0.9803,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28c62",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 2.04019,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.04
+  },
+  {
+   "id": "p1_16_lightning_mast",
+   "status": "done",
+   "target_size_m": 35.0,
+   "file": "p1_16_lightning_mast.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 3744796,
+   "principal_axis": [
+    0.0008,
+    0.0041,
+    1.0
+   ],
+   "principal_tilt_from_z_deg": 0.2,
+   "axis_ratio": 4.14,
+   "mesh_objects": 1,
+   "vertices": 13408,
+   "faces": 28348,
+   "bbox_min": [
+    -0.0997,
+    -0.0997,
+    -0.0
+   ],
+   "bbox_max": [
+    0.0997,
+    0.0997,
+    0.9827
+   ],
+   "dims_m": [
+    0.1994,
+    0.1994,
+    0.9827
+   ],
+   "max_dim_m": 0.9827,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28c66",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 35.61616,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.04
+  },
+  {
+   "id": "p1_17_water_tower",
+   "status": "done",
+   "target_size_m": 30.0,
+   "file": "p1_17_water_tower.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 3547788,
+   "principal_axis": [
+    -0.0273,
+    -0.0294,
+    0.9992
+   ],
+   "principal_tilt_from_z_deg": 2.3,
+   "axis_ratio": 2.11,
+   "mesh_objects": 1,
+   "vertices": 13319,
+   "faces": 28026,
+   "bbox_min": [
+    -0.1954,
+    -0.195,
+    -0.0
+   ],
+   "bbox_max": [
+    0.1962,
+    0.1955,
+    0.9784
+   ],
+   "dims_m": [
+    0.3916,
+    0.3905,
+    0.9784
+   ],
+   "max_dim_m": 0.9784,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28c92",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 30.66231,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.04
+  },
+  {
+   "id": "p1_18_lox_tanker_truck",
+   "status": "done",
+   "target_size_m": 3.5,
+   "file": "p1_18_lox_tanker_truck.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 3580364,
+   "principal_axis": [
+    -0.9995,
+    0.0053,
+    0.0301
+   ],
+   "principal_tilt_from_z_deg": 88.3,
+   "axis_ratio": 3.87,
+   "mesh_objects": 1,
+   "vertices": 18263,
+   "faces": 38466,
+   "bbox_min": [
+    -0.4896,
+    -0.1148,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4886,
+    0.1146,
+    0.3624
+   ],
+   "dims_m": [
+    0.9782,
+    0.2294,
+    0.3624
+   ],
+   "max_dim_m": 0.9782,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28c66",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 3.578,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.05
+  },
+  {
+   "id": "p1_19_mobile_crane",
+   "status": "done",
+   "target_size_m": 4.5,
+   "file": "p1_19_mobile_crane.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 4065628,
+   "principal_axis": [
+    0.9867,
+    0.0005,
+    0.1626
+   ],
+   "principal_tilt_from_z_deg": 80.6,
+   "axis_ratio": 2.31,
+   "mesh_objects": 1,
+   "vertices": 18280,
+   "faces": 38472,
+   "bbox_min": [
+    -0.489,
+    -0.1387,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4887,
+    0.1388,
+    0.5095
+   ],
+   "dims_m": [
+    0.9778,
+    0.2775,
+    0.5095
+   ],
+   "max_dim_m": 0.9778,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28c66",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 4.60217,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.05
+  },
+  {
+   "id": "p1_20_nasa_van",
+   "status": "done",
+   "target_size_m": 2.2,
+   "file": "p1_20_nasa_van.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 3288748,
+   "principal_axis": [
+    0.9995,
+    -0.0063,
+    0.0299
+   ],
+   "principal_tilt_from_z_deg": 88.3,
+   "axis_ratio": 1.88,
+   "mesh_objects": 1,
+   "vertices": 13067,
+   "faces": 27990,
+   "bbox_min": [
+    -0.4915,
+    -0.2659,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4906,
+    0.2661,
+    0.5205
+   ],
+   "dims_m": [
+    0.9821,
+    0.5319,
+    0.5205
+   ],
+   "max_dim_m": 0.9821,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28c94",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 2.2401,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.04
+  },
+  {
+   "id": "p1_21_nasa_pickup",
+   "status": "done",
+   "target_size_m": 2.0,
+   "file": "p1_21_nasa_pickup.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 3637196,
+   "principal_axis": [
+    -0.9997,
+    0.0033,
+    0.0252
+   ],
+   "principal_tilt_from_z_deg": 88.6,
+   "axis_ratio": 2.35,
+   "mesh_objects": 1,
+   "vertices": 13367,
+   "faces": 28174,
+   "bbox_min": [
+    -0.4904,
+    -0.2239,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4903,
+    0.2238,
+    0.4006
+   ],
+   "dims_m": [
+    0.9807,
+    0.4477,
+    0.4006
+   ],
+   "max_dim_m": 0.9807,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28c94",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 2.03936,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.04
+  },
+  {
+   "id": "p1_22_guardrail_fence",
+   "status": "done",
+   "target_size_m": 1.5,
+   "file": "p1_22_guardrail_fence.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 1261356,
+   "principal_axis": [
+    0.002,
+    -0.9999,
+    0.0147
+   ],
+   "principal_tilt_from_z_deg": 89.2,
+   "axis_ratio": 2.13,
+   "mesh_objects": 1,
+   "vertices": 8969,
+   "faces": 18034,
+   "bbox_min": [
+    -0.0772,
+    -0.4904,
+    -0.0
+   ],
+   "bbox_max": [
+    0.0769,
+    0.4904,
+    0.5327
+   ],
+   "dims_m": [
+    0.1542,
+    0.9809,
+    0.5327
+   ],
+   "max_dim_m": 0.9809,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28c93",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 1.52921,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.03
+  },
+  {
+   "id": "p1_23_drafting_table",
+   "status": "done",
+   "target_size_m": 1.1,
+   "file": "p1_23_drafting_table.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 9339164,
+   "principal_axis": [
+    -0.0328,
+    -0.9843,
+    0.1734
+   ],
+   "principal_tilt_from_z_deg": 80.0,
+   "axis_ratio": 1.58,
+   "mesh_objects": 1,
+   "vertices": 37379,
+   "faces": 74884,
+   "bbox_min": [
+    -0.2663,
+    -0.4906,
+    -0.0
+   ],
+   "bbox_max": [
+    0.2664,
+    0.4904,
+    0.7378
+   ],
+   "dims_m": [
+    0.5327,
+    0.981,
+    0.7378
+   ],
+   "max_dim_m": 0.981,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28c96",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 1.1213,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.09
+  },
+  {
+   "id": "p1_24_bankers_lamp",
+   "status": "reuse",
+   "target_size_m": 0.4,
+   "file": "p1_24_bankers_lamp__reuse__prop_bankers_lamp.glb",
+   "import_ok": true,
+   "errors": [],
+   "format": "glb",
+   "size_bytes": 4656312,
+   "principal_axis": [
+    0.1203,
+    0.167,
+    0.9786
+   ],
+   "principal_tilt_from_z_deg": 11.9,
+   "axis_ratio": 1.75,
+   "mesh_objects": 1,
+   "vertices": 58567,
+   "faces": 98344,
+   "bbox_min": [
+    -0.3062,
+    -0.3903,
+    -0.4999
+   ],
+   "bbox_max": [
+    0.3062,
+    0.3902,
+    0.4999
+   ],
+   "dims_m": [
+    0.6124,
+    0.7805,
+    0.9998
+   ],
+   "max_dim_m": 0.9998,
+   "bottom_z": -0.4999,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_material_01a23598-3cbc-76dd-b64a-dbfefb675f1d",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "Color_01a23598-3cbc-76dd-b64a-dbfefb675f1d",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "NormalGL_01a23598-3cbc-76dd-b64a-dbfefb675f1d",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "ORM_01a23598-3cbc-76dd-b64a-dbfefb675f1d",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "ORM_01a23598-3cbc-76dd-b64a-dbfefb675f1d",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 0.40008,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.1
+  },
+  {
+   "id": "p1_25_t_square",
+   "status": "done",
+   "target_size_m": 0.7,
+   "file": "p1_25_t_square.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 7379724,
+   "principal_axis": [
+    0.9998,
+    -0.0018,
+    0.0209
+   ],
+   "principal_tilt_from_z_deg": 88.8,
+   "axis_ratio": 3.32,
+   "mesh_objects": 1,
+   "vertices": 13845,
+   "faces": 27690,
+   "bbox_min": [
+    -0.4905,
+    -0.2558,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4905,
+    0.2558,
+    0.0625
+   ],
+   "dims_m": [
+    0.9811,
+    0.5116,
+    0.0625
+   ],
+   "max_dim_m": 0.9811,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28c94",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 0.71348,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.06
+  },
+  {
+   "id": "p1_26_set_square",
+   "status": "reuse",
+   "target_size_m": 0.3,
+   "file": "p1_26_set_square__reuse__prop_set_squares_4k.glb",
+   "import_ok": true,
+   "errors": [],
+   "format": "glb",
+   "size_bytes": 11823664,
+   "principal_axis": [
+    0.9997,
+    0.0245,
+    0.0011
+   ],
+   "principal_tilt_from_z_deg": 89.9,
+   "axis_ratio": 1.7,
+   "mesh_objects": 1,
+   "vertices": 129204,
+   "faces": 240624,
+   "bbox_min": [
+    -0.125,
+    -0.0652,
+    0.0
+   ],
+   "bbox_max": [
+    0.125,
+    0.0652,
+    0.0062
+   ],
+   "dims_m": [
+    0.25,
+    0.1304,
+    0.0062
+   ],
+   "max_dim_m": 0.25,
+   "bottom_z": 0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "mat_prop_set_squares_4k",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "prop_set_squares_4k_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "prop_set_squares_4k_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "prop_set_squares_4k_rm",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "prop_set_squares_4k_rm",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 1.2,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.17
+  },
+  {
+   "id": "p1_27_brass_compass",
+   "status": "reuse",
+   "target_size_m": 0.2,
+   "file": "p1_27_brass_compass__reuse__prop_drafting_compass_4k.glb",
+   "import_ok": true,
+   "errors": [],
+   "format": "glb",
+   "size_bytes": 12597344,
+   "principal_axis": [
+    -0.9982,
+    0.0566,
+    0.022
+   ],
+   "principal_tilt_from_z_deg": 88.7,
+   "axis_ratio": 1.86,
+   "mesh_objects": 1,
+   "vertices": 134760,
+   "faces": 238574,
+   "bbox_min": [
+    -0.075,
+    -0.0412,
+    0.0
+   ],
+   "bbox_max": [
+    0.075,
+    0.0412,
+    0.0259
+   ],
+   "dims_m": [
+    0.15,
+    0.0824,
+    0.0259
+   ],
+   "max_dim_m": 0.15,
+   "bottom_z": 0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "mat_prop_drafting_compass_4k",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "prop_drafting_compass_4k_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "prop_drafting_compass_4k_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "prop_drafting_compass_4k_rm",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "prop_drafting_compass_4k_rm",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 1.33333,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.17
+  },
+  {
+   "id": "p1_28_desk_model_v2",
+   "status": "done",
+   "target_size_m": 0.45,
+   "file": "p1_28_desk_model_v2.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 3120988,
+   "principal_axis": [
+    0.0034,
+    -0.0008,
+    1.0
+   ],
+   "principal_tilt_from_z_deg": 0.2,
+   "axis_ratio": 2.94,
+   "mesh_objects": 1,
+   "vertices": 24494,
+   "faces": 48990,
+   "bbox_min": [
+    -0.2259,
+    -0.2258,
+    -0.0
+   ],
+   "bbox_max": [
+    0.2259,
+    0.2259,
+    0.981
+   ],
+   "dims_m": [
+    0.4518,
+    0.4517,
+    0.981
+   ],
+   "max_dim_m": 0.981,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28c94",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 0.45872,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.06
+  },
+  {
+   "id": "p1_29_desk_model_saturn",
+   "status": "done",
+   "target_size_m": 0.6,
+   "file": "p1_29_desk_model_saturn.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 3581420,
+   "principal_axis": [
+    0.0003,
+    -0.0012,
+    1.0
+   ],
+   "principal_tilt_from_z_deg": 0.1,
+   "axis_ratio": 4.97,
+   "mesh_objects": 1,
+   "vertices": 24108,
+   "faces": 48276,
+   "bbox_min": [
+    -0.1619,
+    -0.1619,
+    -0.0
+   ],
+   "bbox_max": [
+    0.1619,
+    0.1619,
+    0.981
+   ],
+   "dims_m": [
+    0.3237,
+    0.3237,
+    0.981
+   ],
+   "max_dim_m": 0.981,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28c95",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 0.61162,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.06
+  },
+  {
+   "id": "p1_30_vintage_bookshelf",
+   "status": "reuse",
+   "target_size_m": 2.1,
+   "file": "p1_30_vintage_bookshelf__reuse__prop_shelf_books_row_4k.glb",
+   "import_ok": true,
+   "errors": [],
+   "format": "glb",
+   "size_bytes": 12396900,
+   "principal_axis": [
+    0.0454,
+    -0.9847,
+    0.1683
+   ],
+   "principal_tilt_from_z_deg": 80.3,
+   "axis_ratio": 1.26,
+   "mesh_objects": 1,
+   "vertices": 62277,
+   "faces": 99843,
+   "bbox_min": [
+    -0.1188,
+    -0.4904,
+    -0.3379
+   ],
+   "bbox_max": [
+    0.1201,
+    0.4902,
+    0.3379
+   ],
+   "dims_m": [
+    0.2389,
+    0.9806,
+    0.6758
+   ],
+   "max_dim_m": 0.9806,
+   "bottom_z": -0.3379,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_material_01a2545a-24cf-7eb2-9562-faae54dedd0b",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "Color_01a2545a-24cf-7eb2-9562-faae54dedd0b",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "NormalGL_01a2545a-24cf-7eb2-9562-faae54dedd0b",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "ORM_01a2545a-24cf-7eb2-9562-faae54dedd0b",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "ORM_01a2545a-24cf-7eb2-9562-faae54dedd0b",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 2.14155,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.09
+  },
+  {
+   "id": "p1_31_stacked_books",
+   "status": "reuse",
+   "target_size_m": 0.35,
+   "file": "p1_31_stacked_books__reuse__prop_workshop_books.glb",
+   "import_ok": true,
+   "errors": [],
+   "format": "glb",
+   "size_bytes": 6927620,
+   "principal_axis": [
+    0.1629,
+    0.9866,
+    0.0065
+   ],
+   "principal_tilt_from_z_deg": 89.6,
+   "axis_ratio": 1.14,
+   "mesh_objects": 1,
+   "vertices": 55450,
+   "faces": 92109,
+   "bbox_min": [
+    -0.4687,
+    -0.5,
+    -0.2113
+   ],
+   "bbox_max": [
+    0.4687,
+    0.5,
+    0.2112
+   ],
+   "dims_m": [
+    0.9374,
+    1.0,
+    0.4225
+   ],
+   "max_dim_m": 1.0,
+   "bottom_z": -0.2113,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_material_01a235a0-c637-77cf-82c7-307426a114e6",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "Color_01a235a0-c637-77cf-82c7-307426a114e6",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "NormalGL_01a235a0-c637-77cf-82c7-307426a114e6",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "ORM_01a235a0-c637-77cf-82c7-307426a114e6",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "ORM_01a235a0-c637-77cf-82c7-307426a114e6",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 0.35,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.08
+  },
+  {
+   "id": "p1_32_blueprint_rolls",
+   "status": "done",
+   "target_size_m": 0.7,
+   "file": "p1_32_blueprint_rolls.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 3047964,
+   "principal_axis": [
+    0.0483,
+    0.3319,
+    0.9421
+   ],
+   "principal_tilt_from_z_deg": 19.6,
+   "axis_ratio": 2.75,
+   "mesh_objects": 1,
+   "vertices": 12771,
+   "faces": 26778,
+   "bbox_min": [
+    -0.2052,
+    -0.3146,
+    -0.0
+   ],
+   "bbox_max": [
+    0.2055,
+    0.3146,
+    0.9812
+   ],
+   "dims_m": [
+    0.4107,
+    0.6292,
+    0.9812
+   ],
+   "max_dim_m": 0.9812,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28c95",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 0.71341,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.04
+  },
+  {
+   "id": "p2_01_lm_ascent_stage",
+   "status": "done",
+   "target_size_m": 3.8,
+   "file": "p2_01_lm_ascent_stage.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 19465356,
+   "principal_axis": [
+    0.9432,
+    -0.0814,
+    0.3221
+   ],
+   "principal_tilt_from_z_deg": 71.2,
+   "axis_ratio": 1.02,
+   "mesh_objects": 1,
+   "vertices": 96143,
+   "faces": 193122,
+   "bbox_min": [
+    -0.4312,
+    -0.4907,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4323,
+    0.4905,
+    0.8246
+   ],
+   "dims_m": [
+    0.8635,
+    0.9812,
+    0.8246
+   ],
+   "max_dim_m": 0.9812,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cb5",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_01_lm_ascent_stage_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_01_lm_ascent_stage_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_01_lm_ascent_stage_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_01_lm_ascent_stage_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 3.87281,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.22
+  },
+  {
+   "id": "p2_02_lm_descent_stage",
+   "status": "done",
+   "target_size_m": 3.2,
+   "file": "p2_02_lm_descent_stage.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 19907868,
+   "principal_axis": [
+    -0.0276,
+    0.9996,
+    0.0096
+   ],
+   "principal_tilt_from_z_deg": 89.5,
+   "axis_ratio": 1.02,
+   "mesh_objects": 1,
+   "vertices": 97185,
+   "faces": 195812,
+   "bbox_min": [
+    -0.4109,
+    -0.4905,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4104,
+    0.4903,
+    0.5172
+   ],
+   "dims_m": [
+    0.8213,
+    0.9808,
+    0.5172
+   ],
+   "max_dim_m": 0.9808,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cb2",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_02_lm_descent_stage_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_02_lm_descent_stage_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_02_lm_descent_stage_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_02_lm_descent_stage_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 3.26264,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.22
+  },
+  {
+   "id": "p2_03_lm_landing_leg",
+   "status": "done",
+   "target_size_m": 3.5,
+   "file": "p2_03_lm_landing_leg.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 9673100,
+   "principal_axis": [
+    -0.3908,
+    0.522,
+    0.7582
+   ],
+   "principal_tilt_from_z_deg": 40.7,
+   "axis_ratio": 2.31,
+   "mesh_objects": 1,
+   "vertices": 39000,
+   "faces": 78310,
+   "bbox_min": [
+    -0.4901,
+    -0.4391,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4902,
+    0.4385,
+    0.8658
+   ],
+   "dims_m": [
+    0.9803,
+    0.8776,
+    0.8658
+   ],
+   "max_dim_m": 0.9803,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cb3",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_03_lm_landing_leg_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_03_lm_landing_leg_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_03_lm_landing_leg_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_03_lm_landing_leg_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 3.57034,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.09
+  },
+  {
+   "id": "p2_04_lm_ladder_porch",
+   "status": "done",
+   "target_size_m": 3.2,
+   "file": "p2_04_lm_ladder_porch.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 9098300,
+   "principal_axis": [
+    -0.618,
+    -0.0019,
+    0.7862
+   ],
+   "principal_tilt_from_z_deg": 38.2,
+   "axis_ratio": 1.64,
+   "mesh_objects": 1,
+   "vertices": 24211,
+   "faces": 48482,
+   "bbox_min": [
+    -0.3224,
+    -0.2782,
+    -0.0
+   ],
+   "bbox_max": [
+    0.322,
+    0.2785,
+    0.9843
+   ],
+   "dims_m": [
+    0.6443,
+    0.5567,
+    0.9843
+   ],
+   "max_dim_m": 0.9843,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cb3",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_04_lm_ladder_porch_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_04_lm_ladder_porch_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_04_lm_ladder_porch_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_04_lm_ladder_porch_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 3.25104,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.07
+  },
+  {
+   "id": "p2_05_lm_antennas",
+   "status": "done",
+   "target_size_m": 1.8,
+   "file": "p2_05_lm_antennas.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 8831692,
+   "principal_axis": [
+    0.5361,
+    -0.4429,
+    0.7186
+   ],
+   "principal_tilt_from_z_deg": 44.1,
+   "axis_ratio": 1.23,
+   "mesh_objects": 1,
+   "vertices": 29418,
+   "faces": 59310,
+   "bbox_min": [
+    -0.324,
+    -0.4013,
+    -0.0
+   ],
+   "bbox_max": [
+    0.324,
+    0.4009,
+    0.9789
+   ],
+   "dims_m": [
+    0.648,
+    0.8022,
+    0.9789
+   ],
+   "max_dim_m": 0.9789,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cb8",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_05_lm_antennas_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_05_lm_antennas_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_05_lm_antennas_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_05_lm_antennas_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 1.8388,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.08
+  },
+  {
+   "id": "p2_06_lunar_astronaut",
+   "status": "done",
+   "target_size_m": 1.85,
+   "file": "p2_06_lunar_astronaut.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 14695596,
+   "principal_axis": [
+    -0.0775,
+    -0.0072,
+    0.997
+   ],
+   "principal_tilt_from_z_deg": 4.5,
+   "axis_ratio": 1.8,
+   "mesh_objects": 1,
+   "vertices": 39100,
+   "faces": 78368,
+   "bbox_min": [
+    -0.1716,
+    -0.3354,
+    -0.0
+   ],
+   "bbox_max": [
+    0.1716,
+    0.3354,
+    0.981
+   ],
+   "dims_m": [
+    0.3433,
+    0.6707,
+    0.981
+   ],
+   "max_dim_m": 0.981,
+   "bottom_z": -0.0,
+   "armatures": [
+    {
+     "name": "Armature",
+     "bones": 65,
+     "sample": [
+      "mixamorig:Hips",
+      "mixamorig:LeftUpLeg",
+      "mixamorig:LeftLeg",
+      "mixamorig:LeftFoot",
+      "mixamorig:LeftToeBase",
+      "mixamorig:LeftToe_End",
+      "mixamorig:RightUpLeg",
+      "mixamorig:RightLeg"
+     ],
+     "key_bones_found": [
+      "Spine",
+      "Head",
+      "Neck"
+     ]
+    }
+   ],
+   "skinned_meshes": 1,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cb2",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_06_lunar_astronaut_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_06_lunar_astronaut_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_06_lunar_astronaut_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_06_lunar_astronaut_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 1.88583,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.17
+  },
+  {
+   "id": "p2_07_hero_helmet_shell",
+   "status": "done",
+   "target_size_m": 0.4,
+   "file": "p2_07_hero_helmet_shell.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 14764188,
+   "principal_axis": [
+    -0.023,
+    -0.9952,
+    0.0953
+   ],
+   "principal_tilt_from_z_deg": 84.5,
+   "axis_ratio": 1.09,
+   "mesh_objects": 1,
+   "vertices": 72351,
+   "faces": 144904,
+   "bbox_min": [
+    -0.4902,
+    -0.4738,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4903,
+    0.4744,
+    0.9251
+   ],
+   "dims_m": [
+    0.9805,
+    0.9482,
+    0.9251
+   ],
+   "max_dim_m": 0.9805,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cbe",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_07_hero_helmet_shell_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_07_hero_helmet_shell_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_07_hero_helmet_shell_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_07_hero_helmet_shell_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 0.40796,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.18
+  },
+  {
+   "id": "p2_08_lunar_flag",
+   "status": "done",
+   "target_size_m": 2.4,
+   "file": "p2_08_lunar_flag.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 6094876,
+   "principal_axis": [
+    0.0014,
+    0.4652,
+    0.8852
+   ],
+   "principal_tilt_from_z_deg": 27.7,
+   "axis_ratio": 1.54,
+   "mesh_objects": 1,
+   "vertices": 19931,
+   "faces": 39880,
+   "bbox_min": [
+    -0.0272,
+    -0.2675,
+    -0.0
+   ],
+   "bbox_max": [
+    0.0273,
+    0.2679,
+    0.981
+   ],
+   "dims_m": [
+    0.0546,
+    0.5354,
+    0.981
+   ],
+   "max_dim_m": 0.981,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cb8",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_08_lunar_flag_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_08_lunar_flag_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_08_lunar_flag_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_08_lunar_flag_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 2.44648,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.06
+  },
+  {
+   "id": "p2_09_lunar_boulder_l1",
+   "status": "done",
+   "target_size_m": 1.8,
+   "file": "p2_09_lunar_boulder_l1.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 11145916,
+   "principal_axis": [
+    -0.6542,
+    0.7432,
+    0.1403
+   ],
+   "principal_tilt_from_z_deg": 81.9,
+   "axis_ratio": 1.11,
+   "mesh_objects": 1,
+   "vertices": 29488,
+   "faces": 59068,
+   "bbox_min": [
+    -0.4874,
+    -0.4903,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4875,
+    0.4903,
+    0.6532
+   ],
+   "dims_m": [
+    0.9749,
+    0.9806,
+    0.6532
+   ],
+   "max_dim_m": 0.9806,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cbb",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_09_lunar_boulder_l1_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_09_lunar_boulder_l1_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_09_lunar_boulder_l1_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_09_lunar_boulder_l1_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 1.83561,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.08
+  },
+  {
+   "id": "p2_10_lunar_boulder_l2",
+   "status": "done",
+   "target_size_m": 1.4,
+   "file": "p2_10_lunar_boulder_l2.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 10083356,
+   "principal_axis": [
+    -0.5597,
+    -0.8287,
+    0.0013
+   ],
+   "principal_tilt_from_z_deg": 89.9,
+   "axis_ratio": 1.04,
+   "mesh_objects": 1,
+   "vertices": 24879,
+   "faces": 49774,
+   "bbox_min": [
+    -0.4875,
+    -0.4902,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4875,
+    0.4901,
+    0.1994
+   ],
+   "dims_m": [
+    0.975,
+    0.9804,
+    0.1994
+   ],
+   "max_dim_m": 0.9804,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cba",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_10_lunar_boulder_l2_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_10_lunar_boulder_l2_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_10_lunar_boulder_l2_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_10_lunar_boulder_l2_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 1.42799,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.08
+  },
+  {
+   "id": "p2_11_lunar_boulder_m1",
+   "status": "done",
+   "target_size_m": 0.7,
+   "file": "p2_11_lunar_boulder_m1.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 3869292,
+   "principal_axis": [
+    -0.998,
+    0.0069,
+    0.0632
+   ],
+   "principal_tilt_from_z_deg": 86.4,
+   "axis_ratio": 1.25,
+   "mesh_objects": 1,
+   "vertices": 18944,
+   "faces": 37980,
+   "bbox_min": [
+    -0.4906,
+    -0.3789,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4904,
+    0.3786,
+    0.5309
+   ],
+   "dims_m": [
+    0.981,
+    0.7575,
+    0.5309
+   ],
+   "max_dim_m": 0.981,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cba",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_11_lunar_boulder_m1_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_11_lunar_boulder_m1_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_11_lunar_boulder_m1_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_11_lunar_boulder_m1_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 0.71356,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.05
+  },
+  {
+   "id": "p2_12_lunar_boulder_m2",
+   "status": "done",
+   "target_size_m": 0.5,
+   "file": "p2_12_lunar_boulder_m2.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 3851036,
+   "principal_axis": [
+    -0.0519,
+    0.8906,
+    0.4518
+   ],
+   "principal_tilt_from_z_deg": 63.1,
+   "axis_ratio": 1.76,
+   "mesh_objects": 1,
+   "vertices": 19835,
+   "faces": 39694,
+   "bbox_min": [
+    -0.295,
+    -0.4904,
+    -0.0
+   ],
+   "bbox_max": [
+    0.2955,
+    0.4909,
+    0.6479
+   ],
+   "dims_m": [
+    0.5905,
+    0.9812,
+    0.6479
+   ],
+   "max_dim_m": 0.9812,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cba",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_12_lunar_boulder_m2_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_12_lunar_boulder_m2_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_12_lunar_boulder_m2_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_12_lunar_boulder_m2_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 0.50958,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.05
+  },
+  {
+   "id": "p2_13_lunar_rocks_small",
+   "status": "done",
+   "target_size_m": 0.3,
+   "file": "p2_13_lunar_rocks_small.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 3672060,
+   "principal_axis": [
+    -0.3132,
+    0.9475,
+    0.064
+   ],
+   "principal_tilt_from_z_deg": 86.3,
+   "axis_ratio": 1.15,
+   "mesh_objects": 1,
+   "vertices": 14853,
+   "faces": 29714,
+   "bbox_min": [
+    -0.4359,
+    -0.4906,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4362,
+    0.4906,
+    0.2764
+   ],
+   "dims_m": [
+    0.8722,
+    0.9812,
+    0.2764
+   ],
+   "max_dim_m": 0.9812,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cbd",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_13_lunar_rocks_small_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_13_lunar_rocks_small_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_13_lunar_rocks_small_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_13_lunar_rocks_small_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 0.30575,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.05
+  },
+  {
+   "id": "p2_14_alsep_station",
+   "status": "done",
+   "target_size_m": 1.1,
+   "file": "p2_14_alsep_station.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 4227596,
+   "principal_axis": [
+    0.3507,
+    0.0173,
+    0.9363
+   ],
+   "principal_tilt_from_z_deg": 20.6,
+   "axis_ratio": 1.09,
+   "mesh_objects": 1,
+   "vertices": 23937,
+   "faces": 48530,
+   "bbox_min": [
+    -0.4073,
+    -0.4352,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4073,
+    0.4353,
+    0.9809
+   ],
+   "dims_m": [
+    0.8145,
+    0.8705,
+    0.9809
+   ],
+   "max_dim_m": 0.9809,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cbd",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_14_alsep_station_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_14_alsep_station_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_14_alsep_station_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_14_alsep_station_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 1.12142,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.06
+  },
+  {
+   "id": "p2_15_laser_reflector",
+   "status": "done",
+   "target_size_m": 0.6,
+   "file": "p2_15_laser_reflector.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 4510268,
+   "principal_axis": [
+    -0.068,
+    -0.984,
+    0.1648
+   ],
+   "principal_tilt_from_z_deg": 80.5,
+   "axis_ratio": 1.09,
+   "mesh_objects": 1,
+   "vertices": 18845,
+   "faces": 37822,
+   "bbox_min": [
+    -0.4906,
+    -0.4685,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4902,
+    0.4686,
+    0.9527
+   ],
+   "dims_m": [
+    0.9808,
+    0.9371,
+    0.9527
+   ],
+   "max_dim_m": 0.9808,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cbe",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_15_laser_reflector_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_15_laser_reflector_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_15_laser_reflector_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p2_15_laser_reflector_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 0.61175,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.05
+  },
+  {
+   "id": "p2_16_chest_camera_tools",
+   "status": "reuse",
+   "target_size_m": 0.3,
+   "file": "p2_16_chest_camera_tools__reuse__s05_space_camera.glb",
+   "import_ok": true,
+   "errors": [],
+   "format": "glb",
+   "size_bytes": 29555648,
+   "principal_axis": [
+    -0.9996,
+    -0.0268,
+    0.0096
+   ],
+   "principal_tilt_from_z_deg": 89.4,
+   "axis_ratio": 1.7,
+   "mesh_objects": 1,
+   "vertices": 83131,
+   "faces": 146270,
+   "bbox_min": [
+    -0.4905,
+    -0.2894,
+    0.0
+   ],
+   "bbox_max": [
+    0.4905,
+    0.2893,
+    0.7028
+   ],
+   "dims_m": [
+    0.981,
+    0.5787,
+    0.7028
+   ],
+   "max_dim_m": 0.981,
+   "bottom_z": 0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_25a74336",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "tripo_image_25a74336_0",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "tripo_image_25a74336_2",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "tripo_image_25a74336_3-tripo_image_25a74336_4",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "tripo_image_25a74336_3-tripo_image_25a74336_4",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 0.30581,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.12
+  },
+  {
+   "id": "p3_01_aurora_cockpit_hull",
+   "status": "done",
+   "target_size_m": 6.0,
+   "file": "p3_01_aurora_cockpit_hull.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 20024876,
+   "principal_axis": [
+    -0.9994,
+    0.0005,
+    0.0355
+   ],
+   "principal_tilt_from_z_deg": 88.0,
+   "axis_ratio": 1.54,
+   "mesh_objects": 1,
+   "vertices": 124003,
+   "faces": 248422,
+   "bbox_min": [
+    -0.4904,
+    -0.2951,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4905,
+    0.295,
+    0.6184
+   ],
+   "dims_m": [
+    0.9809,
+    0.5901,
+    0.6184
+   ],
+   "max_dim_m": 0.9809,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cea",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 6.11683,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.25
+  },
+  {
+   "id": "p3_02_aurora_seat",
+   "status": "done",
+   "target_size_m": 1.3,
+   "file": "p3_02_aurora_seat.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 10147884,
+   "principal_axis": [
+    -0.4157,
+    -0.0024,
+    0.9095
+   ],
+   "principal_tilt_from_z_deg": 24.6,
+   "axis_ratio": 1.74,
+   "mesh_objects": 1,
+   "vertices": 29304,
+   "faces": 58956,
+   "bbox_min": [
+    -0.2818,
+    -0.291,
+    -0.0
+   ],
+   "bbox_max": [
+    0.2821,
+    0.2909,
+    0.981
+   ],
+   "dims_m": [
+    0.5639,
+    0.5819,
+    0.981
+   ],
+   "max_dim_m": 0.981,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28ce7",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 1.32518,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.08
+  },
+  {
+   "id": "p3_03_aurora_console",
+   "status": "done",
+   "target_size_m": 2.5,
+   "file": "p3_03_aurora_console.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 9959436,
+   "principal_axis": [
+    0.0051,
+    1.0,
+    0.0023
+   ],
+   "principal_tilt_from_z_deg": 89.9,
+   "axis_ratio": 1.47,
+   "mesh_objects": 1,
+   "vertices": 49199,
+   "faces": 98718,
+   "bbox_min": [
+    -0.3316,
+    -0.4909,
+    -0.0
+   ],
+   "bbox_max": [
+    0.3316,
+    0.4907,
+    0.6927
+   ],
+   "dims_m": [
+    0.6632,
+    0.9816,
+    0.6927
+   ],
+   "max_dim_m": 0.9816,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28ce9",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 2.54686,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.1
+  },
+  {
+   "id": "p3_04_aurora_pilot",
+   "status": "done",
+   "target_size_m": 1.8,
+   "file": "p3_04_aurora_pilot.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 8953772,
+   "principal_axis": [
+    -0.0181,
+    0.0015,
+    0.9998
+   ],
+   "principal_tilt_from_z_deg": 1.0,
+   "axis_ratio": 1.88,
+   "mesh_objects": 1,
+   "vertices": 29357,
+   "faces": 58762,
+   "bbox_min": [
+    -0.1221,
+    -0.3235,
+    -0.0
+   ],
+   "bbox_max": [
+    0.1221,
+    0.3235,
+    0.9805
+   ],
+   "dims_m": [
+    0.2442,
+    0.647,
+    0.9805
+   ],
+   "max_dim_m": 0.9805,
+   "bottom_z": -0.0,
+   "armatures": [
+    {
+     "name": "Armature",
+     "bones": 65,
+     "sample": [
+      "mixamorig:Hips",
+      "mixamorig:LeftUpLeg",
+      "mixamorig:LeftLeg",
+      "mixamorig:LeftFoot",
+      "mixamorig:LeftToeBase",
+      "mixamorig:LeftToe_End",
+      "mixamorig:RightUpLeg",
+      "mixamorig:RightLeg"
+     ],
+     "key_bones_found": [
+      "Spine",
+      "Head",
+      "Neck"
+     ]
+    }
+   ],
+   "skinned_meshes": 1,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28ce7",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 1.8358,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.1
+  },
+  {
+   "id": "p3_05_aurora_hab_a",
+   "status": "done",
+   "target_size_m": 8.0,
+   "file": "p3_05_aurora_hab_a.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 19848588,
+   "principal_axis": [
+    0.0016,
+    -1.0,
+    0.0019
+   ],
+   "principal_tilt_from_z_deg": 89.9,
+   "axis_ratio": 2.12,
+   "mesh_objects": 1,
+   "vertices": 74044,
+   "faces": 148480,
+   "bbox_min": [
+    -0.2489,
+    -0.4865,
+    -0.0
+   ],
+   "bbox_max": [
+    0.249,
+    0.4874,
+    0.4953
+   ],
+   "dims_m": [
+    0.4979,
+    0.9738,
+    0.4953
+   ],
+   "max_dim_m": 0.9738,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cee",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 8.21524,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.19
+  },
+  {
+   "id": "p3_06_aurora_hab_b",
+   "status": "done",
+   "target_size_m": 8.0,
+   "file": "p3_06_aurora_hab_b.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 20093628,
+   "principal_axis": [
+    -0.001,
+    -0.9998,
+    0.0207
+   ],
+   "principal_tilt_from_z_deg": 88.8,
+   "axis_ratio": 1.96,
+   "mesh_objects": 1,
+   "vertices": 73758,
+   "faces": 148254,
+   "bbox_min": [
+    -0.2558,
+    -0.4904,
+    -0.0
+   ],
+   "bbox_max": [
+    0.2558,
+    0.4903,
+    0.513
+   ],
+   "dims_m": [
+    0.5116,
+    0.9807,
+    0.513
+   ],
+   "max_dim_m": 0.9807,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cf0",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 8.15744,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.19
+  },
+  {
+   "id": "p3_07_docking_ring",
+   "status": "done",
+   "target_size_m": 4.5,
+   "file": "p3_07_docking_ring.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 11924876,
+   "principal_axis": [
+    -0.0191,
+    0.9649,
+    0.262
+   ],
+   "principal_tilt_from_z_deg": 74.8,
+   "axis_ratio": 1.04,
+   "mesh_objects": 1,
+   "vertices": 39297,
+   "faces": 78980,
+   "bbox_min": [
+    -0.3477,
+    -0.4905,
+    -0.0
+   ],
+   "bbox_max": [
+    0.3477,
+    0.4904,
+    0.9678
+   ],
+   "dims_m": [
+    0.6953,
+    0.9809,
+    0.9678
+   ],
+   "max_dim_m": 0.9809,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cef",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 4.58762,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.09
+  },
+  {
+   "id": "p3_08_truss_backbone",
+   "status": "done",
+   "target_size_m": 6.0,
+   "file": "p3_08_truss_backbone.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 10882812,
+   "principal_axis": [
+    -0.0089,
+    0.9999,
+    0.0064
+   ],
+   "principal_tilt_from_z_deg": 89.6,
+   "axis_ratio": 1.96,
+   "mesh_objects": 1,
+   "vertices": 39192,
+   "faces": 78622,
+   "bbox_min": [
+    -0.2146,
+    -0.4904,
+    -0.0
+   ],
+   "bbox_max": [
+    0.2143,
+    0.4906,
+    0.4501
+   ],
+   "dims_m": [
+    0.4289,
+    0.981,
+    0.4501
+   ],
+   "max_dim_m": 0.981,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28ced",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 6.11621,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.09
+  },
+  {
+   "id": "p3_09_solar_wing",
+   "status": "done",
+   "target_size_m": 14.0,
+   "file": "p3_09_solar_wing.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 10862012,
+   "principal_axis": [
+    1.0,
+    0.0081,
+    0.0035
+   ],
+   "principal_tilt_from_z_deg": 89.8,
+   "axis_ratio": 3.08,
+   "mesh_objects": 1,
+   "vertices": 38076,
+   "faces": 76980,
+   "bbox_min": [
+    -0.4905,
+    -0.1622,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4904,
+    0.1622,
+    0.1437
+   ],
+   "dims_m": [
+    0.9809,
+    0.3244,
+    0.1437
+   ],
+   "max_dim_m": 0.9809,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cf1",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 14.27261,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.09
+  },
+  {
+   "id": "p3_10_radiator_panel",
+   "status": "done",
+   "target_size_m": 8.0,
+   "file": "p3_10_radiator_panel.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 14521132,
+   "principal_axis": [
+    0.9959,
+    -0.0904,
+    0.0041
+   ],
+   "principal_tilt_from_z_deg": 89.8,
+   "axis_ratio": 2.3,
+   "mesh_objects": 1,
+   "vertices": 38170,
+   "faces": 76588,
+   "bbox_min": [
+    -0.4905,
+    -0.268,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4905,
+    0.2679,
+    0.1023
+   ],
+   "dims_m": [
+    0.981,
+    0.5359,
+    0.1023
+   ],
+   "max_dim_m": 0.981,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28d7b",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p3_10_radiator_panel_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p3_10_radiator_panel_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p3_10_radiator_panel_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p3_10_radiator_panel_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 8.15494,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.09
+  },
+  {
+   "id": "p3_11_propellant_tank_a",
+   "status": "done",
+   "target_size_m": 5.0,
+   "file": "p3_11_propellant_tank_a.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 11881772,
+   "principal_axis": [
+    -0.0132,
+    -0.9998,
+    0.0115
+   ],
+   "principal_tilt_from_z_deg": 89.3,
+   "axis_ratio": 1.36,
+   "mesh_objects": 1,
+   "vertices": 48386,
+   "faces": 98130,
+   "bbox_min": [
+    -0.1883,
+    -0.4904,
+    -0.0
+   ],
+   "bbox_max": [
+    0.1894,
+    0.4902,
+    0.7113
+   ],
+   "dims_m": [
+    0.3777,
+    0.9807,
+    0.7113
+   ],
+   "max_dim_m": 0.9807,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cf3",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 5.0984,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.1
+  },
+  {
+   "id": "p3_12_propellant_tank_b",
+   "status": "done",
+   "target_size_m": 7.0,
+   "file": "p3_12_propellant_tank_b.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 11062940,
+   "principal_axis": [
+    -0.0033,
+    1.0,
+    0.0004
+   ],
+   "principal_tilt_from_z_deg": 90.0,
+   "axis_ratio": 1.41,
+   "mesh_objects": 1,
+   "vertices": 46022,
+   "faces": 93226,
+   "bbox_min": [
+    -0.3601,
+    -0.4884,
+    -0.0
+   ],
+   "bbox_max": [
+    0.3604,
+    0.4885,
+    0.4466
+   ],
+   "dims_m": [
+    0.7206,
+    0.977,
+    0.4466
+   ],
+   "max_dim_m": 0.977,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cf3",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 7.16479,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.1
+  },
+  {
+   "id": "p3_13_aft_gold_foil_ring",
+   "status": "done",
+   "target_size_m": 6.0,
+   "file": "p3_13_aft_gold_foil_ring.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 18492364,
+   "principal_axis": [
+    0.0034,
+    0.9259,
+    0.3777
+   ],
+   "principal_tilt_from_z_deg": 67.8,
+   "axis_ratio": 1.01,
+   "mesh_objects": 1,
+   "vertices": 72383,
+   "faces": 146208,
+   "bbox_min": [
+    -0.2434,
+    -0.4903,
+    -0.0
+   ],
+   "bbox_max": [
+    0.2432,
+    0.4903,
+    0.9758
+   ],
+   "dims_m": [
+    0.4865,
+    0.9806,
+    0.9758
+   ],
+   "max_dim_m": 0.9806,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cfa",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 6.1187,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.19
+  },
+  {
+   "id": "p3_14_main_engine_nozzle",
+   "status": "done",
+   "target_size_m": 4.0,
+   "file": "p3_14_main_engine_nozzle.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 17485628,
+   "principal_axis": [
+    0.0076,
+    -0.0091,
+    0.9999
+   ],
+   "principal_tilt_from_z_deg": 0.7,
+   "axis_ratio": 1.26,
+   "mesh_objects": 1,
+   "vertices": 59117,
+   "faces": 118822,
+   "bbox_min": [
+    -0.4754,
+    -0.4904,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4753,
+    0.4905,
+    0.9709
+   ],
+   "dims_m": [
+    0.9508,
+    0.981,
+    0.9709
+   ],
+   "max_dim_m": 0.981,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cfa",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 4.07747,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.19
+  },
+  {
+   "id": "p3_15_aurora_rcs_block",
+   "status": "done",
+   "target_size_m": 1.0,
+   "file": "p3_15_aurora_rcs_block.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 3685132,
+   "principal_axis": [
+    0.3412,
+    -0.9117,
+    0.229
+   ],
+   "principal_tilt_from_z_deg": 76.8,
+   "axis_ratio": 1.01,
+   "mesh_objects": 1,
+   "vertices": 19096,
+   "faces": 38364,
+   "bbox_min": [
+    -0.4894,
+    -0.4887,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4892,
+    0.4886,
+    0.865
+   ],
+   "dims_m": [
+    0.9787,
+    0.9774,
+    0.865
+   ],
+   "max_dim_m": 0.9787,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cf7",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 1.02176,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.05
+  },
+  {
+   "id": "p3_16_high_gain_dish",
+   "status": "done",
+   "target_size_m": 3.0,
+   "file": "p3_16_high_gain_dish.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 9460940,
+   "principal_axis": [
+    0.1105,
+    0.0967,
+    0.9892
+   ],
+   "principal_tilt_from_z_deg": 8.4,
+   "axis_ratio": 1.27,
+   "mesh_objects": 1,
+   "vertices": 28538,
+   "faces": 57662,
+   "bbox_min": [
+    -0.2919,
+    -0.3698,
+    -0.0
+   ],
+   "bbox_max": [
+    0.2924,
+    0.3697,
+    0.981
+   ],
+   "dims_m": [
+    0.5842,
+    0.7395,
+    0.981
+   ],
+   "max_dim_m": 0.981,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cf7",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 3.0581,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.08
+  },
+  {
+   "id": "p3_17_sensor_mast",
+   "status": "done",
+   "target_size_m": 3.5,
+   "file": "p3_17_sensor_mast.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 10869532,
+   "principal_axis": [
+    0.0161,
+    0.003,
+    0.9999
+   ],
+   "principal_tilt_from_z_deg": 0.9,
+   "axis_ratio": 2.32,
+   "mesh_objects": 1,
+   "vertices": 23817,
+   "faces": 48850,
+   "bbox_min": [
+    -0.2213,
+    -0.243,
+    -0.0
+   ],
+   "bbox_max": [
+    0.2214,
+    0.2426,
+    0.9811
+   ],
+   "dims_m": [
+    0.4427,
+    0.4856,
+    0.9811
+   ],
+   "max_dim_m": 0.9811,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cf6",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 3.56742,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.07
+  },
+  {
+   "id": "p3_18_robotic_arm",
+   "status": "done",
+   "target_size_m": 4.0,
+   "file": "p3_18_robotic_arm.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 4718764,
+   "principal_axis": [
+    -0.0166,
+    0.9979,
+    0.0619
+   ],
+   "principal_tilt_from_z_deg": 86.5,
+   "axis_ratio": 1.87,
+   "mesh_objects": 1,
+   "vertices": 27367,
+   "faces": 56110,
+   "bbox_min": [
+    -0.1677,
+    -0.4909,
+    -0.0
+   ],
+   "bbox_max": [
+    0.1682,
+    0.4901,
+    0.5295
+   ],
+   "dims_m": [
+    0.3359,
+    0.981,
+    0.5295
+   ],
+   "max_dim_m": 0.981,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cf8",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 4.07747,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.06
+  },
+  {
+   "id": "p3_19_pipe_module",
+   "status": "done",
+   "target_size_m": 3.0,
+   "file": "p3_19_pipe_module.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 4013372,
+   "principal_axis": [
+    -0.0172,
+    0.9994,
+    0.029
+   ],
+   "principal_tilt_from_z_deg": 88.3,
+   "axis_ratio": 1.21,
+   "mesh_objects": 1,
+   "vertices": 24165,
+   "faces": 48674,
+   "bbox_min": [
+    -0.3937,
+    -0.4904,
+    -0.0
+   ],
+   "bbox_max": [
+    0.394,
+    0.4905,
+    0.3959
+   ],
+   "dims_m": [
+    0.7877,
+    0.9809,
+    0.3959
+   ],
+   "max_dim_m": 0.9809,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28cf9",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "model_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 3.05842,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.06
+  },
+  {
+   "id": "p4_01_woolly_mammoth",
+   "status": "reuse",
+   "target_size_m": 3.8,
+   "file": "p4_01_woolly_mammoth__reuse__char_mammoth_s02_anatomical.glb",
+   "import_ok": true,
+   "errors": [],
+   "format": "glb",
+   "size_bytes": 73725628,
+   "principal_axis": [
+    0.8907,
+    0.1876,
+    0.414
+   ],
+   "principal_tilt_from_z_deg": 65.5,
+   "axis_ratio": 1.35,
+   "mesh_objects": 1,
+   "vertices": 882476,
+   "faces": 1451799,
+   "bbox_min": [
+    -0.4905,
+    -0.2256,
+    0.0003
+   ],
+   "bbox_max": [
+    0.5305,
+    0.2425,
+    0.7125
+   ],
+   "dims_m": [
+    1.0211,
+    0.468,
+    0.7123
+   ],
+   "max_dim_m": 1.0211,
+   "bottom_z": 0.0003,
+   "armatures": [
+    {
+     "name": "Armature",
+     "bones": 44,
+     "sample": [
+      "tripo::Root",
+      "tripo::Spine_0",
+      "tripo::Spine_1",
+      "tripo::Spine_2",
+      "tripo::Spine_3",
+      "tripo::Spine_4",
+      "tripo::Head_0",
+      "tripo::Head_1"
+     ],
+     "key_bones_found": []
+    }
+   ],
+   "skinned_meshes": 1,
+   "materials": [
+    {
+     "name": "tripo_material_01a23f2f-b718-7af4-9061-08e04722e51b",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "Color_01a23f2f-b718-7af4-9061-08e04722e51b",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "NormalGL_01a23f2f-b718-7af4-9061-08e04722e51b",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "ORM_01a23f2f-b718-7af4-9061-08e04722e51b",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "ORM_01a23f2f-b718-7af4-9061-08e04722e51b",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 3.72148,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 2.09
+  },
+  {
+   "id": "p4_02_hunter_a",
+   "status": "reuse",
+   "target_size_m": 1.75,
+   "file": "p4_02_hunter_a__reuse__char_hunter_a.glb",
+   "import_ok": true,
+   "errors": [],
+   "format": "glb",
+   "size_bytes": 10617964,
+   "principal_axis": [
+    -0.0155,
+    0.0055,
+    0.9999
+   ],
+   "principal_tilt_from_z_deg": 0.9,
+   "axis_ratio": 2.65,
+   "mesh_objects": 1,
+   "vertices": 101304,
+   "faces": 142334,
+   "bbox_min": [
+    -0.122,
+    -0.2986,
+    0.0001
+   ],
+   "bbox_max": [
+    0.1219,
+    0.2986,
+    0.9767
+   ],
+   "dims_m": [
+    0.2439,
+    0.5973,
+    0.9766
+   ],
+   "max_dim_m": 0.9766,
+   "bottom_z": 0.0001,
+   "armatures": [
+    {
+     "name": "Armature",
+     "bones": 78,
+     "sample": [
+      "BoneRoot",
+      "Hip",
+      "Pelvis",
+      "L_Thigh",
+      "L_Calf",
+      "L_Foot",
+      "L_ToeBase",
+      "L_CalfTwist01"
+     ],
+     "key_bones_found": [
+      "Hip",
+      "Pelvis",
+      "Head",
+      "L_Upperarm",
+      "L_Forearm",
+      "L_Thigh",
+      "L_Calf",
+      "R_Upperarm",
+      "R_Forearm",
+      "R_Thigh",
+      "R_Calf"
+     ]
+    }
+   ],
+   "skinned_meshes": 1,
+   "materials": [
+    {
+     "name": "tripo_material_01a23564-1125-77d8-b495-ba09ef659caa",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "Color_01a23564-1125-77d8-b495-ba09ef659caa",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "NormalGL_01a23564-1125-77d8-b495-ba09ef659caa",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "ORM_01a23564-1125-77d8-b495-ba09ef659caa",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "ORM_01a23564-1125-77d8-b495-ba09ef659caa",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 1.79193,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.26
+  },
+  {
+   "id": "p4_03_hunter_b",
+   "status": "reuse",
+   "target_size_m": 1.75,
+   "file": "p4_03_hunter_b__reuse__char_hunter_b.glb",
+   "import_ok": true,
+   "errors": [],
+   "format": "glb",
+   "size_bytes": 10789268,
+   "principal_axis": [
+    -0.0042,
+    0.0033,
+    1.0
+   ],
+   "principal_tilt_from_z_deg": 0.3,
+   "axis_ratio": 2.73,
+   "mesh_objects": 1,
+   "vertices": 94310,
+   "faces": 149335,
+   "bbox_min": [
+    -0.1274,
+    -0.3215,
+    0.0001
+   ],
+   "bbox_max": [
+    0.1274,
+    0.3217,
+    0.9796
+   ],
+   "dims_m": [
+    0.2548,
+    0.6432,
+    0.9795
+   ],
+   "max_dim_m": 0.9795,
+   "bottom_z": 0.0001,
+   "armatures": [
+    {
+     "name": "Armature",
+     "bones": 78,
+     "sample": [
+      "BoneRoot",
+      "Hip",
+      "Pelvis",
+      "L_Thigh",
+      "L_Calf",
+      "L_Foot",
+      "L_ToeBase",
+      "L_CalfTwist01"
+     ],
+     "key_bones_found": [
+      "Hip",
+      "Pelvis",
+      "Head",
+      "L_Upperarm",
+      "L_Forearm",
+      "L_Thigh",
+      "L_Calf",
+      "R_Upperarm",
+      "R_Forearm",
+      "R_Thigh",
+      "R_Calf"
+     ]
+    }
+   ],
+   "skinned_meshes": 1,
+   "materials": [
+    {
+     "name": "tripo_material_01a23564-4e00-708d-b748-94b8be19e341",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "Color_01a23564-4e00-708d-b748-94b8be19e341",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "NormalGL_01a23564-4e00-708d-b748-94b8be19e341",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "ORM_01a23564-4e00-708d-b748-94b8be19e341",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "ORM_01a23564-4e00-708d-b748-94b8be19e341",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 1.78663,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.23
+  },
+  {
+   "id": "p4_04_hunter_c",
+   "status": "reuse",
+   "target_size_m": 1.72,
+   "file": "p4_04_hunter_c__reuse__char_hunter_c.glb",
+   "import_ok": true,
+   "errors": [],
+   "format": "glb",
+   "size_bytes": 10850452,
+   "principal_axis": [
+    -0.0031,
+    0.0063,
+    1.0
+   ],
+   "principal_tilt_from_z_deg": 0.4,
+   "axis_ratio": 2.92,
+   "mesh_objects": 1,
+   "vertices": 101928,
+   "faces": 144413,
+   "bbox_min": [
+    -0.1181,
+    -0.304,
+    -0.0
+   ],
+   "bbox_max": [
+    0.118,
+    0.3041,
+    0.9766
+   ],
+   "dims_m": [
+    0.2361,
+    0.608,
+    0.9766
+   ],
+   "max_dim_m": 0.9766,
+   "bottom_z": -0.0,
+   "armatures": [
+    {
+     "name": "Armature",
+     "bones": 78,
+     "sample": [
+      "BoneRoot",
+      "Hip",
+      "Pelvis",
+      "L_Thigh",
+      "L_Calf",
+      "L_Foot",
+      "L_ToeBase",
+      "L_CalfTwist01"
+     ],
+     "key_bones_found": [
+      "Hip",
+      "Pelvis",
+      "Head",
+      "L_Upperarm",
+      "L_Forearm",
+      "L_Thigh",
+      "L_Calf",
+      "R_Upperarm",
+      "R_Forearm",
+      "R_Thigh",
+      "R_Calf"
+     ]
+    }
+   ],
+   "skinned_meshes": 1,
+   "materials": [
+    {
+     "name": "tripo_material_01a2356b-ae2b-72ea-83d2-24dbbe318d77",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "Color_01a2356b-ae2b-72ea-83d2-24dbbe318d77",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "NormalGL_01a2356b-ae2b-72ea-83d2-24dbbe318d77",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "ORM_01a2356b-ae2b-72ea-83d2-24dbbe318d77",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "ORM_01a2356b-ae2b-72ea-83d2-24dbbe318d77",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 1.76121,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.23
+  },
+  {
+   "id": "p4_05_stone_spear",
+   "status": "done",
+   "target_size_m": 2.2,
+   "file": "p4_05_stone_spear.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 7725596,
+   "principal_axis": [
+    0.0037,
+    0.7192,
+    0.6948
+   ],
+   "principal_tilt_from_z_deg": 46.0,
+   "axis_ratio": 16.24,
+   "mesh_objects": 1,
+   "vertices": 24233,
+   "faces": 48720,
+   "bbox_min": [
+    -0.0354,
+    -0.4905,
+    -0.0
+   ],
+   "bbox_max": [
+    0.0353,
+    0.4903,
+    0.9497
+   ],
+   "dims_m": [
+    0.0707,
+    0.9808,
+    0.9497
+   ],
+   "max_dim_m": 0.9808,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28d7b",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_05_stone_spear_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_05_stone_spear_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_05_stone_spear_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_05_stone_spear_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 2.24307,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.07
+  },
+  {
+   "id": "p4_06a_stone_axe",
+   "status": "done",
+   "target_size_m": 0.45,
+   "file": "p4_06a_stone_axe.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 2777084,
+   "principal_axis": [
+    0.0014,
+    0.1254,
+    0.9921
+   ],
+   "principal_tilt_from_z_deg": 7.2,
+   "axis_ratio": 2.82,
+   "mesh_objects": 1,
+   "vertices": 9905,
+   "faces": 19806,
+   "bbox_min": [
+    -0.0997,
+    -0.2452,
+    -0.0
+   ],
+   "bbox_max": [
+    0.0997,
+    0.2451,
+    0.9817
+   ],
+   "dims_m": [
+    0.1994,
+    0.4903,
+    0.9817
+   ],
+   "max_dim_m": 0.9817,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28d45",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_06a_stone_axe_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_06a_stone_axe_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_06a_stone_axe_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_06a_stone_axe_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 0.45839,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.04
+  },
+  {
+   "id": "p4_06b_leather_pouch",
+   "status": "done",
+   "target_size_m": 0.45,
+   "file": "p4_06b_leather_pouch.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 3064556,
+   "principal_axis": [
+    -0.1966,
+    -0.0251,
+    0.9802
+   ],
+   "principal_tilt_from_z_deg": 11.4,
+   "axis_ratio": 1.44,
+   "mesh_objects": 1,
+   "vertices": 9084,
+   "faces": 18912,
+   "bbox_min": [
+    -0.2384,
+    -0.3235,
+    -0.0
+   ],
+   "bbox_max": [
+    0.2375,
+    0.3232,
+    0.9817
+   ],
+   "dims_m": [
+    0.4759,
+    0.6467,
+    0.9817
+   ],
+   "max_dim_m": 0.9817,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28d46",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_06b_leather_pouch_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_06b_leather_pouch_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_06b_leather_pouch_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_06b_leather_pouch_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 0.45839,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.04
+  },
+  {
+   "id": "p4_07_acacia_tree_a",
+   "status": "done",
+   "target_size_m": 9.0,
+   "file": "p4_07_acacia_tree_a.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 5545612,
+   "principal_axis": [
+    -0.1132,
+    -0.993,
+    0.0332
+   ],
+   "principal_tilt_from_z_deg": 88.1,
+   "axis_ratio": 1.22,
+   "mesh_objects": 1,
+   "vertices": 39530,
+   "faces": 79476,
+   "bbox_min": [
+    -0.4154,
+    -0.4907,
+    -0.0
+   ],
+   "bbox_max": [
+    0.415,
+    0.4909,
+    0.571
+   ],
+   "dims_m": [
+    0.8304,
+    0.9817,
+    0.571
+   ],
+   "max_dim_m": 0.9817,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28d46",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_07_acacia_tree_a_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_07_acacia_tree_a_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_07_acacia_tree_a_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_07_acacia_tree_a_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 9.16777,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.07
+  },
+  {
+   "id": "p4_08_acacia_tree_b",
+   "status": "done",
+   "target_size_m": 7.5,
+   "file": "p4_08_acacia_tree_b.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 5337500,
+   "principal_axis": [
+    -0.3355,
+    0.9323,
+    0.1354
+   ],
+   "principal_tilt_from_z_deg": 82.2,
+   "axis_ratio": 1.32,
+   "mesh_objects": 1,
+   "vertices": 28581,
+   "faces": 57690,
+   "bbox_min": [
+    -0.3886,
+    -0.4907,
+    -0.0
+   ],
+   "bbox_max": [
+    0.3882,
+    0.4911,
+    0.8431
+   ],
+   "dims_m": [
+    0.7767,
+    0.9818,
+    0.8431
+   ],
+   "max_dim_m": 0.9818,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28d47",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_08_acacia_tree_b_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_08_acacia_tree_b_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_08_acacia_tree_b_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_08_acacia_tree_b_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 7.63903,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.06
+  },
+  {
+   "id": "p4_09_savanna_rock_a",
+   "status": "done",
+   "target_size_m": 2.5,
+   "file": "p4_09_savanna_rock_a.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 3814092,
+   "principal_axis": [
+    0.114,
+    0.9862,
+    0.1201
+   ],
+   "principal_tilt_from_z_deg": 83.1,
+   "axis_ratio": 1.38,
+   "mesh_objects": 1,
+   "vertices": 17018,
+   "faces": 34124,
+   "bbox_min": [
+    -0.3045,
+    -0.4905,
+    -0.0
+   ],
+   "bbox_max": [
+    0.3045,
+    0.4906,
+    0.5911
+   ],
+   "dims_m": [
+    0.609,
+    0.981,
+    0.5911
+   ],
+   "max_dim_m": 0.981,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28d48",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_09_savanna_rock_a_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_09_savanna_rock_a_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_09_savanna_rock_a_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_09_savanna_rock_a_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 2.54842,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.05
+  },
+  {
+   "id": "p4_10_savanna_rock_b",
+   "status": "done",
+   "target_size_m": 1.2,
+   "file": "p4_10_savanna_rock_b.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 3404812,
+   "principal_axis": [
+    0.1054,
+    0.9943,
+    0.0143
+   ],
+   "principal_tilt_from_z_deg": 89.2,
+   "axis_ratio": 1.24,
+   "mesh_objects": 1,
+   "vertices": 14935,
+   "faces": 29930,
+   "bbox_min": [
+    -0.3927,
+    -0.4907,
+    -0.0
+   ],
+   "bbox_max": [
+    0.3925,
+    0.4905,
+    0.3727
+   ],
+   "dims_m": [
+    0.7852,
+    0.9812,
+    0.3727
+   ],
+   "max_dim_m": 0.9812,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28d48",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_10_savanna_rock_b_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_10_savanna_rock_b_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_10_savanna_rock_b_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_10_savanna_rock_b_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 1.22299,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.04
+  },
+  {
+   "id": "p4_11_dead_log",
+   "status": "done",
+   "target_size_m": 3.0,
+   "file": "p4_11_dead_log.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 3519084,
+   "principal_axis": [
+    0.9921,
+    0.0942,
+    0.0824
+   ],
+   "principal_tilt_from_z_deg": 85.3,
+   "axis_ratio": 2.76,
+   "mesh_objects": 1,
+   "vertices": 14864,
+   "faces": 29744,
+   "bbox_min": [
+    -0.4904,
+    -0.2046,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4906,
+    0.2051,
+    0.4691
+   ],
+   "dims_m": [
+    0.981,
+    0.4097,
+    0.4691
+   ],
+   "max_dim_m": 0.981,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28d48",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_11_dead_log_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_11_dead_log_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_11_dead_log_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_11_dead_log_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 3.0581,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.05
+  },
+  {
+   "id": "p4_12_tall_grass_cluster",
+   "status": "done",
+   "target_size_m": 0.9,
+   "file": "p4_12_tall_grass_cluster.fbx",
+   "import_ok": true,
+   "errors": [],
+   "format": "fbx",
+   "size_bytes": 2540252,
+   "principal_axis": [
+    -0.0947,
+    0.0978,
+    0.9907
+   ],
+   "principal_tilt_from_z_deg": 7.8,
+   "axis_ratio": 1.24,
+   "mesh_objects": 1,
+   "vertices": 24074,
+   "faces": 49348,
+   "bbox_min": [
+    -0.4583,
+    -0.4905,
+    -0.0
+   ],
+   "bbox_max": [
+    0.4597,
+    0.4902,
+    0.9312
+   ],
+   "dims_m": [
+    0.9181,
+    0.9808,
+    0.9312
+   ],
+   "max_dim_m": 0.9808,
+   "bottom_z": -0.0,
+   "armatures": [],
+   "skinned_meshes": 0,
+   "materials": [
+    {
+     "name": "tripo_mat_01a28d4a",
+     "principled": true,
+     "sockets": {
+      "Base Color": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_12_tall_grass_cluster_basecolor",
+         "colorspace": "sRGB",
+         "state": "ok"
+        }
+       ]
+      },
+      "Normal": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_12_tall_grass_cluster_normal",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Roughness": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_12_tall_grass_cluster_roughness",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      },
+      "Metallic": {
+       "linked": true,
+       "images": [
+        {
+         "image": "p4_12_tall_grass_cluster_metallic",
+         "colorspace": "Non-Color",
+         "state": "ok"
+        }
+       ]
+      }
+     },
+     "issues": []
+    }
+   ],
+   "recommended_scale": 0.91762,
+   "pbr_issues": [],
+   "pbr_ok": true,
+   "import_sec": 0.05
+  }
+ ]
+}
