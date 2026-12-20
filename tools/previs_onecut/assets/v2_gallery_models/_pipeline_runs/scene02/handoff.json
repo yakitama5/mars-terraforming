@@ -351,12 +351,10 @@
     "scene02_p4_03_run.fbx",
     "scene02_p4_04_run.fbx"
   ],
-  "NEEDS_HUMAN": [
-    "L4確保後のDrive本人認証が2回とも未完了。VM停止済。新VMの認証後にrun_cell.pyで636枚を描画し回収する。"
-  ],
+  "NEEDS_HUMAN": [],
   "keys": 5,
   "preview": "scene02/scene02_480p12_iter_2.mp4",
-  "end": "scene02/preview_2/end.png",
+  "end": "scene02/metal_frames/frame_0636.png",
   "drive": {
     "work": "14x4DLFJvzh6OJN2VN8MIDeMsvuxT_i9F",
     "scene": "1pywY3InCmyBrZFxqn8GrX104PdV0Nbic",
@@ -384,5 +382,17 @@
     },
     "blend": "19Xi_B9pfi_VKOUUcoQgVTjHChTFXLfw4"
   },
-  "transition": "走行中の末尾636。scene2_v2の追走を継続。終端画像はEEVEE試写。"
+  "transition": "走行中の末尾636。scene2_v2の追走を継続。終端画像はEEVEE試写。",
+  "resolved": "Drive認証待ちを解消。L4を解放し、ユーザー指定のMacで本番を完了。",
+  "preview_end": "scene02/preview_2/end.png",
+  "video": "scene02/scene02_720p24_final.mp4",
+  "final": {
+    "frames": 636,
+    "unique_decoded": 636,
+    "sha256": "5380efa44b1682948b64e1c9e0d308c410cd782842ea6ce510269517265f235c",
+    "format": "1280x720 24fps",
+    "renderer": "Blender 5.3.1 Cycles Metal Apple M5 Pro + OpenImageDenoise",
+    "render_seconds": 19988.888,
+    "join_from_previous_mad": 0.49
+  }
 }

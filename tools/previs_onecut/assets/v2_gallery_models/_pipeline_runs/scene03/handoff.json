@@ -422,9 +422,7 @@
     "scene02_p4_03_run.fbx",
     "scene02_p4_04_run.fbx"
   ],
-  "NEEDS_HUMAN": [
-    "L4のDrive本人認証が2回とも未完了。VM停止済。再認証後にrun_cell.pyで描画して回収する。"
-  ],
+  "NEEDS_HUMAN": [],
   "keys": 4,
   "motion": 2,
   "preview": "scene03/scene03_480p12_iter_2.mp4",
@@ -455,5 +453,17 @@
     },
     "blend": "1-ntH3RcyFlFik1MtU_VuVCw8Jw2Wdma_"
   },
-  "transition": "Scene 4 は月・海・巻雲・World、43.5mmと波時刻7.66667を継承"
+  "transition": "Scene 4 は月・海・巻雲・World、43.5mmと波時刻7.66667を継承",
+  "resolved": "Drive認証待ちを解消。L4を解放し、ユーザー指定のMacで本番を完了。",
+  "video": "scene03/scene03_720p24_final.mp4",
+  "end": "scene03/metal_frames/frame_0336.png",
+  "final": {
+    "frames": 336,
+    "unique_decoded": 336,
+    "sha256": "c645b61f97865eaace15f4ea1c8a1c36f8e9ac3c55fa0efb1b4a0afa52e45b40",
+    "format": "1280x720 24fps",
+    "renderer": "Blender 5.3.1 Cycles Metal Apple M5 Pro + OpenImageDenoise",
+    "render_seconds": 4222.727,
+    "join_from_previous_mad": 4.35
+  }
 }

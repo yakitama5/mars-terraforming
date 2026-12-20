@@ -586,5 +586,23 @@
     "scene06_p2_06_plant_flag.fbx",
     "scene07_p3_04_pilot.fbx"
   ],
-  "NEEDS_HUMAN": []
+  "NEEDS_HUMAN": [],
+  "video": "scene07/scene07_720p24_final.mp4",
+  "end": "scene07/metal_frames/frame_0264.png",
+  "final": {
+    "frames": 264,
+    "unique_decoded": 264,
+    "sha256": "18f00e5b098b21d49b5ca539d2cb32ad584ce91c63063c712e26a101d87d9b51",
+    "format": "1280x720 24fps",
+    "renderer": "Blender 5.3.1 Cycles Metal Apple M5 Pro + OpenImageDenoise",
+    "render_seconds": 334.669,
+    "join_from_previous_mad": 1.42
+  },
+  "master": {
+    "frames": 2412,
+    "seconds": 100.5,
+    "sha256": "6c1c309c04957456610c094d0c355c4e02f5c306d10d45ce5f0b0bbd4617001e",
+    "video": "Dear_Mars_720p24_final.mp4",
+    "audio": false
+  }
 }

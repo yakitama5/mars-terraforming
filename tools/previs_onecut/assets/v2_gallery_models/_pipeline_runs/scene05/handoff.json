@@ -278,7 +278,7 @@
     "pct250": 100.0
   },
   "packed_sha256": "25228b9914054de5dec0508a38a1ef45c616ffe5d7e110f582ec57aeb1a5fabe",
-  "continuity": "Scene06の冒頭は同じ白で開始。轟音を切って無音へ移り、画面右下から月面を現す。カメラは天頂向きで停止。RGBはEEVEE試写の測定値で本番回収後に再照合する。",
+  "continuity": "Scene06の冒頭は同じ白で開始。轟音を切って無音へ移り、画面右下から月面を現す。カメラは天頂向きで停止。RGBはEEVEE試写の測定値で本番の白も照合済み。",
   "motion_cache": [],
   "markers": {
     "19 Assembly": 1,
@@ -301,9 +301,7 @@
     "scene5_state",
     "v2_asset_loader"
   ],
-  "NEEDS_HUMAN": [
-    "L4のDrive本人認証が2回とも未完了。VM停止済。再認証後にrun_cell.pyで描画して回収する。"
-  ],
+  "NEEDS_HUMAN": [],
   "keys": 4,
   "motion": 4,
   "preview": "scene05/scene05_480p12_iter_4.mp4",
@@ -334,5 +332,17 @@
     },
     "blend": "19_qP6pg71AaXBgeij5efI66kDwUTrWC6"
   },
-  "transition": "Scene 6は試写f288の白から月面に移行。カメラは継承しない"
+  "transition": "Scene 6は試写f288の白から月面に移行。カメラは継承しない",
+  "resolved": "Drive認証待ちを解消。L4を解放し、ユーザー指定のMacで本番を完了。",
+  "video": "scene05/scene05_720p24_final.mp4",
+  "end": "scene05/metal_frames/frame_0288.png",
+  "final": {
+    "frames": 288,
+    "unique_decoded": 282,
+    "sha256": "2649cf57eb96b258af68c10d1ab1b32302460b9b5a26137544abf68294188b8e",
+    "format": "1280x720 24fps",
+    "renderer": "Blender 5.3.1 Cycles Metal Apple M5 Pro + OpenImageDenoise",
+    "render_seconds": 35081.365,
+    "join_from_previous_mad": 1.99
+  }
 }

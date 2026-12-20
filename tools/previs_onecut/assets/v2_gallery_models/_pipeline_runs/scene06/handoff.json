@@ -4553,7 +4553,7 @@
       -0.0001659393310546875
     ]
   },
-  "continuity": "Scene07はscene06.blendの複製。191→0、192→1として撮影機とリグ・殻・バイザーを継承。輪郭は1280×720左上原点の実効開口。前作との白はEEVEE試写比較。完成画同士の比較は回収後。",
+  "continuity": "Scene07はscene06.blendの複製。191→0、192→1として撮影機とリグ・殻・バイザーを継承。輪郭は1280×720左上原点の実効開口。前作との白はEEVEE試写比較。完成画も比較済み。",
   "scene": "scene06",
   "next": "scene07",
   "modules": [
@@ -4562,9 +4562,7 @@
     "scene6_state",
     "v2_asset_loader"
   ],
-  "NEEDS_HUMAN": [
-    "L4のDrive本人認証が2回とも未完了。VM停止済。再認証後にrun_cell.pyで描画して回収する。"
-  ],
+  "NEEDS_HUMAN": [],
   "keys": 4,
   "motion": 2,
   "preview": "scene06/scene06_480p12_iter_2.mp4",
@@ -4595,5 +4593,17 @@
     },
     "blend": "1jZArg8w8VFb54l6fnGWA3I8z_p-GnGQd"
   },
-  "transition": "Scene 7はScene 6 f191/192の65骨と金面・開口・殻・光源を継承し、同じバイザーへ接近"
+  "transition": "Scene 7はScene 6 f191/192の65骨と金面・開口・殻・光源を継承し、同じバイザーへ接近",
+  "resolved": "Drive認証待ちを解消。L4を解放し、ユーザー指定のMacで本番を完了。",
+  "video": "scene06/scene06_720p24_final.mp4",
+  "end": "scene06/metal_frames/frame_0192.png",
+  "final": {
+    "frames": 192,
+    "unique_decoded": 189,
+    "sha256": "13bac63805703455cb8b764e1ed03fcda45b2323bee818091ee2d9ae373514c6",
+    "format": "1280x720 24fps",
+    "renderer": "Blender 5.3.1 Cycles Metal Apple M5 Pro + OpenImageDenoise",
+    "render_seconds": 2665.834,
+    "join_from_previous_mad": 0.01
+  }
 }

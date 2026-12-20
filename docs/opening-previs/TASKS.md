@@ -105,43 +105,53 @@ v4 の方針は[置き換えた判断](decisions.md#v5-採用で置き換えた�
 - 出力基点は `tools/previs_onecut/assets/v2_gallery_models/_pipeline_runs/`（Git対象外）。`scene01/` に `keyframes_iter_3.png`、`scene01_480p12_iter_1.mp4`、`motion_metrics_iter_1.json`、`review_log.json`、`scene01_720p24_final.mp4`、`handoff.json`。終端は36.5mm、AgX Medium High Contrast。次はScene 2の発光開始と照合。
 - `bash tools/check.sh` 合格（Flutter 711件）。旧版SHAリストの91件はローカルに無く照合不可。今回のパックは再読込で未格納画像なし。遮蔽部全接触、VM消失後の途中再開、iOS実機は未検証。
 
-### Scene 2 v2（05〜10）試写合格・本番認証待ち
+### Scene 2 v2（05〜10）本番出力済み
 
 - v2マンモス・狩人3人・槍・木・岩と旧版の走路を使用。Tripo生成の走りは20f以降に両足が止まるため、胸の前傾を既存走行に重ねた。`assets/motion_cache/scene02_p4_02_run.fbx`、同03・04を保存。以降はキャッシュを使う。
 - 静止画5回目5/5、動画2回目6/6。岩・脚の裂け・鼻・槍と草の重なり、二重の太陽、急回転を修正。全318枚の復号とPTS・636原画の数値検査済み。等速目視と別角度の全接地実測は未実施。前作とのカメラ行列・レンズ差0。ゲーム変更なし、`bash tools/check.sh` 合格、iOS未実施。
 - `_pipeline_runs/scene02/` の `keyframes_iter_5.png`、`scene02_480p12_iter_2.mp4`、`motion_metrics_iter_2.json`、`review_log.json`、`handoff.json` を参照。画像52・VDB5・外部参照0。[本番一式](https://drive.google.com/drive/folders/1pywY3InCmyBrZFxqn8GrX104PdV0Nbic) はgdriveで読み戻しSHA一致。共通の公式配布はRenderWork/_cacheに保存。
-- **NEEDS_HUMAN**。L4のDrive接続が2回失敗しVM停止。本人認証後に `colab_bundle/run_cell.py` を1セルで実行、720p24の636枚と完成MP4を確認・回収する。Scene 3への接続は試写とパック済みの終端を基準にする。
+- Mac本番完了。636コマ、26.5秒。制作コミット `acec67c`。
 
 ### Scene 3 v2
 
-- 11〜13。Scene 2 のマンモス・狩人3人・槍・走行FBXを継承。月面、走者の接地、波頭、終端減速を修正。静止画4回目5/5、試写2回目3/3。EEVEEの赤い閃光は再撮影で解消。168コマ復号、336原画検査。右母趾球の支持標本不足、等速目視と本番は未検証。
+- 11〜13。Scene 2 のマンモス・狩人3人・槍・走行FBXを継承。月面、走者の接地、波頭、終端減速を修正。静止画4回目5/5、試写2回目3/3。EEVEEの赤い閃光は再撮影で解消。168コマ復号、336原画検査。右母趾球の支持標本不足、等速目視は未実施。
 - [Drive本番一式](https://drive.google.com/drive/folders/10NtjzmWTYPHnpJIJ83AwpkgEYgGKhLEc) をSHA照合。画像51、VDB4。前作との平均差1.36/255、旧Scene 4開始位置・レンズ差0。
 - 検査記録は `_pipeline_runs/scene03/` の `review_log.json`、`motion_metrics_iter_2.json`、`handoff.json`。`bash tools/check.sh` 合格。iOS実機は対象外。次の接続条件は「Scene 4 は月・海・巻雲・World、43.5mmと波時刻7.66667を継承」。
-- **NEEDS_HUMAN**。L4のDrive本人認証が2回とも未完了。VM停止済。再認証後にrun_cell.pyで描画して回収する。
+- Mac本番完了。336コマ、14秒。制作コミット `a5ec537`。
 
 ### Scene 4 v2
 
-- 14〜18。旧版の人物・完成動画は使わず、p4_04と既存工房・道具・図面で架空の設計者を構成。Tripo作図動作を胸などに反映。静止画4回目5/5、動画4回目5/5。前腕が一時的に主図を隠す。手首・鉛筆と衣装・塔腕の交差を修正し、試写の一過性発光は再描画比較で除外。全216枚復号、432原画検査。ユーザー採用と本番未確認。
+- 14〜18。旧版の人物・完成動画は使わず、p4_04と既存工房・道具・図面で架空の設計者を構成。Tripo作図動作を胸などに反映。静止画4回目5/5、動画4回目5/5。前腕が一時的に主図を隠す。手首・鉛筆と衣装・塔腕の交差を修正し、試写の一過性発光は再描画比較で除外。全216枚復号、432原画検査。ユーザー採用は未確認。
 - [Drive本番一式](https://drive.google.com/drive/folders/1wZQH52NuDp4K2IEU4KJsbwwQYQqN6rKK) はSHA一致、パック画像82、外部依存0。
 - 検査記録は `_pipeline_runs/scene04/` の `review_log.json`、`motion_metrics_iter_4.json`、`handoff.json`。`bash tools/check.sh` 合格。iOS実機は対象外。次の接続条件は「Scene 5 は最終カメラ速度と各4mの段間、右の支持腕と機体の親子関係を継承」。
-- **NEEDS_HUMAN**。L4のDrive本人認証が2回とも未完了。VM停止済。再認証後にrun_cell.pyで描画して回収する。
+- Mac本番完了。432コマ、18秒。制作コミット `5db7ff9`。
 
 ### Scene 5 v2
 
 - 19〜22。前作の段と右塔、v2機器、5基のノズルをキーフレーム制御。Tripo追加なし。噴流、放水、支持腕、灯具と終端の白を調整。静止画4回目4/4、動画4回目4/4。EEVEEで影バッファ警告と黄変があり、再描画照合で黄変を解消。全144枚と原画288コマの干渉を検査。試写の飛沫はやや粗い。
-- [Drive本番一式](https://drive.google.com/drive/folders/1amoUSHFxEP8G604AJdD3uHhbln0ViHqD) はSHA一致、パック画像69、外部依存0。本番の処理時間と白終端は未検証。
+- [Drive本番一式](https://drive.google.com/drive/folders/1amoUSHFxEP8G604AJdD3uHhbln0ViHqD) はSHA一致、パック画像69、外部依存0。
 - 検査記録は `_pipeline_runs/scene05/` の `review_log.json`、`motion_metrics_iter_4.json`、`handoff.json`。`bash tools/check.sh` 合格。iOS実機は対象外。次の接続条件は「Scene 6は試写f288の白から月面に移行。カメラは継承しない」。
-- **NEEDS_HUMAN**。L4のDrive本人認証が2回とも未完了。VM停止済。再認証後にrun_cell.pyで描画して回収する。
+- Mac本番完了。288コマ、12秒。制作コミット `eff0042`。
 
 ### Scene 6 v2
 
 - 23〜25。v2着陸船、女性飛行士1人、青金の国際探査旗、月面と地球。Tripoの旗立てを胴・首・右腕に使用。静止画4回目5/5、動画2回目3/3。旗竿の継ぎ手、影、地球の出現を修正。96枚全固有、192原画で足滑り・握りの交差0、前作白と試写冒頭は画素一致。粉塵は控えめ。
-- [Drive本番一式](https://drive.google.com/drive/folders/1_j0PVeqOVELi5TX0HYRGDTPVMLirrH7I) はSHA一致、画像52、外部依存0。本番接続は未検証。再構築はscene6_v2、原画計測はscene6_metrics、2回目のカメラ補正はscene6_arc.py -- --saveの順。
+- [Drive本番一式](https://drive.google.com/drive/folders/1_j0PVeqOVELi5TX0HYRGDTPVMLirrH7I) はSHA一致、画像52、外部依存0。再構築はscene6_v2、原画計測はscene6_metrics、2回目のカメラ補正はscene6_arc.py -- --saveの順。
 - 検査記録は `_pipeline_runs/scene06/` の `review_log.json`、`motion_metrics_iter_2.json`、`handoff.json`。`bash tools/check.sh` 合格。iOS実機は対象外。次の接続条件は「Scene 7はScene 6 f191/192の65骨と金面・開口・殻・光源を継承し、同じバイザーへ接近」。
-- **NEEDS_HUMAN**。L4のDrive本人認証が2回とも未完了。VM停止済。再認証後にrun_cell.pyで描画して回収する。
+- Mac本番完了。192コマ、8秒。制作コミット `6d0cb79`。
 
 ### Scene 7 v2
 
 - 26〜31。月面の最終姿勢からバイザーを抜け、操縦士、AURORA、火星と題字、暗転へ。Tripoの操縦動作を `assets/motion_cache/scene07_p3_04_pilot.fbx` に保存。握りと座席、バイザーの縁を修正。共通組立で見つけた前翼の約36mmの隙間に対し、Scene 7で4翼の取付金具を追加。Scene 1は既存版を保持。
 - 静止画3回目と試写2回目で合格。全132コマ復号、264原画計測。バイザー通過付近の角加速度と遠景の加速は警告あり。比較画では動きの飛びなし。接触検査は全方向を網羅していない。
 - [Drive本番一式](https://drive.google.com/drive/folders/12mm5c4N45eBVC5tsZvJHUBsxsV3_ovpL) はパック画像126、外部依存0。`_pipeline_runs/scene07/` の `keyframes_iter_3.png`、`motion_sheet_iter_2.png`、`motion_metrics_iter_2.json`、`review_log.json` に記録。最終カメラと累積FBX一覧は `handoff.json` に保存。
+- Mac本番完了。264コマ、11秒。制作コミット `ae0ce3a`。
+
+### 2026-12-21 全7シーンの本番と再開手順
+
+- Drive接続待ちを解消し、Scene 2冒頭でユーザーの指示によりローカルに切り替えた。Colab L4を停止し、サーバー側の稼働セッション0を確認。Driveの書き込みはRenderWork内に限定。旧連番は残し、Scene 2から7までMacで1コマ目から順に描画。Scene 1のみT4版。再実行にColabは不要。
+- MacのMetalを利用できる権限で、リポジトリ直下から `python3 tools/previs_onecut/previs_local.py` を実行。Blender 5.3.1、パック済み入力・監査JSON、Scene 1完成版、ffmpeg（環境変数 `FFMPEG` または `scene01/ffmpeg.path`）を使う。Scene 2初回は6.547秒。Cyclesの光線追跡とOpenImageDenoiseの両方がApple M5 Pro Metalで、CPUデバイスは無効。煙が重いScene 5は合計約9時間45分。
+- 出力基点の `sceneNN/metal_frames/` にPNG、設定、進捗とSHA-256を保存。再実行時に全2,148枚を照合し再描画なしで結合。本番MP4は `sceneNN/sceneNN_720p24_final.mp4`。Scene 5の281〜288枚目とScene 6の冒頭にある白転中の同一復号画は、別々に描画したPNGに由来。全PNGのハッシュはシーン内で固有。
+- `Dear_Mars_720p24_final.mp4` は無音、H.264、1280×720、24fps、2,412枚、100.5秒。全編復号、連続PTS、個別版との全フレーム一致を確認。`master_check.json` にSHA-256を保存。試写通し版は `Dear_Mars_480p12.mp4`（1,206枚）。
+- `joins_720p.png` に全境界の前後を保存。Scene 4の最初の12枚は海面中央だけ前作終端から徐々に反射を強め、平均絶対輝度差を10.21から0.88へ軽減。全境界は順に0.49、4.35、0.88、1.99、0.01、1.42（255段階）。補正前の `Dear_Mars_720p24_direct.mp4` も保存した。
+- 本番代表画と境界を目視し、Python構文検査と `bash tools/check.sh` 合格（Flutter 711件）。本番全編の等速目視、実行中の強制終了試験、iOS実機は未実施。ユーザーによる映像採用判断は別途。
