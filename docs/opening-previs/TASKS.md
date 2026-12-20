@@ -139,3 +139,9 @@ v4 の方針は[置き換えた判断](decisions.md#v5-採用で置き換えた�
 - [Drive本番一式](https://drive.google.com/drive/folders/1_j0PVeqOVELi5TX0HYRGDTPVMLirrH7I) はSHA一致、画像52、外部依存0。本番接続は未検証。再構築はscene6_v2、原画計測はscene6_metrics、2回目のカメラ補正はscene6_arc.py -- --saveの順。
 - 検査記録は `_pipeline_runs/scene06/` の `review_log.json`、`motion_metrics_iter_2.json`、`handoff.json`。`bash tools/check.sh` 合格。iOS実機は対象外。次の接続条件は「Scene 7はScene 6 f191/192の65骨と金面・開口・殻・光源を継承し、同じバイザーへ接近」。
 - **NEEDS_HUMAN**。L4のDrive本人認証が2回とも未完了。VM停止済。再認証後にrun_cell.pyで描画して回収する。
+
+### Scene 7 v2
+
+- 26〜31。月面の最終姿勢からバイザーを抜け、操縦士、AURORA、火星と題字、暗転へ。Tripoの操縦動作を `assets/motion_cache/scene07_p3_04_pilot.fbx` に保存。握りと座席、バイザーの縁を修正。共通組立で見つけた前翼の約36mmの隙間に対し、Scene 7で4翼の取付金具を追加。Scene 1は既存版を保持。
+- 静止画3回目と試写2回目で合格。全132コマ復号、264原画計測。バイザー通過付近の角加速度と遠景の加速は警告あり。比較画では動きの飛びなし。接触検査は全方向を網羅していない。
+- [Drive本番一式](https://drive.google.com/drive/folders/12mm5c4N45eBVC5tsZvJHUBsxsV3_ovpL) はパック画像126、外部依存0。`_pipeline_runs/scene07/` の `keyframes_iter_3.png`、`motion_sheet_iter_2.png`、`motion_metrics_iter_2.json`、`review_log.json` に記録。最終カメラと累積FBX一覧は `handoff.json` に保存。

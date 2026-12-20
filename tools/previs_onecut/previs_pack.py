@@ -65,7 +65,10 @@ def state(sc, frame):
                 color=[sc.view_settings.view_transform,sc.view_settings.look,sc.view_settings.exposure],
                 dof=dict(active=dof.use_dof,distance=dof.focus_distance,fstop=dof.aperture_fstop),
                 shutter=sc.render.motion_blur_shutter)
-    if sc.objects.get("Lunar noon"):
+    if sc.objects.get("AUR_glass_aft_flank_1") and sc.objects.get("Lunar noon"):
+        from scene7_state import state as finale_state
+        result.update(finale_state(sc))
+    elif sc.objects.get("Lunar noon"):
         from scene6_state import state as lunar_state
         result.update(lunar_state(sc))
     elif sc.objects.get("F1 port 0"):
@@ -133,7 +136,13 @@ def pack(sc,path):
         assert not ocean.is_cached
         ocean.filepath=""
     if sc.objects.get("Lunar noon"):
-        assert sc.frame_end==192 and sc.render.use_motion_blur
+        finale=bool(sc.objects.get("AUR_glass_aft_flank_1"))
+        assert sc.frame_end==(264 if finale else 192) and sc.render.use_motion_blur
+        if finale:
+            # 題字の表示時刻でメッシュ化して外部フォント依存を解消。
+            sc.frame_set(228)
+            assert sc.objects["title"].data.body=="Dear Mars"
+            sc.cycles.transparent_max_bounces=max(16,sc.cycles.transparent_max_bounces)
         sc.cycles.samples=64
         sc.cycles.max_bounces=6
         sc.cycles.volume_bounces=2
@@ -212,6 +221,9 @@ def verify(sc,path):
     (folder/"pack_audit.json").write_text(json.dumps(data,indent=2,ensure_ascii=False))
     end=data["snapshots"][-1]
     end["previous"]=data["snapshots"][-2]
+    if "gold_world" in end:
+        from scene7_state import audit as audit_finale
+        audit_finale(sc,folder,data,end)
     if "visor" in end:
         from scene6_state import audit as audit_lunar
         audit_lunar(sc,folder,data,end)

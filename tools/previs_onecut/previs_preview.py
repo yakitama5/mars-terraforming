@@ -10,6 +10,7 @@ import scene1_v2 as first
 
 
 def preview(scene, directory, frames):
+    finale="AUR_glass_aft_flank_1" in scene.objects and "Gold visor" in scene.objects
     lunar="Lunar noon" in scene.objects
     night="S03_Full_Moon" in scene.objects
     workshop="Workshop_Root" in scene.objects
@@ -119,6 +120,8 @@ def preview(scene, directory, frames):
             scene.eevee.volumetric_samples=96
             scene.eevee.volumetric_sample_distribution=.25
             scene.eevee.volumetric_tile_size="2"
+        if finale:
+            scene.eevee.taa_render_samples=12 if f<28 else 24
         raw=directory.name.startswith("originals_")
         assert raw or f%2 or f==scene.frame_end
         dest = directory / (f"frame_{(f+1)//2:04d}.png" if f%2 else "end.png")
