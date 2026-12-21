@@ -87,3 +87,9 @@ docs/opening-previs/tripo-refs/wave*_ready/
 .previs_colab_dist/
 docs/opening-previs/tripo-refs/v2/_retake_backup/
 tools/previs_onecut/assets/v2_gallery_models/
+
+# 効果音キャッシュの音声を除外し、ライセンス台帳は追跡する
+sfx_cache/*.wav
+sfx_cache/*.mp3
+sfx_cache/*.ogg
+!sfx_cache/sfx_manifest.json
