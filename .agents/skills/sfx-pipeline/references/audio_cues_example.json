@@ -1,0 +1,29 @@
+{
+  "fps": 24,
+  "video_path": "silent.mp4",
+  "output_path": "mixed.mp4",
+  "cues": [
+    {
+      "cue_id": "wind",
+      "frame": 13,
+      "duration_sec": 2.5,
+      "volume_db": -12,
+      "fade_in": 0.1,
+      "fade_out": 0.4,
+      "pan": -0.35,
+      "lowpass_hz": 5000,
+      "highpass_hz": 80,
+      "loop": true
+    },
+    {
+      "cue_id": "impact",
+      "start_sec": 1.8,
+      "duration_sec": 0.35,
+      "volume_db": -3,
+      "fade_in": 0.005,
+      "fade_out": 0.1,
+      "pan": 0.5,
+      "loop": false
+    }
+  ]
+}
