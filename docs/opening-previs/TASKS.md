@@ -2,6 +2,20 @@
 
 [OP 資料トップ](README.md) ／ [決定事項](decisions.md)
 
+## 2026-12-21 全7シーンのリテイク v3
+
+旧24fps版は比較用に保持。現在の制作条件はローカルのBlender 5.3.1、M5 Pro Metal、CyclesとOpenImageDenoise、AgX、30fps、シャッター0.5。既存のパック済み原本を読み取り、出力は `tools/previs_onecut/assets/v2_gallery_models/_pipeline_runs/v3/` に分離する。元のDriveフォルダとTripo v2は変更しない。
+
+### Scene 1
+
+- [設計](../../tools/previs_onecut/v3/scene01/design_plan_v3.json) と [独立審査](../../tools/previs_onecut/v3/scene01/review.json)。天の川は ESO/S. Brunier の [The Milky Way panorama](https://www.eso.org/public/images/eso0932a/) を回転し色と輝度を調整。船と火星の照明から分離した。船は等速で進み、追従カメラが減速する。翼根を補い、既存3基のベルを開口して内壁と口縁を修正。
+- 静止画は3回目に4カット合格。原画 `k04/` 16枚、別角度 `i05/` 9枚。半コマごとの投影検査で船体25,502点の最接近は5.06m。元の画角外から通過後に機体全体が消える箇所はない。f42と360の再実行で再描画0枚。
+- 試写は2回目で4カット合格。初回の前後端の補間誤差を前後10枚の追加キーで修正。719標本で船速285.988〜286.011m/s。試写は `s01p02.mp4`。本番は `scene01_720p30_mb_v3.mp4`、12秒、360枚、平均0.795秒/枚。全枚で光線追跡とデノイズのMetalログを照合し、MP4は全枚固有・PTS連続。試写と本番の対応180枚で平均絶対輝度差1.42/255。各シーンのhandoff.jsonは出力ディレクトリに保存し、レビューJSONにも値を収録する。
+- リポジトリ直下から `python3 tools/previs_onecut/v3/run.py scene01 final scene01_720p30_mb_v3 all` で同一条件のPNGを再開。結合はBlender同梱Pythonで `tools/previs_onecut/v3/encode.py scene01_720p30_mb_v3 360`。スクリプトと入力のSHAが変わった場合はこのシーンの制作コミットを使用する。
+- `bash tools/check.sh`（Flutter 711件）、ゲート6件、Python構文検査合格。人間による等速鑑賞、実行中の強制終了、iOS、1440p実測は未実施。Scene 2以降と接続は未検証。独立審査とユーザー採用を区別する。
+
+## v2 以前の制作記録
+
 > 2026-12-18、[絵コンテ v5](storyboard-v5/README.md) を作成し、全31コマを個別ファイルにした。Drive の `絵コンテ/v5`（フレームは `v5/frames`）にフレーム31枚・一覧シート5枚・README を納品し、Drive のメタデータで全37件のファイル名とバイト数の一致を確認した。[v5（Drive）](https://drive.google.com/drive/folders/1Vvahokdx8uqGQ3mT8N7-axaQYGqzJHlP)
 >
 > 2026-12-18、ユーザーが v5 を制作の基準とし、Scene 5・6 の採用動画を作り直すと決めた。旗は国際探査旗、月面の飛行士は女性1人。Scene 4 は一部を作り直す（[決定事項](decisions.md#採用済み)）。
