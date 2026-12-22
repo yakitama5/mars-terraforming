@@ -4,8 +4,14 @@ from pathlib import Path
 import sys
 
 
-def verify(history):
-    for kind in ('stills','motion'):
+STORYBOARD = (4,6,3,5,4,3,6)
+
+
+def verify(history, stages=('stills','motion')):
+    scene = history.get('scene')
+    if scene is not None and scene not in range(1,8):
+        raise ValueError(scene)
+    for kind in stages:
         items = history[kind]
         if not 1 <= len(items) <= 50:
             raise ValueError(kind)
@@ -20,10 +26,12 @@ def verify(history):
             if item['verdict']=='PASS':
                 if not item['cuts'] or set(item['cuts'])!={'PASS'}:
                     raise ValueError('未合格カット')
+                if scene and len(item['cuts'])!=STORYBOARD[scene-1]:
+                    raise ValueError('絵コンテv5の審査カット数と不一致')
                 fails = 0
             else:
                 fails += 1
-        if items[-1]['verdict']!='PASS':
+        if items[-1]['verdict']!='PASS' or items[-1].get('superseded'):
             raise ValueError(f'{kind} 未合格')
 
 

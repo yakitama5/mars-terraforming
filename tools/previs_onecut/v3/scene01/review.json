@@ -575,5 +575,9 @@
     "end_png_sha256": "c7210ee3a9689d8b7f54221caf0795204baa86ebf501dc1004407f3e56f97322",
     "decoded_end_sha256": "25abfa89a942c8e4e51b56a34a1c4cc597477c3eab4a683d5bdb948ae7bff5d9",
     "mp4_sha256": "b9584d4ed236d8dbde2fb5148e965dbf6ff6d0c88f35c97e0854aed51265af04"
-  }
+  },
+  "improvements": [
+    "船体を横切った後のパンを減速し、AURORAの前進を一定に維持",
+    "銀河、火星大気と船体の反射、題字の階調を調整"
+  ]
 }

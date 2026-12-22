@@ -7,6 +7,7 @@ import sys
 
 import numpy as np
 from run import BASE, OUT
+from pickup import logs
 
 FF = (BASE/'scene01/ffmpeg.path').read_text().strip()
 
@@ -56,11 +57,7 @@ def encode(name,count):
         if row['frame']!=i or row['sha256']!=digest(p):
             raise ValueError(p)
         times.append(row['seconds'])
-    log = (OUT/f'{name}.log').read_text()
-    for label in ('Path tracing on:', 'Denoising on:'):
-        lines = [r for r in log.splitlines() if label in r]
-        if len(lines)<len(files) or any('(Metal)' not in r or 'Apple M5 Pro' not in r for r in lines):
-            raise RuntimeError(label)
+    logs(folder,files)
     out = OUT/(name+'.mp4')
     with subprocess.Popen(command('-f','image2pipe','-framerate',str(fps),'-c:v','png','-i','-',
             '-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
@@ -84,6 +81,12 @@ def encode(name,count):
     (folder/'motion_metrics.json').write_text(json.dumps(report))
     if fps==30:
         state = json.loads((folder/'end_state.json').read_text())
+        if 'rail.py' in config['scripts'] and 'column.py' in config['scripts'] and count==718:
+            import rail,run_exit
+            state['running_exit']=run_exit.extract(folder)
+            state['last_exposure']=rail.verify(folder)
+            state['field_evaluated']=json.loads((folder/'field_exit.json').read_text())
+            state['next_source_frame']=state['field_clock']+state['field_rate']/fps
         state.update(end_png_sha256=digest(files[-1]),decoded_end_sha256=digest(folder/'decoded_end.png'),mp4_sha256=digest(out))
         (folder/'handoff.json').write_text(json.dumps(state,indent=2))
     if unique!=len(files):
