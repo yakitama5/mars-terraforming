@@ -1,6 +1,7 @@
 """審査後の撮影条件、接続検査、原画、映像が同一版か検証する。"""
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 
 
@@ -14,6 +15,35 @@ def digest(path):
 
 def read(path):
     return json.loads(path.read_text())
+
+
+def measure(script,folder):
+    """投影・衝突検査のNumpyは描画と同じBlender同梱版を使う。"""
+    from run import BLENDER,HERE,OUT
+    if folder.parent.resolve()!=OUT.resolve():
+        raise ValueError('原画の配置を確認する')
+    python=Path(BLENDER).parents[1]/'Resources/5.3/python/bin/python3.13'
+    subprocess.run([python,HERE/script,folder.name],check=True,stdout=subprocess.DEVNULL)
+
+
+def workshop_checks(room,water,joints):
+    limits=room['distances_mm']
+    rows=joints['rows']
+    if (room['verdict']!='PASS' or room['errors'] or room['samples']!=494*8+1
+            or room['mesh_vertices']!=111079 or limits['thumb_intersections'][1][0]
+            or any(not (0.<=limits[k][0][0]<=limits[k][1][0]<=bound)
+                   for k,bound in [('Index',.5),('Thumb',.5),('Mid',.5),('chin',1.),('press',1.)])
+            or limits['lateral'][1][0]>.3 or abs(limits['line'][1][0]-158.2)>.5
+            or any(limits[k][0][0]<0. for k in ('L_hand','R_hand','L_arm','R_arm','tip'))
+            or water['verdict']!='PASS' or water['errors'] or joints['verdict']!='PASS'
+            or joints['errors'] or not (0.<=joints['projection_px']<=1.)
+            or joints['assembly']['maximum_gap_mm']>1):
+        raise ValueError('海の位相、机の接触または発射場での結合を再検査')
+    trajectory=[r['inclination_deg'] for r in rows if 520<=r['frame']<=585]
+    if (len(trajectory)!=66 or abs(trajectory[0])>.005 or abs(trajectory[-1]-90.)>.005
+            or any(b<a-.005 for a,b in zip(trajectory,trajectory[1:]))
+            or rows[-1]['frame']!=690 or rows[-1]['maximum_gap_mm']>1.):
+        raise ValueError('直立角度または段間検証の欠測')
 
 
 def prove(folder,mode):
@@ -46,6 +76,18 @@ def prove(folder,mode):
             if (match['guard_sha']!=digest(folder/'0000.png') or match['first_sha']!=digest(folder/'0001.png')
                     or ridge['over_30']>125 or abs(ridge['max_patch'][0])>6.):
                 raise ValueError('同時刻の白い稜線、または照合用の原画の変更')
+    if scene==4:
+        room=read(folder/'tools.json')['contacts']
+        water=read(folder/'water_entry.json')
+        joints=read(folder/'joints.json')
+        workshop_checks(room,water,joints)
+        if 'detail04.py' in config['scripts']:
+            measure('workshop_motion.py',folder)
+        if mode=='keys':
+            ref=read(folder/'duplicate.json')
+            if (ref['guard_sha']!=digest(folder/'0000.png') or ref['first_sha']!=digest(folder/'0001.png')
+                    or abs(ref['surface']['max_patch'][0])>6. or abs(ref['surface']['mean'])>.5):
+                raise ValueError('海の月光の段差')
     images=sorted(folder.glob('[0-9][0-9][0-9][0-9].png'))
     if not images:
         raise ValueError('審査原画なし')

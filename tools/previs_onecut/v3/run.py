@@ -110,6 +110,22 @@ def check_performance(folder,mode):
             raise ValueError('照明を審査した原画と不一致')
 
 
+def retain_order(path,previous):
+    """検査に合格した収録の再開時、集合由来の辞書の列挙順だけが変わったら元の順を保つ。"""
+    if previous is None:
+        return
+    current=path.read_bytes()
+    if previous==current:
+        return
+    def canonical(data):
+        return json.dumps(json.loads(data),sort_keys=True,allow_nan=False)
+    if canonical(previous)!=canonical(current):
+        raise ValueError('同じ撮影条件で終端状態が変化した '+str(path))
+    temp=path.with_suffix('.prior')
+    temp.write_bytes(previous)
+    temp.replace(path)
+
+
 def execute(scene, mode, name, frames, height=None):
     size=dimensions(mode,height)
     if not re.fullmatch(r'scene0[1-7]',scene) or not re.fullmatch(r'[a-z0-9_]+',name):
@@ -127,6 +143,8 @@ def execute(scene, mode, name, frames, height=None):
     folder = OUT/name
     with (OUT/'render.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
+        end_state=folder/'end_state.json'
+        previous=end_state.read_bytes() if end_state.is_file() and mode=='final' else None
         entry='render.py' if scene in ('scene01','scene02') else 'stage.py'
         cmd = [BLENDER,'--factory-startup','-b',source,'--debug-cycles','--python-exit-code','1',
                '-P',HERE/entry,'--',mode,folder,frames,str(size[1]),'--cycles-device','METAL']
@@ -151,6 +169,7 @@ def execute(scene, mode, name, frames, height=None):
                         print(line.partition("'hidden':")[0].strip(),flush=True)
             if proc.returncode:
                 raise RuntimeError(log.name)
+            retain_order(end_state,previous)
 
 
 def prepare_chase(name):
