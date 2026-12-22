@@ -97,7 +97,7 @@ def posture(arm,index,f):
 
 
 def retarget(sc,people):
-    times=range(2392,2889)
+    times=range(2392,(sc.frame_end+4)*4+1)
     shifts=[[] for i in range(3)]
     poses=[{} for i in range(3)]
     for k in times:

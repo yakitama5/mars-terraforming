@@ -100,7 +100,14 @@ def bake(arm,path,data):
 
 def plant(sc):
     arms=[sc.objects['Armature.%03d'%i] for i in range(1,4)]
-    times=[i*.25 for i in range(2352,2929)]
+    times=[i*.25 for i in range(2352,(sc.frame_end+14)*4+1)]
+    anchors={}
+    if sc.get('continue_to'):
+        # 前カットの露光中に踏み出す足は、短い元のアクションで確定した
+        # 地表の同一点へ着地させる。延長後のルートで接地点を選び直さない。
+        import running_bank
+        anchors=positions(sc,arms,[f for f in times if f<=721])
+        running_bank.advance(sc)
     src=positions(sc,arms,times)
     for arm in arms:
         limbs=src[arm.name]
@@ -114,7 +121,9 @@ def plant(sc):
             for i,f in enumerate(times):
                 j=min(sites,key=lambda t:abs(i-t))
                 dt=abs(times[j]-f)
-                shift=limbs[j][side]['toe']-limbs[i][side]['toe']
+                old=anchors.get(arm.name,())
+                aim=old[j] if j<len(old) else limbs[j]
+                shift=aim[side]['toe']-limbs[i][side]['toe']
                 shift.z=0
                 shift*=1-curve(dt,1.25,1.55)
                 for dst,q in zip(keys,pose(limbs[i][side]['bones'],shift)):
@@ -142,7 +151,7 @@ def level(sc):
             o.hide_viewport=True
     graph=bpy.context.evaluated_depsgraph_get()
     correction={arm.name:[] for arm,_,_,_ in actors}
-    for tick in range(2392,2889):
+    for tick in range(2392,(sc.frame_end+4)*4+1):
         f=tick*.25
         sc.frame_set(int(f),subframe=f%1.)
         for arm,_,skin,_ in actors:

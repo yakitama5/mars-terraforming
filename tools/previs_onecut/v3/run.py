@@ -24,6 +24,7 @@ def dimensions(mode,height=None):
 
 
 def check_reviewed(folder,source,mode):
+    import release
     conf=json.loads((folder/'settings.json').read_text())
     if conf['mode']!=mode or conf['fps']!=30 or conf['shutter']!=.5:
         raise ValueError('審査テイクの撮影条件と一致しない')
@@ -34,6 +35,13 @@ def check_reviewed(folder,source,mode):
                 digest.update(block)
         if digest.hexdigest()!=claimed:
             raise ValueError('審査後に入力または実装が変化 '+path.name)
+    for name,sha in conf.get('dependencies',{}).items():
+        if release.digest(HERE.parent/name)!=sha:
+            raise ValueError('審査後にテクスチャまたは引き渡しが変化 '+name)
+    if 'source_scene' in conf:
+        if source.stem!='scene%02d'%conf['source_scene']:
+            raise ValueError('原本と審査対象が異なる')
+        release.prove(folder,mode)
     if source.stem=='scene02':
         check_performance(folder,mode)
         if 'rail.py' in conf['scripts']:
@@ -119,8 +127,9 @@ def execute(scene, mode, name, frames, height=None):
     folder = OUT/name
     with (OUT/'render.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
+        entry='render.py' if scene in ('scene01','scene02') else 'stage.py'
         cmd = [BLENDER,'--factory-startup','-b',source,'--debug-cycles','--python-exit-code','1',
-               '-P',HERE/'render.py','--',mode,folder,frames,str(size[1]),'--cycles-device','METAL']
+               '-P',HERE/entry,'--',mode,folder,frames,str(size[1]),'--cycles-device','METAL']
         flags = set()
         with (OUT/f'{name}.log').open('a') as log:
             with subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True) as proc:
@@ -144,5 +153,18 @@ def execute(scene, mode, name, frames, height=None):
                 raise RuntimeError(log.name)
 
 
+def prepare_chase(name):
+    if not re.fullmatch(r'walk03[a-z0-9_]+',name):
+        raise ValueError(name)
+    with (OUT/'render.lock').open('a') as lock, (OUT/f'{name}.log').open('x') as log:
+        fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
+        subprocess.run([BLENDER,'--factory-startup','-b',BASE/'scene02/colab_bundle/scene02.blend',
+            '--python-exit-code','1','-P',HERE/'running_bank.py','--','--cycles-device','METAL'],
+            stdout=log,stderr=subprocess.STDOUT,check=True)
+
+
 if __name__ == '__main__':
-    execute(*sys.argv[1:])
+    if sys.argv[1:3]==['scene03','prepare']:
+        prepare_chase(*sys.argv[3:])
+    else:
+        execute(*sys.argv[1:])

@@ -222,4 +222,5 @@ def main():
             check_one(folder,f)
 
 
-main()
+if __name__=='__main__':
+    main()

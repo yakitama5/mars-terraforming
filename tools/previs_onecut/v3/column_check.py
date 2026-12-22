@@ -202,7 +202,7 @@ def inspect(sc,folder):
         ints=[(r['frame'],r['legs'][i]) for r in rows if r['frame'].is_integer() and r['frame']>=545]
         peak=max(ints,key=lambda p:p[1]['bend_deg'])
         seq=[(r['frame'],r['legs'][i]) for r in rows]
-        touch=[f for (k,a),(f,b) in zip(seq,seq[1:]) if not a['support'] and b['support'] and 540<=f<=718]
+        touch=[f for (k,a),(f,b) in zip(seq,seq[1:]) if not a['support'] and b['support'] and 540<=f<=sc.frame_end]
         strikes.extend((f,i) for f in touch)
         cuts=[f for (k,a),(f,b) in zip(seq,seq[1:]) if a['ground_m']>.003>=b['ground_m'] and f>=540]
         support=[m for f,m in seq if m['support']]

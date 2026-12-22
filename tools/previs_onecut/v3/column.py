@@ -317,12 +317,12 @@ def body_pose(a,f,forward,lateral,write,pose):
         write(b,'rotation_quaternion',basis.to_quaternion())
 
 
-def settle(sc,arm,bag,values,channels):
+def settle(sc,arm,bag,values,channels,from_frame=START):
     # リグ空間のFKを浮動小数点で合成した後、荷重している末端の微小な残差を
     # 肩帯ごと・骨盤ごとに吸収する。肩幅、股関節の間隔、脚全体の回転は変えない。
     # この歩容では左右同じ対の脚が同時に接地することはない。
     tracks=defaultdict(list)
-    for tick in range(START*8,END*8+1):
+    for tick in range(from_frame*8,END*8+1):
         f=tick/8
         sc.frame_set(int(f),subframe=f%1)
         phase=at(f)
@@ -414,6 +414,11 @@ def bake(sc):
     for (name,attr),rows in values.items():
         channels(bag,a.pose.bones[name],attr,rows)
     settle(sc,a,bag,values,channels)
+    if sc.get('continue_to'):
+        # 延長区間では原点から遠ざかる。キーへの書き戻し後に再評価し、
+        # 支持の切り替わりに残る浮動小数点誤差も荷重帯に戻す。
+        for _ in range(2):
+            settle(sc,a,bag,values,channels,from_frame=724)
     for o in hidden:
         o.hide_viewport=False
     sc.frame_set(692)

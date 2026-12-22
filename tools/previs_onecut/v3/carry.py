@@ -149,7 +149,7 @@ def bake(sc,bindings):
         ob.hide_viewport=True
     trajectories={}
     run_cycle.retarget(sc,people)
-    for k in range(4720,5777):
+    for k in range(4720,(sc.frame_end+4)*8+1):
         t=k/8
         sc.frame_set(int(t),subframe=t%1.)
         for actor,(arm,staff,arms) in people.items():

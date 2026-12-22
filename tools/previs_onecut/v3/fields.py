@@ -26,7 +26,9 @@ class Fields:
     def __init__(self,scene):
         self.layers=[]
         self.block=None
-        far_sward(scene)
+        if not scene.get('sward_prepared'):
+            far_sward(scene)
+            scene['sward_prepared']=True
         for obj in scene.objects:
             if obj.type!='MESH' or 'tuft_size' not in obj.data.attributes:
                 continue
@@ -75,10 +77,12 @@ class Fields:
 
     def update(self,sc,f):
         block=0 if f<250 else 1 if f<306 else 2 if f<354 else 3 if f<551 else 4 if f<620 else 5 if f<665 else 6
+        if f>722 and sc.get('continue_to'):
+            block=7
         if block==self.block:
             return
         self.block=block
-        span=[(),range(245,314,4),range(296,362,4),range(345,566,15),range(541,631,6),range(614,671,4),range(659,722,4)][block]
+        span=[(),range(245,314,4),range(296,362,4),range(345,566,15),range(541,631,6),range(614,671,4),range(659,722,4),range(712,int(sc.get('continue_to',718))+3,6)][block]
         views=[]
         for t in span:
             sc.frame_set(t)

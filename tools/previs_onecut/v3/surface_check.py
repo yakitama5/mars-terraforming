@@ -110,13 +110,14 @@ class Runner:
             hits=huntqa.overlap((prop,self.prop.tri),animal))
 
 
-def inspect(sc,folder):
-    hunt.optimize(sc)
-    hunt.retime(sc)
-    hunt.lens_path(sc)
-    hunt.gait(sc)
-    grip.fit(sc,692)
-    hunt.pelt(sc)
+def inspect(sc,folder,*,continuation=None):
+    if continuation is None:
+        hunt.optimize(sc)
+        hunt.retime(sc)
+        hunt.lens_path(sc)
+        hunt.gait(sc)
+        grip.fit(sc,692)
+        hunt.pelt(sc)
     runners=[Runner(*data) for data in grip.actors(sc)]
     from wrist_skin import Wrist
     patch=Wrist(runners[2])
@@ -135,7 +136,8 @@ def inspect(sc,folder):
     rows=[]
     start=None
     wrists=[]
-    for step in range(4942,5747):
+    first,last=(continuation[0]*8-2,continuation[1]*8+2) if continuation else (4942,5746)
+    for step in range(first,last+1):
         f=step/8
         sc.frame_set(int(f),subframe=f%1.)
         row=dict(frame=f,**patch.measure(graph))
@@ -178,7 +180,7 @@ def inspect(sc,folder):
             counter=float(np.corrcoef([s['pelvis_deg'] for s in series],[s['shoulder_deg'] for s in series])[0,1])))
     print(result,flush=True)
     (folder/'skin_check.json').write_text(json.dumps(dict(summary=result,rows=rows),allow_nan=False,default=float))
-    if len(wrists)!=805 or any(details['intersections'].values()) or details['angles_deg'][1]>30:
+    if len(wrists)!=last-first+1 or any(details['intersections'].values()) or details['angles_deg'][1]>30:
         raise RuntimeError('最後尾の左手首の検査に不合格')
     if result['hits'] or result['ivory_max_mm']>.1 or any(
             r['counter']>-.4 or r['spans']['pitch_deg']<8 for r in result['actors']):

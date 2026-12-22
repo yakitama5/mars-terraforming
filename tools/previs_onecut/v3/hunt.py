@@ -38,12 +38,13 @@ def clock(f):
 
 
 def retime(scene):
+    limit=int(scene.get('continue_to',COUNT))
     actors = {a.animation_data.action:a for a in scene.objects if a.type=='ARMATURE' and 'run_clock' in a}
-    default_samples = [(f,clock(f)) for f in range(410,COUNT+5)]
+    default_samples = [(f,clock(f)) for f in range(410,limit+5)]
     for action in list(bpy.data.actions):
         samples = default_samples
         if action in actors:
-            samples=[(i*.5,stride.motion_clock(actors[action],i*.5)) for i in range(830,1471)]
+            samples=[(i*.5,stride.motion_clock(actors[action],i*.5)) for i in range(830,2*(limit+17)+1)]
         for fc in curves(action):
             keys = fc.keyframe_points
             if any(m.type=='CYCLES' for m in fc.modifiers):
@@ -70,7 +71,7 @@ def retime(scene):
                         bag.fcurves.remove(fc)
     scene.render.use_motion_blur=True
     scene.render.motion_blur_shutter=.5
-    scene.frame_end=COUNT
+    scene.frame_end=limit
     scene.render.fps=30
 
 
@@ -95,6 +96,7 @@ def edit_bone(arm,name,angle):
 
 def gait(scene):
     import column
+    column.END=scene.frame_end+3
     column.bake(scene)
     for j,letter in enumerate('ABC',1):
         runner = scene.objects['Hunter '+letter]
@@ -300,7 +302,7 @@ def pelt(sc):
         coords[:,:,:,0:1]+=t**2*weight*.007
         block.data.foreach_set('co',coords.ravel())
         block.slider_min=-1
-        for f in range(420,COUNT+5):
+        for f in range(420,sc.frame_end+5):
             # 既に伝わる体幹変位を引き、3フレーム前の圧縮と反発を伝える。
             key(block,f,value=column.inertia(f,u)/(LAG_UNIT*animal.matrix_world.to_scale().z))
     # 減衰ばねを四肢ごとに駆動。風と脚の実測角加速度に応じる。
@@ -311,7 +313,7 @@ def pelt(sc):
         channels=[group.fcurves.find(bone.path_from_id('rotation_quaternion'),index=k) for k in range(4)]
         if not all(channels):
             raise ValueError(bone.name)
-        rot=np.array([Quaternion(tuple(c.evaluate(f) for c in channels)).to_exponential_map()[:] for f in range(420,COUNT+5)])
+        rot=np.array([Quaternion(tuple(c.evaluate(f) for c in channels)).to_exponential_map()[:] for f in range(420,sc.frame_end+5)])
         swing=rot[:,np.argmax(np.ptp(rot,axis=0))]
         acceleration=np.gradient(np.gradient(swing))*900
         center=np.array(bone.bone.head_local)
@@ -525,11 +527,26 @@ def dust(sc):
             heading=(arm.matrix_world@arm.pose.bones['Pelvis'].head)-before
             heading.z=0.
             strikes.append((j,frame,toe,heading.normalized()))
+    if sc.get('continue_to'):
+        import column
+        arm=sc.objects['Armature']
+        # 前カットの最後の右後肢から、次の右前肢、その先へ。
+        for k in range(3,190):
+            step=column.frame_at(column.FIRST_STRIKE+(k+1)*column.STRIDE*.25)
+            if step<=COUNT+.25:
+                continue
+            if step>sc.frame_end:
+                break
+            sc.frame_set(int(step)+1,subframe=step%1.)
+            point=arm.matrix_world@arm.pose.bones[column.NAMES[k%4]+'3'].head
+            point.z-=huntqa.ground(point)
+            strikes.append((0,step,point,Vector((.15,1.,0.)).normalized()))
     for obj in stored:
         obj.hide_viewport=False
     receivers=bpy.data.collections.get('Footfalls • raking light receivers')
     clod=sc.objects['Earth clast 0.452.0']
-    for j,f,point,heading in strikes:
+    # 直前カットで既に発生した土粒が乱数列の変更で移動しないよう、延長分は末尾に置く。
+    for j,f,point,heading in sorted(strikes,key=lambda s:s[1]>COUNT+3):
         label=f'Footstep {j} {f:.2f}'
         normal=Vector((-heading.y,heading.x,0))
         obj=bpy.data.objects.new(label,data)
@@ -548,8 +565,11 @@ def dust(sc):
             source=point-heading*(.067+age*.57)+normal*(age*drift)
             source.z+=.045+(.25+.095*strength)*growth
             dims=(.32+1.29*growth,.26+.53*growth,.18+.68*growth)
+            if not j:
+                dims=tuple(x*1.43 for x in dims)
+                source.z+=.147*growth
             place_volume(obj,center,extent,source,dims)
-            alpha=strength*.55*curve(tick,0,2)*(1-curve(tick,3,14))
+            alpha=strength*(.55 if j else .76)*curve(tick,0,2)*(1-curve(tick,3,14))
             key(obj,f+tick,location=obj.location.copy(),scale=obj.scale.copy(),color=(1.,1.,1.,alpha))
         # 同じ衝撃から質量のある土粒は初速と重力で分離。地形に戻る直前に消える。
         for i in range(11):

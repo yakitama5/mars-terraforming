@@ -64,12 +64,13 @@ def regions(body):
     return sets
 
 
-def diagnose(sc,folder):
-    if (folder/'camera.json').is_file():
-        framing(sc,folder)
-    hunt.optimize(sc)
-    hunt.retime(sc)
-    column.bake(sc)
+def diagnose(sc,folder,*,continuation=None):
+    if continuation is None:
+        if (folder/'camera.json').is_file():
+            framing(sc,folder)
+        hunt.optimize(sc)
+        hunt.retime(sc)
+        column.bake(sc)
     body=sc.objects['Mammoth • weighted guard hairs'].parent
     arm=sc.objects['Armature']
     axes=json.loads(arm['column_axes'])
@@ -87,8 +88,9 @@ def diagnose(sc,folder):
     peak=[]
     spans=[]
     tracks=[]
-    first=column.START*8-2
-    last=sc.frame_end*8+2
+    start,end=continuation if continuation else (column.START,sc.frame_end)
+    first=start*8-2
+    last=end*8+2
     for tick in range(first,last+1):
         f=tick/8
         sc.frame_set(int(f),subframe=f%1)
