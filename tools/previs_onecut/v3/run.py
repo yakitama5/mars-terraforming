@@ -100,7 +100,7 @@ def check_performance(folder,mode):
         raise ValueError('変形後の皮膚の検査')
     shots=read('field_light')['rows']
     required={341,361,553,565,703,707}
-    if mode=='keys':
+    if mode in ('keys','final'):
         required.update((400,718))
     if {r['frame'] for r in shots}!=required:
         raise ValueError('草の光の検査に欠測')

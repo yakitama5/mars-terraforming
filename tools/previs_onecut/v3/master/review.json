@@ -1,0 +1,238 @@
+{
+  "reviewer": "gpt-6.3-astra high",
+  "verdict": "PASS",
+  "date": "2026-12-23",
+  "scope": "映像の通し版。シーン単位の審査と別に復号画・接続と終端を確認。",
+  "root": "tools/previs_onecut/assets/v2_gallery_models/_pipeline_runs/v3",
+  "mp4": "Dear_Mars_720p30_mb_v3.mp4",
+  "sha256": "4a23fa3f48c67f20fc145496ff9ca28717738d7004365581daeab26442ed4d34",
+  "bytes": 148534088,
+  "video": {
+    "codec": "H.264",
+    "size": [
+      1280,
+      720
+    ],
+    "fps": 30,
+    "audio": false,
+    "view": "AgX",
+    "shutter": 0.5,
+    "device": "Apple M5 Pro Metal",
+    "engine": "Blender 5.3.1 Cycles",
+    "denoiser": "OpenImageDenoise Metal"
+  },
+  "timeline": {
+    "frames": 3388,
+    "base": "1/15360",
+    "step": 512,
+    "first": 0,
+    "last": 1734144,
+    "duration_s": 112.93333333333334,
+    "color": "color_range:tv color_space:bt709 color_primaries:bt709 color_trc:iec61966-2-1",
+    "sar": "1/1",
+    "progressive": true
+  },
+  "scenes": [
+    {
+      "scene": 1,
+      "commit": "eecfece",
+      "review_sha256": "b5156e26f912076573b554c24a08a4350bc695e08b423baa39002a0ea6cc8bed",
+      "mp4_sha256": "b9584d4ed236d8dbde2fb5148e965dbf6ff6d0c88f35c97e0854aed51265af04",
+      "first": 1,
+      "last": 360,
+      "metal_path_and_denoise": 360,
+      "stills": 3,
+      "motion": 2,
+      "mean_s": 0.794736
+    },
+    {
+      "scene": 2,
+      "commit": "9ea6294",
+      "review_sha256": "a3db9e6cc5d09f0466036052bda1971aede891344da86e9a621aa6d3db60fe22",
+      "mp4_sha256": "06e4893aec82a8c73a9e974e84a9989b34bd60dadff9dec586b3f82a055ae3c7",
+      "first": 361,
+      "last": 1078,
+      "metal_path_and_denoise": 718,
+      "stills": 15,
+      "motion": 4,
+      "mean_s": 7.715128
+    },
+    {
+      "scene": 3,
+      "commit": "9bec220",
+      "review_sha256": "1c3a26f0f663a1b04aecbb4d28f220ff9c948fc89e27be4190d5863bdaf7f7e6",
+      "mp4_sha256": "6cb6d31326d247b46a2cf324fe501a209117e633a0a4224bbaddf8d499b369ec",
+      "first": 1079,
+      "last": 1498,
+      "metal_path_and_denoise": 420,
+      "stills": 5,
+      "motion": 2,
+      "mean_s": 6.519602
+    },
+    {
+      "scene": 4,
+      "commit": "925de1a",
+      "review_sha256": "3b6617ba8271d5b2f39d0b5f7e5e13ecdf8c9e3345a77c7030554905253a94c7",
+      "mp4_sha256": "8e990298ea4baac59485fd3a2c04839b3157db46e843d6fffd888f3ac76657b6",
+      "first": 1499,
+      "last": 2188,
+      "metal_path_and_denoise": 690,
+      "stills": 6,
+      "motion": 1,
+      "mean_s": 4.103301
+    },
+    {
+      "scene": 5,
+      "commit": "ce395e1",
+      "review_sha256": "10d6d4dcf371c6e6a2d6156eff3cd3977af23c0fc260dba8e06f459066f9af3c",
+      "mp4_sha256": "42bee8f6d33acfdcf5243d67d4955dc7bcac6b90ea0ff5c161139d792d9352a5",
+      "first": 2189,
+      "last": 2548,
+      "metal_path_and_denoise": 360,
+      "stills": 5,
+      "motion": 3,
+      "mean_s": 18.3315
+    },
+    {
+      "scene": 6,
+      "commit": "e454362",
+      "review_sha256": "a3b34cacdc2bd3ef1d3e2993c5b5a1e96bbe7a057e53ec11eb1de68e50adfa00",
+      "mp4_sha256": "4da56296f7170e73dbfec4d073965d0aacfb80a33e59cf52493e2e94f299b8a2",
+      "first": 2549,
+      "last": 2788,
+      "metal_path_and_denoise": 240,
+      "stills": 5,
+      "motion": 2,
+      "mean_s": 6.446008
+    },
+    {
+      "scene": 7,
+      "commit": "ef31adb",
+      "review_sha256": "e72b818ee6dd4c29db816f7833ea885512fa6ed70efd1d00d4f1456c46e48b7a",
+      "mp4_sha256": "a7f3a9c4da78fb21348f1784dce92f8728acd2f8fd70bad1b25c12b741aa9e6c",
+      "first": 2789,
+      "last": 3388,
+      "metal_path_and_denoise": 600,
+      "stills": 4,
+      "motion": 1,
+      "mean_s": 2.553913
+    }
+  ],
+  "boundaries": [
+    {
+      "pair": [
+        1,
+        2
+      ],
+      "verdict": "PASS",
+      "luma_delta_255": 2.597682,
+      "camera": {
+        "velocity_m_s_deviation": 272.8021268326246,
+        "spin_rad_s_deviation": 0.04341132692626269,
+        "ev_s_deviation": 5.400000214576721,
+        "lens_mm_s_deviation": 0.0
+      },
+      "observations": "許容されたカット。題字と火星の構図を保つ。世界座標と照明の参照系をここで切り替える。"
+    },
+    {
+      "pair": [
+        2,
+        3
+      ],
+      "verdict": "PASS",
+      "luma_delta_255": 0.319113,
+      "camera": {
+        "velocity_m_s_deviation": 0.0,
+        "spin_rad_s_deviation": 1.549275095458803e-05,
+        "ev_s_deviation": 0.0,
+        "lens_mm_s_deviation": 0.0
+      },
+      "observations": "マンモスと三人、草の動きと土煙が連続。追走の終端にカメラ停止や稜線の白い線がない。"
+    },
+    {
+      "pair": [
+        3,
+        4
+      ],
+      "verdict": "PASS",
+      "luma_delta_255": 0.043799,
+      "camera": {
+        "velocity_m_s_deviation": 0.0,
+        "spin_rad_s_deviation": 8.721844779837578e-06,
+        "ev_s_deviation": 0.0,
+        "lens_mm_s_deviation": 0.0
+      },
+      "observations": "月・雲・波・反射帯の流れと明るさが続く。"
+    },
+    {
+      "pair": [
+        4,
+        5
+      ],
+      "verdict": "PASS",
+      "luma_delta_255": 0.047132,
+      "camera": {
+        "velocity_m_s_deviation": 0.0,
+        "spin_rad_s_deviation": 3.683621710835395e-06,
+        "ev_s_deviation": 0.0,
+        "lens_mm_s_deviation": 0.0
+      },
+      "observations": "機体と発射塔、海岸線が同じ周回軌道上にある。"
+    },
+    {
+      "pair": [
+        5,
+        6
+      ],
+      "verdict": "PASS",
+      "luma_delta_255": 1.73454,
+      "camera": {
+        "velocity_m_s_deviation": 0.0,
+        "spin_rad_s_deviation": 5.800242312481769e-06,
+        "ev_s_deviation": 0.0,
+        "lens_mm_s_deviation": 0.0
+      },
+      "observations": "片側の暖色逆光と暗煙、火の粉を保持。暗部を残したまま月面へ移る。"
+    },
+    {
+      "pair": [
+        6,
+        7
+      ],
+      "verdict": "PASS",
+      "luma_delta_255": 0.101692,
+      "camera": {
+        "velocity_m_s_deviation": 0.0,
+        "spin_rad_s_deviation": 1.6328916026252978e-06,
+        "ev_s_deviation": 0.0,
+        "lens_mm_s_deviation": 0.0
+      },
+      "observations": "旗と飛行士、地面を同じ視線と移動速度でつなぐ。"
+    }
+  ],
+  "proof": {
+    "verification": "57892642b875cc92781bda1f06aff446b2d2ea426508aae47f4ed6118fa47744",
+    "report": "7d0cf41044cc591256504eaca276c5c056b67cdb90f5f7b8b0941623c1c552fd",
+    "boundaries.json": "a9bc380cc50687083ba14d80245ce6b2047962949a37afab95666351893b373e",
+    "decode.framemd5": "3e2b8c3b380815c60ad2ea64775e380476ee42135a0080aa97f043bbddfe563d",
+    "Dear_Mars_boundaries_v3.png": "bc39d94af073fe943456a1cd66a4ca6086f23da2a8817e813954e2b0df7f465d"
+  },
+  "measurements": {
+    "unique": 3388,
+    "order": "各シーンの復号画像と結合後の全枚が順番どおり一致。",
+    "reencoded": false,
+    "render_seconds": 21073.808,
+    "mean_seconds": 6.220132231404959,
+    "estimate_1440_seconds": 84295.232,
+    "note": "1440pは画素数比4倍の単純試算。固定費、適応サンプリング、メモリ負荷を含む実測ではない。"
+  },
+  "limitations": [
+    "Scene 2のF0683・0685・0704付近で先頭の槍が草と近い明るさ。柄と手の動きを前後のコマで確認。",
+    "Scene 4の支持脚はTripoのPBR処理が失敗。受領済み8K色と形状にローカルの金属度と粗さを追加。",
+    "Scene 7の最後は視覚上黒。復号輝度の最大値は3/255。",
+    "音声同期と人による採否の判断は対象外。"
+  ],
+  "reference": "https://ffmpeg.org/ffmpeg-formats.html#framemd5",
+  "credit": "天の川はESO/S. BrunierのThe Milky Way panoramaを回転し、色と輝度を調整。",
+  "image_source": "https://www.eso.org/public/images/eso0932a/"
+}
