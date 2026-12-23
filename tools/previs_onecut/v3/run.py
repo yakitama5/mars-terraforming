@@ -146,13 +146,23 @@ def execute(scene, mode, name, frames, height=None):
         end_state=folder/'end_state.json'
         previous=end_state.read_bytes() if end_state.is_file() and mode=='final' else None
         entry='render.py' if scene in ('scene01','scene02') else 'stage.py'
+        if scene=='scene05' and mode=='inspect' and name.startswith('s05_macro_lens'):
+            entry='inspection05.py'
+        if scene=='scene05' and mode=='inspect' and name.startswith('s05_macro_inboard'):
+            entry='inboard05.py'
+        if scene=='scene05' and mode=='inspect' and name.startswith('s05_lights'):
+            entry='light_probe05.py'
         cmd = [BLENDER,'--factory-startup','-b',source,'--debug-cycles','--python-exit-code','1',
                '-P',HERE/entry,'--',mode,folder,frames,str(size[1]),'--cycles-device','METAL']
         flags = set()
+        check_lights=scene=='scene05' and mode in ('keys','preview','final')
+        emission=[]
         with (OUT/f'{name}.log').open('a') as log:
             with subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True) as proc:
                 for line in proc.stdout:
                     log.write(line)
+                    if check_lights and ('Number of lights sent' in line or 'Use light ' in line):
+                        emission.append(line)
                     for label in ('Path tracing on:', 'Denoising on:'):
                         if label in line:
                             if '(Metal)' not in line or 'Apple M5 Pro' not in line:
@@ -161,6 +171,14 @@ def execute(scene, mode, name, frames, height=None):
                             flags.add(label)
                     if line.startswith('FRAME_DONE'):
                         log.flush()
+                        if check_lights:
+                            from emitter_log import light_counts
+                            try:
+                                light_counts([*emission,line])
+                            except ValueError:
+                                proc.terminate()
+                                raise
+                            emission.clear()
                         if len(flags)!=2:
                             proc.terminate()
                             raise RuntimeError('Metalの利用を確認できません')

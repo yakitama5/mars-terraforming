@@ -46,6 +46,35 @@ def workshop_checks(room,water,joints):
         raise ValueError('直立角度または段間検証の欠測')
 
 
+def launch_checks(entry,clearance,rig):
+    """係留、クランプの開閉、噴流源、燃焼室の同時検証を本番の必須条件にする。"""
+    if (any(x['verdict']!='PASS' or x['errors'] for x in (entry,clearance,rig))
+            or entry['moored']['tested']!=38 or not 0.<=entry['moored']['peak']<=1.
+            or not 0.<=entry['error_mm']<=.1 or clearance['samples']!=1444
+            or not clearance['tests'] or not min(x[0] for x in clearance['tests'])>=.5
+            or rig['samples']!=1441 or not 0.<=rig['gap_mm'][0]<=.1
+            or not rig['beacon_margin_px'][0]>=7. or len(rig['release'])!=4
+            or not all(t is not None and 247.75<=t<=248.75 for t in rig['release'])
+            or not rig['camera_to_jaw'][0]>=.5 or len(rig['opening_m'])!=5):
+        raise ValueError('発射台の接続または離隔')
+    rows=rig['track']
+    if [x['frame'] for x in rows]!=[i/4 for i in range(1441) if i%4==0 or 900<=i<=1024]:
+        raise ValueError('離床時の時刻が欠落')
+    prior=[0.]*4
+    for row in rows:
+        n=row['frame']
+        if (len(row['jaw'])!=4 or not 0.<=row['offset_mm']<=.1
+                or not 0.<=row['engine_mm']<=1. or not row['altitude']>=-.0001):
+            raise ValueError(('開口部の位置',n))
+        angles=[x[2] for x in row['jaw']]
+        if (any(not -.29<=b-a<=.00001 for a,b in zip(prior,angles))
+                or any(not -2.5501<=x<=.00001 for x in angles)
+                or n>=261 and any(abs(x+2.55)>.0001 for x in angles)
+                or n<=241 and any(abs(x)>.0001 for x in angles)):
+            raise ValueError(('拘束の解除',n))
+        prior=angles
+
+
 def prove(folder,mode):
     from pickup import logs
     config=read(folder/'settings.json')
@@ -88,6 +117,30 @@ def prove(folder,mode):
             if (ref['guard_sha']!=digest(folder/'0000.png') or ref['first_sha']!=digest(folder/'0001.png')
                     or abs(ref['surface']['max_patch'][0])>6. or abs(ref['surface']['mean'])>.5):
                 raise ValueError('海の月光の段差')
+    if scene==5:
+        launch_checks(*(read(folder/(name+'.json')) for name in ('cape_entry','clearance','mounted')))
+        measure('launch_motion.py',folder)
+        if mode=='keys':
+            ref=read(folder/'duplicate.json')
+            fog=read(folder/'background.json')
+            retry=read(folder/'restart.json')
+            if (retry['verdict']!='PASS' or retry['source']!=folder.name
+                    or retry['check']!=[244,220,90] or retry['reverse']==folder.name
+                    or [q['frame'] for q in retry['pairs']]!=[90,220,244]
+                    or any(not (abs(q['mean'])<.5 and q['maximum_80']<4. and abs(q['panel'])<6.)
+                           or q['sha256']!=[digest(loc/('%04d.png'%q['frame'])) for loc in
+                                            (folder,folder.parent/retry['reverse'])]
+                           for q in retry['pairs'])):
+                raise ValueError('照明の撮影順依存または再開テストの欠落')
+            if (fog['verdict']!='PASS' or [q['frame'] for q in fog['pairs']]!=[358,360]
+                    or any(not q['mad']<1. or not abs(q['max_patch'][0])<6.
+                           or q['sha256']!=[digest(loc/('%04d.png'%q['frame'])) for loc in
+                                            (folder,folder.parent/fog['control'])]
+                           for q in fog['pairs'])):
+                raise ValueError('背景を残した撮影との比較')
+            if (ref['guard_sha']!=digest(folder/'0000.png') or ref['first_sha']!=digest(folder/'0001.png')
+                    or not ref['overlap']['mad']<1. or not abs(ref['overlap']['max_patch'][0])<=6.):
+                raise ValueError('朝の発射台の同時刻検査')
     images=sorted(folder.glob('[0-9][0-9][0-9][0-9].png'))
     if not images:
         raise ValueError('審査原画なし')
