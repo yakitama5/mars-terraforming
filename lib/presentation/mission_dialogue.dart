@@ -148,6 +148,15 @@ class _MissionDialogueState extends State<MissionDialogue>
         math.min(requestedSize, height),
         constraints.maxWidth * .4,
       );
+      // 文字送りの各フレームで立ち絵のツリーを再構築しない。
+      MinaPortrait portrait(bool talking) => MinaPortrait(
+        key: const Key('mission-dialogue-portrait'),
+        size: portraitSize,
+        expression: widget.expression,
+        isTalking: talking,
+      );
+      final speaking = portrait(true);
+      final resting = portrait(false);
       return SizedBox(
         height: height,
         child: AnimatedBuilder(
@@ -163,11 +172,7 @@ class _MissionDialogueState extends State<MissionDialogue>
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    MinaPortrait(
-                      key: const Key('mission-dialogue-portrait'),
-                      size: portraitSize,
-                      expression: widget.expression,
-                    ),
+                    visible < _characters.length ? speaking : resting,
                     const SizedBox(width: 12),
                     Expanded(child: _bubble(visible, compact)),
                   ],

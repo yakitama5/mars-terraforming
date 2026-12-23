@@ -25,6 +25,7 @@ class CityScene extends StatefulWidget {
     required this.selectedPlot,
     required this.adjacentPlots,
     required this.onPlotSelected,
+    this.gestureHintTop,
     this.renderScene = true,
     this.moon = false,
     this.constructionMode = false,
@@ -47,6 +48,7 @@ class CityScene extends StatefulWidget {
   final List<ScenePlot> plots;
   final Set<int> adjacentPlots;
   final ValueChanged<int> onPlotSelected;
+  final double? gestureHintTop;
   final List<SceneBuilding> legacyBuildings;
   final String? selectedBuildingId;
   final ValueChanged<String>? onBuildingSelected;
@@ -326,6 +328,11 @@ class _CitySceneState extends State<CityScene> {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final size = Size(constraints.maxWidth, constraints.maxHeight);
+          final hintTop =
+              widget.gestureHintTop ??
+              (size.width < 700
+                  ? (widget.legacyBuildings.isNotEmpty ? 52.0 : 10.0)
+                  : null);
           final view = CityMapProjection(
             terrain: _terrain,
             azimuth: _azimuth,
@@ -410,10 +417,8 @@ class _CitySceneState extends State<CityScene> {
                   ..._buildingTargets(view, size),
                   Positioned(
                     left: 10,
-                    bottom: size.width >= 700 ? 10 : null,
-                    top: size.width < 700
-                        ? (widget.legacyBuildings.isNotEmpty ? 52 : 10)
-                        : null,
+                    bottom: hintTop == null ? 10 : null,
+                    top: hintTop,
                     child: IgnorePointer(
                       child: DecoratedBox(
                         decoration: const BoxDecoration(
