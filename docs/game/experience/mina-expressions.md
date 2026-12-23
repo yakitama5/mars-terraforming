@@ -1,4 +1,8 @@
-# ミナの表情と2Dアニメーション
+# ルナの表情と2Dアニメーション
+
+表示名はルナ。既存のファイル名と識別子は Mina を維持する。
+2026-12-23に、会話と初回ガイドの立ち絵を [Rive 版](#rive-の立ち絵) に更新した。
+[調整前後の比較動画](../../videos/mina-live-portrait.mp4) は左が初稿、右が組み込み版。13秒、60fps、無音。
 
 2026-10-16。ユーザーの「めっちゃいい感じ」「これを通常絵として」に基づき、3e59910のマットなウルフカット稿を通常絵として採用した。通常画像は変更せず、同じ顔・髪・制服・メガネ・ほくろを維持した差分を内蔵 image_gen の編集モードで制作した。
 
@@ -15,7 +19,185 @@
 
 表情は表示の補助。台詞、注意の文言、アイコン、費用や進行条件は維持する。表情を読み取れなくても判断材料を失わない。最小32pxでは眉や口の細部が控えめになる。
 
-## 方式と範囲
+## Rive の立ち絵
+
+### 使い方
+
+Flutter の通常のビルドは [配布用の .riv](../../../assets/rive/mina_portrait.riv) を読み込む。
+Rive アカウント、Editor、CLI、作業機の素材フォルダは不要。ゲーム内では画像も動きも端末内で完結する。
+SDK とパッケージ、`rive_native` が初回ビルドで使う各OSのライブラリは開発環境に取得する必要がある。
+[Web 試遊](../release/web-preview.md) は通常版と互換版の WASM を [リポジトリに同梱](../../../third_party/rive/README.md) し、ベースパス内で配信する。
+
+初回は `mise install` と `mise exec -- flutter pub get --enforce-lockfile` で開発環境を準備する。
+`flutter run -t lib/mina_preview.dart` でセーブに触れない[確認画面](../../../lib/mina_preview.dart)を起動できる。
+5表情、呼吸と髪の揺れ、自動・手動の瞬き、発話、手動の開口、背景の明暗を切り替えられる。
+「原画」が出ている間は PNG 表示。アニメーションを減らす端末設定も尊重する。
+
+ゲームでは [会話](../../../lib/presentation/mission_dialogue.dart) の文字送り中に発話し、全文表示・タップで止める。
+音声解析は行わない。[初回ガイド](../../../lib/presentation/first_run_coach.dart) は同じ立ち絵を使う。
+画面が覆われた時、TickerMode 無効時、アプリ休止中は再生を止める。
+丸型の小さな `MinaAvatar` は従来の低負荷な表示を維持する。読み込み失敗時には原画で案内を続ける。
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:mars_terraforming/widgets/mina_live_portrait.dart';
+
+// State のフィールドで保持し、その State の dispose で controller.dispose() を呼ぶ。
+final controller = MinaLivePortraitController();
+
+Widget portrait(bool speaking) => MinaLivePortrait(
+  expression: MinaExpression.joy,
+  isTalking: speaking,
+  controller: controller,
+);
+
+void blinkOnce() => controller.blink();
+```
+
+### リグと外部入力
+
+[Rive プロジェクト](../../../rive/mina/rive.yaml) のアートボードは `Mina`、透過1280px四方。
+[portrait.rml](../../../rive/mina/portrait.rml) に同梱画像と ViewModel `MinaPortrait` の既定インスタンス `Default`、
+[scene.rml](../../../rive/mina/scene.rml) に描画とステートマシン `Portrait` を置く。
+[Flutter 側](../../../lib/widgets/mina_live_portrait.dart) はプロパティ参照を保持し、入力が変わった時だけ更新する。
+破棄時は描画コントローラ、各プロパティ、モデル、ファイルを解放する。
+
+| 入力 | 型・初期値 | 動作 |
+| --- | --- | --- |
+| `expression` | Number 0 | 0 neutral（Dart の normal / neutral）、1 anger、2 sorrow、3 joy、4 delight。Dart の enum.index は使わない |
+| `blink` | Trigger | 11フレーム、約183ms。大喜びでは自動と手動の両方を抑止 |
+| `isTalking` | Boolean false | 71フレームのリズムで開閉。停止すると表情固有の口元へ戻る |
+| `mouthOpenness` | Number 0 | 手動同期は `isTalking: false` で0〜1。0は表情本来の形、1はそこから最大52pxの追加開口 |
+| `idle` | Boolean true | 呼吸と、それに伴う揺れ・視差。オフでも表情に伴う反応は残る |
+| `autoBlink` | Boolean true | 短中長の待ち時間を重み付きで選択。オフでも手動瞬きは有効 |
+
+描画は奥から襟足、体・首・襟、耳・イヤホン・鼻・ほくろを残した顔、表情、耳際の毛束、メガネ、両横髪・前髪。
+左レンズの上側に前髪が重なる。ステートマシンは次の5層で同時に動く。
+
+- `Respiration` は60fpsの240フレームで1周期。胸に遅れて頭を傾け、メガネと後頭部に視差をつける。前髪・左右・耳際・襟足の5メッシュに根元、毛先、表情反応を割り当てた。
+- `Brows` は左右各1本の輪郭を3本ずつのボーンで変形する。`Eyelids` はまつ毛と瞳のクリップを連動させ、閉眼と復帰を補間する。
+- `Expression` は目元の傾き、口の形、怒りで引く動き、悲しみの俯き、喜びと大喜びの弾みを制御する。毛先を遅らせて追従させる。
+- `Speech` は下唇のボーンを動かし、唇の輪郭で歯と舌を切り抜く。途中で表情が変わっても目、眉、口の輪郭は各1組を維持する。
+
+### ゲーム内の動きの基準
+
+最初の動画では小さい表示で揺れが読み取りづらかったため、呼吸の周期は4秒に保ち、動きを大きくした。
+胸が66フレーム目、頭が78フレーム目で上がり切り、100フレーム目で傾きが最大になる。
+前髪と横髪は根元を固定して違う時刻に切り返し、襟足には肩に沿う上下補正を加えた。
+喜びは一度沈んで弾み、大喜びは頭が戻った後も毛先が揺れる。怒りは短く、悲しみはゆっくり俯く。
+
+| CLI の実描画で測った頭頂の移動幅 | 初稿 | 組み込み版 | 220論理pxでの組み込み版 |
+| --- | ---: | ---: | ---: |
+| 呼吸の最上点から最下点 | 10px | 40px | 約6.9px |
+| 呼吸の最上点から大喜びでさらに上がる幅 | 14px | 33px | 約5.7px |
+
+頭と独立した髪の振れ幅は、揺れの影響を最も強く受ける頂点で比較した。
+ボーンの移動幅に頂点の重みを掛けた原画座標で、前髪は9.8から34.1、左横髪は13.3から47.0、
+右横髪は12.1から43.2、襟足は8.9から38.1に増やした。検証結果の `sway_span_x` に出力する。
+
+頭上を確保するため、原画を1280px四方の座標（38, 61）に96%で置いた。読み込み中の原画も同じ配置にする。
+比較動画は髪の輪郭を見るために背景を付けた。ゲーム用のアートボードは透過。
+
+今後のキャラクターでは、この立ち絵の入力の役割、頭と髪の時間差、手動・自動の切り替えを出発点にする。
+UI は感情と発話の指示だけを渡し、演技は各キャラクターの Rive 側で作る。
+体格や髪形が異なる場合は原画に合わせて軸とメッシュを作り直す。実際の表示寸法で、表情の割り込み、
+頭頂や肩の見切れ、手前の髪と顔の重なり、動きを減らす設定を確認する。
+
+### 再生成と検証
+
+検証環境は Rive CLI 1.16.0、Python 3.14.10。作業場所はリポジトリのルート。
+初期化済みのため `rive create` の再実行は不要。RML を変更する前に [プロジェクトの手順](../../../rive/mina/AGENTS.md) と
+`rive docs`、`rive schema`、`rive inspect` で対象を確認する。
+
+```sh
+rive doctor
+python3 -m venv build/mina_env
+build/mina_env/bin/python -m pip install -r tool/requirements-mina.txt
+build/mina_env/bin/python tool/extract_mina_parts.py
+rive rive/mina --verify
+rive inspect rive/mina --summary
+build/mina_env/bin/python tool/check_mina_visuals.py --movie
+```
+
+[分離](../../../tool/extract_mina_parts.py) は `assets/images/` 直下の1254px四方の6原画に合わせたマスクを使う。
+主線の色と被覆率から境界を復元し、メガネの弧、肌、首、髪の裏側を補完する。原画の構図が変わる場合はマスクとボーンを再調整する。
+[分離PNG](../../../rive/mina/assets/) 34枚のうち14枚を同梱する。6表情の眉・目・口の18枚と眉の拡大2枚は作画照合用。
+中間で二重像が生じないよう、眉と口は原画に合わせたベジェ曲線、目は共通の瞳とまぶたを用いた。各差分とは瞳の傾き、口元の線、舌の陰影にわずかな差がある。
+
+[視覚検証](../../../tool/check_mina_visuals.py) の出力先は Git 対象外の `build/mina_visual_check/`。
+静止比較も状態を進めて撮影する。連続操作は同一インスタンスで実行し、`--reuse` で保存済みのフレームを再検査できる。
+RML やパーツの変更後は `--reuse` を外して撮り直す。
+
+| 出力 | 確認内容 |
+| --- | --- |
+| `all_parts.png`、`parts.png`、`expressions.png`、`moving.png`、`extraction.json` | 市松模様での切り出し、各原画の差分量と配置 |
+| `full.png`、`comparison.png` | 通常・怒り・悲しみ・喜び・大喜びと瞬きの原画対照 |
+| `transitions.png`、`from_*.png`、`interruptions.png` | 5表情の全20方向と割り込み |
+| `blink.png`、`speech.png`、`idle.png`、`follow_through.png` | 瞬き、口パク、手動開口、呼吸の両端、各表情での頭と毛先の切り返し |
+| `checks.json`、`mina.mp4` | 終端・閉眼・輪郭・メッシュの検査、CLI 実描画による13秒の無音動画 |
+
+半眼の肌色の粒とまつ毛の重なり、笑い目から戻る途中の急な開眼、歯の残像、顎と襟足の隙間を修正した。
+振れ幅を増やした直後は、跳ね上がりで襟の上に背景が見え、俯いたときは毛先が肩に重なった。
+髪の裏を曲線で延長し、襟に残った突起を取り除き、毛先の戻りと前髪の高さを調整した。
+5メッシュの全164三角形は揺れ・追従・肩の補正の端点を組み合わせても反転せず、面積比は約0.54〜1.41。
+輪郭検査では4画素以下の丸めを除き、原画にある頭頂と頬下の透け2か所の位置と面積を照合する。
+
+### 2026-12-23 の実描画と計測
+
+- `bash tools/check.sh` が成功。依存方向・データ・整形・静的解析、Flutter 全718件、既存の Python 14件を確認した。[ウィジェット試験](../../../test/mina_live_portrait_test.dart) では配布アセット、読込中の位置と入力更新、破棄、代替、プレビューの操作を検査する。
+- Desktop 用のライブラリがない作業ツリーで、Rive の初期化中に既存の画面試験6件が失敗した。[通常の画面試験](../../../test/flutter_test_config.dart) では初期化を差し替え、原画での動作を確認する。共有ライブラリを準備した macOS では `flutter test --dart-define=RIVE_NATIVE_TESTS=true` で実ライブラリを有効にし、こちらでも全718件が成功した。
+- CLI の `--verify` はエラー・警告とも0件。静止6枚、連続操作253枚、呼吸18枚、自動瞬き400枚、呼吸8位相と表情を重ねた360枚、動画780枚を検査した。自動瞬きのサンプル間隔は3.1秒と5.9秒。再抽出した34枚の PNG は全バイト一致した。
+- 呼吸の前後1フレームで移動量が急変しないこと、全トラックの始点と終点が一致することを検査した。跳ね上がりを含めた試験で頭上の余白は最小13pxだった。
+- [Editor 用の .rev](../../../rive/mina_portrait.rev) を新規ディレクトリに復元し、1,701オブジェクトを確認。5表情、瞬き、呼吸、弾み、発話を含む20場面が全画素一致した。
+- 同梱した `.riv` は1,030,837バイト。CLI の出力、iOS アプリ、Android APK、[Web 配布物](../release/web-preview.md)で SHA-256 が一致した。別の作業ツリーで Web 版をビルドし、Chrome で会話と初回案内を表示。外部オリジンへのリクエストは0件で、通信を切って再読み込みした後も立ち絵を表示した。
+- [実ファイルでの統合試験](../../../integration_test/mina_live_portrait_test.dart) では表情割り込み時のコントローラ維持、入力値、手動瞬き、開口、発話、非表示・再表示、動きの抑制・再開を確認した。iOS では既存の丸型アイコンの統合試験も通過した。
+
+```sh
+flutter devices
+MARS_SCREENSHOT_DIR=build/mina_visual_check flutter drive --debug \
+  --driver=test_driver/integration_test.dart \
+  --target=integration_test/mina_live_portrait_test.dart -d "$DEVICE_ID"
+```
+
+`DEVICE_ID` に `flutter devices` の対象 ID を指定する。Android の計測は `--profile` に変更する。Web release 後は検証用プラグインの再登録が必要なので上のコマンドで pub get を省略しない。
+発話・呼吸・自動瞬きを同時に動かし、2秒の準備後、撮影用の画面変換前に各8秒の Flutter FrameTiming を収集した。
+220 は会話の立ち絵と同じ論理サイズで単体表示した値。拡大は操作パネル付きの確認画面である。
+
+| 環境 | 論理幅 | 平均fps | ビルド時間 p95 | ラスター時間 p95 | 25ms超の間隔 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| iPhone 18 Pro / iOS 27.2 Simulator、debug | 220 | 60.0 | 1.29ms | 0.89ms | 0 |
+| 同上、拡大 | 302.5 | 60.0 | 1.20ms | 1.09ms | 0 |
+| Android 17 arm64 Emulator、ホストGPU、profile、初回 | 220 | 59.4 | 6.44ms | 17.03ms | 5 |
+| 同上、拡大 | 362.3 | 60.0 | 2.69ms | 17.60ms | 0 |
+| 同じ APK、再計測1回目 | 220 | 60.0 | 2.41ms | 1.14ms | 0 |
+| 同上、拡大 | 362.3 | 60.0 | 2.43ms | 1.70ms | 0 |
+| 同じ APK、再計測2回目 | 220 | 60.0 | 2.34ms | 1.15ms | 0 |
+| 同上、拡大 | 362.3 | 60.0 | 2.27ms | 1.58ms | 0 |
+
+Android の初回はエミュレータ起動とビルドの直後で、再計測時より遅れが大きい。実機でも初回表示を確認する。
+輪郭を拡大比較して Rive レンダラーを優先し、非対応環境は Flutter レンダラーを使う。
+端末実機の長時間性能、ゲーム本体と同時描画した際の消費電力や GPU メモリは未測定。
+Android ビルドで `rive_native` の従来の Kotlin Gradle Plugin への警告が出た。次の Flutter 更新前にプラグインの対応状況を確認する。
+
+### Editor とランタイムへの書き出し
+
+ローカルプレビューは `cd rive/mina` 後に `rive .` を実行する。以下はリポジトリのルートから実行する。
+
+```sh
+mkdir -p rive/mina/build
+rive rive/mina --publish=local --rev="$PWD/rive/mina/build/mina_portrait.rev"
+cp rive/mina/build/mina_portrait.riv assets/rive/mina_portrait.riv
+cp rive/mina/build/mina_portrait.rev rive/mina_portrait.rev
+```
+
+同梱の `rive/mina_portrait.rev` はそのまま Editor へ読み込める。
+CLI の別作業場所に展開するときは `rive create build/mina_rev_check --from-rev=rive/mina_portrait.rev` で新しいディレクトリを指定する。
+Editor 用だけを書き出す場合は `rive rive/mina --rev="$PWD/rive/mina_portrait.rev"`。
+認証が必要。今回のローカル書き出しは成功した。CLI は現在のプランで Rive スプラッシュ付きと表示した。再発行時はプランの発行枠に注意する。
+アカウント上で編集するときは `rive push rive/mina` で初回のプロジェクト・フォルダを選ぶ。
+次回は `rive.yaml` に紐付いたファイルを置き換えるため、Editor 側で編集済みなら先に退避する。今回はクラウドへの push は実施していない。
+
+## 2026-10-16 の方式と範囲
 
 今回の方式はFlutter標準の画像差分と小さな移動・回転による2D演出。通常絵の瞬きと、出現/表情切替に合わせる小さな動きを用いる。円枠と周囲の文字は動かさない。画像は全て同梱し、追加SDKや常時通信は不要。
 
@@ -27,7 +209,7 @@
 
 「Face2d」の製品名・意図は断定していない。Live2Dのようなパーツ変形リグは導入していない。本格的なリグ化では目・眉・口・髪などを分けた素材と隠れ部分、モデルとパラメータ、ランタイムの接続が必要になる。[Live2Dの素材分割](https://docs.live2d.com/en/cubism-editor-manual/divide-the-material/)・[モデル/モーション書き出し](https://docs.live2d.com/en/cubism-editor-manual/export-moc3-motion3-files/)。
 
-## 検証と制約
+## 2026-10-16 の検証と制約
 
 - `mise exec -- bash tools/check.sh`: 依存方向・整形・静的解析と387テストが成功。新規は動作/停止/欠損画像の10件と、説明別表情の5件。
 - 表情変更、通常だけの瞬き、動きを減らす設定の途中切替、TickerMode、透明ダイアログによる被覆、アプリ休止/再開、瞬き中の削除、画像欠損を確認。説明画面では表情変更によって保存JSONが変わらないことも確認した。
@@ -40,7 +222,7 @@
 
 実画面: [5表情](../../screenshots/mina-ios-five-expressions.png)、[瞬き](../../screenshots/mina-ios-normal-blink.png)、[有限動作](../../screenshots/mina-ios-finite-gesture.png)、[動きを減らす](../../screenshots/mina-ios-reduced-motion.png)、[Web OP](../../screenshots/mina-expression-web-opening.png)、[通常説明](../../screenshots/mina-expression-web-normal.png)、[ガイド](../../screenshots/mina-expression-web-guide.png)。
 
-## 実動作の動画
+## 2026-10-16 のアイコン動画
 
 ユーザーの「いい感じ！」「実際に表情が切り替わったり、まばたきするところを動画で見せて」に対応し、[約24秒のMP4](../../videos/mina-expressions.mp4)を収録した。ゲームと同じ `MinaAvatar` を220pxに拡大した専用画面のiOS Simulator録画。通常→喜→怒→哀→楽→通常と切り替わり、約7秒と23秒に通常表情の瞬きが入る。説明文の横に「ゲーム内の表示を拡大」と明記している。
 

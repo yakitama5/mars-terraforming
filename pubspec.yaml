@@ -14,6 +14,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_scene: 0.24.3
+  rive: 0.14.11
   vector_math: 2.4.0
   path_provider: 2.1.6
   crypto: 3.0.7
@@ -43,6 +44,7 @@ flutter:
     - assets/images/mina_sorrow.png
     - assets/images/mina_delight.png
     - assets/images/mina_blink.png
+    - assets/rive/mina_portrait.riv
     - assets/images/colony_home.png
     - assets/images/underground_home.png
     - assets/images/research/

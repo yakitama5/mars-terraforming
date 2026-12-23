@@ -17,6 +17,8 @@ fi
 "$FLUTTER_BIN" --no-version-check --suppress-analytics build web --release \
   --no-web-resources-cdn --no-wasm-dry-run \
   --base-href="$MARS_WEB_BASE_HREF" \
+  --dart-define="RIVE_NATIVE_WASM_HOST=${MARS_WEB_BASE_HREF}rive_native/" \
   --dart-define="WEB_SAVE_NAMESPACE=$MARS_WEB_SAVE_NAMESPACE" \
   --dart-define="DEV_TOOLS=$MARS_DEV_TOOLS"
+python3 tool/prepare_rive_web.py
 python3 tools/prepare_web_preview.py
