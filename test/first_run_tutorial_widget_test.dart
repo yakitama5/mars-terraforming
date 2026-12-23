@@ -69,6 +69,7 @@ void main() {
   }
 
   for (final (size, scale) in [
+    (const Size(1170, 540), 1.0),
     (const Size(844, 390), 1.0),
     (const Size(568, 320), 1.5),
   ]) {
@@ -77,6 +78,20 @@ void main() {
     ) async {
       final controller = await open(tester, size: size, scale: scale);
       expect(find.byType(FirstRunTutorial), findsOneWidget);
+      // どの呼吸・表情でも隠れないよう、髪が動ける範囲全体で判定する。
+      final portrait = tester.getRect(
+        find.byKey(const Key('mina-standing-portrait')),
+      );
+      for (final label in [
+        find.textContaining('ドラッグで移動'),
+        find.byKey(const Key('first-run-announcement-placeHousing')),
+      ]) {
+        expect(
+          portrait.overlaps(tester.getRect(label)),
+          isFalse,
+          reason: '$label',
+        );
+      }
       expect(find.byKey(const Key('navigation-2')), findsNothing);
       expect(find.byKey(const Key('open-guidance')), findsNothing);
       expect(find.byKey(const Key('district-option-industry')), findsNothing);

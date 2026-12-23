@@ -521,6 +521,8 @@ class _CityDevelopmentState extends State<CityDevelopment> {
             children: [
               CityScene(
                 key: ValueKey('city-scene-${city.id}'),
+                // 初回案内では地図の左下に立ち絵の髪が重なる。左上の設備メニューは出ない。
+                gestureHintTop: widget.guidedFirstBuild ? 10 : null,
                 cityId: city.id,
                 cityName: game.cityName(city.id),
                 earth: city.planet == 'earth',
@@ -590,11 +592,9 @@ class _CityDevelopmentState extends State<CityDevelopment> {
                 Positioned(
                   left: 0,
                   bottom: 0,
-                  width: 130,
-                  height: 130,
                   child: FirstRunPortrait(
                     step: game.firstRunTutorial,
-                    size: 130,
+                    size: FirstRunPortrait.sizeFor(context),
                   ),
                 ),
             ],

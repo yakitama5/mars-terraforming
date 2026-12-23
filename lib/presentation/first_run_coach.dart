@@ -60,9 +60,8 @@ class FirstRunCoach extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final small = MediaQuery.sizeOf(context).width < 650;
     final enlarged = MediaQuery.textScalerOf(context).scale(13) > 17;
-    final portraitSize = small ? 130.0 : 160.0;
+    final portraitSize = FirstRunPortrait.sizeFor(context);
     return MissionSpeech(
       // Recorded research narration predates common RP. Keep new text usable
       // offline without playing contradictory narration from that old step.
@@ -90,7 +89,7 @@ class FirstRunCoach extends StatelessWidget {
                 child: FirstRunPortrait(step: step, size: portraitSize),
               ),
             Positioned.fill(
-              left: portraitVisible ? portraitSize - 24 : 0,
+              left: portraitVisible ? portraitSize : 0,
               child: Container(
                 margin: const EdgeInsets.fromLTRB(0, 4, 8, 6),
                 padding: const EdgeInsets.symmetric(
@@ -157,17 +156,34 @@ class FirstRunPortrait extends StatelessWidget {
   final FirstRunTutorialStep step;
   final double size;
 
+  static double sizeFor(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < 650 ? 130 : 160;
+
+  static MinaExpression _expression(FirstRunTutorialStep step) =>
+      switch (step) {
+        FirstRunTutorialStep.income ||
+        FirstRunTutorialStep.researchStarted => MinaExpression.joy,
+        _ => MinaExpression.normal,
+      };
+
+  static Future<void> precache(
+    BuildContext context,
+    FirstRunTutorialStep step,
+  ) => precacheImage(
+    MinaPortrait.imageProvider(
+      context,
+      _expression(step).assetPath,
+      sizeFor(context),
+    ),
+    context,
+    // 表示側で原画の代替と読み込みエラーを扱う。
+    onError: (_, _) {},
+  );
+
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: ExcludeSemantics(
-      child: MinaPortrait(
-        size: size,
-        expression:
-            step == FirstRunTutorialStep.income ||
-                step == FirstRunTutorialStep.researchStarted
-            ? MinaExpression.joy
-            : MinaExpression.normal,
-      ),
+      child: MinaPortrait(size: size, expression: _expression(step)),
     ),
   );
 }

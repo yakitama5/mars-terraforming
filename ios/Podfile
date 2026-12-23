@@ -24,6 +24,7 @@ def flutter_root
 end
 
 require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelper'), flutter_root)
+require_relative '../tool/rive_pods'
 
 flutter_ios_podfile_setup
 
@@ -39,5 +40,6 @@ end
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
+    configure_rive_native_setup(target)
   end
 end

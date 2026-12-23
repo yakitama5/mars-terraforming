@@ -43,6 +43,16 @@ class MinaPortrait extends StatefulWidget {
   final bool isTalking;
   final bool _framed;
 
+  static ImageProvider<Object> imageProvider(
+    BuildContext context,
+    String asset,
+    double size,
+  ) => ResizeImage.resizeIfNeeded(
+    (size * 3).round(),
+    null,
+    AssetImage(asset, bundle: DefaultAssetBundle.of(context)),
+  );
+
   @override
   State<MinaPortrait> createState() => _MinaPortraitState();
 }
@@ -215,11 +225,7 @@ class _PortraitImageState extends State<_PortraitImage>
   }
 
   ImageProvider<Object> _imageProvider(String asset) =>
-      ResizeImage.resizeIfNeeded(
-        (widget.size * 3).round(),
-        null,
-        AssetImage(asset, bundle: DefaultAssetBundle.of(context)),
-      );
+      MinaPortrait.imageProvider(context, asset, widget.size);
 
   void _precacheBlink() {
     if (widget.expression != MinaExpression.normal ||

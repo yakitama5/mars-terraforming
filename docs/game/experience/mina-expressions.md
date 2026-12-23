@@ -27,6 +27,8 @@ Flutter の通常のビルドは [配布用の .riv](../../../assets/rive/mina_p
 Rive アカウント、Editor、CLI、作業機の素材フォルダは不要。ゲーム内では画像も動きも端末内で完結する。
 SDK とパッケージ、`rive_native` が初回ビルドで使う各OSのライブラリは開発環境に取得する必要がある。
 [Web 試遊](../release/web-preview.md) は通常版と互換版の WASM を [リポジトリに同梱](../../../third_party/rive/README.md) し、ベースパス内で配信する。
+Apple 向けの CocoaPods では [セットアップの実行場所](../../../tool/rive_pods.rb) をプロジェクトのルートに合わせる。
+CI で初回だけ `ios/Pods` に `pubspec.yaml` が見つからず失敗したため。プラグインを更新したら、この補正の要否を空のキャッシュで確認する。
 
 初回は `mise install` と `mise exec -- flutter pub get --enforce-lockfile` で開発環境を準備する。
 `flutter run -t lib/mina_preview.dart` でセーブに触れない[確認画面](../../../lib/mina_preview.dart)を起動できる。
@@ -144,12 +146,14 @@ RML やパーツの変更後は `--reuse` を外して撮り直す。
 
 ### 2026-12-23 の実描画と計測
 
-- `bash tools/check.sh` が成功。依存方向・データ・整形・静的解析、Flutter 全718件、既存の Python 14件を確認した。[ウィジェット試験](../../../test/mina_live_portrait_test.dart) では配布アセット、読込中の位置と入力更新、破棄、代替、プレビューの操作を検査する。
-- Desktop 用のライブラリがない作業ツリーで、Rive の初期化中に既存の画面試験6件が失敗した。[通常の画面試験](../../../test/flutter_test_config.dart) では初期化を差し替え、原画での動作を確認する。共有ライブラリを準備した macOS では `flutter test --dart-define=RIVE_NATIVE_TESTS=true` で実ライブラリを有効にし、こちらでも全718件が成功した。
+- `bash tools/check.sh` が成功。依存方向・データ・整形・静的解析、Flutter 全719件、既存の Python 14件を確認した。[ウィジェット試験](../../../test/mina_live_portrait_test.dart) では配布アセット、読込中の位置と入力更新、破棄、代替、プレビューの操作を検査する。
+- Desktop 用のライブラリがない作業ツリーで、Rive の初期化中に既存の画面試験6件が失敗した。[通常の画面試験](../../../test/flutter_test_config.dart) では初期化を差し替え、原画での動作を確認する。共有ライブラリを準備した macOS では `flutter test --dart-define=RIVE_NATIVE_TESTS=true` で実ライブラリを有効にし、こちらでも全719件が成功した。
 - CLI の `--verify` はエラー・警告とも0件。静止6枚、連続操作253枚、呼吸18枚、自動瞬き400枚、呼吸8位相と表情を重ねた360枚、動画780枚を検査した。自動瞬きのサンプル間隔は3.1秒と5.9秒。再抽出した34枚の PNG は全バイト一致した。
 - 呼吸の前後1フレームで移動量が急変しないこと、全トラックの始点と終点が一致することを検査した。跳ね上がりを含めた試験で頭上の余白は最小13pxだった。
 - [Editor 用の .rev](../../../rive/mina_portrait.rev) を新規ディレクトリに復元し、1,701オブジェクトを確認。5表情、瞬き、呼吸、弾み、発話を含む20場面が全画素一致した。
-- 同梱した `.riv` は1,030,837バイト。CLI の出力、iOS アプリ、Android APK、[Web 配布物](../release/web-preview.md)で SHA-256 が一致した。別の作業ツリーで Web 版をビルドし、Chrome で会話と初回案内を表示。外部オリジンへのリクエストは0件で、通信を切って再読み込みした後も立ち絵を表示した。
+- 空の `PUB_CACHE` からロック済みの依存を取得し、iOS Simulator 用のアプリと macOS の単独プレビューをビルドした。同梱した `.riv` は1,030,837バイト。CLI の出力、iOS アプリ、macOS アプリ、Android APK、[Web 配布物](../release/web-preview.md)で SHA-256 が一致した。
+- 初回案内で髪が地図の操作説明に重なったため、案内中は説明を左上に置き、吹き出しを立ち絵の枠外に移した。[3画面サイズのテスト](../../../test/first_run_tutorial_widget_test.dart) と [iOS での初回案内](../../../integration_test/luna_tutorial_test.dart) で住宅の選択から研究解放まで確認した。
+- Chrome では別の作業ツリーからビルドし、幅568・667・844・1024・1170で[案内と地図](../../screenshots/mina-live-tutorial.png)を目視した。初回案内の再開時、画像より先に眉と口だけが出ていた。タイトルを閉じる間に該当表情の原画を先読みし、Rive 内の14画像が描画可能になってから切り替える。オフライン再読み込み2回で各30枚を連続撮影し、撮影開始から顔・髪の欠けがなく、外部オリジンへのリクエストも0件だった。
 - [実ファイルでの統合試験](../../../integration_test/mina_live_portrait_test.dart) では表情割り込み時のコントローラ維持、入力値、手動瞬き、開口、発話、非表示・再表示、動きの抑制・再開を確認した。iOS では既存の丸型アイコンの統合試験も通過した。
 
 ```sh
