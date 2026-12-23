@@ -1,6 +1,6 @@
 # PCでのWeb試遊
 
-更新: 2026-10-13。都市配置・研究・設備配分をPCでも試すためのWeb版。
+2026-12-23 更新。都市配置・研究・設備配分をPCでも試すためのWeb版。
 iOS先行・Android後発という製品方針は変更していない。
 ゲーム進行・日本語UI・FlutterScene描画を共有し、保存先だけをプラットフォームごとに分ける。
 
@@ -20,7 +20,8 @@ Web LocksとService Workerを使うため、HTTPSまたはlocalhost/127.0.0.1で
 HTMLファイルを直接開く方法では動作しない。
 
 `tools/build_web_preview.sh` はFlutterのreleaseビルドを作り、
-`tools/prepare_web_preview.py` でオフライン用ファイルを生成して
+[`tool/prepare_rive_web.py`](../../../tool/prepare_rive_web.py) でルナ用の Rive WASM、互換版、ライセンスを同梱する。
+その後に `tools/prepare_web_preview.py` でオフライン用ファイルを生成して
 `site-preview/dist/` に配布物を配置する。
 Flutter SDK・依存は `mise.toml`、`pubspec.yaml`、`pubspec.lock` で固定する。
 
@@ -28,10 +29,15 @@ Flutter SDK・依存は `mise.toml`、`pubspec.yaml`、`pubspec.lock` で固定�
 | --- | --- |
 | Flutter / Dart | 3.47.7 / 3.13.5。今回のWeb対応でSDKは更新していない |
 | flutter_scene | 0.24.3。ChromeのWebGL2で3Dを描画 |
+| rive | 0.14.11。rive_native 0.1.11 に対応する WASM 44.0.0 を同一オリジンで配信 |
 | package:web | 1.1.1を直接依存として固定。ブラウザ保存とWeb Locksに使用 |
 | 日本語フォント | Noto Sans JPを `assets/fonts/NotoSansJP.ttf` に同梱 |
 | フォントのライセンス | `assets/fonts/OFL.txt`。外部フォントホストに依存しない |
 | Webビルド | release / JavaScript、`--no-web-resources-cdn`。描画エンジンも同梱 |
+
+[リポジトリ同梱の Rive ランタイム](../../../third_party/rive/README.md) を、版と SHA-512 の照合後に展開する。
+初回ビルドでも npm の取得やローカルの Rive CLI は不要。
+配信元は `RIVE_NATIVE_WASM_HOST` にベースパス込みで設定する。指定のない Web 起動では原画を使い、CDN へは接続しない。
 
 通常の設定と開発用時間送りは別にする。Web試遊ビルドは既定で `DEV_TOOLS=true`。
 通常時間にする場合は次のようにビルドし直す。

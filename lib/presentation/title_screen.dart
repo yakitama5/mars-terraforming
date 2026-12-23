@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../domain/game_state.dart';
 import '../rendering/title_scene.dart';
+import 'first_run_coach.dart';
 import 'title_scene_data.dart';
 
 typedef TitleSceneBuilder = Widget Function(
@@ -53,6 +55,11 @@ class _TitleScreenState extends State<TitleScreen>
   Future<void> _start() async {
     if (_starting) return;
     setState(() => _starting = true);
+    // 初回案内を再開するときは、タイトルの退場中に最初の1枚を用意する。
+    final step = widget.game.firstRunTutorial;
+    if (widget.game.openingSeen && step != FirstRunTutorialStep.completed) {
+      unawaited(FirstRunPortrait.precache(context, step));
+    }
     if (!MediaQuery.disableAnimationsOf(context)) {
       try {
         await _departure.forward().orCancel;

@@ -9,17 +9,25 @@ void main() {
       '../application/',
       '../infrastructure/',
       '../presentation/',
+      '../widgets/',
       '../rendering/',
     ],
     'application': [
       '../infrastructure/',
       '../presentation/',
+      '../widgets/',
       '../rendering/',
       'flutter_scene',
     ],
-    'infrastructure': ['../application/', '../presentation/', '../rendering/'],
+    'infrastructure': [
+      '../application/',
+      '../presentation/',
+      '../widgets/',
+      '../rendering/',
+    ],
     'rendering': ['../application/', '../infrastructure/', '../domain/'],
     'presentation': ['../infrastructure/', 'package:flutter_scene'],
+    'widgets': ['../infrastructure/', 'package:flutter_scene'],
   };
   for (final layer in rules.entries) {
     final directory = Directory('lib/${layer.key}');

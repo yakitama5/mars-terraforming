@@ -1,5 +1,10 @@
 # 開発・検証の引き継ぎ
 
+2026-12-23に会話と初回案内の立ち絵を Rive に移行した。
+単独起動は `flutter run -t lib/mina_preview.dart`。
+[ルナの立ち絵](experience/mina-expressions.md#rive-の立ち絵) に入力、検証結果、RML と PNG の更新、Editor 連携の手順をまとめた。
+今後のキャラクターは[比較動画](../videos/mina-live-portrait.mp4)の右側を基準にする。待機を抑え、話し始めと表情の変化に合わせて頭と髪を動かし、表示サイズごとに調整する。
+
 2026-10-26進行方針: 都市の基盤と研究固有条件、即時着手、人口に応じた資金/RP上限、
 専門職の人数管理廃止を採用した。研究へ追加時間は設けない。
 実装・仮値・保存移行・最新検証と内部配信結果は[都市基盤と即時着手](progression/city-progression-v11.md)を参照する。
@@ -118,6 +123,7 @@ Android / iOSの署名・ストア登録・内部テストCDは [モバイル内
 | Flutter stable | 3.47.7 / framework abaf9c523780a608bd46686fd5e53740a07077f8 |
 | Dart（付属） | 3.13.5 |
 | FlutterScene | 0.24.3、最低Flutter3.47.0 / Dart ^3.10.0 |
+| 立ち絵 | [rive](https://pub.dev/packages/rive/versions/0.14.11) 0.14.11、rive_native 0.1.11、Rive CLI 1.16.0 |
 | Xcode / Simulator runtime | 26.1.1 / iOS26.1 |
 | 依存の固定 | pubspec.yamlで直依存を完全固定、pubspec.lockで推移依存固定 |
 | SDK管理 | mise.toml、SDK制約も完全一致 |

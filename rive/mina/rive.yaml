@@ -1,0 +1,9 @@
+name: mina_portrait
+main: Mina
+exclude:
+  - assets/expressions
+  - assets/brow_l.png
+  - assets/brow_r.png
+logs:
+  file: build/rive.log
+  problems: build/problems.log
