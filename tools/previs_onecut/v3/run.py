@@ -152,6 +152,8 @@ def execute(scene, mode, name, frames, height=None):
             entry='inboard05.py'
         if scene=='scene05' and mode=='inspect' and name.startswith('s05_lights'):
             entry='light_probe05.py'
+        if scene=='scene06' and mode=='inspect' and name.startswith('s06_macro'):
+            entry='probe06.py'
         cmd = [BLENDER,'--factory-startup','-b',source,'--debug-cycles','--python-exit-code','1',
                '-P',HERE/entry,'--',mode,folder,frames,str(size[1]),'--cycles-device','METAL']
         flags = set()

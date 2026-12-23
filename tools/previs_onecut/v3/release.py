@@ -75,6 +75,64 @@ def launch_checks(entry,clearance,rig):
         prior=angles
 
 
+def lunar_checks(q):
+    """前後逆、靴の先行、接触フレームの移動、手の交差、砂の滞留を拒否する。"""
+    rays=q['rays']
+    dust=q['dust']
+    if (q['verdict']!='PASS' or q['errors'] or q['intersections'] or q['flag_vertices']!=19931
+            or q['glove_vertices']<1000 or q['shin_vertices']<6000 or not q['pad_mm']<.08
+            or len(q['sole'])!=2 or any(x['contact']<=0 for x in q['sole'])
+            or len(q['feet'])!=4 or any(x[2]<230 or x[3]<-55. or len(x)!=5 or x[4]<12 for x in q['feet'])
+            or rays['azimuths']<96 or rays['clear_rays']<288 or not rays['seating_min_mm']>.35
+            or not rays['forward_x'][0]>.13 or not rays['back_x'][1]<-.085):
+        raise ValueError('月面の接地、ヘルメットの向きまたは装着')
+    times=sorted(set(range(0,241))|{i/4 for i in range(338,543)}|{i/8 for i in range(784,956)})
+    if q['samples']!=len(times) or [p['frame'] for p in q['track']]!=times:
+        raise ValueError('月面の時刻に欠測')
+    if not 124.<=q['first_boot']<165.:
+        raise ValueError('靴の初出')
+    visible=next((r['frame'] for r in q['track'] if r['leg_margin_px']<=0.),None)
+    if visible!=q['first_boot']:
+        raise ValueError('靴の初出が実測と一致しない')
+    for moment in ('104','105','106','114','123'):
+        points=[item['xy'] for item in q['shadow'][moment]]
+        x,y=zip(*points)
+        if (len(points)!=4 or not all(.02<=v<=.989 for v in (*x,*y))
+                or not max(x)-min(x)>=.199 or not y[1]-y[0]>=.05 or not y[2]-y[3]>=.036):
+            raise ValueError('旗の影が欠けるか小さすぎる '+moment)
+    for p in q['track']:
+        n=p['frame']
+        z=p['shaft_z']
+        if (not -.221<z<.181 or n<105 and not z>.00005 or n>105 and not z<-.00005
+                or 115<=n<124 and abs(z+.22)>.00326 or n>=124 and abs(z+.22)>.00005
+                or n<124. and not p['leg_margin_px']>3.
+                or n==105 and (abs(z)>.00005 or not .25<p['flag'][0]<.66 or not .38<p['flag'][1]<.86)
+                or not .68<p['torso']<=1.00001 or not .0<=p['wrist_mm']<.2
+                or not 0.<=p['edge_mm']<1.2 or len(p['grip_mm'])!=6
+                or any(not 0.<=d<=1.9 for d in p['grip_mm'])):
+            raise ValueError(('手、旗または靴の位置',n))
+    if (dust['total']!=132873 or dust['gravity_m_s2']!=1.62 or not dust['gravity_error']<.000001
+            or not 105.<=dust['birth'][0]<105.1 or not dust['last_impact']<180.
+            or any(not 0.<=dust[k]<.001 for k in ('first_mm','second_mm','rest_mm'))):
+        raise ValueError('砂の軌道または重力')
+
+
+def uncull(folder,required):
+    """別プロセス、撮影順の違う全表示版、対応する原画そのものを照合し直す。"""
+    from run import BLENDER,HERE,OUT
+    report=read(folder/'original.json')
+    other=report['control']
+    if (not other.isidentifier() or report['kind']!='original' or report['verdict']!='PASS'
+            or report['source']!=folder.name or folder.parent.resolve()!=OUT.resolve()
+            or not required.issubset({r['frame'] for r in report['pairs']})):
+        raise ValueError('全表示で撮影した原画が不足')
+    python=Path(BLENDER).parents[1]/'Resources/5.3/python/bin/python3.13'
+    subprocess.run([python,HERE/'crosscheck.py',folder.name,other],
+                   check=True,stdout=subprocess.DEVNULL)
+    if report!=read(folder/'original.json'):
+        raise ValueError('画角外の再検証が事前記録と不一致')
+
+
 def prove(folder,mode):
     from pickup import logs
     config=read(folder/'settings.json')
@@ -141,6 +199,16 @@ def prove(folder,mode):
             if (ref['guard_sha']!=digest(folder/'0000.png') or ref['first_sha']!=digest(folder/'0001.png')
                     or not ref['overlap']['mad']<1. or not abs(ref['overlap']['max_patch'][0])<=6.):
                 raise ValueError('朝の発射台の同時刻検査')
+    if scene==6:
+        lunar_checks(read(folder/'touch.json'))
+        measure('lunar_motion.py',folder)
+        measure('lunar_turn.py',folder)
+        if mode=='keys':
+            uncull(folder,{34,69,105,110,128,164,240})
+            ref=read(folder/'duplicate.json')
+            if (ref['guard_sha']!=digest(folder/'0000.png') or ref['first_sha']!=digest(folder/'0001.png')
+                    or not ref['overlap']['mad']<1. or not abs(ref['overlap']['max_patch'][0])<=6.):
+                raise ValueError('煙と逆光の同時刻検査')
     images=sorted(folder.glob('[0-9][0-9][0-9][0-9].png'))
     if not images:
         raise ValueError('審査原画なし')
