@@ -209,6 +209,20 @@ def prove(folder,mode):
             if (ref['guard_sha']!=digest(folder/'0000.png') or ref['first_sha']!=digest(folder/'0001.png')
                     or not ref['overlap']['mad']<1. or not abs(ref['overlap']['max_patch'][0])<=6.):
                 raise ValueError('煙と逆光の同時刻検査')
+    if scene==7:
+        measure('orbital_motion.py',folder)
+        if mode=='keys':
+            uncull(folder,{1,65,84,133,148,161,175,176,180,193,194,206,234,238,239,242,243,292,294,359,420})
+            proof=read(folder/'contributions.json')
+            measure('optical_diff.py',folder)
+            if (proof!=read(folder/'contributions.json') or proof['verdict']!='PASS' or
+                    proof['errors'] or not {'panel','smooth','bare','opaque','lining','dark','cold','blank'}
+                        ==set(proof['measurements'])):
+                raise ValueError('光学対照の再検証が事前記録と不一致')
+            ref=read(folder/'duplicate.json')
+            if (ref['guard_sha']!=digest(folder/'0000.png') or ref['first_sha']!=digest(folder/'0001.png')
+                    or not ref['overlap']['mad']<1. or not abs(ref['overlap']['max_patch'][0])<=6.):
+                raise ValueError('月面とヘルメットの同時刻検査')
     images=sorted(folder.glob('[0-9][0-9][0-9][0-9].png'))
     if not images:
         raise ValueError('審査原画なし')
