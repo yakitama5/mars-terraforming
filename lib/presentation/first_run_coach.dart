@@ -156,8 +156,13 @@ class FirstRunPortrait extends StatelessWidget {
   final FirstRunTutorialStep step;
   final double size;
 
-  static double sizeFor(BuildContext context) =>
-      MediaQuery.sizeOf(context).width < 650 ? 130 : 160;
+  static bool isCompact(BuildContext context) {
+    // 地図の下に立ち絵と案内を並べると、狭い画面では文末が折り返し、低い画面では地図が隠れる。
+    final size = MediaQuery.sizeOf(context);
+    return size.width < 680 || size.height < 350;
+  }
+
+  static double sizeFor(BuildContext context) => isCompact(context) ? 130 : 160;
 
   static MinaExpression _expression(FirstRunTutorialStep step) =>
       switch (step) {

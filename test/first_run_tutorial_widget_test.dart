@@ -71,6 +71,9 @@ void main() {
   for (final (size, scale) in [
     (const Size(1170, 540), 1.0),
     (const Size(844, 390), 1.0),
+    (const Size(844, 320), 1.0),
+    (const Size(667, 375), 1.0),
+    (const Size(667, 320), 1.0),
     (const Size(568, 320), 1.5),
   ]) {
     testWidgets('first orders stay reachable at $size / $scale', (
@@ -90,6 +93,15 @@ void main() {
           portrait.overlaps(tester.getRect(label)),
           isFalse,
           reason: '$label',
+        );
+      }
+      if (scale == 1) {
+        // 既定文字サイズでは説明と指示がそれぞれ1行に収まる。
+        final instruction = find.byKey(const Key('first-run-instruction'));
+        final style = tester.widget<Text>(instruction).style!;
+        expect(
+          tester.getSize(instruction).height,
+          lessThanOrEqualTo(2 * (style.fontSize! * style.height!).ceil()),
         );
       }
       expect(find.byKey(const Key('navigation-2')), findsNothing);

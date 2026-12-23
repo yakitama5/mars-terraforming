@@ -29,6 +29,8 @@ IDLE = (1, 28, 66, 78, 100, 122, 149, 176, 191, 214, 239, 240, 241, 242)
 PHASES = range(0, 240, 30)
 REACTION = (4, 8, 10, 12, 14, 16, 19, 21, 24, 28, 35)
 SPEECH = (1, 6, 11, 17, 25, 40, 47)
+NOD = (1, 6, 8, 12, 17, 28, 79, 150)
+MOVIE_FRAMES = 960
 
 
 def run(args):
@@ -93,6 +95,37 @@ def stress_sequence():
             seq.set(expression=i)
             seq.series(prefix, REACTION)
             elapsed += wait + REACTION[-1]
+    return seq
+
+
+def speaking_sequence():
+    """声の出だしが表情より先・同時・後のいずれでも肩と毛先を確認する。"""
+    seq = Sequence()
+    seq.set(idle=False, autoBlink=False)
+    seq.step(42, "voice/start")
+    seq.set(isTalking=True)
+    seq.series("voice/nod", NOD)
+    seq.set(isTalking=False)
+    seq.step(12)
+    seq.set(isTalking=True)
+    seq.step(8, "voice/restart")
+    seq.set(isTalking=False)
+    seq.step(12, "voice/end")
+    seq.set(idle=True)
+    elapsed = 0
+    for phase, i, offset in itertools.product((66, 179), range(1, 5), (-8, 0, 8)):
+        seq.set(expression=0, isTalking=False)
+        wait = (phase - elapsed) % 240
+        if wait < 45:
+            wait += 240
+        seq.step(wait)
+        if offset:
+            seq.set(**({"isTalking": True} if offset < 0 else {"expression": i}))
+            seq.step(abs(offset))
+        seq.set(expression=i, isTalking=True)
+        times = (4, 6, 8, 10, 12, 14, 17, 22, 30)
+        seq.series(f"voice/p{phase}_{i}_{offset}", times)
+        elapsed += wait + abs(offset) + times[-1]
     return seq
 
 
@@ -169,6 +202,8 @@ def capture():
     seq.render("breath")
     (FRAMES / "stress").mkdir(exist_ok=True)
     stress_sequence().render("stress")
+    (FRAMES / "voice").mkdir(exist_ok=True)
+    speaking_sequence().render("voice")
     seq = Sequence()
     seq.set(idle=False)
     seq.series("auto", range(3, 841, 3))
@@ -178,31 +213,37 @@ def capture():
     seq.render("automatic", scale=0.25)
 
 
-def movie(reuse):
-    from imageio_ffmpeg import get_ffmpeg_exe
-
-    (FRAMES / "clip").mkdir(parents=True, exist_ok=True)
+def movie_sequence():
+    """最初の4秒は呼吸1周期。話し始め、表情の反応、余韻を分けて見せる。"""
     seq = Sequence()
     cues = {
         1: {"autoBlink": False},
         85: {"blink": True},
-        116: {"isTalking": True},
-        167: {"expression": 3},
-        248: {"isTalking": False},
-        275: {"expression": 4},
-        371: {"expression": 2},
-        442: {"blink": True},
-        475: {"expression": 1},
-        503: {"isTalking": True},
-        566: {"isTalking": False},
-        599: {"expression": 3},
-        671: {"expression": 0},
-        710: {"blink": True},
+        241: {"isTalking": True},
+        315: {"expression": 3},
+        397: {"isTalking": False},
+        421: {"expression": 4},
+        530: {"expression": 2},
+        613: {"blink": True},
+        655: {"expression": 1},
+        711: {"isTalking": True},
+        778: {"isTalking": False},
+        800: {"expression": 3},
+        876: {"expression": 0},
+        922: {"blink": True},
     }
-    for i in range(1, 781):
+    for i in range(1, MOVIE_FRAMES + 1):
         if i in cues:
             seq.set(**cues[i])
         seq.step(1, f"clip/{i:04d}")
+    return seq
+
+
+def movie(reuse):
+    from imageio_ffmpeg import get_ffmpeg_exe
+
+    (FRAMES / "clip").mkdir(parents=True, exist_ok=True)
+    seq = movie_sequence()
     if not reuse:
         seq.render("clip", scale=0.625)
     run(
@@ -412,17 +453,37 @@ def sheets():
         (0, 0, 1280, 1280),
         245,
     )
+    strip(
+        "utterance",
+        "話し始めのうなずきと毛先の戻り",
+        "1 / 6 / 8 / 12 / 17 / 28 / 79 / 150 f    ｜    口パクの2、3周目は頭を揺らさない",
+        [
+            ("会話サイズ", [f"voice/nod_{f}" for f in NOD]),
+            (
+                "発話を切り替える    開始前 / 発話 / 戻り / 再開 / 停止",
+                [
+                    "voice/start",
+                    "voice/nod_8",
+                    "voice/nod_28",
+                    "voice/restart",
+                    "voice/end",
+                ],
+            ),
+        ],
+        (0, 0, 1280, 1280),
+        220,
+    )
 
 
 def mesh_limits():
     """根元・揺れ・追従の相対移動。X/Y の全端点で三角形の符号付き面積を比較する。"""
     art = ET.parse(ROOT / "rive/mina/scene.rml")
 
-    def bounds(node, axis):
+    def bounds(node, axis, origin=0):
         keys = art.findall(
             f'.//KeyedObject[@objectId="{node}"]/KeyedProperty[@property="{axis}"]/KeyFrameDouble'
         )
-        samples = [float(key.get("value", 0)) for key in keys] + [0]
+        samples = [float(key.get("value", 0)) - origin for key in keys] + [0]
         return min(samples), max(samples)
 
     def area(coords, faces):
@@ -431,8 +492,10 @@ def mesh_limits():
         return u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]
 
     follow = art.find('.//Node[@name="Hair reaction"]').get("id")
+    tip = art.find('.//RootBone[@name="Follow through"]')
     depth = art.find('.//Node[@name="Depth"]').get("id")
     nape = art.find('.//Node[@name="Nape pivot"]')
+    nape_nod = art.find('.//Node[@name="Nape nod"]')
     report = {}
     for mesh in art.findall(".//Mesh"):
         name = mesh.get("name")
@@ -467,16 +530,15 @@ def mesh_limits():
             raise ValueError(f"髪の横揺れと表情への追従を確認してください {name}")
         if name == "Nape":
             # 襟足だけは肩に沿わせる親ノードの補正も揺れに加算する。
-            y = float(nape.get("y"))
-            extra = [
-                float(k.get("value")) - y
-                for k in art.findall(
-                    f'.//KeyedObject[@objectId="{nape.get("id")}"]/KeyedProperty[@property="y"]/KeyFrameDouble'
-                )
-            ]
-            limits[1] = limits[1][0] + min(extra), limits[1][1] + max(extra)
+            for node in (nape, nape_nod):
+                extra = bounds(node.get("id"), "y", float(node.get("y", 0)))
+                limits[1] = limits[1][0] + extra[0], limits[1][1] + extra[1]
         for axis in "xy":
             low, high = bounds(follow, axis)
+            # 発話と表情の開始時刻は独立。親の表情反応に、子の発話の変位を重ねる。
+            onset = bounds(tip.get("id"), axis, float(tip.get(axis)))
+            low += onset[0]
+            high += onset[1]
             if name == "Nape":
                 back_low, back_high = bounds(depth, axis)
                 low -= back_high
@@ -549,12 +611,14 @@ def check_silhouette(movie_frames):
     if len(reference) != 2:
         raise ValueError("原画の頭頂と頬下の透けを確認してください")
     stress = stress_sequence().captures
+    voice = speaking_sequence().captures
     margins = {}
     for name in [
         *(f"idle_{f}" for f in IDLE),
         "peak",
         "release",
         *stress,
+        *voice,
         *movie_frames,
     ]:
         image = cv2.imread(str(path(name)))
@@ -570,6 +634,13 @@ def check_silhouette(movie_frames):
             for v in (x, y, image.shape[1] - x - w, image.shape[0] - y - h)
         )
         holes = openings(background)
+        if len(holes) > len(reference):
+            # 細い毛束の透けがアンチエイリアスで1画素だけ分断される場合がある。
+            # 検査用マスクの隣り合った背景をつなぎ、独立した隙間は残して再判定する。
+            joined = cv2.morphologyEx(
+                background, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)
+            )
+            holes = openings(joined)
         if min(margins[name]) <= 0 or len(holes) != len(reference):
             raise ValueError(
                 f"輪郭の欠けを確認してください {name} {margins[name]} {holes}"
@@ -585,12 +656,27 @@ def check_silhouette(movie_frames):
             ):
                 raise ValueError(f"髪の透けを確認してください {name} {holes}")
     positions = [margins[f"idle_{f}"][1] for f in IDLE]
+    idle = max(positions) - min(positions)
+    lift = min(positions) - margins["peak"][1]
+    if not (0 < idle < lift / 2):
+        raise ValueError(f"呼吸と表情の強弱を確認してください {idle} / {lift}")
+    resting = margins["voice/start"]
+    nod = margins["voice/nod_8"][1] - resting[1]
+    if not (
+        nod > 0
+        and margins["voice/nod_17"][1] < resting[1]
+        and margins["voice/restart"] == margins["voice/nod_8"]
+        and all(margins[f"voice/nod_{f}"] == resting for f in (28, 79, 150))
+    ):
+        raise ValueError("発話の初回・口パクの反復・話し直しを確認してください")
     return {
         "phase_samples": len(stress),
+        "voice_samples": len(voice),
         "movie_samples": len(movie_frames),
         "min_margins_ltrb": np.min(list(margins.values()), axis=0).tolist(),
-        "idle_vertical_px": max(positions) - min(positions),
-        "delight_lift_px": min(positions) - margins["peak"][1],
+        "idle_vertical_px": idle,
+        "delight_lift_px": lift,
+        "nod_drop_px": nod,
     }
 
 
@@ -666,6 +752,7 @@ def validate(movie_frames=()):
     similar("manual_0", "manual_1")
     similar("manual_5", "manual_6")
     similar("neutral", "recovered")
+    similar("neutral", "voice/end")
     similar("still", "still_again", 0)
 
     threshold = white("auto_30") * 0.1

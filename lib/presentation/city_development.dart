@@ -58,7 +58,7 @@ class _CityDevelopmentState extends State<CityDevelopment> {
   GameState get game => widget.controller.state;
   CityDefinition get city => GameContent.cities[widget.cityId]!;
   bool get _narrowTutorial =>
-      widget.guidedFirstBuild && MediaQuery.sizeOf(context).width < 650;
+      widget.guidedFirstBuild && FirstRunPortrait.isCompact(context);
   bool get _awaitingTutorialStart =>
       game.plans
           .where((plan) => plan.id == game.firstRunTutorialPlanId)

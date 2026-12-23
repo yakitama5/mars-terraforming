@@ -37,7 +37,10 @@ void main() {
       await tester.pump();
     }
 
-    Future<void> measure(String name) async {
+    Future<void> measure(
+      String name, {
+      Future<void> Function()? perform,
+    }) async {
       // 初回描画と操作の波紋が収まった後、撮影用の surface 変換を行う前に計測する。
       await tester.pump(const Duration(seconds: 2));
       final timings = <FrameTiming>[];
@@ -45,11 +48,15 @@ void main() {
       binding.addTimingsCallback(collect);
       try {
         // 呼吸2周期。最も長い待ち時間でも自動瞬きが入る長さ。
-        await tester.pump(const Duration(seconds: 8));
+        if (perform == null) {
+          await tester.pump(const Duration(seconds: 8));
+        } else {
+          await perform();
+        }
       } finally {
         binding.removeTimingsCallback(collect);
       }
-      expect(timings.length, greaterThan(1), reason: 'アイドル中も描画が進むこと');
+      expect(timings.length, greaterThan(1), reason: '計測中も描画が進むこと');
       int p95(Duration Function(FrameTiming) metric) {
         final values =
             timings.map((frame) => metric(frame).inMicroseconds).toList()
@@ -62,14 +69,16 @@ void main() {
           .toList();
       final elapsed = vsync.last - vsync.first;
       expect(elapsed, greaterThan(0));
+      final gaps = [
+        for (var i = 1; i < vsync.length; i++) vsync[i] - vsync[i - 1],
+      ];
       final stats = {
         'size': tester.getSize(rendered).width,
         'frames': timings.length,
         'elapsedUs': elapsed,
         'fps': (timings.length - 1) * Duration.microsecondsPerSecond / elapsed,
-        'gapsOver25ms': [
-          for (var i = 1; i < vsync.length; i++) vsync[i] - vsync[i - 1],
-        ].where((gap) => gap > 25000).length,
+        'gapsOver25ms': gaps.where((gap) => gap > 25000).length,
+        'maxGapUs': gaps.reduce((a, b) => a > b ? a : b),
         'buildP95Us': p95((frame) => frame.buildDuration),
         'rasterP95Us': p95((frame) => frame.rasterDuration),
         'overBudget': timings
@@ -84,13 +93,44 @@ void main() {
       (binding.reportData ??= <String, dynamic>{})[name] = stats;
     }
 
+    final cue = ValueNotifier((MinaExpression.neutral, true));
+    addTearDown(cue.dispose);
     await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(body: Center(child: MinaLivePortrait(isTalking: true))),
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: ValueListenableBuilder(
+              valueListenable: cue,
+              builder: (_, value, _) =>
+                  MinaLivePortrait(expression: value.$1, isTalking: value.$2),
+            ),
+          ),
+        ),
       ),
     );
     await waitForPortrait();
     await measure('dialogueSize');
+    // 実際の会話寸法で、同じ表情の第一声と感情の変化を含めて8秒計測する。
+    final portrait = painter();
+    await measure(
+      'expressionChanges',
+      perform: () async {
+        for (final next in const [
+          (MinaExpression.neutral, false),
+          (MinaExpression.neutral, true),
+          (MinaExpression.joy, true),
+          (MinaExpression.delight, false),
+          (MinaExpression.sorrow, true),
+          (MinaExpression.anger, true),
+          (MinaExpression.joy, false),
+          (MinaExpression.neutral, true),
+        ]) {
+          cue.value = next;
+          await tester.pump(const Duration(seconds: 1));
+          expect(painter(), same(portrait));
+        }
+      },
+    );
     await tester.pumpWidget(const MinaPreview());
     await waitForPortrait();
     await tap(find.text('口パク'));
