@@ -10,13 +10,51 @@ from mobile_cd import REQUIRED, build_numbers, preflight, selection
 
 
 class MobileCdTest(unittest.TestCase):
-    def test_unconfigured_push_skips_but_manual_run_reports_missing_setup(self):
-        self.assertEqual(selection("push", "both", "", "", "refs/heads/main"),
-                         {"android": False, "ios": False})
+    def test_manual_run_selection_and_push_rejection(self):
+        with self.assertRaisesRegex(ValueError, "workflow_dispatch"):
+            selection("push", "both", "true", "true", "refs/heads/main")
         with self.assertRaisesRegex(ValueError, "MOBILE_IOS_ENABLED"):
             selection("workflow_dispatch", "both", "true", "false", "refs/heads/main")
-        self.assertEqual(selection("workflow_dispatch", "android", "true", "false", "refs/heads/main"),
-                         {"android": True, "ios": False})
+        self.assertEqual(
+            selection("workflow_dispatch", "android", "true", "false", "refs/heads/main"),
+            {"android": True, "ios": False, "entrypoint": "lib/main.dart"},
+        )
+
+    def test_entrypoint_selection_and_turn_android_only_guard(self):
+        self.assertEqual(
+            selection("workflow_dispatch", "android", "true", "true", "refs/heads/main", "lib/main_turn.dart"),
+            {"android": True, "ios": False, "entrypoint": "lib/main_turn.dart"},
+        )
+        self.assertEqual(
+            selection("workflow_dispatch", "both", "true", "true", "refs/heads/main", ""),
+            {"android": True, "ios": True, "entrypoint": "lib/main.dart"},
+        )
+        for platform in ("ios", "both"):
+            with self.assertRaisesRegex(ValueError, "Android"):
+                selection("workflow_dispatch", platform, "true", "true", "refs/heads/main", "lib/main_turn.dart")
+        for bad in ("lib/other.dart", "../lib/main.dart", "lib/main_turn.dart --extra"):
+            with self.assertRaisesRegex(ValueError, "許可されていない起動口"):
+                selection("workflow_dispatch", "android", "true", "true", "refs/heads/main", bad)
+        for bad_platform in ("", "   ", "ANDROID", "web"):
+            with self.assertRaisesRegex(ValueError, "許可されていないプラットフォーム"):
+                selection("workflow_dispatch", bad_platform, "true", "true", "refs/heads/main")
+
+    def test_preflight_validates_mobile_entrypoint_early(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / "android/app/build.gradle.kts"
+            target.parent.mkdir(parents=True)
+            target.write_text('applicationId = "dev.example.mars"')
+            env = {key: "configured" for key in REQUIRED["android"]}
+            env["MOBILE_APP_IDENTIFIER"] = "dev.example.mars"
+            env["ANDROID_KEYSTORE_BASE64"] = base64.b64encode(b"sample").decode()
+            env["MOBILE_ENTRYPOINT"] = "lib/main_turn.dart"
+            preflight("android", env, root)
+            env["MOBILE_ENTRYPOINT"] = "lib/other.dart"
+            with self.assertRaisesRegex(ValueError, "許可されていない起動口"):
+                preflight("android", env, root)
+            with self.assertRaisesRegex(ValueError, "Android"):
+                preflight("ios", {"MOBILE_ENTRYPOINT": "lib/main_turn.dart"}, root)
 
     def test_other_branches_cannot_distribute(self):
         with self.assertRaisesRegex(ValueError, "main"):

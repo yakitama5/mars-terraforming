@@ -1,7 +1,7 @@
 # Android / iOS の内部テスト配信
 
-更新: 2026-10-20。今回の依頼は、両ストアへの新規アプリ登録と、内部テストまでの自動配信。
-従来の「Androidは後段」から、**Android / iOSの内部配信を並行して準備する**方針へ更新する。
+更新: 2026-12-25。2026-12-25にユーザー承認のもと、`mobile-internal.yaml` の `main` push 自動配信を停止して**手動実行（`workflow_dispatch`）専用**とし、起動口（`lib/main.dart` / `lib/main_turn.dart`）を選択できるように変更した。ターン制試作（`lib/main_turn.dart`）の配信は Android のみ許可する。[決定記録](../decisions.md#2026-12-25-m1-を-google-play-内部テストへ手動配信する方針を承認)
+従来の「Androidは後段」から、**Android / iOSの内部配信を並行して準備する**方針へ更新済み。
 一般公開の時期や収益化は決定していない。
 
 ## 現在地
@@ -192,19 +192,18 @@
 
 ## 配信経路
 
-`.github/workflows/mobile-internal.yaml` を使う。mainへのpushで、有効化したOSだけを配信する。
-手動実行では `platform=android` / `ios` / `both` を指定できる。main以外からは実行しない。
-配信前に `tools/check.sh` を実行し、releaseでは `DEV_TOOLS=false` を明示する。
+`.github/workflows/mobile-internal.yaml` を使う。**`main` からの手動実行（`workflow_dispatch`）専用**とし、`main` への push による自動配信は行わない。
+手動実行では `platform=android` / `ios` / `both` と `entrypoint=lib/main.dart` / `lib/main_turn.dart` を指定できる。`lib/main_turn.dart` は Android のみ許可し、iOS を含む指定や `main` 以外からの実行は拒否する。
+配信前に `tools/check.sh` を実行し、releaseでは `DEV_TOOLS=false` を明示する。配信記録（`*-release.json` と Step Summary）にも起動口を記録する。
 既存のPages配信・Webの保存枠は変更しない。
-PRでは別の `mobile-builds.yaml` でAndroid debug / iOS Simulatorのビルドと
+PRでは別の `mobile-builds.yaml` でAndroid debug / release AAB（`lib/main.dart` と `lib/main_turn.dart` の両方） / iOS Simulatorのビルドと
 署名なしreleaseの拒否、iOSのmanifest同梱を確認する。ストア資格情報は使わない。
 
 - Android: release AAB → Google Playの `internal` トラック。
 - iOS: 署名archive / IPA → TestFlightの内部グループ。
 - productionトラック、App Storeの審査提出、外部テスターへの配信は行わない。
 
-初期設定が済んでいないpushは配信をskipする。手動で未設定のOSを指定した場合は、
-設定不足として失敗させる。skipしたrunを配信成功の証拠にしない。
+手動実行で未設定のOSを指定した場合は、設定不足として失敗させる。
 ビルド番号・再実行の扱い、資格情報の検証は `tools/mobile_cd.py`、配信は `fastlane/Fastfile` に置く。
 
 採用版はFlutter 3.47.7、Ruby 3.4.11、Bundler 4.0.16、fastlane 2.240.1、CocoaPods 1.17.0、
