@@ -31,7 +31,7 @@ harness のコードとテストの全行は目視していない。
 
 ## 導入しなかったもの
 
-- **harness**: Skill ではなく、Slurm クラスタ、CUDA GPU、Linux の bubblewrap が前提。Codex と Claude の権限確認を外して起動し、アクセストークンの写しを各セッションへ渡す（リフレッシュトークンは空にする）。隔離を前提にした設計で不正ではないが、macOS では動かない。
+- **harness**: Skill ではなく、Slurm クラスタ、CUDA GPU、Linux の bubblewrap が前提。Codex と Claude の権限確認を外して起動し、アクセストークンの写しを各セッションへ渡す（リフレッシュトークンは空にする）。隔離を前提にした設計で不正ではないが、macOS では動かない。付属のノウハウ集だけは OP 用に書き直し、[previs-look-craft](../../.agents/skills/previs-look-craft/SKILL.md) とした。
 - **nanolize 本体の4 Skills**: 既存コードを縮小する用途。別途 CLI と MCP サーバーが必要。
 - **nano-coding**: 常時適用のコーディング規約で、`AGENTS.md` と重なる。
 
