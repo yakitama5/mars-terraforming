@@ -253,8 +253,10 @@ Chrome/Playwrightの用意は[Web検証ガイド](release/web-preview.md)を参�
 | lib/infrastructure | ネイティブの2世代ファイル保存 / Webの2世代localStorage・Web Locks |
 | lib/presentation | 日本語Flutter UI。計算結果を表示し、操作をcontrollerへ渡す |
 | lib/rendering | FlutterScene。数値を受け取るだけでゲームの進行・保存を行わない |
-| lib/main.dart | composition root、保存先と開発枠の選択、横画面 |
-| tools/check_architecture.dart | 層を逆向きに参照しないか検査 |
+| lib/main.dart | 放置型の起動口。composition root、保存先と開発枠の選択、横画面 |
+| lib/main_turn.dart | ターン制の試作（M1）の起動口。専用の保存枠だけを開き、放置型の進行と画面は読み込まない |
+| lib/domain/turn、lib/application/turn、lib/presentation/turn | ターン制の計算、操作と保存、画面。放置型とは互いに参照しない |
+| tools/check_architecture.dart | 層を逆向きに参照しないか、放置型とターン制が混ざらないかを検査 |
 
 ```sh
 mise exec -- bash tools/check.sh
