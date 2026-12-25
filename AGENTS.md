@@ -11,7 +11,7 @@
 - 進行処理は `lib/domain`、時刻と操作は `lib/application`、保存は
   `lib/infrastructure`、画面は `lib/presentation`、Scene は `lib/rendering`。
 - 数値の調整は `lib/domain/game_content.dart`。描画・UIに進行計算を複製しない。
-- OP は [現在地](docs/opening-previs/TASKS.md) を確認する。ローカル追加造形にはユーザーレベルの `forma` Skill を使う。
+- OP は [現在地](docs/opening-previs/TASKS.md) を確認する。新規モデルは基本 Tripo で作り、仕上げは Blender で行う。
 - OP の構図・光・質感・動きを新規に作る、または改善するときは [previs-look-craft](.agents/skills/previs-look-craft/SKILL.md) を使う。
 - サブエージェントへ委譲する際は、対象・完了条件・返答形式を依頼に明記する。
   前置きやログ全文は省き、未確認事項や失敗理由は残す。OP 制作の分担と書式は
