@@ -127,6 +127,7 @@ Android / iOSの署名・ストア登録・内部テストCDは [モバイル内
 | Xcode / Simulator runtime | 26.1.1 / iOS26.1 |
 | 依存の固定 | pubspec.yamlで直依存を完全固定、pubspec.lockで推移依存固定 |
 | SDK管理 | mise.toml、SDK制約も完全一致 |
+| ffmpeg（OP 制作用） | 9.0.2（`conda:ffmpeg`）。ゲームの実行・ビルドには不要 |
 | タイトルのbuild hook | hooks 2.0.2をpubspec/lockfileへ固定。FlutterScene 0.24.3のbuildScenes/buildMaterialsを使用 |
 
 着手時の公式確認:

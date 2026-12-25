@@ -32,6 +32,8 @@ mise exec -- flutter pub get --enforce-lockfile
 mise exec -- flutter run --dart-define=DEV_TOOLS=true -d <iOS-device-id>
 ```
 
+`mise install` では OP 制作用の ffmpeg（依存込みで約412MB）も入ります。ゲームだけを動かす場合は、先に `export MISE_DISABLE_TOOLS=conda:ffmpeg` を実行すると省けます。
+
 `DEV_TOOLS=true` で専用の保存枠と「+5分」「+1時間」「+1日」を使えます。
 通常プレイではdart-defineを省きます。時間送りは通常セーブへ影響しません。
 
