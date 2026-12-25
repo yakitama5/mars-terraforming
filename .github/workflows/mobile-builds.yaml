@@ -67,6 +67,7 @@ jobs:
             -alias "$ANDROID_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 2 \
             -dname 'CN=Dear Mars disposable CI check'
           flutter build appbundle --release --build-number=1 --dart-define=DEV_TOOLS=false
+          flutter build appbundle --release --target=lib/main_turn.dart --build-number=1 --dart-define=DEV_TOOLS=false
           python3 -c 'from pathlib import Path; text = Path("android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java").read_text(); assert "IntegrationTestPlugin" not in text; print("releaseの登録コードからテスト専用pluginが除外されています。")'
           git diff --exit-code -- pubspec.lock
 

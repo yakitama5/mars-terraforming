@@ -1,5 +1,13 @@
 # 試作の決定と保留事項
 
+## 2026-12-25 M1 を Google Play 内部テストへ手動配信する方針を承認
+
+M1 の試遊を Android 端末でも行えるよう、ユーザーは次の3点を承認した。iOS 実機は引き続き M1 の確認対象外とする。配信手順の詳細は[内部テスト配信](release/mobile-cd.md#配信経路)に記録する。
+
+1. **Google Play 内部テストの上書きを許可**: 同一アプリ ID（`io.github.yakitama5.marsterraforming`）のまま、内部テストトラックへターン制 M1（`lib/main_turn.dart`）を配信し、旧放置型を置き換える（旧セーブは別枠で端末に残る）。
+2. **`develop` と M1 の `main` 反映を許可**: `develop` に積まれている変更（Rive 版ルナ・OP 制作資産等）と M1 を `main` へマージする。`main` の既定起動口 `lib/main.dart` 自体は旧放置型のまま維持する。
+3. **`main` への push 自動配信を停止し、手動配信専用へ変更**: `mobile-internal.yaml` から `main` push トリガーを外し、`workflow_dispatch` で起動口（`lib/main.dart` / `lib/main_turn.dart`）を選ぶ方式へ改める。ターン制の配信は Android のみ許可し、iOS 指定は拒否する。
+
 ## 2026-12-25 ターン制の試作を、火星の街づくり（M1）から始める
 
 ターン制の試作について、ユーザーは範囲、旧セーブの扱い、試作目標、作業の進め方の4点を承認した。

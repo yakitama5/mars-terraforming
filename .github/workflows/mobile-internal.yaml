@@ -1,8 +1,6 @@
 name: Mobile internal distribution
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       platform:
@@ -10,6 +8,12 @@ on:
         type: choice
         options: [both, android, ios]
         default: both
+        required: true
+      entrypoint:
+        description: ビルドする起動口（ターン制試作 lib/main_turn.dart は Android のみ）
+        type: choice
+        options: [lib/main.dart, lib/main_turn.dart]
+        default: lib/main.dart
         required: true
 
 permissions:
@@ -33,6 +37,7 @@ jobs:
     outputs:
       android: ${{ steps.select.outputs.android }}
       ios: ${{ steps.select.outputs.ios }}
+      entrypoint: ${{ steps.select.outputs.entrypoint }}
       android_build_number: ${{ steps.numbers.outputs.android_build_number }}
       ios_build_number: ${{ steps.numbers.outputs.ios_build_number }}
     steps:
@@ -43,6 +48,7 @@ jobs:
         id: select
         env:
           REQUESTED_PLATFORM: ${{ inputs.platform || 'both' }}
+          REQUESTED_ENTRYPOINT: ${{ inputs.entrypoint || 'lib/main.dart' }}
           MOBILE_ANDROID_ENABLED: ${{ vars.MOBILE_ANDROID_ENABLED }}
           MOBILE_IOS_ENABLED: ${{ vars.MOBILE_IOS_ENABLED }}
         run: python3 tools/mobile_cd.py select
@@ -96,6 +102,7 @@ jobs:
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       ANDROID_BUILD_NUMBER: ${{ needs.prepare.outputs.android_build_number }}
+      MOBILE_ENTRYPOINT: ${{ needs.prepare.outputs.entrypoint }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -120,7 +127,7 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - name: Build signed release bundle
         # --no-pub would retain the registrant generated for development plugins.
-        run: flutter build appbundle --release --build-number="$ANDROID_BUILD_NUMBER" --dart-define=DEV_TOOLS=false
+        run: flutter build appbundle --release --target="${MOBILE_ENTRYPOINT:-lib/main.dart}" --build-number="$ANDROID_BUILD_NUMBER" --dart-define=DEV_TOOLS=false
       - name: Confirm dependency lock is unchanged
         run: git diff --exit-code -- pubspec.lock
       - name: Refuse a superseded main build
@@ -168,6 +175,7 @@ jobs:
       IOS_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
       ASC_PRIVATE_KEY_BASE64: ${{ secrets.ASC_PRIVATE_KEY_BASE64 }}
       IOS_BUILD_NUMBER: ${{ needs.prepare.outputs.ios_build_number }}
+      MOBILE_ENTRYPOINT: ${{ needs.prepare.outputs.entrypoint }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
