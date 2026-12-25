@@ -7,4 +7,4 @@
 - [研究施設を地図へ建てる実装](map-buildings.md)
 - [地形上の都市開発と指令画面](terrain-command-ui.md)
 - [円形に切り出した都市の箱庭](circular-terrarium.md)
-- [ターン制の街づくり案: 都市の流儀（仮称）を選んで街を育てる形と試算（土台は採用、未実装）](turn-based-city-design.md)
+- [ターン制の街づくり案: 開発ドクトリンを選んで街を育てる形と試算（土台は採用、未実装）](turn-based-city-design.md)
