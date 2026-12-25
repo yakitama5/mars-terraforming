@@ -2,24 +2,6 @@
 flutter = "3.47.7"
 "conda:ffmpeg" = "9.0.2" # OP の映像・音声。採用版の制作に使った 9.0 系に合わせる
 
-# [skills] は mise の実験的機能。`mise install` で取得し、各エージェントが読む
-# .agents/skills（.claude/skills はここへのリンク）へ自動でリンクする。
-[settings]
-experimental = true
-
-[settings.skills]
-dir = ".agents/skills"
-auto_sync = true
-prune = true
-builtin = false # mise 自身の Skill を ~/.agents/skills へリンクさせない
-
-# 精査記録: docs/opening-previs/nanolize-audit.md
-# ref は精査済みコミット。更新時は差分を精査してから変える。
-[skills.nano-code2video]
-source = "github:NVlabs/nanolize"
-path = "nano-code2video/skill"
-ref = "1eabee609a29f047d9212e2050ff4a72708984c3"
-
 [tasks.check]
 description = "依存方向・フォーマット・静的解析・テストを確認"
 run = "bash tools/check.sh"

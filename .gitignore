@@ -93,7 +93,3 @@ sfx_cache/*.wav
 sfx_cache/*.mp3
 sfx_cache/*.ogg
 !sfx_cache/sfx_manifest.json
-
-# mise の [skills] が作る端末ごとのリンク（定義は mise.toml）
-/.agents/skills/.mise-skills.json
-/.agents/skills/nano-code2video

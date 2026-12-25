@@ -30,7 +30,7 @@
 - [描画](../../.agents/skills/previs-colab-render/SKILL.md)・[動作検品](../../.agents/skills/previs-motion-qa/SKILL.md)・[納品](../../.agents/skills/previs-scene-handoff/SKILL.md)・[画作り](../../.agents/skills/previs-look-craft/SKILL.md) は作業に応じて参照。[素材台帳](render-inputs.md) は復元・更新時に使用。
 - [絵コンテ v5](storyboard-v5/README.md) と最新指示を基準に3D CGIで制作。実写は参考用。モデルは基本 Tripo で作り、仕上げは Blender（2026-12-18 から。以前は追加造形を Forma で作っていた）。素の基本図形や単色板を避け、映像にクレジットを焼き込まない。外部素材は作品名・作者・変更・原典URL・ライセンスを台帳に記録。
 
-- 2026-12-25、ユーザーの依頼で外部 Skill `nano-code2video` を `mise.toml` に版固定で追加した。既存の `previs-*` と本書の決定を優先する。[導入と精査](nanolize-audit.md)
+- 2026-12-25、外部 Skill `nano-code2video` を試しに追加したが、同日ユーザーの判断で外した。短い映像を少ないコードで一から作る手順で、途中再開と記録を省くため、OP の進め方と合わない。[精査と見送りの理由](nanolize-audit.md)
 - 2026-12-25、ユーザーの依頼で ffmpeg 9.0.2（`conda:ffmpeg`）を `mise.toml` に追加した。採用版の制作に使った 9.0 と同じ系列。通し版の先頭12秒（360枚）の復号画と、2秒分の H.264 再圧縮結果が 9.0 と一致した。v3 の描画スクリプトは従来どおり `ffmpeg.path` を使い、`sfx-pipeline` は `FFMPEG` が未設定なら PATH の版を使う。conda の依存パッケージの版は固定していない。
 - 2026-12-25、ユーザーの依頼で、nanolize の harness にある映像ノウハウを OP 用に書き直した Skill [previs-look-craft](../../.agents/skills/previs-look-craft/SKILL.md) を追加した。コード例は Blender 5.3.1 で動作を確認。v3 通し版3,388枚を640×360で測り、ほぼ黒（輝度2%未満）の面積が中央値で Scene 1 は40.8%、Scene 7 は39.3%だったため、元資料の「黒は約1割まで」は採用しなかった。このSkillによる画質の改善は未検証で、1ショットの前後比較で確かめる。採用済みの映像は変更していない。
 
