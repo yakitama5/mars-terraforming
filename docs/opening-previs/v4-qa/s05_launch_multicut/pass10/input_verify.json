@@ -1,0 +1,75 @@
+{
+  "sha256": {
+    "char_astronaut_apollo_female_4k.glb": "3eb8394931d237cc3a76cbc98e25e17fdb378a0d8cfc79be966204f03de2eea3",
+    "char_astronaut_apollo_male_4k.glb": "8b2b643c1fc9bbcbee2a7c1ee52d5f6d37d0d6e5432dc252e6583e7e8a2baccc",
+    "prop_f1_engine_bell_4k.glb": "4959139d97cd134bc90a5493829c7f9cb802e0d038bfa74397cf80d9589ded5b"
+  },
+  "code_sha256": {
+    "s05_launch_multicut.py": "959652c70e09b9e86ddc353a3ef75a58e513420134b18f8172ed8104ed71eff0",
+    "s04_workshop_to_pad.py": "cfbd6af00f4aab739c18f3ec3aadc997b228cef9d9bcbdbe46ff56d2d5d06e5e",
+    "s04_launchpad.py": "8c12591f825bba36a21352865624fc3d26d0d9f1be39c542e8b3657c6069e341",
+    "blender_common.py": "55fd9e0a41f3d09c93e93e494a3f8ddc7a11b4c91d4a1aa60e829a1e51afa313",
+    "spec.py": "0c233eebae7f2828e7bc92133a493feaae01561dabdc559ec46ab6d6f03379d2",
+    "s05_review_render.py": "6ee8aa4a1a6fc63a08ccb6c2c5e3865704d04a8ae00773d5873536ecc8b5fc09",
+    "cockpit_window.glb": "7b5e682ce30d5455463c8e9efca9772f923e2385a215d663b828ceb972b90738",
+    "cockpit_window_glow.glb": "31ac34277003c389f3d74b55ac81a5de0332f7f7a395bc16ff673969689a573f",
+    "sps_plume.glb": "91cc4da7898952a68e13bc4958b0ae9a9ecb928dbb8f5f788d39053823218942"
+  },
+  "loaded_assets": {
+    "Cockpit_AstroFemale": {
+      "bones": [
+        78
+      ],
+      "images": {
+        "Color_01a235cb-6492-73e2-ab03-69637b59c35d": [
+          4096,
+          4096
+        ],
+        "ORM_01a235cb-6492-73e2-ab03-69637b59c35d": [
+          4096,
+          4096
+        ],
+        "NormalGL_01a235cb-6492-73e2-ab03-69637b59c35d": [
+          2048,
+          2048
+        ]
+      }
+    },
+    "Cockpit_AstroMale": {
+      "bones": [
+        78
+      ],
+      "images": {
+        "Color_01a235cf-1ad3-7d4a-8ad6-345aff0bd3ec": [
+          4096,
+          4096
+        ],
+        "ORM_01a235cf-1ad3-7d4a-8ad6-345aff0bd3ec": [
+          4096,
+          4096
+        ],
+        "NormalGL_01a235cf-1ad3-7d4a-8ad6-345aff0bd3ec": [
+          2048,
+          2048
+        ]
+      }
+    },
+    "F1_Bell_0": {
+      "bones": [],
+      "images": {
+        "Color_01a23597-7d8e-78a3-bab3-3e8654ab55af": [
+          4096,
+          4096
+        ],
+        "ORM_01a23597-7d8e-78a3-bab3-3e8654ab55af": [
+          4096,
+          4096
+        ],
+        "NormalGL_01a23597-7d8e-78a3-bab3-3e8654ab55af": [
+          2048,
+          2048
+        ]
+      }
+    }
+  }
+}

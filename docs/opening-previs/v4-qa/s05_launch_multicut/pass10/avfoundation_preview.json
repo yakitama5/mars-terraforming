@@ -1,0 +1,14 @@
+{
+  "audioTracks" : 0,
+  "decodeCompleted" : true,
+  "decodedFrames" : 120,
+  "decodedSizes" : [
+    "1280×720"
+  ],
+  "distinctDecodedFrames" : 120,
+  "duration" : 10,
+  "finalPTS" : 9.9166666666666661,
+  "maximumTimestampError" : 0,
+  "nominalFrameRate" : 12,
+  "repeatedNeighbors" : 0
+}

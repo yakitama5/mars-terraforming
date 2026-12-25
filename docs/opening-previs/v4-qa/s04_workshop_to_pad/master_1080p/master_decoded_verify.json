@@ -1,0 +1,171 @@
+{
+  "bytes": 95627526,
+  "sha256": "c2c5d7f29135c62a36324ec0011867117f3d7abf542a8d2f25a6c2613a1aff90",
+  "video_stream": "Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuvj420p(pc, bt709/bt709/iec61966-2-1, progressive), 1920x1080 [SAR 1:1 DAR 16:9], 42498 kb/s, 24 fps, 24 tbr, 12288 tbn (default)",
+  "decoded_frames": 432,
+  "unique_decoded_frames": 432,
+  "frame_duration_ticks": 1,
+  "time_base": "1/24",
+  "duration_s": 18.0,
+  "first_pts": 0,
+  "last_pts": 431,
+  "container_atoms": [
+    "ftyp",
+    "moov",
+    "free",
+    "mdat"
+  ],
+  "source_unique_frames": 432,
+  "glint": {
+    "frame": 1,
+    "raw_luma": 0.5159813525519911,
+    "output_luma": 0.5158211774766139,
+    "threshold": 0.47,
+    "resolution": [
+      1920,
+      1080
+    ],
+    "region_xyxy": [
+      780,
+      660,
+      1200,
+      1080
+    ]
+  },
+  "raw_glint_independent": 0.5159813218220621,
+  "output_glint_independent": 0.5158211467031257,
+  "image_above_ocean_mask_unchanged": true,
+  "projected_match": {
+    "f17_tip_px_1080p": [
+      1078.08,
+      96.87
+    ],
+    "f17_bot_px_1080p": [
+      1078.08,
+      913.9
+    ],
+    "f18_tip_px_1080p": [
+      1078.08,
+      96.88
+    ],
+    "f18_bot_px_1080p": [
+      1078.08,
+      913.9
+    ],
+    "axis_x_err_px": 0.0,
+    "tip_err_px": 0.0,
+    "bot_err_px": 0.0,
+    "within_6px_target": true
+  },
+  "scene3_master_sha256": "df7b3d83166c261ad562e04549fbc525b9540f5981d0e95463f711a890fb203f",
+  "seams": {
+    "s03_to_s04": {
+      "before_ocean_filter_1080p": {
+        "luma_ssim": 0.962863,
+        "psnr_db": 34.09,
+        "mae": 0.01149,
+        "mean_luma_a": 0.1735,
+        "mean_luma_b": 0.1706,
+        "delta_luma_pct": -1.7
+      },
+      "before_ocean_filter_720p": {
+        "luma_ssim": 0.964403,
+        "psnr_db": 34.22,
+        "mae": 0.01143,
+        "mean_luma_a": 0.1735,
+        "mean_luma_b": 0.1706,
+        "delta_luma_pct": -1.69
+      },
+      "source_1080p": {
+        "luma_ssim": 0.97233,
+        "psnr_db": 34.57,
+        "mae": 0.01114,
+        "mean_luma_a": 0.1735,
+        "mean_luma_b": 0.1705,
+        "delta_luma_pct": -1.73
+      },
+      "source_720p": {
+        "luma_ssim": 0.972309,
+        "psnr_db": 34.66,
+        "mae": 0.01112,
+        "mean_luma_a": 0.1735,
+        "mean_luma_b": 0.1705,
+        "delta_luma_pct": -1.73
+      },
+      "decoded_1080p": {
+        "luma_ssim": 0.970733,
+        "psnr_db": 34.5,
+        "mae": 0.01156,
+        "mean_luma_a": 0.1735,
+        "mean_luma_b": 0.17,
+        "delta_luma_pct": -2.03
+      },
+      "decoded_720p": {
+        "luma_ssim": 0.970947,
+        "psnr_db": 34.59,
+        "mae": 0.01154,
+        "mean_luma_a": 0.1735,
+        "mean_luma_b": 0.17,
+        "delta_luma_pct": -2.03
+      },
+      "both_masters_decoded_1080p": {
+        "luma_ssim": 0.967188,
+        "psnr_db": 34.5,
+        "mae": 0.0108,
+        "mean_luma_a": 0.1723,
+        "mean_luma_b": 0.17,
+        "delta_luma_pct": -1.37
+      },
+      "both_masters_decoded_720p": {
+        "luma_ssim": 0.968911,
+        "psnr_db": 34.62,
+        "mae": 0.01074,
+        "mean_luma_a": 0.1723,
+        "mean_luma_b": 0.17,
+        "delta_luma_pct": -1.37
+      }
+    },
+    "f331_to_f332": {
+      "source_1080p": {
+        "luma_ssim": 0.982238,
+        "psnr_db": 28.12,
+        "mae": 0.02061,
+        "mean_luma_a": 0.7274,
+        "mean_luma_b": 0.7286,
+        "delta_luma_pct": 0.16
+      },
+      "source_720p": {
+        "luma_ssim": 0.983577,
+        "psnr_db": 28.51,
+        "mae": 0.02077,
+        "mean_luma_a": 0.7275,
+        "mean_luma_b": 0.7287,
+        "delta_luma_pct": 0.16
+      },
+      "decoded_1080p": {
+        "luma_ssim": 0.978871,
+        "psnr_db": 28.17,
+        "mae": 0.02087,
+        "mean_luma_a": 0.727,
+        "mean_luma_b": 0.7276,
+        "delta_luma_pct": 0.09
+      },
+      "decoded_720p": {
+        "luma_ssim": 0.981336,
+        "psnr_db": 28.54,
+        "mae": 0.02099,
+        "mean_luma_a": 0.7271,
+        "mean_luma_b": 0.7277,
+        "delta_luma_pct": 0.08
+      },
+      "decoded_bt709_y_plane_native": {
+        "luma_ssim": 0.979334,
+        "psnr_db": 28.1,
+        "mae": 0.02087,
+        "mean_luma_a": 0.7273,
+        "mean_luma_b": 0.7284,
+        "delta_luma_pct": 0.15
+      }
+    }
+  }
+}

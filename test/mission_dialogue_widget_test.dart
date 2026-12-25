@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mars_terraforming/presentation/mission_adviser.dart';
 import 'package:mars_terraforming/presentation/mission_dialogue.dart';
+import 'package:mars_terraforming/widgets/mina_live_portrait.dart';
 
 class _DialogueAssets extends CachingAssetBundle {
   _DialogueAssets({this.missing = const {}});
@@ -114,9 +115,16 @@ void main() {
         _host(bundle: bundle, text: text, onNext: () => nextCount++),
       );
       expect(_visibleText(tester), isNot(text));
+      final speaking = tester.widget<MinaLivePortrait>(
+        find.byType(MinaLivePortrait),
+      );
       expect(find.bySemanticsLabel('ルナ。$text'), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 200));
       expect(_visibleText(tester), isNotEmpty);
+      expect(
+        tester.widget<MinaLivePortrait>(find.byType(MinaLivePortrait)),
+        same(speaking),
+      );
       final prefixes = [
         for (var length = 0; length <= text.characters.length; length++)
           text.characters.take(length).join(),
@@ -143,9 +151,13 @@ void main() {
     const second = '研究が完成しました。次の計画へ進みましょう。';
     await tester.pumpWidget(_host(bundle: bundle, text: first, dialogueKey: 1));
     final portraitState = tester.state(find.byType(MinaPortrait));
+    MinaLivePortrait live() =>
+        tester.widget<MinaLivePortrait>(find.byType(MinaLivePortrait));
+    expect(live().isTalking, isTrue);
     await tester.tap(find.byKey(const Key('mission-dialogue-reveal')));
     await tester.pump();
     expect(_visibleText(tester), first);
+    expect(live().isTalking, isFalse);
     await tester.pumpWidget(_host(bundle: bundle, text: first, dialogueKey: 1));
     expect(_visibleText(tester), first);
     await tester.pumpWidget(
@@ -157,11 +169,14 @@ void main() {
       ),
     );
     expect(_visibleText(tester), isNot(second));
+    expect(live().expression, MinaExpression.joy);
+    expect(live().isTalking, isTrue);
     expect(tester.state(find.byType(MinaPortrait)), same(portraitState));
     await tester.pump(const Duration(milliseconds: 100));
     expect(_portraitDisplacement(tester), greaterThan(0));
     await tester.pumpAndSettle();
     expect(_visibleText(tester), second);
+    expect(live().isTalking, isFalse);
     expect(tester.binding.hasScheduledFrame, isFalse);
     expect(tester.takeException(), isNull);
   });

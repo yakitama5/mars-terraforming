@@ -1,0 +1,31 @@
+{
+  "legacy_glb": "prop_f1_engine_bell.glb",
+  "legacy_sha256": "4640e211a3a06ff719e5e313e084ee760cf585944912a192f50d23f5da696efe",
+  "output_glb": "prop_f1_engine_bell_4k.glb",
+  "output_bytes": 26216712,
+  "output_sha256": "4959139d97cd134bc90a5493829c7f9cb802e0d038bfa74397cf80d9589ded5b",
+  "replaced_textures": {
+    "base_color": {
+      "size": [
+        4096,
+        4096
+      ],
+      "mime": "image/jpeg",
+      "bytes": 2727528
+    },
+    "orm": {
+      "size": [
+        4096,
+        4096
+      ],
+      "mime": "image/png",
+      "bytes": 14840304
+    }
+  },
+  "preserved_bufferviews_identical": true,
+  "preserved_bufferview_count": 3,
+  "accessors_identical": true,
+  "meshes_identical": true,
+  "skins_identical": true,
+  "nodes_identical": true
+}

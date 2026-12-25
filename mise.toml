@@ -1,5 +1,6 @@
 [tools]
 flutter = "3.47.7"
+"conda:ffmpeg" = "9.0.2" # OP の映像・音声。採用版の制作に使った 9.0 系に合わせる
 
 [tasks.check]
 description = "依存方向・フォーマット・静的解析・テストを確認"

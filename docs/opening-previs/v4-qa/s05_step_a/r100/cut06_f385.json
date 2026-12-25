@@ -1,0 +1,45 @@
+{
+  "cut": 6,
+  "name": "separation",
+  "first": 337,
+  "last": 420,
+  "frame": 385,
+  "phase": 0.5783132530120482,
+  "lens": 65,
+  "marks": {
+    "nose": [
+      0.8,
+      0.21
+    ],
+    "spent_rim": [
+      0.38,
+      0.59
+    ],
+    "earth_limb": [
+      0.5,
+      0.7
+    ]
+  },
+  "assets": [
+    "rocket_engines_f1",
+    "command_module_les"
+  ],
+  "delta_px": {
+    "nose": [
+      0.0,
+      0.0
+    ],
+    "spent_rim": [
+      -66.9,
+      40.1
+    ],
+    "earth_limb": [
+      -133.7,
+      10.1
+    ]
+  },
+  "verified_assets": {
+    "s05_saturn_v_full_8k.fbx": "d283c9c89b630e2941b299c24e53ec10cb27bc5ec46591581326c21179fe6ae6"
+  },
+  "blender_version": "4.5.18 LTS"
+}

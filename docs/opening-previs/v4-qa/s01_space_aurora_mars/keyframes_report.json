@@ -1,0 +1,26 @@
+[
+  {
+    "frame_num": 1,
+    "scene_id": "s01_space_aurora_mars",
+    "label": "01 Starfield",
+    "render_s": 2.41
+  },
+  {
+    "frame_num": 2,
+    "scene_id": "s01_space_aurora_mars",
+    "label": "02 AURORA Entrance",
+    "render_s": 2.43
+  },
+  {
+    "frame_num": 3,
+    "scene_id": "s01_space_aurora_mars",
+    "label": "03 AURORA -> Mars",
+    "render_s": 2.43
+  },
+  {
+    "frame_num": 4,
+    "scene_id": "s01_space_aurora_mars",
+    "label": "04 Mars & Dear Mars",
+    "render_s": 2.53
+  }
+]

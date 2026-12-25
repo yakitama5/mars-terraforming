@@ -1,0 +1,50 @@
+{
+  "cut": 2,
+  "name": "trench",
+  "first": 61,
+  "last": 120,
+  "frame": 100,
+  "phase": 0.6610169491525424,
+  "lens": 20,
+  "marks": {
+    "bell_center": [
+      0.5,
+      0.43
+    ],
+    "clamp": [
+      0.13,
+      0.31
+    ],
+    "mast": [
+      0.89,
+      0.45
+    ]
+  },
+  "assets": [
+    "rocket_engines_f1",
+    "hold_down_clamp",
+    "tail_service_mast",
+    "water_deluge_manifold"
+  ],
+  "delta_px": {
+    "bell_center": [
+      0.0,
+      0.0
+    ],
+    "clamp": [
+      5.4,
+      7.8
+    ],
+    "mast": [
+      5.8,
+      32.6
+    ]
+  },
+  "verified_assets": {
+    "s05_rocket_engines_f1.glb": "ec7966e380a6d2c2d8749c39b3712967fb130d2adf7bc3b3896bcd09ce039b3c",
+    "s05_hold_down_clamp.glb": "068f6b548a9ab9af767cdefeae98fb89b3dcac5f3674ae83c8b46d746a879171",
+    "s05_tail_service_mast.glb": "040f0da1f725171c47317c520ec7baf7c21e4eebcf3a5a9b9457951f1641eee2",
+    "s05_water_deluge_manifold.glb": "a5cea7336ecf44846a28a56e47001922449d3fd2089fff25802a55df79a0cacf"
+  },
+  "blender_version": "4.5.18 LTS"
+}

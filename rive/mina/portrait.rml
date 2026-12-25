@@ -1,0 +1,35 @@
+<Rive version="1" kind="fragment">
+    <ViewModel name="MinaPortrait" id="0:100" defaultInstanceId="0:101">
+        <ViewModelPropertyNumber name="expression" id="0:102"/>
+        <ViewModelPropertyTrigger name="blink" id="0:103"/>
+        <ViewModelPropertyBoolean name="isTalking" id="0:104"/>
+        <ViewModelPropertyNumber name="mouthOpenness" id="0:105"/>
+        <ViewModelPropertyBoolean name="idle" id="0:106"/>
+        <ViewModelPropertyBoolean name="autoBlink" id="0:107"/>
+        <ViewModelInstance name="Default" id="0:101" exports="true">
+            <ViewModelInstanceNumber viewModelPropertyId="0:102" propertyValue="0"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="0:103"/>
+            <ViewModelInstanceBoolean viewModelPropertyId="0:104" propertyValue="false"/>
+            <ViewModelInstanceNumber viewModelPropertyId="0:105" propertyValue="0"/>
+            <ViewModelInstanceBoolean viewModelPropertyId="0:106" propertyValue="true"/>
+            <ViewModelInstanceBoolean viewModelPropertyId="0:107" propertyValue="true"/>
+        </ViewModelInstance>
+    </ViewModel>
+    <DataConverterRangeMapper id="0:110" name="Jaw travel" minInput="0" maxInput="1"
+                              minOutput="0" maxOutput="52" clampLower="true" clampUpper="true"/>
+    <!-- 分離スクリプトのクロップ原点と寸法は build/mina_visual_check/extraction.json に出力。 -->
+    <ImageAsset file="assets/fringe.png" name="Fringe" id="0:200"/>
+    <ImageAsset file="assets/side_l.png" name="Side left" id="0:201"/>
+    <ImageAsset file="assets/side_r.png" name="Side right" id="0:202"/>
+    <ImageAsset file="assets/temple.png" name="Temple" id="0:203"/>
+    <ImageAsset file="assets/nape.png" name="Nape" id="0:204"/>
+    <ImageAsset file="assets/body.png" name="Uniform" id="0:205"/>
+    <ImageAsset file="assets/face.png" name="Face" id="0:206"/>
+    <ImageAsset file="assets/glasses.png" name="Frames" id="0:207"/>
+    <ImageAsset file="assets/lid_l.png" name="Lashes left" id="0:210"/>
+    <ImageAsset file="assets/lid_r.png" name="Lashes right" id="0:211"/>
+    <ImageAsset file="assets/eye_l.png" name="Eye left" id="0:212"/>
+    <ImageAsset file="assets/eye_r.png" name="Eye right" id="0:213"/>
+    <ImageAsset file="assets/teeth.png" name="Teeth" id="0:214"/>
+    <ImageAsset file="assets/tongue.png" name="Tongue" id="0:215"/>
+</Rive>

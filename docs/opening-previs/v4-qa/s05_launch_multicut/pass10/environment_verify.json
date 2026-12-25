@@ -1,0 +1,59 @@
+{
+  "60": {
+    "world": "World_V4",
+    "pad_suns_hidden": {
+      "Pad_Sun_SunriseKey": true,
+      "Pad_Sun_CobaltSkyFill": true,
+      "Pad_Sun_WarmBounce": true
+    }
+  },
+  "61": {
+    "world": "World_V4",
+    "pad_suns_hidden": {
+      "Pad_Sun_SunriseKey": true,
+      "Pad_Sun_CobaltSkyFill": true,
+      "Pad_Sun_WarmBounce": true
+    }
+  },
+  "120": {
+    "world": "World_V4",
+    "pad_suns_hidden": {
+      "Pad_Sun_SunriseKey": true,
+      "Pad_Sun_CobaltSkyFill": true,
+      "Pad_Sun_WarmBounce": true
+    }
+  },
+  "121": {
+    "world": "S05_B3_S04_Dawn",
+    "pad_suns_hidden": {
+      "Pad_Sun_SunriseKey": false,
+      "Pad_Sun_CobaltSkyFill": false,
+      "Pad_Sun_WarmBounce": false
+    }
+  },
+  "179": {
+    "world": "S05_B3_S04_Dawn",
+    "pad_suns_hidden": {
+      "Pad_Sun_SunriseKey": false,
+      "Pad_Sun_CobaltSkyFill": false,
+      "Pad_Sun_WarmBounce": false
+    }
+  },
+  "180": {
+    "world": "World_V4",
+    "pad_suns_hidden": {
+      "Pad_Sun_SunriseKey": true,
+      "Pad_Sun_CobaltSkyFill": true,
+      "Pad_Sun_WarmBounce": true
+    }
+  },
+  "240": {
+    "world": "World_V4",
+    "pad_suns_hidden": {
+      "Pad_Sun_SunriseKey": true,
+      "Pad_Sun_CobaltSkyFill": true,
+      "Pad_Sun_WarmBounce": true
+    }
+  },
+  "other_scene_world_unchanged": true
+}

@@ -1,0 +1,21 @@
+{
+  "scene_id": "s03_hunt_moon_sea",
+  "end_frame": 336,
+  "camera_location": [
+    -25.3525,
+    16.5572,
+    250.4
+  ],
+  "camera_rotation_quat_wxyz": [
+    0.4173,
+    0.433639,
+    -0.575458,
+    -0.553775
+  ],
+  "camera_lens_mm": 43.5,
+  "camera_sensor_width_mm": 36.0,
+  "moon_azimuth_deg": 106.0,
+  "moon_elevation_deg": 7.6,
+  "moon_angular_diameter_deg": 5.4,
+  "ocean_level_z": 240.0
+}

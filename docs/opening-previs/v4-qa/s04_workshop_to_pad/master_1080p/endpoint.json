@@ -1,0 +1,46 @@
+{
+  "scene_id": "s04_workshop_to_pad",
+  "end_frame": 432,
+  "camera_location": [
+    800.0,
+    -262.5694,
+    39.0
+  ],
+  "camera_rotation_quat_wxyz": [
+    0.707107,
+    0.707107,
+    0.0,
+    0.0
+  ],
+  "camera_lens_mm": 36.0,
+  "camera_shift_xy": [
+    -0.0615,
+    0.1216
+  ],
+  "match_cut_metrics": {
+    "f17_tip_px_1080p": [
+      1078.08,
+      96.87
+    ],
+    "f17_bot_px_1080p": [
+      1078.08,
+      913.9
+    ],
+    "f18_tip_px_1080p": [
+      1078.08,
+      96.88
+    ],
+    "f18_bot_px_1080p": [
+      1078.08,
+      913.9
+    ],
+    "axis_x_err_px": 0.0,
+    "tip_err_px": 0.0,
+    "bot_err_px": 0.0,
+    "within_6px_target": true
+  },
+  "block": "A",
+  "transition_out": "hard_cut",
+  "fps": 24,
+  "duration_s": 18.0
+}

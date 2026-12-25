@@ -3,7 +3,7 @@
 
 Development-only image conversion; no Flutter runtime dependencies are added.
 Requires NumPy and Pillow (verified with 2.3.5 / 12.3.0). Originals and outputs
-are checked against fixed SHA-256 values. See docs/title-gas-giant-assets.md.
+are checked against fixed SHA-256 values. See docs/game/title/title-gas-giant-assets.md.
 """
 
 import argparse

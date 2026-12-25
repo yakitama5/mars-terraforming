@@ -1,0 +1,71 @@
+{
+  "cut": 1,
+  "name": "cabin",
+  "first": 1,
+  "last": 60,
+  "frame": 45,
+  "phase": 0.7457627118644068,
+  "lens": 22,
+  "marks": {
+    "female_visor": [
+      0.27,
+      0.35
+    ],
+    "male_visor": [
+      0.52,
+      0.38
+    ],
+    "grip": [
+      0.75,
+      0.69
+    ],
+    "flash": [
+      0.89,
+      0.27
+    ]
+  },
+  "assets": [
+    "astronaut_female",
+    "astronaut_male",
+    "seat",
+    "control_stick",
+    "console_main",
+    "panel_breaker",
+    "wall_pipes",
+    "window_frame",
+    "ceiling_hatch",
+    "storage_locker",
+    "oxygen_tanks",
+    "checklist",
+    "space_camera"
+  ],
+  "delta_px": {
+    "female_visor": [
+      -0.0,
+      0.0
+    ],
+    "male_visor": [
+      -126.3,
+      -6.9
+    ],
+    "grip": [
+      -416.9,
+      59.4
+    ],
+    "flash": [
+      -137.1,
+      17.6
+    ]
+  },
+  "verified_assets": {
+    "s05_panel_breaker.glb": "4b222fd1806df7dee4cb45141c3698c1bf968720417b53f9d788f8da9f2ada2c",
+    "s05_wall_pipes.glb": "afeb51e3673e730083702e71dcda01b14f92c6a634c53491ea0111217647ff3d",
+    "s05_storage_locker.glb": "c0e8c4868f55a243ff7739884d80cd31a8b4fac2450c19c9f8d577a65e471f32",
+    "s05_oxygen_tanks.glb": "4143e2184faa5935d934ec6a30543b62b6ee1f49cfd0d45dae068d0e34f1c97a",
+    "s05_checklist.glb": "912fa8d8b9dab5cab47cbed88c77a8a74236ba705ae823c648a789ca8dfa0e9e",
+    "s05_console_main.glb": "59164d3d970b15937743c8bc32d51fb13aafea78dd10bb9a444af05a54ed6c94",
+    "char_astronaut_apollo_female_4k.glb": "3eb8394931d237cc3a76cbc98e25e17fdb378a0d8cfc79be966204f03de2eea3",
+    "char_astronaut_apollo_male_4k.glb": "8b2b643c1fc9bbcbee2a7c1ee52d5f6d37d0d6e5432dc252e6583e7e8a2baccc"
+  },
+  "blender_version": "4.5.18 LTS"
+}

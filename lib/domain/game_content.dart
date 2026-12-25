@@ -2345,3 +2345,235 @@ class CityResearchRequirements {
       minimumSurveyedSites,
       minimumMarsHabitats;
 }
+
+/// Rules for the turn-based Mars city prototype. They are deliberately separate
+/// from [GameContent] so neither mode can migrate or advance the other's save.
+enum TurnDistrictType { residence, iceMine, greenhouse, workshop, powerPlant }
+
+/// The declaration order is also the multiplication order for bonuses.
+enum DoctrineId {
+  zoning,
+  mixedUse,
+  greenBelt,
+  pipeline,
+  geoFit,
+  compactCore,
+  corridor,
+}
+
+enum DoctrineTier { none, partial, full }
+
+/// Amounts are thousandths of a unit; 1000 resident units are 10,000 people.
+class TurnDistrictDefinition {
+  const TurnDistrictDefinition({
+    required this.name,
+    required this.baseOutput,
+    required this.powerDemand,
+    required this.workers,
+    required this.equipmentUpkeep,
+    this.outputByTerrain = const {},
+    this.allowedTerrain,
+    this.upstream = const [],
+  });
+  final String name;
+  final int baseOutput, powerDemand, workers, equipmentUpkeep;
+  final Map<String, int> outputByTerrain;
+
+  /// Null means every terrain is buildable.
+  final List<String>? allowedTerrain;
+
+  /// Neighbouring processes that satisfy the pipeline doctrine.
+  final List<TurnDistrictType> upstream;
+
+  bool canBuildOn(String terrain) => allowedTerrain?.contains(terrain) ?? true;
+  int outputOn(String terrain) => outputByTerrain[terrain] ?? baseOutput;
+}
+
+class DoctrineDefinition {
+  const DoctrineDefinition({
+    required this.name,
+    required this.fullBonusPpm,
+    required this.fullAt,
+    this.partialAt,
+  });
+  final String name;
+  final int fullBonusPpm, fullAt;
+
+  /// Null means the doctrine has no partial tier.
+  final int? partialAt;
+}
+
+class ScenarioDefinition {
+  const ScenarioDefinition({
+    required this.id,
+    required this.version,
+    required this.cityId,
+    required this.firstTurn,
+    required this.lastTurn,
+    required this.districtLimit,
+    required this.doctrineTurns,
+    required this.goalResidents,
+    required this.initialWater,
+    required this.initialFood,
+    required this.initialEquipment,
+    required this.initialResidents,
+    required this.initialDistricts,
+  });
+  final String id, cityId;
+  final int version, firstTurn, lastTurn, districtLimit, goalResidents;
+  final int initialWater, initialFood, initialEquipment, initialResidents;
+  final List<int> doctrineTurns;
+  final Map<int, TurnDistrictType> initialDistricts;
+
+  /// The first turn number at which the prototype accepts no more commands.
+  int get endedTurn => lastTurn + 1;
+}
+
+abstract final class TurnGameContent {
+  static const rulesVersion = 'turn-p1-1';
+  static const unitScale = 1000;
+  static const ppmScale = 1000000;
+
+  static const waterPerResidentPpm = 250000;
+  static const foodPerResidentPpm = 400000;
+
+  /// Water per 1000 food; also used to limit a harvest to available water.
+  static const waterPerThousandFood = 400;
+
+  static const districts = <TurnDistrictType, TurnDistrictDefinition>{
+    TurnDistrictType.residence: TurnDistrictDefinition(
+      name: '居住地区',
+      baseOutput: 2200,
+      outputByTerrain: {'plain': 3200, 'crater': 3800},
+      powerDemand: 1000,
+      workers: 0,
+      equipmentUpkeep: 400,
+      upstream: [TurnDistrictType.iceMine, TurnDistrictType.powerPlant],
+    ),
+    TurnDistrictType.iceMine: TurnDistrictDefinition(
+      name: '採氷地区',
+      baseOutput: 0,
+      outputByTerrain: {'ice': 4200, 'mineral': 2200},
+      allowedTerrain: ['ice', 'mineral'],
+      powerDemand: 1000,
+      workers: 450,
+      equipmentUpkeep: 800,
+      upstream: [TurnDistrictType.powerPlant],
+    ),
+    TurnDistrictType.greenhouse: TurnDistrictDefinition(
+      name: '温室地区',
+      baseOutput: 3500,
+      powerDemand: 1300,
+      workers: 700,
+      equipmentUpkeep: 400,
+      upstream: [TurnDistrictType.iceMine, TurnDistrictType.powerPlant],
+    ),
+    TurnDistrictType.workshop: TurnDistrictDefinition(
+      name: '工房地区',
+      baseOutput: 3000,
+      outputByTerrain: {'mineral': 3600, 'ridge': 3200},
+      powerDemand: 1600,
+      workers: 1100,
+      equipmentUpkeep: 400,
+      upstream: [TurnDistrictType.powerPlant],
+    ),
+    TurnDistrictType.powerPlant: TurnDistrictDefinition(
+      name: '発電地区',
+      baseOutput: 7000,
+      outputByTerrain: {'ridge': 9000},
+      powerDemand: 0,
+      workers: 400,
+      equipmentUpkeep: 400,
+    ),
+  };
+
+  static const doctrines = <DoctrineId, DoctrineDefinition>{
+    DoctrineId.zoning: DoctrineDefinition(
+      name: 'ゾーニング',
+      fullBonusPpm: 1150000,
+      fullAt: 3,
+      partialAt: 2,
+    ),
+    DoctrineId.mixedUse: DoctrineDefinition(
+      name: '複合ユース',
+      fullBonusPpm: 440000,
+      fullAt: 3,
+      partialAt: 2,
+    ),
+    DoctrineId.greenBelt: DoctrineDefinition(
+      name: 'グリーンベルト',
+      fullBonusPpm: 690000,
+      fullAt: 3,
+      partialAt: 2,
+    ),
+    DoctrineId.pipeline: DoctrineDefinition(
+      name: 'パイプライン',
+      fullBonusPpm: 690000,
+      fullAt: 2,
+      partialAt: 1,
+    ),
+    DoctrineId.geoFit: DoctrineDefinition(
+      name: 'ジオフィット',
+      fullBonusPpm: 670000,
+      fullAt: 3,
+      partialAt: 2,
+    ),
+    DoctrineId.compactCore: DoctrineDefinition(
+      name: 'コンパクト',
+      fullBonusPpm: 500000,
+      fullAt: 1,
+    ),
+    DoctrineId.corridor: DoctrineDefinition(
+      name: 'コリドー',
+      fullBonusPpm: 290000,
+      fullAt: 5,
+      partialAt: 4,
+    ),
+  };
+  static const doctrineCandidateCount = 3;
+  static const partialBonusPpm = 350000;
+
+  /// Only the zoning bonus passes a reduced share on to operating costs.
+  static const zoningConsumptionPpm = 350000;
+
+  /// Minimum fully satisfied districts -> doctrine growth.
+  static const growthPpmByFullDistricts = <int, int>{
+    0: 1000000,
+    4: 1400000,
+    8: 1800000,
+  };
+
+  /// Same-type districts that activate the specialised infrastructure. Counts
+  /// above the last entry keep its values.
+  static const specialization =
+      <int, ({int outputBonusPpm, int upkeepReductionPpm})>{
+        5: (outputBonusPpm: 110000, upkeepReductionPpm: 60000),
+        6: (outputBonusPpm: 166667, upkeepReductionPpm: 93333),
+        7: (outputBonusPpm: 223333, upkeepReductionPpm: 126667),
+        8: (outputBonusPpm: 280000, upkeepReductionPpm: 160000),
+      };
+  static const specializationStartsAt = 5;
+  static const specializationMaxAt = 8;
+
+  static const scenario = ScenarioDefinition(
+    id: 'mars_city_m1',
+    version: 1,
+    cityId: 'mars_arcadia',
+    firstTurn: 25,
+    lastTurn: 40,
+    districtLimit: 15,
+    doctrineTurns: [25, 29, 33],
+    goalResidents: 25000,
+    initialWater: 4400,
+    initialFood: 2560,
+    initialEquipment: 4800,
+    initialResidents: 3200,
+    initialDistricts: {
+      7: TurnDistrictType.residence,
+      8: TurnDistrictType.workshop,
+      9: TurnDistrictType.powerPlant,
+      12: TurnDistrictType.iceMine,
+      13: TurnDistrictType.greenhouse,
+    },
+  );
+}

@@ -1,0 +1,211 @@
+# Dear Mars OP の制作資産と復元手順
+
+`develop` に絵コンテ v4、制作コード、テクスチャと雲の VDB、軽量なモーションクリップ、採用時の検品資料を収録する。Scene 1 の完成動画は小容量で、Scene 2 と Scene 8 の接続基準として使う。[Scene 1 完成動画](v4-qa/s01_space_aurora_mars/dear_mars_scene1_1080p_24fps_clean.mp4)
+
+[OP 資料トップ](README.md) ／ [素材全体の案内](../assets/README.md)
+
+モデルを追加したら [台帳の更新](../assets/README.md#台帳の更新) に従い、Drive ID と配置先を記録する。
+
+## 素材を復元するときの参照先
+
+| 対象 | 入口 |
+| --- | --- |
+| 現行の Tripo / Blender 素材 | [Drive からの取得・配置](#tripo--blender-用モデル一式google-drive-の写し最優先の取得元) ／ [SHA-256 台帳](tripo_blender.sha256) |
+| Scene 1〜3 の共通・追加素材 ZIP | [新しい作業場所で復元する](#新しい作業場所で復元する) ／ [両 ZIP の展開後の SHA-256 台帳](render-inputs-v4.sha256) |
+| Scene 4 の採用動画・Scene 5 への接続 | [Scene 4 採用版と Scene 5 の引継ぎ](#scene-4-採用版と-scene-5-の引継ぎ2026-12-11) |
+| Scene 5 の r100 用素材 | [Step A 追加素材](#scene-5-step-a-追加素材tripo-max-8k-fbx--衛星地球画像2026-12-16) ／ [r100 検証](v4-qa/s05_step_a/review.md) |
+| Scene 6 の機体 | [Tripo Max の FBX と生成履歴](#scene-6-の機体-v01) |
+| Scene 6 Step A r04（r03 は比較用） | [機体と静止画の再現](v4-qa/s06_step_a/review.md#ローカルでの再現) ／ [F24 の月面色と標高](#scene-6-f24-の月面色と標高) |
+
+以下の改訂日付きの記録は各時点の構成と照合結果。復元後は使用する作業版の台帳をリポジトリのルートで照合する。
+
+## Scene 6 の機体 v01
+
+2026-12-18、[承認済みの参照画像](v4-qa/s06_step_a/review.md#再制作用の参照画像) から Tripo Max で制作（Tripo 利用規約に準拠）。Blender 向けにテクスチャを埋め込んだ FBX を原本のまま保管。[モデル一覧](../assets/models.md) から個別に取得し、`tools/previs_onecut/assets/tripo_blender/` へ置いて [SHA-256](tripo_blender.sha256) を照合する。台帳の task と model は FBX 書き出し元の PBR 工程を指す。
+
+Step A の組み込み用には同じ保管先の [CSM 調整版](https://drive.google.com/file/d/1lQFDVgWk47URZDXPNT6nkj4LSxHuwYQL/view?usp=drivesdk)（`ship_s06_csm_8k_connected.blend`）と [LM 調整版](https://drive.google.com/file/d/1IqbBJtkdgLxAyLUl5OWOhCxJQldNuiTb/view?usp=drivesdk)（`ship_s06_lm_8k_connected.blend`）を使う。各ファイルは4種類のテクスチャを内蔵。変更したのは本体から離れていた小部品の位置のみ。[形状の確認事項](v4-qa/s06_step_a/review.md#tripo-max-v01-のモデル確認)
+
+| FBX | PBR | 書き出し（task / export） |
+| --- | --- | --- |
+| `ship_s06_csm_8k.fbx`（21,376,748 バイト） | task `01a2874f-a310-768e-ae93-ef666118ca15`、model `01a28750-f0b6-7863-b08e-fe11d6e0b4f6` | `01a28751-f9af-7bbd-840c-1f75c76b980c` / `01a28752-2b26-7a5e-90a0-8ed16917c395` |
+| `ship_s06_lm_8k.fbx`（20,542,764 バイト） | task `01a28758-f7bb-7d45-a050-8f912f694218`、model `01a28759-d359-704d-b6e5-cd7404726feb` | `01a2875a-b50b-7d94-940c-953b31c68a7f` / `01a2875a-f499-7381-a6dc-0b8e72b936c9` |
+
+| 機体 | HD v3.5 形状（task / model） | 8K テクスチャ（task / model） |
+| --- | --- | --- |
+| CSM | `01a28749-d2cb-7673-945f-e6e542c07ed9` / `01a2874a-b8bc-73bc-a47e-fd0984b8fe7d` | `01a2874b-e709-7807-a15e-f675eb28b242` / `01a2874e-4a85-7760-ae8b-4a3ea68ec647` |
+| LM | `01a28753-6a85-7296-a69e-899e338fe75e` / `01a28754-f26c-7f34-a6bc-6b9465921b21` | `01a28755-c925-7df0-8ff3-19ae427c708e` / `01a28757-f8ac-7be4-a56f-dd88fbdfd1b3` |
+
+## Scene 6 F24 の月面色と標高
+
+2026-12-18 の Step A は [NASA SVS「CGI Moon Kit」#4720](https://science.nasa.gov/svs/cgi-moon-kit/)（Ernie Wright / USRA、LRO の LROC・LOLA データ）を使用。色は Scene 3・4 と共通の 4096 × 2048、標高は近景用の 5760 × 2880（浮動小数点、1度あたり16画素）。[月面の生成処理](../../tools/previs_onecut/v4/s06_moon.py) で一部を投影し、[絵コンテ F24](storyboard-v4/part3_frames/frame_24_zoomout_rocket_moon.png) に合わせて起伏を強調し、大型クレーター、月の海、月縁の暖色を加えた。地形は演出用。NASA の素材は米国では原則として著作権保護の対象外。[NASA の利用条件](https://www.nasa.gov/nasa-brand-center/images-and-media/) に従って提供元を明記し、NASA の推奨・公認を示唆しない。第三者の権利表示がある素材は別途確認する。
+
+リポジトリのルートから次を実行し、SHA-256 が2件とも一致してから描画する。既存ファイルは上書きしない。月面用の実行環境は Forma CLI 0.4.2、bpy 4.5.18、NumPy 1.26.4、SciPy 1.17.1、Pillow 13.0.0 でローカル描画を確認した。Forma は PATH 上に置く。
+
+```bash
+export V4_ENV_CACHE="${V4_ENV_CACHE:-$PWD/.previs_colab_dist/s06_step_a}"
+(
+  set -e
+  mkdir -p "$V4_ENV_CACHE/nasa"
+  cd "$V4_ENV_CACHE/nasa"
+  base="https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720"
+  for file in lroc_color_poles_4k.tif ldem_16.tif; do
+    test -f "$file" || curl -fLSs "$base/$file" -o "$file"
+  done
+  shasum -a 256 -c - <<'SHA256'
+918649a7f8ed2f1329b2cd95bb0d25483befdcb60ae1a66db681a637cc21344f  lroc_color_poles_4k.tif
+1ea42bf44f7e9d694f79c3afa7145f97fbf06cc67372067d9fe73dce43bad796  ldem_16.tif
+SHA256
+)
+```
+
+## Scene 4 採用版と Scene 5 の引継ぎ（2026-12-11）
+
+ユーザー採用版の [1080p・24fps 全尺](https://drive.google.com/file/d/1P2fOhLVkyocQwPBIyE2fBTJasq2HtR-M/view?usp=drivesdk) は SHA-256 `29fa130459145785a592e84db9b068e90d58c2dca88343ede3c3b2b76e58a0b2`。採用版の終端原画・MP4デコード終端・endpoint・manifest は [Scene 5 引継ZIP](https://drive.google.com/file/d/117_TFBcOpDp2O10BWD8X2cZc-PgEKDBH/view?usp=drivesdk)、SHA-256 `b02911606e260e8917087eec27fc3f0f9dd577866b842ec621eed04be86af6eb`。中身のSHAとDriveメタデータを照合済み。[Scene 5 制作ガイド](scenes/scene5.md)。
+
+Scene 5 用の女性・男性・F-1 4K GLB は、検索で旧個体を列挙できなかったため、台帳 SHA と一致する3点を正規フォルダへ追加保存した。取得先は [Drive正本](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7)。旧 pass10full ではこの3点を使用した。r22 は男女のみを継続使用し、F20 は下記の5基一体型へ変更した。Colab の実読込で BaseColor・ORM は各4096×4096、Normal は各2048×2048、飛行士は各78ボーンと確認した。Scene 7・8 は従来の素材キーを使用する。 [Scene 5 検証記録](https://github.com/yakitama5/mars-terraforming/blob/1c67431/docs/opening-previs/v4-qa/s05_launch_multicut/review.md)
+
+## Scene 4 修正後の試写（2026-12-11）
+
+左腕と製図動作を修正した 720p・12fps 試写は [Dear Mars/OP制作/Scene 04 内の動画](https://drive.google.com/file/d/1YWPrMb5Ll2TRpj7FcDULTdeoORIO5uST/view?usp=drivesdk) に保存。SHA-256 `835fee5b67b554b586b1c47d11d804f86ebb28c740c837296f018ee6482b9e97` を Drive から読み戻して照合済み。既存の 1080p マスターは履歴として保持し、今回新規素材はない。詳細は [検証記録 §16-3](v4-qa/s04_workshop_to_pad/review.md#16-3-720p12fps-全尺試写の検品と保管)。
+
+## Tripo / Blender 用モデル一式（Google Drive の写し・最優先の取得元）
+
+`tools/previs_onecut/assets/tripo_blender/` は容量が大きいため Git 管理外にしている（`.gitignore` 83 行目）。作業に使う全ファイルを、ローカルと**同じ構成**で Google Drive に置いている。
+
+- **Drive の場所**: `Dear Mars/Assets/3Dモデル/tripo_blender/` → [tripo_blender フォルダ](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7)（フォルダ ID `12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7`）
+- **ローカルの配置先**: リポジトリ（または worktree）のルートから `tools/previs_onecut/assets/tripo_blender/`。Drive フォルダの中身を、サブフォルダ `char_von_braun_v40/`（FBX と `.fbm/` テクスチャ）も含めてそのまま置く。
+- Scene 2 のマンモスは [s02_mammoth](https://drive.google.com/drive/folders/1Qc_biysD12PB_bX_kcRP1cnK3OuQwwiQ) から取得し、`tools/previs_onecut/assets/s02_mammoth/` に置く。アカシア2点と砂岩は上記の `tripo_blender/` に含まれる。
+- **照合**: `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256`。[現行台帳](tripo_blender.sha256) は Git を正本とし、背景・地面5点は Git の `s05_earth_sat/` で照合する。Drive の `tripo_blender_SHA256SUMS.txt` は旧版。鉛筆 v3・発射塔 v2・発射塔 v2 open の 3 点は 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認済み。机の小物 8 点（下の表の `prop_drafting_compass_4k.glb` ほか）も 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認、小物を追加した時点では 63 件。`qa_v40_5` の付属品図面 3 点を加え、当時の Drive 台帳は 66 件で一致した。
+- **取得方法**: ブラウザでフォルダごとダウンロードして展開するか、`gdrive` CLI（Antigravity の Google Drive プラグイン）の `gdrive readonly ls 12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7` と `gdrive readonly download <FILE_ID> --out <配置先>` を使う。
+- 同じ Mac の既存 worktree から再利用する場合も、配置後に現行台帳との一致を確認する。
+- **更新するときの決まり**: Tripo で素材を作り直して採用したら、(1) ローカルの `tripo_blender/` に置く、(2) Drive の同じフォルダにアップロードする、(3) `tripo_blender.sha256` を作り直す、(4) 下の表に model_id と SHA-256 を記録する、の 4 つをまとめて行う。
+
+### Scene 4 の付属品図面（`qa_v40_5`）
+
+通信アンテナ取付台、点検カバー、計器取付枠を題材にした架空の製図を制作した。各 `1920 × 1080` の RGB PNG。線画を Blender の紙の色と経年むらに重ね、F14〜F16 の主図面の下から一部が見えるよう配置する。自作の線画で、出典素材はない。3 点は同じ Drive フォルダに保存し、Drive の SHA-256 をローカルと照合した。以前のローカル写しから復元した後は、この 3 点も同じローカルフォルダに置く。
+
+| ローカル名 | 題材 | SHA-256 | Drive |
+| --- | --- | --- | --- |
+| `s04_accessory_antenna.png` | 通信アンテナ取付台 | `97e97b3ec3dda1b7c4a9f560076cc33235fdf3dcc079545976f57b8fcc5de3c8` | [原画を開く](https://drive.google.com/file/d/1OK9oJ4itnLgzM_MD4SStUnY9izgpOnb9/view) |
+| `s04_accessory_fairing.png` | 点検カバー | `c74c89f9404ca627f1c35f7d783a44966e56d1c9131c5da2d9b912922e54814a` | [原画を開く](https://drive.google.com/file/d/1Qkzl5XAEhIkjao0wg_QfWaTaj9eMPNUq/view) |
+| `s04_accessory_instrument_mount.png` | 計器取付枠 | `68a31a44fea13f6c11b995818d8f52aad83f8d42eecf5d173007ac7cd35b6520` | [原画を開く](https://drive.google.com/file/d/1GwOYoV3k4jKuUQPeZaFTqIWZVFTrjOYr/view) |
+
+### Scene 4 で現在使用・準備中の主な素材
+
+| ファイル | 内容・状態 |
+| --- | --- |
+| `char_von_braun_v40/`（FBX＋`.fbm/`） | **研究者の現行版（`S04_CHARACTER=v40`・既定）**。ユーザーが Tripo で作成し、Blender で扱いやすいよう FBX 化してリグ（65 ボーン）を付けたもの。8K RGB と 4K Normal / Roughness / Metallic。FBX の SHA-256 は `6abaa6385fec4377d93622713c288c3a957b3c79c94350a830a52313fd5c8075`。ユーザーがアップロードした元データは [char_von_braun_v40（ユーザー提供）](https://drive.google.com/drive/folders/1ZUwUcHhsfcce2ugRGmSERkrG45wSk8lp) にもある。 |
+| `prop_drafting_pencil_v2_4k.glb` | Tripo HD v3.5 で作った鉛筆 v2（model `01a25940-aaa7-7e44-a280-27740c9ded2b`）。**軸の下側に金色の小さな突起が 4 つある不具合**があるため、刻印の指定を外して再生成し、下の v3 に差し替え済み（`qa_v40_2` 以降は使わない）。 |
+| `prop_saturn_v_lut_4k.glb` | Tripo HD v3.5 で作った F18 の赤い発射塔（LUT）（task `01a2593f-7df4-71e3-b307-56cb8e572a0d` / model `01a25942-4f2c-7a33-b128-ddee8ff0962e`、26.9 MiB、SHA-256 `4bed317f9e339c31034399b03075d6b04843a128dd5f54df7a7073af0d595757`）。赤い鉄骨・3 本のスイングアーム・質感は良好だが、実物より**ずんぐりした縦横比**。再生成した下の v2（open 版）に差し替え済み（`qa_v40_2` 以降は使わない）。 |
+| `prop_drafting_pencil_v3_4k.glb` | **鉛筆 v3（2026-12-09・採用済み。`qa_v40_2` の F15 / F16 で使用）**。Tripo HD v3.5 の text-to-model（task `01a25a87-eac4-778f-80dc-7c6e9c6ce55a` / model `01a25a89-2aee-79e9-81b6-bbe36e765e81`、10.9 MiB、SHA-256 `8106bcf693281bed2c40c3935f0a020e411bcfbb94c707ce7feeff04c66d9377`）。刻印・文字の指定を外して再生成し、連結成分 1・突起 0・軸は直線。シーンでは外形基準（2×p95 半径）で直径 8.0 mm・全長 185.0 mm に正規化した（実測。最大半径の 2 倍は 8.66 mm で突起なし）。 |
+| `prop_saturn_v_lut_v2_4k.glb` | 赤い発射塔 v2 の生成そのまま（task `01a25a88-33b1-796b-b9a1-3b5e76988af1` / model `01a25a8a-722b-737b-8e43-b2d2d8faa19d`、F18 絵コンテの切り抜きを入力にした image-to-model、32.2 MiB、SHA-256 `5e39e72c26698bd4a903d94c3ac068079f59a1131b6863ead3965c1584878481`）。細長い比率（全高/軸幅 約 8）・3 本のスイングアーム・裾広がり。格子の内側に暗灰色の内部コアがあるため、シーンでは下の open 版を使う。 |
+| `prop_saturn_v_lut_v2_open_4k.glb` | **赤い発射塔 v2 open（採用済み。`qa_v40_2` の F18 で使用）**。上の v2 から暗灰色の内部コアの三角形だけを色判定で除いた派生版（三角形 54% 削減、テクスチャ・UV は無改変、19.5 MiB、SHA-256 `239cd978e3bed5e4fcc43f8da84e859e2cd4fc5d5e2f7a6a59205f62459ddb2d`）。F18 のように格子越しに空が透ける。シーンでは全高 120.0 m に正規化し、アームの高さ比 `0.3688 / 0.5549 / 0.7397`（絵コンテ `0.369 / 0.553 / 0.741`）でロケット側（+X）へ向け、金属度は `0.22`（Tripo の元は定数 1.0 前後）に下げている。 |
+| `prop_drafting_compass_4k.glb` | **製図用コンパス（2026-12-10・小物班。`qa_v40_3` で組み込み済み）**。Tripo HD v3.5 の text-to-model（task `01a25db8-56e8-7c3d-8fd5-372dfc91f0db` / model `01a25db9-cfde-75d1-a525-82ac2ed4e151`、ライセンスは Tripo 利用規約準拠）。12.0 MiB、SHA-256 `dbe355e0a5c862cf48c33c408f6a8021c5f11c0cd5e1369d1f4c5dc9610b19d1`。実寸 **150.0 × 82.4 × 25.9 mm**（長さ × 開き幅 × 高さ）。机に横たえた姿勢で、蝶番が −X・針先が +X（接地面の傾き 0.96°）。連結成分 2（本体と 7.5 mm のナット）、238,574 三角形。`s04_workshop.py` の Forma 製簡易コンパス（`(-0.64, 0.28)`）を**置き換えた**（`S04_FORMA_ASSETS` から外し、Tripo 版を `(-0.635, 0.235)`・yaw `18°` に置く。`s04_drafting_compass.glb` のファイルは残してある）。 |
+| `prop_set_squares_4k.glb` | **三角定規 2 枚（大小重ね・同上）**。Tripo HD v3.5（task `01a25db8-53da-77d1-b484-0d4904f83ecc` / model `01a25dbb-237a-7b67-858b-8f3ecc1b431d`）。11.3 MiB、SHA-256 `0781821bdb51037b66d7a1bc246fb49d1750302c42ec03ade675c76420549be6`。実寸 **250.0 × 130.4 × 6.2 mm**（大 250.0 × 128.5 mm の上に小 92.8 × 68.8 mm が重なる。板厚は各 3 mm）。派生: 元の厚み 12.1 mm を 3 mm に潰して水平に寝かせた。連結成分 2、240,624 三角形（退化三角形 4 を除去）。**質感は合板・OSB 風で、透明なプラスチックの定規には見えない**。シーンでは 0.88 倍（長辺 220 mm）で使い、薄い着色アクリルの専用マテリアル（粗さ `0.04`・IOR `1.49`・透過 `1.0`、大はわずかに緑・小はわずかに琥珀）に差し替えている（`qa_v40_3`）。 |
+| `prop_protractor_4k.glb` | **真鍮の分度器（同上）**。Tripo HD v3.5（task `01a25db8-50e2-71d8-91de-c35ff4933cd1` / model `01a25db9-d64b-7d76-ab33-2afb4e38c7f4`）。13.0 MiB、SHA-256 `11e8a3c3bb2192ddcb03cf2b10998671a7cf985be09ce78db1675b5d674aa05a`。実寸 **150.0 × 127.0 × 3.5 mm**（半円の弧が +Z、底辺が −Z、水平に置く）。派生: 元の厚み 12.6 mm を 3.5 mm に潰した（×0.278）。連結成分 1、239,626 三角形。表面は金箔を貼ったように細かく波打つ（中景・遠景なら問題ない）。 |
+| `prop_technical_pen_4k.glb` | **製図ペン（同上）**。Tripo HD v3.5（task `01a25db8-4570-7587-9c0d-5401798228e3` / model `01a25db9-865c-7621-ab93-72cf73d5ecf9`）。9.7 MiB、SHA-256 `277865e27793ec11704aad756310fda97c19399ca1f29b10c0f1e16d0e6241ce`。実寸 **140.0 × 14.1 × 13.6 mm**（横倒し、ペン先が +X、クリップが +Z）。連結成分 1、199,290 三角形。「クリップなし」の指定に反してクリップが付いたが、採用に支障はない。 |
+| `prop_ink_bottle_4k.glb` | **インク瓶（同上）**。Tripo HD v3.5（task `01a25db8-3f3e-70ad-adbd-5aecf3c5c680` / model `01a25dba-c50d-782b-b0fb-d64511968823`）。9.6 MiB、SHA-256 `5578a0b082da78a635ca4da11a64273ab054409663add986755007f449c59e77`。実寸 **37.7 × 44.5 × 62.0 mm**（立てて置く）。連結成分 1、198,598 三角形。黒い光沢の瓶で、寄ると表面が皺のあるフォイル状に見える（中景・遠景なら問題ない）。 |
+| `prop_round_spectacles_4k.glb` | **丸眼鏡（同上）**。Poly Haven `round_spectacles`（Sean Buckley、**CC0 1.0**、<https://polyhaven.com/a/round_spectacles>、4K glTF）の派生版。19.7 MiB、SHA-256 `9432cadb24f84f21a1609a25de2b36ec8b73be62f7b9d96d8030d085b29bc3bc`。実寸 **157.8 × 149.0 × 46.3 mm**（幅 × 奥行き（つる込み）× 高さ。yaw 0 でレンズ面が +Z、つるが +Y 側へ延びる）。派生: 元のレンズは煙色で黒く潰れるため、レンズの BaseColor テクスチャの複製を外し、無色透明（`KHR_materials_transmission` = 1、粗さ 0.03、金属度 0）にして、接地・中心合わせした。連結成分 15、11,810 三角形。 |
+| `prop_magnifying_glass_4k.glb` | **虫眼鏡（同上）**。Poly Haven `magnifying_glass_01`（Nazar Borodavka、**CC0 1.0**、<https://polyhaven.com/a/magnifying_glass_01>、4K glTF）の派生版。4.0 MiB、SHA-256 `7263a56b88c017774990b8772961d9e7d202d6a3a5e156e0aad693fb6f226d9f`。実寸 **271.6 × 132.1 × 26.7 mm**（柄が −X、レンズが +X、水平に寝かせた）。派生: 机に寝かせて接地・中心合わせした。連結成分 3、7,240 三角形、レンズは `KHR_materials_transmission`。 |
+| `prop_pencil_cup_2k.glb` | **ペン立て（ペン・鉛筆 4 本入り）と消しゴム（同上）**。Poly Haven `stationery_supplies`（Mateusz Sadek、**CC0 1.0**、<https://polyhaven.com/a/stationery_supplies>、**2K** glTF のため `_2k`）から、カップ 1 点・ペンと鉛筆 4 本（傾けて挿す）・消しゴム 1 個だけを取り出して再構成した派生版。6.9 MiB、SHA-256 `d0ba3d40c8e3d7bf4d8a4a6c9f68656d42b0a0f26f14628e571aa373510b27bd`。実寸 **147.4 × 96.2 × 201.6 mm**（高さはペンの先まで）。**カップの軸は外形の中心から −31.9 mm（X）・−6.3 mm（Z）ずれている**（消しゴムが +X・+Z 側）。連結成分 14、2,881 三角形。 |
+| `prop_drafting_pencil_4k.glb` / `prop_vintage_mug_4k.glb` / `prop_shelf_books_row_4k.glb` / `prop_vab_complex_4k.glb` | Scene 4 の小物と VAB の 4K 版（`qa_v40_1` で使用。`qa_v40_2` 以降、鉛筆は上の v3 に替わり、マグ・本・VAB は引き続き使う）。 |
+| `char_von_braun_4k.glb` / `char_von_braun_v35_4k.glb` | 研究者の旧版。参照用に残している。 |
+
+**机の小物 8 点（上の表の `prop_drafting_compass_4k.glb` から `prop_pencil_cup_2k.glb` まで・2026-12-10・小物班）の共通事項**
+
+- **共通の姿勢と寸法**: glTF の Y-up・メートル単位で実寸を焼き込み済み。原点は外形（バウンディングボックス）の XZ の中心で、底面が `y = 0`（机の面に置けばそのまま接地する）。長辺は +X、yaw 0 の正面（カメラ側）は +Z で、Blender へ読み込むと −Y を向く。ファイル名の `_4k` / `_2k` はテクスチャ解像度。`qa_v40_3` で `spec.py` の `TRIPO_ASSETS` に 8 キー（`desk_compass_4k`・`desk_set_squares_4k`・`desk_protractor_4k`・`desk_technical_pen_4k`・`desk_ink_bottle_4k`・`desk_round_spectacles_4k`・`desk_magnifying_glass_4k`・`desk_pencil_cup_2k`）を登録し、Colab 用のファイル一覧（`run_s04_stills_colab.sh`・`run_scene_colab_cli.sh`）にも追加して組み込み済み。配置は `s04_workshop.py` の `DESK_PROPS`。配置案と組み込みの結果は [Scene 4 再開ガイド](scene4_handoff.md#机の小物-8-点の素材と配置案2026-12-10小物班-qa_v40_3-で組み込み済み) と [検証記録 §11-2 (4)](v4-qa/s04_workshop_to_pad/review.md#4-机の小物-8-点の組み込み) にある。
+- **Tripo 5 点の作り方**: HD v3.5 の text-to-model（texture / PBR / delight、detailed 4K）。MCP が `model_url` を返さなくなったため、`tripo_export_model`（glb・4096）→ `tripo_get_model_task` → `tripo_get_model_export` で取得した。書き出しは meshopt 圧縮なので `npx -y @gltf-transform/cli dequantize` で展開し、実寸化・接地・中心合わせ・テクスチャ名の整理（`<ファイル名>_basecolor / _normal / _rm`）を行った。書き出し直後（meshopt 圧縮のまま）の SHA-256: コンパス `8a6e12b1…`、三角定規 `772b5ea5…`、分度器 `3415d466…`、製図ペン `9449876b…`、インク瓶 `31f16a88…`（完全な値は `.previs_colab_dist/s04-asset-previews/props_manifest.json`）。書き出しのダウンロード URL は 24 時間で失効する。Tripo の消費クレジットは MCP から取得できず不明（text-to-model 6 回＋書き出し 6 回）。
+- **改変の記録**: 三角定規・分度器は厚みを実物相当まで潰した（派生）。Poly Haven の 3 点は CC0 で表示義務はないが、出典と改変（眼鏡のレンズ無色化、虫眼鏡の寝かせ、ペン立ての再構成）を [Scene 4 検証記録 §6](v4-qa/s04_workshop_to_pad/review.md#6-外部素材の出典ライセンス改変内容クリーン版クレジット集約用) にも記した。派生の手順は `.previs_colab_dist/s04-asset-previews/props_tools/derive_props.mjs`（Node と `@gltf-transform`）、元データ（Tripo の書き出しと Poly Haven の glTF 一式、約 65 MB）は同 `props_src/` にある（いずれも Git 管理外）。
+- **不採用**: Tripo の雲形定規（task `01a25db8-4241-7978-8f53-06e41a828a52` / model `01a25db9-ade1-70c2-9450-150a47f54fc5`）は、穴あきの U 字の平らな象牙色の板で雲形定規に見えないため採用しなかった。Poly Haven の `seadogs_compass`（CC0）は、Forma 製の真鍮コンパス箱の置き換え候補として未作成。
+- **検証**: gltf-validator でエラー 0（警告は Tripo 原本と同じ `MESH_PRIMITIVE_GENERATED_TANGENT_SPACE` のみ）、`shasum -a 256 -c docs/opening-previs/tripo_blender.sha256` で 63 件すべて OK。プレビュー画像は `.previs_colab_dist/s04-asset-previews/props_*.png`（8 点の 4 面図、実寸比較、F14 / F15 / F16 への配置合成、上面の配置図）。Blender（Cycles）への読み込みと描画は `qa_v40_3` で実施済み（Colab L4。結果は検証記録 §11。この項の検証自体は three.js での確認まで）。
+
+## 動画とモデルの保管先
+
+| 内容 | 保管状況と用途 |
+| --- | --- |
+| Scene 2 完成動画（92.7 MiB） | Google Drive に保管済み。1080p・24fps・26.5 秒・636 コマ。[Drive で再生](https://drive.google.com/file/d/13xR13_L9vwor8ep1e_d2rKfKjqlPPGL5/view?usp=drivesdk) |
+| 共通モデル ZIP（155.2 MiB） | Google Drive に保管済み。AURORA、狩人、アポロ系、Scene 3 以降の土台を含む 32 ファイル。[tripo_v4_assets.zip](https://drive.google.com/file/d/1EamOCoephe8_kqovzyJ7HRkCkylBawxf/view?usp=drivesdk) |
+| Scene 2 追加モデル ZIP（60.0 MiB） | [dear_mars_op_v4_scene2_models.zip](https://drive.google.com/file/d/1c8NECgK_4BAnsWi1aKWppLESGirUgbFF/view)。採用マンモス、アカシア2種、砂岩地形の4ファイル。2026-12-18 に ZIP と各 GLB の SHA-256 を照合済み。 |
+| Scene 3 完成動画（21.4 MiB） | Google Drive に保管済み。1080p・24fps・14.0 秒・固有 336 コマ・クリーン版（SHA-256: `df7b3d83166c261ad562e04549fbc525b9540f5981d0e95463f711a890fb203f`）。[Drive で再生](https://drive.google.com/file/d/1mSGffK7YmDaDrYrTg6KGWJx4MOvWy1H9/view?usp=drivesdk) |
+| Scene 4 研究者 4K PBR モデル（19.9 MiB） | `char_von_braun_4k.glb`。従来 2K 版のジオメトリ・UV・78 ボーン・法線を無改変保持し BaseColor/ORM を 4K 化（SHA-256: `4925f26b7bacda640a5f93bcc15ec5c00f5c78053a593a56c288fe484f6ce4c4`）。ローカル `tools/previs_onecut/assets/tripo_blender/` で作成・Scene 4 試写採用・Opus 5.5 `PASS` 済み。[Drive の保存先](https://drive.google.com/file/d/10j0MnQbSSIWEmPgjA_z39u89559hygfe/view) |
+| **旧 v40_6 Scene 4 完成動画（履歴・91.2 MiB）** | `1920×1080`・24fps・18 秒・固有 432 コマ。SHA-256 `c2c5d7f29135c62a36324ec0011867117f3d7abf542a8d2f25a6c2613a1aff90`。 [Drive で再生](https://drive.google.com/file/d/1eF4XwE_jQJi-xPr9r1bjD2KeKiUpxivl/view?usp=drivesdk) ／ [マスターの検証記録](v4-qa/s04_workshop_to_pad/review.md#15-7-採用マスターの検品と保管) |
+| **Scene 4 の承認済み試写（`qa_v40_6`）** | `1280×720`・`12fps`・`18.00 秒`・`216` 固有コマ。SHA-256 `2bbc42dd07d75f7fdb86ef8e65d86e34c95da653b71f5a59a06e87bce42d1243`。 [Drive で再生](https://drive.google.com/file/d/1rMJXBI-mMSxJiNkmFaKoGDWIwX0tSwLP/view?usp=drivesdk) |
+| **Scene 4 の検証資料（`qa_v40_6`）** | 静止画 15 枚・補助ボード 13 点・計測 JSON 4 点。SHA-256 `1a6d2652318fca0336be9aa7a053acbb58a5a2c873c76fe9b79d12479359ce2e`。 [Drive の ZIP](https://drive.google.com/file/d/1-wencDA-DulRyvZvjGqHi5CYwtVQ_mvj/view?usp=drivesdk) ／ [検証記録](v4-qa/s04_workshop_to_pad/review.md) |
+| **旧 v40_6 マスター制作コード（履歴）** | `35385c3` の制作コード ZIP（77 件）。SHA-256 `b391b460542cc517e38e11c8ce510f1e9701f0b13a1d376a7a68770f0572a05d`。 [Drive の ZIP](https://drive.google.com/file/d/1gPkkJ1T4PjFGXeJ5Ib0j9bdofkgIG1mw/view?usp=drivesdk) |
+| **旧 v40_6 マスター検証・再制作資料（履歴）** | 1080p の代表コマ・比較ボード・計測・終端カメラ、差分パッチを収録。SHA-256 `bc8a1965543239d0bb09b3bbb5ef71016ba0814e3b8fd3e2523da7ce00e40115`。 [Drive の ZIP](https://drive.google.com/file/d/113AqeP5YJTJEOmFqpxqkukU-V4uU-XVE/view?usp=drivesdk) |
+| Scene 4 の過去の試写（5.5 MiB） | `dear_mars_scene4_720p_12fps_previs.mp4`。720p・12fps・18.0 秒・固有 216 コマ・クリーン版（SHA-256: `3b2dd6823f5adbdd5d66e9acb7c117d0b11aa8054a3c248318e3ae0db4a6629d`）。ローカル `.previs_colab_dist/worktrees/dear-mars-scene4/.previs_colab_dist/s04-previs/` に保管。 |
+| Scene 5 先行 4K PBR モデル 3 体（計 72.7 MiB） | `prop_f1_engine_bell_4k.glb`（25.0 MiB / SHA-256: `4959139d...`）、`char_astronaut_apollo_female_4k.glb`（24.8 MiB / SHA-256: `3eb83949...`）、`char_astronaut_apollo_male_4k.glb`（22.9 MiB / SHA-256: `8b2b643c...`）。従来 2K 版のジオメトリ・UV・法線・78 ボーンを無改変保持し 4K BaseColor/ORM へ差し替え済み（ローカル `tools/previs_onecut/assets/tripo_blender/`）。正規フォルダに同一SHAの復元用個体を保存済み（上の Scene 5 再開ガイド参照）。 |
+
+### Scene 2 追加モデルの復元（2026-12-18）
+
+Scene 3 制作時の `s03_mammoth.zip` と `s03_glbs_b.zip` から採用 GLB を回収した。元の更新日時を保持し、パス順に DEFLATE レベル6で再梱包した。個別の取得先と SHA-256 は [モデル台帳](../assets/models.yaml) を参照。
+
+| Tripo の素材 | task_id | model_id |
+| --- | --- | --- |
+| アカシア A | `01a2356f-ba61-7850-b23c-f14573bdbeab` | `01a23572-0e9a-7b0e-b7ce-5a405d5c5842` |
+| アカシア B | `01a23572-3ebe-77e9-a06a-0549088d27b7` | `01a23574-7a4f-754d-9c90-d7862162e1c7` |
+| 砂岩 | `01a23c58-06e8-715e-871a-7dd8b3661d0e` | `01a23c5b-7723-7712-9f56-4ce4c2e0f58a` |
+| マンモス原型 | `01a23f2f-b718-7af4-9061-08e04722e51b` | `01a23f33-c4dd-7569-9559-383a28f9a080` |
+| マンモス四足リグ | `01a23f36-7ba5-7ee3-a87f-73d88106784c` | `01a23f38-4477-77b1-9a0e-e93ef088a578` |
+
+Tripo Studio で5件の成功履歴を確認した。既存エクスポートは0件。アカシアは原型を glTF-Transform と Meshoptimizer で簡略化し、A・B とも採用版のハッシュを再現した。砂岩の簡略化、マンモスの四足リグに対する簡略化と足裏・牙の加工は再実行していない。映像制作には復元済みの GLB を使う。
+
+Scene 2 の追加モデル ZIP の SHA-256 は `c1f300f94a36d7562ba65b7470987f800e784144a8cb8af18c4b291df8b4b5e4`。採用マンモスのファイルは `tools/previs_onecut/assets/s02_mammoth/char_mammoth_s02_anatomical.glb` に展開する。モーションクリップは同じ場所に Git で収録済み。
+
+Scene 2 の最終フレーム、キーフレームと絵コンテ比較は [検品資料](v4-qa/s02_mars_sun_savanna/) に掲載。素材の利用条件と改変は [クレジット資料](v4-qa/s02_mars_sun_savanna/stills-review-relight/scene2_stills_sources.md) を参照。
+
+Scene 3 の最終フレーム、キーフレーム、絵コンテ比較、Opus 5.5 検証結果、外部素材クレジット、および Scene 4 研究者 4K PBR の比較資料は [Scene 3 検証記録](v4-qa/s03_hunt_moon_sea/review.md) に掲載。Scene 3 のコード ZIP 生成は `python3 tools/previs_onecut/v4/colab_bundle_v4.py code --scene s03_hunt_moon_sea` を使用する。
+
+## 新しい作業場所で復元する
+
+リポジトリのルートで実行する。以下は両 ZIP の保存先が `~/Downloads` の場合。共通 ZIP の中は `tripo_blender/`、追加 ZIP の中はリポジトリからの相対パスで始まる。
+
+```bash
+unzip -n ~/Downloads/tripo_v4_assets.zip -d tools/previs_onecut/assets
+echo 'c1f300f94a36d7562ba65b7470987f800e784144a8cb8af18c4b291df8b4b5e4  dear_mars_op_v4_scene2_models.zip' | (cd ~/Downloads && shasum -a 256 -c -) &&
+  unzip -n ~/Downloads/dear_mars_op_v4_scene2_models.zip -d .
+shasum -a 256 -c docs/opening-previs/render-inputs-v4.sha256
+```
+
+Scene 1 や Scene 3 の現行コードで着手する場合は共通モデル ZIP で始められる。Scene 3 の冒頭で Scene 2 の採用モデルを引き継ぐときは追加 ZIP も復元する。既存ファイルのチェックサムが異なる場合は、その作業版を保全してから採用版に揃える。
+
+レンダー用のコード ZIP は作業ツリーから作り直す。Scene 2 のコード ZIP には追加モデルのうち採用マンモスと Git 管理の対応クリップが入り、残りのモデルはシーン別ハーネスが梱包する。
+
+```bash
+python3 tools/previs_onecut/v4/colab_bundle_v4.py code --scene s02_mars_sun_savanna
+```
+
+全資産が揃った状態を確認する場合は `python3 tools/previs_onecut/v4/colab_bundle_v4.py preflight`。通し付きの引き渡し用 ZIP やバイナリパッチは、その版の記録または Git の差分から作成できる。レンダー途中の出力、試作動画、Colab の作業ファイルとキャッシュは生成物として扱う。
+
+## Scene 4 人物（MPFB 2.0.18 + MakeHuman CC0）※ 不採用
+
+> 2026-12-09 時点で MPFB 版は**ユーザーが不採用と判断**しており、既定は `S04_CHARACTER=v40`（上の表）。以下は記録として残している。
+
+`S04_CHARACTER=mpfb` では、Tripo の人物ではなく MPFB 2.0.18 を Blender 4.5 ヘッドレスで使って人物を生成する。
+`tools/previs_onecut/colab/bootstrap_mpfb.sh` が MPFB 本体、MakeHuman の CC0 アセット、skins02 を SHA-256 固定で
+`/content/v4_env_cache/mpfb` に取得する（URL と SHA-256 は同スクリプト冒頭にある）。`run_scene_colab_cli.sh` が自動実行する。
+クレジット: MPFB (MakeHuman Community)、MakeHuman system assets (CC0)。`S04_CHARACTER=tripo` で従来の Tripo 人物に戻せる。
+
+## 2026-12-15 Scene 5 追加素材
+
+[受け渡し](https://drive.google.com/drive/folders/1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt) の FBX 21点と JPEG 103点（計482,783,222 bytes）を保持。[原本一覧](s05-tripo/sources.tsv) にパス・ID・容量・画素数・SHA-256、[変換一覧](s05-tripo/models.json) に Blender 座標での境界・寸法・原点・回転・面数・UV層・カスタム法線・材質・画像接続と GLB の容量・SHA-256 を記録した。
+[モデル比較ボード](https://drive.google.com/file/d/1AISyujf-EN-LPLdNNcN_mnE3tn0E3yO5/view) は各素材を斜め前後から撮影。旧版の男女・ベルも比較用に収録。
+
+Blender 5.0.1 の FBX インポート後、外部画像の解決を確認し、glTF 2.0 GLB に出力。色・法線・金属度と粗さの合成画像を内蔵し、全メッシュの NORMAL と TEXCOORD_0 を検査した。寸法は正規化単位。正本は [Drive](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7) と tools/previs_onecut/assets/tripo_blender/ の s05_*.glb。既存66件を維持。追加男女は単一メッシュの立像。rocket_engines_f1 は下端の頂点を投影して5開口を確認した一体型で、配置は1個とする。
+
+Drive 正本の新規21件を再取得して SHA-256 一致。既存分を含む87件で shasum -a 256 -c docs/opening-previs/tripo_blender.sha256 に成功。Drive の相対パス版台帳と確認ボードも読み戻し一致。この旧試写の時点では未承認。現行 Step A の構図承認は [r100 検証](v4-qa/s05_step_a/review.md) を参照。
+
+### Scene 5 Step A 追加素材（Tripo Max 8K FBX & 衛星地球画像・2026-12-16）
+
+|素材|パス|作者・原典URL|ライセンス・変更|SHA-256|
+|---|---|---|---|---|
+|サターンV本体（HD v3.5 25万ポリゴン・8K PBR・4工程レビュー済）|`tools/previs_onecut/assets/tripo_blender/s05_saturn_v_full_8k.fbx`|Tripo Max HD v3.5 (`model_id: 01a27d58-0efc-7b4d-8683-affa3df0adc1`)|自家生成・8K内蔵FBX（`fbx_preset=blender`）|`d283c9c89b630e2941b299c24e53ec10cb27bc5ec46591581326c21179fe6ae6`|
+|サターンV 第1段分離（30万ポリゴン・8K PBR）|`tools/previs_onecut/assets/tripo_blender/s05_saturn_v_stage1_spent_8k.fbx`|Tripo Max HD v3.5 (`model_id: 01a27bd6-0629-7ee7-b118-2c4246cd9916`)|自家生成・8K内蔵FBX（`fbx_preset=blender`）|`bfbd9fb0568061851c6d38b4b78b8be3eddedd06919a23a2474714145bc8dbb8`|
+|ケープカナベラル衛星写真（2176×3416）|`tools/previs_onecut/assets/s05_earth_sat/cape_canaveral_sat.jpg`|NASA/GSFC/METI/ERSDAC/JAROS & U.S./Japan ASTER Science Team (`https://commons.wikimedia.org/wiki/File:John_F._Kennedy_Space_Center.jpg`)|Public Domain（無改変）|`6251e6c570563e83d63cb8fc415b2e77847317a64e2082ef7845a94de0e0bbfd`|
+|地球 8K 地表マップ（8192×4096）|`tools/previs_onecut/assets/s05_earth_sat/earth_day_8k.jpg`|Solar System Scope / NASA Blue Marble (`https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_earth_daymap.jpg`)|CC BY 4.0（無改変）|`88ab060b6e7d241cfc590c69f528fab2b3247b738d40124cb590999a6fe44abc`|
+|地球 8K 雲マップ（8192×4096）|`tools/previs_onecut/assets/s05_earth_sat/earth_clouds_8k.jpg`|Solar System Scope / NASA (`https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_earth_clouds.jpg`)|CC BY 4.0（無改変）|`c792eca228989d36ebb45d3ea6ff1198be5e21a25d70d2fbcb2124ffd14ba7f5`|
+|発射場 瓦礫・砂利バンク（30万ポリゴン・8K PBR・4工程レビュー済）|`tools/previs_onecut/assets/tripo_blender/s05_pad_rubble_gravel_8k.fbx`|Tripo Max HD v3.5|自家生成・8K内蔵FBX（`fbx_preset=blender`）|`fd237cdbc62d3dfd61c78e30567582a94d087703c9b13ebc2e5e2311eb6b4b13`|
+|発射場 ケーブル付きコンクリート障壁（30万ポリゴン・8K PBR・4工程レビュー済）|`tools/previs_onecut/assets/tripo_blender/s05_pad_barrier_cables_8k.fbx`|Tripo Max HD v3.5|自家生成・8K内蔵FBX（`fbx_preset=blender`）|`cbfd19c2feeac308a874109e389ce3f3d39de2a4d30accb052a3e7582b6821a6`|
+|発射場 極低温配管・タンクスキッド（30万ポリゴン・8K PBR・4工程レビュー済）|`tools/previs_onecut/assets/tripo_blender/s05_pad_equipment_pipes_8k.fbx`|Tripo Max HD v3.5|自家生成・8K内蔵FBX（`fbx_preset=blender`）|`0b43b3d03a1400083a036803a3cdea213f6039190d9673cb9a4afc176728f668`|
+|発射場 コンクリートエプロン 4K PBR アルベド|`tools/previs_onecut/assets/s05_earth_sat/launchpad_concrete_apron_4k.jpg`|Nano Banana (`image-generator`)|自家生成（シームレス4K）|`0de9fecbf9af42a5c70959b66d713859deeee473a354383a0facfb27aa20897e`|
+|発射場 砂利路肩 4K PBR アルベド|`tools/previs_onecut/assets/s05_earth_sat/launchpad_gravel_shoulder_4k.jpg`|Nano Banana (`image-generator`)|自家生成（シームレス4K）|`fb2e80291a29b818af6380000f3142705573448f61641cb4cfc663a93aa17911`|

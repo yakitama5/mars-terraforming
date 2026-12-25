@@ -1,0 +1,7 @@
+{
+  "file": "tools/previs_onecut/assets/tripo_blender/char_von_braun_4k.glb",
+  "size_bytes": 20853888,
+  "sha256": "4925f26b7bacda640a5f93bcc15ec5c00f5c78053a593a56c288fe484f6ce4c4",
+  "expected_scene3_approved_sha256": "4925f26b7bacda640a5f93bcc15ec5c00f5c78053a593a56c288fe484f6ce4c4",
+  "matches_scene3_approved": true
+}

@@ -1,0 +1,3 @@
+outer = extrude2d([(-0.48,-0.30),(0.48,-0.30),(0.0,0.45)], -0.04, 0.04)
+inner = extrude2d([(-0.37,-0.24),(0.37,-0.24),(0.0,0.35)], -0.10, 0.10)
+window = outer | cut(inner) | mat("cabin_frame", color=(0.21,0.23,0.25), metallic=0.65, roughness=0.35)

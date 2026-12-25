@@ -1,0 +1,38 @@
+{
+  "legacy_2k": {
+    "file_sha256": "4cdb338a9c1517d353dad7f26224abbed2c52a08350ac0869f7b00a8e8d0c3ac",
+    "POSITION_bv_sha256": "55bfa556b277aeefa51cd4c312da583368cc7172343846c685278001cd93efa5",
+    "NORMAL_bv_sha256": "55bfa556b277aeefa51cd4c312da583368cc7172343846c685278001cd93efa5",
+    "TEXCOORD_0_bv_sha256": "55bfa556b277aeefa51cd4c312da583368cc7172343846c685278001cd93efa5",
+    "JOINTS_0_bv_sha256": "55bfa556b277aeefa51cd4c312da583368cc7172343846c685278001cd93efa5",
+    "WEIGHTS_0_bv_sha256": "55bfa556b277aeefa51cd4c312da583368cc7172343846c685278001cd93efa5",
+    "INDICES_bv_sha256": "d491436f8edf54cedef16cd7a993bc4fd9d86d7f3555f861dce0f06b812a785e",
+    "NormalMap_bv_sha256": "77c1d631b20cc922cbee527fbd80a967de54e8824a74bcd784f9019b0caf9d83"
+  },
+  "new_4k": {
+    "file_sha256": "4925f26b7bacda640a5f93bcc15ec5c00f5c78053a593a56c288fe484f6ce4c4",
+    "POSITION_bv_sha256": "55bfa556b277aeefa51cd4c312da583368cc7172343846c685278001cd93efa5",
+    "NORMAL_bv_sha256": "55bfa556b277aeefa51cd4c312da583368cc7172343846c685278001cd93efa5",
+    "TEXCOORD_0_bv_sha256": "55bfa556b277aeefa51cd4c312da583368cc7172343846c685278001cd93efa5",
+    "JOINTS_0_bv_sha256": "55bfa556b277aeefa51cd4c312da583368cc7172343846c685278001cd93efa5",
+    "WEIGHTS_0_bv_sha256": "55bfa556b277aeefa51cd4c312da583368cc7172343846c685278001cd93efa5",
+    "INDICES_bv_sha256": "d491436f8edf54cedef16cd7a993bc4fd9d86d7f3555f861dce0f06b812a785e",
+    "NormalMap_bv_sha256": "77c1d631b20cc922cbee527fbd80a967de54e8824a74bcd784f9019b0caf9d83"
+  },
+  "exact_binary_matches": {
+    "POSITION_bv_sha256": true,
+    "NORMAL_bv_sha256": true,
+    "TEXCOORD_0_bv_sha256": true,
+    "JOINTS_0_bv_sha256": true,
+    "WEIGHTS_0_bv_sha256": true,
+    "INDICES_bv_sha256": true,
+    "NormalMap_bv_sha256": true
+  },
+  "gltf_json_equality": {
+    "accessors_identical": true,
+    "meshes_identical": true,
+    "skins_identical": true,
+    "nodes_identical": true,
+    "note_interleaved_bufferview": "POSITION/NORMAL/TEXCOORD_0/JOINTS_0/WEIGHTS_0 share one interleaved bufferView (55bfa556...); combined with accessors_identical=true, every vertex attribute and UV definition is bit-for-bit identical."
+  }
+}

@@ -1,8 +1,6 @@
 name: GitHub Pages (main + develop)
 
 on:
-  push:
-    branches: [main, develop]
   workflow_dispatch:
 
 permissions:

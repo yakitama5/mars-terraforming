@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dear Mars — Tripo Pro 3D Model Viewer</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+    h1 { font-size: 15px; font-weight: 600; color: #f0c674; margin-right: 4px; }
+    .wave-bar {
+      display: flex;
+      gap: 4px;
+      padding-right: 8px;
+      border-right: 1px solid #30363d;
+    }
+    button {
+      background: #21262d;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover { background: #30363d; }
+    button.active { background: #1f6feb; border-color: #58a6ff; color: #fff; font-weight: 600; }
+    button.wave-active { background: #8957e5; border-color: #bc8cff; color: #fff; font-weight: 600; }
+    button.on { background: #238636; border-color: #3fb950; color: #fff; font-weight: 600; }
+    .controls { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    #animBar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 16px;
+      background: #121720;
+      border-bottom: 1px solid #30363d;
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+    #animBar.visible { display: flex; }
+    #animBar label { display: flex; align-items: center; gap: 6px; color: #c9d1d9; }
+    #stage { flex: 1; position: relative; }
+    #status {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(22, 27, 34, 0.92);
+      border: 1px solid #30363d;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #f0c674;
+      z-index: 5;
+      white-space: nowrap;
+    }
+    .hint {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(22, 27, 34, 0.85);
+      border: 1px solid #30363d;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #c9d1d9;
+      pointer-events: none;
+    }
+    #qaOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #0d1117;
+      z-index: 100;
+      padding: 10px;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 8px;
+    }
+    #qaOverlay.active { display: grid; }
+    .qa-cell {
+      position: relative;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #111620;
+    }
+    .qa-cell img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .qa-label {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      background: rgba(0,0,0,0.72);
+      color: #7ee787;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Dear Mars 3D Viewer</h1>
+    <div id="waveBar" class="wave-bar"></div>
+    <div id="tabs" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+    <div class="controls">
+      <button id="toggleBg">背景（暗/明）</button>
+      <button id="toggleRotate">自動回転</button>
+      <button id="resetCam">リセット</button>
+    </div>
+  </header>
+  <div id="animBar">
+    <strong style="color:#7ee787;">アニメーション:</strong>
+    <span id="clipLabel">-</span>
+    <button id="togglePlay" class="on">再生中（クリックで一時停止）</button>
+    <button id="toggleSkeleton">骨格（ボーン）表示 OFF</button>
+    <label>速度 <input id="speedSlider" type="range" min="0.2" max="2.0" step="0.1" value="1.0" /><span id="speedVal">1.0x</span></label>
+  </div>
+  <div id="stage">
+    <div id="status">モデル読込中...</div>
+    <div class="hint">左ドラッグ: 360°回転 ／ スクロール: ズーム ／ 右ドラッグ: 平行移動</div>
+  </div>
+  <div id="qaOverlay"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const qaMode = params.get('qa');
+    const startWave = params.get('wave') || 'wave3';
+    const startIdx = params.has('model') ? parseInt(params.get('model'), 10) : 0;
+
+    const waves = {
+      wave1: {
+        title: "Wave 1（サバンナ＆AURORA）",
+        models: [
+          { label: "AURORA 36m", src: "wave1/ship_aurora_36m.glb", autoRotate: true },
+          {
+            label: "マンモス（OP疾走）",
+            src: "wave1/char_mammoth_rigged_fixed.glb",
+            animSrc: "wave1/char_mammoth_run_clip.glb",
+            autoRotate: false,
+            qaFront: "x"
+          },
+          {
+            label: "狩人A（走り）",
+            src: "wave1/char_hunter_a_rigged.glb",
+            animSrc: "wave1/char_hunter_run_inplace.glb",
+            autoRotate: false,
+            qaFront: "x"
+          },
+          {
+            label: "狩人B（走り）",
+            src: "wave1/char_hunter_b_rigged.glb",
+            animSrc: "wave1/char_hunter_b_run_inplace.glb",
+            autoRotate: false,
+            qaFront: "x"
+          },
+          {
+            label: "狩人C（走り）",
+            src: "wave1/char_hunter_c_rigged.glb",
+            animSrc: "wave1/char_hunter_c_run_inplace.glb",
+            autoRotate: false,
+            qaFront: "x"
+          },
+          { label: "アカシアA", src: "wave1/env_savanna_acacia_a.glb", autoRotate: true },
+          { label: "アカシアB", src: "wave1/env_savanna_acacia_b.glb", autoRotate: true },
+        ],
+      },
+      wave2: {
+        title: "Wave 2（書斎＆発射台）",
+        models: [
+          { label: "設計者（78ボーン）", src: "wave2/char_von_braun_rigged.glb", autoRotate: true },
+          { label: "サターンV模型", src: "wave2/prop_model_rocket_3_saturn_v.glb", autoRotate: true },
+          { label: "F-1エンジンベル", src: "wave2/prop_f1_engine_bell.glb", autoRotate: true },
+          { label: "バンカーズランプ", src: "wave2/prop_bankers_lamp.glb", autoRotate: true },
+          { label: "ロケット1（小）", src: "wave2/prop_model_rocket_1.glb", autoRotate: true },
+          { label: "ロケット2（中）", src: "wave2/prop_model_rocket_2.glb", autoRotate: true },
+          { label: "書斎チェア", src: "wave2/prop_workshop_chair.glb", autoRotate: true },
+          { label: "革装本2冊", src: "wave2/prop_workshop_books.glb", autoRotate: true },
+          { label: "発射台クランプ", src: "wave2/prop_holddown_clamp.glb", autoRotate: true },
+          { label: "アポロ操縦席", src: "wave2/prop_apollo_cockpit_chair.glb", autoRotate: true },
+        ],
+      },
+      wave3: {
+        title: "Wave 3（宇宙船＆宇宙飛行士）",
+        models: [
+          { label: "アポロCSM", src: "wave3/ship_apollo_csm.glb", autoRotate: true },
+          { label: "月着陸船LM", src: "wave3/ship_apollo_lm.glb", autoRotate: true },
+          { label: "S-IVBステージ", src: "wave3/prop_sivb_spent_stage.glb", autoRotate: true },
+          { label: "AURORA船首詳細", src: "wave3/ship_aurora_cockpit_detail.glb", autoRotate: true },
+          { label: "宇宙飛行士（女性・78ボーン）", src: "wave3/char_astronaut_apollo_female_rigged.glb", autoRotate: true },
+          { label: "宇宙飛行士（男性・78ボーン）", src: "wave3/char_astronaut_apollo_male_rigged.glb", autoRotate: true },
+          { label: "火星スーツ（未来）", src: "wave3/char_astronaut_mars_future.glb", autoRotate: true },
+          { label: "月の岩A", src: "wave3/env_lunar_boulder_a.glb", autoRotate: true },
+          { label: "月の岩B", src: "wave3/env_lunar_boulder_b.glb", autoRotate: true },
+          { label: "月の岩C", src: "wave3/env_lunar_boulder_c.glb", autoRotate: true },
+        ],
+      },
+    };
+
+    const stage = document.getElementById('stage');
+    const statusEl = document.getElementById('status');
+    const waveBarEl = document.getElementById('waveBar');
+    const tabsEl = document.getElementById('tabs');
+    const animBar = document.getElementById('animBar');
+    const clipLabel = document.getElementById('clipLabel');
+    const togglePlayBtn = document.getElementById('togglePlay');
+    const toggleSkeletonBtn = document.getElementById('toggleSkeleton');
+    const speedSlider = document.getElementById('speedSlider');
+    const speedVal = document.getElementById('speedVal');
+    const qaOverlay = document.getElementById('qaOverlay');
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: Boolean(qaMode) });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111620);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const keyLight = new THREE.DirectionalLight(0xfff4e0, 1.9);
+    keyLight.position.set(4, 6, 5);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0x9ec5ff, 0.8);
+    fillLight.position.set(-5, 3, -4);
+    scene.add(fillLight);
+
+    const grid = new THREE.GridHelper(6, 12, 0x3b4455, 0x222833);
+    grid.position.y = -1.0;
+    scene.add(grid);
+
+    const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 200);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.autoRotate = false;
+    controls.autoRotateSpeed = 1.4;
+
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+
+    const clock = new THREE.Clock();
+    let loadSeq = 0;
+    let currentWaveKey = waves[startWave] ? startWave : 'wave2';
+    let currentWrapper = null;
+    let skeletonHelper = null;
+    let mixer = null;
+    let activeAction = null;
+    let isPlaying = true;
+    let showSkeleton = qaMode === '2';
+    let animSpeed = 1.0;
+    let defaultCamPos = new THREE.Vector3(2.1, 0.75, 2.3);
+
+    function clearCurrent() {
+      if (mixer) {
+        mixer.stopAllAction();
+        mixer = null;
+        activeAction = null;
+      }
+      if (skeletonHelper) {
+        scene.remove(skeletonHelper);
+        skeletonHelper = null;
+      }
+      if (currentWrapper) {
+        scene.remove(currentWrapper);
+        currentWrapper = null;
+      }
+      animBar.classList.remove('visible');
+    }
+
+    function frameWrapper(wrapper) {
+      wrapper.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(wrapper);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z) || 1;
+      const scale = 2.0 / maxDim;
+      wrapper.scale.setScalar(scale);
+      wrapper.position.set(
+        -center.x * scale,
+        -center.y * scale,
+        -center.z * scale
+      );
+      wrapper.updateMatrixWorld(true);
+      const boxAfter = new THREE.Box3().setFromObject(wrapper);
+      grid.position.y = boxAfter.min.y;
+      defaultCamPos.set(2.1, 0.75, 2.3);
+      camera.position.copy(defaultCamPos);
+      controls.target.set(0, 0, 0);
+      controls.update();
+    }
+
+    function updatePlayUi() {
+      togglePlayBtn.textContent = isPlaying ? "再生中（クリックで一時停止）" : "一時停止中（クリックで再生）";
+      togglePlayBtn.classList.toggle('on', isPlaying);
+    }
+
+    function updateSkeletonUi() {
+      toggleSkeletonBtn.textContent = showSkeleton ? "骨格（ボーン）表示 ON" : "骨格（ボーン）表示 OFF";
+      toggleSkeletonBtn.classList.toggle('on', showSkeleton);
+      if (skeletonHelper) skeletonHelper.visible = showSkeleton;
+    }
+
+    function runQaCapture(clip, qaFront) {
+      const sidePos = qaFront === 'z' ? [3.2, 0.25, 0.0] : [0.0, 0.25, 3.1];
+      const front34Pos = qaFront === 'z' ? [2.1, 0.35, 2.5] : [2.3, 0.35, 2.1];
+      const frontPos = qaFront === 'z' ? [0.15, 0.25, 3.0] : [3.0, 0.25, 0.15];
+      const shots = [
+        { label: "Side 0%", frac: 0.00, pos: sidePos },
+        { label: "Side 25%", frac: 0.25, pos: sidePos },
+        { label: "Side 50%", frac: 0.50, pos: sidePos },
+        { label: "Side 75%", frac: 0.75, pos: sidePos },
+        { label: "Front 12.5%", frac: 0.125, pos: frontPos },
+        { label: "Front 37.5%", frac: 0.375, pos: frontPos },
+        { label: "Front3/4 62.5%", frac: 0.625, pos: front34Pos },
+        { label: "Front3/4 87.5%", frac: 0.875, pos: front34Pos },
+      ];
+      renderer.setSize(640, 400);
+      camera.aspect = 640 / 400;
+      camera.updateProjectionMatrix();
+
+      qaOverlay.innerHTML = '';
+      for (const s of shots) {
+        mixer.setTime(clip.duration * s.frac);
+        if (currentWrapper) currentWrapper.updateMatrixWorld(true);
+        camera.position.set(s.pos[0], s.pos[1], s.pos[2]);
+        camera.lookAt(0, 0, 0);
+        renderer.render(scene, camera);
+        const dataUrl = renderer.domElement.toDataURL('image/jpeg', 0.9);
+        const cell = document.createElement('div');
+        cell.className = 'qa-cell';
+        cell.innerHTML = `<img src="${dataUrl}" /><div class="qa-label">${s.label}</div>`;
+        qaOverlay.appendChild(cell);
+      }
+      qaOverlay.classList.add('active');
+      document.title = "QA_READY";
+    }
+
+    function loadModel(idx) {
+      const models = waves[currentWaveKey].models;
+      const mySeq = ++loadSeq;
+      [...tabsEl.children].forEach((b, i) => b.classList.toggle('active', i === idx));
+      clearCurrent();
+      const item = models[idx];
+      controls.autoRotate = Boolean(item.autoRotate);
+
+      statusEl.style.display = 'block';
+      statusEl.style.color = '#f0c674';
+      statusEl.textContent = `読込中: ${item.label} ...`;
+
+      loader.load(
+        item.src,
+        (gltf) => {
+          if (mySeq !== loadSeq) return;
+          const wrapper = new THREE.Group();
+          const root = gltf.scene;
+          wrapper.add(root);
+          scene.add(wrapper);
+          currentWrapper = wrapper;
+          frameWrapper(wrapper);
+
+          let tris = 0;
+          let hasSkinned = false;
+          root.traverse((c) => {
+            if (c.isSkinnedMesh) hasSkinned = true;
+            if (c.isMesh && c.geometry) {
+              tris += c.geometry.index ? c.geometry.index.count / 3 : c.geometry.attributes.position.count / 3;
+            }
+          });
+
+          if (hasSkinned) {
+            skeletonHelper = new THREE.SkeletonHelper(root);
+            skeletonHelper.material.depthTest = false;
+            skeletonHelper.material.transparent = true;
+            skeletonHelper.material.opacity = 0.9;
+            skeletonHelper.renderOrder = 999;
+            skeletonHelper.visible = showSkeleton;
+            scene.add(skeletonHelper);
+            if (!item.animSrc) {
+              clipLabel.textContent = "リグ済み（Aポーズ・骨格確認可）";
+              animBar.classList.add('visible');
+              togglePlayBtn.style.display = 'none';
+              speedSlider.parentElement.style.display = 'none';
+              updateSkeletonUi();
+            }
+          }
+
+          if (item.animSrc) {
+            togglePlayBtn.style.display = '';
+            speedSlider.parentElement.style.display = '';
+            statusEl.textContent = `アニメーション読込中...`;
+            loader.load(
+              `${item.animSrc}?t=${Date.now()}`,
+              (animGltf) => {
+                if (mySeq !== loadSeq || currentWrapper !== wrapper) return;
+                const clips = animGltf.animations || [];
+                if (clips.length > 0) {
+                  mixer = new THREE.AnimationMixer(root);
+                  const clip = clips[0];
+                  activeAction = mixer.clipAction(clip);
+                  activeAction.setLoop(THREE.LoopRepeat, Infinity);
+                  activeAction.play();
+                  isPlaying = true;
+                  clipLabel.textContent = `${clip.name} (${clip.duration.toFixed(2)}s / ${clip.tracks.length} tracks)`;
+                  animBar.classList.add('visible');
+                  updatePlayUi();
+                  updateSkeletonUi();
+                  if (qaMode) {
+                    isPlaying = false;
+                    runQaCapture(clip, item.qaFront || 'x');
+                    return;
+                  }
+                }
+                statusEl.style.color = '#7ee787';
+                statusEl.textContent = `表示中: ${item.label}（約 ${Math.round(tris).toLocaleString()} 三角面）`;
+                setTimeout(() => { statusEl.style.display = 'none'; }, 3500);
+              },
+              undefined,
+              (err) => {
+                console.error(err);
+                statusEl.style.color = '#ff7b72';
+                statusEl.textContent = `アニメーション読込エラー: ${err.message || err}`;
+              }
+            );
+          } else {
+            statusEl.style.color = '#7ee787';
+            statusEl.textContent = `表示中: ${item.label}（約 ${Math.round(tris).toLocaleString()} 三角面）`;
+            setTimeout(() => { statusEl.style.display = 'none'; }, 3500);
+          }
+        },
+        (xhr) => {
+          if (xhr.total && mySeq === loadSeq) {
+            const pct = Math.round((xhr.loaded / xhr.total) * 100);
+            statusEl.textContent = `ダウンロード中: ${pct}% (${(xhr.loaded/1048576).toFixed(1)} MB)`;
+          }
+        },
+        (err) => {
+          console.error(err);
+          statusEl.style.color = '#ff7b72';
+          statusEl.textContent = `読込エラー: ${err.message || err}`;
+        }
+      );
+    }
+
+    function selectWave(waveKey, initialIdx = 0) {
+      currentWaveKey = waveKey;
+      [...waveBarEl.children].forEach((b) => b.classList.toggle('wave-active', b.dataset.wave === waveKey));
+      tabsEl.innerHTML = '';
+      waves[waveKey].models.forEach((m, idx) => {
+        const btn = document.createElement('button');
+        btn.textContent = m.label;
+        btn.onclick = () => loadModel(idx);
+        tabsEl.appendChild(btn);
+      });
+      const safeIdx = Math.max(0, Math.min(initialIdx, waves[waveKey].models.length - 1));
+      loadModel(safeIdx);
+    }
+
+    Object.entries(waves).forEach(([key, w]) => {
+      const btn = document.createElement('button');
+      btn.textContent = w.title;
+      btn.dataset.wave = key;
+      btn.onclick = () => selectWave(key, 0);
+      waveBarEl.appendChild(btn);
+    });
+
+    let lightBg = false;
+    document.getElementById('toggleBg').onclick = () => {
+      lightBg = !lightBg;
+      scene.background = new THREE.Color(lightBg ? 0xe6e6e6 : 0x111620);
+    };
+    document.getElementById('toggleRotate').onclick = () => {
+      controls.autoRotate = !controls.autoRotate;
+    };
+    document.getElementById('resetCam').onclick = () => {
+      camera.position.copy(defaultCamPos);
+      controls.target.set(0, 0, 0);
+      controls.update();
+    };
+    togglePlayBtn.onclick = () => {
+      isPlaying = !isPlaying;
+      if (activeAction) activeAction.paused = !isPlaying;
+      updatePlayUi();
+    };
+    toggleSkeletonBtn.onclick = () => {
+      showSkeleton = !showSkeleton;
+      updateSkeletonUi();
+    };
+    speedSlider.oninput = () => {
+      animSpeed = parseFloat(speedSlider.value);
+      speedVal.textContent = `${animSpeed.toFixed(1)}x`;
+    };
+
+    window.addEventListener('resize', () => {
+      if (qaMode) return;
+      camera.aspect = stage.clientWidth / stage.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(stage.clientWidth, stage.clientHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (qaMode) return;
+      const dt = Math.min(clock.getDelta(), 0.1);
+      if (mixer && isPlaying) {
+        mixer.update(dt * animSpeed);
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+    selectWave(currentWaveKey, startIdx);
+  </script>
+</body>
+</html>

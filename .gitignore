@@ -74,3 +74,22 @@ play-store-service-account*.json
 **/fastlane/Preview.html
 **/fastlane/screenshots/
 **/fastlane/test_output/
+
+# OP制作: Tripo大容量メッシュGLB(約842MB)と一時切り出し画像はGit履歴へ含めない
+# （軽量モーションクリップ *_clip.glb / *_inplace.glb、プレビューPNG、manifest.json は追跡）
+tools/previs_onecut/assets/tripo/wave*/*.glb
+!tools/previs_onecut/assets/tripo/wave*/*_clip.glb
+!tools/previs_onecut/assets/tripo/wave*/*_inplace.glb
+tools/previs_onecut/assets/tripo_blender/
+tools/previs_onecut/assets/tripo_v2/
+tools/previs_onecut/assets/s02_mammoth/char_mammoth_s02_anatomical.glb
+docs/opening-previs/tripo-refs/wave*_ready/
+.previs_colab_dist/
+docs/opening-previs/tripo-refs/v2/_retake_backup/
+tools/previs_onecut/assets/v2_gallery_models/
+
+# 効果音キャッシュの音声を除外し、ライセンス台帳は追跡する
+sfx_cache/*.wav
+sfx_cache/*.mp3
+sfx_cache/*.ogg
+!sfx_cache/sfx_manifest.json

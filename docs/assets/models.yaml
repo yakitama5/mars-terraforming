@@ -1,0 +1,1994 @@
+# 3Dモデル台帳。再生成は python3 tools/model_catalog.py
+# Drive直下のID更新は --drive-ids にファイル名 → ID の JSON を指定する。
+# drive_id: null は Git または ZIP から取得する素材。
+# path はリポジトリ相対。Scene 5 の FBX 原本は Colab の同期先を記載。
+# 出典は docs/opening-previs/render-inputs.md と docs/game/title/title-spacecraft-assets.md。
+# トップレベルは用途、その下はカテゴリ、各リスト項目は個体ファイル。
+# reference_images は Tripo に入力した参照画像。対応は docs/opening-previs/tripo-refs/references.tsv。
+opening:
+  characters:
+    - path: "/content/assets/apollo/interior/astronaut_female/tripo_convert_f57f5c1c-5cd9-4d7f-92de-f6f252bfbd22.fbx"
+      storage: "drive_source"
+      drive_path: "astronaut_female/tripo_convert_f57f5c1c-5cd9-4d7f-92de-f6f252bfbd22.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "17aQr09409Ht2RJrCGm9IqkMDPoCW-T0T"
+      sha256: "88e4584444add7be360f71490d25efd7fabe13e25c1875d13a88b41337b9749f"
+      bytes: 1493516
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_astronaut_female.glb"
+    - path: "/content/assets/apollo/interior/astronaut_male/tripo_convert_db5e96a9-e2b8-4f73-8c90-9c942cabcdd4.fbx"
+      storage: "drive_source"
+      drive_path: "astronaut_male/tripo_convert_db5e96a9-e2b8-4f73-8c90-9c942cabcdd4.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "1LHm8ZIKw7q2DFreCmQmo7FXaTSmcvVgu"
+      sha256: "627039fd0961672411c31ae99023a3bff8a9ac6c9d94e64f9e73ec23d9d02b39"
+      bytes: 1395516
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_astronaut_male.glb"
+    - path: "tools/previs_onecut/assets/tripo_blender/char_astronaut_apollo_female.glb"
+      storage: "drive"
+      sha256: "55708caa3820ca965b35f60f77e953e868cea427263bdd36abef72f84014d137"
+      drive_id: "1GlgSbszH1A1XDlO4u88VXbro51Eunj9-"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_a2_astronauts/char_astronaut_apollo_female_4view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/char_astronaut_apollo_female_4k.glb"
+      storage: "drive"
+      sha256: "3eb8394931d237cc3a76cbc98e25e17fdb378a0d8cfc79be966204f03de2eea3"
+      drive_id: "1fKgbO54HgjJuPsOSBkNsBTEHwZUvmsy_"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_a2_astronauts/char_astronaut_apollo_female_4view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/char_astronaut_apollo_male.glb"
+      storage: "drive"
+      sha256: "3f33ecaccc78cd130a683dcaac8c8aaf1a62dfaa0c637d2e025b9d06cf4c5166"
+      drive_id: "1h0QkZLwht5xdw5IxLPn_LO6YELNpHbov"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_a2_astronauts/char_astronaut_apollo_male_4view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/char_astronaut_apollo_male_4k.glb"
+      storage: "drive"
+      sha256: "8b2b643c1fc9bbcbee2a7c1ee52d5f6d37d0d6e5432dc252e6583e7e8a2baccc"
+      drive_id: "1xsKkAOdzbKG_YMSm4srpJgphcYKo0may"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_a2_astronauts/char_astronaut_apollo_male_4view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/char_astronaut_mars_future.glb"
+      storage: "drive"
+      sha256: "8bfe822c42d101e32864387e7a1adcaddc9c5fbcc2ea17a8f68ce3d1d528fd73"
+      drive_id: "1BCk8ReTcXzlXqU9qtGQCpylpUagomaaA"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_a2_astronauts/char_astronaut_mars_future_4view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/char_von_braun.glb"
+      storage: "drive"
+      sha256: "4cdb338a9c1517d353dad7f26224abbed2c52a08350ac0869f7b00a8e8d0c3ac"
+      drive_id: "1p5Yr7t8kc2RC7DVRsSxxTSk93H4hctiP"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_a1_characters/char_von_braun_4view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/char_von_braun_4k.glb"
+      storage: "drive"
+      sha256: "4925f26b7bacda640a5f93bcc15ec5c00f5c78053a593a56c288fe484f6ce4c4"
+      drive_id: "10j0MnQbSSIWEmPgjA_z39u89559hygfe"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_a1_characters/char_von_braun_4view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/char_von_braun_v35_4k.glb"
+      storage: "drive"
+      sha256: "9497906027d97d7ae05e21d400c55efd069e8cd5064e940d794516e441fe3af4"
+      drive_id: "1Gy_tzItpvDUI1_JATRaI6eVpyqX536Sj"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_blender/char_von_braun_v40/tripo_convert_fda613f5-835b-4ab1-be1c-37c1e6397c1e.fbx"
+      storage: "drive"
+      sha256: "6abaa6385fec4377d93622713c288c3a957b3c79c94350a830a52313fd5c8075"
+      drive_id: "1y1V_aduRBpevqPUQdLbJy8wdEY6ctzML"
+      drive_folder_id: "1q2PsVSxWisSZViW_cwdj0mYJtBRG3DrZ"
+      source_folder_id: "1ZUwUcHhsfcce2ugRGmSERkrG45wSk8lp"
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_astronaut_female.glb"
+      storage: "drive"
+      sha256: "d64d6944a8a8aad281589ac71b176656c266d9d41b7ef33d72f60a5789a56abf"
+      drive_id: "1s1c-Q2RLUPP7mGFdWGZ7QaGscbGlhhc8"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 25191444
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_astronaut_male.glb"
+      storage: "drive"
+      sha256: "b4206f95d534c67df4860b12b544afb7bdef8dd6620c7714a3a2c668c9301a1f"
+      drive_id: "1hQnuYQ6oBdFOrqFYTPdw1vwv3Upx2ML6"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 22060568
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_04_aurora_pilot.fbx"
+      storage: "drive"
+      sha256: "2a8b4b355f5935e284caf7258ae38df07aba1bddf7ed327c8850ae731a35d4e0"
+      drive_id: "1gHqpCrG7RZ-Ja0YtmWnPsn-Ts9hRLQoK"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 8953772
+      tripo_model_id: "01a28ce7-4b33-7ef6-8973-c45dfe74a288"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_04_aurora_pilot_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_06_lunar_astronaut.fbx"
+      storage: "drive"
+      sha256: "19198f9fa7f698ff6c0b25a465116c5786f538c076d9e4d3a11961dbbed1f4cf"
+      drive_id: "1DDysdECZOtRxDjVFZjJcndbJL0p3fwNp"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 14695596
+      tripo_model_id: "01a28cb2-50e8-7233-8ae5-347fce90d84b"
+      tripo_task_id: "01a28cb2-f7c4-7cea-8b52-7c7ef3394987"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_06_lunar_astronaut_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_07_hero_helmet_shell.fbx"
+      storage: "drive"
+      sha256: "87a0f842969243528e376c4912ebc4b62e7dd374193d0ff6f129cc4d9766c3ad"
+      drive_id: "1lJTcajraEQV7lMqIDoq9naBkNBr2ICIS"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 14764188
+      tripo_model_id: "01a28cbd-d4fa-711b-8ada-6c331d805257"
+      tripo_task_id: "01a28cbe-1a32-7548-bbc2-82c2572283e9"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_07_hero_helmet_shell_ref.jpg"]
+  cockpit:
+    - path: "/content/assets/apollo/interior/ceiling_hatch/tripo_convert_67751852-5ca3-4703-ac3b-597512c30ecb.fbx"
+      storage: "drive_source"
+      drive_path: "ceiling_hatch/tripo_convert_67751852-5ca3-4703-ac3b-597512c30ecb.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "1eW-Gnd2ILElTvZHh_4ceTcHEnadIluv1"
+      sha256: "32f2d4b28a7185d80443a5c3143ec9640ad751bdfca7f1222b76681d1ff11bd0"
+      bytes: 6832220
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_ceiling_hatch.glb"
+    - path: "/content/assets/apollo/interior/checklist/tripo_convert_30680504-ea49-4cae-b633-26126ec7c1b3.fbx"
+      storage: "drive_source"
+      drive_path: "checklist/tripo_convert_30680504-ea49-4cae-b633-26126ec7c1b3.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "14IsMegMmuUoCLDYi1P89CuJLEsv57Z58"
+      sha256: "3694de4de8ca2f0b51dc382f02f6a334a5e174555c09d079e27fdd83e27b25cd"
+      bytes: 4108652
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_checklist.glb"
+    - path: "/content/assets/apollo/interior/console_main/tripo_convert_6734d9bf-9c6e-490f-9a7d-0073c35a0cff.fbx"
+      storage: "drive_source"
+      drive_path: "console_main/tripo_convert_6734d9bf-9c6e-490f-9a7d-0073c35a0cff.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "1-lghcMlix0T8Lz68wVq4OOZ_Cm_TkEWb"
+      sha256: "ba18f480d5c9f9a6cb93875014e3a259517cd22b03766efa3ff37753a13c2dce"
+      bytes: 8315772
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_console_main.glb"
+    - path: "/content/assets/apollo/interior/control_stick/tripo_convert_c16c812f-0644-44fb-9bfc-982a1efd5e3f.fbx"
+      storage: "drive_source"
+      drive_path: "control_stick/tripo_convert_c16c812f-0644-44fb-9bfc-982a1efd5e3f.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "14IM8e7wiN6pUvTRA-RhGnt3UIAthOMeV"
+      sha256: "a1737fa0ded001c3f7b7bfcc15f63be7409fa4be13db563cb1018fa5ecf27fdb"
+      bytes: 5317388
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_control_stick.glb"
+    - path: "/content/assets/apollo/interior/oxygen_tanks/tripo_convert_36ec7938-9001-4b99-b650-032c92737df5.fbx"
+      storage: "drive_source"
+      drive_path: "oxygen_tanks/tripo_convert_36ec7938-9001-4b99-b650-032c92737df5.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "1OLX4uA1S8Uv0Bn7irfFqZomD9nFoNq4u"
+      sha256: "8728d644ae3241e2b6b4063d5fbd304e3f62d112a20c3094565a95477c70f440"
+      bytes: 5443452
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_oxygen_tanks.glb"
+    - path: "/content/assets/apollo/interior/panel_breaker/tripo_convert_65acfc60-78ea-45c3-afe6-2795c7c12c0c.fbx"
+      storage: "drive_source"
+      drive_path: "panel_breaker/tripo_convert_65acfc60-78ea-45c3-afe6-2795c7c12c0c.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "1J1OW5NbCHs4yhaC4zdrb61AG4bFC2agE"
+      sha256: "8ebbe72342983344a5bdb3fdeab4575e4c87f1ee7ed616d7f67ae84cdc878220"
+      bytes: 7902476
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_panel_breaker.glb"
+    - path: "/content/assets/apollo/interior/seat/tripo_convert_039a1bc7-cb8c-4d46-aa97-c6065f51a2d3.fbx"
+      storage: "drive_source"
+      drive_path: "seat/tripo_convert_039a1bc7-cb8c-4d46-aa97-c6065f51a2d3.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "1n3Q5XgE7VzMcWvpv1uDoHEW4v5j3L2h0"
+      sha256: "c96713105e95832f48be33b3942a8bd19ac7680e8215027f559468c891d562b9"
+      bytes: 5312204
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_seat.glb"
+    - path: "/content/assets/apollo/interior/space_camera/tripo_convert_25a74336-fbf7-48e9-96a3-80fe7faf2244.fbx"
+      storage: "drive_source"
+      drive_path: "space_camera/tripo_convert_25a74336-fbf7-48e9-96a3-80fe7faf2244.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "1AWfBGJ556OcoW9CDwV9AFBIQqqxTiuM6"
+      sha256: "ab428624469e4887006ff438bb75de0670f5d00cff0dcc0475f024a1adaa2791"
+      bytes: 3940668
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_space_camera.glb"
+    - path: "/content/assets/apollo/interior/storage_locker/tripo_convert_a8ca913e-a3e4-48b5-a9c5-5b9f2d2b7bdb.fbx"
+      storage: "drive_source"
+      drive_path: "storage_locker/tripo_convert_a8ca913e-a3e4-48b5-a9c5-5b9f2d2b7bdb.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "1DjU4ZNJgjyde4r3EPbtXKjUaj8wHH7I0"
+      sha256: "9d84c0b6e03522f260d19d6795b84bfb557c479ec4a77775f7644a8e2c8a0425"
+      bytes: 5266332
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_storage_locker.glb"
+    - path: "/content/assets/apollo/interior/wall_pipes/tripo_convert_10711a7e-cc98-4859-a81c-42920567e8c2.fbx"
+      storage: "drive_source"
+      drive_path: "wall_pipes/tripo_convert_10711a7e-cc98-4859-a81c-42920567e8c2.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "1Z-gQlHFghKjhgkSW4jWKo1vqXOqdlhvg"
+      sha256: "1f422bbd9f928f103089fc26b7dc4a57391d379fba224bc04e3a9af0620eb346"
+      bytes: 6486524
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_wall_pipes.glb"
+    - path: "/content/assets/apollo/interior/window_frame/tripo_convert_062e368d-1774-4fee-949e-365ce77e6352.fbx"
+      storage: "drive_source"
+      drive_path: "window_frame/tripo_convert_062e368d-1774-4fee-949e-365ce77e6352.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "1iXjqbxNHhm5PebCuTyTZWDZhtGwiE7ek"
+      sha256: "cec2f9aed33dd5e1351938fc746dad38d07454cecfdfeb2f07a06129dff5c84f"
+      bytes: 5387820
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_window_frame.glb"
+    - path: "tools/previs_onecut/assets/forma_s05/cockpit_window.glb"
+      storage: "git"
+      sha256: "7b5e682ce30d5455463c8e9efca9772f923e2385a215d663b828ceb972b90738"
+      drive_id: null
+      bytes: 3676
+    - path: "tools/previs_onecut/assets/forma_s05/cockpit_window_glow.glb"
+      storage: "git"
+      sha256: "31ac34277003c389f3d74b55ac81a5de0332f7f7a395bc16ff673969689a573f"
+      drive_id: null
+      bytes: 1940
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_apollo_cockpit_chair.glb"
+      storage: "drive"
+      sha256: "dcd4c48f3fe119af1a14de5bdba56febedf38fab724e82bfda17a7bfd0eeaf5b"
+      drive_id: "19MlVeAOfaRYDKFjj_9Hs1yH4b_IHiG8F"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_d_env_textures/prop_apollo_cockpit_chair_3view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_ceiling_hatch.glb"
+      storage: "drive"
+      sha256: "9fff26e8fde8354b2aa80a30fc9fbdc9ae970eb89d986caa5a33dfd39b27c5cd"
+      drive_id: "1aUmS_Wnb0YfaHnkNPN-uaU0KXcszOxZz"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 36385320
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_checklist.glb"
+      storage: "drive"
+      sha256: "912fa8d8b9dab5cab47cbed88c77a8a74236ba705ae823c648a789ca8dfa0e9e"
+      drive_id: "1mGvJAffNfwTmnSZkGbGcnQ1K2CSxNHcc"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 30718120
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_console_main.glb"
+      storage: "drive"
+      sha256: "59164d3d970b15937743c8bc32d51fb13aafea78dd10bb9a444af05a54ed6c94"
+      drive_id: "1yXvHRntTISmyq0IkqaUL7FZBtbhUb_bF"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 28034660
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_control_stick.glb"
+      storage: "drive"
+      sha256: "54098b935a280fc53e8095071a7db4910a544c3f8e28144548a7c045d8a7723e"
+      drive_id: "1fOdbNoIF6lbCxb5xU4kUfbqcgSosZrwJ"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 26791024
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_oxygen_tanks.glb"
+      storage: "drive"
+      sha256: "4143e2184faa5935d934ec6a30543b62b6ee1f49cfd0d45dae068d0e34f1c97a"
+      drive_id: "1ZsPkzjkBWGEveVrB_O-OeJWUgqpzeA8b"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 31408972
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_panel_breaker.glb"
+      storage: "drive"
+      sha256: "4b222fd1806df7dee4cb45141c3698c1bf968720417b53f9d788f8da9f2ada2c"
+      drive_id: "1XamWG5Tm18rfwYy83q_Ry90Q1AkwenoK"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 28389048
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_seat.glb"
+      storage: "drive"
+      sha256: "3d3cef51e3196358451a3bac0ae8cc6aad9513ac4364251cc2605c7b3e983c7b"
+      drive_id: "1aJ8d_WXSYHKsJBT4-3VFjnhZoZ0lqvlq"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 34256004
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_space_camera.glb"
+      storage: "drive"
+      sha256: "c24a4bb6af81234430e140ea4a1cdbb25decc855aa807166f61d1b6891479522"
+      drive_id: "1WD20WvJzgPwWm4P9-gXwRp7eu8YPR4rW"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 29555648
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_storage_locker.glb"
+      storage: "drive"
+      sha256: "c0e8c4868f55a243ff7739884d80cd31a8b4fac2450c19c9f8d577a65e471f32"
+      drive_id: "1a_1p4Uz-Ye5EtwrbAYIfJswdh67FSwde"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 32175624
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_wall_pipes.glb"
+      storage: "drive"
+      sha256: "afeb51e3673e730083702e71dcda01b14f92c6a634c53491ea0111217647ff3d"
+      drive_id: "1sJPjmUV9DWyyt6AvRn1rKwSVSkV8vaXz"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 33305656
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_window_frame.glb"
+      storage: "drive"
+      sha256: "66eb14ed1550295e7716d2fd8a000064893217c755fd47d6433fd0c72f52ec10"
+      drive_id: "12oadSq2DAvONr8JJAqjKquVzp92WNgFX"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 36349132
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_02_aurora_seat.fbx"
+      storage: "drive"
+      sha256: "dae9b3f081fe93c1b5d1f6705016f93f5380dd0318ca07445e73ca7e372abf68"
+      drive_id: "1Ds8NF--ndCOW_0JWbwPVQK7RMMOkfWyX"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 10147884
+      tripo_model_id: "01a28ce7-5cbd-7599-ba19-5ccd93f6464a"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_02_aurora_seat_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_03_aurora_console.fbx"
+      storage: "drive"
+      sha256: "498e0baa58034b0e3c74e2009c801ac4b093d02d6de05067ceddab91722d9b46"
+      drive_id: "1Gfvs5H_qlRJk4UJsmu_ohoTYhulMITMx"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 9959436
+      tripo_model_id: "01a28ce8-1ace-7b6a-b2da-eb8f4ecd9c26"
+      tripo_task_id: "01a28ce9-2a57-72e4-8771-1430ab6128b4"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_03_aurora_console_ref.jpg"]
+  environments:
+    - path: "tools/previs_onecut/assets/tripo_blender/env_lunar_boulder_a.glb"
+      storage: "drive"
+      sha256: "34bd8af937ef9bc5fd82d80260887fdc13aa5b626a81f999076ce40b5aaa8cb8"
+      drive_id: "1NS1oh42wUMWnOGUdLAjMT37fuawM85Go"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_d_env_textures/env_lunar_boulders_3variants.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/env_lunar_boulder_b.glb"
+      storage: "drive"
+      sha256: "57526ce458c952224731a04312fa04739be4bdd3c3574d4e10d8c66a4449eb3a"
+      drive_id: "1_fh9L2ZRzcaxy20JtoS9-Ts8Rg6teAXa"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_d_env_textures/env_lunar_boulders_3variants.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/env_lunar_boulder_c.glb"
+      storage: "drive"
+      sha256: "34b4abfe4128218fb0596ece0f3ae69e228a25d4d1dd027ee3bee7bee37e3ee7"
+      drive_id: "1uj17OmK9XcpFVFK8NbPZZcWYcGc-7EFg"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_d_env_textures/env_lunar_boulders_3variants.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/env_s02_sandstone_shelves.glb"
+      storage: "drive"
+      sha256: "53c5ef6bdbf63bf49204459bbdae1a3a96d375af56d849302ea5e221ece92f2d"
+      drive_id: "1OmNh2mFhuiU2aQ0nxPm-IrBTNZNr8fb7"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_blender/env_savanna_acacia_a.glb"
+      storage: "drive"
+      sha256: "655009a0940aeff9bb17ada6f252cbd00c3b2616576a66a4b679ec0cd5d801da"
+      drive_id: "1coKqth_-2_NvtbrffgWVQ8JXCySpl1RP"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_d_env_textures/env_savanna_acacia_2variants.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/env_savanna_acacia_a_hero.glb"
+      storage: "drive"
+      sha256: "ea40e0cd8e7f8c5bdb09e89f7c68c3000fc61b2b2ef2bd2c218ebd8b0f324fd5"
+      drive_id: "1eD1jBvXqmpKi9WtM7Ic1xopWPY8mf0m2"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_d_env_textures/env_savanna_acacia_2variants.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/env_savanna_acacia_b.glb"
+      storage: "drive"
+      sha256: "c66f017963fa010dddc9a1074e255ba9c753574d058c4d5af9d2556499690969"
+      drive_id: "1oFBklOfTi5cJdbe05VOywklWEr3TeKCI"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_d_env_textures/env_savanna_acacia_2variants.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/env_savanna_acacia_b_hero.glb"
+      storage: "drive"
+      sha256: "4bc3cf8a351a5a209bcf0deb4ab712a4dbbe3d81b344b550c0b87449c670363e"
+      drive_id: "17Dw2Xt-0QJHu8VBRAPa0lmfe3IBKBSEK"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_d_env_textures/env_savanna_acacia_2variants.png"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_09_lunar_boulder_l1.fbx"
+      storage: "drive"
+      sha256: "9bb26bae91220f602e069f21738bca929626f211ed5c4a638f63cbb244096ecc"
+      drive_id: "1Lsi5tKeQwue6t1xyA4YPLHdeRAr5D-Bn"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 11145916
+      tripo_model_id: "01a28cbb-1e53-7d2a-a21a-1e712961c31b"
+      tripo_task_id: "01a28cbb-d7cd-7beb-ab07-c67fd6cd8420"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_09_lunar_boulder_l1_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_10_lunar_boulder_l2.fbx"
+      storage: "drive"
+      sha256: "b1d1bb3adc4701fa1ef790ea0beb71c9401484a7ed4cd56748f3d3b8ec8c04a4"
+      drive_id: "1MyxZwUnr89dnAvsXsT6HTycuwZsbtjjk"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 10083356
+      tripo_model_id: "01a28cb9-7e80-7573-993e-0741d20d5190"
+      tripo_task_id: "01a28cba-c565-7ed9-8cfe-a3232728b65f"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_10_lunar_boulder_l2_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_11_lunar_boulder_m1.fbx"
+      storage: "drive"
+      sha256: "aad93fe3c678b23991219d3d309c38bfc13856bc23257207751c6fe9a6b30215"
+      drive_id: "1k8_S7sn40-q4ZY-v7qTfnJMtirFPhgdy"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3869292
+      tripo_model_id: "01a28cba-a17f-71ba-9881-9ae9e82245d0"
+      tripo_task_id: "01a28cba-e5f9-7216-8a6f-bf0fa3d83616"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_11_lunar_boulder_m1_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_12_lunar_boulder_m2.fbx"
+      storage: "drive"
+      sha256: "d69466e60069136e596b22f6f9d71b1dffdc858db4de410cb612dd7a2612b56e"
+      drive_id: "1pcrwSdVhHo7YLN8hC-nBBgJEigu-GTuU"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3851036
+      tripo_model_id: "01a28cba-6ef4-7b9a-a00c-26458ecf6da1"
+      tripo_task_id: "01a28cba-e9e8-777e-945a-0cf1c48fd1bf"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_12_lunar_boulder_m2_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_13_lunar_rocks_small.fbx"
+      storage: "drive"
+      sha256: "9e264be0012646569228297456fe0307ab784a366f86f5d8910b9c5bc091b727"
+      drive_id: "1s8wt-faCoOMX__98Kht1BEyCP3mgiZEM"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3672060
+      tripo_model_id: "01a28cbc-8498-7886-b9d3-065b7fc12038"
+      tripo_task_id: "01a28cbd-532a-7638-bf6f-9bf3157cf315"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_13_lunar_rocks_small_ref.jpg"]
+  launch:
+    - path: "/content/assets/apollo/launch/hold_down_clamp/tripo_convert_5a6c440e-c950-4c91-b6ce-b4898a288a50.fbx"
+      storage: "drive_source"
+      drive_path: "hold_down_clamp/tripo_convert_5a6c440e-c950-4c91-b6ce-b4898a288a50.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "1_ciwTT3bPk4oNWJa906dVLDPSFNomF4C"
+      sha256: "e2e689d4f5561c1cf4532f0685ad7f66c0db3cce5c286906eb651ad106ad2c9c"
+      bytes: 6803628
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_hold_down_clamp.glb"
+    - path: "/content/assets/apollo/launch/launch_tower_section/tripo_convert_a687b16f-b96d-415f-aafb-376a11e1a1cc.fbx"
+      storage: "drive_source"
+      drive_path: "launch_tower_section/tripo_convert_a687b16f-b96d-415f-aafb-376a11e1a1cc.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "1Wi7vBLt-RJ4xAMmP_doVpXPqcsvLkfGp"
+      sha256: "18e02cd4eabaf0218ace94da48c73ceb0ce8850c3112f7add307feabc05e4d0d"
+      bytes: 7934060
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_launch_tower_section.glb"
+    - path: "/content/assets/apollo/launch/lox_tank/tripo_convert_e1ba4b0d-d0fe-4b2c-aeb9-975a2623a278.fbx"
+      storage: "drive_source"
+      drive_path: "lox_tank/tripo_convert_e1ba4b0d-d0fe-4b2c-aeb9-975a2623a278.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "13NBGseeXUEviwzagjEUw_zyVsojAiv6M"
+      sha256: "ccdda195e7ab319a19b571cc184794b498868e1212784eae1a0f4dab0be3b1ff"
+      bytes: 6579820
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_lox_tank.glb"
+    - path: "/content/assets/apollo/launch/searchlight_array/tripo_convert_3f2281b3-d3c5-4455-b2c0-93d57bbaf2a0.fbx"
+      storage: "drive_source"
+      drive_path: "searchlight_array/tripo_convert_3f2281b3-d3c5-4455-b2c0-93d57bbaf2a0.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "1H6DnkYz6xRs8KsJEKSApkR_4C4qsQCor"
+      sha256: "53d21f9e76ccad746ae75366141a7c56a9422ebb07ff8239599d3c809603a2bc"
+      bytes: 6719308
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_searchlight_array.glb"
+    - path: "/content/assets/apollo/launch/tail_service_mast/tripo_convert_dfc386aa-ef5f-4a47-b848-33cbbfde383c.fbx"
+      storage: "drive_source"
+      drive_path: "tail_service_mast/tripo_convert_dfc386aa-ef5f-4a47-b848-33cbbfde383c.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "1nvQYLhhnL9eE9MsY1v3ZNfhRuPB6qIiZ"
+      sha256: "0dbc5170caf8c84c54f5f9c3f62ca8d148e76d5be57e2084567a4eafc58fdb9a"
+      bytes: 6637932
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_tail_service_mast.glb"
+    - path: "/content/assets/apollo/launch/water_deluge_manifold/tripo_convert_e209cc1d-56b6-4d00-9017-040d12f7d276.fbx"
+      storage: "drive_source"
+      drive_path: "water_deluge_manifold/tripo_convert_e209cc1d-56b6-4d00-9017-040d12f7d276.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "19p9FiOXTRrvkKe2Xt8uNblOh04UBctTk"
+      sha256: "025ec8b1b17934b78f036ccd48fb8353e027ab011ee98cb2fb5c7aedd5df251d"
+      bytes: 5463356
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_water_deluge_manifold.glb"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_f1_engine_bell.glb"
+      storage: "drive"
+      sha256: "4640e211a3a06ff719e5e313e084ee760cf585944912a192f50d23f5da696efe"
+      drive_id: "1DU4zyogO2WZ3PtTtEwOknX26MMdM6375"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_b_spacecraft/prop_f1_engine_bell_3view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_f1_engine_bell_4k.glb"
+      storage: "drive"
+      sha256: "4959139d97cd134bc90a5493829c7f9cb802e0d038bfa74397cf80d9589ded5b"
+      drive_id: "1TfZT7WDKLbpGuLj31JxU80xqnHpzFEMm"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_b_spacecraft/prop_f1_engine_bell_3view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_holddown_clamp.glb"
+      storage: "drive"
+      sha256: "7420685fa0b5f5ff68e2187f98142c5489d33926f50e7fce2a1c831203e5534e"
+      drive_id: "1KS5UP4mQvH3582BmQ3M9EO-N0GWYdGiD"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_b_spacecraft/prop_holddown_clamp_3view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_saturn_v_lut_4k.glb"
+      storage: "drive"
+      sha256: "4bed317f9e339c31034399b03075d6b04843a128dd5f54df7a7073af0d595757"
+      drive_id: "1Ck6JzISKrQo5La1wChXSZICG_3puYIof"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      tripo_model_id: "01a25942-4f2c-7a33-b128-ddee8ff0962e"
+      tripo_task_id: "01a2593f-7df4-71e3-b307-56cb8e572a0d"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_saturn_v_lut_v2_4k.glb"
+      storage: "drive"
+      sha256: "5e39e72c26698bd4a903d94c3ac068079f59a1131b6863ead3965c1584878481"
+      drive_id: "1alLGSnYARa8TgzHRWW24Aj-abcZB-Pke"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      tripo_model_id: "01a25a8a-722b-737b-8e43-b2d2d8faa19d"
+      tripo_task_id: "01a25a88-33b1-796b-b9a1-3b5e76988af1"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_saturn_v_lut_v2_open_4k.glb"
+      storage: "drive"
+      sha256: "239cd978e3bed5e4fcc43f8da84e859e2cd4fc5d5e2f7a6a59205f62459ddb2d"
+      drive_id: "1N9Uqvfrb2GchDXAUmAOMBOcF2bQJBZJe"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      tripo_model_id: "01a25a8a-722b-737b-8e43-b2d2d8faa19d"
+      tripo_task_id: "01a25a88-33b1-796b-b9a1-3b5e76988af1"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_vab_complex_4k.glb"
+      storage: "drive"
+      sha256: "2349ad2b483f1a3efd446d291a3ab2ed72241ee1ce6f25d032b06178e4b74579"
+      drive_id: "1biWvcvuvsVuGAGe-kC8ZNbTyO_UrUMQc"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_hold_down_clamp.glb"
+      storage: "drive"
+      sha256: "068f6b548a9ab9af767cdefeae98fb89b3dcac5f3674ae83c8b46d746a879171"
+      drive_id: "1F6BafbAePx8jSsb2TUaiOvk1S798_jVD"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 33583816
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_launch_tower_section.glb"
+      storage: "drive"
+      sha256: "e7c19d9159328c844efcf7e1eca517535011669476b25b2ef1f7e7662a901386"
+      drive_id: "1lI4lZ4qH3vItCAhj_WjCkL4NPXg0_0ZK"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 40049564
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_lox_tank.glb"
+      storage: "drive"
+      sha256: "6a379c31fa0ce360f986969d9b710b40a3209951c4ceb5d25d5ed67b147a9e0f"
+      drive_id: "1ql_FKqYI41tT0Frn071FfePRpCnAj6t-"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 32139396
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_pad_barrier_cables_8k.fbx"
+      storage: "drive"
+      sha256: "cbfd19c2feeac308a874109e389ce3f3d39de2a4d30accb052a3e7582b6821a6"
+      drive_id: "12zlzU8z4Ef6yu0_kEbAk3b36FQW0zJBF"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_pad_equipment_pipes_8k.fbx"
+      storage: "drive"
+      sha256: "0b43b3d03a1400083a036803a3cdea213f6039190d9673cb9a4afc176728f668"
+      drive_id: "1WvemYQ9nDdFM20nM_rRNox6iOFEe0rfz"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_pad_rubble_gravel_8k.fbx"
+      storage: "drive"
+      sha256: "fd237cdbc62d3dfd61c78e30567582a94d087703c9b13ebc2e5e2311eb6b4b13"
+      drive_id: "1ecTd6zVhBSih02NxBsfUtXz3P3DiTjC-"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_searchlight_array.glb"
+      storage: "drive"
+      sha256: "e82d23457f284a67ddd5c4b7ffbb76b8dd9ed6f94158293c5e8a6fef840300df"
+      drive_id: "1Imscx2C6kYWD_-Uusby7wRP4bDUHQETu"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 30973672
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_tail_service_mast.glb"
+      storage: "drive"
+      sha256: "040f0da1f725171c47317c520ec7baf7c21e4eebcf3a5a9b9457951f1641eee2"
+      drive_id: "1Nc8ii-SDvnr5C83_KG9GTV8WNKpm1Iwt"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 35652764
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_water_deluge_manifold.glb"
+      storage: "drive"
+      sha256: "a5cea7336ecf44846a28a56e47001922449d3fd2089fff25802a55df79a0cacf"
+      drive_id: "1ntrP4gsUvNkqLJfuEEnQnfnh5U0lHE7E"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 34280100
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_01_s1_fin_fairing.fbx"
+      storage: "drive"
+      sha256: "b0f01ac6309906350acb6e418a4225f2fecda1dff4e2297db00d671e60872471"
+      drive_id: "1kQFJF0IVUwZGjJCwjFni9kkds70iqb0e"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 14638988
+      tripo_model_id: "01a2897a-835f-70b0-9b44-63f3d86e1ab5"
+      tripo_task_id: "01a2897b-a4c4-73c4-ae78-13a7b344cd1c"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_01_s1_fin_fairing_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_02_interstage_s1_s2.fbx"
+      storage: "drive"
+      sha256: "64d5a5c1a047a52a0d4ccedf8f465cbc98ffc9a0cbd2e90a0d29e2f0bbef84df"
+      drive_id: "1bKej75u5ITQFFqCbzFv6HfJ0Rk18Sgal"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 17073804
+      tripo_model_id: "01a2898c-98e0-7eca-99b7-3448bf50cc8f"
+      tripo_task_id: "01a2898c-e167-7318-9194-2f329b5497a1"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_02_interstage_s1_s2_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_03_interstage_s2_s4b.fbx"
+      storage: "drive"
+      sha256: "f12a385693b3d10b7753a3ea6fb53f1e2ad81525dc6cef3a989fe78b8dd4fb08"
+      drive_id: "1ArTRsuei6sLELDZ3UqfbwgPg3pYLqsWI"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 11964940
+      tripo_model_id: "01a2898a-b3ef-7b8e-b755-22e6ee1957ca"
+      tripo_task_id: "01a2898b-7250-707f-a9f6-7eabab468bb8"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_03_interstage_s2_s4b_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_04_service_module.fbx"
+      storage: "drive"
+      sha256: "4846b7c1e8e35b5d7249a9176343004eb6ef39245755fa205cb82901d7a4280a"
+      drive_id: "1_04N2A1V1BFabQt2wS47GoN11yD6VsXT"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 14508028
+      tripo_model_id: "01a2898c-edc8-720b-9b77-229999d0e982"
+      tripo_task_id: "01a2898d-3d3a-7ddf-9791-78ead657ff4e"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_04_service_module_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_05_cable_tunnel.fbx"
+      storage: "drive"
+      sha256: "99b59b6ec1765574218b2d8a5d4e1209ec564ebdd216ea98f27e4a35a467c4ec"
+      drive_id: "1xngKZb10ayn8q0zj4505vZMy-55O8UnI"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 7523596
+      tripo_model_id: "01a2898a-9f67-7029-ad84-b64e62983b6b"
+      tripo_task_id: "01a2898b-7980-7c53-a2a5-02926980ad81"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_05_cable_tunnel_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_06_rcs_pod.fbx"
+      storage: "drive"
+      sha256: "fd96037747b99aa80c7512f5160bb237d8f3465323bf807359ff1375594d3e26"
+      drive_id: "1xs9jeE9aLnDlAFZqZ58Okp2kVwc3AmXT"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3046812
+      tripo_model_id: "01a2898a-6276-7633-b552-4e314e7f09f8"
+      tripo_task_id: "01a2898a-943c-716d-b8ee-bf54420ef240"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_06_rcs_pod_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_07_hammerhead_crane.fbx"
+      storage: "drive"
+      sha256: "28497fd28c791748061d2df9c6eee65519b0623dd5f0f6c22b2c8d952eb74973"
+      drive_id: "1Ix3QFkU10g1NsEoJa-w_SO76CzGB71_t"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 17290028
+      tripo_model_id: "01a28d78-d6b1-79b0-9798-5163d398eba3"
+      tripo_task_id: "01a28d79-3084-7664-8d09-69b34d96dc49"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_07_hammerhead_crane_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_08_swing_arm_crew.fbx"
+      storage: "drive"
+      sha256: "5867fe47fb29d5fe806d7413f636e6bb1ce49cb96e053d197a54e98f9b8fa7d3"
+      drive_id: "1u1UeXcRRziIEUrya2XYlvnyTcC8XZb9L"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 12353004
+      tripo_model_id: "01a28d78-7738-7015-a821-83650a368e5e"
+      tripo_task_id: "01a28d78-99f2-77dd-aa3d-5d53356c8d92"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_08_swing_arm_crew_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_09_swing_arm_fuel.fbx"
+      storage: "drive"
+      sha256: "eccf092f39d9ff27df91fd58cff47e702b77a95e110950c89204eb8afe3e1ae3"
+      drive_id: "1nNe8eJ-3y8PoyuKNajN2X8FkSyougGbD"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 11850412
+      tripo_model_id: "01a289cb-2f72-7241-a59b-cb18e8346044"
+      tripo_task_id: "01a289cb-9d56-7010-bb53-f5c6713dada7"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_09_swing_arm_fuel_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_10_mlp_side_deck.fbx"
+      storage: "drive"
+      sha256: "3f734e6e92bd511d827fd5d902493629b661ba750e1612f17af1f2bea405d2ba"
+      drive_id: "1B5QCjOuEUgiafsqynFO9QNcSAIgldO-E"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 10671612
+      tripo_model_id: "01a28d78-c988-742b-9ef3-5a3dcf657ada"
+      tripo_task_id: "01a28d79-322a-789f-86e7-9e620801982e"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_10_mlp_side_deck_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_11_crawler_track.fbx"
+      storage: "drive"
+      sha256: "ee191bbd96301a74e07bac61cf1c81338eb5ecee32ec034655d1b233e1578699"
+      drive_id: "1OEkZzedZKvJVtJnZVqJZj6hoYP0H51BK"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 17384796
+      tripo_model_id: "01a28d7c-1a4c-7bb3-aeab-53304140fdbf"
+      tripo_task_id: "01a28d7c-42ee-7dbf-a8a1-6f54abab7f99"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_11_crawler_track_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_12_pad_rail_tray.fbx"
+      storage: "drive"
+      sha256: "f1f61f66ae5156c44ac4639348ed1f7553d0e86a6cb5a7c42f914f5250ab4168"
+      drive_id: "18lEYdS4h10hq9_5gdvwszrsL1EypQfI-"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3719212
+      tripo_model_id: "01a28c61-72ef-7a1b-97c0-1d12dcab5ee0"
+      tripo_task_id: "01a28c62-5f11-7e9b-9c05-e9f86412e155"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_12_pad_rail_tray_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_13_pipe_rack_valves.fbx"
+      storage: "drive"
+      sha256: "dd8dc16fc5a1dedb1a012bebe4462983958486d9ba0abdc22076dca704238e2f"
+      drive_id: "1LFMXo1gdDEWG3Nc51AbjrGoXbthxXDCj"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 4128252
+      tripo_model_id: "01a28c61-a1da-790e-a375-9471bf0e4d1c"
+      tripo_task_id: "01a28c62-60f5-7aad-ab75-71f1b0908aa0"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_13_pipe_rack_valves_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_14_transformer_a.fbx"
+      storage: "drive"
+      sha256: "6406cb871b65d232e5a2333546e7fdcafb5b4e1a20d85bab1ab6e47c6d07abdb"
+      drive_id: "1sX7Njd2cwB8oUxGgC7A9DXsPQFXfjAEd"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 9669804
+      tripo_model_id: "01a28d7e-462b-72f5-8495-086dac53321b"
+      tripo_task_id: "01a28d7e-61fc-7b34-99a4-a1a39cf927bc"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_14_transformer_a_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_15_control_box_b.fbx"
+      storage: "drive"
+      sha256: "7e58938516079487e81ba7e9cb3b161b4021e71cdb28fbe1a6b59ce0c8bfbf69"
+      drive_id: "1DreeJBIZx4s4Qk9jIgZRwgA_JGV0jaAe"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 2834156
+      tripo_model_id: "01a28c61-a51d-74be-888a-ea02174a62d1"
+      tripo_task_id: "01a28c62-63e9-76ca-96b3-07cb93764997"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_15_control_box_b_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_16_lightning_mast.fbx"
+      storage: "drive"
+      sha256: "f6ea81cb735ea92e1eefa6a66ea26a30baee52c5b226bbde717debf3a7fb4463"
+      drive_id: "19LtskG9cGopJfg1yfdpcxMW5iLwoDq-J"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3744796
+      tripo_model_id: "01a28c66-4b63-7ac2-8af1-3450045aea97"
+      tripo_task_id: "01a28c66-7e2d-76b5-beec-933081f411a8"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_16_lightning_mast_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_17_water_tower.fbx"
+      storage: "drive"
+      sha256: "86a0a5ab6a725396351299cfb1d6f906f4e77823b986c0640c132697ceba6482"
+      drive_id: "1DU8zl9gVvN-HXNuAEG82cD0RnA8-86iE"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3547788
+      tripo_model_id: "01a28c66-bb86-72aa-9bb9-9d3b253351ee"
+      tripo_task_id: "01a28c92-5c49-76ed-98a2-a8f0afacfffd"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_17_water_tower_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_18_lox_tanker_truck.fbx"
+      storage: "drive"
+      sha256: "3e4c0bd431037cd63d847a90fa3e7b3cb9654896f41dadbafc653cb5b876070a"
+      drive_id: "1AkdOmhJKDJCPBbNjl4IeK_q0Qh87HjDt"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3580364
+      tripo_model_id: "01a28c66-27f7-7594-97a1-1f94f774cf4c"
+      tripo_task_id: "01a28c66-805d-7031-82dc-ce467cba40ca"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_18_lox_tanker_truck_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_19_mobile_crane.fbx"
+      storage: "drive"
+      sha256: "6ec3f5d5f504114507559a294bdd517ee56dbbf9f80ab4dd8ac1c957c818b8aa"
+      drive_id: "1Ot9rN3oU2DXHjpXX7apOUoUYzlYHHmw4"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 4065628
+      tripo_model_id: "01a28c66-3472-742d-a17a-67c18ec01356"
+      tripo_task_id: "01a28c66-836b-7a7e-84b5-18eef393c7cf"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_19_mobile_crane_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_20_nasa_van.fbx"
+      storage: "drive"
+      sha256: "1f0db087b51ec6a0356159746c8bc5c02f40e152f29712d37d43a34e6d746e7d"
+      drive_id: "1pC1y7v3Gdo27zfqGeBGiapFCz1N-_4b4"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3288748
+      tripo_model_id: "01a28c94-3bbf-7497-9f6f-b4d8b926dbe7"
+      tripo_task_id: "01a28c94-6ac4-7a1e-8bb3-f5aa58c9374e"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_20_nasa_van_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_21_nasa_pickup.fbx"
+      storage: "drive"
+      sha256: "ff01b29a4171b1943f2afb949149c859da6fba8e0b673403c179144b75b2b4dc"
+      drive_id: "1bkUGBJAN5ob6Qs87Mf-Z9xVNFxXf4soQ"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3637196
+      tripo_model_id: "01a28c94-2641-7695-92eb-d1f4c1bb9d13"
+      tripo_task_id: "01a28c94-6c76-7d63-b087-324af55c9138"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_21_nasa_pickup_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/launch_v2/p1_22_guardrail_fence.fbx"
+      storage: "drive"
+      sha256: "42a1d5d37fb0ad22ca4ecfa4f74a75e1166f646631a328cfc5836bd59294394c"
+      drive_id: "1OtBSfk9dBgP0BPmYHmwUDACcGIOu-DFH"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 1261356
+      tripo_model_id: "01a28c92-d5d6-76d9-b88e-ff2c0528c7c9"
+      tripo_task_id: "01a28c93-a0f6-72a5-95ed-e7dd5c287be6"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_22_guardrail_fence_ref.jpg"]
+  prehistoric:
+    - path: "tools/previs_onecut/assets/s02_mammoth/anim_mammoth_s02_anatomical_run.glb"
+      storage: "git"
+      sha256: "c03c840d96946c6d5a9d4d2e93ae59813aafb1221a362132994c78854148e33d"
+      drive_id: null
+      bytes: 32032
+    - path: "tools/previs_onecut/assets/s02_mammoth/char_mammoth_s02_anatomical.glb"
+      storage: "drive"
+      sha256: "9d97fb278991414cea9afcb938a547e6c7d8bd175bde2af818a1816f10866298"
+      drive_id: "1LDClsNiDsRZuLTrhT3IOjHnK_3nfaOOI"
+      drive_folder_id: "1Qc_biysD12PB_bX_kcRP1cnK3OuQwwiQ"
+    - path: "tools/previs_onecut/assets/tripo/wave1/char_hunter_b_run_inplace.glb"
+      storage: "git"
+      sha256: "275a17f99a045e69062a982185dc3669dbdba97a7d50959a064205af2a9fcf52"
+      drive_id: null
+      bytes: 100732
+    - path: "tools/previs_onecut/assets/tripo/wave1/char_hunter_c_run_inplace.glb"
+      storage: "git"
+      sha256: "1fc934c1a3abe5c858baf027165b9826e22c86d9cfca1e363925f59a84ac2f88"
+      drive_id: null
+      bytes: 100748
+    - path: "tools/previs_onecut/assets/tripo/wave1/char_hunter_run_inplace.glb"
+      storage: "git"
+      sha256: "630eb275a810c045e6df278e67f31e83e88f7d4b74d4f5c3372b565722f7649f"
+      drive_id: null
+      bytes: 102244
+    - path: "tools/previs_onecut/assets/tripo/wave1/char_mammoth_run_clip.glb"
+      storage: "git"
+      sha256: "d8bcd8fc0bf01cb2b4c0b53f4076dd3ef32a4fe3be4f6c394a05acb05bfacfff"
+      drive_id: null
+      bytes: 32204
+    - path: "tools/previs_onecut/assets/tripo_blender/anim_hunter_a_run.glb"
+      storage: "drive"
+      sha256: "630eb275a810c045e6df278e67f31e83e88f7d4b74d4f5c3372b565722f7649f"
+      drive_id: "1ulviIVjUVIwqJo46bHUd4C02mXyll5YL"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_blender/anim_hunter_b_run.glb"
+      storage: "drive"
+      sha256: "275a17f99a045e69062a982185dc3669dbdba97a7d50959a064205af2a9fcf52"
+      drive_id: "1ckVznpaSxrjV-cXfg6dGw4eeY1GZud0d"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_blender/anim_hunter_c_run.glb"
+      storage: "drive"
+      sha256: "1fc934c1a3abe5c858baf027165b9826e22c86d9cfca1e363925f59a84ac2f88"
+      drive_id: "1qjXxALqvBCXrNOPY_0W2Xvc1dDxiy_yo"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_blender/anim_mammoth_run.glb"
+      storage: "drive"
+      sha256: "d8bcd8fc0bf01cb2b4c0b53f4076dd3ef32a4fe3be4f6c394a05acb05bfacfff"
+      drive_id: "10Srgxxd9FiuUUBSHd97wn9xNyM7f6jNa"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_blender/char_hunter_a.glb"
+      storage: "drive"
+      sha256: "0fa565585efd22195a05e820e9c277678c35eb4b80713511c73ae3ecfb38c426"
+      drive_id: "1eX9Ca19h537-_X2KUSjSGJlLUSdJ4GN9"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_a1_characters/char_hunter_a_4view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/char_hunter_b.glb"
+      storage: "drive"
+      sha256: "b1db54e30d82572c1b44e07d8fcc5c491243311e20a33ca7243bfb45993f6ac4"
+      drive_id: "1csW9sc5trc-3JFAWBW9o1x-fZRvzSHnu"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_a1_characters/char_hunter_b_4view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/char_hunter_c.glb"
+      storage: "drive"
+      sha256: "0963dc0aa5f27e9a62d3632a4b0d326441d76396946f53972dd970b9ffbdbbcd"
+      drive_id: "1dOq6OJT4t0k4-eMYofzN3O-O-wPRm8cz"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_a1_characters/char_hunter_c_4view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/char_mammoth.glb"
+      storage: "drive"
+      sha256: "0db7e2ec88fbb7729dfc4770377e758e5d65212795488a493530bf14e43d8a6a"
+      drive_id: "1CpavZhRMfZhlenZPorjCdyV-2uk98zhT"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_a1_characters/char_mammoth_4view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_prehistoric_spear.glb"
+      storage: "drive"
+      sha256: "0a1ab5954035ae2b4d1733df47edfd0f593816f0314766d4e797106eec7d45fe"
+      drive_id: "1eayqXfL0Rb58HInoPbCaWdslNlbVrCOH"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_c_props/prop_prehistoric_spear_2view.png"]
+    - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_05_stone_spear.fbx"
+      storage: "drive"
+      sha256: "f158fb00d1c2fea2bc92d1404c6e9698b5f0f568dadb1707c585cdce87b40aa0"
+      drive_id: "1lE_S2g4TybsUBZo18c0nO3Ny4NWyM5fX"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 7725596
+      tripo_model_id: "01a28d79-fe82-7619-9919-ad05706f407a"
+      tripo_task_id: "01a28d7b-4437-7aff-acfa-ca20fa6e067b"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p4_05_stone_spear_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_06a_stone_axe.fbx"
+      storage: "drive"
+      sha256: "c861680ec086bec17ae41ac835d0d98721a615f3e2a4fa6768cac44b37461a7c"
+      drive_id: "1gxj9h-4JUFy381apT_2ybQN0dEnY8Yeq"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 2777084
+      tripo_model_id: "01a28d45-50b4-7910-8679-57c3b094c7fd"
+      tripo_task_id: "01a28d45-7322-7044-9f89-fc65320bb6a9"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p4_06a_stone_axe_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_06b_leather_pouch.fbx"
+      storage: "drive"
+      sha256: "3747e2a6811be4f0515b8f37694ab437de81244df4d88c089da78a701b85b469"
+      drive_id: "1qJqKToLj3Ov1EK-Y6jTbyVmXaUKUzLZi"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3064556
+      tripo_model_id: "01a28d46-17c6-7e14-96da-ee6a29332921"
+      tripo_task_id: "01a28d46-9b96-7769-9bb7-2c9e8bda80e5"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p4_06b_leather_pouch_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_07_acacia_tree_a.fbx"
+      storage: "drive"
+      sha256: "d17d48dfa0dd2edacddfbc2c6942c8b80bdc200e91c1cf98af4327ef772ec2db"
+      drive_id: "14QmJo-dyRWZ2O2wxihd924U3QwK7JOHW"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 5545612
+      tripo_model_id: "01a28d46-18cd-7ea5-8dd0-19d1f28f33f2"
+      tripo_task_id: "01a28d46-9d87-7d10-8588-d309932f8446"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p4_07_acacia_tree_a_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_08_acacia_tree_b.fbx"
+      storage: "drive"
+      sha256: "b3b7607a1fb9bc79a0a142295916042abc26bfce8235ab676959ea80344f384a"
+      drive_id: "1g8Z809HvI6i_R1k33IPeej2R7GS7wiXr"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 5337500
+      tripo_model_id: "01a28d46-c36a-7ea5-8d24-e62719ece0cb"
+      tripo_task_id: "01a28d47-446c-7c2b-aa4c-5f4a78603f6b"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p4_08_acacia_tree_b_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_09_savanna_rock_a.fbx"
+      storage: "drive"
+      sha256: "181488c5703b37fa773c856ca631726990dcf67b36f59f109910d9b2dc69c747"
+      drive_id: "1u8cuPuTYZTRyJWQxy0TBJL2OcFaCdS43"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3814092
+      tripo_model_id: "01a28d47-fb5d-7617-be8f-64a92deb6527"
+      tripo_task_id: "01a28d48-5318-72cb-9cb7-b47a14abf70b"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p4_09_savanna_rock_a_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_10_savanna_rock_b.fbx"
+      storage: "drive"
+      sha256: "ddf6c5c8bfe0f1d1ac6ae570bbddcafb6aac1f6a85f5c38efdd1fe8576627635"
+      drive_id: "1gYJ2FlAV4a_972OwIx8nMfxZx7gLT0Ba"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3404812
+      tripo_model_id: "01a28d47-f201-7ec2-855e-b7034a6507c9"
+      tripo_task_id: "01a28d48-553a-7590-ab73-38da52870276"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p4_10_savanna_rock_b_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_11_dead_log.fbx"
+      storage: "drive"
+      sha256: "cc5092d934b61f0c623071f071eb2b5bf2e26af3ad887378e55fa54ec096bd96"
+      drive_id: "1buIBUcdCgGtdcKx1UJWnNKi-K_GXI2cB"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3519084
+      tripo_model_id: "01a28d47-d989-7036-b365-16438a57130b"
+      tripo_task_id: "01a28d48-5737-7e33-8961-ad19aec8028d"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p4_11_dead_log_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/prehistoric/p4_12_tall_grass_cluster.fbx"
+      storage: "drive"
+      sha256: "1019176e75392cd873957e39a60696d5474bfc0c0e98a0953e0dbe055dbedda5"
+      drive_id: "1tjSabteiFLdSQ0tU4m4cPYYKDZm8b94W"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 2540252
+      tripo_model_id: "01a28d49-82cb-7ef8-a7d6-d17b85833529"
+      tripo_task_id: "01a28d4a-0aa2-752c-8778-d2f17bd6d130"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p4_12_tall_grass_cluster_ref.jpg"]
+  spacecraft:
+    - path: "/content/assets/apollo/launch/command_module_les/tripo_convert_afb5d8d6-9727-4d7f-ba7a-c55b5c96a2d6.fbx"
+      storage: "drive_source"
+      drive_path: "command_module_les/tripo_convert_afb5d8d6-9727-4d7f-ba7a-c55b5c96a2d6.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "1gHwguT19MiMqQh27nhXEyLbuE1xc_W-l"
+      sha256: "e6d418c5132c73d1da6b36f92de67763e7893ce71f8de1fce41fae827592cf70"
+      bytes: 7752236
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_command_module_les.glb"
+    - path: "/content/assets/apollo/launch/rocket_engines_f1/tripo_convert_4b8d128e-d21a-4d54-92d9-77aa6d0fd6e3.fbx"
+      storage: "drive_source"
+      drive_path: "rocket_engines_f1/tripo_convert_4b8d128e-d21a-4d54-92d9-77aa6d0fd6e3.fbx"
+      drive_folder_id: "1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt"
+      drive_id: "1gF2t-Ef72nDTl9VfI1iE0-wvt7dqzJeq"
+      sha256: "4ebcc5544a64ebcfd0d6bea7ec33f67cd243d7390af0bd5758a3f7557a55b3f9"
+      bytes: 8076604
+      derived_path: "tools/previs_onecut/assets/tripo_blender/s05_rocket_engines_f1.glb"
+    - path: "tools/previs_onecut/assets/forma_s05/sps_plume.glb"
+      storage: "git"
+      sha256: "91cc4da7898952a68e13bc4958b0ae9a9ecb928dbb8f5f788d39053823218942"
+      drive_id: null
+      bytes: 14480
+    - path: "tools/previs_onecut/assets/models/apollo_lunar_module.glb"
+      storage: "git"
+      sha256: "379101dfcee399267addf771709107c35e826b0b9e5233272f123e4c8a585c4e"
+      drive_id: null
+      bytes: 716840
+    - path: "tools/previs_onecut/assets/models/nasa_saturn_v.glb"
+      storage: "git"
+      sha256: "b9b55011074b60b6d42e0fb05b02bc86b802f3cb60479ae6bec5614ba9051afb"
+      drive_id: null
+      bytes: 927312
+      source_url: "https://science.nasa.gov/3d-resources/saturn-v/"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_sivb_spent_stage.glb"
+      storage: "drive"
+      sha256: "2b980e783dc0f3c944aecec0614cac760dcbe8dfe6f22dddbfd774f4ad2fd6a0"
+      drive_id: "1lmIqecOB_HyGIUcWKWmGPQgH8j7lUkHC"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_b_spacecraft/prop_sivb_spent_stage_3view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_command_module_les.glb"
+      storage: "drive"
+      sha256: "3e1bf9ca1d4530273736406af39a2db0f18bda49c7c89da217aaefe5b43306b1"
+      drive_id: "1X_rACl5CB-W0uCRICz388RjUpsUBnbwj"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 35582300
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_rocket_engines_f1.glb"
+      storage: "drive"
+      sha256: "ec7966e380a6d2c2d8749c39b3712967fb130d2adf7bc3b3896bcd09ce039b3c"
+      drive_id: "1jPwOiNlUadiHv6NDddmIMCVNHMni_VNQ"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      bytes: 38833220
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_saturn_v_full_8k.fbx"
+      storage: "drive"
+      sha256: "d283c9c89b630e2941b299c24e53ec10cb27bc5ec46591581326c21179fe6ae6"
+      drive_id: "1iBOhyy618VFO181UbfGvddxt6R96Vkkn"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      tripo_model_id: "01a27d58-0efc-7b4d-8683-affa3df0adc1"
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_saturn_v_stage1_spent_8k.fbx"
+      storage: "drive"
+      sha256: "bfbd9fb0568061851c6d38b4b78b8be3eddedd06919a23a2474714145bc8dbb8"
+      drive_id: "1fPpmeS1Hk93Mk4t4G3kGFnjwbNtERH43"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      tripo_model_id: "01a27bd6-0629-7ee7-b118-2c4246cd9916"
+    - path: "tools/previs_onecut/assets/tripo_blender/s05_saturn_v_upper_stage_8k.fbx"
+      storage: "drive"
+      sha256: "9412b721ac9d53abbf3226e157201375fd1bc70373b71bb07a26adc3658d2410"
+      drive_id: "1urUl9a9wogi9TiNdUcE4tnQhZTXRDPc9"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_blender/ship_apollo_csm.glb"
+      storage: "drive"
+      sha256: "17a79c9eebd41335095ab7b69c0a8f187729f898faff8a0cfa9b170d665f54c4"
+      drive_id: "1QC7jm73CS6aBpZxeNXo6C2DGzNYFJcT_"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_b_spacecraft/ship_apollo_csm_4view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/ship_apollo_lm.glb"
+      storage: "drive"
+      sha256: "13dc8108e88dc0e15d9b888d9afab4bbb11a0c6ac0c2d5ecbe7e226f5ff517fb"
+      drive_id: "1VJ_ve_bivwImUK42XokkBp5wpHyUD0fA"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_b_spacecraft/ship_apollo_lm_4view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/ship_aurora_36m.glb"
+      storage: "drive"
+      sha256: "2ec6939b11498963bd59ce684a94bab232728a4fd6308305da2140ce9d05c20b"
+      drive_id: "1CHaDmiI29ISDnkXtnEzBP4wssLd3lfI2"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_b_spacecraft/ship_aurora_36m_4view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/ship_aurora_cockpit_detail.glb"
+      storage: "drive"
+      sha256: "a11bb36a90abcbf18cd3bee29c7eb4d17df06c1228c8fe462cde1bcb00e5c313"
+      drive_id: "1c56nGOfq9lp54DB95fKHVfUXceFl599k"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_b_spacecraft/ship_aurora_cockpit_detail.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/ship_s06_csm_8k.fbx"
+      storage: "drive"
+      sha256: "dec5755f4476abd3f68e73c882bcae28b3bf9cce2e29054fd07cc3b6c05aaa03"
+      drive_id: "1UVz66oxiYBJhnmc8ytkagpjWfR30qNlZ"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      tripo_model_id: "01a28750-f0b6-7863-b08e-fe11d6e0b4f6"
+      tripo_task_id: "01a2874f-a310-768e-ae93-ef666118ca15"
+      reference_images: ["docs/opening-previs/v4-qa/s06_step_a/tripo_ref_v01/csm.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/ship_s06_csm_8k_connected.blend"
+      storage: "drive"
+      sha256: "00ba8854c9b2a33b1ce986e53801d5ce80504fc9ac8241b17dcfcec527458930"
+      drive_id: "1lQFDVgWk47URZDXPNT6nkj4LSxHuwYQL"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_blender/ship_s06_lm_8k.fbx"
+      storage: "drive"
+      sha256: "f7b7b70a117c007ba6f858ccb5a76125f2be694879a5f8ccf9418ba1715f2f3f"
+      drive_id: "1J1i6LokgevVGQ4ZPB4a9ptmG_evI6Nu-"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      tripo_model_id: "01a28759-d359-704d-b6e5-cd7404726feb"
+      tripo_task_id: "01a28758-f7bb-7d45-a050-8f912f694218"
+      reference_images: ["docs/opening-previs/v4-qa/s06_step_a/tripo_ref_v01/lm.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/ship_s06_lm_8k_connected.blend"
+      storage: "drive"
+      sha256: "5d11ec36bbb2439ee3bb581b033e6f7db29105f281120d8e97d0e69035fd884a"
+      drive_id: "1IqbBJtkdgLxAyLUl5OWOhCxJQldNuiTb"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_01_aurora_cockpit_hull.fbx"
+      storage: "drive"
+      sha256: "6d0a7db493d6bec8f524644ca937da26cefdb68a02aa5d3604da058322f4b641"
+      drive_id: "1rxqv5fECEbWign2zSCyhnnMJ9StSnv7z"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 20024876
+      tripo_model_id: "01a28cea-2693-7ed9-b593-0e615c210fbd"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_01_aurora_cockpit_hull_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_05_aurora_hab_a.fbx"
+      storage: "drive"
+      sha256: "c10fc665e2722328929eface5d3e3b67a3b423dd2e3b1eb2142c2085e257e07b"
+      drive_id: "1j47j_9-rFZhbe-v_4XpkXt5zBdLdIZpC"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 19848588
+      tripo_model_id: "01a28cee-14f5-73b6-9872-e80f49005529"
+      tripo_task_id: "01a28cee-a5e9-79a2-9194-f1d05260edf8"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_05_aurora_hab_a_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_06_aurora_hab_b.fbx"
+      storage: "drive"
+      sha256: "8aee05f11542f9b9868ad441289cbd16549ff660d06905a54a4f0f925cb4fdc7"
+      drive_id: "17nmKiGgEOZ2mjllagPs0cPG0Hsv_2mhz"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 20093628
+      tripo_model_id: "01a28cef-9c45-78d4-bcb3-58347a031ba8"
+      tripo_task_id: "01a28cf0-041f-7cd6-841e-0887594e619d"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_06_aurora_hab_b_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_07_docking_ring.fbx"
+      storage: "drive"
+      sha256: "bea63ece2476aada1d3beb4a7e408c195aadeeabd8d9265375f68ed08ee2ebbb"
+      drive_id: "19JRvN8U6nTyHn9zaf62whUdsXL2OM4xx"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 11924876
+      tripo_model_id: "01a28cee-cdb7-7a9b-b58f-1f1107a024e4"
+      tripo_task_id: "01a28cef-5c35-7481-9f96-1578a99cbcfa"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_07_docking_ring_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_08_truss_backbone.fbx"
+      storage: "drive"
+      sha256: "06942dae9dd2da05b963ccb3334271eafd26a68b956373dd8f8c4f5b8d69bab8"
+      drive_id: "1kSVJ7b-_DLyTSO14ODdv05D_xzMtSXll"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 10882812
+      tripo_model_id: "01a28ced-02d9-70c8-9701-09df92fcc275"
+      tripo_task_id: "01a28ced-52a4-727e-ab79-73d29702d3cd"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_08_truss_backbone_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_09_solar_wing.fbx"
+      storage: "drive"
+      sha256: "bb78941d0cb206955bd98f6709867ed702d135344a698b0a9d8133a3d9aa86b9"
+      drive_id: "1cGoCEVWwBGqC7Af4RQtEauWHIIIgBV7R"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 10862012
+      tripo_model_id: "01a28cf1-38eb-7080-bd06-db66f74bb0d8"
+      tripo_task_id: "01a28cf1-b0b4-7904-96b5-0180587100a7"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_09_solar_wing_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_10_radiator_panel.fbx"
+      storage: "drive"
+      sha256: "6990b3a382c9d40acab4df322d8317946e5da90b0e9ca964374fd77c9cfe13d4"
+      drive_id: "1rMYuQ_I-iOyl6_LpkDDNqKT-wwKe55vn"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 14521132
+      tripo_model_id: "01a28d7a-1d63-7ba6-98bc-deb28a2806c8"
+      tripo_task_id: "01a28d7b-4640-7748-be02-a18daf06ab91"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_10_radiator_panel_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_11_propellant_tank_a.fbx"
+      storage: "drive"
+      sha256: "b4352bae12d1df7a6030d07c538412d93c3ed1da8cc7bca3d59c30dc819f6fde"
+      drive_id: "1dQTlzksRPP5ii7pt4YyY29lRAY0iss9R"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 11881772
+      tripo_model_id: "01a28cf2-8270-7dc7-b8b7-afe897affc83"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_11_propellant_tank_a_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_12_propellant_tank_b.fbx"
+      storage: "drive"
+      sha256: "27df0ada74947d501e1080421aee3b783facb1a1a3c41dac53238f6400dc3f7b"
+      drive_id: "1jF4Qz4tydLhZ_2-41vUD3uO6rIGFr1cs"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 11062940
+      tripo_model_id: "01a28cf3-620c-70ba-870c-3714e661bdbe"
+      tripo_task_id: "01a28cf3-8837-72f7-aff4-31b0f3f2543e"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_12_propellant_tank_b_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_13_aft_gold_foil_ring.fbx"
+      storage: "drive"
+      sha256: "67d18d8d2f013f107890faab43cf549dd56a84eb45ac052d66503a146dc1a829"
+      drive_id: "1mRhbUeHbPDeacxVXsieewONoBuIj4Oqf"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 18492364
+      tripo_model_id: "01a28cf8-28df-7680-a368-4b48a2fa1617"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_13_aft_gold_foil_ring_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_14_main_engine_nozzle.fbx"
+      storage: "drive"
+      sha256: "bdce3962810f32a30a950b4eb4db7e305a71b89b948e207e9a68f651584a546f"
+      drive_id: "1-9ip8lXDWw7nZFGBFDWjOAKMf9cRjbtz"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 17485628
+      tripo_model_id: "01a28cf8-cd02-7517-be18-061453cc92c1"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_14_main_engine_nozzle_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_15_aurora_rcs_block.fbx"
+      storage: "drive"
+      sha256: "7ed5678e3202f7b340df7eb6763f6f24336ea25f5686ed9b66a79d08473c6122"
+      drive_id: "1ZRx4-Gxd73W0EgK7lx-xscINGYJYDknH"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3685132
+      tripo_model_id: "01a28cf6-e6b0-7dd9-b1af-3496f5c6062b"
+      tripo_task_id: "01a28cf7-6eb1-7ab7-a1f5-e9d34ce457f1"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_15_aurora_rcs_block_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_16_high_gain_dish.fbx"
+      storage: "drive"
+      sha256: "466834032e05cc9a3214f6729d72fc18cf68fff2604adf65b6600eb3d5aafd61"
+      drive_id: "1nASiPQh9-BXicgVP0zzLhQdXJeIFU-tx"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 9460940
+      tripo_model_id: "01a28cf7-9f55-712a-8b32-b0dcb565b357"
+      tripo_task_id: "01a28cf7-fe6f-7142-bfb8-97b3e868f0fd"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_16_high_gain_dish_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_17_sensor_mast.fbx"
+      storage: "drive"
+      sha256: "2bc8689333fb79976a98a5909462cc016d4178dd0894f156d5b50372cfdefc09"
+      drive_id: "1kGd7K0OkHXBJdbLYC5MhD_vDDKxkSjJw"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 10869532
+      tripo_model_id: "01a28cf6-42b1-7aa5-8967-82ac03e6d46f"
+      tripo_task_id: "01a28cf6-cbaf-7af4-91aa-f2cbb10e8952"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_17_sensor_mast_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_18_robotic_arm.fbx"
+      storage: "drive"
+      sha256: "ce108a72049a81f5ad0999ab9b24dc8b398ada3a6ccc080697cec8b0ac2118bf"
+      drive_id: "1witicihJ383ae_Pg74UA7bkODn3pGTBM"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 4718764
+      tripo_model_id: "01a28cf7-d5db-7603-9843-de39716ad847"
+      tripo_task_id: "01a28cf8-0010-71b6-8ddb-24b006406c78"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_18_robotic_arm_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/aurora/p3_19_pipe_module.fbx"
+      storage: "drive"
+      sha256: "a3eafeb077bd20436c48bb48a0fcf68cadb3f22b29f36355fa57e2b7069b9cee"
+      drive_id: "1w1NqbfcZB8lyHTsH02M3JLhY_lioLTh6"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 4013372
+      tripo_model_id: "01a28cf7-6426-74b5-bf1c-c209f3b5f40a"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p3_19_pipe_module_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_01_lm_ascent_stage.fbx"
+      storage: "drive"
+      sha256: "89784e6526b21378ac3ad4187609c81d73a98a70ccf6f705b5c4b8de00c6da18"
+      drive_id: "1M4JJelcCfjLWWHZqnXBOKU0wuFbQs4ue"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 19465356
+      tripo_model_id: "01a28cb4-2dff-726f-aae9-99227fdf663d"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_01_lm_ascent_stage_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_02_lm_descent_stage.fbx"
+      storage: "drive"
+      sha256: "b5d57e7939d69b4c047e187a2d57a40b505a24cad6f3360306360377fd76d77f"
+      drive_id: "17SM1p-feQ9CG5uvouQyUhc_8p84JnCY-"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 19907868
+      tripo_model_id: "01a28cb2-e0d8-74b1-84f8-f30a3da74d03"
+      tripo_task_id: "01a28cb2-f975-7988-8a2d-40b31c90ad30"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_02_lm_descent_stage_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_03_lm_landing_leg.fbx"
+      storage: "drive"
+      sha256: "0d3327d364da200a6ab5cebc91bd1c876b8553805784343417ac6541e0df2157"
+      drive_id: "1LC0L4adoGrrL7yjBNvezGrLCNxW4RDQd"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 9673100
+      tripo_model_id: "01a28cb3-22db-7b7e-8ec2-1283f0989541"
+      tripo_task_id: "01a28cb3-a423-7e2b-b9f7-d1c0f58964c8"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_03_lm_landing_leg_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_04_lm_ladder_porch.fbx"
+      storage: "drive"
+      sha256: "502fd34b0af63ef1805cce96ccec7d934e2c20d5438e667f1b7186f3defb1b32"
+      drive_id: "1zwzrp0dGrRK3jkfWN_vJhQLKWWWbDMO6"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 9098300
+      tripo_model_id: "01a28cb3-303a-770e-a9c1-b427fe93fd71"
+      tripo_task_id: "01a28cb3-a60a-7eda-bc75-4f7dd0dea2e9"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_04_lm_ladder_porch_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_05_lm_antennas.fbx"
+      storage: "drive"
+      sha256: "2364195f10a5c6fb53a6200a17dc84fc2d2d7aaf806321ece3f55d423e482a94"
+      drive_id: "10U1vgacLYEy5oAeBen3a_5k2mdOjQwMw"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 8831692
+      tripo_model_id: "01a28cb8-3a9f-71ea-a588-47462e6bccb7"
+      tripo_task_id: "01a28cb8-b4be-704b-91a1-9f99a1195f27"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_05_lm_antennas_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_08_lunar_flag.fbx"
+      storage: "drive"
+      sha256: "eae971babe61a60a64ae96e07a1cf75fd0951bd7d1564f5036791ecb1b96edc2"
+      drive_id: "1OAj4ftRiP7qaTBtrgqRPEwOmOnVXXxNP"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 6094876
+      tripo_model_id: "01a28cb7-da2a-7c05-8816-9ddc4ae16dcc"
+      tripo_task_id: "01a28cb8-b30c-7bc3-acc0-a9bcdfba1ca2"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_08_lunar_flag_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_14_alsep_station.fbx"
+      storage: "drive"
+      sha256: "1710be9deb25472a7a8f9702754ccecd49855b069afa92463826bc9bd7fe3686"
+      drive_id: "1o-ipz73dKAxorttp9G9e_uC_s-phxX0g"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 4227596
+      tripo_model_id: "01a28cbc-91ce-7680-97f5-4c193f4e67f1"
+      tripo_task_id: "01a28cbd-54da-7511-94b3-a812105e8f95"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_14_alsep_station_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/lunar/p2_15_laser_reflector.fbx"
+      storage: "drive"
+      sha256: "05496f255856fc85b71f139cbf9edd5198bdea68c3168fde20e366d013c3d544"
+      drive_id: "1Hzm1u-1Z7_mdnRFW5hIRTICAOdYa5fOC"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 4510268
+      tripo_model_id: "01a28cbd-7d75-7e9b-844f-a4129de65516"
+      tripo_task_id: "01a28cbe-1c23-793c-8732-44fc332a43c4"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p2_15_laser_reflector_ref.jpg"]
+  workshop:
+    - path: "tools/previs_onecut/assets/forma_s04/s04_brass_compass_case.glb"
+      storage: "git"
+      sha256: "c3e7835a526735f0c5c2e450b84f19e715c53bab2f14b8584dfffa7dff9dedb0"
+      drive_id: null
+      bytes: 204152
+    - path: "tools/previs_onecut/assets/forma_s04/s04_brass_ruler.glb"
+      storage: "git"
+      sha256: "a717764120f9bf2e224556724e54750c9b1197dfba459c52f20531020802e453"
+      drive_id: null
+      bytes: 12328
+    - path: "tools/previs_onecut/assets/forma_s04/s04_ceramic_mug.glb"
+      storage: "git"
+      sha256: "f3f4d438a96e8ca9abefa96070593908276239ad29db335ae9505f9615b10ca9"
+      drive_id: null
+      bytes: 106512
+    - path: "tools/previs_onecut/assets/forma_s04/s04_drafting_compass.glb"
+      storage: "git"
+      sha256: "a45f930a40424614dc32aa3704b471c6f13aa7ac33310bb125e1030a0496db47"
+      drive_id: null
+      bytes: 55988
+    - path: "tools/previs_onecut/assets/forma_s04/s04_drafting_pencil.glb"
+      storage: "git"
+      sha256: "5dc46f36862a686bd78964ab453ced6aeb659e8fb744075f442fc9d380fa957f"
+      drive_id: null
+      bytes: 45196
+    - path: "tools/previs_onecut/assets/forma_s04/s04_slide_rule.glb"
+      storage: "git"
+      sha256: "d98a1b523903cd1302bcbc423522cf57ecd20bc3102d5f2a0771cdb7c6db0b2f"
+      drive_id: null
+      bytes: 15356
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_bankers_lamp.glb"
+      storage: "drive"
+      sha256: "0ee940450f6b75a69411bb253d0d8d86fe55354ac9669c2404271da8516bea7e"
+      drive_id: "1SJTAG6ZSghf4xTxeeKB819mXSpNXZjIL"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_c_props/prop_bankers_lamp_3view.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_drafting_compass_4k.glb"
+      storage: "drive"
+      sha256: "dbe355e0a5c862cf48c33c408f6a8021c5f11c0cd5e1369d1f4c5dc9610b19d1"
+      drive_id: "1Sz9Mv0NOFb7Tm46TGEemolzsvq8yDlVQ"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_drafting_pencil_4k.glb"
+      storage: "drive"
+      sha256: "d0768a0eee2cd7957157ad58fc203015678125278f44af05d287b7e77dc3d2b4"
+      drive_id: "1HWmzaQ5Z1IH0qM7MAnIBnicd5wLkRTtB"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_drafting_pencil_v2_4k.glb"
+      storage: "drive"
+      sha256: "9baeae622667defc84b445a0aab2d6495c19b8322b521de70113905ff2cbfe47"
+      drive_id: "1FhdCH9AsHDNDPRZqJam3oyGTKyn6LE6y"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      tripo_model_id: "01a25940-aaa7-7e44-a280-27740c9ded2b"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_drafting_pencil_v3_4k.glb"
+      storage: "drive"
+      sha256: "8106bcf693281bed2c40c3935f0a020e411bcfbb94c707ce7feeff04c66d9377"
+      drive_id: "1CYS9kqmtcjAz1bhf9LY82jvAUua-TS6H"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      tripo_model_id: "01a25a89-2aee-79e9-81b6-bbe36e765e81"
+      tripo_task_id: "01a25a87-eac4-778f-80dc-7c6e9c6ce55a"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_ink_bottle_4k.glb"
+      storage: "drive"
+      sha256: "5578a0b082da78a635ca4da11a64273ab054409663add986755007f449c59e77"
+      drive_id: "1Lo0Mlovgt3cly4kUgCBYN2boL0MXTzXh"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      tripo_model_id: "01a25dba-c50d-782b-b0fb-d64511968823"
+      tripo_task_id: "01a25db8-3f3e-70ad-adbd-5aecf3c5c680"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_magnifying_glass_4k.glb"
+      storage: "drive"
+      sha256: "7263a56b88c017774990b8772961d9e7d202d6a3a5e156e0aad693fb6f226d9f"
+      drive_id: "1eM7RyN5iD--Jpv8EmVOCvxKP3OGpqKft"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      source_url: "https://polyhaven.com/a/magnifying_glass_01"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_model_rocket_1.glb"
+      storage: "drive"
+      sha256: "9c515ca50ded7a9332f698e7956b8f38fafd43ab6246d169337ff1f81dabfe06"
+      drive_id: "1Ws8HCLjgoolGOijgGgImv6lMCHapXzAV"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_c_props/prop_model_rocket_1_small.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_model_rocket_2.glb"
+      storage: "drive"
+      sha256: "617e724ff685f739bb1c2c761e02bb5875fce9f2a65d5da34224502c78d7994c"
+      drive_id: "1JYPrSuAC2GJbh8zEhxAuT_AQbU8pgVim"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_c_props/prop_model_rocket_2_medium.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_model_rocket_3_saturn_v.glb"
+      storage: "drive"
+      sha256: "48c5591e028256a44adc55986a329333427ae372f3dd91bf93a849073b73c498"
+      drive_id: "1eiYdED85UnTAHi43h7TOnlKpmphVa-8q"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_c_props/prop_model_rocket_3_saturn_v.png"]
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_pencil_cup_2k.glb"
+      storage: "drive"
+      sha256: "d0ba3d40c8e3d7bf4d8a4a6c9f68656d42b0a0f26f14628e571aa373510b27bd"
+      drive_id: "1R8cxObCNekOZz2ymZCA7J9-PeB_CfqWE"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      source_url: "https://polyhaven.com/a/stationery_supplies"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_protractor_4k.glb"
+      storage: "drive"
+      sha256: "11e8a3c3bb2192ddcb03cf2b10998671a7cf985be09ce78db1675b5d674aa05a"
+      drive_id: "1bAyrmVJ3We2I85-TjRWYWVg0RHmy491T"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      tripo_model_id: "01a25db9-d64b-7d76-ab33-2afb4e38c7f4"
+      tripo_task_id: "01a25db8-50e2-71d8-91de-c35ff4933cd1"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_round_spectacles_4k.glb"
+      storage: "drive"
+      sha256: "9432cadb24f84f21a1609a25de2b36ec8b73be62f7b9d96d8030d085b29bc3bc"
+      drive_id: "1YMlKBf9NT9iT_kj7OWZLRBe4-FMbNNKU"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      source_url: "https://polyhaven.com/a/round_spectacles"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_set_squares_4k.glb"
+      storage: "drive"
+      sha256: "0781821bdb51037b66d7a1bc246fb49d1750302c42ec03ade675c76420549be6"
+      drive_id: "1L-MQ2lySmY8B-iPzWw2ZDzN857I_JoWN"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      tripo_model_id: "01a25dbb-237a-7b67-858b-8f3ecc1b431d"
+      tripo_task_id: "01a25db8-53da-77d1-b484-0d4904f83ecc"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_shelf_books_row_4k.glb"
+      storage: "drive"
+      sha256: "6506b89ccbdabaf55570c1de867d20fb1439c658dba2962ba957c1d5e0493a5f"
+      drive_id: "1wNICxcE6jEeueT9qCm5EpkjhsV2P4GV6"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_technical_pen_4k.glb"
+      storage: "drive"
+      sha256: "277865e27793ec11704aad756310fda97c19399ca1f29b10c0f1e16d0e6241ce"
+      drive_id: "1xP155F6SecYlYukQKwvhVQ5bmvDcdBkj"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      tripo_model_id: "01a25db9-865c-7621-ab93-72cf73d5ecf9"
+      tripo_task_id: "01a25db8-4570-7587-9c0d-5401798228e3"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_vintage_mug_4k.glb"
+      storage: "drive"
+      sha256: "a5e50089c47d326c7c8d0b36b1847edb91eaa0730726ec9905f6ddbaf167b04d"
+      drive_id: "16P_WDbpqPhEsvdQIF2RcW1cPnaaOjKly"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_workshop_books.glb"
+      storage: "drive"
+      sha256: "d76b1f9d802009f5eb63143e6594d357b517c909dc0effe98b777db7eecdc9cb"
+      drive_id: "1FUFaVcTv3lBWOcSskG3Xx-wO9oaGR_Mm"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+    - path: "tools/previs_onecut/assets/tripo_blender/prop_workshop_chair.glb"
+      storage: "drive"
+      sha256: "fb90fca0a64f4f11fffaca9af60c7e0b1e63dfcd84e5484e01137d52c1dc1e75"
+      drive_id: "1-jStPkdP46_t15ku29G1MriDzJCvdF_6"
+      drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
+      reference_images: ["docs/opening-previs/tripo-refs/batch_c_props/prop_workshop_chair_3view.png"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/workshop/p1_23_drafting_table.fbx"
+      storage: "drive"
+      sha256: "32c1b513cbb6bbcbaa482bec353a981b0715bcf53b2d872111fb58f62e98c84a"
+      drive_id: "1_09gFaTu8G0sb9BgWWw5-IeiLvJbTBLr"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 9339164
+      tripo_model_id: "01a28c95-87f1-7a1e-b613-adafd0563365"
+      tripo_task_id: "01a28c96-1c20-7ecb-97ac-81943f36f01b"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_23_drafting_table_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/workshop/p1_25_t_square.fbx"
+      storage: "drive"
+      sha256: "9814855c923da06f97a31c25a95e4dbedddfee008767007013bfaddaea17bb41"
+      drive_id: "1db7uO9tsTbvhvOiIPaN3X86qKcm-G7uH"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 7379724
+      tripo_model_id: "01a28c94-21ba-78e0-a3e2-9ac2856209f3"
+      tripo_task_id: "01a28c94-6e26-7a21-b0c4-f08ee2329b72"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_25_t_square_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/workshop/p1_28_desk_model_v2.fbx"
+      storage: "drive"
+      sha256: "d6bf78a0098db69e66789ecee37ededea344b9f09134cf5607d9bb7be8e57898"
+      drive_id: "187hzsHzHwxyNnrdAN4UuLWfOldVAeMjk"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3120988
+      tripo_model_id: "01a28c94-3558-7332-83b1-f9244ce30beb"
+      tripo_task_id: "01a28c94-6fd9-7330-b242-afd0f8536035"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_28_desk_model_v2_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/workshop/p1_29_desk_model_saturn.fbx"
+      storage: "drive"
+      sha256: "ccac21ad1505721d137d9e12d40ebc4f17fce1d6ede2e2bee8c1013dbbb9aaec"
+      drive_id: "1E7OwbwOyF3GjXwJ0ThFrkDHQVqRNB1me"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3581420
+      tripo_model_id: "01a28c94-90cb-75ba-8eab-4d3ae40f8e31"
+      tripo_task_id: "01a28c95-22d3-7c42-afe0-25f300c44ab9"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_29_desk_model_saturn_ref.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_v2/apollo/workshop/p1_32_blueprint_rolls.fbx"
+      storage: "drive"
+      sha256: "ff5f9a2f15f57816b0ed7570daf32ccb70e3c4a52a2ccb34b06fbc6902bf4b00"
+      drive_id: "1koSOsJwMvZ3G2cuTgj5dQj1rL8y7IlPR"
+      drive_folder_id: "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG"
+      bytes: 3047964
+      tripo_model_id: "01a28c94-91de-74f3-a715-076ebc031b02"
+      tripo_task_id: "01a28c95-24ba-7eb6-8be2-e39df27b50c4"
+      reference_images: ["docs/opening-previs/tripo-refs/v2/p1_32_blueprint_rolls_ref.jpg"]
+title:
+  celestial_bodies:
+    - path: "assets/title/spacecraft/nasa_bennu.glb"
+      storage: "git"
+      sha256: "6415dd543e59bf2b1238d03727e5f7b25f0f856c173e66540a66eda219799f5a"
+      drive_id: null
+      bytes: 2447592
+      source_url: "https://science.nasa.gov/3d-resources/1999-rq36-asteroid/"
+      source_revision: "11ebb4ee043715aefbba6aeec8a61746fad67fa7"
+  spacecraft:
+    - path: "assets/title/spacecraft/nasa_mro.glb"
+      storage: "git"
+      sha256: "3e7c81d358d46e5851226b0d145c8aed9f57ed167e4ad0b3e7a2a09065b47df0"
+      drive_id: null
+      bytes: 3980612
+      source_url: "https://science.nasa.gov/3d-resources/mars-reconnaissance-orbiter-mro-a/"
+      source_revision: "11ebb4ee043715aefbba6aeec8a61746fad67fa7"
+    - path: "assets/title/spacecraft/nasa_saturn_v.glb"
+      storage: "git"
+      sha256: "b9b55011074b60b6d42e0fb05b02bc86b802f3cb60479ae6bec5614ba9051afb"
+      drive_id: null
+      bytes: 927312
+      source_url: "https://science.nasa.gov/3d-resources/saturn-v/"
+      source_revision: "11ebb4ee043715aefbba6aeec8a61746fad67fa7"
+reference_images:
+  - image: "docs/opening-previs/tripo-refs/batch_a1_characters/char_hunter_a_4view.png"
+    sha256: "1bca064e708b1e7d43bcc864e88c2f0ab8507ef0a6f0d9fa2d1d1bfc9f045b98"
+    bytes: 948992
+    models: ["char_hunter_a.glb"]
+    note: "狩人A"
+  - image: "docs/opening-previs/tripo-refs/batch_a1_characters/char_hunter_b_4view.png"
+    sha256: "bb5829aad503b6d60df8a39c13434a85b3db5100bd5fa2c5c34269fa402e55a2"
+    bytes: 823600
+    models: ["char_hunter_b.glb"]
+    note: "狩人B"
+  - image: "docs/opening-previs/tripo-refs/batch_a1_characters/char_hunter_c_4view.png"
+    sha256: "4d8bcafe8150c524ca296b7f2518642d550c72e47c0e37444a600b935c2165bf"
+    bytes: 1020451
+    models: ["char_hunter_c.glb"]
+    note: "狩人C"
+  - image: "docs/opening-previs/tripo-refs/batch_a1_characters/char_mammoth_4view.png"
+    sha256: "b8c918f63db57163a70eeac3230547248568692c3edcc1fbe149c51f0b9ba3a7"
+    bytes: 852440
+    models: ["char_mammoth.glb"]
+    note: "マンモス（Scene 2 採用版の s02_anatomical は含めない）"
+  - image: "docs/opening-previs/tripo-refs/batch_a1_characters/char_von_braun_4view.png"
+    sha256: "7b6a8ecda62613de839ec4dcdd10ce3c6993a752313ce5cec55c147a1fc38847"
+    bytes: 1078779
+    models: ["char_von_braun.glb", "char_von_braun_4k.glb"]
+    note: "研究者"
+  - image: "docs/opening-previs/tripo-refs/batch_a2_astronauts/char_astronaut_apollo_female_4view.png"
+    sha256: "9814bafb938306a12913d3fb2710335b883ff4e85e155c4dd68a26967becd38c"
+    bytes: 956520
+    models: ["char_astronaut_apollo_female.glb", "char_astronaut_apollo_female_4k.glb"]
+    note: "アポロ飛行士（女性）"
+  - image: "docs/opening-previs/tripo-refs/batch_a2_astronauts/char_astronaut_apollo_male_4view.png"
+    sha256: "6fa3e8a857f847654cff75f944cefe6efc982e27fd06a44267ecb536ff0c2c5b"
+    bytes: 1107993
+    models: ["char_astronaut_apollo_male.glb", "char_astronaut_apollo_male_4k.glb"]
+    note: "アポロ飛行士（男性）"
+  - image: "docs/opening-previs/tripo-refs/batch_a2_astronauts/char_astronaut_mars_future_4view.png"
+    sha256: "476ff233e36e84f10d64a84605ddd0c4f15d4c60358c63f63bd1483f93bedfcb"
+    bytes: 923181
+    models: ["char_astronaut_mars_future.glb"]
+    note: "火星の未来の飛行士"
+  - image: "docs/opening-previs/tripo-refs/batch_b_spacecraft/prop_f1_engine_bell_3view.png"
+    sha256: "29c6dfeabf3ae3f201de52ed8c4862143a7520951f2544da0a96b75e3c42a2d3"
+    bytes: 2045114
+    models: ["prop_f1_engine_bell.glb", "prop_f1_engine_bell_4k.glb"]
+    note: "F-1 エンジンのベル"
+  - image: "docs/opening-previs/tripo-refs/batch_b_spacecraft/prop_holddown_clamp_3view.png"
+    sha256: "1575a0731ec12d4b22ac3d21bfedd4034703acf4530a5c634a00ca982ae7a831"
+    bytes: 1020999
+    models: ["prop_holddown_clamp.glb"]
+    note: "ホールドダウンクランプ"
+  - image: "docs/opening-previs/tripo-refs/batch_b_spacecraft/prop_sivb_spent_stage_3view.png"
+    sha256: "2525dbcdba3b94f85625d53fd85cb37b3d4a34c486f4a2ec1bed8bedf555af6c"
+    bytes: 619304
+    models: ["prop_sivb_spent_stage.glb"]
+    note: "使用済み S-IVB"
+  - image: "docs/opening-previs/tripo-refs/batch_b_spacecraft/ship_apollo_csm_4view.png"
+    sha256: "3256c32a32c93e405b1e0077e2f72263f53c240824ed91c11422d331b28d3d71"
+    bytes: 1157028
+    models: ["ship_apollo_csm.glb"]
+    note: "CSM 旧版"
+  - image: "docs/opening-previs/tripo-refs/batch_b_spacecraft/ship_apollo_lm_4view.png"
+    sha256: "2cf9a20e69c618fabd905960d1cedb95648895c047e04746c7efbe92dd143723"
+    bytes: 748245
+    models: ["ship_apollo_lm.glb"]
+    note: "LM 旧版"
+  - image: "docs/opening-previs/tripo-refs/batch_b_spacecraft/ship_aurora_36m_4view.png"
+    sha256: "f4c0eafd38b410fc9eb2c0ad4ca2844915b3f9c90482372a1cc12031d24068c0"
+    bytes: 1108977
+    models: ["ship_aurora_36m.glb"]
+    note: "オーロラ号"
+  - image: "docs/opening-previs/tripo-refs/batch_b_spacecraft/ship_aurora_cockpit_detail.png"
+    sha256: "940971e9873e6cf2a7a4a681eb54050105a42eed5395636a2f65fbd10ac5b731"
+    bytes: 890008
+    models: ["ship_aurora_cockpit_detail.glb"]
+    note: "オーロラ号の操縦席"
+  - image: "docs/opening-previs/tripo-refs/batch_c_props/prop_bankers_lamp_3view.png"
+    sha256: "7294d05307123b595d2e6c960ce21401a7446fbe2738347d4f04b13f0401b4f9"
+    bytes: 700959
+    models: ["prop_bankers_lamp.glb"]
+    note: "工房のランプ"
+  - image: "docs/opening-previs/tripo-refs/batch_c_props/prop_model_rocket_1_small.png"
+    sha256: "4b8e8d3eabc8fe4bac7091257cd86613df09215006d0b63ba3235057601846fb"
+    bytes: 475505
+    models: ["prop_model_rocket_1.glb"]
+    note: "模型ロケット（小）"
+  - image: "docs/opening-previs/tripo-refs/batch_c_props/prop_model_rocket_2_medium.png"
+    sha256: "c23af423ce31e1d6f8a41d31b87fa3c683b25ca3d009893ac7a213a4a399902d"
+    bytes: 345708
+    models: ["prop_model_rocket_2.glb"]
+    note: "模型ロケット（中）"
+  - image: "docs/opening-previs/tripo-refs/batch_c_props/prop_model_rocket_3_saturn_v.png"
+    sha256: "088b4374b728b2c9473b0bdc33661dcefacdf268feb4a65f626156990b8fd567"
+    bytes: 335744
+    models: ["prop_model_rocket_3_saturn_v.glb"]
+    note: "模型ロケット（サターンV）"
+  - image: "docs/opening-previs/tripo-refs/batch_c_props/prop_prehistoric_spear_2view.png"
+    sha256: "d3df450ddc959a46ca3e5fa54af7ab673c3d386e5bdf90d55f290798f6036d5e"
+    bytes: 789518
+    models: ["prop_prehistoric_spear.glb"]
+    note: "槍"
+  - image: "docs/opening-previs/tripo-refs/batch_c_props/prop_workshop_chair_3view.png"
+    sha256: "49cc27f3da3bb4f5b1cf4abac9b1b1475c25fb89b544b9f2e49d1529af61dc1d"
+    bytes: 1009093
+    models: ["prop_workshop_chair.glb"]
+    note: "工房の椅子"
+  - image: "docs/opening-previs/tripo-refs/batch_c_props/prop_workshop_desk_tools_set.png"
+    sha256: "0acb5323121ade22d878aad1c734f7334f14b1c4b83ba26eefced7e50c1a5987"
+    bytes: 1006272
+    models: []
+    note: "工房の机と工具（対応モデル未確認）"
+  - image: "docs/opening-previs/tripo-refs/batch_d_env_textures/env_lunar_boulders_3variants.png"
+    sha256: "31f5f039ad722133785d8c4f8df0f940edf40fcd75310ffc367ed3d9bf065bb7"
+    bytes: 706066
+    models: ["env_lunar_boulder_a.glb", "env_lunar_boulder_b.glb", "env_lunar_boulder_c.glb"]
+    note: "月面の岩"
+  - image: "docs/opening-previs/tripo-refs/batch_d_env_textures/env_savanna_acacia_2variants.png"
+    sha256: "48d0dc2745c2f2741cac910bf265999cf10e9caefc36c17a97e938bc3602cc06"
+    bytes: 465603
+    models: ["env_savanna_acacia_a.glb", "env_savanna_acacia_a_hero.glb", "env_savanna_acacia_b.glb", "env_savanna_acacia_b_hero.glb"]
+    note: "サバンナのアカシア"
+  - image: "docs/opening-previs/tripo-refs/batch_d_env_textures/prop_apollo_cockpit_chair_3view.png"
+    sha256: "bc79f6d0163bdb663c551c39dd1004897ee2812f04104304c3771bfed2ff85ef"
+    bytes: 639280
+    models: ["prop_apollo_cockpit_chair.glb"]
+    note: "アポロ船内の座席"
+  - image: "docs/opening-previs/tripo-refs/batch_d_env_textures/tex_international_flag_clean.png"
+    sha256: "9e4568ee1414d3af1d57f3e62e68fce48f1f19b5c364caa08ecf1c93f35b1140"
+    bytes: 2385937
+    models: []
+    note: "テクスチャ（国際旗）"
+  - image: "docs/opening-previs/tripo-refs/batch_d_env_textures/tex_saturn_v_blueprint_clean.png"
+    sha256: "052943836c02ad061df386df374da6a5c23eced27841a66c2ba187a56cf415e5"
+    bytes: 2146514
+    models: []
+    note: "テクスチャ（サターンV の設計図）"
+  - image: "docs/opening-previs/v4-qa/s06_step_a/tripo_ref_v01/csm.png"
+    sha256: "ca6b722f16d80a512c98ce01165d8ef88de1d58ad098d6c2735368c5ea77678c"
+    bytes: 2000095
+    models: ["ship_s06_csm_8k.fbx"]
+    note: "Scene 6 CSM v01（ユーザー承認済み）"
+  - image: "docs/opening-previs/v4-qa/s06_step_a/tripo_ref_v01/lm.png"
+    sha256: "b365a841f2446749be6a80968e94ea99a6b4b920334e72b847e83d48cff9953e"
+    bytes: 2173657
+    models: ["ship_s06_lm_8k.fbx"]
+    note: "Scene 6 LM v01（ユーザー承認済み）"
+  - image: "docs/opening-previs/v4-qa/s07_step_a/tripo_ref_v01/helmet.png"
+    sha256: "80460383fcadcde997c7a7e8164b43f6a7357dc47e173913c11247ba5b08e813"
+    bytes: 1213602
+    models: []
+    note: "Scene 7 F27 ヘルメット v01（Tripo 制作待ち）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_01_s1_fin_fairing_ref.jpg"
+    sha256: "89d52edde7f66a09b12f408a4956fd49116303fd4dfb5bedd0ecb4a60e4f2edf"
+    bytes: 357753
+    models: ["p1_01_s1_fin_fairing.fbx"]
+    note: "v5 Phase 1 第1段 尾翼＆エンジンフェアリング（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_02_interstage_s1_s2_ref.jpg"
+    sha256: "79fb4a60e861b31262b9a00624343d21ed0eeab1c1dd6972801d2e91a467ad73"
+    bytes: 591398
+    models: ["p1_02_interstage_s1_s2.fbx"]
+    note: "v5 Phase 1 段間リング（S-IC/S-II 接続部）（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_03_interstage_s2_s4b_ref.jpg"
+    sha256: "985044ef056c87c5fd974098a8fe82f9bede476f0c506c2890190d38c2bd44ff"
+    bytes: 388829
+    models: ["p1_03_interstage_s2_s4b.fbx"]
+    note: "v5 Phase 1 段間リング（S-II/S-IVB テーパー部）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_04_service_module_ref.jpg"
+    sha256: "7395be2b0cd4805fd0b43c3f4b2cf423f5ff38cf7d3fc2a144ad774cedd6a499"
+    bytes: 398788
+    models: ["p1_04_service_module.fbx"]
+    note: "v5 Phase 1 機械船（サービスモジュール）＋SPSエンジン（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_05_cable_tunnel_ref.jpg"
+    sha256: "65b070bce6da83c7cb41515d2a4afb4bebdf7196b786b881a0e188644add3f7a"
+    bytes: 319360
+    models: ["p1_05_cable_tunnel.fbx"]
+    note: "v5 Phase 1 外部ケーブルトンネル＆燃料配管ストリップ（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_06_rcs_pod_ref.jpg"
+    sha256: "cb813ede4241d589e856da5c219e21afdc40f7948f4519ad664dceef2b4f0a36"
+    bytes: 362000
+    models: ["p1_06_rcs_pod.fbx"]
+    note: "v5 Phase 1 姿勢制御RCSスラスターポッド（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_07_hammerhead_crane_ref.jpg"
+    sha256: "2c8043be73c0d0a6bc6cb458f7c5bb0111fa0963d49614252022c13ef513691c"
+    bytes: 534275
+    models: ["p1_07_hammerhead_crane.fbx"]
+    note: "v5 Phase 1 タワー頂上 ハンマーヘッドクレーン（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_08_swing_arm_crew_ref.jpg"
+    sha256: "b412aaea3474f3333ecf470d6a96870005d5e4ff5f43cd9dcd5bb075db04f91f"
+    bytes: 388295
+    models: ["p1_08_swing_arm_crew.fbx"]
+    note: "v5 Phase 1 アンビリカル・スイングアーム（上段・搭乗橋）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_09_swing_arm_fuel_ref.jpg"
+    sha256: "9bdd61120c5341c30e9e8f3a07773b90cca12881cdf7b3dd2d1332ce1aef3572"
+    bytes: 386974
+    models: ["p1_09_swing_arm_fuel.fbx"]
+    note: "v5 Phase 1 アンビリカル・スイングアーム（中・下段燃料用）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_10_mlp_side_deck_ref.jpg"
+    sha256: "5a53281daee5f76cd0c58134a88a1f04f8555d4593ffd3ac42dac44cb3106e86"
+    bytes: 532575
+    models: ["p1_10_mlp_side_deck.fbx"]
+    note: "v5 Phase 1 MLP 側面トラス＆配管デッキ（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_11_crawler_track_ref.jpg"
+    sha256: "70af210a9d9dcaedeac64b0c5cd9120a9625606cb44d7b3c95ca5fd26cb4c67d"
+    bytes: 457289
+    models: ["p1_11_crawler_track.fbx"]
+    note: "v5 Phase 1 クローラー・トランスポーター 履帯ユニット（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_12_pad_rail_tray_ref.jpg"
+    sha256: "22a0af6701eca513ee76263e0bece24472fb0ab4a7818f02390138fd310218c1"
+    bytes: 482643
+    models: ["p1_12_pad_rail_tray.fbx"]
+    note: "v5 Phase 1 発射台レール＆ケーブルトレイ（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_13_pipe_rack_valves_ref.jpg"
+    sha256: "6e6f96738ba0dcf1b8b4d7aef65faf27ff8da871c005d2ef033c82857e4a25c0"
+    bytes: 524467
+    models: ["p1_13_pipe_rack_valves.fbx"]
+    note: "v5 Phase 1 大型配管ラック＆バルブ群（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_14_transformer_a_ref.jpg"
+    sha256: "148a619d3f8437b608b49b711f7c1c9ef143510bb7dfd0aa6753d795d0ba6b8e"
+    bytes: 494028
+    models: ["p1_14_transformer_a.fbx"]
+    note: "v5 Phase 1 高圧変圧器ボックスA（Tripo v2 4K PBR・HD v3.5 リテイク）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_15_control_box_b_ref.jpg"
+    sha256: "3c255071820eca7a1e13b25a447b5fc44e94732a5c1b0386122d4a3f0ff864fa"
+    bytes: 412309
+    models: ["p1_15_control_box_b.fbx"]
+    note: "v5 Phase 1 発射場制御盤ボックスB（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_16_lightning_mast_ref.jpg"
+    sha256: "72075d8ba55bc36666ea1f35be6db65d799c9ee63fa72493ce1384c6b1bbe7ea"
+    bytes: 331878
+    models: ["p1_16_lightning_mast.fbx"]
+    note: "v5 Phase 1 避雷塔（ライトニングマスト）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_17_water_tower_ref.jpg"
+    sha256: "a5293f49aee14e32101b582600ae6cf32bbfd6cea83d87603320a3c8d0642bf8"
+    bytes: 448460
+    models: ["p1_17_water_tower.fbx"]
+    note: "v5 Phase 1 発射場 給水塔（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_18_lox_tanker_truck_ref.jpg"
+    sha256: "15ad995e408ef19b8acb81f2357334e5fe3d5c8caf46e7102e8d9b6f224da9f3"
+    bytes: 426291
+    models: ["p1_18_lox_tanker_truck.fbx"]
+    note: "v5 Phase 1 支援車両：LOX大型タンクローリー（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_19_mobile_crane_ref.jpg"
+    sha256: "6d61ae199e722c53db217618381210afa86762860364e07ecbc75f90c97da636"
+    bytes: 527341
+    models: ["p1_19_mobile_crane.fbx"]
+    note: "v5 Phase 1 支援車両：大型クレーン車（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_20_nasa_van_ref.jpg"
+    sha256: "28e897807df5aa763df9805a5058982e74271dbffb123d2a0807c681a6359fa7"
+    bytes: 421292
+    models: ["p1_20_nasa_van.fbx"]
+    note: "v5 Phase 1 支援車両：NASA機材バン（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_21_nasa_pickup_ref.jpg"
+    sha256: "497ccdf1ebfa56dde7d57c8d25a4bfc2983add98b05e65aec4319512c422ac21"
+    bytes: 380877
+    models: ["p1_21_nasa_pickup.fbx"]
+    note: "v5 Phase 1 支援車両：NASAピックアップトラック（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_22_guardrail_fence_ref.jpg"
+    sha256: "dd8408cba506b1e03c3a2822080c181b6674784f95ea6bbddddcf27df535c705"
+    bytes: 438525
+    models: ["p1_22_guardrail_fence.fbx"]
+    note: "v5 Phase 1 工業用ガードレール・安全フェンス＆標識（Tripo v2 1K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_23_drafting_table_ref.jpg"
+    sha256: "73c6274ea10d96b80654b2a077aebd5e05f599fae027306b47cf26533a4b4bda"
+    bytes: 470450
+    models: ["p1_23_drafting_table.fbx"]
+    note: "v5 Phase 1 木製ドラフティングテーブル（製図机）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_24_bankers_lamp_ref.jpg"
+    sha256: "ba3fa88fc953dd445834332dfde4bc2626180be4fd39c7cba8ee6f88387b4f67"
+    bytes: 313257
+    models: []
+    note: "v5 Phase 1 バンカーズランプ（緑ガラスシェード）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_25_t_square_ref.jpg"
+    sha256: "bb0b2bd1c441dc43003cc722b1e01ea726c9b22db163a0b298c008be07d2091b"
+    bytes: 348213
+    models: ["p1_25_t_square.fbx"]
+    note: "v5 Phase 1 製図道具：T定規（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_26_set_square_ref.jpg"
+    sha256: "75a8d4dc1cb93bc8c0a094c7f89e967e5652064a8e961c83f46f2c7330bb83ec"
+    bytes: 275524
+    models: []
+    note: "v5 Phase 1 製図道具：三角定規（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_27_brass_compass_ref.jpg"
+    sha256: "44317de89ecb595b37c5f0e481884486e576cbc53c5a9c984d3109a3d75e1582"
+    bytes: 290293
+    models: []
+    note: "v5 Phase 1 製図道具：真鍮コンパス（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_28_desk_model_v2_ref.jpg"
+    sha256: "a4119325837ffd10ba1ee529163551f91d3f2b08e12190eec09a7efe6f3be77e"
+    bytes: 289530
+    models: ["p1_28_desk_model_v2.fbx"]
+    note: "v5 Phase 1 卓上ロケット模型（V-2風）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_29_desk_model_saturn_ref.jpg"
+    sha256: "e33ca425351a2e4df12cc002e297f551a941f3bb32341bb939253336e5de89f3"
+    bytes: 264422
+    models: ["p1_29_desk_model_saturn.fbx"]
+    note: "v5 Phase 1 卓上ロケット模型（サターンV風）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_30_vintage_bookshelf_ref.jpg"
+    sha256: "77452161b017088662183b1992638ac844f402a55293d882a83536d526aa4dd7"
+    bytes: 421273
+    models: []
+    note: "v5 Phase 1 アンティーク書棚（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_31_stacked_books_ref.jpg"
+    sha256: "fdaa1fb783e7db6c5520dd85ef49aeeefd30a97d6e7282c780f4a8d85b8d5b2d"
+    bytes: 509781
+    models: []
+    note: "v5 Phase 1 積まれた専門書束（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p1_32_blueprint_rolls_ref.jpg"
+    sha256: "abb121c928cc69b12560769cd23764f6a5a1c60359b8debfff1f661c0b34a736"
+    bytes: 409700
+    models: ["p1_32_blueprint_rolls.fbx"]
+    note: "v5 Phase 1 丸めた設計図ロール束（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_01_lm_ascent_stage_ref.jpg"
+    sha256: "7415d59ffd75f441b647e23c124d587192cc4d98d97a67bed66ea243f1cec8a3"
+    bytes: 486112
+    models: ["p2_01_lm_ascent_stage.fbx"]
+    note: "v5 Phase 2 月面着陸船（LM）上昇段キャビン（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_02_lm_descent_stage_ref.jpg"
+    sha256: "89a6bf3c8b56a342286b8ba315779ae0af3f5c879cb7f05793d4169be1fc3a19"
+    bytes: 538107
+    models: ["p2_02_lm_descent_stage.fbx"]
+    note: "v5 Phase 2 月面着陸船（LM）下降段（金箔本体）（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_03_lm_landing_leg_ref.jpg"
+    sha256: "466a957839469d88cbb79a7bd6f00c58e75e14bf2456e5cc16d0fc8fbe0706ea"
+    bytes: 359345
+    models: ["p2_03_lm_landing_leg.fbx"]
+    note: "v5 Phase 2 月面着陸船（LM）着陸脚＆皿（プローブ付）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_04_lm_ladder_porch_ref.jpg"
+    sha256: "2b2e1abd2040e6d535e61bf5010001e9c187c4af280426bd2a094c519016f4ab"
+    bytes: 321730
+    models: ["p2_04_lm_ladder_porch.fbx"]
+    note: "v5 Phase 2 月面着陸船（LM）はしご＆前面ポーチ（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_05_lm_antennas_ref.jpg"
+    sha256: "e6a96959cdb2de0a811f0d2a96f1f5ed6fd12cea2b0931dc03b6a27de73127ae"
+    bytes: 424271
+    models: ["p2_05_lm_antennas.fbx"]
+    note: "v5 Phase 2 月面着陸船（LM）上部パラボラ＆Sバンドアンテナ（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_06_lunar_astronaut_ref.jpg"
+    sha256: "f4f6646f452fe6db867d4c7639a16bd57d814fbdec6eda7592b41fa2c3b24f34"
+    bytes: 872411
+    models: ["p2_06_lunar_astronaut.fbx"]
+    note: "v5 Phase 2 月面EVA宇宙飛行士（PLSS・オーバーブーツ装備）（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_07_hero_helmet_shell_ref.jpg"
+    sha256: "718ee20618b4ba43076166cd6407ed84418eb57be715012fac92cd1084d02d72"
+    bytes: 492297
+    models: ["p2_07_hero_helmet_shell.fbx"]
+    note: "v5 Phase 2 超アップ専用：ヘルメット外殻＆シェルドーム枠（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_08_lunar_flag_ref.jpg"
+    sha256: "7af0cb5b586225c2527be0b531f76bf7408c3ba63aed393e9225816c5ac6e142"
+    bytes: 122685
+    models: ["p2_08_lunar_flag.fbx"]
+    note: "v5 Phase 2 月面用国際探査旗（L字横棒ポール＋硬く張った布）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_09_lunar_boulder_l1_ref.jpg"
+    sha256: "1a6b50cb1f21d9c7fdf59a9709faafd8669ee3256f45d613635384e89b81d886"
+    bytes: 568693
+    models: ["p2_09_lunar_boulder_l1.fbx"]
+    note: "v5 Phase 2 月面ボルダー（大型・角張り岩1）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_10_lunar_boulder_l2_ref.jpg"
+    sha256: "3d957f419fd472b8f335e2138d66e5f758691ff6a35177f35d7821130dc5e377"
+    bytes: 446756
+    models: ["p2_10_lunar_boulder_l2.fbx"]
+    note: "v5 Phase 2 月面ボルダー（大型・扁平岩2）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_11_lunar_boulder_m1_ref.jpg"
+    sha256: "b6e3b9e893eddd4f88f7b599f26a83d5addeffa493b32aa95cbf43b78d32559c"
+    bytes: 567408
+    models: ["p2_11_lunar_boulder_m1.fbx"]
+    note: "v5 Phase 2 月面ボルダー（中型岩1）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_12_lunar_boulder_m2_ref.jpg"
+    sha256: "570c802aee7c8e9b59fabadaa3c4a6a86c8eb8052ba146d0b673a8a0cd9548b8"
+    bytes: 506026
+    models: ["p2_12_lunar_boulder_m2.fbx"]
+    note: "v5 Phase 2 月面ボルダー（中型岩2）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_13_lunar_rocks_small_ref.jpg"
+    sha256: "6e79e9119b303107244005c6b4efdd3109aa350e81beef9ccd915a198d56c335"
+    bytes: 450013
+    models: ["p2_13_lunar_rocks_small.fbx"]
+    note: "v5 Phase 2 月面砕石クラスタ（小石群）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_14_alsep_station_ref.jpg"
+    sha256: "7373fe74d2ee72ca47db770127a55019a8bb4f0c5750ea89f84433c864e24d8d"
+    bytes: 406476
+    models: ["p2_14_alsep_station.fbx"]
+    note: "v5 Phase 2 月面科学観測装置（ALSEP中央局＆アンテナ）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_15_laser_reflector_ref.jpg"
+    sha256: "8387ac209a0986e05b2391e4c2d64c9f7c8164e185165ad244c5ab732465d046"
+    bytes: 509645
+    models: ["p2_15_laser_reflector.fbx"]
+    note: "v5 Phase 2 月面レーザー反射鏡パネル（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p2_16_chest_camera_tools_ref.jpg"
+    sha256: "492403eb29ecd66df0fb112afe6fe5a31ecc1976c0f30276827150bef7ba6cbc"
+    bytes: 471962
+    models: []
+    note: "v5 Phase 2 月面ハッセルブラッド胸部カメラ＆採取ツール（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_01_aurora_cockpit_hull_ref.jpg"
+    sha256: "c8a3e254cdbc817e262fcfed5dfb6954e0d9c66f11f77b9f13efefb0f58a330e"
+    bytes: 466505
+    models: ["p3_01_aurora_cockpit_hull.fbx"]
+    note: "v5 Phase 3 AURORA 船首コックピット外殻（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_02_aurora_seat_ref.jpg"
+    sha256: "5c41a9a8edd332daf5dfe0e74ec80ec080f6067c7476ce130e9bc5fec781cd69"
+    bytes: 423149
+    models: ["p3_02_aurora_seat.fbx"]
+    note: "v5 Phase 3 AURORA コックピット座席（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_03_aurora_console_ref.jpg"
+    sha256: "403b33fa6c710d8a984315366db315dddec54187338db460ed524c088ba7553a"
+    bytes: 521155
+    models: ["p3_03_aurora_console.fbx"]
+    note: "v5 Phase 3 AURORA 近未来コンソール＆計器盤（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_04_aurora_pilot_ref.jpg"
+    sha256: "5b70783068cc1c0f21c81879683526b94f8f5cd0101465db963c103f26544c77"
+    bytes: 776468
+    models: ["p3_04_aurora_pilot.fbx"]
+    note: "v5 Phase 3 AURORA パイロット宇宙飛行士（Tripo v2 4K PBR・4面図マルチビュー・biped Auto-Rig）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_05_aurora_hab_a_ref.jpg"
+    sha256: "071431afbfff3566b24fc329f982292c7ac83d913af28c517dad046bbb61f819"
+    bytes: 480384
+    models: ["p3_05_aurora_hab_a.fbx"]
+    note: "v5 Phase 3 中央居住モジュールA（円筒ハッチ付）（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_06_aurora_hab_b_ref.jpg"
+    sha256: "0097229eb54709c58aa5f6481b7fc6993a159c981011253a3ea8a4ba7a30f4c2"
+    bytes: 477286
+    models: ["p3_06_aurora_hab_b.fbx"]
+    note: "v5 Phase 3 中央居住モジュールB（観測窓・配管付）（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_07_docking_ring_ref.jpg"
+    sha256: "b32dc57d9f62932da43e643bce9e7223ff65a553803cd2b6b9936587fef3ded4"
+    bytes: 561591
+    models: ["p3_07_docking_ring.fbx"]
+    note: "v5 Phase 3 エアロック＆ドッキングリング接続部（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_08_truss_backbone_ref.jpg"
+    sha256: "f7628516afb1507d2e75e50733e6176a7798c18c5544d6448e922629480c2625"
+    bytes: 485395
+    models: ["p3_08_truss_backbone.fbx"]
+    note: "v5 Phase 3 中央トラス構造フレーム（バックボーン）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_09_solar_wing_ref.jpg"
+    sha256: "a4a0f0aed6158d6f02c13f92de984a711592fe48e85c854414aa928020471b9a"
+    bytes: 419270
+    models: ["p3_09_solar_wing.fbx"]
+    note: "v5 Phase 3 大型展開式ソーラーパネルアレイ（1翼）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_10_radiator_panel_ref.jpg"
+    sha256: "c679eab7c73d66a09576f909d959748aa3a62e4a06c7dc9b1b2416ae4621168d"
+    bytes: 509205
+    models: ["p3_10_radiator_panel.fbx"]
+    note: "v5 Phase 3 放熱ラジエーターパネル＆支持アーム（Tripo v2 4K PBR・HD v3.5 リテイク）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_11_propellant_tank_a_ref.jpg"
+    sha256: "805781754eef2fd095f6565f9bd84a9155ff2858d8ae2f5b2eed1c2741f3654e"
+    bytes: 585905
+    models: ["p3_11_propellant_tank_a.fbx"]
+    note: "v5 Phase 3 外部推進剤タンククラスタ（球形＋配管）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_12_propellant_tank_b_ref.jpg"
+    sha256: "5790163e0c041a3a676d0e6b53970f90563298fcb45c13807a2d0e1c447fd0b4"
+    bytes: 447427
+    models: ["p3_12_propellant_tank_b.fbx"]
+    note: "v5 Phase 3 外部推進剤タンククラスタ（円筒＋枠）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_13_aft_gold_foil_ring_ref.jpg"
+    sha256: "9e78af825cd9b5374e3b66c2da1045e84814606c07d0e6533686eaa42d76b0e0"
+    bytes: 703335
+    models: ["p3_13_aft_gold_foil_ring.fbx"]
+    note: "v5 Phase 3 後部推進セクション 断熱金箔リング＆マウント（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_14_main_engine_nozzle_ref.jpg"
+    sha256: "c0fa06d1ad501bc74ea30021ab7ef1a1b499cf42600bcff589c141bf97cddc45"
+    bytes: 520280
+    models: ["p3_14_main_engine_nozzle.fbx"]
+    note: "v5 Phase 3 核熱／大型推進エンジンノズル（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_15_aurora_rcs_block_ref.jpg"
+    sha256: "935156f99a146cb4abd7403e888a45ca54ecd5976ec929035ce4a34795906d2f"
+    bytes: 443450
+    models: ["p3_15_aurora_rcs_block.fbx"]
+    note: "v5 Phase 3 船外RCS姿勢制御スラスターブロック（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_16_high_gain_dish_ref.jpg"
+    sha256: "f5a721c9117971e15f8408e71307a7ea96ca1dd357d9f5d402da6742724b2b6d"
+    bytes: 504746
+    models: ["p3_16_high_gain_dish.fbx"]
+    note: "v5 Phase 3 高利得パラボラ通信アンテナ（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_17_sensor_mast_ref.jpg"
+    sha256: "7a3d16d45184b2d82093372b2cd26eb52a6794692b74ab12c6dd683204d9829d"
+    bytes: 456320
+    models: ["p3_17_sensor_mast.fbx"]
+    note: "v5 Phase 3 船外センサー＆航法マスト（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_18_robotic_arm_ref.jpg"
+    sha256: "2623b7f169e28dde7ba28994d40724dd75c2ce8bbd9a8457c35c24fa620e3d2f"
+    bytes: 510647
+    models: ["p3_18_robotic_arm.fbx"]
+    note: "v5 Phase 3 船外ロボットアーム（格納状態）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p3_19_pipe_module_ref.jpg"
+    sha256: "5de1dae821383aa832892a760f257029158d66ff683eb805ec5307f597c51968"
+    bytes: 454785
+    models: ["p3_19_pipe_module.fbx"]
+    note: "v5 Phase 3 船外配管＆ジャンクションモジュール（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_01_woolly_mammoth_ref.jpg"
+    sha256: "50826cf9cfd8b6cea9b96d929ee1709c4da03025073e5bafed60d651f26bfff7"
+    bytes: 463156
+    models: []
+    note: "v5 Phase 4 ケナガマンモス（ベース素体＋牙）（Tripo v2 8K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_02_hunter_a_ref.jpg"
+    sha256: "629366fb57a224649ea5b5c750bac9b6b5448d11811be655c3a8a1c358401348"
+    bytes: 415024
+    models: []
+    note: "v5 Phase 4 原始人ハンターA（毛皮装備・槍持ち用）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_03_hunter_b_ref.jpg"
+    sha256: "64dd05a9ac45519e45428ccb643eb20558389c039045fad7d3aa743994ede0d3"
+    bytes: 386752
+    models: []
+    note: "v5 Phase 4 原始人ハンターB（別髪型・毛皮装備）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_04_hunter_c_ref.jpg"
+    sha256: "a2590d3dfa8d17fa7e9aa7c7df639c213eeb270864364077df8461b2552ec0c8"
+    bytes: 357153
+    models: []
+    note: "v5 Phase 4 原始人ハンターC（軽量装備・走者）（Tripo v2 4K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_05_stone_spear_ref.jpg"
+    sha256: "b37eeeb52d9aedfca7bbc26e891e0f23214f9f5c1041280595865b2ec03bd1f7"
+    bytes: 274937
+    models: ["p4_05_stone_spear.fbx"]
+    note: "v5 Phase 4 石槍（フリント穂先＋木柄＋革紐）（Tripo v2 4K PBR・HD v3.5 新規3D化）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_06a_stone_axe_ref.jpg"
+    sha256: "1b6fc2940bead8c0102f6914436d0529800d3caed85110748780f9bb252c8126"
+    bytes: 165445
+    models: ["p4_06a_stone_axe.fbx"]
+    note: "v5 Phase 4 石斧（p4_06 を分割。Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_06b_leather_pouch_ref.jpg"
+    sha256: "28eaec3a3804f989c9a677b3843a6ae490abe3d942bda096bab9318c0aa30509"
+    bytes: 246983
+    models: ["p4_06b_leather_pouch.fbx"]
+    note: "v5 Phase 4 革の小袋（p4_06 を分割。Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_07_acacia_tree_a_ref.jpg"
+    sha256: "75c558b9ceac40cf80fab4748c09f55a519cd5fa25f333e3cb7f3c849ba62a21"
+    bytes: 449173
+    models: ["p4_07_acacia_tree_a.fbx"]
+    note: "v5 Phase 4 サバンナのアカシアの木A（傘状樹冠）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_08_acacia_tree_b_ref.jpg"
+    sha256: "9918a751fd7b63c3cea6a2734c8dda39cd4021db086c5cdb6731b419dc1f6c14"
+    bytes: 531315
+    models: ["p4_08_acacia_tree_b.fbx"]
+    note: "v5 Phase 4 サバンナのアカシアの木B（傾いた幹）（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_09_savanna_rock_a_ref.jpg"
+    sha256: "3f0c1d3376d70cff8cf57ef90c7c32897fab369457f35867adb327f98e43c55f"
+    bytes: 606876
+    models: ["p4_09_savanna_rock_a.fbx"]
+    note: "v5 Phase 4 草原の大型岩塊A（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_10_savanna_rock_b_ref.jpg"
+    sha256: "569db6d19a68b5032db996f8259ab485a18f5ad4f73d6c32f214e704072154a2"
+    bytes: 464502
+    models: ["p4_10_savanna_rock_b.fbx"]
+    note: "v5 Phase 4 草原の中型岩塊B（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_11_dead_log_ref.jpg"
+    sha256: "a585d6f51b92dd3f94f053ed49f4101a74d40d50b637280debaec52369fed622"
+    bytes: 480717
+    models: ["p4_11_dead_log.fbx"]
+    note: "v5 Phase 4 サバンナの枯れ倒木（Tripo v2 2K PBR）"
+  - image: "docs/opening-previs/tripo-refs/v2/p4_12_tall_grass_cluster_ref.jpg"
+    sha256: "9fb3457679744c48f35b660b524cb13820b90d34eac2a077686692ad532ffaf8"
+    bytes: 590097
+    models: ["p4_12_tall_grass_cluster.fbx"]
+    note: "v5 Phase 4 黄金の丈の高い草クラスタ（軽量）（Tripo v2 1K PBR）"

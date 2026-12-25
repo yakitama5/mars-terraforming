@@ -1,0 +1,45 @@
+{
+  "cut": 5,
+  "name": "onboard",
+  "first": 265,
+  "last": 336,
+  "frame": 307,
+  "phase": 0.5915492957746479,
+  "lens": 18,
+  "marks": {
+    "bells": [
+      0.66,
+      0.6
+    ],
+    "pad": [
+      0.55,
+      0.96
+    ],
+    "horizon": [
+      0.42,
+      0.28
+    ]
+  },
+  "assets": [
+    "rocket_engines_f1"
+  ],
+  "delta_px": {
+    "bells": [
+      -0.0,
+      0.0
+    ],
+    "pad": [
+      -1.3,
+      -108.7
+    ],
+    "horizon": [
+      -64.6,
+      -143.2
+    ]
+  },
+  "verified_assets": {
+    "s05_saturn_v_full_8k.fbx": "d283c9c89b630e2941b299c24e53ec10cb27bc5ec46591581326c21179fe6ae6",
+    "s05_rocket_engines_f1.glb": "ec7966e380a6d2c2d8749c39b3712967fb130d2adf7bc3b3896bcd09ce039b3c"
+  },
+  "blender_version": "4.5.18 LTS"
+}

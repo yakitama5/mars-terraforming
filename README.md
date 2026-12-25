@@ -22,8 +22,7 @@ PCで操作を試せるWeb版も用意しました。UIと数値は仮仕様で�
 
 Chrome推奨。両方とも公開済みで、保存データは別々です。
 まずdevelopで都市の配置・研究投資・設備の順番変更を試せます。初回の読み込みとキャッシュ完了後はオフラインでも再開できます。
-main/developのどちらへpushしても、両方のビルドをまとめて自動更新します。
-両ブランチで実pushから配信まで確認済みです。復旧手順と検証記録は [Pages運用ガイド](docs/github-pages.md) に記録しています。
+2026年12月11日にpushによる自動更新を停止しました。復旧手順と検証記録は [Pages運用ガイド](docs/game/release/github-pages.md) に記録しています。
 
 ## iOSで起動
 
@@ -32,6 +31,8 @@ mise install
 mise exec -- flutter pub get --enforce-lockfile
 mise exec -- flutter run --dart-define=DEV_TOOLS=true -d <iOS-device-id>
 ```
+
+`mise install` では OP 制作用の ffmpeg（依存込みで約412MB）も入ります。ゲームだけを動かす場合は、先に `export MISE_DISABLE_TOOLS=conda:ffmpeg` を実行すると省けます。
 
 `DEV_TOOLS=true` で専用の保存枠と「+5分」「+1時間」「+1日」を使えます。
 通常プレイではdart-defineを省きます。時間送りは通常セーブへ影響しません。
@@ -44,7 +45,7 @@ mise exec -- flutter run --dart-define=DEV_TOOLS=true -d <iOS-device-id>
 
 研究費・工期・効率上限・区画数は仮値です。建設完了時24人が入居する簡略表現で、
 独立した移住操作や全球の屋外居住は未実装です。設計・調整・検証記録は
-[都市・惑星の戦略試作](docs/strategy-prototype.md)を参照してください。
+[都市・惑星の戦略試作](docs/game/progression/strategy-prototype.md)を参照してください。
 
 ## このPCのブラウザで試す
 
@@ -63,27 +64,15 @@ Web試遊は既定で開発用の別セーブと時間送りを使います。
 初期版の[所有者向けSites試遊URL](https://mars-terraforming-playtest.yakuran01.chatgpt.site)も残しています。
 今回の都市・惑星の改善版は、上記のGitHub Pagesで公開します。
 通常時間でのビルド、保存仕様、ブラウザ自動検証、配布手順は
-[Web試遊ガイド](docs/web-preview.md)を参照してください。
+[Web試遊ガイド](docs/game/release/web-preview.md)を参照してください。
 
 ## 資料と検証
 
-- [起動タイトルの3D表現・セーブ反映・検証](docs/title-screen.md)
-- [製品としての操作性・文字量・導線の改善](docs/product-usability.md)
-- [最初の1時間のガイド・状況別Tips・完了通知](docs/first-hour-guidance.md)
-- [プロジェクトメモリ：現在の好み・方針・再開時の要約](docs/project-memory.md)
-- [円形の箱庭・川・土の断面と最新の検証](docs/circular-terrarium.md)
-- [都市の接写・質感・投影影](docs/city-diorama.md)
-- [六角地形へ広がる街区・施設選択](docs/district-landscape.md)
-- [地域3D地形・建設反映・指令画面の初期実装](docs/terrain-command-ui.md)
-- [序盤の並行開発・人員配分・提携](docs/agency-development.md)
-- [序盤の増強選択・予約の見通しの検証](docs/early-development.md)
-- [都市投資・序盤5分建設の基礎調整](docs/investment-pacing.md)
-- [GitHub Pagesとmain/developの運用](docs/github-pages.md)
-- [都市・惑星の戦略試作と改善記録](docs/strategy-prototype.md)
-- [企画書](docs/game-design.md)
-- [起動・操作・検証・開発状況](docs/development.md)
-- [決定事項・仮値・保留事項](docs/decisions.md)
-- [Web試遊ガイド](docs/web-preview.md)
+[資料トップ](docs/README.md) から、各分野の決定事項、進捗、検証記録へ進めます。
+
+- [ゲーム開発](docs/game/README.md)
+- [OP 制作](docs/opening-previs/README.md)
+- [素材・モデル台帳](docs/assets/README.md)
 
 検証: `mise exec -- bash tools/check.sh`。
 Google連携・全球環境・ED・周回・火星復元は今後の段階です。
@@ -93,8 +82,8 @@ Google連携・全球環境・ED・周回・火星復元は今後の段階です
 本プロジェクトは [MIT License](LICENSE) で公開しています。
 第三者のライブラリ・素材には、それぞれのライセンスが適用されます。
 同梱のNoto Sans JPは [SIL Open Font License 1.1](assets/fonts/OFL.txt) に従います。
-タイトルにはNASAの[天体画像・実測標高](docs/title-assets.md)と[宇宙機モデル](docs/title-spacecraft-assets.md)、
+タイトルにはNASAの[天体画像・実測標高](docs/game/title/title-assets.md)と[宇宙機モデル](docs/game/title/title-spacecraft-assets.md)、
 ESO/S. Brunierの[全天写真](https://www.eso.org/public/images/eso0932a/)を使用しています。
 ESO写真は[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)で、縮小・露光・彩度調整と球面投影を行っています。
-素材ごとの出典・変更・条件は[全天素材の台帳](docs/title-cosmos-assets.md)等を参照してください。
+素材ごとの出典・変更・条件は[全天素材の台帳](docs/game/title/title-cosmos-assets.md)等を参照してください。
 これらの原素材へ本作MITを適用したり、NASA/ESOによる本作の推薦を意味する表示を行ったりはしません。

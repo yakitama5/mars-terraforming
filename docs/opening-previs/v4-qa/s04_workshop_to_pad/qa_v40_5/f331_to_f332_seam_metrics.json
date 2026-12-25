@@ -1,0 +1,32 @@
+{
+  "resolution": "1280x720",
+  "method": "luma SSIM uniform 11x11 (symmetric border, population covariance) on Rec.709 luma of sRGB-encoded values, full frame",
+  "f331_vs_f332": {
+    "luma_ssim": 0.984962,
+    "psnr_db": 29.0,
+    "mae": 0.02007,
+    "mean_luma_a": 0.7297,
+    "mean_luma_b": 0.7308,
+    "delta_luma_pct": 0.16
+  },
+  "f331_mean_rgb": [
+    0.836,
+    0.7158,
+    0.5544
+  ],
+  "f332_mean_rgb": [
+    0.8413,
+    0.7147,
+    0.5645
+  ],
+  "f331_ink1pct_rgb": [
+    0.0044,
+    0.0022,
+    0.0001
+  ],
+  "f332_ink1pct_rgb": [
+    0.007,
+    0.0029,
+    0.0002
+  ]
+}

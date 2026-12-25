@@ -1,0 +1,31 @@
+{
+  "legacy_glb": "char_astronaut_apollo_female.glb",
+  "legacy_sha256": "55708caa3820ca965b35f60f77e953e868cea427263bdd36abef72f84014d137",
+  "output_glb": "char_astronaut_apollo_female_4k.glb",
+  "output_bytes": 26033900,
+  "output_sha256": "3eb8394931d237cc3a76cbc98e25e17fdb378a0d8cfc79be966204f03de2eea3",
+  "replaced_textures": {
+    "base_color": {
+      "size": [
+        4096,
+        4096
+      ],
+      "mime": "image/jpeg",
+      "bytes": 2623593
+    },
+    "orm": {
+      "size": [
+        4096,
+        4096
+      ],
+      "mime": "image/png",
+      "bytes": 12516595
+    }
+  },
+  "preserved_bufferviews_identical": true,
+  "preserved_bufferview_count": 4,
+  "accessors_identical": true,
+  "meshes_identical": true,
+  "skins_identical": true,
+  "nodes_identical": true
+}

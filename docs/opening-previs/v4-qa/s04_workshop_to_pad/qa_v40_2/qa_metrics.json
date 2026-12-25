@@ -1,0 +1,553 @@
+{
+  "match_cut": {
+    "f17_tip_px_1080p": [
+      1078.08,
+      96.87
+    ],
+    "f17_bot_px_1080p": [
+      1078.08,
+      913.9
+    ],
+    "f18_tip_px_1080p": [
+      1078.08,
+      96.88
+    ],
+    "f18_bot_px_1080p": [
+      1078.08,
+      913.9
+    ],
+    "axis_x_err_px": 0.0,
+    "tip_err_px": 0.0,
+    "bot_err_px": 0.0,
+    "within_6px_target": true
+  },
+  "endpoint": {
+    "scene_id": "s04_workshop_to_pad",
+    "end_frame": 432,
+    "camera_location": [
+      800.0,
+      -262.5694,
+      39.0
+    ],
+    "camera_rotation_quat_wxyz": [
+      0.707107,
+      0.707107,
+      0.0,
+      0.0
+    ],
+    "camera_lens_mm": 36.0,
+    "camera_shift_xy": [
+      -0.0615,
+      0.1216
+    ],
+    "match_cut_metrics": {
+      "f17_tip_px_1080p": [
+        1078.08,
+        96.87
+      ],
+      "f17_bot_px_1080p": [
+        1078.08,
+        913.9
+      ],
+      "f18_tip_px_1080p": [
+        1078.08,
+        96.88
+      ],
+      "f18_bot_px_1080p": [
+        1078.08,
+        913.9
+      ],
+      "axis_x_err_px": 0.0,
+      "tip_err_px": 0.0,
+      "bot_err_px": 0.0,
+      "within_6px_target": true
+    }
+  },
+  "resolution": [
+    1280,
+    720
+  ],
+  "spp": 96,
+  "pose": {
+    "1": {
+      "wrist_bend_deg": {
+        "L": 14.6,
+        "R": 13.3
+      },
+      "hand_minZ_above_desk_m": {
+        "L": 0.2222,
+        "R": 0.0058
+      },
+      "elbow_joint_local": [
+        0.3768,
+        0.4578,
+        0.8171
+      ],
+      "elbow_mesh_minZ_above_desk_m": 0.0015,
+      "desk_penetration": {
+        "slab_verts": 191,
+        "apron_verts": 0,
+        "deepest_into_top_m": 0.0559,
+        "at_local_xyz": [
+          0.501,
+          0.491,
+          0.724
+        ]
+      },
+      "shoulder_L_local": [
+        0.5124,
+        0.3066,
+        0.9931
+      ],
+      "wrist_L_local": [
+        0.3539,
+        0.5304,
+        1.0068
+      ],
+      "head_local": [
+        0.4404,
+        0.4978,
+        1.1419
+      ]
+    },
+    "92": {
+      "wrist_bend_deg": {
+        "L": 14.6,
+        "R": 13.3
+      },
+      "hand_minZ_above_desk_m": {
+        "L": 0.2222,
+        "R": 0.0058
+      },
+      "elbow_joint_local": [
+        0.3768,
+        0.4578,
+        0.8171
+      ],
+      "elbow_mesh_minZ_above_desk_m": 0.0015,
+      "desk_penetration": {
+        "slab_verts": 191,
+        "apron_verts": 0,
+        "deepest_into_top_m": 0.0559,
+        "at_local_xyz": [
+          0.501,
+          0.491,
+          0.724
+        ]
+      },
+      "shoulder_L_local": [
+        0.5124,
+        0.3066,
+        0.9931
+      ],
+      "wrist_L_local": [
+        0.3539,
+        0.5304,
+        1.0068
+      ],
+      "head_local": [
+        0.4404,
+        0.4978,
+        1.1419
+      ]
+    },
+    "100": {
+      "wrist_bend_deg": {
+        "L": 14.6,
+        "R": 13.3
+      },
+      "hand_minZ_above_desk_m": {
+        "L": 0.2222,
+        "R": 0.0058
+      },
+      "elbow_joint_local": [
+        0.3768,
+        0.4578,
+        0.8171
+      ],
+      "elbow_mesh_minZ_above_desk_m": 0.0015,
+      "desk_penetration": {
+        "slab_verts": 191,
+        "apron_verts": 0,
+        "deepest_into_top_m": 0.0559,
+        "at_local_xyz": [
+          0.501,
+          0.491,
+          0.724
+        ]
+      },
+      "shoulder_L_local": [
+        0.5124,
+        0.3066,
+        0.9931
+      ],
+      "wrist_L_local": [
+        0.3539,
+        0.5304,
+        1.0068
+      ],
+      "head_local": [
+        0.4404,
+        0.4978,
+        1.1419
+      ]
+    },
+    "120": {
+      "wrist_bend_deg": {
+        "L": 11.9,
+        "R": 8.1
+      },
+      "hand_minZ_above_desk_m": {
+        "L": 0.1891,
+        "R": 0.0135
+      },
+      "elbow_joint_local": [
+        0.4111,
+        0.4203,
+        0.8129
+      ],
+      "elbow_mesh_minZ_above_desk_m": -0.0021,
+      "desk_penetration": {
+        "slab_verts": 200,
+        "apron_verts": 5,
+        "deepest_into_top_m": 0.0556,
+        "at_local_xyz": [
+          0.497,
+          0.475,
+          0.724
+        ]
+      },
+      "shoulder_L_local": [
+        0.5227,
+        0.3036,
+        1.0276
+      ],
+      "wrist_L_local": [
+        0.351,
+        0.5195,
+        0.9812
+      ],
+      "head_local": [
+        0.4478,
+        0.4937,
+        1.1753
+      ]
+    },
+    "140": {
+      "wrist_bend_deg": {
+        "L": 6.2,
+        "R": 3.2
+      },
+      "hand_minZ_above_desk_m": {
+        "L": 0.0993,
+        "R": 0.0165
+      },
+      "elbow_joint_local": [
+        0.5026,
+        0.3186,
+        0.8142
+      ],
+      "elbow_mesh_minZ_above_desk_m": -0.0067,
+      "desk_penetration": {
+        "slab_verts": 210,
+        "apron_verts": 75,
+        "deepest_into_top_m": 0.0559,
+        "at_local_xyz": [
+          0.501,
+          0.471,
+          0.724
+        ]
+      },
+      "shoulder_L_local": [
+        0.5445,
+        0.2973,
+        1.0787
+      ],
+      "wrist_L_local": [
+        0.3743,
+        0.4477,
+        0.9073
+      ],
+      "head_local": [
+        0.4642,
+        0.4836,
+        1.2224
+      ]
+    },
+    "160": {
+      "wrist_bend_deg": {
+        "L": 1.4,
+        "R": 12.5
+      },
+      "hand_minZ_above_desk_m": {
+        "L": 0.014,
+        "R": 0.007
+      },
+      "elbow_joint_local": [
+        0.586,
+        0.2165,
+        0.8307
+      ],
+      "elbow_mesh_minZ_above_desk_m": -0.0067,
+      "desk_penetration": {
+        "slab_verts": 146,
+        "apron_verts": 83,
+        "deepest_into_top_m": 0.0552,
+        "at_local_xyz": [
+          0.519,
+          0.487,
+          0.725
+        ]
+      },
+      "shoulder_L_local": [
+        0.5637,
+        0.2918,
+        1.0877
+      ],
+      "wrist_L_local": [
+        0.4243,
+        0.3405,
+        0.847
+      ],
+      "head_local": [
+        0.4799,
+        0.4736,
+        1.2265
+      ]
+    },
+    "172": {
+      "wrist_bend_deg": {
+        "L": 1.3,
+        "R": 14.6
+      },
+      "hand_minZ_above_desk_m": {
+        "L": 0.0042,
+        "R": 0.0039
+      },
+      "elbow_joint_local": [
+        0.5955,
+        0.1802,
+        0.8449
+      ],
+      "elbow_mesh_minZ_above_desk_m": 0.0005,
+      "desk_penetration": {
+        "slab_verts": 138,
+        "apron_verts": 83,
+        "deepest_into_top_m": 0.0541,
+        "at_local_xyz": [
+          0.519,
+          0.487,
+          0.726
+        ]
+      },
+      "shoulder_L_local": [
+        0.5678,
+        0.2907,
+        1.0882
+      ],
+      "wrist_L_local": [
+        0.43,
+        0.3,
+        0.8382
+      ],
+      "head_local": [
+        0.4834,
+        0.4716,
+        1.2254
+      ],
+      "pencil_elevation_deg": 51.5,
+      "pencil_origin_above_desk_m": 0.0037
+    },
+    "256": {
+      "wrist_bend_deg": {
+        "L": 14.6,
+        "R": 13.0
+      },
+      "hand_minZ_above_desk_m": {
+        "L": 0.0037,
+        "R": 0.0037
+      },
+      "elbow_joint_local": [
+        0.3936,
+        0.1779,
+        0.9593
+      ],
+      "elbow_mesh_minZ_above_desk_m": 0.1051,
+      "desk_penetration": {
+        "slab_verts": 140,
+        "apron_verts": 83,
+        "deepest_into_top_m": 0.0542,
+        "at_local_xyz": [
+          0.518,
+          0.485,
+          0.726
+        ]
+      },
+      "shoulder_L_local": [
+        0.5936,
+        0.2927,
+        1.0972
+      ],
+      "wrist_L_local": [
+        0.2112,
+        0.1298,
+        0.8807
+      ],
+      "head_local": [
+        0.4821,
+        0.468,
+        1.2254
+      ],
+      "pencil_elevation_deg": 51.9,
+      "pencil_origin_above_desk_m": 0.0037
+    },
+    "328": {
+      "wrist_bend_deg": {
+        "L": 15.4,
+        "R": 14.7
+      },
+      "hand_minZ_above_desk_m": {
+        "L": 0.0799,
+        "R": 0.0738
+      },
+      "elbow_joint_local": [
+        1.2109,
+        0.1519,
+        1.0116
+      ],
+      "elbow_mesh_minZ_above_desk_m": 0.1583,
+      "desk_penetration": {
+        "slab_verts": 0,
+        "apron_verts": 0,
+        "deepest_into_top_m": 0.0,
+        "at_local_xyz": null
+      },
+      "shoulder_L_local": [
+        0.9624,
+        0.2464,
+        1.0505
+      ],
+      "wrist_L_local": [
+        1.02,
+        0.1,
+        0.9601
+      ],
+      "head_local": [
+        1.0217,
+        0.3958,
+        1.241
+      ]
+    }
+  },
+  "pencil": {
+    "asset": "prop_drafting_pencil_v3_4k.glb",
+    "length_mm": 185.0,
+    "tip_z_mm": 0.0,
+    "outer_diameter_2xp95_mm": 8.0,
+    "outer_diameter_2xmax_mm": 8.66,
+    "barrel_max_over_p95": 1.091,
+    "tip_radius_mm_last_1mm": 0.82,
+    "vertices": 112828,
+    "triangles": 195352
+  },
+  "lut": {
+    "asset": "prop_saturn_v_lut_v2_open_4k.glb",
+    "height_m": 120.0,
+    "base_z": 20.0,
+    "top_z": 140.0,
+    "body_centre_xy": [
+      766.0,
+      1.5
+    ],
+    "body_face_x": 773.83,
+    "body_width_x_m": 15.65,
+    "base_footprint_x": [
+      751.44,
+      780.87
+    ],
+    "base_footprint_y": [
+      -12.45,
+      15.45
+    ],
+    "arms": [
+      {
+        "z_min_rel": 0.3442,
+        "z_mid_rel": 0.3688,
+        "z_max_rel": 0.3935,
+        "z_mid_above_pad_m": 44.26,
+        "tip_x": 787.89,
+        "tip_to_rocket_axis_m": 12.11
+      },
+      {
+        "z_min_rel": 0.5293,
+        "z_mid_rel": 0.5549,
+        "z_max_rel": 0.5805,
+        "z_mid_above_pad_m": 66.59,
+        "tip_x": 787.9,
+        "tip_to_rocket_axis_m": 12.1
+      },
+      {
+        "z_min_rel": 0.7158,
+        "z_mid_rel": 0.7397,
+        "z_max_rel": 0.7637,
+        "z_mid_above_pad_m": 88.77,
+        "tip_x": 787.9,
+        "tip_to_rocket_axis_m": 12.1
+      }
+    ],
+    "arms_storyboard_rel": [
+      0.369,
+      0.553,
+      0.741
+    ],
+    "triangles": 364451
+  },
+  "f14_framing": {
+    "pose_lean_deg": {
+      "spine00": 10.0,
+      "spine01": 14.0,
+      "spine02": 12.0
+    },
+    "elbow_pole_local": [
+      0.39,
+      0.41,
+      0.68
+    ],
+    "pelvis_slouch_dz_m": -0.085,
+    "camera_aim_shift_local_m": [
+      -0.13,
+      0.0,
+      0.0
+    ],
+    "camera_reaim_ramp_frames": [
+      16,
+      92
+    ]
+  },
+  "face_animation": {
+    "blink_start_frames": [
+      70,
+      112,
+      198,
+      262,
+      304
+    ],
+    "blink_pulse_lid": [
+      0.0,
+      0.3,
+      0.72,
+      1.0,
+      1.0,
+      0.78,
+      0.5,
+      0.25,
+      0.07,
+      0.0
+    ],
+    "gaze_shift_frames": [
+      118,
+      130
+    ],
+    "keys_per_frame": true
+  }
+}
