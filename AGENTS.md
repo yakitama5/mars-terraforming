@@ -12,6 +12,8 @@
   `lib/infrastructure`、画面は `lib/presentation`、Scene は `lib/rendering`。
 - 数値の調整は `lib/domain/game_content.dart`。描画・UIに進行計算を複製しない。
 - OP は [現在地](docs/opening-previs/TASKS.md) を確認する。ローカル追加造形にはユーザーレベルの `forma` Skill を使う。
+- 外部 Skill `nano-code2video` は `mise install` で入る。OP では `previs-*` と [決定事項](docs/opening-previs/decisions.md) を優先し、
+  Skill の指示で既存の素材・原画・検査ログを消さない。
 - サブエージェントへ委譲する際は、対象・完了条件・返答形式を依頼に明記する。
   前置きやログ全文は省き、未確認事項や失敗理由は残す。OP 制作の分担と書式は
   [previs-orchestration](.agents/skills/previs-orchestration/SKILL.md) を参照する。

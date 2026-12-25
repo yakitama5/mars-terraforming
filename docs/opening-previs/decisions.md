@@ -30,6 +30,9 @@
 - [描画](../../.agents/skills/previs-colab-render/SKILL.md)・[動作検品](../../.agents/skills/previs-motion-qa/SKILL.md)・[納品](../../.agents/skills/previs-scene-handoff/SKILL.md) は作業に応じて参照。[素材台帳](render-inputs.md) は復元・更新時に使用。
 - [絵コンテ v5](storyboard-v5/README.md) と最新指示を基準に3D CGIで制作。実写は参考用。モデルは基本 Tripo で作り、仕上げは Blender（2026-12-18 から。以前は追加造形を Forma で作っていた）。素の基本図形や単色板を避け、映像にクレジットを焼き込まない。外部素材は作品名・作者・変更・原典URL・ライセンスを台帳に記録。
 
+- 2026-12-25、ユーザーの依頼で外部 Skill `nano-code2video` を `mise.toml` に版固定で追加した。既存の `previs-*` と本書の決定を優先する。[導入と精査](nanolize-audit.md)
+- 2026-12-25、ユーザーの依頼で ffmpeg 9.0.2（`conda:ffmpeg`）を `mise.toml` に追加した。採用版の制作に使った 9.0 と同じ系列。通し版の先頭12秒（360枚）の復号画と、2秒分の H.264 再圧縮結果が 9.0 と一致した。v3 の描画スクリプトは従来どおり `ffmpeg.path` を使い、`sfx-pipeline` は `FFMPEG` が未設定なら PATH の版を使う。conda の依存パッケージの版は固定していない。
+
 ## 未決定
 
 
