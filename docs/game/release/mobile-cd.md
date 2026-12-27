@@ -1,6 +1,7 @@
 # Android / iOS の内部テスト配信
 
-更新: 2026-12-25。2026-12-25にユーザー承認のもと、`mobile-internal.yaml` の `main` push 自動配信を停止して**手動実行（`workflow_dispatch`）専用**とし、起動口（`lib/main.dart` / `lib/main_turn.dart`）を選択できるように変更した。ターン制試作（`lib/main_turn.dart`）の配信は Android のみ許可する。[決定記録](../decisions.md#2026-12-25-m1-を-google-play-内部テストへ手動配信する方針を承認)
+更新: 2026-12-27。2026-12-25にユーザー承認のもと、`mobile-internal.yaml` の `main` push 自動配信を停止して**手動実行（`workflow_dispatch`）専用**とし、起動口（`lib/main.dart` / `lib/main_turn.dart`）を選択できるように変更した。ターン制試作（`lib/main_turn.dart`）の配信は Android のみ許可する。[決定記録](../decisions.md#2026-12-25-m1-を-google-play-内部テストへ手動配信する方針を承認)
+2026-12-25 に `main` から Android 内部テストへ `lib/main_turn.dart`（build `1901`、[run 51780447215](https://github.com/yakitama5/mars-terraforming/actions/runs/51780447215)）を配信して実機起動を確認した。2026-12-27 に M1 の UI 見直しを優先する決定を受け、見直し完了まで内部テストは旧体験版（`lib/main.dart`）を再配信して戻す。[UI 見直し方針](../decisions.md#2026-12-27-m1-の試遊を受けm2-より先に-ui-見直しを優先し内部テストは旧体験版へ戻す)
 従来の「Androidは後段」から、**Android / iOSの内部配信を並行して準備する**方針へ更新済み。
 一般公開の時期や収益化は決定していない。
 
