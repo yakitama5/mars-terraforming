@@ -64,6 +64,7 @@ class CityScene extends StatefulWidget {
     this.enableGlbModels = true,
     this.enableConstructionAnimation = true,
     this.pauseConstructionAnimation = false,
+    this.sceneResetKey,
     this.showCameraControls = true,
     this.showGestureHint = true,
     this.overlayPadding = EdgeInsets.zero,
@@ -99,6 +100,10 @@ class CityScene extends StatefulWidget {
 
   /// Holds sequences at their current frame, for example below an overlay.
   final bool pauseConstructionAnimation;
+
+  /// Identifies the world shown. When it changes, the new plots appear as they
+  /// are: the difference to the previous world is no construction work.
+  final Object? sceneResetKey;
 
   /// An outer HUD may replace the built-in camera buttons and hint.
   final bool showCameraControls, showGestureHint;
@@ -350,16 +355,20 @@ class _CitySceneState extends State<CityScene>
     _animationRoot = null;
     final running = <String, CityConstructionTrackNode>{};
     for (final pose in poses) {
+      final site = _siteOf(pose);
+      if (site == null) continue;
       final existing = _tracks[pose.trackKey];
-      if (existing != null && existing.trackId == pose.trackId) {
+      // A first facility moves the district to half of its plot, so the parts
+      // are built again there and continue from the current pose.
+      if (existing != null &&
+          existing.trackId == pose.trackId &&
+          existing.sharesPlot == (site.plot?.buildings.isNotEmpty ?? false)) {
         // Another site may have completed in this frame; this one still moves.
         running[pose.trackKey] = existing
           ..root.detach()
           ..applyPose(pose);
         continue;
       }
-      final site = _siteOf(pose);
-      if (site == null) continue;
       running[pose.trackKey] = _models!.buildConstructionTrackNode(
         _terrain,
         pose,
@@ -566,7 +575,8 @@ class _CitySceneState extends State<CityScene>
     // now in case it changed together with the plots.
     _reduceMotion = MediaQuery.disableAnimationsOf(context);
     var changedTracks = _applyMotionPreference();
-    if (changedTerrain) {
+    if (changedTerrain || oldWidget.sceneResetKey != widget.sceneResetKey) {
+      changedTracks |= _animator.hasActiveAnimations;
       _animator.seed(widget.plots, widget.legacyBuildings);
       _tracks.clear();
     } else {

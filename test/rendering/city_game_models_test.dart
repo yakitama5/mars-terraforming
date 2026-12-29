@@ -178,6 +178,24 @@ void main() {
     expect(assets.released, ['a']);
     expect(assets.loaded, ['a', 'b']);
     expect(notified, 0);
+    models.retainOnly(const {});
+    await pumpEventQueue();
+    expect(assets.released, ['a']);
+    expect(assets.loaded, ['a', 'b']);
+  });
+
+  test('破棄後は、使用中だったモデルも読み込み中のモデルも二重に解放しない', () async {
+    models.requestAssets({'ready', 'late'});
+    await assets.finish('ready');
+    models
+      ..dispose()
+      ..retainOnly(const {});
+    await pumpEventQueue();
+    expect(assets.released, ['ready']);
+    await assets.finish('late');
+    models.retainOnly(const {});
+    await pumpEventQueue();
+    expect(assets.released, ['ready', 'late']);
   });
 
   test('解放の失敗は呼び出し側へ伝わらない', () async {

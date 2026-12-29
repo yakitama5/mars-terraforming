@@ -3,9 +3,14 @@ part of 'city_models.dart';
 /// One animated site. Every part is created once; a frame only moves, scales
 /// or hides nodes, so no geometry is uploaded while the sequence plays.
 class CityConstructionTrackNode {
-  CityConstructionTrackNode._(this.trackId, this._terrain, this._base, this._s)
-    : root = fs.Node(name: '建築中の用地'),
-      _site = fs.Node(name: '工事の重機と資材') {
+  CityConstructionTrackNode._(
+    this.trackId,
+    this._terrain,
+    this._base,
+    this._s, {
+    required this.sharesPlot,
+  }) : root = fs.Node(name: '建築中の用地'),
+       _site = fs.Node(name: '工事の重機と資材') {
     _site
       ..position = _base
       ..scale = vm.Vector3.all(_s);
@@ -15,6 +20,9 @@ class CityConstructionTrackNode {
   static const particleCount = 6;
 
   final int trackId;
+
+  /// Whether a district was laid out beside facilities on the same plot.
+  final bool sharesPlot;
   final fs.Node root;
   final CityTerrain _terrain;
   final vm.Vector3 _base;
@@ -204,6 +212,7 @@ extension CityConstructionModels on CityModels {
       terrain,
       base,
       unit,
+      sharesPlot: plot?.buildings.isNotEmpty ?? false,
     );
 
     // Buildings are authored in world coordinates. The pivot at ground level

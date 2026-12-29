@@ -23,6 +23,7 @@ typedef _City = ({
   bool moon,
   Map<int, _District> districts,
   List<SceneBuilding> facilities,
+  Map<int, List<SceneBuilding>> onPlots,
 });
 
 _District _d(String id, {int level = 1, String? style}) =>
@@ -34,12 +35,14 @@ _City _city(
   bool moon = false,
   Map<int, _District> districts = const {},
   List<SceneBuilding> facilities = const [],
+  Map<int, List<SceneBuilding>> onPlots = const {},
 }) => (
   id: id,
   earth: earth,
   moon: moon,
   districts: districts,
   facilities: facilities,
+  onPlots: onPlots,
 );
 
 /// The five kinds of M1, with both habitats.
@@ -71,6 +74,7 @@ List<ScenePlot> _plotsOf(_City city) => [
       districtName: city.districts[index]?.id,
       habitatStyle: city.districts[index]?.style,
       level: city.districts[index]?.level ?? 0,
+      buildings: city.onPlots[index] ?? const [],
     ),
 ];
 
@@ -261,7 +265,13 @@ void main() {
     expect(find.byKey(_skip), findsOneWidget);
     var frames = 0;
     while (find.byKey(_skip).evaluate().isNotEmpty && frames++ < 200) {
-      final phase = phaseOf(tester);
+      var phase = phaseOf(tester);
+      // The crane is gone a few milliseconds before the end, which then looks
+      // like a cleared site. A real restart still shows its foundation again.
+      if (phase == ConstructionPhase.sitePrep &&
+          phases.lastOrNull == ConstructionPhase.complete) {
+        phase = ConstructionPhase.complete;
+      }
       if (phase != null && (phases.isEmpty || phases.last != phase)) {
         phases.add(phase);
         // Two more steps show the machines and the dust of this phase.
@@ -427,6 +437,64 @@ void main() {
     await show(tester, city());
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.hasRunningAnimations, isTrue);
+    await close(tester);
+  });
+
+  testWidgets('再生中の区画に施設が加わると、途中から配置を直して完成する', (tester) async {
+    selected = -1;
+    launches++;
+    final districts = {12: _d('solar')};
+    const facility = SceneBuilding(
+      id: 'f-1',
+      catalogId: 'R01',
+      name: '分析所',
+      slotIndex: 1,
+      workState: SceneWorkState.queued,
+    );
+    fs.Node site() =>
+        _all(sceneOf(tester).root)
+            .where((node) => node.name == '工事の重機と資材')
+            .single;
+    double scale() => site().globalTransform.getMaxScaleOnAxis();
+
+    await show(tester, _city('mars_shared'));
+    await ready(tester);
+    await show(tester, _city('mars_shared', districts: districts));
+    while (phaseOf(tester) != ConstructionPhase.structure) {
+      expect(find.byKey(_skip), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 40));
+    }
+    final before = site();
+    expect(scale(), closeTo(1, 1e-6));
+    // 配置が変わらない更新では、同じ部品を動かし続ける。
+    districts[6] = _d('greenhouse');
+    await show(tester, _city('mars_shared', districts: districts));
+    expect(
+      _all(sceneOf(tester).root).any((node) => identical(node, before)),
+      isTrue,
+    );
+    districts.remove(6);
+    await show(tester, _city('mars_shared', districts: districts));
+
+    final shared = _city(
+      'mars_shared',
+      districts: districts,
+      onPlots: {
+        12: [facility],
+      },
+    );
+    await show(tester, shared);
+    expect(site(), isNot(same(before)));
+    expect(scale(), closeTo(.5, 1e-6));
+    // 作り直しても最初の段階へは戻らない。
+    expect(phaseOf(tester), ConstructionPhase.structure);
+    await shot(tester, 'shared-plot');
+    for (var i = 0; i < 200 && find.byKey(_skip).evaluate().isNotEmpty; i++) {
+      // Starting over would show the foundation again.
+      expect(phaseOf(tester), isNot(ConstructionPhase.foundation));
+      await tester.pump(const Duration(milliseconds: 40));
+    }
+    expectIdle(tester);
     await close(tester);
   });
 

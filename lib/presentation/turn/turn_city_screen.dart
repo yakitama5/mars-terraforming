@@ -329,7 +329,7 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        _maps(state, layout),
+        _maps(state, layout, covered: covered),
         if (_hint == null) _tag(state, layout),
         if (_radialPlot case final plot? when !_showMap)
           TurnRadialMenu(
@@ -494,7 +494,11 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
     );
   }
 
-  Widget _maps(TurnGameState state, TurnHudLayout layout) {
+  Widget _maps(
+    TurnGameState state,
+    TurnHudLayout layout, {
+    required bool covered,
+  }) {
     final city = state.city.definition;
     final insets = layout.freeInsets;
     return IndexedStack(
@@ -527,6 +531,9 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
             bottom: 0,
           ),
           renderScene: widget.renderScene,
+          // Confirmed work is built in sight, once the report is closed.
+          pauseConstructionAnimation: covered,
+          sceneResetKey: state.worldId,
         ),
         TurnDoctrineMap(
           state: state,

@@ -26,6 +26,7 @@ Widget _city({
   bool reduceMotion = false,
   bool animate = true,
   bool paused = false,
+  Object? world,
   List<SceneBuilding> legacy = const [],
   ValueChanged<int>? onPlot,
 }) => MaterialApp(
@@ -49,6 +50,7 @@ Widget _city({
           legacyBuildings: legacy,
           enableConstructionAnimation: animate,
           pauseConstructionAnimation: paused,
+          sceneResetKey: world,
         ),
       ),
     ),
@@ -71,6 +73,7 @@ void main() {
     expect(scene.enableGlbModels, isTrue);
     expect(scene.enableConstructionAnimation, isTrue);
     expect(scene.pauseConstructionAnimation, isFalse);
+    expect(scene.sceneResetKey, isNull);
   });
 
   testWidgets('3Dを使わない地図はGLBを読み込まない', (tester) async {
@@ -192,6 +195,23 @@ void main() {
     expect(find.byKey(_skip), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.byKey(_skip), findsNothing);
+  });
+
+  testWidgets('同じ都市で世界だけが替わると演出せず、次の建設から動く', (tester) async {
+    await tester.pumpWidget(_city(world: 'a', districts: {12: 'solar'}));
+    await tester.pumpWidget(_city(world: 'b', districts: {12: 'greenhouse'}));
+    expect(find.byKey(_skip), findsNothing);
+    expect(tester.hasRunningAnimations, isFalse);
+    await tester.pumpWidget(_city(world: 'b', districts: {12: 'workshop'}));
+    expect(find.byKey(_skip), findsOneWidget);
+    // 再生中や一時停止中の演出も、次の世界へ持ち越さない。
+    await tester.pumpWidget(
+      _city(world: 'b', districts: {12: 'workshop'}, paused: true),
+    );
+    await tester.pumpWidget(_city(world: 'c', districts: {12: 'workshop'}));
+    expect(find.byKey(_skip), findsNothing);
+    expect(tester.hasRunningAnimations, isFalse);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('再生中の都市切替と画面の破棄で、演出を残さない', (tester) async {
