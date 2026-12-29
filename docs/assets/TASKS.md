@@ -2,6 +2,20 @@
 
 [素材トップ](README.md) ／ [OP の進捗](../opening-previs/TASKS.md)
 
+## 2026-12-29 OP 通し映像 v7
+
+- [x] [油圧配管の 8K FBX](../opening-previs/render-inputs.md#v6-発射台の油圧配管) を個人 Drive の tripo_blender に保管。既存100件の同フォルダに同名はなく、登録後に親・所有者のみの非共有・11,874,428バイト・サーバー側の SHA-256 を原本と照合。[台帳](models.yaml) を再生成し、200件から201件になった。Tripo では進行中0件、直近のモデルIDと撮影原本の対応を確認。
+- [ ] 別端末での全素材の復元は未検証。
+
+## 2026-12-28 OP 通し映像 v6
+
+- [x] [発射台用の Tripo 8K 部品](../opening-previs/render-inputs.md#v6-発射台の油圧配管) のモデル ID、書き出し ID、ローカル配置、寸法と SHA-256 の照合手順を記録した。Blender 読み込み時に 8K の色画像を確認した。
+- [x] 当時はローカルのみ。Drive と共通台帳への登録は翌日の v7 作業で実施。
+
+## 2026-12-23 OP 通し映像 v4
+
+ローカルの [v4 参照素材](../opening-previs/render-inputs.md#通し映像-v4-の出典と復元) にゾウの走行 GLB と実写2本を保存。GLB は公開リリースのサイズと SHA-256 が一致した。実写の用途は動作の照合のみ。既存の v40 FBX も [台帳](models.yaml) と SHA-256 が一致。ローカルキャッシュは Git・Drive のモデル台帳の対象外。実際の使用範囲と審査結果は [OP の進捗](../opening-previs/TASKS.md#v4-の検証) に記録する。
+
 ## 2026-12-18 の参照画像の台帳登録
 
 - [x] Git にある Tripo の参照画像30件を[対応表](../opening-previs/tripo-refs/references.tsv)に登録し、[台帳](models.yaml)と[一覧](models.md#参照画像)に生成したモデルとの対応と SHA-256 を出力。対応はファイル名と記録から確かなものだけで、リグ・動作付きの派生モデルは含めない。工房の机と工具は対応モデル未確認。F27 ヘルメットは Tripo 制作待ち。

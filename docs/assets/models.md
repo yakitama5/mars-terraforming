@@ -79,7 +79,7 @@
 | [p2_12_lunar_boulder_m2.fbx](https://drive.google.com/file/d/1pcrwSdVhHo7YLN8hC-nBBgJEigu-GTuU/view) | Drive | — |
 | [p2_13_lunar_rocks_small.fbx](https://drive.google.com/file/d/1s8wt-faCoOMX__98Kht1BEyCP3mgiZEM/view) | Drive | — |
 
-### 発射場（44件）
+### 発射場（45件）
 
 | ファイル | 保管先 | 加工後 |
 | --- | --- | --- |
@@ -97,6 +97,7 @@
 | [prop_saturn_v_lut_v2_open_4k.glb](https://drive.google.com/file/d/1N9Uqvfrb2GchDXAUmAOMBOcF2bQJBZJe/view) | Drive | — |
 | [prop_vab_complex_4k.glb](https://drive.google.com/file/d/1biWvcvuvsVuGAGe-kC8ZNbTyO_UrUMQc/view) | Drive | — |
 | [s05_hold_down_clamp.glb](https://drive.google.com/file/d/1F6BafbAePx8jSsb2TUaiOvk1S798_jVD/view) | Drive | — |
+| [s05_hydraulic_manifold_8k_v6.fbx](https://drive.google.com/file/d/12d5149fwp6KZepGY5ANFqJLvMt8vxBdb/view) | Drive | — |
 | [s05_launch_tower_section.glb](https://drive.google.com/file/d/1lI4lZ4qH3vItCAhj_WjCkL4NPXg0_0ZK/view) | Drive | — |
 | [s05_lox_tank.glb](https://drive.google.com/file/d/1ql_FKqYI41tT0Frn071FfePRpCnAj6t-/view) | Drive | — |
 | [s05_pad_barrier_cables_8k.fbx](https://drive.google.com/file/d/12zlzU8z4Ef6yu0_kEbAk3b36FQW0zJBF/view) | Drive | — |

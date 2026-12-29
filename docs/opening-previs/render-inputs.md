@@ -6,6 +6,16 @@
 
 モデルを追加したら [台帳の更新](../assets/README.md#台帳の更新) に従い、Drive ID と配置先を記録する。
 
+## v6 発射台の油圧配管
+
+2026-12-29、v6 撮影後に発射台の弁と配管を [非共有の Drive 原本](https://drive.google.com/file/d/12d5149fwp6KZepGY5ANFqJLvMt8vxBdb/view) へ保管し、[共通の SHA 一覧](tripo_blender.sha256) と [モデル台帳](../assets/models.yaml) に追加した。撮影時の [v6 ローカル照合表](render-inputs-v6.sha256) も残す。バイナリは Git に含めない。リポジトリ直下で `shasum -a 256 -c docs/opening-previs/render-inputs-v6.sha256` を実行する。
+
+| ファイル | 内容 | 復元元 |
+| --- | --- | --- |
+| `s05_hydraulic_manifold_8k_v6.fbx` | 11,874,428 バイト、内蔵色画像 8192×8192 | Tripo model `01a2b9fb-7655-70b7-9956-c4fcc36f30d7`、export task `01a2b9fe-1970-778b-8621-77a173acb191` |
+
+復元時は上の Drive 原本を優先し、再取得が必要な場合に Tripo で書き出し結果を確認する。原本を `tools/previs_onecut/assets/tripo_blender/` に置く。期限付き URL は記録しない。再書き出しでバイト列が変われば同一ファイルと扱わず、形状・画像・配置を検査する。Tripo の追加 PBR 処理は3回とも失敗したため、金属度、塗装、摩耗、粗さは [Blender の組み立て処理](../../tools/previs_onecut/retake_v6/ignition26/service.py) で制御する。
+
 ## 素材を復元するときの参照先
 
 | 対象 | 入口 |
@@ -18,6 +28,34 @@
 | Scene 6 Step A r04（r03 は比較用） | [機体と静止画の再現](v4-qa/s06_step_a/review.md#ローカルでの再現) ／ [F24 の月面色と標高](#scene-6-f24-の月面色と標高) |
 
 以下の改訂日付きの記録は各時点の構成と照合結果。復元後は使用する作業版の台帳をリポジトリのルートで照合する。
+
+## 通し映像 v5 の出典と復元
+
+[撮影手順と原画の範囲](../../tools/previs_onecut/retake_v5/README.md) ／ [独立審査の項目](../../tools/previs_onecut/retake_v5/reviews/README.md) ／ [効果音の取得](../../tools/previs_onecut/retake_v5/audio/README.md)
+
+2026-12-26。基準は [v4 通し完成版](../../tools/previs_onecut/assets/v4_retake_assets/master/02/Dear_Mars_720p30_mb_v4.mp4)（SHA-256 `c9c28de843094a201fbfd63b26c7ab87af62233629882a4865b814898576f89f`）とその各章原画、カメラ記録、制作時のシーン。下記 v4 のモデル・走行データ・星図・照明を引き継ぐ。今回の撮影は新規モデルを必要としない。制作機の v4 原画や作業用 blend がない環境では、配布 MP4 だけから同じ踏み込みやカメラの検査を復元できない。
+
+新規の動画・原画・シミュレーション・審査用画像は `tools/previs_onecut/assets/v5_retake_assets/`。効果音は [sfx-pipeline](../../.agents/skills/sfx-pipeline/SKILL.md) を使い、音源と加工履歴は [台帳](../../tools/previs_onecut/retake_v5/audio/sfx_cache/sfx_manifest.json) で識別する。WAV は同じディレクトリのローカルキャッシュ。復元時に取得元とハッシュを照合し、取得できない素材は識別子と失敗理由を記録する。制作物と音声バイナリは Git の管理外。
+
+音響を復元する際は [原音のID](../../tools/previs_onecut/retake_v5/audio/sources.txt)、[録音者・ライセンス・各キューの根拠](../../tools/previs_onecut/retake_v5/audio/cues.md)、[30fpsの開始コマ](../../tools/previs_onecut/retake_v5/audio/audio_cues_v5.json) を使う。制作時はFreesound APIの鍵がなかったため、[公開検索と個別ページの照合](../../tools/previs_onecut/retake_v5/audio/public_cc0.py)で CC0 表示を双方で確認し、公式の高音質MP3プレビューをスキルの取得処理に渡した。検索順位、公開状態、ファイルの差し替えにより再取得できなくなる可能性がある。音源の保管には加工前のWAVも含める。CC0に限定したのは効果音で、映像に引き継いだ素材の別条件は下記と配布用クレジットを参照。
+
+## 通し映像 v4 の出典と復元
+
+ローカル作業用キャッシュは `tools/previs_onecut/assets/v4_retake_assets/` に置く。モデルの置き換えや Drive への追加は行わない。配布するときは映像に添える説明やクレジットに出典、変更点、ライセンスを明記する。
+
+- 星空は ESO/S. Brunier の [The Milky Way panorama](https://www.eso.org/public/images/eso0932a/) の公開版。回転、色、輝度を調整。[ESO の利用条件](https://www.eso.org/public/outreach/copyright/) に従う。v3 と同じ `assets/cosmos/eso0932a_milky_way.jpg` の SHA-256 は `60400c92c54b7c1bd12299c69e83b16e5b6256e7dabacc478c021758ecd28179`。
+- Scene 3〜4 の満月は NASA / Johnson Space Center の [Apollo 11 – View of the Moon](https://science.nasa.gov/3d-resources/apollo-11-view-of-the-moon/)（AS11-44-6665、1969年7月21日）。[公開JPEG](https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/image/apollo-11---view-of-the-moon/Apollo%2011%20-%20View%20of%20the%20Moon.jpg) と既存の `assets/planets/moon.jpg` の SHA-256 が `1318334a5089fb186d39996f60677b5f5b42cde74158ceff97b3e2283bfd41d4` で一致した。球への投影と色、明るさを調整した。月面の地面を作る際に参照した足跡写真とは別の素材。
+- 火星の Viking カラーと MOLA 法線、地球の昼・夜・雲は [天体の原典・提供元・加工方法](../game/title/title-assets.md#天体) を参照。`assets/planets/` にある5件の画像を同資料の SHA-256 と照合した。採用した画像の範囲は各シーンの原板に従う。
+- Scene 2 では、[AnimalAnimator.com](https://animalanimator.com/) の [African Elephant Bull 3D model v3.0](https://github.com/animalanimator/african-elephant-rig-blender/releases/tag/v3.0)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）の走行クリップ `03_Run` を調査した。[原本 GLB](https://github.com/animalanimator/african-elephant-rig-blender/releases/download/v3.0/african-elephant-bull-rigged-animated.glb) はキャッシュの `scene02/references/` に同名で保存。12,350,976 バイト、SHA-256 `6737c6504a6e3bde75410981f3309e8af42da0fe06fef55a1ccc2fe5ce0c8f60`。配布元のリリース情報と照合。ほかに [Sketchfab の Elephant Anim](https://sketchfab.com/3d-models/elephant-anim-766f267ff6bd4a87a45e3d26286b9d27)（24fpsのFK走行）と [BlendSwap のリグ例](https://blendswap.com/blend/6124) も調べた。体重移動や接地の説明があり、30fpsで直接測定できる[107関節のリグ](https://animalanimator.github.io/african-elephant-rig-blender/)を優先した。
+- ゾウの実写は Hutchinson ほか [Are fast-moving elephants really running?](https://www.nature.com/articles/422493a) の Supplementary Movie 1・2（AVI）をローカル検証専用に使用。本編や配布物へ収録しない。キャッシュの `scene02/references/study_only/` に順に `movie1.avi`（SHA-256 `f8cc82e4a22c258bab8857d43d938bc1e244ea4745d9188073e13c492194fe88`）、`movie2.avi`（`1c071be4934a305950a49f3331c2469e5b30347a1d0a002e365c5941fd644543`）。足順、支持時間、後肢の圧縮について[実測研究](https://pubmed.ncbi.nlm.nih.gov/16985198/)も参照する。
+
+- 走行の移植では[原動作の抽出](../../tools/previs_onecut/retake_v4/scene02/donor.py)と[マンモス側の制御](../../tools/previs_onecut/retake_v4/scene02/mammoth.py)で、足運びと体幹、耳、尾、頭と鼻の関節運動を別の骨格に対応づけ、支持時間、足場、振幅と遅れを調整した。ゾウの外形やテクスチャは転用していない。配布時の表示例は「African Elephant Bull 3D model v3.0 by [AnimalAnimator.com](https://animalanimator.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [03_Run](https://github.com/animalanimator/african-elephant-rig-blender/releases/tag/v3.0) をマンモスへ移植し、位相・接地・二次動作を変更」。前肢と後肢の荷重差は [Hutchinson ほかの図2](https://spot.colorado.edu/~kram/elephants.pdf) にも照らした。
+
+### Scene 6 の照明・動作の参照
+
+- NASA / Edwin E. Aldrin Jr. [Apollo 11 Bootprint, AS11-40-5878](https://science.nasa.gov/resource/apollo-11-bootprint/) の接写では明るい粉の面に細かな凝集と小石、くぼみ、押し固めた縁が混じり、小さな凹凸にも方向の揃った鋭い影がある。[Lunar soil grain size distribution](https://ntrs.nasa.gov/citations/19740027286) で報告された安定状態の土の粒径中央値は40〜130µm。個々の遊離粒と目で追える塊、フィルムの粒子を区別して扱う。
+- 旗の支持棒と打ち込みの資料は [Apollo 11 Lunar Surface Journal](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.step.html) の110時間09分35秒付近、[16mm記録の索引](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/video11.html)。旗、人物と所作は今回の指示に従い、一人で青と金の国際探査旗を立てる。
+- [Apollo 16 の車輪が跳ね上げた砂の軌道解析](https://doi.org/10.1119/1.3699957) と [NASAの月塵に関する技術報告](https://ntrs.nasa.gov/citations/20070021819) を参照。初速度は旗の衝撃に合わせて設計し、飛行中の粒子には重力のみを作用させる。いずれも観察・設計の参考資料で、原写真、映像、音声は本編へ収録しない。
 
 ## Scene 6 の機体 v01
 

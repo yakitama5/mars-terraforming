@@ -2,6 +2,227 @@
 
 [OP 資料トップ](README.md) ／ [決定事項](decisions.md)
 
+## 2026-12-28 通し映像 v6 の監督修正
+
+**2026-12-29（日本時間）完成。** [音声入り](../../tools/previs_onecut/assets/v6_retake_assets/master/Dear_Mars_720p30_mb_v6_sfx.mp4) ／ [無音マスター](../../tools/previs_onecut/assets/v6_retake_assets/master/Dear_Mars_720p30_mb_v6.mp4) ／ [監督用の比較試写室](../../tools/previs_onecut/assets/v6_retake_assets/master/index.html) ／ [持ち運び用ZIP](../../tools/previs_onecut/assets/v6_retake_assets/master/Dear_Mars_v6_review.zip)
+
+全7章で115.200秒、1280×720、毎秒30コマ、全3,456コマ。初回試写の監督指摘を受け、草原の画面全体の6拍、逆手での投擲、月の固定、F-1の引出線を修正。旋回中に噴射を始め、離床までの待ちを144コマ短縮した。離床後は塔の通過まで11.436秒。機体と塔の表面、煙・炎・水、遠景の草、机とランプ、布と細砂、銀箔、探査船の噴流も見直した。[指摘別の照合](../../tools/previs_onecut/retake_v6/reviews/verification.md) ／ [上映の時計](../../tools/previs_onecut/retake_v6/director/README.md) ／ [音と権利](../../tools/previs_onecut/retake_v6/rescore/README.md)
+
+[35項目の比較早見表](../../tools/previs_onecut/retake_v6/reviews/highlights.md) ／ [全205試行と差し戻し170回](../../tools/previs_onecut/retake_v6/reviews/README.md) ／ [担当と独立判定](../../tools/previs_onecut/retake_v6/design/team.md) ／ [Opus 5.6の検証](../../tools/previs_onecut/retake_v6/design/opus.md)
+
+- 独立審査は[A](../../tools/previs_onecut/retake_v6/reviews/A02.md) 10/10、[B](../../tools/previs_onecut/retake_v6/reviews/B02.md) 10/10、[C](../../tools/previs_onecut/retake_v6/reviews/C01.md) 11/11、[D](../../tools/previs_onecut/retake_v6/reviews/D01.md) 9/9、[E](../../tools/previs_onecut/retake_v6/reviews/E01.md) 5/5。6境界は接線差0、停止0。音の有無で復号画に差はなく、クリップとライセンス監査の指摘も0。
+- ローカルの試写室とZIP展開後でChromeとWebKitの操作・再生を確認。`bash tools/check.sh` は解析・OP仕様・Flutterテスト722件を通過。モデル台帳200件と新しいTripo 8Kの[入力ハッシュ](render-inputs-v6.sha256)を照合。バイナリのコミットと外部配布はしていない。
+- 実機のスピーカーによるステレオ通し上映、iOS実機上の再生、画面から隠れた形状を含む全メッシュの再検査は未実施。最初の2歩は縮小すると控えめで、塔頂付近では炎の下端が淡くなる。監督本人の採否とゲームへの組み込みは別途判断する。
+
+## 2026-12-27 通し映像 v6 の初回試写
+
+[v6 撮影記録](../../tools/previs_onecut/retake_v6/README.md) ／ [比較と独立審査](../../tools/previs_onecut/retake_v6/reviews/README.md) ／ [実写と資料](../../tools/previs_onecut/retake_v6/design/README.md) ／ [Claude Code の分担](../../tools/previs_onecut/retake_v6/design/opus.md)
+
+監督が指定した v5 音入り版を起点に、草原の接近と投擲、書斎の光と作図、打ち上げ、月面の粉と布を再撮影中。第5章を484コマ延長した。全3,600コマ、30fps、120秒。月面は1分29秒10コマ、船内へ向かう第7章は1分41秒10コマから。時刻の目盛りは1始まりの通しコマ G で換算し、音は48kHz、1コマ1,600標本。
+
+[17項目の早見表](../../tools/previs_onecut/retake_v6/reviews/summary.md) に各項目の採用候補、独立審査143回と差し戻し126回、比較画像2,326組を記録した。[Gate A](../../tools/previs_onecut/retake_v6/reviews/A01.md) は全7章84組で10項目に合格。480pの試写で草原への入り、塔の角と灯火の3項目を追加。合計20項目、独立審査150回、比較2,534組。試写で見つけた箇所と撮影範囲を[監督指摘の検証](../../tools/previs_onecut/retake_v6/reviews/verification.md)にまとめた。
+
+[Gate B](../../tools/previs_onecut/retake_v6/reviews/B01.md) は10項目すべてに合格。[無音の試写](../../tools/previs_onecut/assets/v6_retake_assets/B/01/Dear_Mars_480p30_mb_v6.mp4) は全3,600枚が固有で、等速再生中の脱落・重複は0。6境界で接線の差は0。Apple M5 Pro の Metal を1プロセスずつ使用し、720pの本番を撮影中。
+
+## 2026-12-26 通し映像 v5
+
+**[最終独立審査は5/5で合格](../../tools/previs_onecut/retake_v5/reviews/E01.md)。** 監督による採否は未決定。Aは4/9・8/9の2回不合格後に9/9、Bは10/10、Cは11/11、Dは7/9の不合格後に9/9、Eは5/5。各回独立した Astra 6.3 High が担当した。調査・月面軌道の再設計は High、草原実装・撮影と音響はそれぞれ別の Medium、排他管理・最終統合・提出資料の照合は司令塔。[担当と不合格理由、各回の原文](../../tools/previs_onecut/retake_v5/reviews/README.md#審査履歴)。
+
+[効果音入り完成版](../../tools/previs_onecut/assets/v5_retake_assets/master/Dear_Mars_720p30_mb_v5_sfx.mp4) ／ [無音マスター](../../tools/previs_onecut/assets/v5_retake_assets/master/Dear_Mars_720p30_mb_v5.mp4) ／ [監督試写室](../../tools/previs_onecut/assets/v5_retake_assets/master/Dear_Mars_review_v5.html) ／ [試写一式 ZIP](../../tools/previs_onecut/assets/v5_retake_assets/Dear_Mars_review_v5.zip) ／ [クレジット](../../tools/previs_onecut/assets/v5_retake_assets/master/Dear_Mars_credits_v5.txt)
+
+1280×720、30fps、1分43.867秒。全7章。試写室は「v5 効果音」が初期状態。左にv4、右にv5が並ぶ「比較」では同じ動作をそろえ、音はv5に合わせる。「v4」で元の尺も再生できる。「修正8点」の下の比較画像は各章の開始から同じ時間でそろえた。[草原の4点](../../tools/previs_onecut/assets/v5_retake_assets/master/media/changes-1.png) ／ [設計図と月面の4点](../../tools/previs_onecut/assets/v5_retake_assets/master/media/changes-2.png)。
+
+K または空白で再生・停止、左右で1コマ、S で等速・半速・1/4速、L で反復、M で消音、F で全画面。「境界」は前後15コマずつ。「SE」は章で絞り、項目を選ぶと音の少し前、矢印で開始コマへ。ほかの端末に移す際はZIPをフォルダごと展開し、HTMLと2本の本編・クレジット・`media` の相対位置を保つ。
+
+### 監督レビューの反映
+
+[撮影設計](../../tools/previs_onecut/retake_v5/design.md) ／ [撮影時計・生成・再検査](../../tools/previs_onecut/retake_v5/README.md) ／ [独立審査の経過](../../tools/previs_onecut/retake_v5/reviews/README.md) ／ [480p 試写・第1回](../../tools/previs_onecut/assets/v5_retake_assets/B/01/Dear_Mars_480p30_mb_v5.mp4)
+
+フレーム番号は章内が F、通しが G。どちらも1始まり。30fpsの時刻は分・秒・コマで表示する。v4 の 3,235 枚から追走を32枚、紙面への移動を87枚短縮し、通し3,116枚。絵コンテの版と動画の版は別に記録する。
+
+| 要望 | 画面での変更と検査 | 主な根拠 |
+|---|---|---|
+| 1　草の接写 | 00:27:00、G811。低い位置から風を受ける穂の表面にピントを合わせ、木と山をぼかした。1280px幅で穂先は横667.6px、合焦距離0.628m。最寄りの樹冠と36.6px離した。 | [穂と背景](../../tools/previs_onecut/assets/v5_retake_assets/A/03/02/pollen.png) |
+| 2　踏み込み | 00:30:00、G901。実際の前足裏3,766面を地表へ投影。直前15コマは各0/130,858株。F541の中心まで圧力0、最初の1/8コマ後に動き始め、F542で1,856株と追加21株、範囲外0株。 | [足裏の投影](../../tools/previs_onecut/assets/v5_retake_assets/A/03/02/test/qa/footprint.png) |
+| 3　右肩越し | F598〜649 は投げ手の右肩から1.50〜1.62m。近景で槍先と獲物が最も近いときも92.6pxの間隔。密着中だけ後方の3人目が左の画外に出る。 | [投影と走者](../../tools/previs_onecut/retake_v5/scene02/readme.md) |
+| 4　槍を放つまで | 肩越しから引き腕まで51コマ、1.70秒。F678で振り抜き、F688から離手。F702〜706では3人の隊列を見せる横俯瞰へ。 | [近景から俯瞰](../../tools/previs_onecut/assets/v5_retake_assets/A/03/02/action.png) |
+| 5　設計図 | F423で全体が収まり、次のF424で骨組みが浮かぶ。G1808、01:00:07。旧版から通しで119枚前へ。立ち上がる角度はF434で正になりF498で90°。 | [紙面と起立](../../tools/previs_onecut/assets/v5_retake_assets/A/03/04/wire-native.png) |
+| 6　月の砂 | 16万7千個の細かな塊と23万9,340粒の飛砂で、靴の溝と竿の根元に堆積や崩れを表現。G2290、01:16:09に旗先が接地。露光末尾まで885時点のカメラ変位0.000mm、地表9点の投影差0px。 | [乾いた表層と飛砂](../../tools/previs_onecut/retake_v5/scene06/README.md) |
+| 7　月面の回り込み | 飛行士を中心にF121〜344で方位を31.97°変え、足元から地球と着陸船を見せる。F143で深さ222mm、F212で胸元を操作、F275付近で広く見せ、金面へ寄る。 | [地球と旗の位置](../../tools/previs_onecut/assets/v5_retake_assets/A/03/06/visibility.png) ／ [軌道](../../tools/previs_onecut/assets/v5_retake_assets/A/03/06/evidence.json) |
+| 8　記録フィルム | 煙幕で粒状、光のにじみ、色ずれ、周辺減光と階調処理を入れる。月面F212は原画で粒状の標準偏差5.62、周辺減光11.77%、赤の最大ずれ0.53px。金面へ寄りながら徐々に抜き、Scene 7のF60で効果0。 | [時間変化](../../tools/previs_onecut/assets/v5_retake_assets/A/03/06/envelope.png) |
+
+### 撮影と原画の使い分け
+
+調査担当が開始時に確認した環境では、`nanoskills` という名称のスキルは未登録だった。残っていた `nano-code2video` の参照例と [nanolize の24項目](../../tools/previs_onecut/retake_v5/design.md#先に調べた手法) を調べ、OP用の [previs-look-craft](../../.agents/skills/previs-look-craft/SKILL.md) を通して適用した。外部の実行環境は再導入していない。
+
+- `frame`・`lens`・`light`・`sky` で穂と樹冠、槍と獲物、地球と旗を分離。火星をつなぐ星図の解像をそろえ、月と雲、散水、煙、バイザーの反射は同時刻で比較した。
+- `motion`・`figure`・`compose` で、足裏・握り・図面・旗・通信の動きとカメラの時計を合わせた。`nature`・`density`・`real`・`sim` で靴跡や飛砂を実寸で扱い、`lensfilm` で粒状、にじみと階調を砂の凹凸とは別に制御した。
+- `data`・`proof`・`qc` で確認した[原画と通しの対応](../../tools/previs_onecut/assets/v5_retake_assets/master/frames.json)では、撮り直し985枚、旧原画2,131枚。うち79枚は記録調の出入りに使い、元の画のままの2,052枚は[旧版との圧縮誤差も比較](../../tools/previs_onecut/assets/v5_retake_assets/C/01/preserved.json)した。M5 ProのBlender 5.3.1、Cycles Metal、OpenImageDenoise、中央露光0.5。全撮影を直列化し、GPUの同時実行は最大1。接続6箇所の停止0、同時刻の接線差0。
+
+### 7章の音響
+
+[全176キューと原音のURL・作者](../../tools/previs_onecut/retake_v5/audio/cues.md) ／ [自動抽出した開始コマと音量](../../tools/previs_onecut/retake_v5/audio/audio_cues_v5.json) ／ [台帳](../../tools/previs_onecut/retake_v5/audio/sfx_cache/sfx_manifest.json) ／ [音響の作り方](../../tools/previs_onecut/retake_v5/audio/README.md) ／ [再審査用の音と計測](../../tools/previs_onecut/retake_v5/reviews/README.md#d02-の提出資料)。
+
+無音マスターを確定後、撮影・演技のスクリプトと実測から開始コマを読み、48kHzのステレオに1コマ1,600サンプルで配置した。FreesoundのAPIキーがないため、公式の公開検索と各詳細画面でCC0を照合し、公式の高音質MP3プレビューを `sfx-pipeline` の取得・変換処理へ渡した。録音原本の非圧縮データは取得していない。原音25件から加工音146件を作り、実際に使ったのは23原音・108加工音。候補も含む171件で [sfx_cli.py audit](../../tools/previs_onecut/assets/v5_retake_assets/D/02/sound/audit.json) の指摘0。音楽・台詞・外部生成音は使っていない。
+
+| 章 | 開始件数 | 同期の基準 |
+|---|---:|---|
+| 1 | 5 | 船の初出G61から推進音、パンが最大になるG156から遠ざかる音へ。 |
+| 2 | 125 | 穂が近づくと地響き。G901の踏圧、G914の股下、四肢の支持と走者の接地、G958の咆哮、G1038の振り抜き、G1048の投擲。 |
+| 3 | 5 | G1087で槍が地面に落ちる。風が静まり、海が見えるG1246から波。 |
+| 4 | 14 | 窓越しの波と室内音、G1575・1716からの定規、G1654の筆記、G1808の骨組み。G1927から点火まで30コマ間隔で5拍。 |
+| 5 | 14 | 残る4拍と、G2000散水、G2017蒸気、G2077点火、G2085離床。G2172〜2196の煙幕で音量を最大にする。 |
+| 6 | 5 | G2197で遮断して呼吸と装置音だけを残す。直前1秒との差は約42dB。G2290の竿を155Hzでローパス処理し、G2408の胸の操作に1,800Hz・119msのビープと無線雑音。 |
+| 7 | 8 | 服内音から機内へ。G2672で計器、外装が端に映るG2690で船外の推進音。G3015の題字から暗転まで減衰。 |
+
+AAC-LC は全体−23.9 LUFS、4倍補間の最大値−1.73dBFS。4,985,600サンプルでクリップ0、圧縮前後の221地点で最大ずれ0サンプル。`-c:v copy` で合成し、[両マスターの映像](../../tools/previs_onecut/assets/v5_retake_assets/D/02/masters.json)は全3,116コマの圧縮データ、復号画、時刻が一致。H.264ストリームのSHA-256は `43163109f5357c4a100a766057656fd4964e027b0b1f5418ed5dd298ac4e3908`。
+
+### 検査と残る判断
+
+- [境界の前後15コマと速度グラフ](../../tools/previs_onecut/retake_v5/reviews/README.md) ／ [足が触れる前の15コマ](../../tools/previs_onecut/assets/v5_retake_assets/A/03/02/fifteen.png) ／ [月面の回り込み](../../tools/previs_onecut/assets/v5_retake_assets/A/03/06/orbit.png) ／ [本番の撮影条件](../../tools/previs_onecut/assets/v5_retake_assets/C/01/sampling.json)。
+- [最終ファイルの照合](../../tools/previs_onecut/assets/v5_retake_assets/E/01/inspection.json)では、Mac標準のAVFoundationで両版の全画素列と時刻を比較。ヘッドレスChromeで4版を通して再生し、コマの欠落・破損は各0。WKWebViewで冒頭の再生と修正点への移動を確認。区間再生の事前試験で1コマ進みすぎたため停止処理を直し、6区間すべて30コマのみを表示することを確認した。[配布目録](../../tools/previs_onecut/assets/v5_retake_assets/E/01/archive.json)の全8ファイルを実際に展開し、SHA-256と操作を再検査した。
+- [リポジトリの標準検証](../../tools/previs_onecut/assets/v5_retake_assets/baseline/repository-check-sfx.log)は `bash tools/check.sh` 合格。Flutter 722件、既存のPython 14件、解析・整形を含む。別に[映像・音響の回帰試験](../../tools/previs_onecut/retake_v5/master/test_retake.py)21件と[キュー時刻の試験](../../tools/previs_onecut/retake_v5/audio/test_sync.py)2件が合格。動画や原画、音源と照合に必要な大きなファイルは[制作機内に保存](render-inputs.md#通し映像-v5-の出典と復元)。Gitの対象とする音声データは台帳とイベント表のJSONだけ。
+- ゲーム本体への組み込み、iOS実機、外部ディスプレイ・実スピーカーや劇場の再生、外部公開は未実施。次の判断は監督による本編と音響の採否。特に飛行士の身体を通して聞こえる衝撃と、発射後の静けさの対比を実際の視聴環境で確認する。
+
+## 2026-12-23 通し映像 v4
+
+### 2026-12-26 通し版の検証
+
+[本編 MP4](../../tools/previs_onecut/assets/v4_retake_assets/master/02/Dear_Mars_720p30_mb_v4.mp4) ／ [ローカル試写室](../../tools/previs_onecut/assets/v4_retake_assets/master/02/Dear_Mars_review_v4.html) ／ [試写一式 ZIP](../../tools/previs_onecut/assets/v4_retake_assets/Dear_Mars_review_v4.zip) ／ [添付用クレジット](../../tools/previs_onecut/assets/v4_retake_assets/master/02/Dear_Mars_credits_v4.txt)
+
+[仕上げの設計](../../tools/previs_onecut/retake_v4/master/design.md) ／ [各章・境界・撮影時間の検査](../../tools/previs_onecut/retake_v4/master/final01.md) ／ [重点3件と拡大連続画](../../tools/previs_onecut/retake_v4/master/focus.md) ／ [閲覧版の検査と再現手順](../../tools/previs_onecut/retake_v4/master/final02.md)
+
+**[通し版の独立審査](../../tools/previs_onecut/retake_v4/master/review.json) は31/31カット、6/6境界、重点3/3件、試写室とZIPが合格。** 設計・審査は Astra 6.3 High、制作・実行は Astra 6.3 Medium。独立審査では完成版の全編を等速で機械復号し、絵コンテ・前作との比較、15コマごとの全景、境界全コマ、動作の拡大連続画と別角度を目視確認した。監督による等速鑑賞と採否の判断は未実施。
+
+絵コンテ v5 の全31カット。1280×720、30fps、中央露光のモーションブラー0.5、無音。3,235枚、1分47.833秒。v3より153枚（5.100秒）短い。各シーンの本番を再圧縮せずに結合し、符号化した映像データ、復号後のYUVとRGBが全枚一致。画面の欠落や重複は0件。[原画と通し復号番号の対応](../../tools/previs_onecut/assets/v4_retake_assets/master/01/frames.json) ／ [結合検査](../../tools/previs_onecut/assets/v4_retake_assets/master/01/assembly.json)。動画・原画・参照素材はローカルキャッシュに保持する。
+
+ローカルの試写室は K で再生・停止、左右で1コマ、S で速度、L で反復、F で全画面。表紙はG3055、再生開始はG1。時刻表示は分・秒・コマ。重点3件の画像を押すと拡大し、「本編 G…」で該当コマに戻る。境界タブでは本編から該当する1秒を再生できる。別の場所で試写するときはZIPを展開し、本編・HTML・クレジット・`media` の相対位置を維持する。外部への転送は行っていない。
+
+**本編と試写には `master/02/` を使う。** MP4は613,222,526バイト、SHA-256 `c9c28de843094a201fbfd63b26c7ab87af62233629882a4865b814898576f89f`。[データ量の実測](../../tools/previs_onecut/retake_v4/master/level_design.md) に合わせ、H.264のレベル宣言をHigh 3.1から5.0へ変更した。差はavcCとSPSの計19バイト。再圧縮せず、全コマの表示・復号時刻と画素が直結版と一致。試写用ZIPは[164ファイルを照合](../../tools/previs_onecut/assets/v4_retake_assets/master/screening02/archive.json)。821,512,313バイト、SHA-256 `7bb30889e99d5d72b72f5289f83015cd8b9b5f0ccdd22bac453d583268cd25bd`。
+
+[無再圧縮の直結版01](../../tools/previs_onecut/assets/v4_retake_assets/master/01/assembly.mp4) は613,222,526バイト、SHA-256 `813da9c83fa71679872af50d4a359b049d7911b18a28f40347a0eb5c71fea8fa`。キャッシュ直下の同名MP4も直結版。
+
+[試写01](../../tools/previs_onecut/retake_v4/master/screening01.md) と [閲覧版02](../../tools/previs_onecut/retake_v4/master/final02.md#再生の確認) の両方で、本機のChromeの等速提示は3,235枚、ドロップ0。閲覧版の初回は先頭の提示通知を取り逃したため、再生前に計測を開始して全枚を確認した。AVFoundationでも両版の有効画素と時刻が一致。17区間、重点30箇所、31カット、6境界のループ、実際にZIPを展開した場所での再生と163件の相対参照を確認した。Chromeの狭幅とタッチは模擬試験。映像の物理的な画面出力、iOS実機、Safari、QuickTime Playerは未確認。
+
+[採用分の撮影時間](../../tools/previs_onecut/assets/v4_retake_assets/master/01/cost.json) を実行ログから集計。計時3,293回、光線追跡とデノイズの照合3,544組。局所撮影・別撮りの時間を含む。設定と入力が一致した承認済み原画は、最初の撮影時間を一度だけ数えた。試写、不採用、符号化、検査や待ち時間は含めない。秒数は未丸めの値で集計してから表示した。
+
+| Scene | 先頭の時刻 | 通し原画 G | 枚数 | 合計秒 | 秒/枚 | 変更と素材 |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| 1 | 00:00.000 | 1〜360 | 360 | 372.587 | 1.035 | 既存の天の川、AURORA、火星。遠ざかる船を局所拡大で撮影 |
+| 2 | 00:12.000 | 361〜1116 | 756 | 5,837.336 | 7.721 | 草の穂を越え、踏み込みで固定。ゾウの走行を移植、右後ろから投擲を追走 |
+| 3 | 00:37.200 | 1117〜1416 | 300 | 1,837.277 | 6.124 | 月の輪を除去し、望遠の頂点を短縮。立体雲と海面を調整 |
+| 4 | 00:47.200 | 1417〜2052 | 636 | 3,497.052 | 5.499 | 支給の v40 で両手と鉛筆を再制御。引き続ける窓、組立中に始まるカウント |
+| 5 | 01:08.400 | 2053〜2315 | 263 | 8,091.217 | 30.765 | 散水・炎・煙を保持。前進から直接見上げる |
+| 6 | 01:17.167 | 2316〜2675 | 360 | 4,847.215 | 13.464 | 既存の飛行士と旗。粉状の地面、両手の打ち込み、弾道飛砂と通信、記録調 |
+| 7 | 01:29.167 | 2676〜3235 | 560 | 2,832.934 | 5.059 | 金面への寄りで記録調を消し、操縦席、船体、噴流と火星へ |
+| 全編 | | 1〜3235 | 3,235 | 27,315.619 | 8.444 | 約7時間35分16秒 |
+
+各境界を[接続規約](../../tools/previs_onecut/retake_v4/contract.md)に従って測定した。動画は前後15枚ずつ、グラフは前章末の時刻 T から前後15コマを1/8コマ間隔で表示。1→2はマッチカット。残る5境界は同時刻の位置・姿勢・画角、実際の補間曲線から求めた速度ベクトル・角速度・画角変化率が一致し、一時停止0件。最低速度は描画座標での値。5→6では移動する煙を引き継ぎ、[月面のカメラ](../../tools/previs_onecut/assets/v4_retake_assets/master/01/56/fixed.png) は別に固定した。2→3と4→5には露光中に1ミリ秒未満の加速度の山があり、接線補正による投影差はそれぞれ0.008px、0.074px未満。加速度の連続までは保証しない。
+
+| 接続 | 本編の G | 境界動画 | 位置・速度・加速度・画角 | 最低速度 m/s |
+| --- | --- | --- | --- | ---: |
+| 1→2 | 346〜375 | [火星と題字](../../tools/previs_onecut/assets/v4_retake_assets/master/01/12/boundary.mp4) | [前後別の測定](../../tools/previs_onecut/assets/v4_retake_assets/master/01/12/motion.png) | 対象外 |
+| 2→3 | 1102〜1131 | [狩りから夕景](../../tools/previs_onecut/assets/v4_retake_assets/master/01/23/boundary.mp4) | [追走](../../tools/previs_onecut/assets/v4_retake_assets/master/01/23/motion.png) | 15.258 |
+| 3→4 | 1402〜1431 | [海と窓](../../tools/previs_onecut/assets/v4_retake_assets/master/01/34/boundary.mp4) | [月](../../tools/previs_onecut/assets/v4_retake_assets/master/01/34/motion.png) | 2.192 |
+| 4→5 | 2038〜2067 | [模型から実機](../../tools/previs_onecut/assets/v4_retake_assets/master/01/45/boundary.mp4) | [発射台](../../tools/previs_onecut/assets/v4_retake_assets/master/01/45/motion.png) | 0.336 |
+| 5→6 | 2301〜2330 | [噴流から煙幕へ](../../tools/previs_onecut/assets/v4_retake_assets/master/01/56/boundary.mp4) | [移動する煙幕](../../tools/previs_onecut/assets/v4_retake_assets/master/01/56/motion.png) | 0.950 |
+| 6→7 | 2661〜2690 | [旗からバイザー](../../tools/previs_onecut/assets/v4_retake_assets/master/01/67/boundary.mp4) | [金面](../../tools/previs_onecut/assets/v4_retake_assets/master/01/67/motion.png) | 20.606 |
+
+[素材の出典と変更点](render-inputs.md#通し映像-v4-の出典と復元) ／ [H.264 の宣言の検査](../../tools/previs_onecut/assets/v4_retake_assets/master/screening02/level.json)
+
+**監督試写の見どころと残る点**。この表は本編の分・秒・コマ表示（30fps、末尾は0〜29）。上の先頭時刻の小数は秒。
+
+| 本編 | 原画 G | 確認点 |
+| --- | ---: | --- |
+| 00:30:00 | 901 | マンモスの踏み込み。支持の間は固定し、股下で見上げる。実写で足が隠れる部分は左右や支持率を断定していない |
+| 00:35:29 | 1080 | 槍の離手。手は露光で流れ、2コマ後に柄と分かれる。槍は次章で草に隠れる |
+| 00:53:21 | 1612 | 鉛筆を二指から三指の支持へ素早く移す。紙に新しい線は残さない。袖の内側に既存の重なりがある |
+| 01:08:05 | 2046 | 組立中の「5」から1秒ずつ機体・設備の動きで刻み、01:13:05で点火。字幕と音声は入れない |
+| 01:20:08 | 2409 | 初接地の露光末まで月面カメラの変位0.000mm。G2422〜2426の引きで飛行士の脚が強く流れる |
+| 01:21:20 | 2451 | 両手で押し込む間の2回目の飛砂。竿の根元と影を確認 |
+| 01:24:02 | 2523 | 胸の操作部に右示指が届く。後半の右前腕と腰の服が内部で一部重なるが、主画に露出せず、確認した反射経路からも見えない |
+| 01:31:04 | 2735 | 金面の寄りで記録調の付加粒子が消える。終盤G3120→3121は、原画でも小さな星が一瞬またたく |
+
+シーンごとの独立審査は静止・動作、480p試写、720p本番の順。Scene 1 は2・1・1回、Scene 2 は6・2・2回、Scene 5 は1・2・1回、ほかは各1回。Scene 2 は静止05までの連続不合格を受け、[実写・動作資料・制作手法・素材の再調査と再設計](../../tools/previs_onecut/retake_v4/scene02/redesign.md) を実施した。研究用の[実写359コマの観察ログ](../../tools/previs_onecut/assets/v4_retake_assets/scene02/references/study_only/observations.json) と[本番02の位相比較](../../tools/previs_onecut/assets/v4_retake_assets/scene02/references/study_only/comparison/final02_phase.json) はローカルでの検証に限り、実写入りの資料を試写室や本編に含めていない。
+
+[回帰・整合検査と再実行手順](../../tools/previs_onecut/retake_v4/master/checks.md)。初回は生成済みの設定に Rive が含まれず解析で停止した。検証用コピーで差分が出ないことを確認してから、実作業環境で `flutter --no-version-check pub get --offline --enforce-lockfile` を実行し、採用版を変えずに設定を復元した。`bash tools/check.sh` は静的解析と Flutter 722件を含めて合格。v3 回帰129件、v4 の異常検出4件、承認記録と成果物の SHA-256 照合3,045件も合格した。
+
+### v4 の依頼と進め方
+
+監督レビューを基に [v3](#2026-12-23-全編確認) から再撮影。今回は絵コンテ v5 を使った映像の第4版で、旧絵コンテ v4 は変更しない。v3 の実尺は112.933秒。時刻は指摘の目安で、原画の動作を基準とする。監督の採用判断と独立審査は別に記録する。
+
+- 制作条件は Blender 5.3.1、ローカル M5 Pro、Cycles と OpenImageDenoise は Metal GPU、AgX、30fps、中央露光のシャッター0.5。シーン順に設計、静止画と動作計測、480p 試写、1280×720 本番を直列で実施する。設計と独立審査は Astra 6.3 High、実装と実行は Astra 6.3 Medium。各ゲート最大50回。5回連続不合格のたびに実写、専門家の手法、モーション素材を再調査し、手法を変更する。
+- 作業場所は `tools/previs_onecut/retake_v4/`、原画、動画、素材とキャッシュは `tools/previs_onecut/assets/v4_retake_assets/`。既存の未コミット変更、v3の原本、Driveを保持する。全6境界の前後15コマずつを映像と速度・加速度グラフで検証する。1→2を除き共通時刻で位置、姿勢、画角、速度ベクトル、角速度を引き継ぐ。5→6は動き続ける煙幕と旗の接地まで動かない月面を分けて検査する。
+- 演出の基準は場面ごとの感情に合ったレンズと視線の変化、呼吸と追従のわずかな遅れ。踏み込みと月面の固定区間に揺れを加えない。高品質な既存素材と光を維持する。
+
+| シーン | 監督レビューによる修正と検査の重点 |
+|---|---|
+| 1 | 天の川・火星を維持。10.5〜11秒の船の突然の消失を解消し、消失点への遠近縮小と微弱な距離減衰で見送る。 |
+| 2 | 密な草原の穂先越しに見通す。等倍の踏み込みを固定で捉え、股下で視線を上げる。投げ手の右後方へ回り、走る揺れと遅れを付けて3人を寄りで撮る。振り上げ、投擲、飛翔を見せ、横俯瞰に素早く引いて夕景へ。旧マンモス走法は不採用。先に商用可の実アセットを探し、適合すればリターゲット。不適合なら実写のゾウ疾走と生体力学をコマ単位で比較し、足・肩・腰・頭・鼻・毛を再構築する。**実写比較ログ、追走軌道、投擲の拡大連続画を必須とする。** |
+| 3 | 月の白いモヤ・リングを除去。地上が消え次第、寄りから引きへ素早く移り、夜の海へ。雲に厚みと奥行きを与え流れを落ち着かせる。 |
+| 4 | 海の引きの勢いで窓を抜ける。提供された v40 の顔と服、デスクランプ、海を維持。右手は机で休ませてから鉛筆を拾い把持し、作図する。左手は顎に添え自然な指と手首に直す。骨格の制約と接触を検査し、必要ならモキャップを調査・転用する。**両手首・指の角度と机置きから把持の拡大連続画を必須とする。** 模型の組み立て中から5カウントの緊張を出し、発射台へ動き続ける。 |
+| 5 | 散水、蒸気、炎と煙幕を保持。点火・離床時の余分な横移動をなくし、寄りからそのまま見上げる。煙の中で月面のフィルム調を徐々に加える。 |
+| 6 | 低角度の鋭い影と微細な変位で粉状レゴリスを見せる。両手で国際探査旗を突き刺し、真空低重力の放物運動で細粒を舞わせる。離した両手、通信機か胸への手、重心と視線で演じる。ヘルメットの向きと金面反射は維持。**旗の接地まで変位0.000mm、両手・砂塵・通信・控えめな記録フィルム調の出入りを計測し、拡大連続画を必須とする。** |
+| 7 | バイザーへの寄りを継続し、月面末尾から記録フィルム調を徐々に消す。操縦席では鮮明に戻し、金面反射、AURORA、青白い炎、火星と題字を保つ。 |
+
+### v4 の検証
+
+[撮影と接続](../../tools/previs_onecut/retake_v4/contract.md) の共通時刻は前作最終原画と同時刻の次作 F0。F0 は検査専用。次作の収録は 1/30 秒進んだ F1 から始める。
+
+1. [Scene 1 の設計](../../tools/previs_onecut/retake_v4/scene01/design.md) ／ [独立審査](../../tools/previs_onecut/retake_v4/scene01/review.json) ／ [本番](../../tools/previs_onecut/assets/v4_retake_assets/scene01/final01/scene01_720p30_final01.mp4) ／ [再現手順](../../tools/previs_onecut/retake_v4/scene01/finish.py)。v3 は F360 でも幅22.4pxの船が残り、画面切り替えで消えていた。追従を解いた視点から慣性飛行する船を見送り、終端の幅を約1.14pxにした。初回の点滅を船の周囲だけ縦横16倍の面積平均で修正。F316〜331の船なし対照との差は最大値の範囲が2.93〜63.14から20.51〜27.37階調へ。F249の中央の反射は翼と船体の連続を別に確認。静止画2回、試写1回、本番1回で各4カット合格。360枚の本番と106回の局所撮影でMetalとOIDNを検証し、復号後360枚固有・PTS連続、平均1.035秒/枚。天の川は ESO/S. Brunier [The Milky Way panorama](https://www.eso.org/public/images/eso0932a/) の回転・色・輝度調整版。
+
+2. [Scene 2 の設計](../../tools/previs_onecut/retake_v4/scene02/design.md) ／ [初期の動作検査](../../tools/previs_onecut/retake_v4/scene02/report.md) ／ [再調査と撮影方法の変更](../../tools/previs_onecut/retake_v4/scene02/redesign.md) ／ [独立審査](../../tools/previs_onecut/retake_v4/scene02/review.json)。旧走行を外し、[AnimalAnimator の走行クリップ](render-inputs.md#通し映像-v4-の出典と復元)から足運びと体幹、頭、鼻、耳、尾の動きを移植。実写359コマを記録し、逆光や重なりで判別できない左右や関節位置は欠測扱いとした。静止04の合格を撤回。試写01は前半のカメラ位置の記録不良で235枚で停止。静止05で前半の座標を修正し、後半の順序依存の明暗差を検出。5連続不合格後の再設計では、露光中央と前後で照明・形状を再評価し、発光を含む10群の線形値を照合。Light Tree と Persistent Data をともに外して F341、694 を同順、逆順、再起動、単独起動で確認した。
+
+   [静止06の記録](../../tools/previs_onecut/retake_v4/scene02/still06.md) ／ [照明の検証](../../tools/previs_onecut/retake_v4/scene02/light06.md)。本カメラ188枚ほか計323枚の描画・デノイズとハッシュを照合。反復と起動順を変えた対照など47組で平均絶対差は全画面で最大0.041、対象別で最大0.054階調未満。F341までは旧版の降下位置を復元。F347の旧版差6.184階調は新軌道と樹木、光量の漸進的な変化。F541の踏み込み前後77時点でカメラ変位ゼロ。F720で離手し、槍はマンモスの手前を通って飛び続ける。次作F2.8656付近が初接地の予測。静止06は全6カット独立審査合格。
+
+   [試写02](../../tools/previs_onecut/retake_v4/scene02/preview02.md) は全756枚を撮影し全6カット合格。[本番01](../../tools/previs_onecut/retake_v4/scene02/final01.md) はF756の設計曲線を実際のカメラに移す際に1/8コマ刻みの直線補間で左右に0.02158m/sと0.001986rad/sの差が出たためCUT10不合格。[本番02](../../tools/previs_onecut/retake_v4/scene02/final02.md) は中央の左右2区間をベジェに変更して再撮影。Blenderの実ハンドルから求めた位置・姿勢・レンズ・合焦・絞りの微分差0。露光中に局所的な加速度の山があるが、投影差は最大0.008px未満で停止・逆行なし。検査用カメラへの時刻移動後も257点×10成分が一致。全756枚固有、PTS連続。5,837.34秒、平均7.721秒/枚。6カット合格。実写は照合専用。
+
+   [Scene 2 本番](../../tools/previs_onecut/assets/v4_retake_assets/scene02/final02/scene02_720p30_final02.mp4) ／ [1→2 境界](../../tools/previs_onecut/assets/v4_retake_assets/scene02/final02/qa/edge.mp4) ／ [速度と画角](../../tools/previs_onecut/assets/v4_retake_assets/scene02/final02/qa/edge.png) ／ [追走軌道](../../tools/previs_onecut/assets/v4_retake_assets/scene02/final02/qa/rail_run.png) ／ [離手拡大](../../tools/previs_onecut/assets/v4_retake_assets/scene02/final02/qa/follow_hand_721.png) ／ [投擲の連続比較](../../tools/previs_onecut/assets/v4_retake_assets/scene02/final02/qa/throw.mp4) ／ [実写との位相照合](../../tools/previs_onecut/assets/v4_retake_assets/scene02/references/study_only/comparison/final02_phase_1.png)。
+
+3. [Scene 3 の設計](../../tools/previs_onecut/retake_v4/scene03/design.md) ／ [静止・動作](../../tools/previs_onecut/retake_v4/scene03/still01.md) ／ [試写](../../tools/previs_onecut/retake_v4/scene03/preview01.md) ／ [本番検査](../../tools/previs_onecut/retake_v4/scene03/final01.md) ／ [審査](../../tools/previs_onecut/retake_v4/scene03/review.json)。槍の初接地はF2.86569。F4〜6で細い柄の一部が草に紛れる。走者の足の沈みは可視露光中で約0.11px以下。地上の最後はF98、月の最大径はF124、最大の99%以上は5コマ。月縁の発光と外側の白いモヤを除去し、濃い雲で月が黒く欠ける現象も透過の調整で解消した。雲の体積を3種類作り5か所に配置、風を1.3〜2.1m/sに抑えた。F196から海が見え、最後の15区間で月の直径は158.02→150.14px、水平線は436.55→422.71px。旧波形と反射の連続を確認。窓側の時刻へ移す際に生じた0.18EV差を修正。転写257時点で光学・露出一致、海の再撮影差は平均0.0161階調。各工程3カット合格。全300枚固有、PTS連続。1,837.28秒、平均6.124秒/枚。
+
+   [Scene 3 本番](../../tools/previs_onecut/assets/v4_retake_assets/scene03/final01/scene03_720p30_final01.mp4) ／ [2→3 境界](../../tools/previs_onecut/assets/v4_retake_assets/scene03/final01/qa/edge.mp4) ／ [速度と画角](../../tools/previs_onecut/assets/v4_retake_assets/scene03/final01/qa/edge.png) ／ [窓への延長](../../tools/previs_onecut/retake_v4/scene03/extension.md)。両本番の実接線と同時刻の行列・27灯・露出が一致。移動速度15.258〜22.851m/s。試写の2→3のみ、前作の本番補正前の実接線差0.01393m/sが残る。
+
+4. [Scene 4 の設計](../../tools/previs_onecut/retake_v4/scene04/design.md) ／ [静止](../../tools/previs_onecut/retake_v4/scene04/still01.md) ／ [試写](../../tools/previs_onecut/retake_v4/scene04/preview01.md) ／ [本番検査](../../tools/previs_onecut/retake_v4/scene04/final01.md) ／ [審査](../../tools/previs_onecut/retake_v4/scene04/review.json)。支給v40と4枚のマップを使用。両手首と左右の指を動かす計30本の指骨に回転制限を設定。左を顎の支持から定規へ、右を机上の紙で休ませてから示指と母指でつまみ、中指で支えて作図へ。可動域と面の検査6,401時点で制限超過・手の交差0件。元の袖内の重なりは画面に出ないことを確認。定規固定で158.204mmの作図、離紙は65mm。紙に新しい線は残さない。F196の持ち替えは速いが支持は継続した。[両手・道具の重点報告](../../tools/previs_onecut/retake_v4/scene04/final_gestures.md) ／ [接触と角度](../../tools/previs_onecut/retake_v4/scene04/gestures.md) ／ [持ち替えの拡大](../../tools/previs_onecut/assets/v4_retake_assets/scene04/final01/qa/pencil.mp4)。
+
+   窓の月光帯に出た段差を同時刻の海と室内の2光路で修正し、起動時の光源の登録順を固定。前作末尾とF0のRGB平均絶対差0.00782階調、境界の最低速度2.192m/s。F570、600の予拍から下段組み立て中のF630で「5」、F633から明瞭。字幕・音声は加えない。F636時点で外板が動いたまま、440物体×257時刻で転写を確認。終端の接線補正による投影差は0.059px未満。各工程5カット合格。全636枚固有、PTS連続。3,497.052秒、平均5.499秒/枚。
+
+   [Scene 4 本番](../../tools/previs_onecut/assets/v4_retake_assets/scene04/final01/scene04_720p30_final01.mp4) ／ [3→4 境界](../../tools/previs_onecut/assets/v4_retake_assets/scene04/final01/qa/edge.mp4) ／ [速度と画角](../../tools/previs_onecut/assets/v4_retake_assets/scene04/final01/qa/entry.png) ／ [射場への延長](../../tools/previs_onecut/retake_v4/scene04/extension.md)。
+
+5. [Scene 5 の設計](../../tools/previs_onecut/retake_v4/scene05/design.md) ／ [静止と動作](../../tools/previs_onecut/retake_v4/scene05/still01.md) ／ [審査](../../tools/previs_onecut/retake_v4/scene05/review.json)。組立と波の時計を前作の636から、旧発射効果を97から継続。前作の終端とF0のRGB平均絶対差は0.019階調。F47に38取付点が揃い、F49から塔腕を開く。F24、54、84、114の各拍からF144で点火、F151.5で離床へ。点火前に方位94°へ揃え、低い位置から軸上を36cm前進してから真下へ。旧版の再旋回と逆チルトを廃止。[新旧の仰角](../../tools/previs_onecut/assets/v4_retake_assets/scene05/still01/qa/pitch_vs_v3.png) ／ [ノズルの拡大](../../tools/previs_onecut/assets/v4_retake_assets/scene05/still01/qa/ports_frames_1.png)。機軸投影の横ずれ最大0.000258px。F235〜241の7枚連続で5口を識別。散水と濡れた床、蒸気、炎、逆光の渦は既存の流体・機材を再使用。
+
+   静止01は主画138枚、検査含め400枚のGPUとハッシュを照合、4カット合格。F261で再表示直後に残る渦2個の古い変換は、撮影直前の評価で一致。煙は移動、地表は固定の別光路とした。煙の奥を通る光線が1画素だけ残るため、均質な吸収層の透過だけを光路長から積分し直し、終端の検査用地表の最大寄与は線形値で2.43×10⁻⁷。照明上限を外した対照は右下の炎で本線と40px区画差6.55階調。次作では同じ上限でも測る。
+
+   [試写01・02の比較](../../tools/previs_onecut/retake_v4/scene05/preview02.md)。01は点火の外板7区画のうち1つで1コマの明度変化が4.134階調、復号4.052となり不採用。02はF134〜155を一続きで上限32サンプルにして、原画2.880、復号2.676と基準の4未満を確認。前後も含め全4カット合格。
+
+   [Scene 5 本番](../../tools/previs_onecut/assets/v4_retake_assets/scene05/final01/scene05_720p30_final01.mp4) ／ [4→5 境界](../../tools/previs_onecut/assets/v4_retake_assets/scene05/final01/qa/boundary.mp4) ／ [速度と画角](../../tools/previs_onecut/assets/v4_retake_assets/scene05/final01/qa/entry.png) ／ [本番検査](../../tools/previs_onecut/retake_v4/scene05/final01.md) ／ [煙と月面の復元](../../tools/previs_onecut/retake_v4/scene05/extension.md)。4→5の最低速度0.336m/s、両端の実接線差0、同時刻の前作との差0.018階調。点火時の外板段差は原画2.800、復号2.837。離床F151→152で20px幅の縦筋に4.567階調の差があるが、80pxでは0.913。煙だけを同じ上限で再撮影した差は平均0.207階調。光彩の初期化を直し、時刻を移した運動、光、煙と粒子を再評価。263枚すべて固有でPTS連続、8,091.217秒、平均30.765秒/枚。全条件・ログを照合した静止137枚と新規126枚の合計。
+
+   本番01の独立審査は4カット合格。4→5の30枚は本編の各映像から抽出したYUVと復号後も一致。合計2,315枚、77.166667秒。
+
+6. [Scene 6 の設計](../../tools/previs_onecut/retake_v4/scene06/design.md) ／ [静止と動作の重点報告](../../tools/previs_onecut/retake_v4/scene06/still01.md) ／ [審査](../../tools/previs_onecut/retake_v4/scene06/review.json)。[アポロ資料](render-inputs.md#scene-6-の照明動作の参照) を参照し、中心格子0.48mmの実変位と59,385個の小塊、太陽高度27.8°で淡い粉と影を作った。黒背景の前景と透過を別に撮影し、同時刻の地表を線形で合成。透過のみF10〜20を32から128標本へ増やしてノイズを低減。非表示から復帰する渦2個を撮影直前に再評価。移動煙の入口速度0.94986m/sを維持。[月面の固定](../../tools/previs_onecut/assets/v4_retake_assets/scene06/measure06/fixed.json) は変位後地表への初刺入F94の露光末まで、両解像度それぞれ885時点で変位0.000mm、地表9点の投影差0px。
+
+   旧位置からは右手が届かないため足場と胸の向きから変更。支給された女性飛行士の65骨、青と金の国際探査旗を使用。両手と膝、竿の根元を同時に見せて148mm押し込んだ。初撃と圧入を合わせ239,340粒の弾道・再衝突を検証。3,621時点で手袋と腕の折り返し、竿や装具への貫通を検査。右、左の順に離し、F208〜219で示指を胸の操作部へ当てる。地球はバイザーの視野外のため、周囲を見回して通信へ戻る。独立審査で静止01の全3カット合格。
+
+   [初撃](../../tools/previs_onecut/assets/v4_retake_assets/scene06/still01/qa/impact_02.png) ／ [圧入](../../tools/previs_onecut/assets/v4_retake_assets/scene06/still01/qa/load_02.png) ／ [飛砂](../../tools/previs_onecut/assets/v4_retake_assets/scene06/still01/qa/plume_02.png) ／ [通信](../../tools/previs_onecut/assets/v4_retake_assets/scene06/still01/qa/speak_02.png) ／ [記録調の強度](../../tools/previs_onecut/assets/v4_retake_assets/scene06/still01/qa/film.png)。
+
+   [試写01の記録](../../tools/previs_onecut/retake_v4/scene06/preview01.md) ／ [試写](../../tools/previs_onecut/assets/v4_retake_assets/scene06/preview01/scene06_480p30_preview01.mp4) ／ [5→6の試写境界](../../tools/previs_onecut/assets/v4_retake_assets/scene06/preview01/qa/boundary.mp4)。煙と地表を854×480で再撮影。全360枚を復号し、初撃F98と圧入F136で砂のある原画と対照の輝度差が大きい画素を比較。圧縮後の回帰係数0.967、0.953。F108の明るさの変化は左から入る脚に集中。地球の再遮蔽なし。終端で粒状感は圧縮により弱まる。境界の高域標準偏差は1.195→1.193。試写の独立審査は全3カット合格。
+
+   [Scene 6 本番](../../tools/previs_onecut/assets/v4_retake_assets/scene06/final01/scene06_720p30_final01.mp4) ／ [5→6 境界](../../tools/previs_onecut/assets/v4_retake_assets/scene06/final01/qa/boundary.mp4) ／ [速度と画角](../../tools/previs_onecut/assets/v4_retake_assets/scene06/final01/qa/entry.png) ／ [本番の重点報告](../../tools/previs_onecut/retake_v4/scene06/final01.md) ／ [次作への復元手順](../../tools/previs_onecut/retake_v4/scene06/extension.md)。実カメラで固定を再確認。360枚、月面187枚を承認静止から再使用し173枚を新規撮影。煙と透過58枚を含む4,847.215秒、平均13.464秒/枚。射場と月面の本番623枚を無再圧縮で連結し、全枚のYUVとPTSを確認した。入口の煙は最低速度0.94986m/s、別カメラの月面はF94の露光末まで静止。全3カットと5→6の実接続、終端257時点の実接線と65骨の復元で独立審査合格。ここまで2,675枚、89.166667秒。
+
+   [両手と荷重](../../tools/previs_onecut/assets/v4_retake_assets/scene06/final01/qa/pressure_02.png) ／ [初撃の飛砂](../../tools/previs_onecut/assets/v4_retake_assets/scene06/final01/qa/compare_nodust_01.png) ／ [圧入の飛砂](../../tools/previs_onecut/assets/v4_retake_assets/scene06/final01/qa/compare_nodust_02.png) ／ [胸の操作](../../tools/previs_onecut/assets/v4_retake_assets/scene06/final01/qa/radio_02.png) ／ [記録調の入り](../../tools/previs_onecut/assets/v4_retake_assets/scene06/final01/qa/stock_edge.png) ／ [終端100枚](../../tools/previs_onecut/assets/v4_retake_assets/scene06/final01/qa/stock_end.png)。同じ360枚を8通りに圧縮し、煙が晴れるにつれて記録する情報量を増やす設定を選択。入口の輝度高域の差は−0.008階調、末尾100枚で粒子成分の保持率平均は66.4%から92.2%へ、隣接変動は0.217から0.009へ改善。先頭だけがキーフレームのため、途中への移動は再生環境によって待ちが生じうる。
+
+7. [Scene 7 の設計](../../tools/previs_onecut/retake_v4/scene07/design.md)。月面の終端で既に約3mまで接近している。最初の16枚は同じ軌道と65骨を引き継ぎ、首の戻りに少し遅れて視線が追いつく。後半は船とカメラの時計を分けて船名を読ませ、翼を追い越し、噴流を見送ってから火星を捉える。
+
+   **Scene 6 後半の追加検査**。[右前腕と腰の拡大](../../tools/previs_onecut/assets/v4_retake_assets/scene07/waist01/projection.png) ／ [月面](../../tools/previs_onecut/assets/v4_retake_assets/scene07/waist01/waist6.json) ／ [バイザーへの寄り](../../tools/previs_onecut/assets/v4_retake_assets/scene07/waist01/waist7.json)。前作の腕・脚の検査域を腰高まで広げ、1/4コマごとに検査。月面F237.5〜246、324.25以降と寄りで右前腕側と腰の衣服が一部重なる。主画に出る交点は0件。手袋と指は含まない。[月面45時点](../../tools/previs_onecut/assets/v4_retake_assets/scene07/mirror01/paths6.json) と [寄り116時点](../../tools/previs_onecut/assets/v4_retake_assets/scene07/mirror01/paths7.json) で、理想鏡面から当該領域へ向かう候補39,937本も全て固定環で遮蔽。主画の輪郭と接続を保ち、見えない服の重なりは残した。着座姿勢は別に検査する。
+
+   [静止・動作とフィルムの重点報告](../../tools/previs_onecut/retake_v4/scene07/still01.md) ／ [審査](../../tools/previs_onecut/retake_v4/scene07/review.json)。本線382枚と対照266枚の計731光路を照合。前後257時点の転写と実接線一致、前作本番と同時刻の原画との差は平均0.01385階調。F60で月面の付加粒子はゼロ。F97で最接近、同じ金面に映る地平を暖色の灯と計器の反射に重ね、F116で機内へ移る。着座922時点で座席や窓との交差0。手の支持は最大0.357mmの隙間。船尾、噴流、火星を省略せず、反射と照明を維持。F160の標本切替の差は動く縁に集中し、F206の白画素0.177%は白灯内だけ。F432から題字のない火星全景を27枚、暗転中も船は進む。静止01の全6カットが独立審査合格。
+
+   [試写01の検証](../../tools/previs_onecut/retake_v4/scene07/preview01.md) ／ [試写](../../tools/previs_onecut/assets/v4_retake_assets/scene07/preview01/scene07_480p30_preview01.mp4) ／ [6→7の試写境界](../../tools/previs_onecut/assets/v4_retake_assets/scene07/preview01/qa/boundary.mp4)。560枚・18.667秒、30枚の試写境界と全6カットが合格。F160の金面の変化は復号時+0.737階調。下側と右側を動く反射の影響が大きい。F451で圧縮により通常粒子の保持率が一時的に下がるが、星・火星に閃光なし。72枚で題字の位置ずれ0、暗転まで船の縮小を確認。
+
+   [Scene 7 本番](../../tools/previs_onecut/assets/v4_retake_assets/scene07/final01/scene07_720p30_final01.mp4) ／ [6→7 境界](../../tools/previs_onecut/assets/v4_retake_assets/scene07/final01/qa/boundary.mp4) ／ [速度・加速度](../../tools/previs_onecut/assets/v4_retake_assets/scene07/final01/qa/67_velocity.png) ／ [光学](../../tools/previs_onecut/assets/v4_retake_assets/scene07/final01/qa/67_optics.png) ／ [本番検証と記録調の重点報告](../../tools/previs_onecut/retake_v4/scene07/final01.md)。前後241時点で移動速度が描画座標で20.6064m/s以上。実接線の左右差は全成分0、次作F0と前作の輝度平均絶対差0.01403階調。金面の復号隣接差は最大0.66676階調。翼を追い越すまでにカメラを3.55コマ遅れから4コマ先行へ、火星を捉える視線は2コマ遅らせた。青白い3本の噴流を維持。題字の位置ずれは72枚で0。最終画の復号輝度最大2。F445→446で[微小な星のまたたき](../../tools/previs_onecut/assets/v4_retake_assets/scene07/final01/qa/star_native.png)が原画にも残る。F451の圧縮切替での粒子低下は解消。560枚のうち承認静止381枚を再使用し179枚を新規撮影。606光路で2,832.934秒、平均5.059秒/枚。前作との920枚を無再圧縮で実結合し、全枚一致。本番6カットと6→7の実接続は独立審査合格。
+
+   [煙幕から月面](../../tools/previs_onecut/assets/v4_retake_assets/scene07/final01/qa/film_entry.png) ／ [月面から金面](../../tools/previs_onecut/assets/v4_retake_assets/scene07/final01/qa/film_exit.png) ／ [境界の拡大](../../tools/previs_onecut/assets/v4_retake_assets/scene07/final01/qa/grain_joint_2.png) ／ [金面の拡大](../../tools/previs_onecut/assets/v4_retake_assets/scene07/final01/qa/visor_native.png)。実際の煙幕・月面・寄りを通し原画番号で照合した。月面に加える粒子はScene 5のF243から増え、Scene 6のF16〜324で最大。Scene 7のF60で付加分が消える。入口65枚で粒子保持率の最大隣接差0.01774。操縦席に移る前から通常処理と一致。
+
 ## 2026-12-21 全7シーンのリテイク v3
 
 旧24fps版は比較用に保持。現在の制作条件はローカルのBlender 5.3.1、M5 Pro Metal、CyclesとOpenImageDenoise、AgX、30fps、シャッター0.5。既存のパック済み原本を読み取り、出力は `tools/previs_onecut/assets/v2_gallery_models/_pipeline_runs/v3/` に分離する。元のDriveフォルダとTripo v2は変更しない。

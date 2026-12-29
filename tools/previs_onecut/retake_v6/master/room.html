@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Dear Mars　監督試写室　v6</title>
+<style>/*css*/</style>
+</head>
+<body>
+<svg aria-hidden="true" class="art" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="orbit" viewBox="0 0 42 42"><circle cx="21" cy="21" r="13"/><path d="M31 11c9-3 13 1 1 10S4 37 3 32c-.5-2 2-5 5-8M14 13l2-1"/><circle fill="currentColor" stroke="none" cx="33" cy="20.2" r="2.3"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4.5v15l13-7.5z"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 5h3v14H6zM15 5h3v14h-3z"/></symbol>
+ <symbol id="prev" viewBox="0 0 24 24"><path d="M5 5v14M19 5L8 12l11 7z"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7z"/></symbol>
+ <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
+ <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM17 10l5 5m0-5-5 5"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6M9 20H3v-5"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5l5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="loop" viewBox="0 0 24 24"><path d="M19 12v-2a4 4 0 0 0-4-4H4l3-3M4 6l3 3m-2 3v2a4 4 0 0 0 4 4h11l-3 3m3-3-3-3"/></symbol>
+ <symbol id="stack" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></symbol>
+ <symbol id="up" viewBox="0 0 24 24"><path d="M5 16l7-7 7 7"/></symbol>
+ <symbol id="keys" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h1m3 0h1m4 0h1m3 0h1M5 12h1m3 0h1m4 0h1m3 0h1M8 15h8"/></symbol>
+</svg>
+<div class="page" id="top">
+<header>
+  <div class="brand"><svg><use href="#orbit"/></svg><h1>Dear Mars</h1><span>監督試写室</span></div>
+  <nav><a href="#diary">改善記録 <b id="rounds"></b></a><a href="#gates">審査</a><button class="icon" id="keysBtn" aria-label="操作キー一覧" title="操作キー一覧"><svg><use href="#keys"/></svg></button></nav>
+</header>
+<div id="trial" hidden>操作検証用　掲載映像は v5 素材です</div>
+<main>
+<section class="theater" id="watch" aria-label="試写">
+ <div id="viewer">
+  <div class="bar">
+   <div id="modes" role="group" aria-label="上映方法">
+    <button data-mode="six" aria-pressed="true">v6</button>
+    <button data-mode="five" aria-pressed="false">v5</button>
+    <button data-mode="split" aria-pressed="false"><svg><use href="#stack"/></svg>比較</button>
+   </div>
+   <span class="gauge" id="spec">720p　30 fps　SFX</span>
+  </div>
+  <div id="screen">
+   <video id="six" playsinline preload="metadata"></video>
+   <video id="five" playsinline preload="metadata" muted></video>
+   <div id="cover" role="presentation"></div>
+   <button id="start" aria-label="再生"><svg><use href="#play"/></svg></button>
+   <div id="divide" hidden>
+    <span>v5</span><span>v6</span>
+    <i></i><input id="wipe" type="range" min="0" max="100" value="50" aria-label="比較位置">
+   </div>
+   <p id="notice" hidden role="alert"></p>
+  </div>
+  <div id="transport">
+   <div id="scrub">
+    <div id="wave" aria-hidden="true"></div><div id="seams"></div>
+    <input id="seek" type="range" min="0" max="3455" step="1" value="0" aria-label="再生位置">
+    <output id="hoverTC" hidden></output>
+   </div>
+   <div class="row commands">
+    <button id="run" class="icon" aria-label="再生"><svg><use href="#play"/></svg></button>
+    <button id="back" class="icon" aria-label="1コマ戻る" title="1コマ戻る"><svg><use href="#prev"/></svg></button>
+    <button id="forward" class="icon" aria-label="1コマ進む" title="1コマ進む"><svg><use href="#next"/></svg></button>
+    <div class="time"><output id="time">00:00:00</output><span id="length">01:55:06</span></div>
+    <span id="frame" class="gauge"></span>
+    <div class="space"></div>
+    <button id="cycle" class="icon" aria-pressed="false" aria-label="この章をリピート" title="この章をリピート"><svg><use href="#loop"/></svg></button>
+    <select aria-label="再生速度" id="speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
+    <button id="speaker" class="icon" aria-label="消音"><svg><use href="#volume"/></svg></button>
+    <input type="range" id="level" min="0" max="1" step=".01" value=".78" aria-label="音量">
+    <button id="full" class="icon" aria-label="全画面" title="全画面"><svg><use href="#expand"/></svg></button>
+   </div>
+   <div id="mapping" hidden><span>左は v5・右は v6。音声は v6</span><span id="align"></span></div>
+  </div>
+ </div>
+ <aside id="reels">
+  <div class="row asidehead"><h2>チャプター</h2><span class="gauge">01 — 07</span></div>
+  <div id="chapters"></div>
+ </aside>
+</section>
+<section class="cuebar">
+ <div class="cueTitle"><span class="eyebrow" id="chapterCode"></span><h2 id="chapterName"></h2><p id="note"></p></div>
+ <div id="cues" aria-label="確認点"></div>
+</section>
+<div class="sources">
+ <span class="eyebrow">MASTER FILES</span>
+ <a id="sound" download><svg><use href="#download"/></svg>v6　音声入り<span></span></a>
+ <a id="silent" download><svg><use href="#download"/></svg>v6　無音マスター<span></span></a>
+ <a id="original" download><svg><use href="#download"/></svg>v5　音声入り<span></span></a>
+</div>
+<section id="diary">
+ <div class="sectionTitle">
+   <div><span class="eyebrow">LOOK DEVELOPMENT</span><h2>改善記録</h2></div>
+   <p id="summary"></p>
+   <label>絞り込み<select id="filter" aria-label="反復の絞り込み"><option value="all">全履歴</option><option value="last">各回の最終稿</option><option value="fail">差し戻し</option></select></label>
+ </div>
+ <div id="notes">
+  <div id="rail" role="group" aria-label="改善履歴"></div>
+  <article>
+   <div id="recordTop"><h3 id="roundName"></h3><div class="inspectTools"><button id="frameSize" class="minor" hidden aria-pressed="false">細部</button><button class="minor" id="jump">本編で見る</button></div></div>
+   <div class="labels"><span id="beforeLabel"></span><span id="afterLabel"></span></div>
+   <button id="zoom" aria-label="比較を拡大"><img id="comparison" alt="変更前と変更後" loading="lazy"><canvas id="focusView" hidden></canvas><svg><use href="#expand"/></svg></button>
+   <div id="sampleNav" hidden>
+    <div id="sampleKinds" role="group" aria-label="比較の種類"></div>
+    <div class="samplePager">
+     <button id="samplePrev" class="minor" aria-label="前の比較画像">‹</button>
+     <span id="sampleCount" aria-live="polite"></span>
+     <button id="sampleNext" class="minor" aria-label="次の比較画像">›</button>
+    </div>
+   </div>
+   <div id="samples" role="group" aria-label="比較コマ"></div>
+   <p id="change"></p>
+   <div id="review"><strong id="decision"></strong><p id="comment"></p></div>
+   <div class="byline"><span id="kit"></span><button id="read" class="text">審査記録を開く</button></div>
+  </article>
+ </div>
+</section>
+<section id="gates">
+ <div class="sectionTitle"><div><span class="eyebrow">FINAL REVIEW</span><h2>審査</h2></div><p>各項目を選ぶと、指摘・判断と再確認の記録を読めます。</p></div>
+ <div id="reports"></div>
+ <details id="meters">
+  <summary>足音と振動、上昇と煙幕をグラフで追う</summary>
+  <p>グラフ上で時刻を選ぶと v6 の該当コマに移動します。下のボタンで印の位置を読み取れます。音の値は音声入り版の左右の電力を各コマの中央から前後50ミリ秒で測った帯域別の実効値です。</p>
+  <div id="signals"></div>
+ </details>
+ <details id="credits">
+  <summary>効果音の出典と使用位置を調べる</summary>
+  <p id="ledgerCount"></p>
+  <div class="cueLookup">
+   <label>原音<select id="origin"></select></label>
+   <label>使用位置（分・秒・コマ）<select id="useTime"></select></label>
+   <button id="seekUse">このコマへ</button>
+   <button id="hearUse">0.5秒前から再生</button>
+  </div>
+  <p id="creditLine" aria-live="polite"></p>
+  <p id="creditPath"></p>
+ </details>
+ <details><summary>映像と音声の検証</summary><pre id="audit"></pre></details>
+</section>
+</main>
+<footer><span>Dear Mars　／　火星開発計画</span><span>ローカル試写用　v6</span><a href="#top" aria-label="上へ戻る"><svg><use href="#up"/></svg></a></footer>
+</div>
+<dialog id="dialog">
+ <div class="row"><h2 id="dialogTitle"></h2><button class="icon" id="dismiss" aria-label="閉じる"><svg><use href="#close"/></svg></button></div>
+ <div id="dialogBody"></div>
+</dialog>
+<script id="program" type="application/json">/*data*/</script>
+<script>/*js*/</script>
+</body>
+</html>
