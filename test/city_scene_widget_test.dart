@@ -25,6 +25,96 @@ class _MemoryStore implements SaveRepository {
 }
 
 void main() {
+  testWidgets('an outer HUD can replace the controls and follow plots', (
+    tester,
+  ) async {
+    final camera = CitySceneController();
+    final taps = <(int, Offset, Size)>[];
+    final selected = <int>[];
+    var background = 0, moved = 0;
+    Widget scene({required bool hud, CitySceneController? controller}) =>
+        MaterialApp(
+          home: Center(
+            child: SizedBox(
+              width: 600,
+              height: 400,
+              child: CityScene(
+                cityId: 'test_city',
+                cityName: '描画試験都市',
+                earth: false,
+                columns: 2,
+                rows: 1,
+                plots: const [
+                  ScenePlot(index: 0, terrain: 'plain', terrainName: '平地'),
+                  ScenePlot(index: 1, terrain: 'plain', terrainName: '平地'),
+                ],
+                selectedPlot: 0,
+                adjacentPlots: const {},
+                onPlotSelected: selected.add,
+                renderScene: false,
+                showCameraControls: !hud,
+                showGestureHint: !hud,
+                onPlotTapWithPosition: hud
+                    ? (plot, at, size) => taps.add((plot, at, size))
+                    : null,
+                onBackgroundTap: hud ? () => background++ : null,
+                onCameraInteraction: hud ? () => moved++ : null,
+                cameraController: controller,
+              ),
+            ),
+          ),
+        );
+
+    expect(camera.projectPlot(0), isNull);
+    camera.zoomIn();
+    await tester.pumpWidget(scene(hud: false));
+    expect(find.byTooltip('都市地図を拡大'), findsOneWidget);
+    expect(find.text('ドラッグで移動'), findsOneWidget);
+    await tester.pumpWidget(scene(hud: true, controller: camera));
+    expect(find.byTooltip('都市地図を拡大'), findsNothing);
+    expect(find.text('ドラッグで移動'), findsNothing);
+
+    final origin = tester.getTopLeft(find.byType(CityScene));
+    final before = camera.projectPlot(1)!;
+    expect(before.viewportSize, const Size(600, 400));
+    await tester.tapAt(origin + before.center);
+    expect(selected, [1]);
+    expect(taps, [(1, before.center, const Size(600, 400))]);
+    expect((background, moved), (0, 0));
+
+    await tester.tapAt(origin + const Offset(4, 4));
+    await tester.pump();
+    expect(background, 1);
+    expect(selected, [1]);
+    await tester.dragFrom(origin + const Offset(4, 4), const Offset(60, 40));
+    await tester.pump();
+    expect(moved, 1);
+
+    camera.resetView();
+    await tester.pump();
+    camera.zoomIn();
+    await tester.pump();
+    final spread =
+        camera.projectPlot(1)!.center - camera.projectPlot(0)!.center;
+    camera.zoomOut();
+    await tester.pump();
+    expect(
+      (camera.projectPlot(1)!.center - camera.projectPlot(0)!.center).distance,
+      lessThan(spread.distance),
+    );
+    camera
+      ..rotateLeft()
+      ..rotateRight()
+      ..showNeighborhood()
+      ..showOverview();
+    await tester.pump();
+    expect(camera.projectPlot(9), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(camera.projectPlot(0), isNull, reason: 'released when unmounted');
+    camera.zoomIn();
+  });
+
   testWidgets(
     'fallback ground paints completed and upgraded buildings without a terrain reset',
     (tester) async {

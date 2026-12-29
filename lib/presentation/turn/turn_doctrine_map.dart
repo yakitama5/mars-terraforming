@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../domain/game_content.dart';
 import '../../domain/turn/turn_resolver.dart';
-import '../strategy_colors.dart';
 import 'turn_format.dart';
+import 'turn_hud_theme.dart';
 
 /// A flat map of how each owned doctrine applies. The 3D scene cannot carry
 /// this overlay, so tiers are written here as symbols, never as color alone.
@@ -17,6 +17,7 @@ class TurnDoctrineMap extends StatelessWidget {
     required this.previous,
     required this.selectedPlot,
     required this.onPlotSelected,
+    this.insets = EdgeInsets.zero,
   });
   final TurnGameState state;
 
@@ -24,6 +25,9 @@ class TurnDoctrineMap extends StatelessWidget {
   final CityMultipliers multipliers, previous;
   final int selectedPlot;
   final ValueChanged<int> onPlotSelected;
+
+  /// Kept free for the HUD above; only the background extends below it.
+  final EdgeInsets insets;
 
   /// Keeps every row at least 44 logical pixels apart.
   static const minCellWidth = 54.0;
@@ -42,60 +46,63 @@ class TurnDoctrineMap extends StatelessWidget {
       ?state.plan.compactCenter,
     };
     return ColoredBox(
-      color: strategyBackground,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final legend = _legend(doctrines);
-          final columns = city.width + .5;
-          final rows = (city.height - 1) * .75 + 1;
-          final width = math.max(
-            minCellWidth,
-            math.min(
-              (constraints.maxWidth - 16) / columns,
-              (constraints.maxHeight - 40) / rows * _ratio,
-            ),
-          );
-          final height = width / _ratio;
-          return SingleChildScrollView(
-            key: const Key('turn-doctrine-map-scroll'),
-            padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                legend,
-                const SizedBox(height: 4),
-                Center(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: SizedBox(
-                      width: width * columns,
-                      height: height * rows,
-                      child: Stack(
-                        children: [
-                          for (var plot = 0; plot < city.plotCount; plot++)
-                            Positioned(
-                              left:
-                                  (plot % city.width +
-                                      (plot ~/ city.width).isOdd.offset) *
-                                  width,
-                              top: plot ~/ city.width * height * .75,
-                              width: width,
-                              height: height,
-                              child: _cell(
-                                plot,
-                                centers.contains(plot),
-                                (width / 90).clamp(1.0, 1.4),
+      color: hudBackground,
+      child: Padding(
+        padding: insets,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final legend = _legend(doctrines);
+            final columns = city.width + .5;
+            final rows = (city.height - 1) * .75 + 1;
+            final width = math.max(
+              minCellWidth,
+              math.min(
+                (constraints.maxWidth - 16) / columns,
+                (constraints.maxHeight - 40) / rows * _ratio,
+              ),
+            );
+            final height = width / _ratio;
+            return SingleChildScrollView(
+              key: const Key('turn-doctrine-map-scroll'),
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  legend,
+                  const SizedBox(height: 4),
+                  Center(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: SizedBox(
+                        width: width * columns,
+                        height: height * rows,
+                        child: Stack(
+                          children: [
+                            for (var plot = 0; plot < city.plotCount; plot++)
+                              Positioned(
+                                left:
+                                    (plot % city.width +
+                                        (plot ~/ city.width).isOdd.offset) *
+                                    width,
+                                top: plot ~/ city.width * height * .75,
+                                width: width,
+                                height: height,
+                                child: _cell(
+                                  plot,
+                                  centers.contains(plot),
+                                  (width / 90).clamp(1.0, 1.4),
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          );
-        },
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -113,7 +120,7 @@ class TurnDoctrineMap extends StatelessWidget {
         '左から ${doctrines.map(doctrineName).join('・')}\n'
             '◎ 満額　△ 途中　－ 不成立　★ 中心',
     ].join('\n'),
-    style: const TextStyle(fontSize: 11, color: strategyMuted, height: 1.35),
+    style: const TextStyle(fontSize: 11, color: hudSteelMuted, height: 1.35),
   );
 
   Widget _cell(int plot, bool isCenter, double enlarge) {
@@ -169,12 +176,14 @@ class TurnDoctrineMap extends StatelessWidget {
           onTap: () => onPlotSelected(plot),
           child: CustomPaint(
             painter: _HexPainter(
-              fill: multiplier == null ? strategySurface : strategyPanel,
+              fill: multiplier == null
+                  ? const Color(0xFF0D182E)
+                  : const Color(0xFF1B2A4A),
               border: selected
-                  ? strategyWarning
+                  ? hudAmberBright
                   : planned
-                  ? strategyBenefit
-                  : strategyLine,
+                  ? hudEmerald
+                  : hudGlassBorder,
               width: selected || planned ? 5 : 2,
             ),
             child: Center(
@@ -191,7 +200,7 @@ class TurnDoctrineMap extends StatelessWidget {
                         '${plot + 1} $terrain',
                         style: TextStyle(
                           fontSize: 10 * enlarge,
-                          color: strategyMuted,
+                          color: hudSteelMuted,
                           height: 1.2,
                         ),
                       ),
@@ -202,7 +211,7 @@ class TurnDoctrineMap extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12 * enlarge,
                             fontWeight: FontWeight.w700,
-                            color: strategyText,
+                            color: hudTitanium,
                             height: 1.25,
                           ),
                         ),
@@ -211,7 +220,7 @@ class TurnDoctrineMap extends StatelessWidget {
                             ordered.map((e) => tierSymbol(e.tier)).join(' '),
                             style: TextStyle(
                               fontSize: 13 * enlarge,
-                              color: strategyBlue,
+                              color: hudTitaniumSub,
                               height: 1.2,
                             ),
                           ),

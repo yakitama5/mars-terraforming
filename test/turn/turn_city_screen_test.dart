@@ -1,14 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mars_terraforming/application/turn/turn_game_controller.dart';
+import 'package:mars_terraforming/application/turn/turn_hud_preferences_controller.dart';
 import 'package:mars_terraforming/domain/game_content.dart';
 import 'package:mars_terraforming/domain/save_repository.dart';
 import 'package:mars_terraforming/domain/turn/turn_resolver.dart';
 import 'package:mars_terraforming/infrastructure/key_value_save_store.dart';
+import 'package:mars_terraforming/presentation/mission_adviser.dart';
 import 'package:mars_terraforming/presentation/turn/turn_app.dart';
 import 'package:mars_terraforming/presentation/turn/turn_format.dart';
+import 'package:mars_terraforming/presentation/turn/turn_hud_theme.dart';
 
 import 'turn_test_support.dart';
 
@@ -22,6 +26,14 @@ class _ClosedRepository implements SaveRepository {
   Future<void> save(Map<String, dynamic> snapshot) async => throw error;
 }
 
+/// The latest generation was unreadable, so the one before it is opened.
+class _RecoveredRepository extends MemoryRepository {
+  _RecoveredRepository(super.data);
+  @override
+  Future<SaveLoadResult> load() async =>
+      SaveLoadResult(data: data, recovered: true, generation: 1);
+}
+
 Finder key(String value) => find.byKey(Key(value));
 
 TurnGameState planning([TurnPlan plan = TurnPlan.empty]) =>
@@ -32,6 +44,8 @@ Future<(TurnGameController, MemoryRepository)> show(
   TurnGameState? state, {
   Size size = const Size(1280, 800),
   double scale = 1,
+  TurnHudPreferencesController? hudPreferences,
+  MemoryRepository? saves,
 }) async {
   tester.view
     ..devicePixelRatio = 1
@@ -43,11 +57,17 @@ Future<(TurnGameController, MemoryRepository)> show(
     );
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearAllTestValues);
-  final repository = MemoryRepository(state?.toJson());
+  final repository = saves ?? MemoryRepository(state?.toJson());
   final controller = TurnGameController(repository);
   addTearDown(controller.dispose);
   await controller.initialize();
-  await tester.pumpWidget(TurnApp(controller: controller, renderScene: false));
+  await tester.pumpWidget(
+    TurnApp(
+      controller: controller,
+      hudPreferences: hudPreferences,
+      renderScene: false,
+    ),
+  );
   await tester.pump();
   return (controller, repository);
 }
@@ -66,6 +86,46 @@ Future<void> press(WidgetTester tester, String name) async {
   await tester.pump();
   await tester.pump();
 }
+
+/// Opens the menu of a tile in the 3D city.
+Future<void> openTile(WidgetTester tester, int plot) async {
+  await tester.tapAt(tester.getCenter(key('plot-mars_arcadia-$plot')));
+  await tester.pump();
+  expect(key('turn-radial-close'), findsOneWidget);
+}
+
+/// The ledgers of one candidate, straight from the domain: without a building
+/// and with it. The second is null where it cannot be built.
+(TurnLedger, TurnLedger?) candidateLedgers(
+  TurnGameState state,
+  int plot,
+  TurnDistrictType type,
+) {
+  TurnLedger? ledger(TurnConstruction? construction) => TurnResolver.forecast(
+    state,
+    TurnPlan(
+      construction: construction,
+      doctrineId: state.plan.doctrineId,
+      compactCenter: state.plan.compactCenter,
+    ),
+  ).report?.ledger;
+  return (ledger(null)!, ledger(TurnConstruction(plotIndex: plot, type: type)));
+}
+
+/// Every balance that reads differently, and whether it ends below zero.
+Map<String, bool> expectedChanges(TurnLedger base, TurnLedger next) => {
+  for (final (label, from, to) in [
+    ('水', base.waterBalance, next.waterBalance),
+    ('食料', base.foodBalance, next.foodBalance),
+    ('機材', base.equipmentBalance, next.equipmentBalance),
+    ('電力', base.powerBalance, next.powerBalance),
+  ])
+    if (formatBalance(from) != formatBalance(to))
+      '$label ${formatBalance(from)} → ${formatBalance(to)}': to < 0,
+  if (base.capacity != next.capacity)
+    '定員 ${formatTenths(base.capacity)}万 → ${formatTenths(next.capacity)}万':
+        false,
+};
 
 /// Selects through the flat map, whose cells never overlap.
 Future<void> selectPlot(WidgetTester tester, int plot) async {
@@ -244,6 +304,7 @@ void main() {
       build(10, residence, doctrine: DoctrineId.greenBelt),
     );
     await show(tester, state);
+    await press(tester, 'turn-tab-plot');
     final shortages = TurnResolver.forecast(
       state,
       state.plan,
@@ -386,6 +447,513 @@ void main() {
     expect(find.textContaining('必要量：働き手'), findsWidgets);
   });
 
+  testWidgets('通常はメニューを閉じ、同じボタンの再押下で閉じる', (tester) async {
+    await show(tester, planning());
+    expect(key('turn-popout'), findsNothing);
+    for (final name in ['plot', 'doctrine', 'balance']) {
+      await press(tester, 'turn-tab-$name');
+      expect(key('turn-panel-$name'), findsOneWidget);
+      await press(tester, 'turn-tab-$name');
+      expect(key('turn-popout'), findsNothing);
+    }
+    await press(tester, 'turn-hud-settings-button');
+    expect(key('turn-restart'), findsOneWidget);
+    await press(tester, 'turn-popout-close');
+    expect(key('turn-popout'), findsNothing);
+    // Every status chip leads to the balances.
+    await press(tester, 'turn-chip-water');
+    expect(key('turn-panel-balance'), findsOneWidget);
+    await press(tester, 'turn-popout-close');
+    // The missing choice is one tap away.
+    await press(tester, 'turn-plan-issue');
+    expect(key('turn-panel-doctrine'), findsOneWidget);
+  });
+
+  testWidgets('ルナの報告と助言は、いつでも開いて閉じられる', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final state = playRoute(1)
+        .copyWith(openingSeen: true, reportAcknowledged: true);
+    final (controller, repository) = await show(tester, state);
+    expect(
+      tester.getSemantics(key('turn-hud-luna-badge')).label,
+      contains('報告と助言を開く'),
+    );
+    await press(tester, 'turn-hud-luna-badge');
+    expect(
+      find.textContaining('25ターン目の報告', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.textContaining('試作目標まで', findRichText: true), findsOneWidget);
+    await press(tester, 'turn-luna-advisor-close');
+    expect(key('turn-luna-advisor-close'), findsNothing);
+    await press(tester, 'turn-hud-luna-badge');
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(key('turn-luna-advisor-close'), findsNothing);
+    expect(controller.state!.toJson(), state.toJson());
+    expect(repository.saves, 0, reason: '閲覧だけでは保存しない');
+    semantics.dispose();
+  });
+
+  testWidgets('画面の設定はすぐ反映され、開き直しても残る', (tester) async {
+    String? stored;
+    TurnHudPreferencesController open() => TurnHudPreferencesController(
+      readRaw: () async => stored,
+      writeRaw: (value) async => stored = value,
+    );
+    final first = open();
+    addTearDown(first.dispose);
+    await show(tester, planning(), hudPreferences: first);
+    final rail = tester.getRect(key('turn-edge-rail'));
+    await press(tester, 'turn-hud-settings-button');
+    await press(tester, 'turn-hud-size-large');
+    await press(tester, 'turn-hud-side-right');
+    await press(tester, 'turn-hud-radial-toggle');
+    final moved = tester.getRect(key('turn-edge-rail'));
+    expect(moved.width, greaterThan(rail.width));
+    expect(moved.left, greaterThan(rail.right));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    final second = open();
+    addTearDown(second.dispose);
+    await second.initialize();
+    await show(tester, planning(), hudPreferences: second);
+    expect(tester.getRect(key('turn-edge-rail')), moved);
+    // With the tile menu off, a tile opens its details instead.
+    await tester.tapAt(tester.getCenter(key('plot-mars_arcadia-12')));
+    await tester.pump();
+    expect(key('turn-radial-close'), findsNothing);
+    expect(key('turn-panel-plot'), findsOneWidget);
+  });
+
+  testWidgets('設定の持ち主は渡した側で、差し替えても壊れない', (tester) async {
+    final outer = TurnHudPreferencesController.inMemory();
+    final (controller, _) = await show(tester, planning());
+    Future<void> pump(TurnHudPreferencesController? preferences) =>
+        tester.pumpWidget(
+          TurnApp(
+            controller: controller,
+            hudPreferences: preferences,
+            renderScene: false,
+          ),
+        );
+    await pump(outer);
+    await outer.setSide(TurnHudSide.right);
+    await tester.pump();
+    expect(tester.getRect(key('turn-edge-rail')).left, greaterThan(640));
+    await pump(null);
+    expect(tester.getRect(key('turn-edge-rail')).left, greaterThan(640));
+    await tester.pumpWidget(const SizedBox.shrink());
+    // Still alive: a disposed notifier would refuse a listener.
+    outer.addListener(() {});
+    outer.dispose();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('箱庭のメニューから建設・取り消し・詳細・中心の指定ができる', (tester) async {
+    final (controller, _) = await show(
+      tester,
+      playRoute(4).copyWith(
+        openingSeen: true,
+        reportAcknowledged: true,
+        plan: const TurnPlan(doctrineId: DoctrineId.compactCore),
+      ),
+    );
+    Future<void> tile(int plot) async {
+      await tester.tapAt(tester.getCenter(key('plot-mars_arcadia-$plot')));
+      await tester.pump();
+    }
+
+    await tile(7);
+    await press(tester, 'turn-radial-set-center');
+    expect(controller.state!.plan.compactCenter, 7);
+    expect(key('turn-radial-close'), findsNothing);
+
+    await tile(7);
+    // Flat ground: ice mines stay visible but only explain themselves.
+    await tester.tap(key('turn-radial-build-iceMine'), warnIfMissed: false);
+    await tester.pump();
+    expect(controller.state!.plan.construction, isNull);
+    await press(tester, 'turn-radial-build-workshop');
+    expect(
+      controller.state!.plan,
+      build(7, workshop, doctrine: DoctrineId.compactCore, center: 7),
+    );
+    await tile(7);
+    await press(tester, 'turn-radial-remove');
+    expect(controller.state!.plan.construction, isNull);
+    expect(controller.state!.plan.compactCenter, 7);
+
+    await tile(7);
+    await press(tester, 'turn-radial-detail');
+    expect(key('turn-radial-close'), findsNothing);
+    expect(key('turn-panel-plot'), findsOneWidget);
+    // While details are open, another tile only changes them.
+    await tester.tapAt(tester.getCenter(key('plot-mars_arcadia-13')));
+    await tester.pump();
+    expect(key('turn-radial-close'), findsNothing);
+    expect(find.textContaining('区画14  '), findsOneWidget);
+  });
+
+  // An empty plot, a residence to replace, a doctrine being chosen, and a city
+  // that already falls short.
+  final candidateCases = <String, (TurnGameState, int)>{
+    '空き地': (
+      playRoute(2).copyWith(openingSeen: true, reportAcknowledged: true),
+      11,
+    ),
+    '建て替え': (
+      playRoute(2).copyWith(openingSeen: true, reportAcknowledged: true),
+      7,
+    ),
+    '計画済み・ドクトリンの選択中': (
+      planning(build(10, residence, doctrine: DoctrineId.greenBelt)),
+      10,
+    ),
+    '電力不足': (
+      withCity(
+        newWorld(),
+        districts: {
+          for (final MapEntry(key: plot, value: type)
+              in newWorld().city.districts.entries)
+            if (type != powerPlant) plot: type,
+        },
+      ).copyWith(openingSeen: true),
+      11,
+    ),
+  };
+  for (final MapEntry(key: name, value: (state, plot))
+      in candidateCases.entries) {
+    testWidgets('建設候補の収支の変化は、ドメインの予測と一致する（$name）', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await show(tester, state);
+      await openTile(tester, plot);
+      for (final type in TurnDistrictType.values) {
+        final (base, next) = candidateLedgers(state, plot, type);
+        final label = tester
+            .getSemantics(key('turn-radial-build-${type.name}'))
+            .label;
+        final mark = key('turn-radial-mark-${type.name}');
+        expect(label, startsWith(districtName(type)));
+        if (next == null) {
+          expect(mark, findsNothing);
+          expect(label, isNot(contains('→')));
+          continue;
+        }
+        for (final text in expectedChanges(base, next).keys) {
+          expect(label, contains(text));
+        }
+        expect(label.contains('が不足'), next.shortages.isNotEmpty, reason: label);
+        expect(
+          find.descendant(of: mark, matching: find.text('!')),
+          next.shortages.isEmpty ? findsNothing : findsOneWidget,
+        );
+        expect(
+          find.descendant(of: mark, matching: find.text('▲')),
+          base.shortages.isNotEmpty && next.shortages.isEmpty
+              ? findsOneWidget
+              : findsNothing,
+        );
+      }
+
+      await press(tester, 'turn-radial-detail');
+      for (final type in TurnDistrictType.values) {
+        final option = key('turn-build-${type.name}');
+        final (base, next) = candidateLedgers(state, plot, type);
+        final arrows = find.descendant(
+          of: option,
+          matching: find.textContaining(RegExp('^(定員|水|食料|機材|電力) .*→')),
+        );
+        final expected = next == null
+            ? const <String, bool>{}
+            : expectedChanges(base, next);
+        expect(arrows, findsNWidgets(expected.length));
+        for (final MapEntry(key: text, value: deficit) in expected.entries) {
+          final line = find.descendant(of: option, matching: find.text(text));
+          expect(line, findsOneWidget);
+          // A warning is a color and an icon, never the color alone.
+          expect(
+            tester.widget<Text>(line).style!.color == hudCoral,
+            deficit,
+            reason: text,
+          );
+          expect(
+            find.descendant(
+              of: find
+                  .ancestor(of: line, matching: find.byType(DecoratedBox))
+                  .first,
+              matching: find.byIcon(Icons.warning_amber_rounded),
+            ),
+            deficit ? findsOneWidget : findsNothing,
+            reason: text,
+          );
+        }
+        expect(
+          find.descendant(of: option, matching: find.textContaining('が不足')),
+          next == null || next.shortages.isEmpty
+              ? findsNothing
+              : findsOneWidget,
+        );
+      }
+      semantics.dispose();
+    });
+  }
+
+  test('候補の試験は、不足・解消・不足なし・建設不可のすべてを通る', () {
+    final seen = <String>{};
+    for (final (state, plot) in candidateCases.values) {
+      for (final type in TurnDistrictType.values) {
+        final (base, next) = candidateLedgers(state, plot, type);
+        seen.add(
+          next == null
+              ? 'impossible'
+              : next.shortages.isNotEmpty
+              ? 'short'
+              : base.shortages.isNotEmpty
+              ? 'resolved'
+              : 'supplied',
+        );
+      }
+    }
+    expect(seen, {'impossible', 'short', 'resolved', 'supplied'});
+  });
+
+  testWidgets('建てられない地区をタップすると、メニューを開いたまま理由を出す', (tester) async {
+    final (controller, repository) = await show(tester, planning());
+    await openTile(tester, 7);
+    await tester.tap(key('turn-radial-build-iceMine'));
+    await tester.pump();
+    expect(key('turn-unavailable-hint'), findsOneWidget);
+    expect(find.text('採氷地区：氷層か鉱床にだけ建てられます'), findsOneWidget);
+    expect(key('turn-radial-close'), findsOneWidget);
+    await tester.tap(key('turn-radial-build-residence'));
+    await tester.pump();
+    expect(find.text('居住地区：すでに同じ地区があります'), findsOneWidget);
+    expect(controller.state!.plan, TurnPlan.empty);
+    expect(repository.saves, 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(key('turn-unavailable-hint'), findsNothing);
+    expect(key('turn-radial-close'), findsNothing);
+  });
+
+  testWidgets('箱庭のメニューは、開いた区画を読み上げに通知する', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await show(tester, planning());
+    await openTile(tester, 7);
+    expect(
+      tester.getSemantics(key('turn-radial-close')),
+      isSemantics(isLiveRegion: true, isButton: true, hasTapAction: true),
+    );
+    expect(
+      tester.getSemantics(key('turn-radial-close')).label,
+      contains('区画8'),
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('中心を選ぶまでは中心の指定を、選んだ後は計画の解除を優先する', (tester) async {
+    TurnGameState compact(int? center) => playRoute(4).copyWith(
+      openingSeen: true,
+      reportAcknowledged: true,
+      plan: build(
+        7,
+        workshop,
+        doctrine: DoctrineId.compactCore,
+        center: center,
+      ),
+    );
+    await show(tester, compact(null));
+    await openTile(tester, 7);
+    expect(key('turn-radial-set-center'), findsOneWidget);
+    expect(key('turn-radial-remove'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    final (controller, _) = await show(tester, compact(8));
+    await openTile(tester, 13);
+    expect(key('turn-radial-set-center'), findsOneWidget);
+    await press(tester, 'turn-radial-close');
+    await openTile(tester, 7);
+    expect(key('turn-radial-set-center'), findsNothing);
+    await press(tester, 'turn-radial-remove');
+    expect(controller.state!.plan.construction, isNull);
+    expect(controller.state!.plan.compactCenter, 8);
+  });
+
+  testWidgets('目標を達成していても、不足があればルナは困った顔になる', (tester) async {
+    MinaExpression face() => tester
+        .widget<MinaAvatar>(
+          find.descendant(
+            of: key('turn-hud-luna-badge'),
+            matching: find.byType(MinaAvatar),
+          ),
+        )
+        .expression;
+    // The recorded route first meets the goal on turn 32.
+    final met = playRoute(9)
+        .copyWith(openingSeen: true, reportAcknowledged: true);
+    expect(met.goalFirstMetTurn, isNotNull);
+    expect(TurnResolver.outlook(met.city).shortages, isEmpty);
+    await show(tester, met);
+    expect(face(), MinaExpression.delight);
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    // Giving up a power plant leaves the districts without enough power.
+    final short = met.copyWith(plan: build(19, residence));
+    expect(
+      TurnResolver.forecast(short, short.plan).report!.ledger.shortages,
+      isNotEmpty,
+    );
+    await show(tester, short);
+    expect(face(), MinaExpression.sorrow);
+  });
+
+  group('答えるまで進めない案内', () {
+    void expectBlocked(WidgetTester tester) {
+      for (final label in ['区画と建設', '収支・備蓄・目標']) {
+        expect(find.semantics.byLabel(label), findsNothing, reason: label);
+      }
+      final rail = tester.element(key('turn-edge-rail'));
+      expect(
+        rail.findAncestorWidgetOfExactType<ExcludeFocus>()!.excluding,
+        isTrue,
+      );
+    }
+
+    testWidgets('導入・報告・復旧の間は、街へフォーカスも読み上げも届かない', (tester) async {
+      final semantics = tester.ensureSemantics();
+      for (final (state, button) in [
+        (newWorld(), 'turn-opening-finish'),
+        (playRoute(1).copyWith(openingSeen: true), 'turn-report-acknowledge'),
+        (planning(), 'turn-recovery-close'),
+      ]) {
+        await show(
+          tester,
+          state,
+          saves: button == 'turn-recovery-close'
+              ? _RecoveredRepository(state.toJson())
+              : null,
+        );
+        expectBlocked(tester);
+        final city = tester.element(key('turn-edge-rail'));
+        final excluded = city.findAncestorWidgetOfExactType<ExcludeFocus>()!;
+        for (var i = 0; i < 6; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+          expect(
+            primaryFocus!.context!
+                .findAncestorWidgetOfExactType<ExcludeFocus>(),
+            isNot(same(excluded)),
+            reason: button,
+          );
+        }
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pump();
+        expect(key(button), findsOneWidget, reason: 'Escでは閉じない');
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+      // Without a notice the same controls are read aloud again.
+      await show(tester, planning());
+      expect(find.semantics.byLabel('区画と建設'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('結果の表示中にEscを押しても、裏のポップアウトは閉じない', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await show(
+        tester,
+        playRoute(16).copyWith(openingSeen: true, reportAcknowledged: true),
+      );
+      await press(tester, 'turn-result-city');
+      await press(tester, 'turn-tab-balance');
+      await press(tester, 'turn-show-result');
+      expectBlocked(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(key('turn-result-city'), findsOneWidget);
+      expect(key('turn-panel-balance'), findsOneWidget);
+      // A dialog above the result still closes, and only that one.
+      await press(tester, 'turn-result-restart');
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(key('turn-restart-cancel'), findsNothing);
+      expect(key('turn-result-city'), findsOneWidget);
+      // Back in the city, Escape closes the popout again.
+      await press(tester, 'turn-result-city');
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(key('turn-popout'), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('競合の案内中にEscを押しても、裏のポップアウトは閉じない', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final (controller, repository) = await show(tester, planning());
+      await press(tester, 'turn-tab-plot');
+      repository.failure = const SaveConflictException('changed');
+      await press(tester, 'turn-build-workshop');
+      expect(controller.hasConflict, isTrue);
+      expectBlocked(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(key('turn-panel-plot'), findsOneWidget);
+      expect(find.textContaining('読み込み直すか'), findsOneWidget);
+      semantics.dispose();
+    });
+  });
+
+  testWidgets('小さい画面と文字2倍でも、パネルを開いたまま保存をやり直せる', (tester) async {
+    final (controller, repository) = await show(
+      tester,
+      planning(),
+      size: const Size(667, 375),
+      scale: 2,
+    );
+    await press(tester, 'turn-tab-plot');
+    repository.failure = StateError('disk full');
+    await press(tester, 'turn-build-workshop');
+    expect(controller.state!.plan, TurnPlan.empty);
+    expect(key('turn-panel-plot'), findsOneWidget);
+    expect(find.textContaining('前の状態を保持しています'), findsOneWidget);
+    expect(key('turn-retry').hitTestable(), findsOneWidget);
+    repository.failure = null;
+    await press(tester, 'turn-retry');
+    expect(controller.state!.plan, build(12, workshop));
+    expect(key('turn-retry'), findsNothing);
+    expect(key('turn-panel-plot'), findsOneWidget);
+  });
+
+  testWidgets('予測の中で確定の保存に失敗しても、その場でやり直せる', (tester) async {
+    final (controller, repository) = await show(
+      tester,
+      planning(recordedRoute.first),
+      size: const Size(667, 375),
+      scale: 2,
+    );
+    await press(tester, 'turn-forecast');
+    repository.failure = StateError('disk full');
+    await press(tester, 'turn-forecast-confirm');
+    expect(controller.state!.turn, 25);
+    expect(key('turn-forecast-confirm'), findsOneWidget, reason: '予測は開いたまま');
+    expect(find.textContaining('前の状態を保持しています'), findsOneWidget);
+    expect(key('turn-retry').hitTestable(), findsOneWidget);
+    repository.failure = null;
+    await press(tester, 'turn-retry');
+    expect(controller.state!.turn, 26);
+    expect(repository.saves, 1);
+    expect(key('turn-forecast-confirm'), findsNothing);
+    expect(key('turn-report-acknowledge'), findsOneWidget);
+  });
+
+  testWidgets('将来の拡張枠は、設定したときだけ案内つきで出る', (tester) async {
+    await show(tester, planning());
+    expect(key('turn-future-research'), findsNothing);
+    await press(tester, 'turn-hud-settings-button');
+    await press(tester, 'turn-hud-future-toggle');
+    await press(tester, 'turn-future-research');
+    expect(find.text('研究ツリーは、今後の開発で追加予定です'), findsOneWidget);
+  });
+
   group('画面サイズと文字倍率', () {
     const sizes = [Size(667, 375), Size(844, 390), Size(1280, 800)];
     for (final size in sizes) {
@@ -433,15 +1001,18 @@ Future<void> _playThrough(WidgetTester tester, Size size, double scale) async {
     }
   }
 
+  // Menus are closed by default; clearing appears once there is a plan.
   const planningButtons = [
     'turn-toggle-map',
     'turn-tab-plot',
     'turn-tab-doctrine',
     'turn-tab-balance',
-    'turn-clear-plan',
+    'turn-hud-settings-button',
+    'turn-hud-luna-badge',
     'turn-forecast',
     'turn-confirm',
   ];
+  const plannedButtons = [...planningButtons, 'turn-clear-plan'];
 
   usable(['turn-opening-finish']);
   final speech = tester.getRect(key('mission-dialogue-scroll'));
@@ -456,7 +1027,7 @@ Future<void> _playThrough(WidgetTester tester, Size size, double scale) async {
   await selectPlot(tester, 10);
   await press(tester, 'turn-build-residence');
   expect(controller.state!.plan.construction, isNotNull);
-  usable(planningButtons);
+  usable(plannedButtons);
   final map = tester.getRect(key('turn-scene-plan'));
   expect(map.top, greaterThan(0));
 
@@ -472,7 +1043,7 @@ Future<void> _playThrough(WidgetTester tester, Size size, double scale) async {
   }
   await press(tester, 'turn-toggle-map');
   await press(tester, 'turn-tab-balance');
-  usable(planningButtons);
+  usable(plannedButtons);
 
   await press(tester, 'turn-forecast');
   usable(['turn-forecast-close', 'turn-forecast-confirm']);

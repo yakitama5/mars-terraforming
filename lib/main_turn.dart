@@ -4,8 +4,10 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
 import 'application/turn/turn_game_controller.dart';
+import 'application/turn/turn_hud_preferences_controller.dart';
 import 'application/turn/turn_save_slot.dart';
 import 'infrastructure/save_factory.dart';
+import 'infrastructure/turn/turn_hud_preferences_storage.dart';
 import 'presentation/turn/turn_app.dart';
 
 /// Entrypoint of the turn-based prototype. It opens only its own save slot;
@@ -27,7 +29,14 @@ Future<void> main() async {
     final controller = TurnGameController(
       await createSaveRepository(slot: turnSaveSlot(development: development)),
     );
-    runApp(TurnApp(controller: controller));
+    // Display settings are stored apart from every saved world.
+    final hudStorage = await createTurnHudPreferencesStorage();
+    final hudPreferences = TurnHudPreferencesController(
+      readRaw: hudStorage.read,
+      writeRaw: hudStorage.write,
+    );
+    await hudPreferences.initialize();
+    runApp(TurnApp(controller: controller, hudPreferences: hudPreferences));
     await controller.initialize();
   } catch (error) {
     runApp(
