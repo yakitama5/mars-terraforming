@@ -151,6 +151,7 @@ Phase 0 と合わせて52点（#001〜#052）を採用した。原本と軽量�
 - iOS では `turn_city_test.dart`、`city_progression_test.dart`、新しい [`city_3d_animation_test.dart`](../../../integration_test/city_3d_animation_test.dart) の3本が合格。3天体の建物の接地、4段階の演出、天体の切り替え、読み込んだモデルの解放を検査し、画像でも目視した。
 - Web では `main_turn.dart` と `main.dart` の両方で、WebGL のエラーと外部への通信がないことを確認した。
 - 2回目以降の演出で例外になる `Ticker` の不具合を直した。
+- Issue #72 の画面と統合した後、コミット `068cf6d` で iOS の3本が再び合格した。ターン制では、報告を閉じてから建築の演出を再生する。
 - 圧縮した画像のモデルは iOS で正しく表示された。端末は ETC2 と ASTC に対応し、どちらへ変換されたかは未確認。
 - iOS 実機での表示、描画速度、GPU メモリ、発熱は未確認。
 
