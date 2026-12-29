@@ -12,7 +12,7 @@
 | 音を直す、現像済みの原画から本編を再出力する | [復元資料と上映原画の使い分け](../../docs/opening-previs/render-inputs.md#v7-試写版の復元)と [V7 の録音手順](retake_v7/sound/README.md) |
 | 画を撮り直す | [V7 の章別手順と採用テイク](retake_v7/README.md)から該当の章へ進み、[各章の入力](../../docs/opening-previs/render-inputs.md#素材を復元するときの参照先)と旧版の原画・中間素材を揃える |
 
-[OP 用の作業ツリー](../../docs/branches.md)は `develop-op`、統合先は `main`。各手順の作業場所は、別記がなければ `tools/previs_onecut`。この下の `assets/` は制作機の作業領域で、動画・原画・検査票への相対リンクは該当の素材がある環境で開ける。上映用 PNG からはモデル、リグ、シミュレーションを復元できない。新しい作業場所を使う場合は[撮影素材と GPU の排他](../../docs/opening-previs/render-inputs.md#作業ツリーと制作素材)を確認する。
+各手順の相対パスは、別記がなければ `tools/previs_onecut` が基点。動画・原画・検査票へのリンクは、該当の素材を `assets/` に復元した環境で開ける。上映用 PNG からはモデル、リグ、シミュレーションを復元できない。撮り直す前に[撮影素材の準備と検査](../../docs/opening-previs/render-inputs.md#撮影素材の準備と検査)で、入力の配置と GPU の排他処理を確認する。
 
 ## 旧版から引き継ぐもの
 

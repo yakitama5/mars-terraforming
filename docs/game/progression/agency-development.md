@@ -147,7 +147,7 @@
 
 ### 公開と残る確認
 
-当時は通常版に `main`、時間送り付きの開発版に `develop` を使い、push に連動して Pages を更新した。[現在の配信手順](../release/github-pages.md#ブランチ運用)は手動実行に切り替わっている。
+当時は通常版に `main`、時間送り付きの開発版に `develop` を使い、push に連動して Pages を更新した。[現在の配信手順](../release/github-pages.md#main-からの手動配信)は手動実行に切り替わっている。
 配信した SHA と実行番号は [配信記録](https://yakitama5.github.io/mars-terraforming/deployment.json)、
 各版の成果物は [main](https://yakitama5.github.io/mars-terraforming/) と
 [develop](https://yakitama5.github.io/mars-terraforming/develop/) を参照。

@@ -5,15 +5,15 @@ description: Dear Mars の3D素材を登録・差し替え・移動・復元す�
 
 # 3D素材を登録・復元する
 
-[Assets](../../../docs/assets/README.md) で保管先を確認し、[既存素材](../mars-model-query/SKILL.md) と照合する。[担当の作業場所](../../../docs/branches.md)を確認し、コマンドはそのルートで実行する。
+[Assets](../../../docs/assets/README.md) で保管先を確認し、[既存素材](../mars-model-query/SKILL.md) と照合する。コマンドはリポジトリのルートで実行する。
 
 ## ゲーム用
 
-`develop-game` では [ゲームの登録・復元手順](../../../docs/assets/game/README.md) に従う。`tripo.json` に制作中の ID と状態を記録する。原本・参照画像・編集版は本人用 Drive の `ゲーム制作/3Dモデル` と Git 管理外の `.game-models/` に置く。Flutter の `assets/` に入れるのは公開・採用する軽量 GLB だけ。対象を絞ってステージした後、`python3 tools/model_catalog.py --scope game` と `python3 tools/model_catalog.py --scope game --check` を実行する。OP の棚卸しや制作表は更新しない。
+[ゲームの登録・復元手順](../../../docs/assets/game/README.md) に従う。`tripo.json` に制作中の ID と状態を記録する。原本・参照画像・編集版は本人用 Drive の `ゲーム制作/3Dモデル` と Git 管理外の `.game-models/` に置く。Flutter の `assets/` に入れるのは公開・採用する軽量 GLB だけ。対象を絞ってステージした後、`python3 tools/model_catalog.py --scope game` と `python3 tools/model_catalog.py --scope game --check` を実行する。OP の棚卸しや制作表は更新しない。
 
 ## OP 用
 
-`develop-op` では [OP の Tripo 制作手順](../previs-tripo-hd-asset/SKILL.md) を参照する。以下は撮影用の [OP 台帳](../../../docs/assets/op/models.yaml) の手順。
+[OP の Tripo 制作手順](../previs-tripo-hd-asset/SKILL.md) を参照する。以下は撮影用の [OP 台帳](../../../docs/assets/op/models.yaml) の手順。
 
 **復元のみ**なら指定版を一時領域で照合し、必要な付属画像も含めて配置する。ローカルに異なる内容があれば保全する。不一致を解消するために台帳のハッシュを書き換えない。
 

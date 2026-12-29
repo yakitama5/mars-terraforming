@@ -1,6 +1,6 @@
 # ゲーム開発
 
-[資料トップ](../README.md) · [ブランチと作業場所](../branches.md) · [共通方針](../project-memory.md) · [ゲームの履歴](../archive/game.md)
+[資料トップ](../README.md) · [共通方針](../project-memory.md) · [ゲームの履歴](../archive/game.md)
 
 **次はターン制 M1 の UI 見直しです。** Android の実機試遊で、操作が分かりにくく最後まで進められないという課題が出ました。
 見直し後の試遊をもとに M2 に進むかを判断します。[進捗と次の作業](TASKS.md#ターン制への転換m1-の-ui-見直し) · [決定と保留事項](decisions.md)
@@ -14,7 +14,7 @@
 
 [開発・検証の手順](development.md#起動と遊び方) と [Web 試遊ガイド](release/web-preview.md) に、起動口と保存枠の切り替え方をまとめています。
 
-ゲーム本体とタイトル画面は `develop-game` の作業ツリーで変更し、確認後に `main` に統合します。モデルの追加と差し替えは[ゲーム用台帳の手順](../assets/game/README.md)に沿って進めます。
+ゲーム本体とタイトル画面の変更は[検証](development.md#構造とハーネス)後に `main` に統合します。モデルの追加と差し替えは[ゲーム用台帳の手順](../assets/game/README.md)に沿って進めます。
 
 ## 企画と実装範囲
 

@@ -15,7 +15,7 @@
 | ゲーム用の Tripo モデルを作る | [専用の制作記録と手順](game/README.md) | 制作 ID を起点に参照画像と原本、編集版、軽量版をたどる。 |
 | タイトル・ゲーム画面を作る | [タイトル素材](../game/title/README.md) ／ [導入と人物の素材](../game/experience/generated-story-assets.md) ／ [画面の記録](../screenshots/README.md) | タイトル用 GLB、実装用画像、検証用の映像を区別する。 |
 
-**版の選び方**　`develop-op` で [OP の台帳](op/models.md)、`develop-game` で [ゲームの台帳](game/models.md)を使う。統合済みの版は `main` から取得する。V7 の照合や再出力には `OP制作/V7` 内の固定版を使う。制作時のコード・台帳は [8d57212](https://github.com/yakitama5/mars-terraforming/tree/8d57212a6189329162881cc12f9d76a03154f9de) でも参照できる。別の版を上書きせず、照合値の違うファイルは由来を確認する。
+**版の選び方**　撮影用の素材は [OP の台帳](op/models.md)、アプリに組み込む素材は [ゲームの台帳](game/models.md)で配置先と SHA-256 を確認する。V7 の照合や再出力には `OP制作/V7` 内の固定版を使う。制作時のコード・台帳は [8d57212](https://github.com/yakitama5/mars-terraforming/tree/8d57212a6189329162881cc12f9d76a03154f9de) でも参照できる。別の版を上書きせず、照合値の違うファイルは由来を確認する。
 
 ## ファイルから逆引きする
 

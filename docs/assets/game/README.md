@@ -2,7 +2,7 @@
 
 [ゲーム制作](../../game/README.md) ／ [モデル一覧](models.md) ／ [台帳](models.yaml) ／ [Tripo の制作記録](tripo.json) ／ [OP のモデルを探す](../op/models.md)
 
-`develop-game` の作業場所で実行する。タイトル用の既存3点は [NASA 由来の GLB と出典](../../game/title/title-spacecraft-assets.md) から照合する。ゲーム用の新しい Tripo モデルは [tripo.json](tripo.json) に登録する。生成しただけではアプリに組み込まれない。
+タイトル用の既存3点は [NASA 由来の GLB と出典](../../game/title/title-spacecraft-assets.md) から照合する。ゲーム用の新しい Tripo モデルは [tripo.json](tripo.json) に登録する。アプリへの組み込みには、採用した軽量版の登録とゲーム側の実装が必要になる。
 
 ## 保管先
 

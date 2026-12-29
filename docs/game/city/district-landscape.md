@@ -75,7 +75,7 @@
 
 当時の公開先は [main（通常時間）](https://yakitama5.github.io/mars-terraforming/) と
 [develop（時間送りあり）](https://yakitama5.github.io/mars-terraforming/develop/)。
-両版の SHA と push 後の Pages 実行記録、公開後の操作結果をリリース PR に追記する計画だった。[現在の配信手順](../release/github-pages.md#ブランチ運用)は手動実行に切り替わっている。
+両版の SHA と push 後の Pages 実行記録、公開後の操作結果をリリース PR に追記する計画だった。[現在の配信手順](../release/github-pages.md#main-からの手動配信)は手動実行に切り替わっている。
 
 ## 仮仕様と残る課題
 

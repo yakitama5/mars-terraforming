@@ -126,4 +126,4 @@ FlutterSceneの球体表示、地球/火星の建設、実際の隣接効果、�
 
 当時の公開先は [通常版main](https://yakitama5.github.io/mars-terraforming/) と
 [時間送り付きdevelop](https://yakitama5.github.io/mars-terraforming/develop/)。
-配信した両 SHA と Actions 実行番号を [deployment.json](https://yakitama5.github.io/mars-terraforming/deployment.json) に記録する。開発版のビルド元は[現在の配信手順](../release/github-pages.md#ブランチ運用)を参照。
+配信した両 SHA と Actions 実行番号を [deployment.json](https://yakitama5.github.io/mars-terraforming/deployment.json) に記録する。開発版のビルド元は[現在の配信手順](../release/github-pages.md#main-からの手動配信)を参照。

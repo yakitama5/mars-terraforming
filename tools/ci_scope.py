@@ -6,7 +6,6 @@ import re
 import subprocess
 
 
-BRANCHES = {"develop-game": "game", "develop-op": "op"}
 MOBILE_DIRS = ("lib/", "android/", "ios/", "assets/", "hook/", "tool/", "third_party/rive/", "fastlane/")
 MOBILE_FILES = {
     "Gemfile", "Gemfile.lock", "pubspec.yaml", "pubspec.lock",
@@ -52,9 +51,9 @@ def area(path: str) -> str:
 
 
 def select(branch: str, event: str, paths: list[str]) -> tuple[str, bool]:
-    scope = BRANCHES.get(branch, "all")
-    if not paths or any(area(path) != scope for path in paths):
-        scope = "all"
+    # main と判定不能な差分は全検査。開発中は変更した内容だけで対象を決める。
+    areas = {area(path) for path in paths}
+    scope = areas.pop() if branch.startswith("develop-") and len(areas) == 1 else "all"
     mobile = event == "pull_request" and (not paths or any(
         p in MOBILE_FILES or p in SHARED_BUILD or p.startswith(MOBILE_DIRS) for p in paths
     ))

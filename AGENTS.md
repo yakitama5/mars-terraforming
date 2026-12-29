@@ -6,7 +6,7 @@
 
 依頼と作業内容に応じて [.agents/skills](.agents/skills) の説明から該当する手順を選び、必要なら併用する。質問だけなら更新しない。
 
-- [並行制作の手順](docs/branches.md)に従い、作業開始時に `git status --short --branch` と `git worktree list` で担当を確認する。`develop-game` でゲーム、`develop-op` で OP を制作し、`main` に PR で統合する。他の作業場所の変更やブランチを切り替えない。
+- 作業を始めるときは関連する GitHub Issue と `git status --short --branch` を確認する。個別作業は親 Issue のサブ Issue で管理する。一時的な作業先は Issue に記録し、資料や手順に固定しない。
 - モデルの登録先は[ゲーム](docs/assets/game/README.md)と[OP](docs/assets/README.md#台帳の更新)に分かれる。`python3 tools/model_catalog.py --scope game` または `--scope op` で担当分だけを生成する。本人用の原本や試写映像を Git に追加しない。
 - 未コミットの変更を保持し、企画書の推奨案を完成仕様として固定しない。
 - Flutter と依存の採用版は `mise.toml` / `pubspec.yaml` / `pubspec.lock` に残す。

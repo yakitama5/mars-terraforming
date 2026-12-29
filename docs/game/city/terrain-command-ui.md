@@ -77,7 +77,7 @@ Webの通信検査では、新しいChip／FilledButtonの文字スタイルが�
 [PCの国力・指令画面](../../screenshots/terrain-web-command.png)／[火星施設の完成](../../screenshots/terrain-web-completed.png)／[小さい横画面](../../screenshots/terrain-web-small-city.png)。
 
 当時の公開先は [main（通常時間）](https://yakitama5.github.io/mars-terraforming/) と [develop（時間送りあり）](https://yakitama5.github.io/mars-terraforming/develop/)。
-リリース PR には push 後の Pages 実行 ID、`deployment.json` の SHA、操作・別セーブ・オフライン再読込の結果を記録する計画だった。[現在の配信手順](../release/github-pages.md#ブランチ運用)は手動実行に切り替わっている。
+リリース PR には push 後の Pages 実行 ID、`deployment.json` の SHA、操作・別セーブ・オフライン再読込の結果を記録する計画だった。[現在の配信手順](../release/github-pages.md#main-からの手動配信)は手動実行に切り替わっている。
 
 [iOSの工事中](../../screenshots/terrain-ios-construction.png)／[完成後](../../screenshots/terrain-ios-completed.png)／[同じ区画のLv2](../../screenshots/terrain-ios-upgraded.png)。
 

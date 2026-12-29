@@ -63,7 +63,7 @@
 
 ## 制作ルール
 
-2026-12-29、ゲーム開発と撮影を別の作業ツリーで並行できるよう、OP の変更は `develop-op` で進め、`main` に統合する。[共通の運用](../branches.md)に従い、[V7 の復元資料](render-inputs.md#v7-試写版の復元)には納品時のモデル台帳を残す。
+2026-12-29、撮影素材とゲームの実装用素材をそれぞれ更新できるように[モデル台帳を用途別に分けた](../assets/models.md)。[V7 の復元資料](render-inputs.md#v7-試写版の復元)には、納品時の照合と再出力のために当時の統合台帳を残す。
 
 - [画作り](../../.agents/skills/previs-look-craft/SKILL.md)・[動作検品](../../.agents/skills/previs-motion-qa/SKILL.md)・[納品](../../.agents/skills/previs-scene-handoff/SKILL.md) は作業に応じて参照。V7 は [Blender と Metal でローカル撮影](../../tools/previs_onecut/retake_v7/README.md#撮影と現像)した。[Colab の描画手順](../../.agents/skills/previs-colab-render/SKILL.md)は Colab 利用時に使う。モデルの特定には[OP 用台帳](../assets/op/models.yaml)、入力の配置には[復元手順](render-inputs.md)を参照する。
 - [絵コンテ v5](storyboard-v5/README.md) と最新指示を基準に3D CGIで制作。実写は参考用。モデルは基本 Tripo で作り、仕上げは Blender（2026-12-18 から。以前は追加造形を Forma で作っていた）。素の基本図形や単色板を避け、映像にクレジットを焼き込まない。外部素材は作品名・作者・変更・原典URL・ライセンスを台帳に記録。

@@ -2,26 +2,26 @@
 
 [OP 資料トップ](README.md) ／ [制作素材の保管先](../assets/README.md) ／ [章別の再利用ガイド](../assets/reuse.md)
 
-現行の試写版は [V7 の7章](scenes/README.md)。[ブランチの運用](../branches.md)に従い、OP の変更は `develop-op`、統合は `main` で行う。[絵コンテ v5](storyboard-v5/README.md)、制作コード、[OP 用モデル一覧](../assets/op/models.md)、軽量なモデルと動作、テクスチャ、雲の VDB、検品記録を Git に残す。
+現行の試写版は [V7 の7章](scenes/README.md)。[絵コンテ v5](storyboard-v5/README.md)、制作コード、[OP 用モデル一覧](../assets/op/models.md)、軽量なモデルと動作、テクスチャ、雲の VDB、検品記録を Git に残す。原画・録音・大容量モデルは[本人用 Drive の保管先](../assets/README.md)から必要な分を取得する。
 
-## 作業ツリーと制作素材
+## 撮影素材の準備と検査
 
-1. 作業ツリーのルートで `git branch --show-current` と `git rev-parse --show-toplevel` を確認する。新しい作業ツリーには Git 管理外の原画・録音・大容量モデルが自動で入らない。
-2. [OP 用台帳](../assets/op/models.yaml)の `path` と[各章の入力](#素材を復元するときの参照先)から必要な素材を戻す。`tools/previs_onecut/assets/` には Git 管理の素材もある。移すのは必要な未復元分だけにし、フォルダ全体の上書きは避ける。配置後に対象の SHA-256 を照合する。
-3. 撮影は素材を揃えた OP の作業ツリーに集約する。[V6・V7 の排他処理](../../tools/previs_onecut/retake_v6/serial.py)は `tools/previs_onecut/assets/` 配下の `v5_retake_assets/cycles.lock` を先に開き、`v6_retake_assets/cycles.lock` も使う。別々の作業ツリーに複製したロックファイルでは同じ GPU の同時使用を防げない。
-4. 素材を追加したら[台帳の更新](../assets/README.md#台帳の更新)に従い、出典、取得 ID、配置先を記録する。ゲームのタイトル用は[ゲーム用台帳](../assets/game/README.md)で扱う。
+1. [各章の入力](#素材を復元するときの参照先)から使う素材と版を特定し、[OP 用台帳](../assets/op/models.yaml)の `path` で配置先を確認する。
+2. `tools/previs_onecut/assets/` には Git 管理の素材もある。未復元のファイルだけを追加し、配置後に対象の SHA-256 を照合する。既存のファイルと照合値が異なる場合は両方の版を保全する。
+3. 同じ GPU を使う撮影ではロックファイルを共有する。[V6・V7 の排他処理](../../tools/previs_onecut/retake_v6/serial.py)は `tools/previs_onecut/assets/` 配下の `v5_retake_assets/cycles.lock` を先に開き、続いて `v6_retake_assets/cycles.lock` を使う。複製したロックファイルでは同時使用を防げない。
+4. 素材を追加したら[台帳の更新](../assets/README.md#台帳の更新)に従い、出典、取得 ID、配置先を記録する。タイトルやゲーム内で使うモデルは[ゲーム用台帳](../assets/game/README.md)で扱う。
 
-OP だけの変更はリポジトリのルートで `bash tools/check.sh op` を実行する。制作機では `python3 -B tools/check_docs.py --local` で Git 管理外の試写・検品メディアも照合できる。ゲームや共通設定にも変更がある場合は[統合時の検査](../branches.md#統合と配信)を参照する。
+リポジトリのルートで[検査](../../tools/check.sh)を実行する。OP だけの変更は `bash tools/check.sh op`、ゲームや共通設定にも変更がある場合は `bash tools/check.sh` を使う。制作機では `python3 -B tools/check_docs.py --local` で Git 管理外の試写・検品メディアも照合できる。
 
 ## v7 試写版の復元
 
-制作機の作業場所は `tools/previs_onecut/assets/v7_retake_assets`。撮影コードと検査手順は [retake_v7](../../tools/previs_onecut/retake_v7/README.md) にある。個人用 Drive の「OP制作 / V7」は非共有で保管する。閲覧、音の修正、映像の再出力で必要なファイルが異なる。
+制作機では V7 の原画と試写データを `tools/previs_onecut/assets/v7_retake_assets` に保管する。撮影コードと検査手順は [retake_v7](../../tools/previs_onecut/retake_v7/README.md) にある。個人用 Drive の「OP制作 / V7」は非共有で保管する。閲覧、音の修正、映像の再出力で必要なファイルが異なる。
 
 復元 ZIP の `catalog/` と Drive の V7 台帳は、[納品時のコミット 8d57212](https://github.com/yakitama5/mars-terraforming/tree/8d57212a6189329162881cc12f9d76a03154f9de)に対応する。ZIP の `README.txt` が案内する `develop` は当時のブランチ名。撮影時の制作コードはこのコミットで参照できる。
 
 V7 の再照合には同梱の `catalog/models.md`・`catalog/models.yaml`・`catalog/tripo_blender.sha256` を使う。当時の統合台帳はタイトル用を含む201件。現在の用途別台帳は登録範囲・参照画像・流用情報が異なる。納品時の [復元 ZIP 作成](../../tools/previs_onecut/retake_v7/room/recovery.py) と [保管用の照合](../../tools/previs_onecut/retake_v7/room/archive.py) は当時の統合台帳を前提とする。映像の再出力には ZIP 内の `restore.py` を使う。
 
-撮影時の履歴を持つ作業ツリーでは、ブランチを切り替えずに `git show 8d57212:docs/assets/models.yaml | shasum -a 256` で当時の台帳を照合できる。出力を [V7 の照合値](render-outputs-v7.sha256)の `models.yaml` と比較する。
+撮影時の履歴が手元にあれば、`git show 8d57212:docs/assets/models.yaml | shasum -a 256` で当時の台帳を照合できる。出力を [V7 の照合値](render-outputs-v7.sha256)の `models.yaml` と比較する。
 
 | 目的 | 取得するもの | 使い方 |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ Tripo の直近4件と制作機の `assets/v6_retake_assets/tripo26` の撮影�
 | --- | --- |
 | 絵コンテ v5 の制作候補 | [Tripo v2 の分割画像・流用先・復元手順](tripo-refs/README.md) ／ [OP 用モデル一覧](../assets/op/models.md) |
 | 共通の Tripo / Blender 素材 | [不足分だけ復元](../assets/README.md#制作機での復元) ／ [Drive からの取得・配置](#tripo--blender-用モデル一式google-drive-の写し最優先の取得元) ／ [SHA-256 台帳](tripo_blender.sha256) |
-| Scene 1〜3 の共通・追加素材 ZIP | [新しい作業場所で復元する](#新しい作業場所で復元する) ／ [両 ZIP の展開後の SHA-256 台帳](render-inputs-v4.sha256) |
+| Scene 1〜3 の共通・追加素材 ZIP | [v4 のモデル ZIP を復元する](#v4-のモデル-zip-を復元する) ／ [両 ZIP の展開後の SHA-256 台帳](render-inputs-v4.sha256) |
 | Scene 4 の採用動画・Scene 5 への接続 | [Scene 4 採用版と Scene 5 の引継ぎ](#scene-4-採用版と-scene-5-の引継ぎ2026-12-11) |
 | Scene 5 の r100 用素材 | [Step A 追加素材](#scene-5-step-a-追加素材tripo-max-8k-fbx--衛星地球画像2026-12-16) ／ [r100 検証](v4-qa/s05_step_a/review.md) |
 | Scene 6 の機体 | [Tripo Max の FBX と生成履歴](#scene-6-の機体-v01) |
@@ -153,11 +153,11 @@ Scene 5 用の女性・男性・F-1 4K GLB は、検索で旧個体を列挙で�
 `tools/previs_onecut/assets/tripo_blender/` は容量が大きいため Git 管理外にしている（[除外設定](../../.gitignore)）。共通の加工済みモデルを Drive から復元する。Tripo v2 の制作表で `done` の FBX は別の `tripo_v2/` で管理する。
 
 - **Drive の場所**: `Dear Mars/Assets/3Dモデル/tripo_blender/` → [tripo_blender フォルダ](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7)（フォルダ ID `12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7`）
-- **ローカルの配置先**: リポジトリ（または worktree）のルートから `tools/previs_onecut/assets/tripo_blender/`。Drive フォルダの中身を、サブフォルダ `char_von_braun_v40/`（FBX と `.fbm/` テクスチャ）も含めてそのまま置く。
+- **ローカルの配置先**　リポジトリのルートから `tools/previs_onecut/assets/tripo_blender/`。Drive フォルダの中身を、サブフォルダ `char_von_braun_v40/`（FBX と `.fbm/` テクスチャ）も含めてそのまま置く。
 - Scene 2 のマンモスは [s02_mammoth](https://drive.google.com/drive/folders/1Qc_biysD12PB_bX_kcRP1cnK3OuQwwiQ) から取得し、`tools/previs_onecut/assets/s02_mammoth/` に置く。アカシア2点と砂岩は上記の `tripo_blender/` に含まれる。
 - **照合**: `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256`。[現行台帳](tripo_blender.sha256) は Git を正本とし、背景・地面5点は Git の `s05_earth_sat/` で照合する。Drive の `tripo_blender_SHA256SUMS.txt` は旧版。鉛筆 v3・発射塔 v2・発射塔 v2 open の 3 点は 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認済み。机の小物 8 点（下の表の `prop_drafting_compass_4k.glb` ほか）も 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認、小物を追加した時点では 63 件。`qa_v40_5` の付属品図面 3 点を加え、当時の Drive 台帳は 66 件で一致した。
 - **取得方法**　モデル単位で [YAML 台帳](../assets/op/models.yaml) の `drive_id` と `path` を確認する。ブラウザで取得するか、gdrive CLI v3 の `gdrive files list --parent 12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7 --max 200 --full-name` と `gdrive files download <FILE_ID> --destination <一時フォルダ>` を使う。同名の別 ID もあるので、配置前に SHA-256 を照合する。
-- **再利用**　既存の worktree からコピーする場合も、配置後に現行の照合表と比較する。異なる版は保全する。
+- **再利用**　手元の素材を再利用する場合も、配置後に現行の照合表と比較する。異なる版は保全する。
 - **採用後**　撮影用の原本と付属画像を本人用 Drive に保存し、[台帳を更新](../assets/README.md#台帳の更新)する。参照画像と Tripo の model / task ID は再生成に備えて残す。
 
 ### Scene 4 の付属品図面（`qa_v40_5`）
@@ -240,7 +240,7 @@ Scene 2 の最終フレーム、キーフレームと絵コンテ比較は [検�
 
 Scene 3 の最終フレーム、キーフレーム、絵コンテ比較、Opus 5.5 検証結果、外部素材クレジット、および Scene 4 研究者 4K PBR の比較資料は [Scene 3 検証記録](v4-qa/s03_hunt_moon_sea/review.md) に掲載。Scene 3 のコード ZIP 生成は `python3 tools/previs_onecut/v4/colab_bundle_v4.py code --scene s03_hunt_moon_sea` を使用する。
 
-## 新しい作業場所で復元する
+## v4 のモデル ZIP を復元する
 
 リポジトリのルートで実行する。以下は両 ZIP の保存先が `~/Downloads` の場合。共通 ZIP の中は `tripo_blender/`、追加 ZIP の中はリポジトリからの相対パスで始まる。
 
@@ -253,7 +253,7 @@ shasum -a 256 -c docs/opening-previs/render-inputs-v4.sha256
 
 Scene 1 や Scene 3 の現行コードで着手する場合は共通モデル ZIP で始められる。Scene 3 の冒頭で Scene 2 の採用モデルを引き継ぐときは追加 ZIP も復元する。既存ファイルのチェックサムが異なる場合は、その作業版を保全してから採用版に揃える。
 
-レンダー用のコード ZIP は作業ツリーから作り直す。Scene 2 のコード ZIP には追加モデルのうち採用マンモスと Git 管理の対応クリップが入り、残りのモデルはシーン別ハーネスが梱包する。
+レンダー用のコード ZIP は対象版の制作コードから作り直す。Scene 2 のコード ZIP には追加モデルのうち採用マンモスと Git 管理の対応クリップが入り、残りのモデルはシーン別ハーネスが梱包する。
 
 ```bash
 python3 tools/previs_onecut/v4/colab_bundle_v4.py code --scene s02_mars_sun_savanna

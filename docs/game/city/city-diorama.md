@@ -84,7 +84,7 @@ Web再現は `bash tools/build_web_preview.sh` → `site-preview/dist` をHTTP�
 
 当時の公開先は [main（通常時間）](https://yakitama5.github.io/mars-terraforming/) と
 [develop（開発用の時間送りあり）](https://yakitama5.github.io/mars-terraforming/develop/)。
-リリース PR には push に連動した最終の配信 ID、SHA、公開後の操作結果を残す方針だった。[現在の配信手順](../release/github-pages.md#ブランチ運用)は手動実行に切り替わっている。
+リリース PR には push に連動した最終の配信 ID、SHA、公開後の操作結果を残す方針だった。[現在の配信手順](../release/github-pages.md#main-からの手動配信)は手動実行に切り替わっている。
 古い表示が残る場合は再読込して更新を取得し、その配信先のゲームタブを一度すべて閉じて開き直す。
 セーブやブラウザの保存データを削除する必要はない。
 

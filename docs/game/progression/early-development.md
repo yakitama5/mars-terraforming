@@ -88,7 +88,7 @@ iOSの初回描画には約1秒のシェーダ準備ログがあり、引き続�
 
 当時の公開先は [main通常版](https://yakitama5.github.io/mars-terraforming/) と
 [develop時間送り付き版](https://yakitama5.github.io/mars-terraforming/develop/)。
-当時は作業ブランチから `develop`、`main` へ順に反映し、push で Pages が更新された後に公開画面を検証する手順だった。[現在の配信手順](../release/github-pages.md#ブランチ運用)は手動実行に切り替わっている。
+当時は作業ブランチから `develop`、`main` へ順に反映し、push で Pages が更新された後に公開画面を検証する手順だった。[現在の配信手順](../release/github-pages.md#main-からの手動配信)は手動実行に切り替わっている。
 両方の配信SHA・Actions実行番号は [deployment.json](https://yakitama5.github.io/mars-terraforming/deployment.json) に記録される。
 
 ## 次の改善候補

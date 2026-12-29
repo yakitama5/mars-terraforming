@@ -167,7 +167,7 @@ const developKey = 'mars_terraforming.save.mars-terraforming-develop_development
     assert.equal(await main.getByRole('button', { name: '開発 +5分' }).count(), 0);
     assert.equal(await develop.getByRole('button', { name: '開発 +5分' }).count(), 1);
     assert.deepEqual(errors, []);
-    result = { result: 'PASS', main: base, develop: developUrl, checks: ['first housing and immediate research tutorial completed through UI on both branches', 'facility-first map placement and cancel on both branches', 'onboarding roadmap and tutorial completion receipt on both branches', 'guide and notification entries work after offline reload', 'district-11 city foundation UI and no staffing controls', 'population-linked RP reserve limit', 'separate saves and locks', 'main has no time skip', 'develop only advances its own world', 'cache namespaces coexist', 'no hidden precache files', 'both reload offline concurrently'], caches: allCaches };
+    result = { result: 'PASS', main: base, develop: developUrl, checks: ['first housing and immediate research tutorial completed through UI on both channels', 'facility-first map placement and cancel on both channels', 'onboarding roadmap and tutorial completion receipt on both channels', 'guide and notification entries work after offline reload', 'district-11 city foundation UI and no staffing controls', 'population-linked RP reserve limit', 'separate saves and locks', 'main has no time skip', 'develop only advances its own world', 'cache namespaces coexist', 'no hidden precache files', 'both reload offline concurrently'], caches: allCaches };
   } finally {
     try {
       // Restore networking and close the context before waiting for browser exit.

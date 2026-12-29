@@ -20,22 +20,23 @@ class ScopeTest(unittest.TestCase):
         self.assertEqual(select("main", "pull_request", workflow), ("all", True))
         self.assertEqual(select("main", "push", workflow), ("all", False))
 
-    def test_single_area_on_matching_branch(self):
+    def test_single_area_depends_on_paths_not_branch_name(self):
         op = ["tools/previs_onecut/scene.py", "docs/opening-previs/TASKS.md",
               "docs/assets/op/models.yaml", "docs/assets/materials.tsv", "tools/build_ref_gallery.py"]
         game = ["test/a.dart", "docs/game/TASKS.md", "docs/assets/game/models.yaml",
                 "tools/game_models.py", "web/index.html", "tools/pages_smoke.cjs"]
         for event in ("push", "pull_request"):
-            self.assertEqual(select("develop-op", event, op), ("op", False))
-            self.assertEqual(select("develop-game", event, game), ("game", False))
+            for branch in ("develop-1", "develop-ui"):
+                self.assertEqual(select(branch, event, op), ("op", False))
+                self.assertEqual(select(branch, event, game), ("game", False))
 
-    def test_mixed_shared_unknown_or_misdirected_changes_check_both(self):
+    def test_mixed_shared_unknown_changes_check_both(self):
         for paths in (["docs/game/a.md", "docs/assets/materials.tsv"], ["README.md"],
                       ["tools/model_catalog.py"], ["tools/docs_assets_test.py"],
                       ["new/file"], ["tools/unknown.dart"], []):
-            for branch in ("develop-game", "develop-op"):
-                self.assertEqual(select(branch, "push", paths), ("all", False))
-        self.assertEqual(select("develop-op", "pull_request", ["lib/main.dart"]), ("all", True))
+            self.assertEqual(select("develop-1", "push", paths), ("all", False))
+        self.assertEqual(select("develop-1", "pull_request", ["lib/main.dart", "docs/assets/op/models.md"]),
+                         ("all", True))
         self.assertEqual(select("other", "push", ["test/a.dart"]), ("all", False))
 
     def test_mobile_pr_inputs_are_not_limited_to_the_first_300_paths(self):
@@ -44,8 +45,8 @@ class ScopeTest(unittest.TestCase):
                      "third_party/rive/runtime", "tools/mobile_cd.py", "fastlane/Fastfile"):
             with self.subTest(path=path):
                 paths = ["test/x.dart"] * 301 + [path]
-                self.assertEqual(select("develop-game", "pull_request", paths), ("game", True))
-                self.assertEqual(select("develop-game", "push", paths), ("game", False))
+                self.assertEqual(select("develop-1", "pull_request", paths), ("game", True))
+                self.assertEqual(select("develop-1", "push", paths), ("game", False))
 
     @patch("ci_scope.subprocess.run")
     def test_diff_keeps_move_source_and_unusual_names(self, run):
@@ -63,7 +64,7 @@ class ScopeTest(unittest.TestCase):
         run.return_value = subprocess.CompletedProcess([], 128)
         with patch("builtins.print"):
             paths = changed_paths("a" * 40)
-        self.assertEqual(select("develop-op", "pull_request", paths), ("all", True))
+        self.assertEqual(select("develop-1", "pull_request", paths), ("all", True))
 
     def test_local_dispatch(self):
         # 共通検査からこのテストを呼ぶため、ツールは記録だけ行い再帰実行を防ぐ。
@@ -99,10 +100,11 @@ class WorkflowTest(unittest.TestCase):
         check = (WORKFLOWS / "check.yaml").read_text()
         pr = check.split("\n  pull_request:\n", 1)[1].split("\n\n", 1)[0]
         self.assertIn("edited", pr)
+        self.assertEqual(check.count("branches: [main, 'develop-*']"), 2)
         self.assertIn("github.base_ref || github.ref_name", check)
         self.assertIn("github.event_name == 'pull_request' && github.ref || github.run_id", check)
         op = ["docs/opening-previs/README.md"]
-        self.assertEqual(select("develop-op", "pull_request", op), ("op", False))
+        self.assertEqual(select("develop-1", "pull_request", op), ("op", False))
         self.assertEqual(select("main", "pull_request", op), ("all", False))
 
     def test_distribution_workflows_are_manual_only(self):
@@ -116,16 +118,20 @@ class WorkflowTest(unittest.TestCase):
         self.assertNotIn("fastlane android internal", mobile)
         self.assertNotIn("fastlane ios internal", mobile)
 
-    def test_pages_pins_both_heads_and_keeps_public_channel_ids(self):
+    def test_pages_pins_one_main_commit_and_keeps_both_channel_ids(self):
         pages = (WORKFLOWS / "pages.yaml").read_text()
         self.assertEqual(pages.count("if: github.ref == 'refs/heads/main'\n"), 2)
-        self.assertNotIn('git/ref/heads/develop"', pages)
-        for branch in ("main", "develop-game"):
-            self.assertEqual(pages.count(f'git/ref/heads/{branch}"'), 2)
+        self.assertEqual(pages.count("uses: actions/checkout@"), 1)
+        self.assertIn("ref: ${{ github.sha }}", pages)
+        self.assertEqual(re.findall(r'git/ref/heads/([^"]+)', pages), ["main"])
+        self.assertIn('if [[ "$GITHUB_SHA" == "$current_main" ]]', pages)
+        self.assertEqual(pages.count("bash tools/build_web_preview.sh"), 2)
+        self.assertIn("MARS_DEV_TOOLS: 'true'", pages)
+        self.assertIn("MARS_DEV_TOOLS: 'false'", pages)
         self.assertIn("MARS_WEB_BASE_HREF: /mars-terraforming/develop/\n", pages)
         for channel in ("main", "develop"):
             self.assertIn(f"MARS_WEB_SAVE_NAMESPACE: mars-terraforming-{channel}\n", pages)
-            self.assertIn(f"'{channel}': os.environ['{channel.upper()}_SHA']", pages)
+            self.assertIn(f"'{channel}': os.environ['GITHUB_SHA']", pages)
         self.assertIn("if: steps.current.outputs.publish == 'true'", pages)
 
 

@@ -1,6 +1,6 @@
 # Dear Mars OP 制作資料
 
-[資料トップ](../README.md) ／ [ブランチと作業場所](../branches.md) ／ [制作進捗](TASKS.md) ／ [決定事項](decisions.md) ／ [旧版の履歴](history/README.md)
+[資料トップ](../README.md) ／ [制作進捗](TASKS.md) ／ [決定事項](decisions.md) ／ [制作資産と復元](render-inputs.md) ／ [旧版の履歴](history/README.md)
 
 **現行は [V7 の監督試写版](TASKS.md#2026-12-29-通し映像-v7)**。全7章、3,200コマ、30 fps、106.667秒。制作側の検品は完了し、監督本人の最終採否は試写後に決める。
 
@@ -8,7 +8,7 @@
 - **修正箇所を見比べる**　[5件の確認時刻](TASKS.md#指摘箇所と確認時刻)と [V6・V7 の対応表](../../tools/previs_onecut/retake_v7/review/README.md#見比べる位置)を使う。管制は01:05、煙から月面への切り替えは01:16、旗の接地は01:19.100。
 - **制作を再開する**　[7章と上映時刻](scenes/README.md)から担当箇所の資料へ進み、[撮影設計](../../tools/previs_onecut/retake_v7/design/README.md)、[撮影と現像](../../tools/previs_onecut/retake_v7/README.md)、[音源と処理](../../tools/previs_onecut/retake_v7/sound/README.md)を確認する。
 
-新規の撮影は `develop-op` の作業ツリーで行い、[OP 用モデル一覧](../assets/op/models.md)と[撮影入力の配置](render-inputs.md#作業ツリーと制作素材)を確認する。変更の統合先は `main`。納品時の V7 の照合には[固定版の台帳](render-inputs.md#v7-試写版の復元)を使う。
+撮影前に [OP 用モデル一覧](../assets/op/models.md)で使うモデルを特定し、[撮影素材の準備と検査](render-inputs.md#撮影素材の準備と検査)に従って必要な入力を揃える。納品時の V7 の照合には[固定版の台帳](render-inputs.md#v7-試写版の復元)を使う。
 
 ## シーン別
 

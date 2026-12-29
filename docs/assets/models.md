@@ -1,13 +1,13 @@
 # 3D モデルを探す
 
-[素材トップ](README.md) ／ [並行制作の進め方](../branches.md) ／ [章別の再利用ガイド](reuse.md)
+[素材トップ](README.md) ／ [章別の再利用ガイド](reuse.md) ／ [保管と検証の記録](TASKS.md)
 
 実際に使う場所から台帳を選ぶ。OP の小道具をゲームに転用するときも、ゲームで読み込む版はゲーム側で照合する。同じ名前や同じ SHA-256 のファイルが両方にある場合も、配置先を省略しない。
 
-| 用途 | 人が見る一覧 | ツールで読む台帳 | 更新する場所 |
+| 用途 | 人が見る一覧 | ツールで読む台帳 | 台帳の更新に使う資料 |
 | --- | --- | --- | --- |
-| ゲーム | [タイトル・ゲーム用モデル](game/models.md) | [game/models.yaml](game/models.yaml) | `develop-game` で[ゲーム用 Tripo 制作記録](game/README.md)と実装用 GLB を更新 |
-| OP | [撮影用モデル](op/models.md) | [op/models.yaml](op/models.yaml) | `develop-op` で[撮影入力と参照画像](README.md#台帳の更新)を更新 |
+| ゲーム | [タイトル・ゲーム用モデル](game/models.md) | [game/models.yaml](game/models.yaml) | [ゲーム用 Tripo 制作記録](game/README.md)と実装用 GLB |
+| OP | [撮影用モデル](op/models.md) | [op/models.yaml](op/models.yaml) | [撮影入力と参照画像](README.md#台帳の更新) |
 
 ## OP
 

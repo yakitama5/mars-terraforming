@@ -1,43 +1,44 @@
-# GitHub Pages の通常版と開発版
+# GitHub Pages の通常版と試遊版
 
 <a id="main--develop-と-github-pages-の運用"></a>
 
-[ブランチと作業場所](../../branches.md) ／ [公開と配布](README.md) ／ [ローカルでの Web 試遊](web-preview.md#起動)
+[公開と配布](README.md) ／ [ローカルでの Web 試遊](web-preview.md#起動)
 
-**2026-12-29 の確認**　[Pages ワークフロー](../../../.github/workflows/pages.yaml) の状態は `active`、起動方法は手動のみ。Pages API と、下表の通常版・開発版の両 URL への HEAD リクエストは HTTP 404 を返した。サイトの再有効化や手動配信は行っていない。
+**2026-12-29 の確認**　[Pages ワークフロー](../../../.github/workflows/pages.yaml) の状態は `active`、起動方法は手動のみ。Pages API と、下表の通常版・試遊版の両 URL への HEAD リクエストは HTTP 404 を返した。サイトの再有効化や手動配信は行っていない。
 
-2026-12-11 に push による自動更新を停止し、当時は GitHub 上のワークフローも無効化した。[12月6日の実 URL 検証](luna-production-release.md#現行の手引きの検証2026-12-06)では通常版・開発版とも HTTP 404 だった。試遊には[ローカルの起動手順](web-preview.md#起動)を使う。
+2026-12-11 に push による自動更新を停止し、当時は GitHub 上のワークフローも無効化した。[12月6日の実 URL 検証](luna-production-release.md#現行の手引きの検証2026-12-06)でも両 URL は HTTP 404 だった。試遊には[ローカルの起動手順](web-preview.md#起動)を使う。
 
-## ブランチ運用
+## main からの手動配信
 
-ゲームの変更は `develop-game` で進め、確認後に `main` に統合する。Pages は `main` から手動実行する。GitHub の環境 `github-pages` でも配信を許可するブランチを `main` に限定する。両版とも旧体験版の `lib/main.dart` を使う。OP の作業ブランチ `develop-op` には配信枠を設けない。
+検証した変更を `main` に統合し、GitHub Actions の [Pages ワークフロー](../../../.github/workflows/pages.yaml) を `main` から手動で実行する。GitHub の環境 `github-pages` でも配信元を `main` に限定する。通常版と試遊版は **同じコミット** から旧体験版の `lib/main.dart` をビルドする。
 
-| 配信枠 | ビルド元 | 配信設定上の URL | 時間送り |
-| --- | --- | --- | --- |
-| 通常版 | `main` | https://yakitama5.github.io/mars-terraforming/ | なし |
-| 開発版 | `develop-game` | https://yakitama5.github.io/mars-terraforming/develop/ | 開発 +5分・+1時間・+1日 |
+| 配信枠 | 配信設定上の URL | 時間送り |
+| --- | --- | --- |
+| 通常版 | https://yakitama5.github.io/mars-terraforming/ | なし |
+| 試遊版 | https://yakitama5.github.io/mars-terraforming/develop/ | +5分・+1時間・+1日 |
 
-ブックマーク、既存のセーブ、配信確認ツールとの互換性を保つため、旧 `develop` ブランチの廃止後も開発版の URL、保存名、`deployment.json` のキー `develop` を維持する。開発版の出典は `deployment.json` の `develop` と `develop-game` のコミット SHA で照合する。
+既存のブックマーク、セーブ、配信確認ツールとの互換性を保つため、試遊版の URL、保存名、`deployment.json` のキー `develop` を維持する。
 
-## ひとつのサイトにふたつのビルドを同梱する
+## ビルドと配信結果の確認
 
-手動実行時に `main` と `develop-game` の先頭 SHA を固定し、各版の作業場所で依存解決、`bash tools/check.sh game`、Web ビルドを行う。両方が成功したときだけ、通常版をサイト直下、開発版を `develop/` に置いた1件の成果物を使う。[GitHub のカスタムワークフロー](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
-
-[同時実行の制御](https://docs.github.com/en/actions/concepts/workflows-and-actions/concurrency)で配信を直列化する。配信直前にも両方の SHA を照合し、ビルド中に片方でも変わった場合は古い成果物を配信しない。実際に配信された組み合わせは `deployment.json` の `main`・`develop` と Actions の実行 ID で確認する。
+1. 手動実行時の `main` のコミット（`GITHUB_SHA`）を取得する。依存解決と `bash tools/check.sh game` はそれぞれ1回実行する。
+2. 通常版をビルドし、出力を `pages-site/` にコピーする。次に同じソースで時間送りを有効にして試遊版を作り、`pages-site/develop/` に配置する。両方が成功したときだけ、1件の [Pages 成果物](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)にまとめる。
+3. [同時実行の制御](https://docs.github.com/en/actions/concepts/workflows-and-actions/concurrency)で配信を直列化する。配信直前に `main` の先頭と `GITHUB_SHA` が異なれば配信を見送る。最新版を配信するには `main` から再度手動で実行する。
+4. 配信後に [deployment.json](https://yakitama5.github.io/mars-terraforming/deployment.json) を開く。`main` と `develop` がどちらも同じ `GITHUB_SHA`、`run` が今回の Actions 実行 ID と一致することを確認する。
 
 ## ビルド設定と保存・キャッシュの分離
 
-Flutterは3.47.7、依存は `pubspec.lock` を `--enforce-lockfile` で再現する。
-変更時は既存のcheckワークフローとPagesワークフローのSDK指定をそろえる。
-`tools/build_web_preview.sh` は次の設定を受け取り、各checkoutの `site-preview/dist` へ出力する。
+Flutter は 3.47.7 を使い、`flutter pub get --enforce-lockfile` で `pubspec.lock` の依存を再現する。
+SDK の更新時は [CI](../../../.github/workflows/check.yaml) と [Pages](../../../.github/workflows/pages.yaml) の指定をそろえる。
+[Web ビルド](../../../tools/build_web_preview.sh)は次の設定を受け取り、`site-preview/dist` へ出力する。
 
-| 変数 | 通常版（main） | 開発版（develop-game） |
+| 変数 | 通常版 | 試遊版 |
 | --- | --- | --- |
 | MARS_DEV_TOOLS | false | true |
 | MARS_WEB_BASE_HREF | /mars-terraforming/ | /mars-terraforming/develop/ |
 | MARS_WEB_SAVE_NAMESPACE | mars-terraforming-main | mars-terraforming-develop |
 
-通常版と開発版はlocalStorageとWeb Locksの名前空間を分け、同じブラウザで同時に開いても
+通常版と試遊版は localStorage と Web Locks の名前空間を分け、同じブラウザで同時に開いても
 別世界として扱う。Service Workerのキャッシュも配信パスごとに分け、一方の更新で
 もう一方のオフライン資材を削除しない。Pagesへ移るとSitesとはoriginが変わるため、
 既存Sitesのセーブは自動移行されない。iOSとの同期も未実装。
@@ -47,23 +48,42 @@ Flutterは3.47.7、依存は `pubspec.lock` を `--enforce-lockfile` で再現�
 タブを閉じて開き直すと待機中のService Workerが有効になる。
 リポジトリ名変更・カスタムドメイン導入時はbase hrefとURL、保存名前空間の扱いを見直す。
 
-以下はそれぞれの作業ツリーのルートで使うビルド設定。
+ローカルで両版を比較する場合は、リポジトリのルートで次を実行する。M1 の試遊にポート 8766 を使っている場合は、そのサーバーを先に止める。2回目のビルドで `site-preview/dist` が置き換わるため、通常版を一時フォルダへコピーしてから試遊版を作る。
 
 ```sh
-# main の作業ツリー
-MARS_DEV_TOOLS=false \
-MARS_WEB_BASE_HREF=/mars-terraforming/ \
-MARS_WEB_SAVE_NAMESPACE=mars-terraforming-main \
-mise exec -- bash tools/build_web_preview.sh
+(
+  set -e
+  unset MARS_ENTRYPOINT
+  preview_root=$(mktemp -d)
+  echo "$preview_root"
+  mise exec -- flutter pub get --enforce-lockfile
 
-# develop-game の作業ツリー
-MARS_DEV_TOOLS=true \
-MARS_WEB_BASE_HREF=/mars-terraforming/develop/ \
-MARS_WEB_SAVE_NAMESPACE=mars-terraforming-develop \
-mise exec -- bash tools/build_web_preview.sh
+  # 通常版
+  MARS_DEV_TOOLS=false \
+  MARS_WEB_BASE_HREF=/mars-terraforming/ \
+  MARS_WEB_SAVE_NAMESPACE=mars-terraforming-main \
+  mise exec -- bash tools/build_web_preview.sh
+  mkdir "$preview_root/mars-terraforming"
+  cp -R site-preview/dist/. "$preview_root/mars-terraforming/"
+
+  # 試遊版
+  MARS_DEV_TOOLS=true \
+  MARS_WEB_BASE_HREF=/mars-terraforming/develop/ \
+  MARS_WEB_SAVE_NAMESPACE=mars-terraforming-develop \
+  mise exec -- bash tools/build_web_preview.sh
+  mkdir "$preview_root/mars-terraforming/develop"
+  cp -R site-preview/dist/. "$preview_root/mars-terraforming/develop/"
+  python3 -m http.server 8766 --bind 127.0.0.1 --directory "$preview_root"
+)
 ```
 
-各作業ツリーの `site-preview/dist` に出力される。両方を見比べるときは、別の試遊用フォルダへ上の URL と同じ階層でまとめる。同じ作業ツリーで続けてビルドすると最後の版だけが残る。
+[通常版](http://127.0.0.1:8766/mars-terraforming/)と[試遊版](http://127.0.0.1:8766/mars-terraforming/develop/)を同じブラウザで開き、試遊版だけに時間送りが表示されることと、互いのセーブが独立していることを確認する。
+
+[ブラウザ検証の環境](web-preview.md#ブラウザ検証)を用意し、別のターミナルで次を実行すると、両版の操作とオフライン再開も検査できる。
+
+```sh
+MARS_PAGES_TEST_URL=http://127.0.0.1:8766/mars-terraforming/ node tools/pages_smoke.cjs
+```
 
 ## 旧ブランチでの公開記録
 
@@ -99,7 +119,7 @@ Pages artifactのdeployには `pages: write` と `id-token: write` が必要。�
 
 ## 検証の状態
 
-以下は2026年10月の初回公開時の検証記録。現在の[配信元と URL](#ブランチ運用)は冒頭を参照。
+以下は2026年10月の初回公開時の検証記録。現在の[配信元と URL](#main-からの手動配信)は冒頭を参照。
 
 通常版・開発版のWebビルドと、同一originの2URLでのChrome検証が成功。
 84件の既存テスト、YAML/埋込スクリプト構文、配信条件のfixture検証も成功。

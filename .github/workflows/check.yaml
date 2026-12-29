@@ -1,13 +1,13 @@
 name: Prototype checks
 
-# 作業枝はこの3枝へのPRで検査する。必須チェックはパスで除外しない。
+# 必須チェックはパスで除外せず、ジョブ内で差分を判定する。
 on:
   push:
-    branches: [main, develop-game, develop-op]
+    branches: [main, 'develop-*']
   pull_request:
     # 既存 PR の宛先を main に変更した場合も全検査に切り替える。
     types: [opened, synchronize, reopened, edited]
-    branches: [main, develop-game, develop-op]
+    branches: [main, 'develop-*']
 
 permissions:
   contents: read

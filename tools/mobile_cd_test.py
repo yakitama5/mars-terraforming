@@ -58,7 +58,7 @@ class MobileCdTest(unittest.TestCase):
                 preflight("ios", {"MOBILE_ENTRYPOINT": "lib/main_turn.dart"}, root)
 
     def test_other_branches_cannot_distribute(self):
-        for ref in ("refs/heads/develop-game", "refs/heads/develop-op", "refs/heads/develop",
+        for ref in ("refs/heads/develop-1", "refs/heads/feature/ui", "refs/heads/develop",
                     "refs/tags/main", "refs/pull/1/merge"):
             with self.subTest(ref=ref), self.assertRaisesRegex(ValueError, "main"):
                 selection("workflow_dispatch", "both", "true", "true", ref)
