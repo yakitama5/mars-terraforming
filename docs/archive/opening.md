@@ -212,7 +212,7 @@
 - **採用方針（確定）**:
   1. Civilization VI OP 調のスタイライズド 3D CGI（手描き感ある PBR・強い明暗対比・NASA実写なし）で、元の Figma 絵コンテ（`DearMars / node-id=1-46`）に忠実な **全8シーン構成** を組む。
   2. ユーザー契約済みの **Tripo Pro（月額プラン）** で高品質な PBR 3D モデルを生成し、Colab GPU 実機検証済みの Blender 4.5 + Cycles OPTIX + GPU OIDN 基盤（`tools/previs_onecut/`）へ組み込む 4 ステップ方式で制作する（Step 1: カラー絵コンテ確定【完了】→ Step 2: モデル・背景・環境オブジェクト棚卸し → Step 3: Tripo Pro で 3D モデル生成 → Step 4: Blender/Colab 統合＆0.1秒刻み検品）。
-  3. 絵コンテ画像生成にはローカルの Codex CLI（ChatGPT.app 同梱 `0.171.0` のネイティブ `ImageGen`＋`Figma` 連携）を採用し、個人スキルとして `/Users/yakuran/.agents/skills/codex-cli/SKILL.md` を登録済み（他エージェント向けの横断整理は後日 Codex で実施予定）。
+  3. 絵コンテ画像生成にはローカルの Codex CLI（ChatGPT.app 同梱 `0.171.0` のネイティブ `ImageGen`＋`Figma` 連携）を採用し、個人スキルとして `~/.agents/skills/codex-cli/SKILL.md` を登録済み（他エージェント向けの横断整理は後日 Codex で実施予定）。
 - **Step 1：絵コンテ v4 全32コマ完成・確定（[マスターガイド](../opening-previs/storyboard-v4/README.md)）**:
   - **ブロック A（Frame 01〜18：厳格な連続ワンカメラ）**:
     - [Part 1（01〜10）](../opening-previs/storyboard-v4/part1_storyboard_10frames.jpg): 星空 → 現実的 36m モジュール式 AURORA（巨大遠心リングなし）→ 火星＆`Dear Mars` タイトル → 火星発火＋同時プルバック → ピカピカ太陽＆青空から地上降下 → マンモス股下通過→カメラ旋回で狩人3人並走。

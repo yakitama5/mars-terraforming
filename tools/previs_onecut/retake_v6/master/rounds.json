@@ -1,0 +1,1003 @@
+[
+  {
+    "id":"I01","scene":2,"title":"風を受ける穂と六つの衝撃",
+    "kit":"camlike、motion、course。三脚の鉛直変位と足の接触を別々に測定",
+    "takes":["v5p","oat03"],"frames":[451,526,536,541],
+    "change":"44mmから31.5mmに引き、両側に風の位相が異なる9本を追加。遠い5歩と着地を縦の減衰振動でつないだ。",
+    "status":"FAIL","next":"F526で足が黒く迫り、接地直前の引きが急。着地後まで画角を変えずに撮り直す。"
+  },
+  {
+    "id":"I01b","scene":2,"title":"足を画面に迎える固定構図",
+    "kit":"camlike、compose。固定区間を露光の端で検査",
+    "takes":["oat03","oat04"],"frames":[451,526,536,541,545],
+    "change":"接地直前の引きを廃止。F390.75から545.25まで水平位置、姿勢、焦点距離を固定した。",
+    "status":"FAIL","next":"F536の近面を足が塞ぎ、主役の穂が足裏の外に残った。実メッシュから三脚と株の位置を解き直す。"
+  },
+  {
+    "id":"I01c","scene":2,"title":"足裏の下に根を置く",
+    "kit":"compose、course、proofs.ringdown、proofs.shift",
+    "takes":["oat04","oat05"],"frames":[391,451,535,536,538,539,540,541,542,548,552,553],
+    "change":"三脚位置21案を実メッシュで照合。F536の近面遮蔽82.5%を24.7%に抑え、F538.5に遊脚が触れ、F541に根元を踏む接触へ変えた。",
+    "status":"FAIL","next":"F539〜541で左の穂に主役が隠れた。3度目の差し戻しを受け、一様回転を廃止。節単位の屈曲と穂先の遅れで設計し直す。"
+  },
+  {
+    "id":"I02","scene":2,"title":"空からの光と土を浴びた皮膚",
+    "kit":"real、light、sky、frame。逆光と補助光を分け、露出変化を領域別に集計",
+    "takes":["v5p","sun01"],"frames":[[541,541,"frames","oat05","sun01"],[552,552,"frames","oat05","sun01"],579,600,612,624,639,649,664,685,687,688],
+    "change":"肌、毛皮、革ごとに反射の幅を変え、空の青い回り込みを追加。狩人の肩の赤い照り返しを抑えた。",
+    "status":"FAIL","next":"前腕に白い反射が帯状に残る。足元の毛が黒くつぶれ、背に重なった板が見える。毛束の形と根元の陰影を作り直す。"
+  },
+  {
+    "id":"I05","scene":4,"title":"胡桃材の木取りと書斎の小物",
+    "kit":"real、fitout、craft.vary、craft.bevel",
+    "takes":["v5","walnut01"],"frames":[120,230,325],
+    "change":"6枚の板ごとに年輪、導管、光沢を分け、紙とカップの擦れ跡や92本の小傷を追加。深い傷は天板を彫り、模型には真鍮の銘板と鋲を付けた。",
+    "status":"FAIL","next":"机の縁で木目が縦に伸び、カップの角が見える。木口を分離し、器の面と法線を修正する。"
+  },
+  {
+    "id":"I05b","scene":4,"title":"木口と陶器の反射",
+    "kit":"real、fitout。側面投影と縁の等倍比較",
+    "takes":["walnut01","walnut02"],"frames":[120,230,325],
+    "change":"前縁と短辺を木取りに合わせて投影し、木目の縦方向の相関を0.743から0.005へ低減。器の同一点を溶接して輪郭を細分化した。",
+    "status":"FAIL","next":"胴の多角形は改善したが、飲み口の手前が折れて見える。細分なしの対照と支持ループ付きの口縁を比較する。"
+  },
+  {
+    "id":"I05c","scene":4,"title":"カップの飲み口を再構築",
+    "kit":"fitout、real、proof。形状の対照、口縁の拡大と卓上投影の照合",
+    "takes":["walnut02","walnut04"],"frames":[[120,120,"frames","walnut02","walnut03"],[120,120,"frames","walnut03","walnut04"],120,230,325],
+    "change":"細分を外した対照を撮り、取っ手を保って全周144分割の支持ループで口縁を成形。飲み口の折れを除いた。",
+    "status":"FAIL","next":"計算尺とマグの底が重なっている。3回目の差し戻しを受け、卓上の小物全体を立体の当たりと俯瞰で再配置する。"
+  },
+  {
+    "id":"I06","scene":4,"title":"月の青と電球の琥珀色",
+    "kit":"light、real。シェードの発光と照射光を分離し、入射角を変えた反射を計測",
+    "takes":["walnut02","night01"],"frames":[120,230,325],
+    "change":"窓の青い面光源、髪と肩への縁光、緑の笠から紙へ届く光と顎へ返る光を分けた。",
+    "status":"FAIL","next":"F120の反射は机0.665、紙0.516。棚と笠にも白い帯が残る。窓から手前に広がる反射を絞り、ランプ直下の琥珀色を戻す。"
+  },
+  {
+    "id":"I06b","scene":4,"title":"面光源の反射とランプ下の陰影",
+    "kit":"light、fitout、frame。暖色と銀色の領域を原寸と縮小で照合",
+    "takes":["night01","night02"],"frames":[120,190,230,290,325],
+    "change":"机に映る窓の面積を絞り、紙より明るかった反射を抑えた。F120の電球直下の木はRGB 177,89,38に戻った。",
+    "status":"FAIL","next":"肩と前髪で窓側の縁が消え、緑の笠が樹脂に見える。人物・ガラス・本棚への入射を別々に制御する。"
+  },
+  {
+    "id":"I08","scene":5,"title":"支持腕の解放から塔を越すまで",
+    "kit":"sim、medium、wet、real、proofs.converge と repeat、craft.vary",
+    "takes":["v5p","previewJet01"],"frames":[111,134,[162,355],[212,405],[230,505],[239,597],[247,689],[241,725],[263,747]],
+    "change":"初動質量と流量から積分し、初動2秒で2.429m、機体下端が塔の目印121.70mを越すまで11.436秒。蒸気を400コマ計算し、機体塗膜、熱変色、反射と照明も再構成した。",
+    "status":"FAIL","next":"離床時の散水、塔の塗装の反復、見上げの5本の火、煙幕直前のカメラの急変を修正する。"
+  },
+  {
+    "id":"I09","scene":6,"title":"粉の粒と圧入時の堆積",
+    "kit":"course、density、real、craft.vary、craft.grime",
+    "takes":["v5","sand01"],"frames":[75,94,104,128,183,292,329,360],
+    "change":"高周波の高さの標準偏差を149から77µmへ下げ、18万8,400粒と微細法線を分離。服の関節の重みを折れと汚れに渡し、着陸船の5材質を分けた。",
+    "status":"FAIL","next":"溝が白く埋もれ、引くと旗の周りに明るい楕円が出た。砂の明度と影、袖の持続、上段の薄板を修正する。"
+  },
+  {
+    "id":"I08b","scene":5,"title":"散水から連続する後流と発射塔の鉄骨",
+    "kit":"medium、sim、real、camlike。体積の吸収・散乱・発光を別場で確認",
+    "takes":["previewJet01","previewJet03"],"frames":[111,134,212,355,405,505,597,689,725,747],
+    "change":"水滴と飛沫を離床後にも残し、F355は0→29,566、F405は0→26,646。塔に梁と接合板、ボルトを追加。異なる密度場を持つ後流を約137m伸ばし、煙に入るカメラの速度段差を修正した。",
+    "status":"FAIL","next":"後流が塔頂を抜ける噴口を覆った。機軸から横に離し、後流の白熱に奥行きを付け、ズームの揺り戻しを解消する。"
+  },
+  {
+    "id":"I09b","scene":6,"title":"乾いた地表、堆積の影と着陸船外皮",
+    "kit":"real、light、density、craft.vary、craft.grime",
+    "takes":["sand01","sand02"],"frames":[75,94,104,128,183,292,329,360],
+    "change":"旗周辺の白い楕円を消し、凹凸の影と細粒の反射を独立させた。手前と奥の平均輝度は174と140からともに140。服の皺を寄りまで保ち、着陸船には実面に留め具112個を設けた。",
+    "status":"FAIL","next":"土の山頂が竿に隠れる。旗の横に砂を押し出し、靴跡の底、上腕とハッチ脇を作り直す。"
+  },
+  {
+    "id":"I05d","scene":4,"title":"机上の配置を三角形で照合",
+    "kit":"fitout、proof、real。俯瞰と実際の机面の両方で照合",
+    "takes":["walnut04","walnut05"],"frames":[120,230,325],
+    "change":"位置調整の繰り返しをやめ、机上8組をBVHで総当たり。マグと計算尺の1,019面対、尺とランプの111面対の貫通を解消し、全28組で交差ゼロ。",
+    "status":"FAIL","next":"露出した計算尺の赤線が側面に回り、不透明な窓と一体成形の止め枠が残る。実寸の別部品に分割する。"
+  },
+  {
+    "id":"I06c","scene":4,"title":"月光で拾う毛束とランプ内面",
+    "kit":"light、material、proof。照明別の領域比較と静止画",
+    "takes":["night02","night03"],"frames":[110,120,130,190,230,270,290,307,325,350],
+    "change":"月側の髪とベストの反射を分け、書棚の背表紙まで琥珀色を届けた。F230頭頂のRGBは57/44/32から62/52/46へ。",
+    "status":"FAIL","next":"笠が白帯になり、真鍮も発光して見える。3回連続の指摘を受け、高さと色からの分離を廃止し、実際のガラス壁と金具を面で分ける。"
+  },
+  {
+    "id":"I08c","scene":5,"title":"塔頂と噴口を同時に見せる引き",
+    "kit":"camlike、sim、medium。機軸からの距離と焦点の傾きを検査",
+    "takes":["previewJet03","previewJet04"],"frames":[355,405,421,478,505,597,689,705,718,725,730,736,747],
+    "change":"塔頂通過時に機軸から約42mを確保し、反応帯に移流する温度差を追加。F689で機体と外側ベルが塔の横へ現れ、F739に向け30mmに一度で収束。",
+    "status":"FAIL","next":"直下への進入が52.4m/sとなり、蒸気が来る前に火球が見える。3回目の差し戻しで直下への移動を廃止し、軸外の蒸気へつなぐ。"
+  },
+  {
+    "id":"I01d","scene":2,"title":"足の実表面と穂首のしなり",
+    "kit":"motion、compose、proofs.ringdown と再投影。軸を五節に分けて接触で解く",
+    "takes":["oat05","oat07"],"frames":[383,451,538,539,540,541,542],
+    "change":"一本の回転をやめ、F536〜543の57時点で脚へ接触した節を順に曲げた。根のずれ0.000015mm、残存交差0。主穂身が画面高の36.14%になった。",
+    "status":"FAIL","next":"曲げが露光の隙間で完了し、F542は画面外。根を引きずらず穂首を遅らせ、倒した先まで映る方向を探す。"
+  },
+  {
+    "id":"I02b","scene":2,"title":"肌と縁の反射を切り分ける",
+    "kit":"real、people、light、craft。毛の材質を肌と別に測定",
+    "takes":["sun01","sun02"],"frames":[541,600,612,624,639,649,685],
+    "change":"足首の輝度中央値を7.6から18.9へ回復し、F600の白く光る腕の色をRGB 193/164/146から187/131/96まで戻した。",
+    "status":"FAIL","next":"肘に毛皮のような色が残り、足首は縦筋、背には硬い段が見える。肌の領域と部位ごとの毛流れを分け直す。"
+  },
+  {
+    "id":"I05e","scene":4,"title":"滑尺と透明な遊標の組み立て",
+    "kit":"fitout、real、proof。原寸の透明面と組立後の部品を検査",
+    "takes":["walnut05","walnut06"],"frames":[120,230,325,[120,120,"bench","rulercontrol","walnut06"]],
+    "change":"一体だった計算尺を窓や端金など27部品に分解し、A〜Dの604本の目盛りを尺面に配置。部品351組、机上28組の交差ゼロ。",
+    "status":"FAIL","next":"製図コンパスの奥脚が天板から5.40mm浮く。各道具で底面と重心を検証し、支持できる向きに直す。"
+  },
+  {
+    "id":"I06d","scene":4,"title":"緑の外壁と乳白の裏打ち",
+    "kit":"light、real、lensfilm。遮光とガラス内部の減衰を別々に評価",
+    "takes":["night03","night04"],"frames":[110,120,130,190,230,270,290,307,325,350],
+    "change":"厚みのある二層ガラスに変更。真鍮の支柱に回り込む橙を遮り、月光で肩と髪に薄い青を入れた。",
+    "status":"FAIL","next":"ランプ下縁に黒い欠け、口金に緑が混在し、笠が均一な黄緑になる。電球の重なりを取り除き部材ごとに面を割り当てる。"
+  },
+  {
+    "id":"I09c","scene":6,"title":"旗の脇の崩れと上腕のたるみ",
+    "kit":"density、real、craft、light と実カメラへの再投影。上腕の布を動かし、着陸船の外被に折り返しを作る",
+    "takes":["sand02","sand03"],"frames":[75,94,104,128,183,292,329,360],
+    "change":"土手の頂点を竿の左へ移動。凝集体を26万6,615個に増やし、上腕の5,873頂点を緩めた。着陸船に2,955面の合わせ目を追加。",
+    "status":"FAIL","next":"溝を深くした結果、手前の縁でさらに隠れた。3回目の差し戻しで靴型の押し直しと視線の遮蔽計算へ変更。布の直線状の谷と暗いハッチ側面も残る。"
+  },
+  {
+    "id":"I03","scene":2,"title":"掌の向きと柄への追従",
+    "kit":"people、motion、proofs。陸上競技の実写と親指側・穂先側からの観察を照合",
+    "takes":["sun02","grip01"],"frames":[600,612,624,639,649,685,["scene02/sun02/views/0639-thumb.png","scene02/grip01/views/0639-thumb.png","F639 親指側"],["scene02/sun02/views/0639-tip.png","scene02/grip01/views/0639-tip.png","F639 穂先側"],["scene02/sun02/views/0685-thumb.png","scene02/grip01/views/0685-thumb.png","F685 親指側"],["scene02/sun02/views/0685-tip.png","scene02/grip01/views/0685-tip.png","F685 穂先側"]],
+    "change":"握りを基準に柄を受ける向きを変更。158時点の柄と手の交差は0、保持中のずれは最大0.0043mm。",
+    "status":"FAIL","next":"F639の手首が反り上端の余白が9px。F685に掌が外へ戻る。肘からの逆運動学と親指の腹の接触で直す。"
+  },
+  {
+    "id":"I12","scene":0,"title":"惑星の縁と月の散乱",
+    "kit":"lensfilm.gauss、soft_limit、compare。カメラの投影と球の接線から各画素の深さを計算",
+    "takes":["v5","haze01"],"frames":[["master_tests/haze01/01-0198-raw.png","master_tests/haze01/01-0198-air.png","S1 F198"],["master_tests/haze01/01-0215-raw.png","master_tests/haze01/01-0215-air.png","S1 F215"],["master_tests/haze01/01-0299-raw.png","master_tests/haze01/01-0299-air.png","S1 F299"],["master_tests/haze01/01-0345-raw.png","master_tests/haze01/01-0345-air.png","S1 F345"],["master_tests/haze01/01-0360-raw.png","master_tests/haze01/01-0360-air.png","S1 F360"],["master_tests/haze01/02-0001-raw.png","master_tests/haze01/02-0001-air.png","S2 F1"],["master_tests/haze01/02-0036-raw.png","master_tests/haze01/02-0036-air.png","S2 F36"],["master_tests/haze01/03-0106-raw.png","master_tests/haze01/03-0106-air.png","S3 F106"],["master_tests/haze01/03-0126-raw.png","master_tests/haze01/03-0126-air.png","S3 F126"],["master_tests/haze01/03-0175-raw.png","master_tests/haze01/03-0175-air.png","S3 F175"],["master_tests/haze01/03-0213-raw.png","master_tests/haze01/03-0213-air.png","S3 F213"],["master_tests/haze01/03-0260-raw.png","master_tests/haze01/03-0260-air.png","S3 F260"],["master_tests/haze01/03-0300-raw.png","master_tests/haze01/03-0300-air.png","S3 F300"],["master_tests/haze01/04-0001-raw.png","master_tests/haze01/04-0001-air.png","S4 F1"],["master_tests/haze01/04-0120-raw.png","master_tests/haze01/04-0120-air.png","S4 F120"],["master_tests/haze01/07-0356-raw.png","master_tests/haze01/07-0356-air.png","S7 F356"],["master_tests/haze01/07-0394-raw.png","master_tests/haze01/07-0394-air.png","S7 F394"],["master_tests/haze01/07-0453-raw.png","master_tests/haze01/07-0453-air.png","S7 F453"],["master_tests/haze01/07-0483-raw.png","master_tests/haze01/07-0483-air.png","S7 F483"],["master_tests/haze01/07-0524-raw.png","master_tests/haze01/07-0524-air.png","S7 F524"]],
+    "change":"火星の近くの地表から光を積分し、白い縁の余分な光だけを減らした。銀縁、月の海と星野を保つ。",
+    "status":"FAIL","next":"S3で雲が月の縁で途切れ、低い雲が一列に連なる。S2・7で火星が見える間に補正が弱まる。三次元の雲の密度と光路を使う。"
+  },
+  {
+    "id":"I04","scene":2,"title":"肩越しへの移動と肘の先行",
+    "kit":"motion、proofs、camlike。肩・肘・柄の速度を1/8コマで追跡し、画角と照合",
+    "takes":["grip01","cast01"],"frames":[639,649,654,655,656,664,670,677,680,683,684,685,686,687,688,689,690],
+    "change":"寄り始めから離手を1.30秒に圧縮。速度のピークは肩F685.875、肘F686.125、柄F688。肘の最大先行距離を165mmから209mmへ。",
+    "status":"FAIL","next":"柄が一度減速し直後に急伸。前脚を早めに支え、手首を遅らせる。画面上で肩越しと読める時間を1秒以上に。"
+  },
+  {
+    "id":"I08d","scene":5,"title":"塔の脇から上を追うカメラと冷却水の蒸気",
+    "kit":"camera、proofs、density、light。全キーから投影を復元し、白熱・吸収・前景を別撮りで検証",
+    "takes":["previewJet04","previewJet05"],"frames":[111,134,212,355,405,421,478,505,597,656,689,705,718,725,730,736,740,747],
+    "change":"直下へ向かう軌道を廃止し、塔頂付近から軸外45.31mを確保。後半の最高速度は52.42→5.83m/s。塔と噴口が同時に見え、炎の吸収と発光を分離した。",
+    "status":"FAIL","next":"F722の右に戻った青空がF725で白熱。3コマで飛び出す火を煙の密度につなぎ、重なる2粒の火の粉を分ける。"
+  },
+  {
+    "id":"I12b","scene":0,"title":"立体雲の光路と月の散乱",
+    "kit":"lensfilm.gauss / soft_limit / compare。5層のOpenVDBを実カメラで再積分し、透過光と銀縁の光路を分ける",
+    "takes":["haze01","haze02"],"frames":[["master_tests/haze01/01-0198-air.png","master_tests/haze02/01-0198-air.png","S1 F198"],["master_tests/haze01/01-0215-air.png","master_tests/haze02/01-0215-air.png","S1 F215"],["master_tests/haze01/01-0299-air.png","master_tests/haze02/01-0299-air.png","S1 F299"],["master_tests/haze01/01-0345-air.png","master_tests/haze02/01-0345-air.png","S1 F345"],["master_tests/haze01/01-0360-air.png","master_tests/haze02/01-0360-air.png","S1 F360"],["master_tests/haze01/02-0001-air.png","master_tests/haze02/02-0001-air.png","S2 F1"],["master_tests/haze01/02-0036-air.png","master_tests/haze02/02-0036-air.png","S2 F36"],["master_tests/haze01/03-0106-air.png","master_tests/haze02/03-0106-air.png","S3 F106"],["master_tests/haze01/03-0126-air.png","master_tests/haze02/03-0126-air.png","S3 F126"],["master_tests/haze01/03-0175-air.png","master_tests/haze02/03-0175-air.png","S3 F175"],["master_tests/haze01/03-0213-air.png","master_tests/haze02/03-0213-air.png","S3 F213"],["master_tests/haze01/03-0260-air.png","master_tests/haze02/03-0260-air.png","S3 F260"],["master_tests/haze01/03-0300-air.png","master_tests/haze02/03-0300-air.png","S3 F300"],["master_tests/haze01/04-0001-air.png","master_tests/haze02/04-0001-air.png","S4 F1"],["master_tests/haze01/04-0120-air.png","master_tests/haze02/04-0120-air.png","S4 F120"],["master_tests/haze01/07-0356-air.png","master_tests/haze02/07-0356-air.png","S7 F356"],["master_tests/haze01/07-0394-air.png","master_tests/haze02/07-0394-air.png","S7 F394"],["master_tests/haze01/07-0453-air.png","master_tests/haze02/07-0453-air.png","S7 F453"],["master_tests/haze01/07-0483-air.png","master_tests/haze02/07-0483-air.png","S7 F483"],["master_tests/haze01/07-0524-air.png","master_tests/haze02/07-0524-air.png","S7 F524"]],
+    "change":"月前の雲を新旧の密度差で処理し、月の球の内外に散乱光をつないだ。原雲の透過率は撮影時の測定に対し最大差0.000318。",
+    "status":"FAIL","next":"S2の拡縮中とS7の暗転に火星の帯が戻る。S3のとがった雲、低い二重縁、S4の窓枠への光漏れを直す。"
+  },
+  {
+    "id":"I01e","scene":2,"title":"踏みつけと穂首のしなり",
+    "kit":"motion・mass・camera。茎を分節し、接地時刻と変形、側面の像と被写界深度を同時に点検",
+    "takes":["oat07","oat08"],"frames":[383,451,538,539,540,541,542,[543,543,"frames","v5p","oat08"],[544,544,"frames","v5p","oat08"],[545,545,"frames","v5p","oat08"]],
+    "change":"穂が倒れる軌道を延長。F542はシャッター内で動き、F543〜545にも地面の上に残る。側面で足との前後関係を検査した。",
+    "status":"FAIL","next":"裸地の上で明るい穂が止まり、F543の穂軸先は地上80.3mm。支持面を複数箇所で求め、衝突後の反動と接触影を加える。"
+  },
+  {
+    "id":"I05f","scene":4,"title":"製図コンパスの三点支持と重心",
+    "kit":"mass・real・stress。文具の頂点、机面と重心の投影から支持範囲を計測",
+    "takes":["walnut06","walnut07"],"frames":[120,230,325,[120,120,"gauge","standcontrol","walnut07"]],
+    "change":"コンパスを3.626°傾けて奥脚を机につけ、等密度重心の投影は支持多角形の内側13.21mmへ。8群28組の交差なし。",
+    "status":"FAIL","next":"個々の部品に分けるとマグの取っ手は胴から1.2mm以上離れ、小さな三角定規が浮く。部品ごとに接合と支持面を再検査する。"
+  },
+  {
+    "id":"I06e","scene":4,"title":"二重の電球とガラスの下縁",
+    "kit":"light・real・wet。ガラスの厚みと表裏を交差光線で測り、内壁とフィラメントの反射を別撮影",
+    "takes":["night04","night05"],"frames":[110,120,130,190,230,270,290,307,325,350,[120,120,"lamp"]],
+    "change":"旧電球の5,513面を除き口金とねじを組み直した。笠を深緑に戻し、下端の黒い斑点列を消した。",
+    "status":"FAIL","next":"引き鎖の上端が受け金具に届かず、直上内壁まで71.246mm空く。内壁の黒点も確認。"
+  },
+  {
+    "id":"I12c","scene":0,"title":"火星の縮小と暗転、雲の風下と窓の反射",
+    "kit":"lensfilm・camera・density。火星の166姿勢から外周を再投影し5層の透過率を測定。3案の雲を比較",
+    "takes":["haze02","haze03b"],"frames":[["master_tests/haze02/01-0198-air.png","master_tests/haze03b/01-0198-air.png","S1 F198"],["master_tests/haze02/01-0215-air.png","master_tests/haze03b/01-0215-air.png","S1 F215"],["master_tests/haze02/01-0299-air.png","master_tests/haze03b/01-0299-air.png","S1 F299"],["master_tests/haze02/01-0345-air.png","master_tests/haze03b/01-0345-air.png","S1 F345"],["master_tests/haze02/01-0360-air.png","master_tests/haze03b/01-0360-air.png","S1 F360"],["master_tests/haze02/02-0001-air.png","master_tests/haze03b/02-0001-air.png","S2 F1"],["master_tests/haze02/02-0036-air.png","master_tests/haze03b/02-0036-air.png","S2 F36"],["master_tests/haze02/03-0106-air.png","master_tests/haze03b/03-0106-air.png","S3 F106"],["master_tests/haze02/03-0126-air.png","master_tests/haze03b/03-0126-air.png","S3 F126"],["master_tests/haze02/03-0175-air.png","master_tests/haze03b/03-0175-air.png","S3 F175"],["master_tests/haze02/03-0213-air.png","master_tests/haze03b/03-0213-air.png","S3 F213"],["master_tests/haze02/03-0260-air.png","master_tests/haze03b/03-0260-air.png","S3 F260"],["master_tests/haze02/03-0300-air.png","master_tests/haze03b/03-0300-air.png","S3 F300"],["master_tests/haze02/04-0001-air.png","master_tests/haze03b/04-0001-air.png","S4 F1"],["master_tests/haze02/04-0120-air.png","master_tests/haze03b/04-0120-air.png","S4 F120"],["master_tests/haze02/07-0356-air.png","master_tests/haze03b/07-0356-air.png","S7 F356"],["master_tests/haze02/07-0394-air.png","master_tests/haze03b/07-0394-air.png","S7 F394"],["master_tests/haze02/07-0453-air.png","master_tests/haze03b/07-0453-air.png","S7 F453"],["master_tests/haze02/07-0483-air.png","master_tests/haze03b/07-0483-air.png","S7 F483"],["master_tests/haze02/07-0524-air.png","master_tests/haze03b/07-0524-air.png","S7 F524"],["master_tests/haze02/02-0076-air.png","master_tests/haze03b/02-0076-air.png","S2 F76"],["master_tests/haze02/02-0096-air.png","master_tests/haze03b/02-0096-air.png","S2 F96"],["master_tests/haze02/02-0108-air.png","master_tests/haze03b/02-0108-air.png","S2 F108"],["master_tests/haze02/02-0124-air.png","master_tests/haze03b/02-0124-air.png","S2 F124"],["master_tests/haze02/02-0154-air.png","master_tests/haze03b/02-0154-air.png","S2 F154"],["master_tests/haze02/04-0074-air.png","master_tests/haze03b/04-0074-air.png","S4 F74"],["master_tests/haze02/04-0220-air.png","master_tests/haze03b/04-0220-air.png","S4 F220"],["master_tests/haze02/04-0240-air.png","master_tests/haze03b/04-0240-air.png","S4 F240"],["master_tests/haze02/07-0541-air.png","master_tests/haze03b/07-0541-air.png","S7 F541"],["master_tests/haze02/07-0557-air.png","master_tests/haze03b/07-0557-air.png","S7 F557"]],
+    "change":"暗転に合わせ日向を相対測光。S7 F552の白帯の段差は約22から7に縮小。S3の3本の尖峰と低い雲の二重縁を解消した。",
+    "status":"FAIL","next":"実寸の柱箱だけでは、窓枠の際に旧雲が数px残り、棚先が消える。実メッシュを透視投影して前景の被覆率を計算する。"
+  },
+  {
+    "id":"I07","scene":4,"title":"顎の支持、製図の支点と袖の折り返し",
+    "kit":"motion・people・mass。原板と1,244姿勢を照合、手元は最小1/32コマで面間距離を点検",
+    "takes":["night05","gesture01"],"frames":[110,120,130,190,230,270,290,307,325,350,[120,120,"jaw"],[325,325,"side"],[270,270,"cuff"],[325,325,"cuff"],[270,270,"scribe"],[290,290,"scribe"],[307,307,"scribe"]],
+    "change":"前腕の支点と視線を連動させ、393標本の芯と紙の間を0.032〜0.037mmに保つ。折り返しを前腕の変形に追従させた。",
+    "status":"FAIL","next":"袖に均一な輪が残る。顎を指腹で支え、離紙時に握りを緩め、芯が64mm跳ね上がる動きを直す。"
+  },
+  {
+    "id":"I11","scene":7,"title":"金バイザー、AURORAとタンクの反射",
+    "kit":"craft.vary・real・light。窓の透過と反射を二層に分け、塗装、金属部品、断熱箔の材質を分離",
+    "takes":["v5","exchange03"],"frames":[1,18,47,62,76,95,115,116,156,179,184,204,232,265,304,336,432,555],
+    "change":"金面に機内の計器を映したまま、塗膜を寒色寄りに改め銀箔の反射を細かな皺に分散。入口を含む19枚でカメラと姿勢を照合。",
+    "status":"FAIL","next":"右の窓が開口に見え、枠は箔のように波打つ。船名の明暗差が100→62に落ちる。枠の法線、印字、金帯の陰影を修正。"
+  },
+  {
+    "id":"I09d","scene":6,"title":"面圧による靴跡と旗元の砂、宇宙服の袖と着陸船",
+    "kit":"powder・real・proofs。地形の上に押型を再計算し、4,550本の視線で溝を測る。粒の弾道は1.62m/s²",
+    "takes":["sand03","sand04"],"frames":[75,94,99,104,114,128,183,292,329,360,[104,104,"nodust"],[114,114,"nodust"],[128,128,"nodust"]],
+    "change":"旧足跡を取り除き、踏み込みと土の移動で靴底の形を復元。溝の遮蔽は約69%から42%に。袖端を連続面にし、着陸船の開口と蝶番を合わせた。",
+    "status":"FAIL","next":"靴跡の底だけを圧密し、旗の影から砂山を手前へ移す。内肘の動きに合わせ圧縮皺をつくる。"
+  },
+  {
+    "id":"I12d","scene":0,"title":"棚板・窓枠・室内灯の前景を実投影",
+    "kit":"camera・density・lensfilm。実測した120万三角形を16点のサブ画素で投影し、249枚の被覆率を検算",
+    "takes":["haze03b","haze04"],"frames":[["master_tests/haze03b/04-0074-air.png","master_tests/haze04/04-0074-air.png","S4 F74"],["master_tests/haze03b/04-0120-air.png","master_tests/haze04/04-0120-air.png","S4 F120"],["master_tests/haze03b/04-0220-air.png","master_tests/haze04/04-0220-air.png","S4 F220"],["master_tests/haze03b/04-0240-air.png","master_tests/haze04/04-0240-air.png","S4 F240"],["master_tests/haze03b/03-0126-air.png","master_tests/haze04/03-0126-air.png","S3 F126"],["master_tests/haze03b/03-0175-air.png","master_tests/haze04/03-0175-air.png","S3 F175"]],
+    "change":"旧来の窓枠の箱を廃止し、58物体の実頂点から画素ごとに透過率を計算。棚先の340画素が回復。",
+    "status":"FAIL","next":"F74と220に旧雲の明線が1画素残る。部分被覆画素の背景を分離し、月の明暗差を局所的な薄雲の散乱で和らげる。"
+  },
+  {
+    "id":"I08e","scene":5,"title":"煙の遮蔽と火の粉の露光軌道",
+    "kit":"density・light・proofs。前景の発光だけを切った対照、右37%の赤・白熱・青の占有率を測定",
+    "takes":["previewJet05","previewJet06"],"frames":[705,711,714,718,722,725,730,736,740,747,["scene05/previewJet06/noheat/0725.png","scene05/previewJet06/frames/0725.png","F725 発光なし → あり"],["scene05/previewJet06/noheat/0730.png","scene05/previewJet06/frames/0730.png","F730 発光なし → あり"]],
+    "change":"F705にノズルが残り、F725の突発的な白熱をなくした。F740に露光中に重なる粒の発生位置を変え、画面上の間隔が−5.08pxから13.93pxになった。",
+    "status":"FAIL","next":"F724〜726、右中央の黒い煙の出現が2コマに集中しF725に網目が出る。煤と水蒸気の散乱を組み直し、サンプル、体積刻み、OIDNを別撮りで比較。"
+  },
+  {
+    "id":"I12e","scene":0,"title":"窓越しの旧雲と、月を横切る薄雲の光",
+    "kit":"lensfilm と density。半透明画素の旧空を分離し、VDB から積分した薄雲の散乱光を月の縁に戻す",
+    "takes":["haze04","haze05"],"frames":[["master_tests/haze04/01-0198-air.png","master_tests/haze05/01-0198-air.png","S1 F198"],["master_tests/haze04/01-0215-air.png","master_tests/haze05/01-0215-air.png","S1 F215"],["master_tests/haze04/01-0299-air.png","master_tests/haze05/01-0299-air.png","S1 F299"],["master_tests/haze04/01-0345-air.png","master_tests/haze05/01-0345-air.png","S1 F345"],["master_tests/haze04/01-0360-air.png","master_tests/haze05/01-0360-air.png","S1 F360"],["master_tests/haze04/02-0001-air.png","master_tests/haze05/02-0001-air.png","S2 F1"],["master_tests/haze04/02-0036-air.png","master_tests/haze05/02-0036-air.png","S2 F36"],["master_tests/haze04/03-0106-air.png","master_tests/haze05/03-0106-air.png","S3 F106"],["master_tests/haze04/03-0126-air.png","master_tests/haze05/03-0126-air.png","S3 F126"],["master_tests/haze04/03-0175-air.png","master_tests/haze05/03-0175-air.png","S3 F175"],["master_tests/haze04/03-0213-air.png","master_tests/haze05/03-0213-air.png","S3 F213"],["master_tests/haze04/03-0260-air.png","master_tests/haze05/03-0260-air.png","S3 F260"],["master_tests/haze04/03-0300-air.png","master_tests/haze05/03-0300-air.png","S3 F300"],["master_tests/haze04/04-0001-air.png","master_tests/haze05/04-0001-air.png","S4 F1"],["master_tests/haze04/04-0120-air.png","master_tests/haze05/04-0120-air.png","S4 F120"],["master_tests/haze04/07-0356-air.png","master_tests/haze05/07-0356-air.png","S7 F356"],["master_tests/haze04/07-0394-air.png","master_tests/haze05/07-0394-air.png","S7 F394"],["master_tests/haze04/07-0453-air.png","master_tests/haze05/07-0453-air.png","S7 F453"],["master_tests/haze04/07-0483-air.png","master_tests/haze05/07-0483-air.png","S7 F483"],["master_tests/haze04/07-0524-air.png","master_tests/haze05/07-0524-air.png","S7 F524"],["master_tests/haze04/02-0076-air.png","master_tests/haze05/02-0076-air.png","S2 F76"],["master_tests/haze04/02-0096-air.png","master_tests/haze05/02-0096-air.png","S2 F96"],["master_tests/haze04/02-0108-air.png","master_tests/haze05/02-0108-air.png","S2 F108"],["master_tests/haze04/02-0124-air.png","master_tests/haze05/02-0124-air.png","S2 F124"],["master_tests/haze04/02-0154-air.png","master_tests/haze05/02-0154-air.png","S2 F154"],["master_tests/haze04/04-0074-air.png","master_tests/haze05/04-0074-air.png","S4 F74"],["master_tests/haze04/04-0220-air.png","master_tests/haze05/04-0220-air.png","S4 F220"],["master_tests/haze04/04-0240-air.png","master_tests/haze05/04-0240-air.png","S4 F240"],["master_tests/haze04/07-0541-air.png","master_tests/haze05/07-0541-air.png","S7 F541"],["master_tests/haze04/07-0557-air.png","master_tests/haze05/07-0557-air.png","S7 F557"]],
+    "change":"F74の窓際の輝度56→37。F220で82→54。S3 F126、175の薄雲に隠れた月の境界を和らげた。",
+    "status":"FAIL","next":"F120 の窓枠 x369、y159〜162 に旧雲の光が残る。原板のぼけを含む透過率に改める。"
+  },
+  {
+    "id":"I12f","scene":0,"title":"原板のぼけを含む窓の透過率",
+    "kit":"lensfilm の線形光とproofsの対照試験。開口率へ撮影時の復元フィルターを畳み込み、画面の内側へ回った光を分離",
+    "takes":["haze05","haze06"],"frames":[["master_tests/haze05/01-0198-air.png","master_tests/haze06/01-0198-air.png","S1 F198"],["master_tests/haze05/01-0215-air.png","master_tests/haze06/01-0215-air.png","S1 F215"],["master_tests/haze05/01-0299-air.png","master_tests/haze06/01-0299-air.png","S1 F299"],["master_tests/haze05/01-0345-air.png","master_tests/haze06/01-0345-air.png","S1 F345"],["master_tests/haze05/01-0360-air.png","master_tests/haze06/01-0360-air.png","S1 F360"],["master_tests/haze05/02-0001-air.png","master_tests/haze06/02-0001-air.png","S2 F1"],["master_tests/haze05/02-0036-air.png","master_tests/haze06/02-0036-air.png","S2 F36"],["master_tests/haze05/03-0106-air.png","master_tests/haze06/03-0106-air.png","S3 F106"],["master_tests/haze05/03-0126-air.png","master_tests/haze06/03-0126-air.png","S3 F126"],["master_tests/haze05/03-0175-air.png","master_tests/haze06/03-0175-air.png","S3 F175"],["master_tests/haze05/03-0213-air.png","master_tests/haze06/03-0213-air.png","S3 F213"],["master_tests/haze05/03-0260-air.png","master_tests/haze06/03-0260-air.png","S3 F260"],["master_tests/haze05/03-0300-air.png","master_tests/haze06/03-0300-air.png","S3 F300"],["master_tests/haze05/04-0001-air.png","master_tests/haze06/04-0001-air.png","S4 F1"],["master_tests/haze05/04-0120-air.png","master_tests/haze06/04-0120-air.png","S4 F120"],["master_tests/haze05/07-0356-air.png","master_tests/haze06/07-0356-air.png","S7 F356"],["master_tests/haze05/07-0394-air.png","master_tests/haze06/07-0394-air.png","S7 F394"],["master_tests/haze05/07-0453-air.png","master_tests/haze06/07-0453-air.png","S7 F453"],["master_tests/haze05/07-0483-air.png","master_tests/haze06/07-0483-air.png","S7 F483"],["master_tests/haze05/07-0524-air.png","master_tests/haze06/07-0524-air.png","S7 F524"],["master_tests/haze05/02-0076-air.png","master_tests/haze06/02-0076-air.png","S2 F76"],["master_tests/haze05/02-0096-air.png","master_tests/haze06/02-0096-air.png","S2 F96"],["master_tests/haze05/02-0108-air.png","master_tests/haze06/02-0108-air.png","S2 F108"],["master_tests/haze05/02-0124-air.png","master_tests/haze06/02-0124-air.png","S2 F124"],["master_tests/haze05/02-0154-air.png","master_tests/haze06/02-0154-air.png","S2 F154"],["master_tests/haze05/04-0074-air.png","master_tests/haze06/04-0074-air.png","S4 F74"],["master_tests/haze05/04-0220-air.png","master_tests/haze06/04-0220-air.png","S4 F220"],["master_tests/haze05/04-0240-air.png","master_tests/haze06/04-0240-air.png","S4 F240"],["master_tests/haze05/07-0541-air.png","master_tests/haze06/07-0541-air.png","S7 F541"],["master_tests/haze05/07-0557-air.png","master_tests/haze06/07-0557-air.png","S7 F557"]],
+    "change":"S4 F120 x369の旧雲の明線が70→46に低下。前後のF118〜122でも同じ光が消えた。",
+    "status":"FAIL","next":"棚先の反射が幅1画素分太くなった。F114〜116で最大81→85→107の変化が145→90→139になり、手前の光を保存する計算が必要。"
+  },
+  {
+    "id":"I05g","scene":4,"title":"焼き物の取っ手と製図用具の重なり",
+    "kit":"craft・contact・proofs。取っ手を釉薬のつながる閉じた一体形状にし、道具の支持面から高さと傾きを解く",
+    "takes":["walnut07","walnut08"],"frames":[120,230,325,[120,120,"handle","handlecontrol","walnut08"]],
+    "change":"取っ手と器の1.2mmの隙間を接合。上の三角定規と下の面の最小間隔が0.00081mm、支持域内の重心余裕3.77mm。製図コンパスの軸も接続。",
+    "status":"FAIL","next":"方位磁針に二本の針があり、真鍮の棒と軸が風防を貫通。針を一本にし、筐体、盤、軸、風防の断面を組み直す。"
+  },
+  {
+    "id":"I06f","scene":4,"title":"ランプの引き鎖に荷重を受ける座金を追加",
+    "kit":"real・light・proofs。金具を組み、見上げの光、透過した電球、側面、軸の断面を照合",
+    "takes":["night05","night06"],"frames":[110,120,130,190,230,270,290,307,325,350,[120,120,"lamp"]],
+    "change":"鎖の上端に残った約71mmの空間に受けを設け、真鍮と鎖を接合。鎖から電球までの最小間隔は19.30mmを確保。",
+    "status":"FAIL","next":"電球首とソケットが0.339mm離れ、導線が球内で終わっている。口金を合わせ、導線を端子へ通して乳白色の面の黒点を確認する。"
+  },
+  {
+    "id":"I07b","scene":4,"title":"指の荷重、短い離紙と袖の折り返し",
+    "kit":"motion・contact・cloth・proofs。実写と比較し、1,610時点の指の角度、接触面積、ペン先、布の変形を検査",
+    "takes":["night06","gesture02"],"frames":[110,120,130,190,230,270,290,307,312,325,350,[120,120,"jaw"],[325,325,"side"],[307,307,"cuff"],[325,325,"cuff"],[350,350,"cuff"],[290,290,"trace"],[307,307,"trace"],[325,325,"trace"]],
+    "change":"顎の示指が0.5mm以内に接する面積2.83→33.86mm²、親指0→37.25mm²。離紙高64.54→8.59mm。紙へ投影した901点に筆跡を確認。",
+    "status":"FAIL","next":"F307〜325で離紙時の薬指と小指が硬い。示指の爪・指腹、袖の縁、定規に預ける左手の重みを調整する。"
+  },
+  {
+    "id":"I12g","scene":0,"title":"窓際の細い反射を守る色の分離",
+    "kit":"lensfilm、proofs、light。前景の色が急変する箇所で、新旧の背景の光量差に沿う成分だけを移す",
+    "takes":["haze06","haze07"],"frames":[["master_tests/haze06/01-0198-air.png","master_tests/haze07/01-0198-air.png","S1 F198"],["master_tests/haze06/01-0215-air.png","master_tests/haze07/01-0215-air.png","S1 F215"],["master_tests/haze06/01-0299-air.png","master_tests/haze07/01-0299-air.png","S1 F299"],["master_tests/haze06/01-0345-air.png","master_tests/haze07/01-0345-air.png","S1 F345"],["master_tests/haze06/01-0360-air.png","master_tests/haze07/01-0360-air.png","S1 F360"],["master_tests/haze06/02-0001-air.png","master_tests/haze07/02-0001-air.png","S2 F1"],["master_tests/haze06/02-0036-air.png","master_tests/haze07/02-0036-air.png","S2 F36"],["master_tests/haze06/03-0106-air.png","master_tests/haze07/03-0106-air.png","S3 F106"],["master_tests/haze06/03-0126-air.png","master_tests/haze07/03-0126-air.png","S3 F126"],["master_tests/haze06/03-0175-air.png","master_tests/haze07/03-0175-air.png","S3 F175"],["master_tests/haze06/03-0213-air.png","master_tests/haze07/03-0213-air.png","S3 F213"],["master_tests/haze06/03-0260-air.png","master_tests/haze07/03-0260-air.png","S3 F260"],["master_tests/haze06/03-0300-air.png","master_tests/haze07/03-0300-air.png","S3 F300"],["master_tests/haze06/04-0001-air.png","master_tests/haze07/04-0001-air.png","S4 F1"],["master_tests/haze06/04-0120-air.png","master_tests/haze07/04-0120-air.png","S4 F120"],["master_tests/haze06/07-0356-air.png","master_tests/haze07/07-0356-air.png","S7 F356"],["master_tests/haze06/07-0394-air.png","master_tests/haze07/07-0394-air.png","S7 F394"],["master_tests/haze06/07-0453-air.png","master_tests/haze07/07-0453-air.png","S7 F453"],["master_tests/haze06/07-0483-air.png","master_tests/haze07/07-0483-air.png","S7 F483"],["master_tests/haze06/07-0524-air.png","master_tests/haze07/07-0524-air.png","S7 F524"],["master_tests/haze06/02-0076-air.png","master_tests/haze07/02-0076-air.png","S2 F76"],["master_tests/haze06/02-0096-air.png","master_tests/haze07/02-0096-air.png","S2 F96"],["master_tests/haze06/02-0108-air.png","master_tests/haze07/02-0108-air.png","S2 F108"],["master_tests/haze06/02-0124-air.png","master_tests/haze07/02-0124-air.png","S2 F124"],["master_tests/haze06/02-0154-air.png","master_tests/haze07/02-0154-air.png","S2 F154"],["master_tests/haze06/04-0074-air.png","master_tests/haze07/04-0074-air.png","S4 F74"],["master_tests/haze06/04-0220-air.png","master_tests/haze07/04-0220-air.png","S4 F220"],["master_tests/haze06/04-0240-air.png","master_tests/haze07/04-0240-air.png","S4 F240"],["master_tests/haze06/07-0541-air.png","master_tests/haze07/07-0541-air.png","S7 F541"],["master_tests/haze06/07-0557-air.png","master_tests/haze07/07-0557-air.png","S7 F557"]],
+    "change":"棚先のF114〜116が原板の81、85、107と一致。F120は旧雲の明線を除いたまま。",
+    "status":"FAIL","next":"柱の外の暗点がF136、137で46、50と沈む。空が直接見える箇所は同一の光線で再計算し、手前の光だけ戻す。"
+  },
+  {
+    "id":"I11b","scene":7,"title":"斜めの積層ガラスと船名の細い線",
+    "kit":"craft・real・camlike。窓の三角面と入射角から別々の反射面を作り、枠の法線と箔の粗さを分離",
+    "takes":["exchange03","exchange04"],"frames":[0,1,115,116,156,179,184,204,232,265,304,336,432,555],
+    "change":"F204の船名の明暗差62→100、細字20→45。右窓に縦の青い反射が現れ、F179の支柱の白いうねりを抑えた。",
+    "status":"FAIL","next":"右窓の反射は残し、窓の上の白い塗装と締結具を枠の処理から除外する。"
+  },
+  {
+    "id":"I02c","scene":2,"title":"肘の皮膚の陰影とマンモスの毛流れを分離",
+    "kit":"real・craft・light。690本の光線で肘に当たる表面を特定し、腕のスキニングと毛の向きから別の材質にした",
+    "takes":["sun02","sun04"],"frames":[541,600,612,624,639,649,685],
+    "change":"前腕の白い筋が再発せず肘と一続きに見える。肩・背・足首それぞれの方向場で毛を作り直した。",
+    "status":"FAIL","next":"腕の補正が肩掛けにも広がった。肌と革の境を色から分離し直し、毛に出る黒帯と背の段は形状から作り直す。"
+  },
+  {
+    "id":"I03b","scene":2,"title":"母指球と示指でシャフトを挟む握り",
+    "kit":"motion・contact・proofs。実写の上内向きの掌を基準に、骨の回転と柄までの面間距離を左右の視点と投影で確認",
+    "takes":["sun04","grip02"],"frames":[600,639,649,685,["scene02/sun04/views/0639-thumb.png","scene02/grip02/views/0639-thumb.png","F639 親指側"],["scene02/sun04/views/0639-tip.png","scene02/grip02/views/0639-tip.png","F639 穂先側"],["scene02/sun04/views/0685-thumb.png","scene02/grip02/views/0685-thumb.png","F685 親指側"],["scene02/sun04/views/0685-tip.png","scene02/grip02/views/0685-tip.png","F685 穂先側"]],
+    "change":"親指と示指の対向を確保。掌の内向きと頭から拳までの余白が改善した。",
+    "status":"FAIL","next":"F685で投影角は4.1度でも実空間の肘・手首・把持点の角度が58.6度。手根の段と爪を整え、投げを連動させて再確認する。"
+  },
+  {
+    "id":"I12h","scene":0,"title":"窓枠の逆光と柱際の揺らぎを切り分ける",
+    "kit":"nanolize の light・comp・proofs。透過率と遮蔽物を実形状から求め、前景と空の輝度差を再投影した。249コマの縁を時系列でも検査",
+    "takes":["haze07","haze08b"],"frames":[["master_tests/haze07/01-0198-air.png","master_tests/haze08b/01-0198-air.png","S1 F198"],["master_tests/haze07/01-0215-air.png","master_tests/haze08b/01-0215-air.png","S1 F215"],["master_tests/haze07/01-0299-air.png","master_tests/haze08b/01-0299-air.png","S1 F299"],["master_tests/haze07/01-0345-air.png","master_tests/haze08b/01-0345-air.png","S1 F345"],["master_tests/haze07/01-0360-air.png","master_tests/haze08b/01-0360-air.png","S1 F360"],["master_tests/haze07/02-0001-air.png","master_tests/haze08b/02-0001-air.png","S2 F1"],["master_tests/haze07/02-0036-air.png","master_tests/haze08b/02-0036-air.png","S2 F36"],["master_tests/haze07/03-0106-air.png","master_tests/haze08b/03-0106-air.png","S3 F106"],["master_tests/haze07/03-0126-air.png","master_tests/haze08b/03-0126-air.png","S3 F126"],["master_tests/haze07/03-0175-air.png","master_tests/haze08b/03-0175-air.png","S3 F175"],["master_tests/haze07/03-0213-air.png","master_tests/haze08b/03-0213-air.png","S3 F213"],["master_tests/haze07/03-0260-air.png","master_tests/haze08b/03-0260-air.png","S3 F260"],["master_tests/haze07/03-0300-air.png","master_tests/haze08b/03-0300-air.png","S3 F300"],["master_tests/haze07/04-0001-air.png","master_tests/haze08b/04-0001-air.png","S4 F1"],["master_tests/haze07/04-0120-air.png","master_tests/haze08b/04-0120-air.png","S4 F120"],["master_tests/haze07/07-0356-air.png","master_tests/haze08b/07-0356-air.png","S7 F356"],["master_tests/haze07/07-0394-air.png","master_tests/haze08b/07-0394-air.png","S7 F394"],["master_tests/haze07/07-0453-air.png","master_tests/haze08b/07-0453-air.png","S7 F453"],["master_tests/haze07/07-0483-air.png","master_tests/haze08b/07-0483-air.png","S7 F483"],["master_tests/haze07/07-0524-air.png","master_tests/haze08b/07-0524-air.png","S7 F524"],["master_tests/haze07/02-0076-air.png","master_tests/haze08b/02-0076-air.png","S2 F76"],["master_tests/haze07/02-0096-air.png","master_tests/haze08b/02-0096-air.png","S2 F96"],["master_tests/haze07/02-0108-air.png","master_tests/haze08b/02-0108-air.png","S2 F108"],["master_tests/haze07/02-0124-air.png","master_tests/haze08b/02-0124-air.png","S2 F124"],["master_tests/haze07/02-0154-air.png","master_tests/haze08b/02-0154-air.png","S2 F154"],["master_tests/haze07/04-0074-air.png","master_tests/haze08b/04-0074-air.png","S4 F74"],["master_tests/haze07/04-0220-air.png","master_tests/haze08b/04-0220-air.png","S4 F220"],["master_tests/haze07/04-0240-air.png","master_tests/haze08b/04-0240-air.png","S4 F240"],["master_tests/haze07/07-0541-air.png","master_tests/haze08b/07-0541-air.png","S7 F541"],["master_tests/haze07/07-0557-air.png","master_tests/haze08b/07-0557-air.png","S7 F557"],["master_tests/haze08b/reference/A0114.png","master_tests/haze08b/reference/B0114.png","S4 F114"],["master_tests/haze08b/reference/A0115.png","master_tests/haze08b/reference/B0115.png","S4 F115"],["master_tests/haze08b/reference/A0116.png","master_tests/haze08b/reference/B0116.png","S4 F116"],["master_tests/haze08b/reference/A0120.png","master_tests/haze08b/reference/B0120.png","S4 F120"],["master_tests/haze08b/reference/A0135.png","master_tests/haze08b/reference/B0135.png","S4 F135"],["master_tests/haze08b/reference/A0136.png","master_tests/haze08b/reference/B0136.png","S4 F136"],["master_tests/haze08b/reference/A0137.png","master_tests/haze08b/reference/B0137.png","S4 F137"],["master_tests/haze08b/reference/A0138.png","master_tests/haze08b/reference/B0138.png","S4 F138"]],
+    "change":"柱際に一瞬出ていた暗点がF136、137で輝度46、50から59、60へ。光点や棚の細線を残し、柱ににじんだ雲の明るさも除いた。",
+    "status":"PASS","next":"本番の人物遮蔽と最終露出で同じ窓と月前の雲、火星の消失点を再検査する。"
+  },
+  {
+    "id":"I04b","scene":2,"title":"支持脚を固定し、肩・肘・手の順で槍を加速",
+    "kit":"motion・contact・proofs。支持脚のつま先を実運動から解き、1/8コマ単位で世界座標と体幹座標の速度を比較",
+    "takes":["grip02","cast02"],"frames":[655,658,664,685,686,688,690,["scene02/grip02/views/0685-thumb.png","scene02/cast02/views/0685-thumb.png","F685 親指側"],["scene02/grip02/views/0685-tip.png","scene02/cast02/views/0685-tip.png","F685 穂先側"]],
+    "change":"追走の肩越しは1.10秒。踏み込みを安定させ、肩、肘、手の最大速度が順番に来るように改めた。離手速度は17.9m/s。",
+    "status":"FAIL","next":"離手後の約1コマで肘が149→135→155度に伸縮。浮いた左脚の軌跡にも逆行があるため、投げから振り切りまで連続した曲線を解き直す。"
+  },
+  {
+    "id":"I01f","scene":2,"title":"小穂の支持と接地影を地表に合わせる",
+    "kit":"motion・contact・proofs。穂の各節の高さを土と小葉の支持面と照合し、地表の影と小穂の戻りを作成",
+    "takes":["oat08","oat09"],"frames":[451,535,536,537,538,539,540,541,542,543,544,545,[537,537,"side"],[538,538,"side"],[539,539,"side"],[540,540,"side"],[541,541,"side"],[542,542,"side"],[536,536,"frames","oat09","sun05"],[537,537,"frames","oat09","sun05"],[538,538,"frames","oat09","sun05"],[539,539,"frames","oat09","sun05"],[540,540,"frames","oat09","sun05"],[541,541,"frames","oat09","sun05"],[542,542,"frames","oat09","sun05"],[543,543,"frames","oat09","sun05"],[544,544,"frames","oat09","sun05"],[545,545,"frames","oat09","sun05"]],
+    "change":"踏み倒した穂の軸先が現地の土から11.8mmまで下がり、茎2点と小穂18本に支持が生まれた。接触前の倒れは0。",
+    "status":"FAIL","next":"反動の途中で籾の断面が7.46→14.73→5.74mmに伸縮。小穂をそれぞれ根元から回し、最大の戻りをF544の露光に入れる。"
+  },
+  {
+    "id":"I05h","scene":4,"title":"一枚の磁針と独立した風防を作る",
+    "kit":"craft・real・proofs。方位板と一体になった針を外し、磁石のある指針、支持軸と曲面ガラスを別々の面で組んだ",
+    "takes":["walnut08","walnut09"],"frames":[120,230,325,[120,120,"rose","compasscontrol","walnut09"]],
+    "change":"指針の二重化と風防への埋没が解消。机と紙、定規等の位置関係も確認した。",
+    "status":"FAIL","next":"軸の先端と針裏がともに平ら。軸が収まるくぼみを作り、針が安定して回転できる支持にする。"
+  },
+  {
+    "id":"I06g","scene":4,"title":"フィラメントと導線の接続、シェード内壁の修復",
+    "kit":"light・craft・proofs。レンズから黒点を逆投影し、内壁の折り返しを修復。接点と支えを形状から作った",
+    "takes":["night06","night07"],"frames":[120,230,325,[120,120,"lamp"],[120,120,"frames","walnut09","night07"],[230,230,"frames","walnut09","night07"],[325,325,"frames","walnut09","night07"],[120,120,"lamp","walnut09","night07"],[120,120,"neck","walnut09","night07"],[120,120,"rose","walnut09","night07"]],
+    "change":"内壁の面の折れが174.54度から4.04度になり、球の暗い点の周辺輝度は150から175へ。",
+    "status":"FAIL","next":"F230の磁針を隠す空の反射を抑え、導線2本が同じ真鍮筒を貫かないように絶縁した2端子と受けを作る。"
+  },
+  {
+    "id":"I08f","scene":5,"title":"冷えた蒸気と煤を分け、散水を二次飛沫まで追跡する",
+    "kit":"rocket・light・proofs。煙の到着時刻と発光を分離し、サンプル数・体積の刻み・ノイズ除去・自己発光の寄与を比較",
+    "takes":["previewJet06","previewJet07"],"frames":[[355,355,"frames","previewJet05","previewJet07"],[405,405,"frames","previewJet05","previewJet07"],[478,478,"frames","previewJet05","previewJet07"],[505,505,"frames","previewJet05","previewJet07"],[597,597,"frames","previewJet05","previewJet07"],[656,656,"frames","previewJet05","previewJet07"],[689,689,"frames","previewJet05","previewJet07"],705,714,718,721,722,723,724,725,726,728,730,732,736,740,747],
+    "change":"F724〜726で右中央の黒い柱と網目が解消。F405の一様な飛沫の帯は854から27画素へ縮み、翼端の反射が戻った。",
+    "status":"FAIL","next":"外炎に残る丸い塊は吸収と混合層から作り直す。円形に映る作業灯は反射を分離して照合し、再表示した蒸気の位置は描画時の評価値で確認する。"
+  },
+  {
+    "id":"I09e","scene":6,"title":"踏面の締まり、砂の寄りと腕の曲げ皺",
+    "kit":"powder・cloth・proofs。靴底を圧密し、砂山の体積を保存しながら斜光で読める位置に移す。曲げで袖を縮める",
+    "takes":["sand04","sand05"],"frames":[94,128,183,360],
+    "change":"溝に圧縮された底ができ、旗の右手前に粉の稜線が現れた。袖の輪郭変化は小さく、飛砂が再び跳ねる間の地面との交差も残った。",
+    "status":"FAIL","next":"靴跡に欠けと平らな面を加え、三角形に見える砂山の裾を崩す。内肘の圧縮を深くし、時間刻みで見逃す着地を面ごとに検査する。"
+  },
+  {
+    "id":"I07c","scene":4,"title":"鉛筆を離す薬指と小指、袖の縁、定規に残す二指",
+    "kit":"motion・cloth・proofs。実写の離紙順を指関節へ分配し、軸との接触面を爪と指腹に分けて測る",
+    "takes":["gesture02","gesture03"],"frames":[120,230,270,290,307,312,325,350,[325,325,"side"],[307,307,"cuff"],[325,325,"cuff"],[350,350,"cuff"],[290,290,"trace"],[307,307,"trace"],[325,325,"trace"]],
+    "change":"右手の薬指、小指の順で遅れて曲がり、指先の間が開いた。示指が鉛筆を押す面積は6.65→9.21mm²。手首の反転は見られなかった。",
+    "status":"FAIL","next":"作図する芯と定規の間に約2.62mmの隙間がある。定規を寄せて離紙まで二指の支えと筆跡を再検査する。"
+  },
+  {
+    "id":"I01g","scene":2,"title":"荷重下で籾の太さを保ち、倒れた穂に反動を出す",
+    "kit":"contact・motion・proofs。籾の断面と長軸を保って根元から回転し、F544で揺り戻しを露光",
+    "takes":["oat09","oat10"],"frames":[538,539,540,541,542,543,544,545,[537,537,"side"],[538,538,"side"],[539,539,"side"],[540,540,"side"],[541,541,"side"],[542,542,"side"],[543,543,"side"],[544,544,"side"],[545,545,"side"]],
+    "change":"押された粒の輪郭を保ち、穂が反動でわずかに浮く様子が現れた。小穂単位では隣り合う粒同士をすり抜けた。",
+    "status":"FAIL","next":"F543〜545で異なる小穂の籾の交差を104、87、104組以上検出。穂ごとの回転を解き、籾同士がぶつかった所で止める。"
+  },
+  {
+    "id":"I02d","scene":2,"title":"肩の革と素肌を分離し、マンモスの背の毛をつなぐ",
+    "kit":"fur・skin・leather・proofs。体表での毛流れを逆投影し、なめし革の艶と腕の法線を別制御",
+    "takes":["sun04","sun06"],"frames":[541,600,612,624,639,649,685,[655,655,"frames","cast02","sun06cast"],[685,685,"frames","cast02","sun06cast"],[686,686,"frames","cast02","sun06cast"]],
+    "change":"体表に沿う26,800束を追加し、黒い帯で肌が露出する画素を3,924→567に減らした。肩の革と肌の色が分かれた。",
+    "status":"FAIL","next":"F639の肩掛けに枝分かれした亀裂、F649の内側に青い点。革の変形でUV境界を分離させない。"
+  },
+  {
+    "id":"I03c","scene":2,"title":"内向きの手首と投げ槍を支える親指・示指",
+    "kit":"motion・anatomy・contact。実写の親指と示指による支持を真横と柄の軸方向から照合",
+    "takes":["cast02","grip03"],"frames":[[639,639,"frames","grip02","grip03"],655,685,686,687,688,689,690,691,692,["scene02/grip02/views/0639-thumb.png","scene02/grip03/views/0639-thumb.png","F639 親指側"],["scene02/grip02/views/0639-tip.png","scene02/grip03/views/0639-tip.png","F639 切っ先側"],["scene02/grip02/views/0685-thumb.png","scene02/grip03/views/0685-thumb.png","F685 親指側"],["scene02/grip02/views/0685-tip.png","scene02/grip03/views/0685-tip.png","F685 切っ先側"]],
+    "change":"手根までの傾きをなだらかにつなぎ、手首の帯状の段を解消。指先から柄の周囲へ回り込む方向を揃えた。",
+    "status":"FAIL","next":"示指の付け根が丸く浮く。手背と節をつなぎ、指腹に柄の円筒に沿った当たりを作る。"
+  },
+  {
+    "id":"I04c","scene":2,"title":"投げ終わりの肘と踏み込んだ左脚",
+    "kit":"motion・acting・proofs。実写の上腕と前腕の順を追い、離手前後の肘の軌跡と膝から爪先の弧を拘束",
+    "takes":["grip03","cast03"],"frames":[655,[658,658,"frames","cast02","cast03"],[664,664,"frames","cast02","cast03"],[680,680,"frames","cast02","cast03"],685,686,687,688,689,690,691,692],
+    "change":"肘の前後の往復と離手前後の伸び縮みを解消。左爪先も蹴り出しから遊脚まで滑らかにつながった。",
+    "status":"FAIL","next":"F687.875〜688.25に12.5msで肘が28.4mm上昇する。横から見た上下動を拘束し、踏み込みまで腕を引いた長さを保つ。"
+  },
+  {
+    "id":"I05i","scene":4,"title":"羅針盤の受け石、回転軸、指針の隙間",
+    "kit":"real・craft・proofs。軸の先を受ける窪みを設け、受け石断面、風防、指針の離隔を照合",
+    "takes":["walnut09","walnut10"],"frames":[120,230,325,[120,120,"rose"],[120,120,"neck"],[120,120,"lamp"]],
+    "change":"針の平らな裏面に軸受けを設けた。針を短軸方向へ1mmずらすと最低0.826mmの持ち上げが必要で、中心から滑り落ちない形状になった。",
+    "status":"FAIL","next":"左棚の上段・下段でそれぞれ隣り合う本の列が交差。間隔と背革の法線、金属箔状の強い反射を調整する。"
+  },
+  {
+    "id":"I06h","scene":4,"title":"ガラスの向き、反射光とランプの絶縁座",
+    "kit":"lighting・glass・proofs。月の倒れ込みを抑え、各導線の支持・絶縁と乳白面の局所輝度を実寸照合",
+    "takes":["night07","night09"],"frames":[120,230,325,[120,120,"rose"],[120,120,"neck"],[120,120,"lamp"]],
+    "change":"風防の青白い映り込み1,474画素を0に抑えて方位を読みやすくした。球を支える2本の導線を別の端子へ通し、影が出ていた乳白面の最低輝度を145→179に改善。",
+    "status":"FAIL","next":"F325とランプの接写で巻き縁が白くつぶれる。反射源ごとに光を切り分け、真鍮の目立つ斑点とともに調整する。"
+  },
+  {
+    "id":"I09f","scene":6,"title":"飛砂の再着地を三角面ごとに解き、袖と砂山を造形",
+    "kit":"motion・powder・cloth・proofs。法線の投影、経路を面ごとに分けた最初の衝突検査、移動前後の砂量照合",
+    "takes":["sand05","sand06"],"frames":[94,128,183,360],
+    "change":"旧50粒で見逃した再着地をすべて検出し、各2,048分割で地形貫通を解消。内肘で5階調を超えて変わる画素4→762、砂山の三角形の影は18→10画素に。",
+    "status":"FAIL","next":"中央から右の靴跡が丸い帯に見える。荷重面を平らな底と立った斜面に作り直し、投影後の幅と影を測る。"
+  },
+  {
+    "id":"I08g","scene":5,"title":"濡れた床の反射、外炎の流れ、蒸気と発射塔の測量",
+    "kit":"rocket・lighting・proofs。5本の噴流の吸収と乱れを移流し、補助灯の鏡面反射と外層の密度を個別に切り替えて比較",
+    "takes":["previewJet07","previewJet09"],"frames":[355,405,478,505,597,656,689,705,714,724,725,726,732,["scene05/previewJet09/mirror/0355.png","scene05/previewJet09/frames/0355.png","F355 鏡面反射"],["scene05/previewJet09/mirror/0405.png","scene05/previewJet09/frames/0405.png","F405 鏡面反射"],["scene05/previewJet09/stillair/0689.png","scene05/previewJet09/frames/0689.png","F689 外炎の流れ"],["scene05/previewJet09/stillair/0705.png","scene05/previewJet09/frames/0705.png","F705 外炎の流れ"]],
+    "change":"床に浮く円形の照明を抑え、噴流の外縁に細い筋を作った。蒸気を再表示する順を直し、評価位置との差を0.00046mm未満に。",
+    "status":"FAIL","next":"F656で第一段の翼が塔の梁を貫通する。翼端と縁材を一緒に設計し直し、鉛直移動の全区間で最小距離を計算する。"
+  },
+  {
+    "id":"I11c","scene":7,"title":"窓上の暗帯と内縁の反射",
+    "kit":"real・craft・camlike。窓の縁を囲む材質境界を追跡し、搭乗口の白化を複数時刻で確認",
+    "takes":["exchange04","exchange05"],"frames":[0,1,115,116,156,176,179,181,182,183,184,185,190,197,204,212,219,232,304,555],
+    "change":"左窓上の暗帯を消し、窓の反射と塗膜の白を分離。支柱の頭に三角形が残る",
+    "status":"FAIL","next":"座面と締結具を立体化し、折り返しの法線を独立にする"
+  },
+  {
+    "id":"I07d","scene":4,"title":"脇の布、指の接触、定規の退避",
+    "kit":"motion・cloth・contact。離紙後の補助手と描線を正面・側面・袖口から確認",
+    "takes":["gesture03","gesture04"],"frames":[120,230,270,290,307,312,315,318,325,350,[307,307,"side"],[312,312,"side"],[315,315,"side"],[318,318,"side"],[325,325,"side"],[307,307,"cuff"],[325,325,"cuff"],[350,350,"cuff"],[290,290,"trace"],[307,307,"trace"],[325,325,"trace"]],
+    "change":"袖口の反転と把持を修正。左薬指と小指が紙の13、17mm上に浮く",
+    "status":"FAIL","next":"指腹を紙面で支え、肘を引いて図面を早く開ける"
+  },
+  {
+    "id":"I02e","scene":2,"title":"植毛と皮膚の継ぎ目",
+    "kit":"skin・fur・proofs。分割されたUV境界を同じ点として変位させ、シルエットを全身と肩で比較",
+    "takes":["sun06","sun07"],"frames":[541,600,612,624,639,649,685],
+    "change":"肩の黒い割れ118画素、青い点16画素がともに0。脇が革と分離しない",
+    "status":"FAIL","next":"肘の角ばった輪郭と照りを抑え、反射光で脇の明暗を分ける"
+  },
+  {
+    "id":"I01h","scene":2,"title":"穂先同士の衝突と変形",
+    "kit":"contact・motion・proofs。籾を一つずつ剛体として解き、横からの形状変化と照合",
+    "takes":["oat10","oat11"],"frames":[538,539,540,541,542,543,544,545,[537,537,"side"],[538,538,"side"],[539,539,"side"],[540,540,"side"],[541,541,"side"],[542,542,"side"],[543,543,"side"],[544,544,"side"],[545,545,"side"]],
+    "change":"籾10,731組を検査し形状を維持。F543で枝10本が2倍超に伸び、芒の交差が残る",
+    "status":"FAIL","next":"枝長の制約と芒のしなりを同時に解く"
+  },
+  {
+    "id":"I03d","scene":2,"title":"握りの腹と軸の接触幅",
+    "kit":"motion・contact・proofs。三角面で巻き革との距離を求め、母指側と穂先側から拡大",
+    "takes":["grip03","grip04"],"frames":[639,655,685,687,688,["scene02/grip03/views/0639-thumb.png","scene02/grip04/views/0639-thumb.png","F639 親指側"],["scene02/grip03/views/0639-tip.png","scene02/grip04/views/0639-tip.png","F639 切っ先側"],["scene02/grip03/views/0685-thumb.png","scene02/grip04/views/0685-thumb.png","F685 親指側"],["scene02/grip03/views/0685-tip.png","scene02/grip04/views/0685-tip.png","F685 切っ先側"]],
+    "change":"付け根の輪状の影と圧接は改善。中指の爪の下に溝、示指先に角が残る",
+    "status":"FAIL","next":"爪床の丸みを支え、把持力を柄側へ配分する"
+  },
+  {
+    "id":"I04d","scene":2,"title":"引きと肘の反転",
+    "kit":"motion・contact・proofs。槍を保持したまま腕の二節を解き、側面から離手の浮きを読む",
+    "takes":["cast03","cast04"],"frames":[655,664,680,684,685,686,687,688,689,690,691,692,693,694,695,[685,685,"profile"],[687,687,"profile"],[688,688,"profile"],[689,689,"profile"],[690,690,"profile"]],
+    "change":"F680で後方への引きを279→355mm、離手前後の肘上昇28.44→下降4.66mm。胸の向きが変わるF675〜684で手首が固まる",
+    "status":"FAIL","next":"接地と胸の回旋に合わせ腕の引きを遅らせる"
+  },
+  {
+    "id":"I09g","scene":6,"title":"砂の踏面と二次飛砂",
+    "kit":"real・craft・grain・contact。斜光の細砂に靴底の8本の溝を圧入し、前景の砂と溝底を投影比較",
+    "takes":["sand06","sand07"],"frames":[94,128,183,360],
+    "change":"F94の中央遮蔽率44.37→23.91%。各溝の締まった底と崩れる縁を分け、粒の最初の接地点を格子の全通過区間で求めた",
+    "status":"PASS","next":"試写で砂粒の移動、ブーツと旗、固定画から記録映像への移行を確認"
+  },
+  {
+    "id":"I05j","scene":4,"title":"革装本と窓台の取り合い",
+    "kit":"craft・real・proofs。棚の段割り、実寸の背革と箔の反射、窓台の断面を照合",
+    "takes":["walnut10","walnut11"],"frames":[120,230,325,[120,120,"rose"],[120,120,"neck"],[120,120,"lamp"]],
+    "change":"列同士と窓台の交差はゼロ。箔に見える白い背を修正。0.5mmの接地帯では10列とも重心を支えられない",
+    "status":"FAIL","next":"重心直下の支持面を水平化し0.01mm以内で支えられるか検査する"
+  },
+  {
+    "id":"I06i","scene":4,"title":"窓辺の照り返しと笠の透過",
+    "kit":"real・camlike・proofs。光源の発光面をガラスから出し、反射源を別々に外した対照を撮影",
+    "takes":["night09","night10"],"frames":[120,230,325,[120,120,"rose"],[120,120,"neck"],[120,120,"lamp"]],
+    "change":"笠の縁の白飛びがF120で589→0、F325で51→0。接写で乳白の矢じりと三角の欠けが見える",
+    "status":"FAIL","next":"笠と巻き縁の三角面の折り返しを解消し、透過と反射を同一画角で照合する"
+  },
+  {
+    "id":"I08h","scene":5,"title":"翼・塔の離隔と水膜の法線",
+    "kit":"craft・contact・proofs。後退した翼端と新しい縁を実三角形で掃引し、水膜の反射源を比較",
+    "takes":["previewJet09","previewJet11"],"frames":[355,405,478,505,656,689,705,714],
+    "change":"塔と翼は0.7707m離れ、F355の青い弧が解消。F348台に爪先の測点が外皮を通過。白い帯と外炎の筋が残る",
+    "status":"FAIL","next":"接触部を実面で再計測して支持先を退避し、二次飛沫と外炎の混合を直す"
+  },
+  {
+    "id":"I11d","scene":7,"title":"中央支柱の立体鋲と巻き縁",
+    "kit":"real・craft・camlike。三角形に見えた6個の鋲を旋削面にし、枠の面取りを分離",
+    "takes":["exchange05","exchange06"],"frames":[0,1,94,115,116,156,176,179,181,182,183,184,185,190,197,204,212,219,232,304,555],
+    "change":"頭と座金が丸くなり内縁の反射を整理。F179右支柱で輝度の95–5百分位差が70から7に縮み、下端に斜めの線",
+    "status":"FAIL","next":"座金ごとに汚れを分け、支柱の反射に曲率と研磨方向を戻す"
+  },
+  {
+    "id":"I01i","scene":2,"title":"支え枝と芒の干渉、足元の植え直し",
+    "kit":"motion・contact・proofs。全ての小穂を積み直し、軸の変形を接触時刻から測り直す",
+    "takes":["oat11","oat12"],"frames":[[451,451,"frames","oat09","oat12"],538,539,540,541,542,543,544,545,[537,537,"side"],[538,538,"side"],[539,539,"side"],[540,540,"side"],[541,541,"side"],[542,542,"side"],[543,543,"side"],[544,544,"side"],[545,545,"side"]],
+    "change":"芒と籾の貫通38組が0、枝長変動0.0052mm。風の振幅が34.71→12.50pxに減り、上部259mmが一体で横滑り",
+    "status":"FAIL","next":"支持枝の長さを保ちつつ節ごとの回転と風の遅れを戻し、シルエットを回復する"
+  },
+  {
+    "id":"I02f","scene":2,"title":"上腕と革紐の追従、体側の陰影",
+    "kit":"craft・real・proofs。接写で腕の輪郭と布の継ぎ目を照合し、関節ごとに重みを再配分",
+    "takes":["sun07","sun08"],"frames":[541,600,612,624,639,649,685],
+    "change":"1,407頂点の配分を再計算。肩の黒青い色抜けが消え、脇の輝度は5.12から5.91。F639の肘に突起、F655の手首に逆向きの湾曲が残る",
+    "status":"FAIL","next":"肘の外周のみを変形後に均し、脇へ反射光を加え、手根を前腕の軸に戻す"
+  },
+  {
+    "id":"I03e","scene":2,"title":"指腹と巻き革、末節の丸み",
+    "kit":"contact・proofs・motion。掌の裏面と爪側を露光中心に加え1/8コマで追跡",
+    "takes":["grip04","grip05"],"frames":[639,655,685,687,688,["scene02/grip04/views/0639-thumb.png","scene02/grip05/views/0639-thumb.png","F639 親指側"],["scene02/grip04/views/0639-tip.png","scene02/grip05/views/0639-tip.png","F639 切っ先側"],["scene02/grip04/views/0685-thumb.png","scene02/grip05/views/0685-thumb.png","F685 親指側"],["scene02/grip04/views/0685-tip.png","scene02/grip05/views/0685-tip.png","F685 切っ先側"],["scene02/grip04/views/0687.125-palm.png","scene02/grip05/views/0687.125-palm.png","F0687.125 掌"],["scene02/grip04/views/0687.500-palm.png","scene02/grip05/views/0687.500-palm.png","F0687.500 掌"],["scene02/grip04/views/0687.875-palm.png","scene02/grip05/views/0687.875-palm.png","F0687.875 掌"],["scene02/grip04/views/0688.000-palm.png","scene02/grip05/views/0688.000-palm.png","F0688.000 掌"]],
+    "change":"末節の折れを修正。160時点と解放中の追加90時点で柄との貫通なし。指先は1/8コマごとに減速し、爪と示指根元に硬さが残る",
+    "status":"FAIL","next":"同一頂点を1/64コマで追跡し、解放の速度をつなぐ。爪の縁と示指の付け根を再調整"
+  },
+  {
+    "id":"I04e","scene":2,"title":"肘を先行させて手首を引き切る",
+    "kit":"motion・proofs・contact。肩からの相対距離と槍を放す前後の速度を側面で再測定",
+    "takes":["cast04","cast05"],"frames":[655,664,680,684,685,686,687,688,689,690,691,692,693,694,695,[685,685,"profile"],[687,687,"profile"],[688,688,"profile"],[689,689,"profile"],[690,690,"profile"],672,[680,680,"profile"]],
+    "change":"手首と肩の距離が326から354mmに伸び、上腕と前腕の角度が126.4から139.2度に開いた。F672〜678は上腕が前腕に重なり、槍の仰角変化は0.020度未満",
+    "status":"FAIL","next":"肘を外へ回して上腕を見せ、握りを中心に肩の動きに遅れて穂先を傾ける"
+  },
+  {
+    "id":"I05k","scene":4,"title":"本の背と棚板の実接地",
+    "kit":"craft・contact・real。全巻の底面を三角形で切断し、支持できる範囲と重心を照合",
+    "takes":["walnut11","walnut12"],"frames":[120,230,325,[120,120,"rose"],[120,120,"neck"],[120,120,"lamp"]],
+    "change":"10列とも浮きは0.0048mm以内、重心の余裕は最小4.61mm。机上の図面と下絵は厚みがなく、2.50mmと1.20mm浮く",
+    "status":"FAIL","next":"印刷面と筆先を変えず、紙の小口と重なる部分の支持を作る"
+  },
+  {
+    "id":"I07e","scene":4,"title":"顎を支える指と作図を補助する左手",
+    "kit":"motion・contact・proofs。顎、定規、筆跡の露出を追い、袖と手元を別角度で検算",
+    "takes":["gesture04","gesture05"],"frames":[120,230,270,290,307,312,315,318,325,350,[307,307,"side"],[312,312,"side"],[315,315,"side"],[318,318,"side"],[325,325,"side"],[307,307,"cuff"],[325,325,"cuff"],[350,350,"cuff"],[290,290,"trace"],[307,307,"trace"],[325,325,"trace"]],
+    "change":"顎への示指の隙間を約0.09mmに調整。F307の左薬指・小指が紙面近くに降り、F315で線が全幅見える。描線中の右薬指と小指は各3関節とも固定、袖の接ぎ目に三角形が残る",
+    "status":"FAIL","next":"右小指と薬指で遅れを変えて支持を受け、袖の接合端を皺に収める"
+  },
+  {
+    "id":"I11e","scene":7,"title":"鋲まわりの摩耗と窓枠の丸み",
+    "kit":"real・craft・proofs。鋲ごとに色を分け、横断面の曲がりと窓枠の端を追跡",
+    "takes":["exchange06","exchange07"],"frames":[0,1,94,115,116,156,176,179,181,182,183,184,185,190,197,204,212,219,232,304,555],
+    "change":"F179の明暗幅が7から84に戻り、下端の折れを解消。鋲に斜めの筋と黒い尾が残り、右側の照りは高さ方向に単調",
+    "status":"FAIL","next":"座面の汚れと旧塗膜の寄与を切り分け、長手方向の艶を均す"
+  },
+  {
+    "id":"I08i","scene":5,"title":"外板を避ける支持金具、散水と炎の縁",
+    "kit":"contact・motion・craft。4基の金具を毎秒960回で評価し、放水の反射と外炎のふくらみを分離",
+    "takes":["previewJet11","previewJet12"],"frames":[345,347,349,355,358,405,478,505,656,669,689,705,714],
+    "change":"可動先端と外皮の交差が解消し、F355の白い帯は131pxから8pxへ。金具を収める筒の端が閉じていて退避時に貫通、翼裏は右側が黒く沈む",
+    "status":"FAIL","next":"底のある中空の受けに交換し、実面の支持を測る。翼裏の遮熱板と煙の濃淡を見直す"
+  },
+  {
+    "id":"I01j","scene":2,"title":"風の遅れと穂の幅、圧迫後の反動",
+    "kit":"motion・contact・proofs。穂を分節し、風で揺れる軸と籾ごとの動きを追跡",
+    "takes":["oat12","oat13"],"frames":[451,538,539,540,541,542,543,544,545,[537,537,"side"],[538,538,"side"],[539,539,"side"],[540,540,"side"],[541,541,"side"],[542,542,"side"],[543,543,"side"],[544,544,"side"],[545,545,"side"]],
+    "change":"F451で幅57.29px、移動幅は12.50→34.83pxに回復。支持枝の伸縮0.0104mm以内、周囲の草と506時点で干渉なし。接触後の茎と穂首に鋭い角が残る",
+    "status":"FAIL","next":"接地高さを維持しながら、支持点に集まった曲がりを前後の節へ分ける"
+  },
+  {
+    "id":"I02g","scene":2,"title":"肘を曲げた後の皮膚と草地からの反射",
+    "kit":"craft・camlike・proofs。変形後の肘を滑らかにし、衣装と手首への漏れを別に検査",
+    "takes":["sun08","sun09"],"frames":[541,600,612,624,639,649,685,[639,639,"frames","grip05","grip06"],[655,655,"frames","grip05","grip06"],[685,685,"frames","grip05","grip06"]],
+    "change":"F655の手首の輪郭の逆行は8.76から0.15pxに改善。一方で腰に追従する反射板の光が強く、F639の脇の中央値が5.91から83.81へ上がり革の質感が消えた",
+    "status":"FAIL","next":"追従する反射板を外し、草地から戻る光を弱く広く固定する。全身動作と同じ位置で再確認する"
+  },
+  {
+    "id":"I03f","scene":2,"title":"指先に残る減速と手根の向き",
+    "kit":"motion・contact・proofs。離手を一様3次Bスプラインで補間し、同じ頂点と柄を1/64コマで追跡",
+    "takes":["grip05","grip06"],"frames":[639,655,685,687,688,["scene02/grip05/views/0639-thumb.png","scene02/grip06/views/0639-thumb.png","F639 親指側"],["scene02/grip05/views/0639-tip.png","scene02/grip06/views/0639-tip.png","F639 切っ先側"],["scene02/grip05/views/0685-thumb.png","scene02/grip06/views/0685-thumb.png","F685 親指側"],["scene02/grip05/views/0685-tip.png","scene02/grip06/views/0685-tip.png","F685 切っ先側"],["scene02/grip05/views/0687.125-palm.png","scene02/grip06/views/0687.125-palm.png","F0687.125 掌"],["scene02/grip05/views/0687.500-palm.png","scene02/grip06/views/0687.500-palm.png","F0687.500 掌"],["scene02/grip05/views/0687.875-palm.png","scene02/grip06/views/0687.875-palm.png","F0687.875 掌"],["scene02/grip05/views/0688.000-palm.png","scene02/grip06/views/0688.000-palm.png","F0688.000 掌"]],
+    "change":"1/8コマごとに指が止まる現象は解消。手首がF688とF688.125で柄から急に離れ、五指すべての対柄速度が急変。爪の暗い輪も残る",
+    "status":"FAIL","next":"離手時の手首と柄の接線を合わせ、F688.25以降まで1/64コマで検査。爪と示指根元の厚みを見直す"
+  },
+  {
+    "id":"I06j","scene":4,"title":"緑の笠と口金の断面",
+    "kit":"craft・contact・proofs。巻き縁を連続面で作り、窓の映り込みと乳白色の光を個別に測光",
+    "takes":["night10","night11"],"frames":[120,230,325,[120,120,"rose"],[120,120,"neck"],[120,120,"lamp"]],
+    "change":"笠の三角面158628に折り返しと欠けなし。乳白層の光で右側の表示光は0.116から0.238に上昇。引き鎖の各玉のつなぎが一体に見える",
+    "status":"FAIL","next":"鎖の玉に開口と内部を作り、連結軸を独立させる"
+  },
+  {
+    "id":"I11f","scene":7,"title":"旋削した座金と支柱の研磨目",
+    "kit":"craft・camlike・proofs。金面の手渡しを保ち、座金の斜めの照りを地金の色と法線に分けて3条件で追跡",
+    "takes":["exchange07","exchange08"],"frames":[0,1,94,115,116,156,176,179,181,182,183,184,185,190,197,204,212,219,232,304,555],
+    "change":"左下の座金はF156の明度残差が15.42から4.88へ下がった。右支柱にも明暗の幅が出た。F179〜197の左下には三角面の境に沿う暗い筋が残る",
+    "status":"FAIL","next":"座金の外周まで下地の法線が連続するよう、三角形の重心で決めていた範囲を直す"
+  },
+  {
+    "id":"I01k","scene":2,"title":"圧力を受けた茎の曲線と穂首のしなり",
+    "kit":"motion・contact・proofs。支点の前後に曲げを分散し、足の下と側面から荷重後の曲率を比較",
+    "takes":["oat13","oat14"],"frames":[391,397,421,437,451,470,498,522,536,538,539,540,541,542,543,544,545,[537,537,"side"],[538,538,"side"],[539,539,"side"],[540,540,"side"],[541,541,"side"],[542,542,"side"],[543,543,"side"],[544,544,"side"],[545,545,"side"]],
+    "change":"F544の曲率ピークは28.53から9.91/mへ下がり、茎の鋭角が消えた。周囲506時点で交差なし。F451と544の右手前の草が平たい帯になり、F536の奥で葉先が孤立する",
+    "status":"FAIL","next":"葉の上と裏、枯れ具合で光を変える。山に重なる葉が根元までつながっているか検証する"
+  },
+  {
+    "id":"I05l","scene":4,"title":"図面と下絵を支える台紙と小口",
+    "kit":"craft・contact・proofs。描く面を保ち、用紙ごとに積層と切り欠きを設けて机との接地と筆記面を照合",
+    "takes":["walnut12","walnut13"],"frames":[120,230,325,[120,120,"rose"],[120,120,"neck"],[120,120,"lamp"]],
+    "change":"浮いていた2.50mmと1.20mmが紙束と台紙の厚みになり、上下6面の隙間が0になった。接触影が小口の下に落ち、木目と道具、本の接地も保たれた",
+    "status":"PASS","next":"照明と演技の統合後に、手元が紙端を横切る際の影を動画で確認する"
+  },
+  {
+    "id":"I07f","scene":4,"title":"袖の折り返しと右薬指、小指の支点",
+    "kit":"motion・contact・proofs。筆記中の指を関節ごとに時間差で動かし、照明と台紙を固定した対照も撮影",
+    "takes":["gesture05","gesture06"],"frames":[120,230,270,290,307,312,315,318,325,350,[307,307,"side"],[312,312,"side"],[315,315,"side"],[318,318,"side"],[325,325,"side"],[307,307,"cuff"],[325,325,"cuff"],[350,350,"cuff"],[290,290,"trace"],[307,307,"trace"],[325,325,"trace"],360,365,[120,120,"frames","gesture05R","gesture06"],[280,280,"frames","gesture05R","gesture06"],[285,285,"frames","gesture05R","gesture06"],[286,286,"frames","gesture05R","gesture06"],[287,287,"frames","gesture05R","gesture06"],[290,290,"frames","gesture05R","gesture06"],[325,325,"frames","gesture05R","gesture06"],[280,280,"side","gesture05R","gesture06"],[285,285,"side","gesture05R","gesture06"],[286,286,"side","gesture05R","gesture06"],[287,287,"side","gesture05R","gesture06"],[290,290,"side","gesture05R","gesture06"]],
+    "change":"右薬指と小指に遅れが生じ、F325の袖の突起は解消。離紙時に芯と小指が同時に浮き、線の端が角張る。F130〜138では頭と両肩が約7.8mm一緒に上がる",
+    "status":"FAIL","next":"筆圧の抜けを始点と終点に作り、小指で一瞬支える。首と肩の追従に時間差を出す"
+  },
+  {
+    "id":"I08j","scene":5,"title":"中空の支持筒と翼の遮熱板、蒸気の厚み",
+    "kit":"craft・contact・motion・proofs。筒の内側を造形し、退避の実面と反射の投影、渦の粗密、噴射後の飛沫を検査",
+    "takes":["previewJet12","previewJet14"],"frames":[345,346,347,348,349,350,355,358,405,478,505,656,669,689,705,714],
+    "change":"4本の筒で425時点の干渉なし。取付端のF348の輝度が157から111、F505の右翼裏は8から31に改善。飛行中の散水に現在の圧力を再適用したためF405で262粒の速度の向きが露光と逆転",
+    "status":"FAIL","next":"初速と粒径は放出時の圧力で決め、空中の押しは別に積分して実際の露光位置と照合する"
+  },
+  {
+    "id":"I11g","scene":7,"title":"鋲の下の三角面と中央の縦溝",
+    "kit":"craft・camlike・proofs。画素の投影から面を特定し、左下の法線だけを研磨する対照と左右の打ち出しを比較",
+    "takes":["exchange08","exchange09"],"frames":[0,1,94,115,116,156,176,179,180,181,182,183,184,185,190,197,204,212,219,232,304,555,[156,156,"frames","exchange08","flatSeat"],[179,179,"frames","exchange08","flatSeat"],[184,184,"frames","exchange08","flatSeat"],[197,197,"frames","exchange08","flatSeat"]],
+    "change":"左下の暗い尾の原因が三角面の境と分かった。左だけの対照で解消したが、左右の座面に同じ補正を入れると中央溝の最暗部がF179で40から110へ明るくなり溝が途切れた",
+    "status":"FAIL","next":"中央の縦溝と右支柱を保ち、左下の三角面の接線だけを補正する"
+  },
+  {
+    "id":"I02h","scene":2,"title":"草地からの反射と上腕の縫い目",
+    "kit":"craft・camlike・contact。照明の比較は統合版の同一画角を固定し、旧追走の画角との違いも別組で提示",
+    "takes":["grip06","grip07"],"frames":[639,654,655,656,685,687,688,[541,541,"frames","sun09","grip07"],[600,600,"frames","sun09","grip07"],[612,612,"frames","sun09","grip07"],[624,624,"frames","sun09","grip07"],[639,639,"frames","sun09","grip07"],[649,649,"frames","sun09","grip07"],[685,685,"frames","sun09","grip07"]],
+    "change":"F639、655の投げ手が自然な明るさに戻り、肌と革を分けて追える。上腕の局所交差も解消。F654〜656の先行者の腰革が薄く、マンモスの耳側の毛の厚みが読みにくい",
+    "status":"FAIL","next":"腰革に厚みと反りをつけ、耳際の短い毛に逆光の差を付ける。主役の毛皮の投影を広い範囲で検査する"
+  },
+  {
+    "id":"I03g","scene":2,"title":"示指根元の曲面と手首の接線",
+    "kit":"craft・motion・contact。爪の巻き込みと示指根元を造形し、手首と柄を別々に1/64コマで測定",
+    "takes":["grip06","grip07"],"frames":[639,655,685,687,688,["scene02/grip06/views/0639-thumb.png","scene02/grip07/views/0639-thumb.png","F639 親指側"],["scene02/grip06/views/0639-tip.png","scene02/grip07/views/0639-tip.png","F639 切っ先側"],["scene02/grip06/views/0685-thumb.png","scene02/grip07/views/0685-thumb.png","F685 親指側"],["scene02/grip06/views/0685-tip.png","scene02/grip07/views/0685-tip.png","F685 切っ先側"],["scene02/grip06/views/0687.125-palm.png","scene02/grip07/views/0687.125-palm.png","F0687.125 掌"],["scene02/grip06/views/0687.500-palm.png","scene02/grip07/views/0687.500-palm.png","F0687.500 掌"],["scene02/grip06/views/0687.875-palm.png","scene02/grip07/views/0687.875-palm.png","F0687.875 掌"],["scene02/grip06/views/0688.000-palm.png","scene02/grip07/views/0688.000-palm.png","F0688.000 掌"]],
+    "change":"F688と688.125の対柄速度段差を抑えた。示指根元の折れ角は17.42→7.72度。F687.375から指が離れ、掌だけで柄を固定したまま約5.5m/s加速する。母指の爪の先が淡い",
+    "status":"FAIL","next":"加速の最後まで示指と母指で押し、柄から離れる間隔を改める。母指の爪先と側縁を分ける"
+  },
+  {
+    "id":"I04f","scene":2,"title":"投擲前の胸のひねりと右肘の先行",
+    "kit":"nanolize Blender の動きの弧、節ごとの遅れと多視点比較",
+    "takes":["cast05","cast06"],"frames":[655,664,672,675,676,677,678,679,680,681,682,683,684,685,686,687,688,689,690,691,692,693,694,695,[675,675,"profile"],[678,678,"profile"],[680,680,"profile"],[682,682,"profile"],[684,684,"profile"],[685,685,"profile"],[687,687,"profile"],[688,688,"profile"],[689,689,"profile"],[690,690,"profile"],[691,691,"profile"]],
+    "change":"F672〜678の上腕の見え幅を16→33px、肘の投影差を0.07→20.88pxに拡大。持ち替え端の速度の跳びを3.598→0.049m/sへ軽減した。",
+    "status":"FAIL","next":"離手時の手首が肘に68.7mm遅れる。左膝の沈みを抑えて肩を引き、肘の加速を早める。"
+  },
+  {
+    "id":"I06k","scene":4,"title":"真鍮の引き鎖に中空の玉と連結軸を組む",
+    "kit":"nanolize Blender の実寸加工・映り込みの分離・マクロでの形状確認",
+    "takes":["night11","night12"],"frames":[120,230,325,[120,120,"rose"],[120,120,"neck"],[120,120,"lamp"]],
+    "change":"41玉に受け穴と頭付きの連結軸を付け、接写y310で軸の幅を7.121→2.023pxに変更。玉底の二重反射が細い陰に変化した。",
+    "status":"PASS","next":"本番では手と髪の輪郭、月光と局所光の移り方を確認する。"
+  },
+  {
+    "id":"I01l","scene":2,"title":"葉の縁の透過光と奥の穂の分岐を作り直す",
+    "kit":"nanolize Blender の葉の透過と表面の粗さ、実寸の断面、画素ごとの遮蔽と多視点での検査",
+    "takes":["oat14","oat15"],"frames":[391,397,421,437,451,470,498,522,536,538,539,540,541,542,543,544,545,[537,537,"side"],[538,538,"side"],[539,539,"side"],[540,540,"side"],[541,541,"side"],[542,542,"side"],[543,543,"side"],[544,544,"side"],[545,545,"side"]],
+    "change":"510株5,608枚で乾き・厚み・色素に応じて透過と反射を変更。F536で奥の枝と茎の隙間は最大4.461→0.00133mm。",
+    "status":"FAIL","next":"F451・498の主穂右下に黄土色の平たい葉の帯が残る。合焦する全域で葉の物性と法線を揃える。"
+  },
+  {
+    "id":"I11h","scene":7,"title":"中央窓の柱の目地を保ち鋲の外周を研ぐ",
+    "kit":"nanolize Blender の接写での法線・反射分離、視線から投影面を逆算して照合",
+    "takes":["exchange09","exchange10"],"frames":[156,179,180,184,197,204,0,1,94,115,116,176,181,182,183,185,190,212,219,232,304,555],
+    "change":"研磨面の法線を左下の共有辺だけに限定。F179の溝の最小明度は114→43、F156は127→61。左右に並んだ角張った影を縮小。",
+    "status":"FAIL","next":"左鋲の真下に小さいV形の陰が残る。素地の色と粗さ、白色灯の丸みと台座を改善する。"
+  },
+  {
+    "id":"I07g","scene":4,"title":"顎を上げる目線、鉛筆の離れと止めた線の先",
+    "kit":"nanolize Blender の先行動作と末端の追従、接触と手元の固定別角度",
+    "takes":["gesture06R","gesture07"],"frames":[130,134,138,144,150,307,308,309,310,311,312,313,314,315,325,[130,130,"profile"],[134,134,"profile"],[138,138,"profile"],[144,144,"profile"],[150,150,"profile"],[130,130,"regard"],[134,134,"regard"],[138,138,"regard"],[144,144,"regard"],[150,150,"regard"],[307,307,"lift"],[308,308,"lift"],[309,309,"lift"],[310,310,"lift"],[311,311,"lift"],[312,312,"lift"],[313,313,"lift"],[314,314,"lift"],[315,315,"lift"],[305,305,"finish"],[307,307,"finish"],[312,312,"finish"],[315,315,"finish"],[325,325,"finish"],[325,325,"trace"],[325,325,"cuff"],[17,17,"frames","gesture06","gesture07"],[110,110,"frames","gesture06","gesture07"],[120,120,"frames","gesture06","gesture07"],[136,136,"frames","gesture06","gesture07"],[137,137,"frames","gesture06","gesture07"],[230,230,"frames","gesture06","gesture07"],[270,270,"frames","gesture06","gesture07"],[285,285,"frames","gesture06","gesture07"],[290,290,"frames","gesture06","gesture07"],[318,318,"frames","gesture06","gesture07"],[350,350,"frames","gesture06","gesture07"],[360,360,"frames","gesture06","gesture07"],[365,365,"frames","gesture06","gesture07"]],
+    "change":"線の中央1.05mmから抜きの先端0.247mmへ細めた。芯と小指の離れは分かれ、首の回転も先行した。1,968時点の接触検査と54組の画像で比較。",
+    "status":"FAIL","next":"頭と肩の上昇半量の差は0.26コマ。視線を月から紙へ移す追従と定規側の指の緩みを作る。"
+  },
+  {
+    "id":"I08k","scene":5,"title":"飛沫の放出時の圧力と排炎の押しを積分",
+    "kit":"nanolize Blender の実寸弾道とシャッター中の速度検証、同じ種とカメラの対照撮影",
+    "takes":["previewJet14","previewJet15R"],"frames":[405,344,345,348,355,358,478,505,689,714],
+    "change":"放出時点の噴射圧と飛行中の外力を別々に解いた。F405で一次飛沫6,491粒中、位置と速度の鉛直方向が逆のものは262→0。20コマで550,255粒の露光入力が計算と一致。",
+    "status":"FAIL","next":"F405で支持腕の内部に中心がある一次飛沫51粒を検出。最初の金属面との接触で弾道を打ち切り、再出現も検査する。"
+  },
+  {
+    "id":"I01m","scene":2,"title":"逆光で重なる穂と草の密度をそろえる",
+    "kit":"nanolize Blender の焦点面の密度、逆光と地面の接触を本画角と検査側面で比較",
+    "takes":["oat15","oat16"],"frames":[391,397,421,437,451,470,498,522,536,538,539,540,541,542,543,544,545,[537,537,"side"],[538,538,"side"],[539,539,"side"],[540,540,"side"],[541,541,"side"],[542,542,"side"],[543,543,"side"],[544,544,"side"],[545,545,"side"]],
+    "change":"刈り残しのような帯を生んだ奥行き別の間引きを改め、59,230本の草に同じ風と接触計算を適用。F451・498で主穂右下の平たい帯と山際の浮きが消えた。",
+    "status":"PASS","next":"全長では初めの5拍を、音入れ後に足音と縦振動の同期を確認する。"
+  },
+  {
+    "id":"I02i","scene":2,"title":"把持した革の折り返しと耳の冬毛、遊脚の補間",
+    "kit":"nanolize Blender の逆光リムと厚み、露光内の動きと遮蔽を同じ光源で検証",
+    "takes":["grip07","cast07"],"frames":[541,600,612,624,639,649,654,655,656,685,687,688],
+    "change":"折り返しの厚みを9.86→12.02mmにして斜めの溝を解消。耳に7,662本を加え、先行者の右腿の補間で1/1024コマ当たりの飛びを1.49→0.02pxに抑えた。",
+    "status":"FAIL","next":"F612・639・655で耳が滑らかな塊に見える。長さ・傾きの異なる束で縁を崩し、腰革の先端を腿に沿わせる。"
+  },
+  {
+    "id":"I03h","scene":2,"title":"投げ切る直前まで示指と母指の腹で挟む",
+    "kit":"nanolize Blender の握りの接地検証。手のひら側と軸の両端からの接写を併用",
+    "takes":["grip07","cast07"],"frames":[639,655,685,687,688,["scene02/grip07/views/0639-thumb.png","scene02/cast07/views/0639-thumb.png","F639 親指側"],["scene02/grip07/views/0639-tip.png","scene02/cast07/views/0639-tip.png","F639 切っ先側"],["scene02/grip07/views/0685-thumb.png","scene02/cast07/views/0685-thumb.png","F685 親指側"],["scene02/grip07/views/0685-tip.png","scene02/cast07/views/0685-tip.png","F685 切っ先側"],["scene02/grip07/views/0687.125-palm.png","scene02/cast07/views/0687.125-palm.png","F0687.125 掌"],["scene02/grip07/views/0687.500-palm.png","scene02/cast07/views/0687.500-palm.png","F0687.500 掌"],["scene02/grip07/views/0687.875-palm.png","scene02/cast07/views/0687.875-palm.png","F0687.875 掌"],["scene02/grip07/views/0688.000-palm.png","scene02/cast07/views/0688.000-palm.png","F0688.000 掌"]],
+    "change":"示指がほどける角度と柄を離れる距離を分けた。離手時の対向角は172.57°、柄の0.5mm以内に示指29.69mm²と母指41.2mm²が残る。母指の爪先に光を戻した。",
+    "status":"FAIL","next":"握りを開くと示指の同じ爪の面積が81.99→122.61mm²に増える。爪を末節と一体にして動かす。"
+  },
+  {
+    "id":"I04g","scene":2,"title":"踏み込む左足で重心を受け、鎖骨から前へ振る",
+    "kit":"nanolize の運動の重さと時間差、Blenderの実寸リグの側面と本画角を実写と照合",
+    "takes":["cast06","cast07"],"frames":[655,664,672,675,676,677,678,679,680,681,682,683,684,685,686,687,688,689,690,691,692,693,694,695,[675,675,"profile"],[678,678,"profile"],[680,680,"profile"],[682,682,"profile"],[684,684,"profile"],[685,685,"profile"],[687,687,"profile"],[688,688,"profile"],[689,689,"profile"],[690,690,"profile"],[691,691,"profile"]],
+    "change":"左すねの前傾を48.2→20.2°に減らし、肘が手首より35.9ms先に速度の頂点を迎えるようにした。離手で手首と肘の投影の横方向の差は−4.9→−0.5px。",
+    "status":"FAIL","next":"手首が離手時にまだ肘より52.8mm後ろ。柄と手を一緒に前へ送り、投げ終わる前に腕を伸ばす。"
+  },
+  {
+    "id":"I11i","scene":7,"title":"船外の鋲を旋削し、白色灯と計器周りを組み直す",
+    "kit":"nanolize Blender の曲率、細い縁の反射、隣り合う素材の接触と発光タイミングを実寸比較",
+    "takes":["exchange10","exchange11"],"frames":[156,179,180,184,197,204,0,1,94,115,116,176,181,182,183,185,190,212,219,232,304,555,[205,205,"frames","v5","exchange11"],[206,206,"frames","v5","exchange11"],[207,207,"frames","v5","exchange11"],[208,208,"frames","v5","exchange11"],[209,209,"frames","v5","exchange11"],[210,210,"frames","v5","exchange11"],[211,211,"frames","v5","exchange11"]],
+    "change":"輪郭12分割の灯体を周囲128分割の乳白カバーと押さえ輪にした。窓周囲も外周9本を含む15本の鋲に組み直した。F179の反射奥の明暗幅は10.72→36.01。F205〜211はv5原板と比較。",
+    "status":"FAIL","next":"点灯ピークで白飛びし、F184〜190で左下の座金直下に三角形の影が残る。発光面の透過と、鋲・座面・受ける光を個別に検査する。"
+  },
+  {
+    "id":"I07h","scene":4,"title":"月から紙へ眼球を送り、首の動きに肩を遅らせる",
+    "kit":"nanolize の目線、芝居の時間差、道具と手の接地を同じレンズと別角度の接写で検査",
+    "takes":["gesture07","gesture08"],"frames":[[17,17,"frames"],[110,110,"frames"],[120,120,"frames"],[130,130,"frames"],[134,134,"frames"],[136,136,"frames"],[137,137,"frames"],[138,138,"frames"],[144,144,"frames"],[150,150,"frames"],[230,230,"frames"],[270,270,"frames"],[285,285,"frames"],[290,290,"frames"],[307,307,"frames"],[309,309,"frames"],[311,311,"frames"],[313,313,"frames"],[315,315,"frames"],[318,318,"frames"],[325,325,"frames"],[350,350,"frames"],[365,365,"frames"],[130,130,"profile"],[134,134,"profile"],[138,138,"profile"],[144,144,"profile"],[150,150,"profile"],[130,130,"regard"],[134,134,"regard"],[138,138,"regard"],[144,144,"regard"],[150,150,"regard"],[307,307,"lift"],[310,310,"lift"],[312,312,"lift"],[315,315,"lift"],[325,325,"trace"],[325,325,"cuff"],[132,132,"frames","gesture07R","gesture08"],[140,140,"frames","gesture07R","gesture08"],[146,146,"frames","gesture07R","gesture08"],[156,156,"frames","gesture07R","gesture08"],[165,165,"frames","gesture07R","gesture08"],[140,140,"regard","gesture07R","gesture08"],[156,156,"regard","gesture07R","gesture08"],[165,165,"regard","gesture07R","gesture08"],[270,270,"anchor","gesture07R","gesture08"],[290,290,"anchor","gesture07R","gesture08"],[307,307,"anchor","gesture07R","gesture08"],[315,315,"anchor","gesture07R","gesture08"],[325,325,"anchor","gesture07R","gesture08"],[350,350,"anchor","gesture07R","gesture08"]],
+    "change":"首の運動を分離。頭から肩までの上昇の時間差は0.26→2.00コマ。F138で手前の虹彩を眼裂の中で右9.49px、下3.05px移した。中指と親指の抜重を1.84コマずらした。",
+    "status":"FAIL","next":"F150で顎と左親指の輪郭が2.24pxまで再接近。左手を早く下ろし、F315〜325で示指を支点に手首も返す。"
+  },
+  {
+    "id":"I08l","scene":5,"title":"噴流が支持腕に達する最初の時刻を求め、露光中に接触した水滴を止める",
+    "kit":"nanolize Blender の実寸衝突、モーションブラーと粒の一生を照合。交差点の指摘を元の弾道に戻して再検査",
+    "takes":["previewJet15R","previewJet16"],"frames":[405,355,345,348,358,403,404,406,407,111,219,344,460,478,505,656,689,714],
+    "change":"4本の支持腕20部品に対し、一次6,880軌道と床へ向かう746軌道に吸収を設定した。指摘420点の貫通と同じ周期内での再出現は0。新撮影の水滴入力も全数照合した。",
+    "status":"FAIL","next":"F405で一次飛沫20,076粒のうち48粒が発射塔を貫通。腕に限った計算を改め、固定設備と機体を含む最初の接触を調べる。"
+  },
+  {
+    "id":"I02j","scene":2,"title":"風を受ける耳と走者の腰革",
+    "kit":"nanolize Blender の毛の密度と逆光、脚と革の重なりを実寸・同露光で確認",
+    "takes":["cast07","cast08"],"frames":[541,600,612,624,639,649,654,655,656,[657,657,"frames","v5p","cast08"],[658,658,"frames","v5p","cast08"],[662,662,"frames","v5p","cast08"],685,687,688],
+    "change":"足首を横切る明線3本を消し、腿が腰革の先を最大20.82mm押し出す動きを加えた。耳の毛251本を4房に分けると、逆光で爪に似た輪郭が残った。",
+    "status":"FAIL","next":"房の数、幅、流れる方向と毛先の長さをばらす。"
+  },
+  {
+    "id":"I04h","scene":2,"title":"肘を先に運び、離手までに手を追い越させる",
+    "kit":"nanolize の動作の予備、追従と慣性。側面と本画角の露光、3Dでの関節速度を照合",
+    "takes":["cast07","cast08"],"frames":[655,664,672,675,676,677,678,679,680,681,682,683,684,685,686,687,688,689,690,691,692,693,694,695,[675,675,"profile"],[678,678,"profile"],[680,680,"profile"],[682,682,"profile"],[684,684,"profile"],[685,685,"profile"],[687,687,"profile"],[688,688,"profile"],[689,689,"profile"],[690,690,"profile"],[691,691,"profile"]],
+    "change":"離手時の手首が肘の52.78mm後ろから54.24mm前へ出た。前脚を維持し、左袖の交差も修正。肘内角が167.6→136.7→154.4°と折り返した。",
+    "status":"FAIL","next":"離手後に腕を一度で振り抜き、手首の急減速と肘の反転を抑える。"
+  },
+  {
+    "id":"I03i","scene":2,"title":"握りから抜ける爪を末節と一緒に回す",
+    "kit":"nanolize Blender の実寸接触と手の予備動作を、軸端・手のひら・全景で照合",
+    "takes":["cast07","cast08"],"frames":[639,655,685,687,688,["scene02/cast07/views/0639-thumb.png","scene02/cast08/views/0639-thumb.png","F639 親指側"],["scene02/cast07/views/0639-tip.png","scene02/cast08/views/0639-tip.png","F639 切っ先側"],["scene02/cast07/views/0685-thumb.png","scene02/cast08/views/0685-thumb.png","F685 親指側"],["scene02/cast07/views/0685-tip.png","scene02/cast08/views/0685-tip.png","F685 切っ先側"],["scene02/cast07/views/0687.125-palm.png","scene02/cast08/views/0687.125-palm.png","F0687.125 掌"],["scene02/cast07/views/0687.500-palm.png","scene02/cast08/views/0687.500-palm.png","F0687.500 掌"],["scene02/cast07/views/0687.875-palm.png","scene02/cast08/views/0687.875-palm.png","F0687.875 掌"],["scene02/cast07/views/0688.000-palm.png","scene02/cast08/views/0688.000-palm.png","F0688.000 掌"]],
+    "change":"示指爪の面積は離手まで81.99→122.61から81.99→81.99mm²へ。親指との対向168.21°。離手後の同じ指腹の面は約3.3倍まで伸びた。",
+    "status":"FAIL","next":"爪と指腹を同じ末節で運び、軸を押す部分にだけ局所変形を残す。"
+  },
+  {
+    "id":"I07i","scene":4,"title":"思案から手を下ろし、指を残して尺を送る",
+    "kit":"nanolize の演技の間、接触、手と小道具の役割。別角度も含む37組を照合",
+    "takes":["gesture08","gesture09"],"frames":[120,130,134,136,137,138,144,146,150,156,165,230,270,290,307,311,315,318,325,350,365,[134,134,"regard"],[138,138,"regard"],[144,144,"regard"],[150,150,"regard"],[156,156,"regard"],[165,165,"regard"],[270,270,"anchor"],[290,290,"anchor"],[307,307,"anchor"],[315,315,"anchor"],[325,325,"anchor"],[350,350,"anchor"],[307,307,"lift"],[312,312,"lift"],[315,315,"lift"],[325,325,"cuff"]],
+    "change":"F150の顎と指のすき間が2.24→24.84px。F156も25.5px以上。尺を送る左手首を0.055→1.744°に、示指第二関節を0.76→8.76°に。前腕の反転は見えない。",
+    "status":"FAIL","next":"動きは保ち、左の爪床と指の多角形状に見える溝を直す。"
+  },
+  {
+    "id":"I08m","scene":5,"title":"塔の鉄骨と配管の内側を通る飛沫を止める",
+    "kit":"nanolize Blender の実寸尺度とモーションブラー。露光中の水滴を半径のある軌跡として検査",
+    "takes":["previewJet16","previewJet17"],"frames":[111,219,345,348,355,403,404,405,406,407,478,505,656,689,714],
+    "change":"支持腕に加えて187部品と照合。鋼材を抜ける48粒と支持腕の420点が消え、12コマ242,396粒は描画と計算が一致。",
+    "status":"FAIL","next":"F478、505で薄い渦と奥の陰影が平板に重なる。水蒸気を奥行きごとに分ける。"
+  },
+  {
+    "id":"I02k","scene":2,"title":"耳の縁で冬毛が途切れるよう毛束をほぐす",
+    "kit":"nanolize Blender の逆光下の輪郭・毛先の密度と圧縮、付け根から先端への動きを同露光で照合",
+    "takes":["cast08","mane09"],"frames":[541,600,612,624,639,649,654,655,656,657,658,662,685,687,688],
+    "change":"耳の太い4房を8か所の短い毛束に分散。F655で耳の輪郭の急な戻りが13→1pxに減り、足首を横切る線はなく、腰革は腿について動く。",
+    "status":"PASS","next":"本番の逆光、走者の腕と腰革、肩越しでの滑りを等速でも確認。"
+  },
+  {
+    "id":"I11j","scene":7,"title":"外板になじむ座金と白色灯のレンズ",
+    "kit":"nanolize Blender の反射とハイライトの保護。鋲の影と鋲自体を外す対照撮影で原因を分離",
+    "takes":["exchange11","exchange12"],"frames":[179,190,184,197,208,156,181,204,212,219,205,206,207,209,210,211,0,1,94,115,116,176,180,182,183,185,232,304,555,[253,253,"frames","v5","exchange12"],[298,298,"frames","v5","exchange12"],[489,489,"frames","v5","exchange12"],[530,530,"frames","v5","exchange12"]],
+    "change":"F184の座金下の三角形の落差が25.1→−2.2に。F208の発光面で全チャンネルが白い画素は389→0。星空に接する火星の原画で均一な白帯が残る。",
+    "status":"FAIL","next":"新しい船体の原画を薄い火星大気の光学処理と合わせ、上辺と右縁を再審査。"
+  },
+  {
+    "id":"I11k","scene":7,"title":"新撮した船体と火星の大気を合わせる",
+    "kit":"nanolize lensfilm の露出と色の保護。球の接線と実カメラを照合して船の原画に薄い大気を合成",
+    "takes":["exchange12","mars13"],"frames":[["scene07/exchange12/frames/0001.png","master_tests/mars13/0001.png","S7 F1"],["scene07/exchange12/frames/0094.png","master_tests/mars13/0094.png","S7 F94"],["scene07/exchange12/frames/0115.png","master_tests/mars13/0115.png","S7 F115"],["scene07/exchange12/frames/0116.png","master_tests/mars13/0116.png","S7 F116"],["scene07/exchange12/frames/0156.png","master_tests/mars13/0156.png","S7 F156"],["scene07/exchange12/frames/0176.png","master_tests/mars13/0176.png","S7 F176"],["scene07/exchange12/frames/0179.png","master_tests/mars13/0179.png","S7 F179"],["scene07/exchange12/frames/0180.png","master_tests/mars13/0180.png","S7 F180"],["scene07/exchange12/frames/0181.png","master_tests/mars13/0181.png","S7 F181"],["scene07/exchange12/frames/0182.png","master_tests/mars13/0182.png","S7 F182"],["scene07/exchange12/frames/0183.png","master_tests/mars13/0183.png","S7 F183"],["scene07/exchange12/frames/0184.png","master_tests/mars13/0184.png","S7 F184"],["scene07/exchange12/frames/0185.png","master_tests/mars13/0185.png","S7 F185"],["scene07/exchange12/frames/0190.png","master_tests/mars13/0190.png","S7 F190"],["scene07/exchange12/frames/0197.png","master_tests/mars13/0197.png","S7 F197"],["scene07/exchange12/frames/0204.png","master_tests/mars13/0204.png","S7 F204"],["scene07/exchange12/frames/0205.png","master_tests/mars13/0205.png","S7 F205"],["scene07/exchange12/frames/0206.png","master_tests/mars13/0206.png","S7 F206"],["scene07/exchange12/frames/0207.png","master_tests/mars13/0207.png","S7 F207"],["scene07/exchange12/frames/0208.png","master_tests/mars13/0208.png","S7 F208"],["scene07/exchange12/frames/0209.png","master_tests/mars13/0209.png","S7 F209"],["scene07/exchange12/frames/0210.png","master_tests/mars13/0210.png","S7 F210"],["scene07/exchange12/frames/0211.png","master_tests/mars13/0211.png","S7 F211"],["scene07/exchange12/frames/0212.png","master_tests/mars13/0212.png","S7 F212"],["scene07/exchange12/frames/0219.png","master_tests/mars13/0219.png","S7 F219"],["scene07/exchange12/frames/0232.png","master_tests/mars13/0232.png","S7 F232"],["scene07/exchange12/frames/0253.png","master_tests/mars13/0253.png","S7 F253"],["scene07/exchange12/frames/0298.png","master_tests/mars13/0298.png","S7 F298"],["scene07/exchange12/frames/0304.png","master_tests/mars13/0304.png","S7 F304"],["scene07/exchange12/frames/0489.png","master_tests/mars13/0489.png","S7 F489"],["scene07/exchange12/frames/0530.png","master_tests/mars13/0530.png","S7 F530"],["scene07/exchange12/frames/0555.png","master_tests/mars13/0555.png","S7 F555"]],
+    "change":"上端の白い段を緩和し、F489の明るさが188→158と落ちる一段を171、170、163、157、153、148、146に分散。昼夜の境目では外気と地表の間に暗い線が残る。",
+    "status":"FAIL","next":"光が差す側の減光に加え、昼夜境界での砂塵の散乱を扱う。"
+  },
+  {
+    "id":"I07j","scene":4,"title":"両手の爪を爪床と縁に分け、指節の凹凸を作り直す",
+    "kit":"nanolize Blender の材質境界と粗さ。照明と骨を固定して指の同一範囲で比較",
+    "takes":["gesture09","gesture10"],"frames":[120,136,137,138,150,165,230,270,290,307,311,315,318,325,350,[138,138,"regard"],[150,150,"regard"],[270,270,"anchor"],[290,290,"anchor"],[307,307,"anchor"],[315,315,"anchor"],[325,325,"anchor"],[307,307,"lift"],[315,315,"lift"],[325,325,"cuff"]],
+    "change":"F270の左中指で爪と肌の明度差8.45→2.81。F290の示指の高周波成分の標準偏差5.79→1.08と溝が弱まる一方、左親指の爪先が折れて見える。",
+    "status":"FAIL","next":"親指の先端の白い縁を連続させ、右中指の横を切る直線状の境界をなじませる。"
+  },
+  {
+    "id":"I11l","scene":7,"title":"地表光を使い、昼夜境界の黒い線を薄くする",
+    "kit":"nanolize lensfilm の暗部保護とハイライトの階調。火星を横切る法線に沿った断面で照合",
+    "takes":["mars13","mars15"],"frames":[["master_tests/mars13/0489.png","master_tests/mars15/0489.png","S7 F489"],["master_tests/mars13/0530.png","master_tests/mars15/0530.png","S7 F530"],["master_tests/mars13/0555.png","master_tests/mars15/0555.png","S7 F555"]],
+    "change":"斜めの左上F489 y118で、暗い谷の表示輝度が44→71。F530の右下も解消したが、星のそばの暗い部分に1pxで25→51へ跳ぶ箇所が残った。",
+    "status":"FAIL","next":"画素の明るさによる切替をやめ、外気に沿う光路と接線直下の色を連続に推定する。"
+  },
+  {
+    "id":"I08n","scene":5,"title":"手前の水蒸気と奥の排煙を深さと速度で分ける",
+    "kit":"nanolize Blender の体積光、逆光、運動の重さ。流体格子の実測と同露光、隣接時刻で比較",
+    "takes":["previewJet17","previewJet18"],"frames":[345,355,405,478,505,656,689],
+    "change":"右側300×90画素の中程度の明暗差の標準偏差がF478で2.92→8.83、F505で2.70→6.60。濃い核と手前の渦が異なる速さで流れ、機体下端から塔の標識灯まで11.436秒を維持。",
+    "status":"PASS","next":"全尺で煙の濃度、噴射の芯と揺らぎ、チルトの速度を見直す。"
+  },
+  {
+    "id":"I11m","scene":7,"title":"火星の夕暮れの縁を、外気を通る距離から求める",
+    "kit":"nanolize lensfilm の光学合成と暗部保護。接線での断面、星の光、昼夜と暗転の連続性を個別確認",
+    "takes":["mars15","mars17"],"frames":[["master_tests/mars15/0489.png","master_tests/mars17/0489.png","S7 F489"],["master_tests/mars15/0530.png","master_tests/mars17/0530.png","S7 F530"],["master_tests/mars15/0555.png","master_tests/mars17/0555.png","S7 F555"]],
+    "change":"接線に沿った大気の光路長を使い、地表のすぐ内側の照度を投影。星の脇で1pxの輝度差がF489で22→1、F530で26→1。残り29組の船体や題字は同一。",
+    "status":"PASS","next":"全編の接続と暗転までの星・題字の見え方を確認する。"
+  },
+  {
+    "id":"I04i","scene":2,"title":"前脚を支点に腕を一度で振り抜く",
+    "kit":"nanolize Blender の速度曲線と実寸カメラ。全景と側面、肩・肘・手首の回転を同じ露光で照合",
+    "takes":["cast08","cast09"],"frames":[655,664,672,675,676,677,678,679,680,681,682,683,684,685,686,687,688,689,690,691,692,693,694,695,[675,675,"profile"],[678,678,"profile"],[680,680,"profile"],[682,682,"profile"],[684,684,"profile"],[685,685,"profile"],[687,687,"profile"],[688,688,"profile"],[689,689,"profile"],[690,690,"profile"],[691,691,"profile"]],
+    "change":"離手後にもう一度肘が伸びる量は17.77→0°。手の先行は69.34mm、肩→肘→手首の速度の順も保った。F689の露光中に肘を曲げる面が61°戻り、手が一瞬上に残った。",
+    "status":"FAIL","next":"伸展と手の先行を保ち、上腕の向きを除いたひねり戻しと手首の返りをなだらかにする。"
+  },
+  {
+    "id":"I03j","scene":2,"title":"末節と指腹を一緒に回し、爪の変形を防ぐ",
+    "kit":"nanolize Blender の実寸の接触、同一表面の追跡、握りと離手を3方向から比較",
+    "takes":["cast08","cast09"],"frames":[639,655,685,687,688,["scene02/cast08/views/0639-thumb.png","scene02/cast09/views/0639-thumb.png","F639 親指側"],["scene02/cast08/views/0639-tip.png","scene02/cast09/views/0639-tip.png","F639 切っ先側"],["scene02/cast08/views/0685-thumb.png","scene02/cast09/views/0685-thumb.png","F685 親指側"],["scene02/cast08/views/0685-tip.png","scene02/cast09/views/0685-tip.png","F685 切っ先側"],["scene02/cast08/views/0687.125-palm.png","scene02/cast09/views/0687.125-palm.png","F0687.125 掌"],["scene02/cast08/views/0687.500-palm.png","scene02/cast09/views/0687.500-palm.png","F0687.500 掌"],["scene02/cast08/views/0687.875-palm.png","scene02/cast09/views/0687.875-palm.png","F0687.875 掌"],["scene02/cast08/views/0688.000-palm.png","scene02/cast09/views/0688.000-palm.png","F0688.000 掌"]],
+    "change":"F689で示指腹の面積比が3.31→1.007、中指腹が3.38→1.008。爪床の剛性を保ったが、柄側の隣の帯が示指2.62倍、中指2.67倍の長さに伸びた。",
+    "status":"FAIL","next":"末節だけの補正を改め、指の付け根から先端までまとめて測る。"
+  },
+  {
+    "id":"I07k","scene":4,"title":"左親指の爪の白い縁と、節の皮膚の反射を作り直す",
+    "kit":"nanolize の形状に沿う質感と寄りの比較を併用。指骨の長軸に爪表面の深さと曲率を加え、節ではUV境界をまたいで変形前の肌に毛穴と皮下散乱を与えた。",
+    "takes":["gesture10","gesture11"],"frames":[120,136,137,138,150,165,230,270,290,307,311,315,318,325,350,[138,138,"regard"],[150,150,"regard"],[270,270,"anchor"],[290,290,"anchor"],[307,307,"anchor"],[315,315,"anchor"],[325,325,"anchor"],[307,307,"lift"],[315,315,"lift"],[325,325,"cuff"]],
+    "change":"F290左親指の白縁の縦重心の二階差最大1.12→0.24px。F307右中指の側面は13地点の明暗差平均16.52→11.32階調に減ったが、右上が明るい直線は残る。",
+    "status":"FAIL","next":"右中指の三角形の境界と斜光の関係を切り分け、実形状の曲率を復元する。"
+  },
+  {
+    "id":"I04j","scene":2,"title":"投げ腕の曲げ面を保ちながら、手首と前腕を続けて下ろす",
+    "kit":"nanolize の基準点の軌道と補助カメラを使用。上腕の回転を分離して、手の先行から回内、投げ終わりまでを再設計。側面と本編の露光、離手中の小数フレームを照合。",
+    "takes":["cast09","cast10"],"frames":[639,655,675,684,685,686,687,688,689,690,691,692,693,[675,675,"profile"],[678,678,"profile"],[680,680,"profile"],[682,682,"profile"],[684,684,"profile"],[685,685,"profile"],[687,687,"profile"],[688,688,"profile"],[689,689,"profile"],[690,690,"profile"],[691,691,"profile"]],
+    "change":"F689露光中の曲げ面の変動は60.96→3.89°。横46.2mmの手首の振れに肘が同方向へ40.4mm動き、同時に手首は前進161.7mm、下降148.7mm。肩越し1.10秒と再伸展0°を維持。",
+    "status":"PASS","next":"等速で左靴底と手首の横方向を再検査。指の質感はI03の対象。"
+  },
+  {
+    "id":"I03k","scene":2,"title":"爪先だけに集まる変形を指全体の断面へ分ける",
+    "kit":"nanolize の接触面、指関節、側面検査を併用。指全体の伸縮を点検し、末節から隣の節へ無理に押し戻していた形を、関節ごとに配分する曲面に変更。",
+    "takes":["cast09","cast10"],"frames":[639,655,685,687,688,["scene02/cast09/views/0639-thumb.png","scene02/cast10/views/0639-thumb.png","F639 親指側"],["scene02/cast09/views/0639-tip.png","scene02/cast10/views/0639-tip.png","F639 切っ先側"],["scene02/cast09/views/0685-thumb.png","scene02/cast10/views/0685-thumb.png","F685 親指側"],["scene02/cast09/views/0685-tip.png","scene02/cast10/views/0685-tip.png","F685 切っ先側"],["scene02/cast09/views/0687.125-palm.png","scene02/cast10/views/0687.125-palm.png","F0687.125 掌"],["scene02/cast09/views/0687.500-palm.png","scene02/cast10/views/0687.500-palm.png","F0687.500 掌"],["scene02/cast09/views/0687.875-palm.png","scene02/cast10/views/0687.875-palm.png","F0687.875 掌"],["scene02/cast09/views/0688.000-palm.png","scene02/cast10/views/0688.000-palm.png","F0688.000 掌"]],
+    "change":"指の内側の最大伸びは示指2.62→1.73倍、中指2.67→1.77倍。そこの面積比2.25超は979→0面。背側で縮んだ469面は隠れたが、接写F685の示指は節が弱く、F639とF687.125で爪が平たい色斑に見える。",
+    "status":"FAIL","next":"柄と指の対向、開放の時刻を保ち、関節の太さと皺、爪の側壁、白い先と爪床の反射を補う。"
+  },
+  {
+    "id":"I07l","scene":4,"title":"指の接平面を補って節の曲率を再構築",
+    "kit":"nanolize の変形前後の表面比較と別角度の確認。スキニング後に右中指を2段分割し、接平面から求めた弧を補った。",
+    "takes":["gesture11","gesture12"],"frames":[120,136,137,138,150,165,230,270,290,307,311,315,318,325,350,[138,138,"regard"],[150,150,"regard"],[270,270,"anchor"],[290,290,"anchor"],[307,307,"anchor"],[315,315,"anchor"],[325,325,"anchor"],[307,307,"lift"],[315,315,"lift"],[325,325,"cuff"]],
+    "change":"元の111,079頂点は同じ位置に残ったが、番号の変化で袖の参照320点すべてが別の場所を指し、袖が顔や筆先を覆った。中指の明暗差も11.32→11.37階調。",
+    "status":"FAIL","next":"この造形を破棄。袖を決める320点の番号と座標を固定し、節の皮下散乱を独立させる。"
+  },
+  {
+    "id":"I07m","scene":4,"title":"袖と胴の順番を戻し、指の中節に独立した皮下散乱を設定",
+    "kit":"nanolize の参照点検査と材質分解を適用。破棄した細分版を外してI07kを対照とし、袖への頂点番号を固定。中節だけ別の拡散プロファイルで照らす。",
+    "takes":["gesture11","gesture13"],"frames":[120,136,137,138,150,165,230,270,290,307,311,315,318,325,350,[138,138,"regard"],[150,150,"regard"],[270,270,"anchor"],[290,290,"anchor"],[307,307,"anchor"],[315,315,"anchor"],[325,325,"anchor"],[307,307,"lift"],[315,315,"lift"],[325,325,"cuff"]],
+    "change":"失敗版I07lで2,080点すべてずれた袖の参照は0点に戻る。F307右中指はI07kからの13点の明暗差平均が11.32→9.69階調。下側の広い帯では差が増えて線が残る。",
+    "status":"FAIL","next":"光源ごとに照射面と指の距離を調べ、形・材質・影・間接光の対照を同じ露光で撮る。"
+  },
+  {
+    "id":"I03l","scene":2,"title":"示指の節に起伏を作り、爪床と側壁を分ける",
+    "kit":"nanolize の持ち物との接点を固定し、指の断面と爪の反射を分離して作り込んだ。接写と720p本編を同じ動作時刻で比較した。",
+    "takes":["cast10","grip08"],"frames":[639,655,685,687,688,["scene02/cast10/views/0639-thumb.png","scene02/grip08/views/0639-thumb.png","F639 親指側"],["scene02/cast10/views/0639-tip.png","scene02/grip08/views/0639-tip.png","F639 切っ先側"],["scene02/cast10/views/0685-thumb.png","scene02/grip08/views/0685-thumb.png","F685 親指側"],["scene02/cast10/views/0685-tip.png","scene02/grip08/views/0685-tip.png","F685 切っ先側"],["scene02/cast10/views/0687.125-palm.png","scene02/grip08/views/0687.125-palm.png","F0687.125 掌"],["scene02/cast10/views/0687.500-palm.png","scene02/grip08/views/0687.500-palm.png","F0687.500 掌"],["scene02/cast10/views/0687.875-palm.png","scene02/grip08/views/0687.875-palm.png","F0687.875 掌"],["scene02/cast10/views/0688.000-palm.png","scene02/grip08/views/0688.000-palm.png","F0688.000 掌"],689,[600,600,"frames","lens03","lens04"],[639,639,"frames","lens03","lens04"],[655,655,"frames","lens03","lens04"],[685,685,"frames","lens03","lens04"],[687,687,"frames","lens03","lens04"],[688,688,"frames","lens03","lens04"],[690,690,"frames","lens03","lens04"],[705,705,"frames","lens03","lens04"]],
+    "change":"示指の関節幅22.85→24.58mm、爪側22.34→20.69mm。爪周りの面角は初案71.07→18.50°、柄との交差0。F639、685で白い弧が揃い、F687.125で二重皺が帯状に続く。",
+    "status":"FAIL","next":"爪先の欠け、汚れ、爪根の皮膚、関節皺の分岐や長さを指別に調整する。"
+  },
+  {
+    "id":"I03m","scene":2,"title":"指ごとの欠けと摩耗を作り、皺の繰り返しを消す",
+    "kit":"nanolize の材質の展開と接触プローブを併用。全169,321頂点と49形状キーを保持し、爪先の長さ・汚れ、関節の皺の枝と方向を指別に設定。",
+    "takes":["grip08","grip09"],"frames":[639,655,685,687,688,["scene02/grip08/views/0639-thumb.png","scene02/grip09/views/0639-thumb.png","F639 親指側"],["scene02/grip08/views/0639-tip.png","scene02/grip09/views/0639-tip.png","F639 切っ先側"],["scene02/grip08/views/0685-thumb.png","scene02/grip09/views/0685-thumb.png","F685 親指側"],["scene02/grip08/views/0685-tip.png","scene02/grip09/views/0685-tip.png","F685 切っ先側"],["scene02/grip08/views/0687.125-palm.png","scene02/grip09/views/0687.125-palm.png","F0687.125 掌"],["scene02/grip08/views/0687.500-palm.png","scene02/grip09/views/0687.500-palm.png","F0687.500 掌"],["scene02/grip08/views/0687.875-palm.png","scene02/grip09/views/0687.875-palm.png","F0687.875 掌"],["scene02/grip08/views/0688.000-palm.png","scene02/grip09/views/0688.000-palm.png","F0688.000 掌"],689,[600,600,"frames","lens04","lens05"],[639,639,"frames","lens04","lens05"],[655,655,"frames","lens04","lens05"],[685,685,"frames","lens04","lens05"],[687,687,"frames","lens04","lens05"],[688,688,"frames","lens04","lens05"],[690,690,"frames","lens04","lens05"],[705,705,"frames","lens04","lens05"]],
+    "change":"F687.125で示指の爪先の明度差25.6→11.1、二重線が主皺と短い枝に変化。握り160時点は一致。F639と685では穂先側の示指の節まで平らに見えた。",
+    "status":"FAIL","next":"手の内外の曲率を使い、曲げた節の一部だけに深い谷と片側の張りを出す。爪床に指ごとの色むらを残す。"
+  },
+  {
+    "id":"I07n","scene":4,"title":"書斎で指を横切っていた反射用の面光源を移す",
+    "kit":"nanolize の寄りの対照、照明の分解、遮蔽の検証。66行の境界位置と面光源を照合し、材質・遮蔽・光源を13条件に分けた。光量と向きを保って円盤を机と手から離し、423時点の動作を再検査。",
+    "takes":["gesture13","gesture14"],"frames":[120,136,137,138,150,165,230,270,290,307,311,315,318,325,350,[138,138,"regard"],[150,150,"regard"],[270,270,"anchor"],[290,290,"anchor"],[307,307,"anchor"],[315,315,"anchor"],[325,325,"anchor"],[307,307,"lift"],[315,315,"lift"],[325,325,"cuff"],[120,120,"rose","night12","gesture14"],[120,120,"neck","night12","gesture14"],[120,120,"lamp","night12","gesture14"]],
+    "change":"F307の緑の差は斜めの縁をまたぐ8pxで+14.14→−1.74階調。中指の暗い帯が消えた。袖の復元2,080点のずれ0。顎からの離脱と筆記、鉛筆を送る腕、定規、机上の反射を28組で確認。",
+    "status":"PASS","next":"等速で顔の抜け、筆記から俯瞰へ移る袖、朝の灯りと模型の受け渡しを確認する。"
+  },
+  {
+    "id":"I03n","scene":2,"title":"指を曲げた位置の皮下の張りと皮膚の細かな擦れを作る",
+    "kit":"nanolize の幾何の寄りと接点検証。骨の曲げ位置から皮膚が寄る側と伸びる側を分けて光沢、表面の丘と主皺を作る。",
+    "takes":["grip09","grip10"],"frames":[639,655,685,687,688,["scene02/grip09/views/0639-thumb.png","scene02/grip10/views/0639-thumb.png","F639 親指側"],["scene02/grip09/views/0639-tip.png","scene02/grip10/views/0639-tip.png","F639 切っ先側"],["scene02/grip09/views/0685-thumb.png","scene02/grip10/views/0685-thumb.png","F685 親指側"],["scene02/grip09/views/0685-tip.png","scene02/grip10/views/0685-tip.png","F685 切っ先側"],["scene02/grip09/views/0687.125-palm.png","scene02/grip10/views/0687.125-palm.png","F0687.125 掌"],["scene02/grip09/views/0687.500-palm.png","scene02/grip10/views/0687.500-palm.png","F0687.500 掌"],["scene02/grip09/views/0687.875-palm.png","scene02/grip10/views/0687.875-palm.png","F0687.875 掌"],["scene02/grip09/views/0688.000-palm.png","scene02/grip10/views/0688.000-palm.png","F0688.000 掌"],689,[600,600,"frames","lens05","lens06"],[639,639,"frames","lens05","lens06"],[655,655,"frames","lens05","lens06"],[685,685,"frames","lens05","lens06"],[687,687,"frames","lens05","lens06"],[688,688,"frames","lens05","lens06"],[690,690,"frames","lens05","lens06"],[705,705,"frames","lens05","lens06"]],
+    "change":"F685の折れ目の明度差は2.25→18.77。中央に短い皺が戻ったが、穂先側の4本の弧が揃い、示指の側面は丸棒に見える。F688までの軸ずれ最大0.0054mm。",
+    "status":"FAIL","next":"溝の調整を切り上げ、側面の外形と腱を組み直す。指固有の摩耗と爪床の光のむらを描く。"
+  },
+  {
+    "id":"I10","scene":0,"title":"7章の色と反射を同じ光学処理で仕上げる",
+    "kit":"nanolize の lensfilm を使用。線形光で露光・反射の肩・周辺減光・ハレーションを時間連続で変え、星、月の雲、火星の輪郭に別の保護処理を組み合わせた。",
+    "takes":["RAW","GRADE"],"frames":[["master_tests/stock01/01-0083-raw.png","master_tests/stock01/01-0083-grade.png","S1 F83"],["master_tests/stock01/01-0198-raw.png","master_tests/stock01/01-0198-grade.png","S1 F198"],["master_tests/stock01/01-0299-raw.png","master_tests/stock01/01-0299-grade.png","S1 F299"],["master_tests/stock01/01-0345-raw.png","master_tests/stock01/01-0345-grade.png","S1 F345"],["master_tests/stock01/01-0360-raw.png","master_tests/stock01/01-0360-grade.png","S1 F360"],["master_tests/stock01/02-0001-raw.png","master_tests/stock01/02-0001-grade.png","S2 F1"],["master_tests/stock01/02-0036-raw.png","master_tests/stock01/02-0036-grade.png","S2 F36"],["master_tests/stock01/02-0108-raw.png","master_tests/stock01/02-0108-grade.png","S2 F108"],["master_tests/stock01/02-0370-raw.png","master_tests/stock01/02-0370-grade.png","S2 F370"],["master_tests/stock01/02-0371-raw.png","master_tests/stock01/02-0371-grade.png","S2 F371"],["master_tests/stock01/02-0421-raw.png","master_tests/stock01/02-0421-grade.png","S2 F421"],["master_tests/stock01/02-0451-raw.png","master_tests/stock01/02-0451-grade.png","S2 F451"],["master_tests/stock01/02-0498-raw.png","master_tests/stock01/02-0498-grade.png","S2 F498"],["master_tests/stock01/02-0536-raw.png","master_tests/stock01/02-0536-grade.png","S2 F536"],["master_tests/stock01/02-0541-raw.png","master_tests/stock01/02-0541-grade.png","S2 F541"],["master_tests/stock01/02-0542-raw.png","master_tests/stock01/02-0542-grade.png","S2 F542"],["master_tests/stock01/02-0543-raw.png","master_tests/stock01/02-0543-grade.png","S2 F543"],["master_tests/stock01/02-0544-raw.png","master_tests/stock01/02-0544-grade.png","S2 F544"],["master_tests/stock01/02-0545-raw.png","master_tests/stock01/02-0545-grade.png","S2 F545"],["master_tests/stock01/02-0600-raw.png","master_tests/stock01/02-0600-grade.png","S2 F600"],["master_tests/stock01/02-0639-raw.png","master_tests/stock01/02-0639-grade.png","S2 F639"],["master_tests/stock01/02-0655-raw.png","master_tests/stock01/02-0655-grade.png","S2 F655"],["master_tests/stock01/02-0685-raw.png","master_tests/stock01/02-0685-grade.png","S2 F685"],["master_tests/stock01/02-0687-raw.png","master_tests/stock01/02-0687-grade.png","S2 F687"],["master_tests/stock01/02-0688-raw.png","master_tests/stock01/02-0688-grade.png","S2 F688"],["master_tests/stock01/02-0690-raw.png","master_tests/stock01/02-0690-grade.png","S2 F690"],["master_tests/stock01/02-0705-raw.png","master_tests/stock01/02-0705-grade.png","S2 F705"],["master_tests/stock01/02-0706-raw.png","master_tests/stock01/02-0706-grade.png","S2 F706"],["master_tests/stock01/03-0005-raw.png","master_tests/stock01/03-0005-grade.png","S3 F5"],["master_tests/stock01/03-0106-raw.png","master_tests/stock01/03-0106-grade.png","S3 F106"],["master_tests/stock01/03-0126-raw.png","master_tests/stock01/03-0126-grade.png","S3 F126"],["master_tests/stock01/03-0175-raw.png","master_tests/stock01/03-0175-grade.png","S3 F175"],["master_tests/stock01/03-0213-raw.png","master_tests/stock01/03-0213-grade.png","S3 F213"],["master_tests/stock01/03-0260-raw.png","master_tests/stock01/03-0260-grade.png","S3 F260"],["master_tests/stock01/03-0300-raw.png","master_tests/stock01/03-0300-grade.png","S3 F300"],["master_tests/stock01/04-0001-raw.png","master_tests/stock01/04-0001-grade.png","S4 F1"],["master_tests/stock01/04-0120-raw.png","master_tests/stock01/04-0120-grade.png","S4 F120"],["master_tests/stock01/04-0136-raw.png","master_tests/stock01/04-0136-grade.png","S4 F136"],["master_tests/stock01/04-0137-raw.png","master_tests/stock01/04-0137-grade.png","S4 F137"],["master_tests/stock01/04-0138-raw.png","master_tests/stock01/04-0138-grade.png","S4 F138"],["master_tests/stock01/04-0150-raw.png","master_tests/stock01/04-0150-grade.png","S4 F150"],["master_tests/stock01/04-0165-raw.png","master_tests/stock01/04-0165-grade.png","S4 F165"],["master_tests/stock01/04-0230-raw.png","master_tests/stock01/04-0230-grade.png","S4 F230"],["master_tests/stock01/04-0270-raw.png","master_tests/stock01/04-0270-grade.png","S4 F270"],["master_tests/stock01/04-0290-raw.png","master_tests/stock01/04-0290-grade.png","S4 F290"],["master_tests/stock01/04-0307-raw.png","master_tests/stock01/04-0307-grade.png","S4 F307"],["master_tests/stock01/04-0311-raw.png","master_tests/stock01/04-0311-grade.png","S4 F311"],["master_tests/stock01/04-0315-raw.png","master_tests/stock01/04-0315-grade.png","S4 F315"],["master_tests/stock01/04-0318-raw.png","master_tests/stock01/04-0318-grade.png","S4 F318"],["master_tests/stock01/04-0325-raw.png","master_tests/stock01/04-0325-grade.png","S4 F325"],["master_tests/stock01/04-0350-raw.png","master_tests/stock01/04-0350-grade.png","S4 F350"],["master_tests/stock01/05-0111-raw.png","master_tests/stock01/05-0111-grade.png","S5 F111"],["master_tests/stock01/05-0345-raw.png","master_tests/stock01/05-0345-grade.png","S5 F345"],["master_tests/stock01/05-0355-raw.png","master_tests/stock01/05-0355-grade.png","S5 F355"],["master_tests/stock01/05-0405-raw.png","master_tests/stock01/05-0405-grade.png","S5 F405"],["master_tests/stock01/05-0478-raw.png","master_tests/stock01/05-0478-grade.png","S5 F478"],["master_tests/stock01/05-0597-raw.png","master_tests/stock01/05-0597-grade.png","S5 F597"],["master_tests/stock01/05-0656-raw.png","master_tests/stock01/05-0656-grade.png","S5 F656"],["master_tests/stock01/05-0689-raw.png","master_tests/stock01/05-0689-grade.png","S5 F689"],["master_tests/stock01/05-0705-raw.png","master_tests/stock01/05-0705-grade.png","S5 F705"],["master_tests/stock01/05-0725-raw.png","master_tests/stock01/05-0725-grade.png","S5 F725"],["master_tests/stock01/05-0736-raw.png","master_tests/stock01/05-0736-grade.png","S5 F736"],["master_tests/stock01/06-0094-raw.png","master_tests/stock01/06-0094-grade.png","S6 F94"],["master_tests/stock01/06-0128-raw.png","master_tests/stock01/06-0128-grade.png","S6 F128"],["master_tests/stock01/06-0183-raw.png","master_tests/stock01/06-0183-grade.png","S6 F183"],["master_tests/stock01/06-0360-raw.png","master_tests/stock01/06-0360-grade.png","S6 F360"],["master_tests/stock01/07-0001-raw.png","master_tests/stock01/07-0001-grade.png","S7 F1"],["master_tests/stock01/07-0094-raw.png","master_tests/stock01/07-0094-grade.png","S7 F94"],["master_tests/stock01/07-0115-raw.png","master_tests/stock01/07-0115-grade.png","S7 F115"],["master_tests/stock01/07-0116-raw.png","master_tests/stock01/07-0116-grade.png","S7 F116"],["master_tests/stock01/07-0156-raw.png","master_tests/stock01/07-0156-grade.png","S7 F156"],["master_tests/stock01/07-0179-raw.png","master_tests/stock01/07-0179-grade.png","S7 F179"],["master_tests/stock01/07-0184-raw.png","master_tests/stock01/07-0184-grade.png","S7 F184"],["master_tests/stock01/07-0190-raw.png","master_tests/stock01/07-0190-grade.png","S7 F190"],["master_tests/stock01/07-0197-raw.png","master_tests/stock01/07-0197-grade.png","S7 F197"],["master_tests/stock01/07-0204-raw.png","master_tests/stock01/07-0204-grade.png","S7 F204"],["master_tests/stock01/07-0208-raw.png","master_tests/stock01/07-0208-grade.png","S7 F208"],["master_tests/stock01/07-0212-raw.png","master_tests/stock01/07-0212-grade.png","S7 F212"],["master_tests/stock01/07-0219-raw.png","master_tests/stock01/07-0219-grade.png","S7 F219"],["master_tests/stock01/07-0232-raw.png","master_tests/stock01/07-0232-grade.png","S7 F232"],["master_tests/stock01/07-0304-raw.png","master_tests/stock01/07-0304-grade.png","S7 F304"],["master_tests/stock01/07-0489-raw.png","master_tests/stock01/07-0489-grade.png","S7 F489"],["master_tests/stock01/07-0530-raw.png","master_tests/stock01/07-0530-grade.png","S7 F530"],["master_tests/stock01/07-0555-raw.png","master_tests/stock01/07-0555-grade.png","S7 F555"]],
+    "change":"全84組で火星の縁と月前の雲の切れ目を緩和。77,414,400画素でRGB平均絶対差2.271、新たに全成分が白飛びした画素0。草原のF705→706は原画時点で毛艶が変わる。",
+    "status":"PASS","next":"投擲後の草原の撮影を延長し、入射光の連続性と旧原画への接続を検証する。等速と圧縮後も色と線を再確認する。"
+  },
+  {
+    "id":"I03o","scene":2,"title":"握り込んだ指の側面を彫り直し、爪床を分ける",
+    "kit":"nanolize の接写と接点検証。指ごとに腱と腹の高さを変え、握る力に応じた爪の根元と節の反射を足した。",
+    "takes":["grip10","grip11"],"frames":[639,655,685,687,688,["scene02/grip10/views/0639-thumb.png","scene02/grip11/views/0639-thumb.png","F639 親指側"],["scene02/grip10/views/0639-tip.png","scene02/grip11/views/0639-tip.png","F639 切っ先側"],["scene02/grip10/views/0685-thumb.png","scene02/grip11/views/0685-thumb.png","F685 親指側"],["scene02/grip10/views/0685-tip.png","scene02/grip11/views/0685-tip.png","F685 切っ先側"],["scene02/grip10/views/0687.125-palm.png","scene02/grip11/views/0687.125-palm.png","F0687.125 掌"],["scene02/grip10/views/0687.500-palm.png","scene02/grip11/views/0687.500-palm.png","F0687.500 掌"],["scene02/grip10/views/0687.875-palm.png","scene02/grip11/views/0687.875-palm.png","F0687.875 掌"],["scene02/grip10/views/0688.000-palm.png","scene02/grip11/views/0688.000-palm.png","F0688.000 掌"],689,[600,600,"frames","lens06","lens07"],[639,639,"frames","lens06","lens07"],[655,655,"frames","lens06","lens07"],[685,685,"frames","lens06","lens07"],[687,687,"frames","lens06","lens07"],[688,688,"frames","lens06","lens07"],[690,690,"frames","lens06","lens07"],[705,705,"frames","lens06","lens07"]],
+    "change":"2,966頂点を最大2.97mm変形。297時点で干渉なし、F688.02734で離手。側面に節が出たが、F639・685の爪に同じ白い半月と平行の縦筋が残り、示指の一部は平らに見える。",
+    "status":"FAIL","next":"爪板の流れを局所に限り、甘皮からの距離と摩耗に応じて半月の大きさを変える。示指の白い面を張りと谷に分ける。"
+  },
+  {
+    "id":"I13","scene":2,"title":"投擲後の引きで毛皮と革の反射をつなぐ",
+    "kit":"nanolize の同一時刻比較と線形光での現像。原板の3Dカメラと被写体の時刻を照合し、再撮影した16枚から以前の遠景へ5次曲線で光の寄与を移した。",
+    "takes":["early","long"],"frames":[["scene02/trail01/cut/early-0706.png","scene02/trail01/cut/long-0706.png","S2 F706"],["scene02/trail01/cut/early-0707.png","scene02/trail01/cut/long-0707.png","S2 F707"],["scene02/trail01/cut/early-0708.png","scene02/trail01/cut/long-0708.png","S2 F708"],["scene02/trail01/cut/early-0709.png","scene02/trail01/cut/long-0709.png","S2 F709"],["scene02/trail01/cut/early-0710.png","scene02/trail01/cut/long-0710.png","S2 F710"],["scene02/trail01/cut/early-0711.png","scene02/trail01/cut/long-0711.png","S2 F711"],["scene02/trail01/cut/early-0712.png","scene02/trail01/cut/long-0712.png","S2 F712"],["scene02/trail01/cut/early-0713.png","scene02/trail01/cut/long-0713.png","S2 F713"],["scene02/trail01/cut/early-0714.png","scene02/trail01/cut/long-0714.png","S2 F714"],["scene02/trail01/cut/early-0715.png","scene02/trail01/cut/long-0715.png","S2 F715"],["scene02/trail01/cut/early-0716.png","scene02/trail01/cut/long-0716.png","S2 F716"],["scene02/trail01/cut/early-0717.png","scene02/trail01/cut/long-0717.png","S2 F717"],["scene02/trail01/cut/early-0718.png","scene02/trail01/cut/long-0718.png","S2 F718"],["scene02/trail01/cut/early-0719.png","scene02/trail01/cut/long-0719.png","S2 F719"],["scene02/trail01/cut/early-0720.png","scene02/trail01/cut/long-0720.png","S2 F720"],["scene02/trail01/cut/early-0721.png","scene02/trail01/cut/long-0721.png","S2 F721"]],
+    "change":"F706の動き補正後の色差上位5%平均が26.29→23.53。尻の黒い線と革の照りの急変が消えた。F714で槍と牙に二重像なし、F721では2画素のみ1階調差、F722で原画に一致。",
+    "status":"PASS","next":"試写で遠ざかる最中の毛艶、槍、月への接続を等速と圧縮後の両方で見る。"
+  },
+  {
+    "id":"I03p","scene":2,"title":"爪の縦筋を中央に絞り、示指の山を手前に出す",
+    "kit":"nanolize の形状と光源別の比較。甘皮からの距離と爪板ごとの欠けを分離し、示指側面の隆起と谷の影を変えた。",
+    "takes":["grip11","grip12"],"frames":[639,655,685,687,688,["scene02/grip11/views/0639-thumb.png","scene02/grip12/views/0639-thumb.png","F639 親指側"],["scene02/grip11/views/0639-tip.png","scene02/grip12/views/0639-tip.png","F639 切っ先側"],["scene02/grip11/views/0685-thumb.png","scene02/grip12/views/0685-thumb.png","F685 親指側"],["scene02/grip11/views/0685-tip.png","scene02/grip12/views/0685-tip.png","F685 切っ先側"],["scene02/grip11/views/0687.125-palm.png","scene02/grip12/views/0687.125-palm.png","F0687.125 掌"],["scene02/grip11/views/0687.500-palm.png","scene02/grip12/views/0687.500-palm.png","F0687.500 掌"],["scene02/grip11/views/0687.875-palm.png","scene02/grip12/views/0687.875-palm.png","F0687.875 掌"],["scene02/grip11/views/0688.000-palm.png","scene02/grip12/views/0688.000-palm.png","F0688.000 掌"],689,[600,600,"frames","lens07","lens08"],[639,639,"frames","lens07","lens08"],[655,655,"frames","lens07","lens08"],[685,685,"frames","lens07","lens08"],[687,687,"frames","lens07","lens08"],[688,688,"frames","lens07","lens08"],[690,690,"frames","lens07","lens08"],[705,705,"frames","lens07","lens08"]],
+    "change":"F639の中指の横・縦の隣接差4.09・1.49→1.42・1.29。縦筋と五指の白い半月は消えたが、中指と小指の爪は平らに見えた。F685の節に赤褐色の斑が残った。",
+    "status":"FAIL","next":"爪の曲面と視線で反射を制御する。示指の斑を陰影に置き換え、中指と薬指の形を分け、掌の主線を作り直す。"
+  },
+  {
+    "id":"I03q","scene":2,"title":"爪の反射を曲面に沿わせ、掌の折れ目を作る",
+    "kit":"nanolize の材質と光源別の比較。視点による爪板の凸面反射を作り、示指の着色を削って中指と薬指の基節の角度を分け、掌に主線と枝を配置。",
+    "takes":["grip12","grip13"],"frames":[639,655,685,687,688,["scene02/grip12/views/0639-thumb.png","scene02/grip13/views/0639-thumb.png","F639 親指側"],["scene02/grip12/views/0639-tip.png","scene02/grip13/views/0639-tip.png","F639 切っ先側"],["scene02/grip12/views/0685-thumb.png","scene02/grip13/views/0685-thumb.png","F685 親指側"],["scene02/grip12/views/0685-tip.png","scene02/grip13/views/0685-tip.png","F685 切っ先側"],["scene02/grip12/views/0687.125-palm.png","scene02/grip13/views/0687.125-palm.png","F0687.125 掌"],["scene02/grip12/views/0687.500-palm.png","scene02/grip13/views/0687.500-palm.png","F0687.500 掌"],["scene02/grip12/views/0687.875-palm.png","scene02/grip13/views/0687.875-palm.png","F0687.875 掌"],["scene02/grip12/views/0688.000-palm.png","scene02/grip13/views/0688.000-palm.png","F0688.000 掌"],689,[600,600,"frames","lens08","lens09"],[639,639,"frames","lens08","lens09"],[655,655,"frames","lens08","lens09"],[685,685,"frames","lens08","lens09"],[687,687,"frames","lens08","lens09"],[688,688,"frames","lens08","lens09"],[690,690,"frames","lens08","lens09"],[705,705,"frames","lens08","lens09"]],
+    "change":"F685の示指の赤と緑の差は71.9→61.6。四指の立体感が戻った一方、F639で二本の爪に白点が並び、小指は平坦。F687.125で掌の二本の線が約28〜31階調沈んだ。",
+    "status":"FAIL","next":"母指側の斜線を残し、掌の谷と光を受ける縁を細く分ける。爪の反射は周囲の景色と結び付け、小指に片側から明暗を作る。"
+  },
+  {
+    "id":"I03r","scene":2,"title":"掌の谷の形を変え、草原と空の照りを爪に移す",
+    "kit":"nanolize の反射と接写比較。爪ごとの反射方向で空と草原の映り方を分け、皮膚の溝には片側に薄い縁を作った。",
+    "takes":["grip13","grip14"],"frames":[639,655,685,687,688,["scene02/grip13/views/0639-thumb.png","scene02/grip14/views/0639-thumb.png","F639 親指側"],["scene02/grip13/views/0639-tip.png","scene02/grip14/views/0639-tip.png","F639 切っ先側"],["scene02/grip13/views/0685-thumb.png","scene02/grip14/views/0685-thumb.png","F685 親指側"],["scene02/grip13/views/0685-tip.png","scene02/grip14/views/0685-tip.png","F685 切っ先側"],["scene02/grip13/views/0687.125-palm.png","scene02/grip14/views/0687.125-palm.png","F0687.125 掌"],["scene02/grip13/views/0687.500-palm.png","scene02/grip14/views/0687.500-palm.png","F0687.500 掌"],["scene02/grip13/views/0687.875-palm.png","scene02/grip14/views/0687.875-palm.png","F0687.875 掌"],["scene02/grip13/views/0688.000-palm.png","scene02/grip14/views/0688.000-palm.png","F0688.000 掌"],689,[600,600,"frames","lens09","lens10"],[639,639,"frames","lens09","lens10"],[655,655,"frames","lens09","lens10"],[685,685,"frames","lens09","lens10"],[687,687,"frames","lens09","lens10"],[688,688,"frames","lens09","lens10"],[690,690,"frames","lens09","lens10"],[705,705,"frames","lens09","lens10"]],
+    "change":"F639で並んだ白点が消え、小指は明るさの幅が約3→9階調。ただしF685の15×9画素で中・薬指の幅は11.76・10.93→3.11・2.82と減り、二本だけ平らに見えた。掌の線も薄すぎた。",
+    "status":"FAIL","next":"一律の反射調整をやめ、過去の接写から測った光の幅と爪の曲率で中・薬指を別々に補正する。握力に応じて斜めの皺を戻す。"
+  },
+  {
+    "id":"I03s","scene":2,"title":"撮影した反射から爪の曲率と掌の陰を決め直す",
+    "kit":"nanolize の実写・露光比較。指ごとの光路長を、過去の原画の9×15画素から測った照りの幅で校正。開放とともに緩む掌の折れ目を作り直した。",
+    "takes":["grip14","grip15"],"frames":[639,655,685,687,688,["scene02/grip14/views/0639-thumb.png","scene02/grip15/views/0639-thumb.png","F639 親指側"],["scene02/grip14/views/0639-tip.png","scene02/grip15/views/0639-tip.png","F639 切っ先側"],["scene02/grip14/views/0685-thumb.png","scene02/grip15/views/0685-thumb.png","F685 親指側"],["scene02/grip14/views/0685-tip.png","scene02/grip15/views/0685-tip.png","F685 切っ先側"],["scene02/grip14/views/0687.125-palm.png","scene02/grip15/views/0687.125-palm.png","F0687.125 掌"],["scene02/grip14/views/0687.500-palm.png","scene02/grip15/views/0687.500-palm.png","F0687.500 掌"],["scene02/grip14/views/0687.875-palm.png","scene02/grip15/views/0687.875-palm.png","F0687.875 掌"],["scene02/grip14/views/0688.000-palm.png","scene02/grip15/views/0688.000-palm.png","F0688.000 掌"],689,[600,600,"frames","lens10","lens11"],[639,639,"frames","lens10","lens11"],[655,655,"frames","lens10","lens11"],[685,685,"frames","lens10","lens11"],[687,687,"frames","lens10","lens11"],[688,688,"frames","lens10","lens11"],[690,690,"frames","lens10","lens11"],[705,705,"frames","lens10","lens11"]],
+    "change":"F685の中・薬指の明暗幅は3.11・2.82→18.95・16.01。掌の線はF687.125〜688の間に10.05→3.53階調へ緩み、爪と掌は改善。切っ先側から見ると柄の下で四指が同じように折れていた。",
+    "status":"FAIL","next":"柄を支える面を動かさず、各指の骨頭・腱の向きと節ごとの陰を下半分まで作る。"
+  },
+  {
+    "id":"I14","scene":2,"title":"草原の空を縦切る暗い筋を補う",
+    "kit":"nanolize の原画と現像後の比較。青空に限り周囲の散乱光を推定し、孤立した短い暗線だけを補った。山と雲の縁、接地前後の毛の領域は対象外。",
+    "takes":["原画の現像","暗線の補正後"],"frames":[["master_tests/zenith03/lens03-0371-before.png","master_tests/zenith03/lens03-0371-after.png","S2 F371 lens03"],["master_tests/zenith03/lens03-0372-before.png","master_tests/zenith03/lens03-0372-after.png","S2 F372 lens03"],["master_tests/zenith03/lens03-0600-before.png","master_tests/zenith03/lens03-0600-after.png","S2 F600 lens03"],["master_tests/zenith03/lens10-0600-before.png","master_tests/zenith03/lens10-0600-after.png","S2 F600 lens10"],["master_tests/zenith03/mane09-0600-before.png","master_tests/zenith03/mane09-0600-after.png","S2 F600 mane09"]],
+    "change":"F371で連続する暗い領域が152→1、57→1画素。2解像度の5組6か所で薄雲を維持し、F539の前脚は保護。補正前後で差があるのは5組合計2,195画素。",
+    "status":"PASS","next":"等速試写と本番で補正した全領域を照合し、空のきめの局所的な違いや時間的な変化を確認する。"
+  },
+  {
+    "id":"I03t","scene":2,"title":"骨頭と伸筋腱の位置を変え、指同士の重なりを直す",
+    "kit":"nanolize の輪郭比較と組織ごとの反射。柄の下にある15,531頂点の位置を変え、四指の節と腱の形を別々にした。",
+    "takes":["grip15","grip16"],"frames":[639,655,685,687,688,["scene02/grip15/views/0639-thumb.png","scene02/grip16/views/0639-thumb.png","F639 親指側"],["scene02/grip15/views/0639-tip.png","scene02/grip16/views/0639-tip.png","F639 切っ先側"],["scene02/grip15/views/0685-thumb.png","scene02/grip16/views/0685-thumb.png","F685 親指側"],["scene02/grip15/views/0685-tip.png","scene02/grip16/views/0685-tip.png","F685 切っ先側"],["scene02/grip15/views/0687.125-palm.png","scene02/grip16/views/0687.125-palm.png","F0687.125 掌"],["scene02/grip15/views/0687.500-palm.png","scene02/grip16/views/0687.500-palm.png","F0687.500 掌"],["scene02/grip15/views/0687.875-palm.png","scene02/grip16/views/0687.875-palm.png","F0687.875 掌"],["scene02/grip15/views/0688.000-palm.png","scene02/grip16/views/0688.000-palm.png","F0688.000 掌"],689,[600,600,"frames","lens11","lens12"],[639,639,"frames","lens11","lens12"],[655,655,"frames","lens11","lens12"],[685,685,"frames","lens11","lens12"],[687,687,"frames","lens11","lens12"],[688,688,"frames","lens11","lens12"],[690,690,"frames","lens11","lens12"],[705,705,"frames","lens11","lens12"]],
+    "change":"F685で四指の外周が異なる位置で4.8〜8.4画素動き、節の山と陰の並びは崩れた。示指の根元は球状に出すぎ、薬指の細い皺が薄れた。爪の5帯の明暗幅は中指18.90、薬指15.94。",
+    "status":"FAIL","next":"示指の骨頭を長手に延ばし、下の赤みを取り除く。中指から小指の各側面に異なる細い溝と照り返しを作り直す。"
+  },
+  {
+    "id":"I15","scene":2,"title":"草の移植を実寸の地表でやり直し、空を原画から直す",
+    "kit":"nanolize の幾何・視線・輪郭の比較で影の元を特定。移植の行列をF1からF541の実寸に変え、風と押圧の評価後に原画を再撮影。I14の補間は検査用だけに残した。",
+    "takes":["lens03","rootplate01"],"frames":[[371,371,"frames","lens03","rootplate01"],[372,372,"frames","lens03","rootplate01"],[421,421,"frames","lens03","rootplate01"],[451,451,"frames","lens03","rootplate01"],[498,498,"frames","lens03","rootplate01"],[536,536,"frames","lens03","rootplate01"],[541,541,"frames","lens03","rootplate01"],[542,542,"frames","lens03","rootplate01"],[543,543,"frames","lens03","rootplate01"],[544,544,"frames","lens03","rootplate01"],[545,545,"frames","lens03","rootplate01"],[600,600,"frames","lens12","rootplate01"]],
+    "change":"浮いた122枚と埋まった52枚の根をすべて地表下13.06〜14.92mmに戻した。空の視線2,744本で交差74→0。主穂と枝は506時点で交差0。足内部の重なりは残るが、撮影画像に飛び出しや先行倒れは見えない。",
+    "status":"PASS","next":"本編の全351コマで暗線を再検査し、等速とコマ送りで踏圧の順序と縁を照合する。"
+  },
+  {
+    "id":"I03u","scene":2,"title":"示指の輪郭をなだらかにし、指ごとに短い皺を造形する",
+    "kit":"nanolize の投影比較と皮膚の粗さの調整。示指の出っ張りを骨の長手に延ばし、骨頭ごとに短い谷と縁の向き、繊維の反射を変えた。",
+    "takes":["grip16","grip17"],"frames":[639,655,685,687,688,["scene02/grip16/views/0639-thumb.png","scene02/grip17/views/0639-thumb.png","F639 親指側"],["scene02/grip16/views/0639-tip.png","scene02/grip17/views/0639-tip.png","F639 切っ先側"],["scene02/grip16/views/0685-thumb.png","scene02/grip17/views/0685-thumb.png","F685 親指側"],["scene02/grip16/views/0685-tip.png","scene02/grip17/views/0685-tip.png","F685 切っ先側"],["scene02/grip16/views/0687.125-palm.png","scene02/grip17/views/0687.125-palm.png","F0687.125 掌"],["scene02/grip16/views/0687.500-palm.png","scene02/grip17/views/0687.500-palm.png","F0687.500 掌"],["scene02/grip16/views/0687.875-palm.png","scene02/grip17/views/0687.875-palm.png","F0687.875 掌"],["scene02/grip16/views/0688.000-palm.png","scene02/grip17/views/0688.000-palm.png","F0688.000 掌"],689,[600,600,"frames","lens12","lens13"],[639,639,"frames","lens12","lens13"],[655,655,"frames","lens12","lens13"],[685,685,"frames","lens12","lens13"],[687,687,"frames","lens12","lens13"],[688,688,"frames","lens12","lens13"],[690,690,"frames","lens12","lens13"],[705,705,"frames","lens12","lens13"]],
+    "change":"F685で示指外縁を4.47画素抑え、薬指の溝と縁の明るさの差は0.58→5.81。ただし示指の基部は147→160階調と明るくなりすぎ、皺から離れた四指にも粉のような斑が並んだ。",
+    "status":"FAIL","next":"溝と縁以外は手全体に使っている毛穴を見せる。側面は骨頭の方向に沿った反射で色と明暗を戻す。"
+  },
+  {
+    "id":"I16","scene":6,"title":"旗の右に続く足跡を同じ8本の靴底の型にそろえる",
+    "kit":"nanolize の地表の接写、実寸の形と光の比較。型の中心座標と細分格子で踏面を分け、着地時の粒子を再計算。船に移る冒頭でも同じ地表を再現した。",
+    "takes":["sand07","sand08"],"frames":[94,128,183,360,["scene07/exchange12/frames/0001.png","scene07/exchange13/frames/0001.png","S7 F1"]],
+    "change":"右3歩の地形で溝の周期33.992・33.992・33.921mm。竿と支持脚の地形は不変、飛砂の貫通0。F183の左手前に長さ384mm、溝の周期29.205mmの旧い足跡が見えた。",
+    "status":"FAIL","next":"着陸船側の蛇行する経路にも同じ靴底を使い、遠近で崩れの細かさを変えながら、踏み跡と飛砂を再度照合する。"
+  },
+  {
+    "id":"I03v","scene":2,"title":"指の側面を覆う斑を消し、皺の内側だけに繊維を残す",
+    "kit":"nanolize の材質と原寸露光比較。骨頭に沿う広い反射と、皺にだけ残る微細な粗さを分けた。繊維対象10,949→505頂点。",
+    "takes":["grip17","grip18"],"frames":[639,655,685,687,688,["scene02/grip17/views/0639-thumb.png","scene02/grip18/views/0639-thumb.png","F639 親指側"],["scene02/grip17/views/0639-tip.png","scene02/grip18/views/0639-tip.png","F639 切っ先側"],["scene02/grip17/views/0685-thumb.png","scene02/grip18/views/0685-thumb.png","F685 親指側"],["scene02/grip17/views/0685-tip.png","scene02/grip18/views/0685-tip.png","F685 切っ先側"],["scene02/grip17/views/0687.125-palm.png","scene02/grip18/views/0687.125-palm.png","F0687.125 掌"],["scene02/grip17/views/0687.500-palm.png","scene02/grip18/views/0687.500-palm.png","F0687.500 掌"],["scene02/grip17/views/0687.875-palm.png","scene02/grip18/views/0687.875-palm.png","F0687.875 掌"],["scene02/grip17/views/0688.000-palm.png","scene02/grip18/views/0688.000-palm.png","F0688.000 掌"],689,[600,600,"frames","lens13","lens14"],[639,639,"frames","lens13","lens14"],[655,655,"frames","lens13","lens14"],[685,685,"frames","lens13","lens14"],[687,687,"frames","lens13","lens14"],[688,688,"frames","lens13","lens14"],[690,690,"frames","lens13","lens14"],[705,705,"frames","lens13","lens14"]],
+    "change":"F685の示指の明度160.35→149.87、赤と緑の差47.90→59.36。白い粉と横斑が消え、爪と掌を保持。297時点で自己と柄の交差0、F688.027344で両指が離れ、再接触なし。",
+    "status":"PASS","next":"等速試写で肩、肘、手首、指の順と飛翔への接続を確認。"
+  },
+  {
+    "id":"I16b","scene":6,"title":"旗の左の足跡も同じ靴底に揃える",
+    "kit":"nanolize の空間尺度と終始フレーム対照。既存の左6歩の古い型を取り替えた。",
+    "takes":["sand08","sand09"],"frames":[94,128,183,360,["scene07/exchange13/frames/0001.png","scene07/exchange14/frames/0001.png","S7 F1"]],
+    "change":"水平面では溝のピッチが33.89〜33.97mmに揃った。斜面に沿って測るとF183左6歩目の間隔39.88mm、縦長の跡が次章にも残る。",
+    "status":"FAIL","next":"地表の接平面を使って長さと幅を決め直す。"
+  },
+  {
+    "id":"I17","scene":4,"title":"図面の全長をメートル表記と照合し、元の活字で訂正",
+    "kit":"nanolize の原寸比較と材質の実寸管理。元の文字を印刷と反射の両方で読み替え、図面の傷や紙目は維持。",
+    "takes":["gesture14","drawing02"],"frames":[307,318,325,350],
+    "change":"363 FT 0 IN と 110.54 m にあった換算差102.4mmを、362 FT 8 IN（110.5408m）に修正。修正欄外の差は最大2階調、F350で16階調以上変化した画素は93個。",
+    "status":"PASS","next":"章全体に同じ活字を適用し、動作中も訂正が逆戻りしないか確認。"
+  },
+  {
+    "id":"I16c","scene":6,"title":"地形の傾斜に沿わせ、靴底の実寸で踏み跡を押し直す",
+    "kit":"nanolize の実寸と接地検査。27歩ごとに接平面の直交軸を決め、粉体の縁と影を元の照明で再計算。前章末と次章冒頭を並べて比較。",
+    "takes":["sand09","sand10"],"frames":[94,128,183,360,["scene07/exchange14/frames/0001.png","scene07/exchange15/frames/0001.png","S7 F1"]],
+    "change":"左6歩目は39.88→33.95mm、F183の投影長28.12→24.06px。9歩63区間で33.843〜34.179mm。左下の跡と地形の境界移動の差は両軸0.25px以内。",
+    "status":"PASS","next":"等速で旗の根元の飛砂、周回中の溝と影、次章のつながりを確かめる。"
+  }
+]

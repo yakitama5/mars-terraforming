@@ -1,4 +1,4 @@
-/// Specialists are agency staff, distinct from the population of its cities.
+/// Agency indicators used to check partnership requirements.
 class AgencyStatus {
   const AgencyStatus({
     required this.fame,

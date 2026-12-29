@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
-"""Read-only recursive Google Drive inventory using the `gdrive` CLI (v3).
+"""gdrive CLI v3 で DearMarsPrevis と 3Dモデル のメタデータを読み取る。
 
-Writes a JSON snapshot so tools/build_ref_gallery.py can run offline.
-Only `gdrive files list` and `gdrive files info` are used (no writes/downloads).
-
-Roots (folder IDs) default to:
-  - DearMarsPrevis (the folder named in the task; currently only empty out_v4/cache)
-  - 3Dモデル (21.App/Dear Mars/Assets/3Dモデル): where models.yaml's drive_folder_id live.
+files list と files info を使い、build_ref_gallery.py 用に照合時点の一覧を保存する。
+作業機のキャッシュや Drive のファイルは変更しない。新規の項目は公開前に確認する。
 """
 
 from __future__ import annotations
@@ -46,9 +42,11 @@ def list_children(folder_id: str) -> list[dict[str, str]]:
     items = []
     for line in out.splitlines():
         parts = line.split("|")
-        if len(parts) < 5:
-            continue
+        if len(parts) != 5:
+            raise ValueError("Drive 一覧の列が不正です。既存の棚卸し結果を保持します")
         items.append({"id": parts[0].strip(), "name": parts[1], "type": parts[2].strip()})
+    if len(items) >= 1000:
+        raise ValueError("Drive 一覧が上限に達しました。全件確認できるまで更新しません")
     return items
 
 

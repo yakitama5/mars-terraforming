@@ -2,6 +2,8 @@
 
 [OP 資料トップ](README.md) ／ [決定事項](decisions.md)
 
+この記録は外部 Skill の常設を見送った判断に関するもの。後日の [V6 での使用と検証](../../tools/previs_onecut/retake_v6/design/nanolize.md)と、OP 共通の [previs-look-craft](../../.agents/skills/previs-look-craft/SKILL.md) はそれぞれの資料を参照する。
+
 2026-12-25、ユーザーの依頼で [NVlabs/nanolize](https://github.com/NVlabs/nanolize) の Skill `nano-code2video` を精査し、`mise.toml` に追加した。同日、ユーザーの判断で外した。
 
 対象は `nano-code2video/skill`（Apache-2.0）、コミット `1eabee609a29f047d9212e2050ff4a72708984c3`。

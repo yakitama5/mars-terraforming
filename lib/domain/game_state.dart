@@ -246,7 +246,7 @@ class GameState {
   late int lastWallClockMs;
   int simulatedMs = 0;
 
-  /// Fixed-point credits: one minute of rate integration is exact even when
+  /// Fixed-point dollars keep a minute of rate integration exact even when
   /// the caller advances in irregular millisecond-sized intervals.
   int moneyUnits = GameContent.initialMoney * moneyScale;
   int earthLevel = 1;

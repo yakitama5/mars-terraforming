@@ -1,0 +1,449 @@
+{
+  "scene": 2,
+  "edition": "retake_v4",
+  "date": "2026-12-23",
+  "reviewer": "director",
+  "role": "設計・独立審査",
+  "root": "tools/previs_onecut/assets/v4_retake_assets/scene02",
+  "storyboard": "docs/opening-previs/storyboard-v5/part1_frames_01-10.jpg の05〜10",
+  "comparison": "tools/previs_onecut/assets/v2_gallery_models/_pipeline_runs/v3/scene02_720p30_mb_v3",
+  "stills": [
+    {
+      "iteration": 1,
+      "take": "still01",
+      "verdict": "FAIL",
+      "scope": "旧試行の部分照合",
+      "reason": "F694で槍先が樹と重なり、F720で後方走者と投げ手の足が画面外へ出る。肌と毛の明部が平坦。",
+      "evidence": [
+        "still01/keys/0694.png",
+        "still01/keys/0720.png"
+      ]
+    },
+    {
+      "iteration": 2,
+      "take": "still02",
+      "verdict": "FAIL",
+      "scope": "旧試行の部分照合",
+      "reason": "三人が収まるが、投げ手の腕、服と脚の過剰な照りが残り、F720で手と先行者が近い。",
+      "evidence": [
+        "still02/keys/0694.png",
+        "still02/keys/0720.png"
+      ]
+    },
+    {
+      "iteration": 3,
+      "take": "still03",
+      "verdict": "FAIL",
+      "scope": "旧試行の部分照合。初期の手首破綻は別撮りの履歴も参照。",
+      "reason": "F578でも先頭走者が出ていない。初期接写で右手首の尖った面と隙間を確認。04で走者の入りを早め、接続を直した。",
+      "evidence": [
+        "still03/keys/0574.png",
+        "still03/keys/0578.png",
+        "still03/keys/0694.png",
+        "still04/qa/seam_694.png"
+      ]
+    },
+    {
+      "iteration": 4,
+      "take": "still04",
+      "scope": "静止原画と動作計測。動画の採用判断を含まない。",
+      "cut_order": [
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10"
+      ],
+      "evidence": [
+        "tools/previs_onecut/retake_v4/scene02/report.md",
+        "still04/keys/ 原画87枚。主要原画、境界、下記一覧と連続拡大を併用",
+        "still04/qa/cut_1〜6.png、previous_1〜3.png、match.png、seam_source.png、impact.png",
+        "references/study_only/observations.json、comparison/phase_1〜3.png、legs_impact.png、legs_chase.png、legs_all.png、comparison.json（研究用・外部配布不可）",
+        "still04/qa/stop_input.png、fur.png、routes.png、rail_approach.png、rail_run.png、rail_rise.png、cast.png、release.png、ground.png",
+        "still04/qa/flight_source_{705,713,721,729}.png、hand_source_{705,713,721,729}.png、shaft_source_{720,726,732}.png",
+        "still04/qa/seam_694.png、palm_722.png、close_1.png、close_2.png、wrist_clean/angle{1,2}/",
+        "still04/camera.json、near.json、qa/motion.json、qa/validation.json、qa/capture.json、qa/close_capture.json"
+      ],
+      "hash_check": "validationの232件、captureの原画87枚とclose_captureの接写20枚、両cycles.logを独立にSHA-256再照合して一致。",
+      "validation_sha256": "11bf30d31a645a3708136eded744c925167afbab86ba803b9674702b0b1134fb",
+      "capture_sha256": "7ec396eebb91d1e403515a5907a1c75395871dd2dce3e259f7c91fae407c7904",
+      "close_capture_sha256": "6052665de77fcff0303068a6d8544b3cb9455275803144ebff8c0f09527b78a0",
+      "limits": [
+        "実写2本の観測記録は359枚。直接の位相比較はM1の21枚。左右、各脚の支持率、個体速度、頭鼻の関節遅延は実写から確定できない。重心も推定。",
+        "全身の自己接触、毛束とカメラ、全時刻の連続衝突は未保証。F551の振り上げ262.9度/秒から腹を抜ける間のブレ、F575〜590の入り、F722の重なり、F723からの加速、F732以降の槍の視認性と命中への誤読を等速試写で再検査。",
+        "1→2は原画段階の照合。試写・本番の復号、2→3実接続、次のF2.866付近の槍の初接地とその後の動作、監督採否は未審査。"
+      ],
+      "initial_review": {
+        "verdict": "PASS",
+        "cuts": [
+          "PASS",
+          "PASS",
+          "PASS",
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "reasons": {
+          "05": "前作本番F346〜360と今回F1〜15の原画を比較。火星の縁と題字位置は維持。中心差0.037px、直径差−0.110px。星野の粒状差は残る。F99から120で引きと発火を読める。",
+          "06": "F139の発光帯から175の太陽へ縮小。青空に星が残る過渡を経てF226〜246で雲と山並みが分離。v3の太陽の暖色と雲の階調を保つ。",
+          "07": "F341、380、421、458で降下後も中央に木と谷が見える。26秒は高さ0.81m、穂が下部から右縁をかすめ、v3の近い茎による遮蔽を解消。",
+          "08": "カメラ行列、投影、地表点、絞り、合焦がF535.75〜545.25の77標本で各1種類。F541に右前足、544で土煙、554で腹毛と両脚を仰ぎ565で後脚を抜ける。実写候補k24〜44、03_Run、移植後の一周期を対照。前脚支持で肩が上がり後脚支持で腰が沈む。支持最小1、足裏8,807点の水平移動最大0.04112mm未満。鼻と毛も遅れて動く。",
+          "09": "F575の左端から順次入り、F590で三人を識別。F694はBの右3.34m、後方1.97m。陰影と赤い肩布が残り腕と柄が空に抜ける。接写で手首の尖り解消。F705〜735で握り、F720放出、振り抜きを確認。F722の指の根元は拡大で深い折れ影があるが405本の検査線はすべて表面に到達。等倍で穴には見えない。B右手とA右上腕の基準点の世界距離を再計算し2.277m。投影上の重なりは短く、別角度では離れる。走者Aの土への沈みは最大約3.35mm、原画で足の欠落なし。",
+          "10": "F723以降の横移動と上昇で追走の全体が入る。F732〜735で槍が背に重なるが先端が進み、F741では柄と胴に落ちる影が分離。穂先奥行14.09m、動物の頭部基準16.10m、近接検査で交差0。F756で槍が前へ抜け、地表との最小間隔0.721m。暖色の草原を残し高さ9.94mで引きが継続。夕景への移行は後続と評価する。"
+        }
+      },
+      "verdict": "FAIL",
+      "cuts": [
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "BLOCKED",
+        "BLOCKED",
+        "BLOCKED"
+      ],
+      "revoked": true,
+      "reason": "撤回。初回は原画抜粋と後半の運動を調べ、前半の世界位置を全時刻で比較せず見逃した。m.translation の参照を保持しF36〜340.5の位置が同一。v3の先頭341整数時刻中305件が不一致、位置誤差最大28.796m。05〜07の引きと降下が破綻。08〜10も照明再現性が未成立のため旧判定は無効。initial_reviewは過去の記録に限る。",
+      "correction_evidence": [
+        "still05/qa/descent.json",
+        "still05/qa/fault.png",
+        "still05/qa/repair.png",
+        "preview01/qa/ridge_214.png",
+        "light_order/order.png"
+      ]
+    },
+    {
+      "iteration": 5,
+      "take": "still05",
+      "verdict": "FAIL",
+      "cut_order": [
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10"
+      ],
+      "cuts": [
+        "BLOCKED",
+        "BLOCKED",
+        "FAIL",
+        "BLOCKED",
+        "FAIL",
+        "BLOCKED"
+      ],
+      "reason": "再撮影86枚のハッシュ一致。旧54枚の複製は全て破棄対象。世界位置はF1〜341の整数時刻で不一致0、最大差0.000000672m。F214の稜線の突発出現は解消。別プロセスで順番を反転した同時刻の照明差がF341では草と山、F694では走者に集中。保持時Bの輝度平均絶対差24.634、非保持でもF341全体3.311、受光再割当ではF694マンモス21.669。順序と再起動の切り分けは未実施。再現性が確立するまで他カットも採用保留。",
+      "evidence": [
+        "still05/qa/status.json",
+        "still05/qa/failed_capture.json",
+        "still05/qa/descent.json",
+        "still05/qa/fault.png",
+        "still05/qa/repair.png",
+        "still05/qa/view_join.png",
+        "light_order/report.md",
+        "light_order/diagnosis.json",
+        "light_order/order.png",
+        "light_order/cache.png",
+        "light_order/clean.png",
+        "light_order/reset.png",
+        "light_order/cache_forward/links_{341,694}.json"
+      ],
+      "capture_sha256": "9009bfbdcd932b162636d2fcc12e0773a3977f14616388ccb419b1998e30cb43",
+      "diagnosis_sha256": "3655b3ae70ced130135719894de8565a68cc877cbb75375056b8bf8473213f64",
+      "consecutive_failures": 5,
+      "redesign": "redesign.md"
+    },
+    {
+      "iteration": 6,
+      "take": "still06",
+      "scope": "静止画・動作計測の独立審査。試写02以降の承認と分ける。",
+      "verdict": "PASS",
+      "cut_order": [
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10"
+      ],
+      "cuts": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "reasons": {
+        "05": "前作本番の終端と検査用F0で火星の円弧中心差0.081px、直径差−0.176px、星の細部に差。F1は題字の位置を保ち、F38〜120で題字が消え火星の直径が縮み炎の帯と上縁が分かれる。F0を収録しない。",
+        "06": "F139の発光帯から175の太陽・青空へ移り、空に細い雲の階調が残る。F211〜220と246〜260で下端70pxをv3と独立比較し最大平均絶対差1.1792未満と1.1489未満。F214の山の突発出現は解消。",
+        "07": "F1〜341の整数時刻はv3に対し最大位置誤差0.000672mm未満。F347のv3との平均絶対差6.184は旧目安6を超過。F341の4.239から毎コマ漸増し、上250行はF347で1.185、次250行8.446、下220行9.294。左の木の配置に加え新しい降下軌道・草・山に差がある。新原画の平均輝度はF337〜347で115.33から106.85まで連続して下がり、同一版のF347再起動差は0.02619。色と稜線が飛び替わる証拠はなく、意図した構図変更と判断。F420〜422で穂越しに谷が見通せる。",
+        "08": "F535.75〜545.25の77標本で行列、投影、地面基準点、絞り、合焦は各1種類。F541の右前足に続きF544で粉塵。F549〜575を連続確認。F554は仰角43度で足の隙間から空が見え、腹毛の陰影と金色の縁が残る。中央の矩形x360〜849、y85〜459で輝度平均は04の22.44から17.13へ低下したが、3未満は0.008%未満。F558は同矩形11.51、3未満2.63%まで暗くなる。前後の脚と毛の流れが連続し露光の急変は見られない。実写M1 k24〜44と素材、移植、7周期後の同位相の絵を照合し、前脚支持での肩の上昇、後脚での腰の圧縮を確認。8,807点の滑り最大0.04112mm未満、最小支持1。",
+        "09": "F575で左から走者が入りF590で三人が分かれる。F694でBの右3.34m・後ろ1.97m。赤い肩布、柄と投げ腕が空を背景に分かれ、旧05の暗転が解消。右足支持F707.5から左支持F718.5へ。左足と地表の間隔はF718.5で2.63mm、離手F720で5.46mm。土煙を伴い浮遊感は見られない。F705〜735と2方向の掌の接写で手首の裂けなし。F722の折れ影は局所405本全て面に到達。AとBの手は投影で短く重なるがA右上腕とB右手の基準点は2.277m離れる。",
+        "10": "F723から横へ素早く上がり三人とマンモスを見渡せる。F732付近は背景と柄が近い色。穂先が進みF741で柄と影が分かれ、F744.5に柄末端が頭の基準点を画面上で追い越しF756では前方の別位置に見える。近接時の検査に交差なし。横俯瞰の高さ9.94m、槍は地表から0.721m以上で空中。草原の暖色と影を残して引きが継続。夕景への移行は次のシーンと合わせて審査する。"
+      },
+      "evidence": [
+        "still06/keys/*.png 188枚の一覧と重点原画の等倍比較",
+        "still06/qa/edge.png、match.png、horizon.png、trees.png、visibility.png、descent_full.png、descent_bridge.png、colors_1〜4.png",
+        "still06/qa/descent.json、background.json、colors.json、repeat.json、light_motion.json、light_motion.png、delta5_{341,694}.png、lights_{341,694}.png",
+        "rebuild/audit.json、rebuild/chosen_{a,b,c,d,e,edges}、rebuild/proof_a",
+        "references/study_only/comparison/still06_phase_1〜3.png、legs_impact.png（ローカル照合のみ）",
+        "still06/camera.json、palm.json、qa/motion.json、routes.png、rail_run.png、rail_rise.png、support_motion.json、support_views.png、support_details.png、support_graph.png",
+        "angles06/{primary,side}、wrist06/angle{1,2}、still06/qa/hand_source_{705,713,721,729}.png、shaft_source_{720,726,732}.png、overtake.png、seam_694.png、palm_722.png、close_{1,2}.png"
+      ],
+      "independent_checks": "validationの619項目と本線188枚、別角度8枚、掌20枚、照明診断60枚、起動順対照37枚の画像と各ログのSHA-256を再照合。一覧の撮影解像度1280×720。Light Treeとフレーム間保持を無効化、受光集合を維持。47対のPNGから表示輝度差を再計算し全画面MAE最大0.04046（F756）。対象別検査表の最大MAE0.05301、最大P95は0.28481。5倍差分に部位の抜けはない。27灯の原画188時刻で光量・色・行列の記録差0。カメラ6,249時刻でF60以降の同位置連続は固定区間内のみ。",
+      "limits": [
+        "実写個体の速度・左右は未確定。走者の地表下への沈みはA最大約3.35mm。検査した時刻と部位以外の連続衝突、全身の自己接触や毛とカメラを保証しない。",
+        "F551の振り上げ約263度/秒、F554〜558の暗部、F575〜590の入り、F720の離手と指のブレ、F723以降の加速とF732〜745の槍の視認性・命中への誤読は試写の等速と復号拡大で再審査。",
+        "試写・本番と監督採否、1→2の復号照合、2→3の実接続と次のF2.8656付近の着地後は未審査。"
+      ],
+      "validation_sha256": "6127f5ff8bfbd8a655fa973c087676ae65948f8ef7e39e385ef7aa7dd5777ea6",
+      "capture_sha256": "de741b86d90e0b27ef4cf9bb9434e1439b44073f05e96c5644291ca0fc1eee8a",
+      "close_capture_sha256": "20f4e22c6478346b3548ca57dce25206bd36c97646cfe6bee4d14daf29560720",
+      "support_capture_sha256": "c9424922bce9bf14413d8e3f4066efa91ef4f0f309b231624d51ddee54f5814f",
+      "repeat_sha256": "6ea0fb0cfc93c11d0691576466f5a223e1f044a26f288a9386ca7f95b0942ff0"
+    }
+  ],
+  "previews": [
+    {
+      "iteration": 1,
+      "take": "preview01",
+      "state": "INTERRUPTED",
+      "verdict": "FAIL",
+      "last": 235,
+      "reason": "F213→214で下端に山が突然出現し、F235までで中止。235枚のハッシュを照合。完成動画・後半は未審査。静止の試行番号と別に数える。",
+      "evidence": [
+        "preview01/qa/status.json",
+        "preview01/qa/ridge_214.png",
+        "preview01/qa/failed_capture.json"
+      ],
+      "capture_sha256": "0f78fbde8422f1da7b2f35acabc0b1e7cf974b86f50223fb7bbf14d0b0c80846"
+    },
+    {
+      "iteration": 2,
+      "take": "preview02",
+      "state": "COMPLETE",
+      "verdict": "PASS",
+      "cuts": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "cut_order": [
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10"
+      ],
+      "scope": "試写02の854×480、30fps、F1〜756、25.2秒。前作試写との1→2を含む。F0は比較専用。通し時刻は(F+359)/30秒。",
+      "reasons": {
+        "05": "題字の外接矩形は前作試写終端と一致。F360→検査F0で火星の中心差0.014px、直径差+0.018px。F360→本編F1復号は0.081px、+0.161px、輝度MAE1.674。星の粒に微差があるが火星と題字の跳びは見えず、後退と発火へ移る。C1例外。",
+        "06": "火星の弧から空の雲筋と太陽への明るさの移行が滑らか。試写01で山が突然現れたF214前後は下端から連続して入る。F211〜220の復号全画面単発輝度差は最大0.0332。",
+        "07": "F249の閃光は見えず、F337〜349の輝度は単調に下がる。F347の原画とv3の差6.16は旧目安超過だが新軌道と樹木の差が徐々に広がる。26秒F421で風を受ける穂越しに谷と樹列が見える。近景の草の密度と斜光が続く。",
+        "08": "F537の輝度急減は右から入る足の遮蔽。F541接地を挟む77点でカメラ変化0、F536〜545の露光中も固定。脚と土煙は進み、F551で見上げ、脚の間の空から背後へ抜ける。実写M1 k24〜44の支持交替と移植後の位相候補、3周期先の追走を比較。F554→560の中央平均輝度14.21→7.26。F560で1未満3.98%。腹毛の中央は暗くなるが縁と脚の隙間が残り、F561以後に明るさが戻る。",
+        "09": "F590で3人が分離。F694で赤い肩布、手、柄を投げ手の右後ろから追い、足運びと土煙が続く。支持中心±1fの足裏近傍は地表との間隔1.35〜2.81mm。F719の握りからF721の離れとF722の開いた掌に連続。F720は露光中に手23.27px、握り位置26.70px移動し個々の指は判別困難。F722で先行者の腕に重なるが基準点間2.277m。接触と見える状態は持続しない。",
+        "10": "離手直後に横俯瞰へ上昇して走者と獲物を同時に収め、終端も引きが続く。F731〜734で柄が岩と同系色、F735以降は毛の上で分かれる。頭の基準位置を画面上で穂先がF738.375、石突きがF744.5に追い越す。F752〜756の5枚は穂先とその移動から飛翔を追える。柄全長は特にF754と756で草に紛れるが穂先の途切れ、命中や地面への落下は見られない。"
+      },
+      "independent_checks": [
+        "qa/validation.jsonの268件、原画と復号各756枚のSHAを照合。FFmpeg読出し倍率1で本編を再復号、全756枚のMD5と時刻を照合。1/30秒刻み、重複なし。境界30枚、対照756枚、追走242枚、投擲52枚も全復号しPTSと固有数を確認。",
+        "全756枚の縮小一覧と重点時刻の原寸・連続画・追跡拡大を照合。27灯と静止06の参照との差0、静止188枚の縮小画像との輝度MAEは平均2.158。",
+        "F752〜756の槍の投影線を101点で復号輝度から補間。中心と法線±2.5px両側平均との差を求め、柄の10〜76点目で絶対値中央値は4.6、6.1、3.3、13.2、3.1/255。周囲±5、8pxの平行線は1.9、2.1、2.1、2.0、2.2。穂先側78〜96点目の符号付き中央値は+38.5、+39.6、+10.6、+23.9、+18.0。点番号は0始まり。物体マスクを使わず、草の影響を含む。"
+      ],
+      "evidence": [
+        "preview02/scene02_480p30_preview02.mp4",
+        "preview02/movie.json",
+        "preview02/camera.json",
+        "preview02/zero/native.png",
+        "preview02/zero/native.json",
+        "preview02/qa/validation.json",
+        "preview02/qa/capture.json",
+        "preview02/qa/decoded.json",
+        "preview02/qa/{edge,comparison,chase,throw}.mp4",
+        "preview02/qa/edge.png",
+        "preview02/qa/all/decoded_*.png",
+        "preview02/qa/horizon_{211,246,343}.png",
+        "preview02/qa/luma_decoded_1_756_all.png",
+        "preview02/qa/decoded_under_{1,2}.png",
+        "preview02/qa/dark_{553,557}.png",
+        "preview02/qa/{actors,cast,rail_run,rail_rise,shaft}.png",
+        "preview02/qa/follow_hand_{705,713,721,729}.png",
+        "preview02/qa/follow_shaft_{729,737,745,753}.png",
+        "references/study_only/comparison/preview02_phase_{1,2,3}.png（ローカルのみ）"
+      ],
+      "limits": [
+        "読出し倍率1での機械復号と時系列画像の審査。人による等速通覧、実機表示、監督採否は未確認。",
+        "実写の個体速度と左右、眼球の注視、全時刻での皮膚間距離や足裏全面の接触は未確定。",
+        "720p本番で1→2、F554〜560の暗部、F720の離手、F731〜734とF752〜756の柄を再検査。2→3の実接続、槍の接地と夕景への移行は後続の審査対象。"
+      ],
+      "movie_sha256": "2794b08f20298f4dd66f1f1d2efb7fb944e16991b93a094540930c83ed717876",
+      "mp4_sha256": "2794b08f20298f4dd66f1f1d2efb7fb944e16991b93a094540930c83ed717876",
+      "movie_json_sha256": "1c589a7a4fc6595c5fdc0f81d7cf140e19410e3edf745ef2cfafe67b37359653",
+      "validation_sha256": "cf9151548abf6ac38a3d44a8ce2721b499f046030b03922ec165885f0ab842d6",
+      "capture_sha256": "c129d85daa0ba625c0a0d1e9e89ac04852a5dab08dd776d2bdb29f3e3617c34f",
+      "decode_sha256": "f8217c7994eaa8138a79744e55b3afaf0b2eb79c8e07f3b9ca492ee212d3a099",
+      "zero_sha256": "4bc67747a664f179d685a8bee9e0eba5b1553b6f04b127f2773942822ee12327"
+    }
+  ],
+  "finals": [
+    {
+      "iteration": 1,
+      "take": "final01",
+      "state": "COMPLETE",
+      "verdict": "FAIL",
+      "cuts": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "FAIL"
+      ],
+      "cut_order": [
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10"
+      ],
+      "scope": "本番01の1280×720、30fps、756枚と1→2の本番境界、2→3へ渡すScene 2側の実軌道。映像単体は全6カットで合格水準。CUT10の引渡しは是正が必要。",
+      "reasons": {
+        "05": "1→2はマッチカット。前作F346〜360とF1〜15の復号、原寸の両端と題字の拡大で位置・光量に目立つ跳びなし。星の粒には微差。F360→検査用F0の火星中心差0.081px、直径差−0.176px。実収録F360→F1の復号は0.323pxと+0.564px、輝度MAE1.830。題字右端の推定差1px。船の再出現なし。F0は含まない。",
+        "06": "火星の発光から雲と太陽へ連続する。F211〜216のv3・原画・復号対照でF214の山の急な出現は再発せず、雲と空の階調が残る。",
+        "07": "F249の閃光なし。F347の旧版との輝度差6.18は降下と樹木の差として次のF348にも続き、静止採用原画から新規撮影への段差は見えない。26秒F421で近景の穂と谷を同時に読める。試写より草の細部が分かれる。",
+        "08": "F535.75〜545.25の77標本でカメラ変化0。右前足がF537で画面を覆い、F541で接地し、土煙と後脚が等倍で進む。見上げの間に青空が脚間を通過。腹毛の中央平均輝度は復号F554が15.50、F560が8.41、F560の1未満は0.293%。試写より毛の筋が読める。実写M1 k24〜44、走行素材、移植後の支持交替と肩・腰の動きを同位相候補の画像で照合した。",
+        "09": "F590で走者3人が分かれ、F694はBの右後方から赤い布、槍と握りを分離。支持中心±1fで足裏近傍の地面との差1.35〜2.81mm。F717の握りから離手、F722の開いた掌まで追える。F720の右手は露光中34.88px移動して指の輪郭がぶれる。F722で先行者の右腕に一瞬重なるが基準点間2.277m、静止06の検査と連続像に引っ掛かりなし。",
+        "10": "横俯瞰の引き、獲物を追い越す槍と長い影が連続。F731〜734で柄が岩や毛と重なるが抜け、F754と756で草の上の柄と穂先が原寸でも見える。F756終端にカメラの実FCurveの左右で速度ベクトル差0.021578m/sを確認。角速度と画角変化率にも段差があり、共通時刻のC1条件を満たさない。設計曲線の収束や同じ折れの再現で代替できない。"
+      },
+      "independent_checks": [
+        "qa/validation.jsonの327件、handoffの入力15件と軌道実装42件、全756原画のSHA、復号RGBのSHA、採用した静止06の188原画、動画と最終PNG・復号末尾・カメラ・設定・撮影記録を再照合。全枚32標本上限、GPUデノイズ、Light Treeと保持OFF。新規撮影568枚。",
+        "FFmpeg読出し倍率1で再復号し本編756枚のMD5を照合。1280×720、1/30秒刻み、固有756枚、25.2秒。実読出し24.746秒はバッファを含む。境界30枚、比較756枚、追走242枚、投擲52枚も再復号し各PTSと固有枚数を検査。全枚の縮小一覧、重点時刻の原寸と連続拡大、境界30枚の題字右側を2倍で確認。",
+        "手元で槍の投影を復号RGBから再測定。石突き→穂先の101点で中心線と法線±2.5pxの両側平均を比較。F752〜756で柄10〜76番の輝度差絶対値中央値は27.6、29.0、30.6、22.8、13.7。平行線±5、8pxは2.1、1.8、2.2、2.2、2.0。穂先78〜96番の符号付き中央値は+61.8、+56.2、+61.0、+51.5、+35.3。草・ブレの影響を含む。"
+      ],
+      "boundaries": {
+        "1_to_2": "PASS",
+        "2_to_3_outgoing": "FAIL",
+        "2_to_3_join": "未審査。実写像が揃う前に接続を承認しない。"
+      },
+      "outgoing": {
+        "time": "F756=G1116、1115/30秒。収録はF756まで。次のF0は検査専用、次の収録先頭はG1117。終端の槍は地上0.72128m、露光後0.66229m。Bは空手。初接地推定は次のF2.86559。草、光、土煙、支持位相の引き継ぎ値を保持する。",
+        "motion": "camera.jsonのF741〜771を1/8f刻みで位置差分。区間平均速さの最小値はF756まで16.947m/s、延長部15.259m/sで非停止。後半は同一レールの予測。次作実カメラとの一致は未確認。",
+        "measurement": "shot_path.makeの光学キーとthrow.action経由のv3/load_transfer.bakeの位置・回転は全てLINEAR。F755.875→756→756.125の区間速度を独立再計算。線形位置の真の左右微分は(13.483429,8.558350,5.670319)と(13.469238,8.542328,5.673065)m/s。レンズ変化率は3.174133と3.132935mm/s。焦点距離23.700001mmでの画角微分に換算し左右差は水平0.001675、垂直0.001256rad/s。姿勢の実測四元数差を符号整合し世界角速度2 vec(q̇ q⁻¹)に換算した推定差0.002041rad/s。生のFCurve成分と評価後四元数の丸めを区別。区間回転行列からも約0.00199rad/sの差。位置とレンズだけで不連続は確定。1/8fのキーを跨ぐ二次片側差分は元の設計曲線の勾配に近づくため、線形区間内の左右極限を表さない。",
+        "correction": "カメラ専用にF755.875→756と756→756.125の両区間をBEZIERへ。F756は非ゼロかつ対称の時間幅（例±1/16f）を持つFREEハンドルにして解析速度を30で除し、左右で同じ量子化変位を正負に使う。回転は符号を揃えた四元数に対し世界角速度からq̇=(0,ω)⊗q/2。レンズ、合焦、絞りも同様。両外端の傾きは隣接する直線に合わせる。共有の走者・槍・旧版の補間は変更しない。",
+        "recheck": "更新後の実ハンドルの時間差、値差、両側勾配と解析値への誤差を保存し、四元数正規化後の世界角速度、画角微分、区間内部の評価値と速度グラフを再検査。中心差分や1/8fの標本列の一致だけでは不十分。変更をこの2区間に限定し他の露光・可視性・原画入力への影響がないことを確認できればF756のみ再撮影。既存原画の来歴を保持し、再符号化、全枚復号、終端拡大、handoffとSHAの更新を行う。"
+      },
+      "limits": [
+        "有人の等速通覧、他機種での黒つぶれ、Flutter・iOS、監督採否は未検査。",
+        "実写の左右・個体速度、眼球の注視、全身の全時刻の皮膚間隔・足裏全域は未確定。",
+        "2→3の実接続、接地後の槍、夕景への移行は未審査。本番01の引き渡しは保留。"
+      ],
+      "evidence": [
+        "final01/scene02_720p30_final01.mp4",
+        "final01/movie.json",
+        "final01/handoff.json",
+        "final01/cache.json",
+        "final01/camera.json",
+        "final01/qa/validation.json",
+        "final01/qa/capture.json",
+        "final01/qa/decoded.json",
+        "final01/qa/{edge,comparison,chase,throw}.mp4",
+        "final01/qa/{edge,edge_decoded,shared/match}.png",
+        "final01/qa/all/decoded_*.png",
+        "final01/qa/horizon_{211,246,343}.png",
+        "final01/qa/decoded_{grass_1,foot_1,under_1,under_2,arrive_2}.png",
+        "final01/qa/{feet_1,head_1,impact_motion,rail_run,rail_rise,cast}.png",
+        "final01/qa/follow_hand_{705,713,721}.png",
+        "final01/qa/follow_shaft_{721,737}.png",
+        "final01/qa/needle_{731,747,752}.png",
+        "final01/qa/outgoing.png",
+        "final01/qa/{outgoing,continuity,tangent_limit}.json",
+        "references/study_only/comparison/final01_phase_{1,2,3}.png（ローカル研究用）"
+      ],
+      "movie_sha256": "4639fcd6450272f0a87a9dd8dc72893d613d7bd80d0881e987ef88d4a0c3e153",
+      "mp4_sha256": "4639fcd6450272f0a87a9dd8dc72893d613d7bd80d0881e987ef88d4a0c3e153",
+      "movie_json_sha256": "5d415f3dd4ba9246d8955a94b93bdafd71cd241b4ca54b6b2e9235d48deab28e",
+      "validation_sha256": "00d3422dab4c3644d10f86e8f4b77cedfd983e931b171d73bb19235104f8ea1a",
+      "capture_sha256": "0e0216090c3b6cc6e7cd8acbae402f18774e7a94ffe26d77aa138b4194fda7ab",
+      "decode_sha256": "ce69b7378a17ba4735db85d99bdc6030de6668c1a0aac56ecd0d30b9367d087a",
+      "handoff_sha256": "d3fc9e0f8166f70b1c988fee1023405f96dae43bca562dcc01019cab61ce76b6",
+      "tangent_limit_sha256": "36de7584f512fa94940e0ed0897f88f7483173ebf766ec8c063e733d43b5abff"
+    },
+    {
+      "iteration": 2,
+      "take": "final02",
+      "state": "COMPLETE",
+      "verdict": "PASS",
+      "cuts": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "cut_order": [
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10"
+      ],
+      "scope": "本番02と1→2の本番境界、Scene 2側の引渡し。変更前と同一のF1〜741の復号画およびF1〜755の原画については、SHA照合後に本番01の視覚審査・実写同位相比較・動作計測を継承。",
+      "reasons": {
+        "05": "1→2の前後15枚ずつの動画は本番01と同一。題字と火星の弧を維持し復号中心差0.323px、直径差+0.564px。検査用F0は含めない。",
+        "06": "火星の弧から太陽への光量と雲の階調は維持。F214で山が突然現れる現象なし。",
+        "07": "F249の閃光、F347の静止原画の切替段差はなく、26秒のF421は穂越しに谷が見える。",
+        "08": "接地前後77点でカメラ変化ゼロ。右前足の荷重、脚間の空、股下の暗い毛筋が続く。実写M1と素材・移植後で比較した支持交替を維持。",
+        "09": "三人とBの赤い肩布・握りが右後方から分かれる。F720は腕の露光ブレがあるがF722の開掌まで連続。先行者との重なりは投影上のもの。",
+        "10": "横俯瞰へ移った後のF742〜756を再確認。毛の前を通る槍は草に抜け、F754・756で柄から穂先まで原寸でも追える。F756の実カメラの左右接線差は10成分で0。局所加速度の山は露光内の画の跳びを生じさせず、引きと飛翔は連続。"
+      },
+      "independent_checks": [
+        "本番02の検査321件、入力17件、軌道46件、本番01の検査327件と露光検査に記載のSHAを再確認。両テイク原画及び本番02の復号RGB全756枚をハッシュ照合し、原画はF756のみ、復号はF742〜756の15枚のみ変化。旧復号との最大輝度MAE1.037未満。MP4、最終PNGと復号、カメラ、撮影、設定の各SHAを引渡しと突合。",
+        "FFmpeg倍率1で再復号した本編756枚はMD5と時刻が一致。読出し24.746秒、尺25.2秒、1280×720、30fps、重複なし。境界30枚、比較756枚、追走242枚、投擲52枚も全復号しPTSと固有数を確認。",
+        "槍の投影をF742〜756で本番01と同じ101点から再計算。F754・756で柄の輝度差絶対値中央値29.8・13.9、平行線1.9・2.0、穂先の符号付き中央値+60.1・+35.4。背景の影響込み。"
+      ],
+      "boundaries": {
+        "1_to_2": "PASS",
+        "2_to_3_outgoing": "PASS",
+        "2_to_3_join": "未審査。F0転写試験と次作原板による実接続を区別する。"
+      },
+      "outgoing": {
+        "time": "F756=G1116、1115/30秒。次作F0は同時刻の検査専用、F1=G1117。草、灯、土煙、支持、三人、動物と槍の引継ぎ値は本番01と一致。Bは空手、槍の最下点は露光後も地表の0.66229m上。次作F2.86559初接地予測。原画とは別の249標本中の差はF756へのactual_derivativeの追加のみ。",
+        "c1": "qa/handles.json・handoff.handlesの同一性と10成分×5キーを照合。F755.875〜756.125の2区間について実ハンドルから中央と外側の片側勾配を再計算。中央の左右1/16fハンドルと外端から隣の直線までいずれも勾配差0。世界角速度を2 vec(q̇ q⁻¹)で再算出しactualとの差4e−18rad/s未満。解析速度との差0.0005463m/s未満、角速度差0.00000758rad/s未満。−756f移動後のキーと有効ハンドルの座標を照合。検査用F0カメラの257点の最大評価差0。共通接線にはactualを使用し、1/8f割線・中央差分を代用しない。",
+        "exposure": "両ベジェの実ハンドルから三次式を再構成し、各区間を時刻等間隔16,385点で別途検算。dt/duは正で最小0.0375f付近。速さ16.903〜16.960m/s、元の直線からの最大位置差0.05618mm未満。二階微分から推定した最大加速度307.50m/s²、100m/s²超は計約0.592ms。4,097点の資料の307.34m/s²との差は微分法と刻みによる微差。停止・逆行は見られず、資料のF756固定点への投影差は穂先0.00389px未満、仮想四隅を含めても0.00785px未満。再撮影と旧原画の差は対照2枚の再現幅内。C1成立と判断。加速度連続は保証しない。"
+      },
+      "limits": [
+        "倍率1の機械復号と連続画・原寸による審査。有人の実時間通覧、他機種・iOS、監督採否は未確認。",
+        "F0転写は記録済みの検査用カメラで評価。本審査でBlenderの再撮影なし。2→3の実原画・復号、次作側の運動、夕景への移行、槍の接地後は未審査。実写個体の速度・左右、眼球の注視と全時刻の全身接触は未確定。"
+      ],
+      "evidence": [
+        "final02/scene02_720p30_final02.mp4",
+        "final02/handoff.json",
+        "final02/qa/{validation,handles,slope,capture,decoded,recode}.json",
+        "final02/qa/{edge,comparison,chase,throw}.mp4",
+        "final02/qa/{slope,controls,edge_decoded,follow_shaft_737,needle_747,needle_752}.png",
+        "final02/qa/all/decoded_721.png",
+        "final02/decoded/{0741,0753,0755}.png",
+        "final02/limit/exposure.json",
+        "final02/limit/exposure.png",
+        "final01の変更なし部分の審査証跡はfinals[0]を参照。"
+      ],
+      "movie_sha256": "6cf4d46d629d4e16ce087c11fb39d27e05b46e767d426990c2d7e67e26820e33",
+      "mp4_sha256": "6cf4d46d629d4e16ce087c11fb39d27e05b46e767d426990c2d7e67e26820e33",
+      "movie_json_sha256": "782620bfd72937cce28a7594c34524c68dfb1a2344c2abbb3265e939d24e4aed",
+      "validation_sha256": "3633ad45a810fc4db2fa38ea893b7b765b96e3a7918599c07cad8a9ec4ed9e25",
+      "capture_sha256": "88260646a68611567f8f36ae7cf35d241fd51ac05b98e3d17ba8770d6c785948",
+      "decode_sha256": "45fc243a51d827aae694fc33c5be3306839bfa8e249d80f5be7a3f4f151dd3a2",
+      "handoff_sha256": "94d0fba3b33eefcd78701db39c0e849810beb8c5fea8c75326a65d4065fecbaa",
+      "handles_sha256": "78858cd635c1aa7106c03d9af181a293b900fe62e036628f97b2536b9101cd53",
+      "handle_sha256": "3c4b51a0fbd14a5b99ab57cc0e74286284e8952da1986c07faadf4e71f774310",
+      "exposure_sha256": "15ecfe7ef0bd1b1cd78df4c0ec96b8079df277f6d9de3c0d0e7507a5b8a4e764"
+    }
+  ]
+}

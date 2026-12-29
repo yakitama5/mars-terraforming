@@ -1,5 +1,7 @@
 # 未来序章のオリジナルBGM
 
+> 40秒・5章の初期 OP の制作記録。[V7 の音響](../../tools/previs_onecut/retake_v7/sound/README.md)は管制の声と効果音で構成し、この楽曲は使用していない。[OP の履歴](history/README.md)
+
 作成: 2026-10-16。ユーザー依頼に合わせ、40秒・5章の3D OPに同期する音楽を新規作成した。
 素材は [opening_music.wav](../../assets/audio/opening_music.wav)、再現コードは
 [generate_opening_music.py](../../tools/generate_opening_music.py)。アプリ側の再生・停止・音声との同期は別実装で扱う。

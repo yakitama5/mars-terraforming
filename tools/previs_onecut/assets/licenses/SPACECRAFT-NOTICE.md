@@ -1,6 +1,8 @@
-# タイトル専用のNASA由来モデル
+# OP で参照する NASA 由来モデル
 
-このフォルダの `nasa_mro.glb`、`nasa_saturn_v.glb`、`nasa_bennu.glb` は、NASA公式の
+[OP 用の Saturn V](../models/nasa_saturn_v.glb) は [タイトル用](../../../../assets/title/spacecraft/nasa_saturn_v.glb) と同じ SHA-256。保管パスは [モデル台帳](../../../../docs/assets/models.yaml) で区別する。隣の `apollo_lunar_module.glb` はこの出典記録の対象外。
+
+以下は[タイトル用モデルの出典](../../../../assets/title/spacecraft/NOTICE.md)との対応。`assets/title/spacecraft/` の `nasa_mro.glb`、`nasa_saturn_v.glb`、`nasa_bennu.glb` は、NASA公式の
 [NASA-3D-Resources](https://github.com/nasa/NASA-3D-Resources)由来の3Dメディアです。
 本リポジトリのMITライセンスを、NASAの原素材へ適用するものではありません。
 

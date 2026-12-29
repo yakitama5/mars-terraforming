@@ -410,7 +410,7 @@ mainのCI/Pages公開と、公開通常版・試遊版のChromeタイトル試�
   「自分で問い合わせる」と指定した。本人の問い合わせと契約解消を待ち、こちらは未送信・代理送信しない。
   対象Bundle IDに限定したASC APIもHTTP 403 / `FORBIDDEN.REQUIRED_AGREEMENTS_MISSING_OR_EXPIRED`。
   契約による制限と確認できたが、当該アプリの有無と契約解消後のAPI権限は未確認。
-  iOS確定資材は保護保管先 `/Users/yakuran/.config/mars-terraforming/mobile-cd/ios/` にも保存し、
+  iOS確定資材は保護保管先 `~/.config/mars-terraforming/mobile-cd/ios/` にも保存し、
   dir 0700 / file 0600と全ファイルのハッシュ一致を確認。秘密値は文書・Gitへ含めない。
 - Google Cloudの請求先は **紐付けない** とユーザーが明示。請求先なしproject作成を実証する方針に更新し、
   過去の請求先選択待ちは取り下げる。既存の別アカウントのCLI設定は使わず、

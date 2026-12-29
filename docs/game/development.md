@@ -1,7 +1,19 @@
 # 開発・検証の引き継ぎ
 
+[ゲーム開発の索引](README.md) · [採用版](#作業環境と採用版) · [起動と遊び方](#起動と遊び方) · [構造と検証](#構造とハーネス) · [Web 試遊](release/web-preview.md)
+
+開発の優先項目は [ターン制 M1 の UI 見直し](TASKS.md#ターン制への転換m1-の-ui-見直し)。通常の `flutter run` は放置型の旧体験版を起動する。
+M1 の iOS 確認にはシミュレーターを指定する。[内部テスト配信](release/mobile-cd.md#配信経路) は別途、手動で行う。
+
+## 旧体験版の更新履歴
+
+<details>
+<summary>2026年10〜12月の変更と検証を開く</summary>
+
+以下は各変更を実施した時点の記録。検証件数、配信済みの版、保留中の課題には当時の状況を残す。
+
 2026-12-23に会話と初回案内の立ち絵を Rive に移行した。
-単独起動は `flutter run -t lib/mina_preview.dart`。
+立ち絵の単独起動は `mise exec -- flutter run -t lib/mina_preview.dart`。
 [ルナの立ち絵](experience/mina-expressions.md#rive-の立ち絵) に入力、検証結果、RML と PNG の更新、Editor 連携の手順をまとめた。
 今後のキャラクターは[比較動画](../videos/mina-live-portrait.mp4)の右側を基準にする。待機を抑え、話し始めと表情の変化に合わせて頭と髪を動かし、表示サイズごとに調整する。
 
@@ -110,13 +122,14 @@ Android / iOSの署名・ストア登録・内部テストCDは [モバイル内
 球体・六角区画・研究ツリーの初期改善は [戦略試作の記録](progression/strategy-prototype.md) を参照。
 企画書は原本を保持。仮仕様は `decisions.md` に分けた。
 
+</details>
+
 ## 作業環境と採用版
 
-ローカル実体は `mars_terraforming`（アンダースコア）。Gitのoriginは
-`https://github.com/yakitama5/mars-terraforming.git`。依頼時のハイフン名ディレクトリは存在しなかった。
-初期状態はコミットなしで、Flutter雛形・企画書が未追跡。既存のネイティブ雛形・署名設定を保持。
-初期Bundle IDは `com.example.marsTerraforming`。2026-10-16の内部配信準備では候補IDを
-`io.github.yakitama5.marsterraforming` に統一してビルド検証する。ストアへの確定登録はユーザー確認待ち。
+[リポジトリ](https://github.com/yakitama5/mars-terraforming) の名前は `mars-terraforming`、Dart のパッケージ名は `mars_terraforming`。
+コマンドは [mise.toml](../../mise.toml) と [pubspec.yaml](../../pubspec.yaml) のあるルートから実行する。
+[Android](../../android/app/build.gradle.kts) と [iOS](../../ios/Runner.xcodeproj/project.pbxproj) では、どちらの起動口もアプリ ID `io.github.yakitama5.marsterraforming` を使う。
+初期の雛形で使った `com.example.marsTerraforming` から切り替えた経緯は [内部配信の記録](release/mobile-cd.md) に残している。
 
 | 対象 | 採用版・記録 |
 | --- | --- |
@@ -124,8 +137,8 @@ Android / iOSの署名・ストア登録・内部テストCDは [モバイル内
 | Dart（付属） | 3.13.5 |
 | FlutterScene | 0.24.3、最低Flutter3.47.0 / Dart ^3.10.0 |
 | 立ち絵 | [rive](https://pub.dev/packages/rive/versions/0.14.11) 0.14.11、rive_native 0.1.11、Rive CLI 1.16.0 |
-| Xcode / Simulator runtime | 26.1.1 / iOS26.1 |
-| 依存の固定 | pubspec.yamlで直依存を完全固定、pubspec.lockで推移依存固定 |
+| Xcode / Simulator runtime（検証時） | 26.1.1 / iOS26.1 |
+| 依存の固定 | [pubspec.yaml](../../pubspec.yaml) で直依存、[pubspec.lock](../../pubspec.lock) で推移依存を固定 |
 | SDK管理 | mise.toml、SDK制約も完全一致 |
 | ffmpeg（OP 制作用） | 9.0.2（`conda:ffmpeg`）。ゲームの実行・ビルドには不要 |
 | タイトルのbuild hook | hooks 2.0.2をpubspec/lockfileへ固定。FlutterScene 0.24.3のbuildScenes/buildMaterialsを使用 |
@@ -145,18 +158,54 @@ Scene依存自身のシェーダー生成と併せて生成物を配布時に同
 
 ## 起動と遊び方
 
+### iOS シミュレーターでの準備
+
 ```sh
 mise install
 mise exec -- flutter pub get --enforce-lockfile
 mise exec -- flutter devices
-mise exec -- flutter run -d <iOS-device-id>
 ```
 
-開発用時間送り（通常とは別の保存枠）:
+起動したシミュレーターの ID で以下の `SIMULATOR_ID` を置き換える。
+`--dart-define=DEV_TOOLS=true` を指定すると開発用の保存枠を開く。Web のビルドは [Web 試遊ガイド](release/web-preview.md#起動) を参照する。
+
+| 起動口 | 通常枠 | 開発枠 | 進行 |
+| --- | --- | --- | --- |
+| [ターン制 M1](../../lib/main_turn.dart) | `turn_p1_normal` | `turn_p1_development` | 計画を確定すると1ターン進む |
+| [放置型の旧体験版](../../lib/main.dart) | `normal` | `development` | 端末の時刻で進む。開発枠では時間を送れる |
+
+[ターン制の保存枠](../../lib/application/turn/turn_save_slot.dart) は旧体験版から独立している。切り替え時のセーブ変換は行わない。
+
+### ターン制 M1 を試す
 
 ```sh
-mise exec -- flutter run -d <iOS-device-id> --dart-define=DEV_TOOLS=true
+mise exec -- flutter run --target=lib/main_turn.dart -d SIMULATOR_ID
 ```
+
+1. ルナの説明から「街づくりを始める」を押す。アルカディアの25ターン目から始まる。
+2. 25・29・33ターン目には3候補から開発ドクトリンを1つ選ぶ。条件を満たす配置で地区の生産が増える。
+3. 地図で区画と地区を決める。初期は5地区、上限は15地区。1ターンに建てられる地区は1つで、建てずに進むこともできる。
+4. 「予測」でこのターンと次のターンの収支を比べ、「確定」で進める。計画や未読の報告は再起動後も確認できる。
+5. 40ターン目までに住民25.0万人以上と水・食料・機材・電力の各収支0以上を同時に一度でも満たせば試作目標に達する。達成後も40ターン目まで続けられる。
+
+[シナリオ定義](../../lib/domain/game_content.dart) · [ターンの計算と目標](../../lib/domain/turn/turn_resolver.dart) · [操作と保存](../../lib/application/turn/turn_game_controller.dart) · [試遊結果と制約](TASKS.md#m1-の現在地2026-12-27)
+
+### 放置型の旧体験版を試す
+
+```sh
+mise exec -- flutter run --target=lib/main.dart -d SIMULATOR_ID
+```
+
+1. タイトルから開始する。新規ゲームは [40秒の3D序章](../../lib/presentation/mission_cinematic.dart)、ルナとの会話と命名、初回案内へ進む。OP はスキップできる。
+2. 「都市開発」で施設と区画を比較し、費用・条件がそろえば着工する。「研究ツリー」の4分野では、都市基盤と個別の条件を満たし、共通 RP を使うと即時に技術を解放できる。
+3. 「設備・進行」で製造・受注・輸送を管理する。「予約の見通し」は着工済みの建設や製造・輸送の反復を試算する。研究・建設・設備導入の先行予約や個別の人員配分は廃止した。
+4. 衛星打ち上げ後に月へ居住キットを送り、月面基地と打ち上げ基地を建設する。火星探査と初輸送を経て居住方式を選び、火星に居住地区を建設する。
+5. 再起動すると不在中の進行を反映する。開発用は「+5分」「+1時間」「+1日」で試せる。
+
+[都市基盤と即時着手](progression/city-progression-v11.md) · [地球・月・火星の段階開発](progression/space-progression.md) · [ルナの演出](experience/mina-expressions.md)
+
+<details>
+<summary>過去の操作記録　先行予約を廃止する前の手順</summary>
 
 毎回のコールド起動でタイトルと開始操作を表示する。タップ/クリックまたはEnter/Spaceで開始し、背景は別途フェードインする。
 新規ゲームは40秒の3Dの未来序章から、ミナとの3幕の会話へ進む。地球の街・火星の街・輸送ロケットを命名して開発を開始する。
@@ -185,6 +234,8 @@ OPはスキップ可能。既存セーブでは自動再生せず、「ガイド
 設備一覧は画面幅いっぱいに開き、広いPC画面は2列、iPhone横画面相当は1列で表示する。
 各カードには稼働/休止と維持費、現在の進捗・残り時間、予約の種別・反復数・停止理由がある。
 「惑星マップ」で球体へ戻る。「開発記録」は設備画面のサブタブで確認できる。
+
+</details>
 
 ## タイトルの素材とbuild hook
 
@@ -232,7 +283,7 @@ ESOの元JPEGは6000×3000で同梱し、実行時のGPU読込は4096×2048に�
 
 ```sh
 mise exec -- flutter drive --driver=test_driver/integration_test.dart \
-  --target=integration_test/title_screen_test.dart -d <iOS-simulator-id>
+  --target=integration_test/title_screen_test.dart -d SIMULATOR_ID
 ```
 
 Webは配信したpreviewに対して`tools/title_smoke.cjs`を実行する。
@@ -248,8 +299,8 @@ Chrome/Playwrightの用意は[Web検証ガイド](release/web-preview.md)を参�
 
 | 場所 | 責務 |
 | --- | --- |
-| lib/domain | 純Dartの数値定義・状態・時間進行・保存インターフェース |
-| lib/application | 時刻取得・操作・自動保存。小さいChangeNotifierで画面へ通知 |
+| lib/domain | 純 Dart の数値定義・状態・時間またはターンの進行・保存インターフェース |
+| lib/application | 操作・自動保存、放置型の時刻取得。ChangeNotifier で画面へ通知 |
 | lib/infrastructure | ネイティブの2世代ファイル保存 / Webの2世代localStorage・Web Locks |
 | lib/presentation | 日本語Flutter UI。計算結果を表示し、操作をcontrollerへ渡す |
 | lib/rendering | FlutterScene。数値を受け取るだけでゲームの進行・保存を行わない |
@@ -260,21 +311,24 @@ Chrome/Playwrightの用意は[Web検証ガイド](release/web-preview.md)を参�
 
 ```sh
 mise exec -- bash tools/check.sh
-mise exec -- flutter build ios --simulator --debug
+mise exec -- flutter build ios --simulator --debug --target=lib/main_turn.dart
 mise exec -- flutter drive --driver=test_driver/integration_test.dart \
-  --target=integration_test/prototype_test.dart -d <iOS-simulator-id>
+  --target=integration_test/turn_city_test.dart -d SIMULATOR_ID
+mise exec -- flutter build ios --simulator --debug --target=lib/main.dart
+mise exec -- flutter drive --driver=test_driver/integration_test.dart \
+  --target=integration_test/city_progression_test.dart -d SIMULATOR_ID
 ```
 
-driveテストは一時保存ディレクトリだけを使い、通常/開発セーブを触らない。
-画面の起動・研究予約・時間送り・居住分岐の選択・保存再読み込みを検証し、
-成功時は `docs/screenshots` に実際のGPU描画を含むスクリーンショットを保存する。
-Flutter test/build/driveを同じcheckoutで並列実行するとnative assets生成が競合するため直列に実行する。
+[基本チェック](../../tools/check.sh) と Flutter の test・build・drive は同じ checkout で順に実行する。並列実行すると native assets の生成が競合する。
+
+- [ターン制の通し試験](../../integration_test/turn_city_test.dart) は25〜40ターン目の操作と途中・終了後の復元を確認する。
+- [旧体験版の通し試験](../../integration_test/city_progression_test.dart) は都市の条件、即時着手、人員配分の撤去、保有上限と不在後の再開を確認する。従来の [prototype_test.dart](../../integration_test/prototype_test.dart) も同じ試験を呼ぶ。
+- どちらも一時保存を使う。[ドライバー](../../test_driver/integration_test.dart) の画像出力先は `MARS_SCREENSHOT_DIR` で変更でき、省略時は `docs/screenshots` を使う。
 
 ## 初期版からの検証履歴
 
 以下は各段階の履歴であり、テスト件数や未実施項目も当時の記録。
-現在のUI・景観・検証は [円形の箱庭](city/circular-terrarium.md)、進行の数値は
-[並行開発と機関運営](progression/agency-development.md) と `lib/domain/game_content.dart` を優先する。
+進行の数値と試験結果は [M1 の現在地](TASKS.md#m1-の現在地2026-12-27) と [旧体験版の都市基盤](progression/city-progression-v11.md) を参照する。
 
 ## GitHub Pages / main・developの初回公開
 
@@ -391,6 +445,8 @@ PagesはActions方式で有効化し、github-pages環境はmainとdevelopの2�
 - 実機・Android・電源断・長期の通常時間プレイ、OSでの休止復帰、GPU初期化失敗の故障注入は未実施。
 
 ## 残る範囲
+
+以下は初回小循環の検証時に残っていた項目。現在の優先順位は [タスク](TASKS.md) にまとめている。
 
 - iOS実機の描画負荷・電池消費・バックグラウンド復帰、Androidでの起動。
 - 通常時間による長期試遊、4〜6週間のゲームバランス。

@@ -2,6 +2,11 @@
 
 [ゲーム開発の索引](../README.md)
 
+研究ツリーは [旧体験版](../../../lib/main.dart) の機能。現在の研究は都市の条件と共通 RP がそろうと即時に解放する。
+[都市基盤と即時着手](../progression/city-progression-v11.md) と [研究条件の実装](../../../lib/domain/research_conditions.dart) に要件をまとめている。
+
+## 研究の実装履歴と設計案
+
 - [研究で都市の施設を発見する](facility-research-unlocks.md)
 - [必ず子へ深まる研究](research-discovery-depth.md)
 - [研究航路と未来の物語](research-frontiers.md)

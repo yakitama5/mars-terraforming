@@ -1,8 +1,14 @@
-# Tripo v2 参照画像 79件の仕分け結果（確定）／リテイク完了で全80件
+# Tripo v2 の仕分けと差し替え履歴
 
-人間レビューによる全79件の仕分け。[review_gallery.html](review_gallery.html) の `status` と
-`tools/previs_onecut/assets/manifests/dearmars_assets_master.csv` に反映済み。
-今回は記録のみで、画像生成・Tripo 呼び出し・Drive への書き込みは行っていない。
+[画像とモデルの対応](../README.md) ／ [参照画像ギャラリー](review_gallery.html) ／ [制作表](../../../../tools/previs_onecut/assets/manifests/dearmars_assets_master.csv)
+
+## 現在の内訳
+
+2026-12-29 に制作表、[生成記録](../../../../tools/previs_onecut/assets/manifests/tripo_state.json)と [流用先](reuse.tsv) を照合した。対象は **80件**。70件を FBX として生成し、10件は既存の GLB を使う。制作表の生成待ち・再制作待ちはいずれも0件。旧 `p4_06` の分割で対象が1件増え、石槍は生成済みに変わった。採用カットは[シーン別の記録](../../scenes/README.md)で確認する。
+
+## 分割直後の判断（履歴）
+
+以下は初回79件の目視仕分けに画像のリテイクを反映した時点。後続の制作と FBX 7件の差し替えにより、下表の保留と流用の内訳は変わった。
 
 | 区分 | status | 件数 | 方針 |
 |---|---|---|---|
@@ -12,7 +18,7 @@
 | 新規3D化 | `todo` | 58 | 参照画像のまま Tripo 3D 化へ投入（旧53＋リテイク完了5モデル） |
 | 計 | | 80 | p4_06 を 2 モデルに分割したため 79 → 80 |
 
-## 生成済み（done 11件）
+### 初回の生成済み（done 11件）
 - `p1_01_s1_fin_fairing`
 - `p1_02_interstage_s1_s2`
 - `p1_03_interstage_s2_s4b`
@@ -25,7 +31,7 @@
 - `p1_10_mlp_side_deck`
 - `p1_11_crawler_track`
 
-## 既存流用（reuse 11件）
+### 初回の既存流用（reuse 11件）
 - `p1_24_bankers_lamp`
 - `p1_26_set_square`
 - `p1_27_brass_compass`
@@ -38,7 +44,7 @@
 - `p4_04_hunter_c`
 - `p4_05_stone_spear`
 
-## リテイク完了（retake 4件・5モデル → すべて todo）
+### 当初のリテイク完了（retake 4件・5モデル → すべて todo）
 | ID | リテイク内容 |
 |---|---|
 | `p2_06_lunar_astronaut` | 4面図リテイク済（`p2_06_lunar_astronaut_views/01_front〜04_left.jpg` でマルチビュー生成＋Auto-Rig） |
@@ -48,7 +54,7 @@
 
 旧画像は `_retake_backup/`（手元のみ・コミット対象外）に退避。
 
-## 新規3D化（todo 53件＋リテイク完了5モデル）
+### 当初の新規3D化（todo 53件＋リテイク完了5モデル）
 `p4_12_tall_grass_cluster`: 大量散布は既存Scene2の草を流用し、アップで映す草だけTripoで高精細に1モデル新規作成。
 
 - `p1_12_pad_rail_tray`
@@ -121,7 +127,9 @@
 
 `p4_05_stone_spear` は `reuse`→`done`（旧流用 GLB は 3 本癒着のため廃止。ギャラリーの REUSE 対応表からも除外）。
 
-### 削除候補の旧 Drive File ID（手動整理用・自動削除なし）
+### 差し替え前の Drive ID（比較記録）
+
+復元先は[共通台帳](../../../assets/models.yaml)の ID を使う。ここに記載した ID は旧版の識別用。
 
 - `p1_07_hammerhead_crane`: `1oCihCX_zpQlxObUjQTursjOigrnkF004`
 - `p1_08_swing_arm_crew`: `1-NNW_5-oOChI1oatOXTHcfmPrM34a5xv`

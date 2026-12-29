@@ -1,23 +1,90 @@
 # Dear Mars OP の制作資産と復元手順
 
-`develop` に絵コンテ v4、制作コード、テクスチャと雲の VDB、軽量なモーションクリップ、採用時の検品資料を収録する。Scene 1 の完成動画は小容量で、Scene 2 と Scene 8 の接続基準として使う。[Scene 1 完成動画](v4-qa/s01_space_aurora_mars/dear_mars_scene1_1080p_24fps_clean.mp4)
+[OP 資料トップ](README.md) ／ [制作素材の保管先](../assets/README.md) ／ [章別の再利用ガイド](../assets/reuse.md)
 
-[OP 資料トップ](README.md) ／ [素材全体の案内](../assets/README.md)
+現行の試写版は [V7 の7章](scenes/README.md)。`develop` には[絵コンテ v5](storyboard-v5/README.md)、制作コード、モデル台帳、軽量なモデルと動作、テクスチャ、雲の VDB、検品記録を含める。モデルを追加したら[台帳の更新](../assets/README.md#台帳の更新)に従い、配置先と出典を記録する。
 
-モデルを追加したら [台帳の更新](../assets/README.md#台帳の更新) に従い、Drive ID と配置先を記録する。
+## v7 試写版の復元
+
+制作機の作業場所は `tools/previs_onecut/assets/v7_retake_assets`。撮影コードと検査手順は [retake_v7](../../tools/previs_onecut/retake_v7/README.md) にある。個人用 Drive の「OP制作 / V7」は非共有で保管する。閲覧、音の修正、映像の再出力で必要なファイルが異なる。
+
+復元 ZIP の `catalog/` と Drive の V7 台帳は[試写版を公開リポジトリに記録した時点](https://github.com/yakitama5/mars-terraforming/tree/8d57212a6189329162881cc12f9d76a03154f9de)の控え。更新後の [共通台帳](../assets/models.yaml) とは参照画像や流用先の情報が異なる。V7 の再照合には同梱版を使う。
+
+| 目的 | 取得するもの | 使い方 |
+| --- | --- | --- |
+| 通しで確認 | `Dear_Mars_v7_preview.mp4` | 音声と7章のチャプター付き |
+| 試写と比較 | `Dear_Mars_v7_review.zip` | 一式を展開し、フォルダ内の `index.html` を開く。音声入り本編、無音版、v6との左右比較、4本の抜粋も収録 |
+| 音の再編集、時計とカットの照合 | `Dear_Mars_v7_recovery.zip` | 展開先の `README.txt` と `restore.py` を使用。声、効果音、PCM、AAC、出典、撮影記録、比較表、章境界の静止画を収録 |
+| 上映用映像の再出力 | 上記の復元資料と `Dear_Mars_v7_originals.zip` | 同じ階層に展開する。全3,200枚の現像済みPNGは本編の圧縮前の画像 |
+| 撮り直し | [各章の入力](#素材を復元するときの参照先)、[モデル台帳](../assets/models.md)、v4〜6 の制作原画と中間素材 | 上映原画から3Dリグやシミュレーションは復元できない。編集と再撮影の入力を分ける |
+
+[v7 試写版の照合値](render-outputs-v7.sha256) は非共有フォルダ内の `V7_SHA256SUMS.txt` と同じ内容。全10ファイルを取得した場合、そのフォルダで `shasum -a 256 -c V7_SHA256SUMS.txt` を実行する。試写室内の `SHA256SUMS.txt` の照合値は `e1617e6b1b3bc34f1e2b3833943a4b8431f10d7631ea98c4ee7bb1325415beac`。ダウンロードした試写室の検査では、この値を [verify_room.py](../../tools/previs_onecut/retake_v7/review/verify_room.py) の展開ルートに続く引数に指定できる。
+
+制作機では復元資料670件と現像原画3,200件を検証し、ZIPの中の原画とAACから再出力した。ffmpeg 9.0.2と同じ制作機の設定で、音声入り本編は633,853,182バイトすべてが一致した。別環境でのエンコーダーの出力は一致しないことがある。
+
+3種類のZIPを展開した親フォルダで行う照合と再出力の例。照合には Python 3、映像の再圧縮には ffmpeg と ffprobe も必要。元のファイルはそのまま残る。
+
+```sh
+python3 Dear_Mars_v7_recovery/restore.py \
+  --originals Dear_Mars_v7_originals \
+  --film Dear_Mars_v7_review/Dear_Mars_720p30_mb_v7_sfx.mp4
+python3 Dear_Mars_v7_recovery/restore.py \
+  --originals Dear_Mars_v7_originals --encode Dear_Mars_v7_rebuilt.mp4
+```
+
+## v6 発射台の油圧配管
+
+2026-12-29、v6 撮影後に発射台の弁と配管を [非共有の Drive 原本](https://drive.google.com/file/d/12d5149fwp6KZepGY5ANFqJLvMt8vxBdb/view) へ保管し、[共通の SHA 一覧](tripo_blender.sha256) と [モデル台帳](../assets/models.yaml) に追加した。撮影時の [v6 ローカル照合表](render-inputs-v6.sha256) も残す。バイナリは Git に含めない。リポジトリ直下で `shasum -a 256 -c docs/opening-previs/render-inputs-v6.sha256` を実行する。
+
+| FBX | 8K テクスチャ | 書き出し（task / export） |
+| --- | --- | --- |
+| `s05_hydraulic_manifold_8k_v6.fbx`（11,874,428 バイト、内蔵色画像 8192×8192） | task `01a2b9f9-9faa-77b4-ba12-d2addc8b4528`、model `01a2b9fb-7655-70b7-9956-c4fcc36f30d7` | `01a2b9fd-f74b-727b-82d7-153db89d2bcd` / `01a2b9fe-1970-778b-8621-77a173acb191` |
+
+Tripo の直近4件と制作機の `assets/v6_retake_assets/tripo26` の撮影記録を照合した。形状の初案 `01a2b9ef-b321-79c7-903b-0ce2ad815279` を経て、直管の形状 `01a2b9f2-6eb4-7804-9684-ee9fbabd81ce` から2種類の塗装を作成。先の塗装 `01a2b9f5-5dab-7e67-b1f8-e9a684057ce7` は比較に使い、黒鉛色の取付板と鋳鉄ブロックに仕上げた後の版を上表のFBXに書き出した。共通台帳は実ファイルごとに登録し、この4件に対応する撮影原本は1件。
+
+復元時は上の Drive 原本を優先し、再取得が必要な場合に Tripo で書き出し結果を確認する。原本を `tools/previs_onecut/assets/tripo_blender/` に置く。期限付き URL は記録しない。再書き出しでバイト列が変われば同一ファイルと扱わず、形状・画像・配置を検査する。Tripo の追加 PBR 処理は3回とも失敗したため、金属度、塗装、摩耗、粗さは [Blender の組み立て処理](../../tools/previs_onecut/retake_v6/ignition26/service.py) で制御する。
 
 ## 素材を復元するときの参照先
 
 | 対象 | 入口 |
 | --- | --- |
-| 現行の Tripo / Blender 素材 | [Drive からの取得・配置](#tripo--blender-用モデル一式google-drive-の写し最優先の取得元) ／ [SHA-256 台帳](tripo_blender.sha256) |
+| 絵コンテ v5 の制作候補 | [Tripo v2 の分割画像・流用先・復元手順](tripo-refs/README.md) ／ [モデル台帳](../assets/models.md) |
+| 共通の Tripo / Blender 素材 | [不足分だけ復元](../assets/README.md#制作機での復元) ／ [Drive からの取得・配置](#tripo--blender-用モデル一式google-drive-の写し最優先の取得元) ／ [SHA-256 台帳](tripo_blender.sha256) |
 | Scene 1〜3 の共通・追加素材 ZIP | [新しい作業場所で復元する](#新しい作業場所で復元する) ／ [両 ZIP の展開後の SHA-256 台帳](render-inputs-v4.sha256) |
 | Scene 4 の採用動画・Scene 5 への接続 | [Scene 4 採用版と Scene 5 の引継ぎ](#scene-4-採用版と-scene-5-の引継ぎ2026-12-11) |
 | Scene 5 の r100 用素材 | [Step A 追加素材](#scene-5-step-a-追加素材tripo-max-8k-fbx--衛星地球画像2026-12-16) ／ [r100 検証](v4-qa/s05_step_a/review.md) |
 | Scene 6 の機体 | [Tripo Max の FBX と生成履歴](#scene-6-の機体-v01) |
 | Scene 6 Step A r04（r03 は比較用） | [機体と静止画の再現](v4-qa/s06_step_a/review.md#ローカルでの再現) ／ [F24 の月面色と標高](#scene-6-f24-の月面色と標高) |
 
-以下の改訂日付きの記録は各時点の構成と照合結果。復元後は使用する作業版の台帳をリポジトリのルートで照合する。
+旧絵コンテ v4 では [Scene 1 の完成動画](v4-qa/s01_space_aurora_mars/dear_mars_scene1_1080p_24fps_clean.mp4)を Scene 2 と Scene 8 の接続基準に使った。以下の改訂日付きの記録は各時点の構成と照合結果。復元後は使用する作業版の台帳をリポジトリのルートで照合する。
+
+## 通し映像 v5 の出典と復元
+
+[撮影手順と原画の範囲](../../tools/previs_onecut/retake_v5/README.md) ／ [独立審査の項目](../../tools/previs_onecut/retake_v5/reviews/README.md) ／ [効果音の取得](../../tools/previs_onecut/retake_v5/audio/README.md)
+
+2026-12-26。基準は [v4 通し完成版](../../tools/previs_onecut/assets/v4_retake_assets/master/02/Dear_Mars_720p30_mb_v4.mp4)（SHA-256 `c9c28de843094a201fbfd63b26c7ab87af62233629882a4865b814898576f89f`）とその各章原画、カメラ記録、制作時のシーン。下記 v4 のモデル・走行データ・星図・照明を引き継ぐ。今回の撮影は新規モデルを必要としない。制作機の v4 原画や作業用 blend がない環境では、配布 MP4 だけから同じ踏み込みやカメラの検査を復元できない。
+
+新規の動画・原画・シミュレーション・審査用画像は `tools/previs_onecut/assets/v5_retake_assets/`。効果音は [sfx-pipeline](../../.agents/skills/sfx-pipeline/SKILL.md) を使い、音源と加工履歴は [台帳](../../tools/previs_onecut/retake_v5/audio/sfx_cache/sfx_manifest.json) で識別する。WAV は同じディレクトリのローカルキャッシュ。復元時に取得元とハッシュを照合し、取得できない素材は識別子と失敗理由を記録する。制作物と音声バイナリは Git の管理外。
+
+音響を復元する際は [原音のID](../../tools/previs_onecut/retake_v5/audio/sources.txt)、[録音者・ライセンス・各キューの根拠](../../tools/previs_onecut/retake_v5/audio/cues.md)、[30fpsの開始コマ](../../tools/previs_onecut/retake_v5/audio/audio_cues_v5.json) を使う。制作時はFreesound APIの鍵がなかったため、[公開検索と個別ページの照合](../../tools/previs_onecut/retake_v5/audio/public_cc0.py)で CC0 表示を双方で確認し、公式の高音質MP3プレビューをスキルの取得処理に渡した。検索順位、公開状態、ファイルの差し替えにより再取得できなくなる可能性がある。音源の保管には加工前のWAVも含める。CC0に限定したのは効果音で、映像に引き継いだ素材の別条件は下記と配布用クレジットを参照。
+
+## 通し映像 v4 の出典と復元
+
+ローカル作業用キャッシュは `tools/previs_onecut/assets/v4_retake_assets/` に置く。モデルの置き換えや Drive への追加は行わない。配布するときは映像に添える説明やクレジットに出典、変更点、ライセンスを明記する。
+
+- 星空は ESO/S. Brunier の [The Milky Way panorama](https://www.eso.org/public/images/eso0932a/) の公開版。回転、色、輝度を調整。[ESO の利用条件](https://www.eso.org/public/outreach/copyright/) に従う。v3 と同じ `assets/cosmos/eso0932a_milky_way.jpg` の SHA-256 は `60400c92c54b7c1bd12299c69e83b16e5b6256e7dabacc478c021758ecd28179`。
+- Scene 3〜4 の満月は NASA / Johnson Space Center の [Apollo 11 – View of the Moon](https://science.nasa.gov/3d-resources/apollo-11-view-of-the-moon/)（AS11-44-6665、1969年7月21日）。[公開JPEG](https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/image/apollo-11---view-of-the-moon/Apollo%2011%20-%20View%20of%20the%20Moon.jpg) と既存の `assets/planets/moon.jpg` の SHA-256 が `1318334a5089fb186d39996f60677b5f5b42cde74158ceff97b3e2283bfd41d4` で一致した。球への投影と色、明るさを調整した。月面の地面を作る際に参照した足跡写真とは別の素材。
+- 火星の Viking カラーと MOLA 法線、地球の昼・夜・雲は [天体の原典・提供元・加工方法](../game/title/title-assets.md#天体) を参照。`assets/planets/` にある5件の画像を同資料の SHA-256 と照合した。採用した画像の範囲は各シーンの原板に従う。
+- Scene 2 では、[AnimalAnimator.com](https://animalanimator.com/) の [African Elephant Bull 3D model v3.0](https://github.com/animalanimator/african-elephant-rig-blender/releases/tag/v3.0)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）の走行クリップ `03_Run` を調査した。[原本 GLB](https://github.com/animalanimator/african-elephant-rig-blender/releases/download/v3.0/african-elephant-bull-rigged-animated.glb) はキャッシュの `scene02/references/` に同名で保存。12,350,976 バイト、SHA-256 `6737c6504a6e3bde75410981f3309e8af42da0fe06fef55a1ccc2fe5ce0c8f60`。配布元のリリース情報と照合。ほかに [Sketchfab の Elephant Anim](https://sketchfab.com/3d-models/elephant-anim-766f267ff6bd4a87a45e3d26286b9d27)（24fpsのFK走行）と [BlendSwap のリグ例](https://blendswap.com/blend/6124) も調べた。体重移動や接地の説明があり、30fpsで直接測定できる[107関節のリグ](https://animalanimator.github.io/african-elephant-rig-blender/)を優先した。
+- ゾウの実写は Hutchinson ほか [Are fast-moving elephants really running?](https://www.nature.com/articles/422493a) の Supplementary Movie 1・2（AVI）をローカル検証専用に使用。本編や配布物へ収録しない。キャッシュの `scene02/references/study_only/` に順に `movie1.avi`（SHA-256 `f8cc82e4a22c258bab8857d43d938bc1e244ea4745d9188073e13c492194fe88`）、`movie2.avi`（`1c071be4934a305950a49f3331c2469e5b30347a1d0a002e365c5941fd644543`）。足順、支持時間、後肢の圧縮について[実測研究](https://pubmed.ncbi.nlm.nih.gov/16985198/)も参照する。
+
+- 走行の移植では[原動作の抽出](../../tools/previs_onecut/retake_v4/scene02/donor.py)と[マンモス側の制御](../../tools/previs_onecut/retake_v4/scene02/mammoth.py)で、足運びと体幹、耳、尾、頭と鼻の関節運動を別の骨格に対応づけ、支持時間、足場、振幅と遅れを調整した。ゾウの外形やテクスチャは転用していない。配布時の表示例は「African Elephant Bull 3D model v3.0 by [AnimalAnimator.com](https://animalanimator.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [03_Run](https://github.com/animalanimator/african-elephant-rig-blender/releases/tag/v3.0) をマンモスへ移植し、位相・接地・二次動作を変更」。前肢と後肢の荷重差は [Hutchinson ほかの図2](https://spot.colorado.edu/~kram/elephants.pdf) にも照らした。
+
+### Scene 6 の照明・動作の参照
+
+- NASA / Edwin E. Aldrin Jr. [Apollo 11 Bootprint, AS11-40-5878](https://science.nasa.gov/resource/apollo-11-bootprint/) の接写では明るい粉の面に細かな凝集と小石、くぼみ、押し固めた縁が混じり、小さな凹凸にも方向の揃った鋭い影がある。[Lunar soil grain size distribution](https://ntrs.nasa.gov/citations/19740027286) で報告された安定状態の土の粒径中央値は40〜130µm。個々の遊離粒と目で追える塊、フィルムの粒子を区別して扱う。
+- 旗の支持棒と打ち込みの資料は [Apollo 11 Lunar Surface Journal](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.step.html) の110時間09分35秒付近、[16mm記録の索引](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/video11.html)。旗、人物と所作は今回の指示に従い、一人で青と金の国際探査旗を立てる。
+- [Apollo 16 の車輪が跳ね上げた砂の軌道解析](https://doi.org/10.1119/1.3699957) と [NASAの月塵に関する技術報告](https://ntrs.nasa.gov/citations/20070021819) を参照。初速度は旗の衝撃に合わせて設計し、飛行中の粒子には重力のみを作用させる。いずれも観察・設計の参考資料で、原写真、映像、音声は本編へ収録しない。
 
 ## Scene 6 の機体 v01
 
@@ -70,15 +137,15 @@ Scene 5 用の女性・男性・F-1 4K GLB は、検索で旧個体を列挙で�
 
 ## Tripo / Blender 用モデル一式（Google Drive の写し・最優先の取得元）
 
-`tools/previs_onecut/assets/tripo_blender/` は容量が大きいため Git 管理外にしている（`.gitignore` 83 行目）。作業に使う全ファイルを、ローカルと**同じ構成**で Google Drive に置いている。
+`tools/previs_onecut/assets/tripo_blender/` は容量が大きいため Git 管理外にしている（[除外設定](../../.gitignore)）。共通の加工済みモデルを Drive から復元する。Tripo v2 の制作表で `done` の FBX は別の `tripo_v2/` で管理する。
 
 - **Drive の場所**: `Dear Mars/Assets/3Dモデル/tripo_blender/` → [tripo_blender フォルダ](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7)（フォルダ ID `12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7`）
 - **ローカルの配置先**: リポジトリ（または worktree）のルートから `tools/previs_onecut/assets/tripo_blender/`。Drive フォルダの中身を、サブフォルダ `char_von_braun_v40/`（FBX と `.fbm/` テクスチャ）も含めてそのまま置く。
 - Scene 2 のマンモスは [s02_mammoth](https://drive.google.com/drive/folders/1Qc_biysD12PB_bX_kcRP1cnK3OuQwwiQ) から取得し、`tools/previs_onecut/assets/s02_mammoth/` に置く。アカシア2点と砂岩は上記の `tripo_blender/` に含まれる。
 - **照合**: `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256`。[現行台帳](tripo_blender.sha256) は Git を正本とし、背景・地面5点は Git の `s05_earth_sat/` で照合する。Drive の `tripo_blender_SHA256SUMS.txt` は旧版。鉛筆 v3・発射塔 v2・発射塔 v2 open の 3 点は 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認済み。机の小物 8 点（下の表の `prop_drafting_compass_4k.glb` ほか）も 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認、小物を追加した時点では 63 件。`qa_v40_5` の付属品図面 3 点を加え、当時の Drive 台帳は 66 件で一致した。
-- **取得方法**: ブラウザでフォルダごとダウンロードして展開するか、`gdrive` CLI（Antigravity の Google Drive プラグイン）の `gdrive readonly ls 12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7` と `gdrive readonly download <FILE_ID> --out <配置先>` を使う。
-- 同じ Mac の既存 worktree から再利用する場合も、配置後に現行台帳との一致を確認する。
-- **更新するときの決まり**: Tripo で素材を作り直して採用したら、(1) ローカルの `tripo_blender/` に置く、(2) Drive の同じフォルダにアップロードする、(3) `tripo_blender.sha256` を作り直す、(4) 下の表に model_id と SHA-256 を記録する、の 4 つをまとめて行う。
+- **取得方法**　モデル単位で [YAML 台帳](../assets/models.yaml) の `drive_id` と `path` を確認する。ブラウザで取得するか、gdrive CLI v3 の `gdrive files list --parent 12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7 --max 200 --full-name` と `gdrive files download <FILE_ID> --destination <一時フォルダ>` を使う。同名の別 ID もあるので、配置前に SHA-256 を照合する。
+- **再利用**　既存の worktree からコピーする場合も、配置後に現行の照合表と比較する。異なる版は保全する。
+- **採用後**　撮影用の原本と付属画像を本人用 Drive に保存し、[台帳を更新](../assets/README.md#台帳の更新)する。参照画像と Tripo の model / task ID は再生成に備えて残す。
 
 ### Scene 4 の付属品図面（`qa_v40_5`）
 
@@ -90,7 +157,9 @@ Scene 5 用の女性・男性・F-1 4K GLB は、検索で旧個体を列挙で�
 | `s04_accessory_fairing.png` | 点検カバー | `c74c89f9404ca627f1c35f7d783a44966e56d1c9131c5da2d9b912922e54814a` | [原画を開く](https://drive.google.com/file/d/1Qkzl5XAEhIkjao0wg_QfWaTaj9eMPNUq/view) |
 | `s04_accessory_instrument_mount.png` | 計器取付枠 | `68a31a44fea13f6c11b995818d8f52aad83f8d42eecf5d173007ac7cd35b6520` | [原画を開く](https://drive.google.com/file/d/1GwOYoV3k4jKuUQPeZaFTqIWZVFTrjOYr/view) |
 
-### Scene 4 で現在使用・準備中の主な素材
+<a id="scene-4-で現在使用準備中の主な素材"></a>
+
+### 旧 Scene 4 で検討した主な素材
 
 | ファイル | 内容・状態 |
 | --- | --- |
@@ -120,6 +189,8 @@ Scene 5 用の女性・男性・F-1 4K GLB は、検索で旧個体を列挙で�
 - **検証**: gltf-validator でエラー 0（警告は Tripo 原本と同じ `MESH_PRIMITIVE_GENERATED_TANGENT_SPACE` のみ）、`shasum -a 256 -c docs/opening-previs/tripo_blender.sha256` で 63 件すべて OK。プレビュー画像は `.previs_colab_dist/s04-asset-previews/props_*.png`（8 点の 4 面図、実寸比較、F14 / F15 / F16 への配置合成、上面の配置図）。Blender（Cycles）への読み込みと描画は `qa_v40_3` で実施済み（Colab L4。結果は検証記録 §11。この項の検証自体は three.js での確認まで）。
 
 ## 動画とモデルの保管先
+
+この表は絵コンテ v4 の制作時に保存した個別映像とモデル。現行版は[V7 試写版の復元](#v7-試写版の復元)を参照する。
 
 | 内容 | 保管状況と用途 |
 | --- | --- |
@@ -187,6 +258,8 @@ python3 tools/previs_onecut/v4/colab_bundle_v4.py code --scene s02_mars_sun_sava
 クレジット: MPFB (MakeHuman Community)、MakeHuman system assets (CC0)。`S04_CHARACTER=tripo` で従来の Tripo 人物に戻せる。
 
 ## 2026-12-15 Scene 5 追加素材
+
+**原本の配置**　Drive の「原本 / Scene 05 - FBX」はモデル名から始まる。制作機では [復元コマンド](../assets/README.md#制作機での復元) の `--scene5` で、`tools/previs_onecut/assets/apollo/` の下に船内の `interior/` と発射場の `launch/` を分ける。FBX と同じ階層の `.fbm/` 内に画像を置く。[旧版の同期処理](../../tools/previs_onecut/v4/s05_step_a.py)にはこの2フォルダが入る親を渡し、Colab では `/content/assets/apollo/` に展開する。
 
 [受け渡し](https://drive.google.com/drive/folders/1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt) の FBX 21点と JPEG 103点（計482,783,222 bytes）を保持。[原本一覧](s05-tripo/sources.tsv) にパス・ID・容量・画素数・SHA-256、[変換一覧](s05-tripo/models.json) に Blender 座標での境界・寸法・原点・回転・面数・UV層・カスタム法線・材質・画像接続と GLB の容量・SHA-256 を記録した。
 [モデル比較ボード](https://drive.google.com/file/d/1AISyujf-EN-LPLdNNcN_mnE3tn0E3yO5/view) は各素材を斜め前後から撮影。旧版の男女・ベルも比較用に収録。

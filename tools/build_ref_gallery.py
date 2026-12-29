@@ -2,7 +2,7 @@
 """Tripo v2 参照画像レビューギャラリー（外部 CDN なしの単一静的 HTML）を生成する。
 
 入力:
-  - tools/previs_onecut/assets/manifests/dearmars_assets_master.csv  新規 79 件
+  - tools/previs_onecut/assets/manifests/dearmars_assets_master.csv  制作 ID と状態
   - tools/previs_onecut/assets/manifests/gdrive_dearmars_inventory.json
         Drive 棚卸しスナップショット（tools/gdrive_inventory.py で更新。オフラインで再生成可）
   - docs/assets/models.yaml / docs/opening-previs/tripo-refs/**  既存アセット台帳・参照画像
@@ -17,12 +17,12 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import os
 import re
 import sys
 from collections import OrderedDict
-from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
 
@@ -35,10 +35,10 @@ DEFAULT_REFS_DIR = REPO_ROOT / "docs/opening-previs/tripo-refs/v2"
 DEFAULT_OUTPUT = DEFAULT_REFS_DIR / "review_gallery.html"
 
 PHASE_LABELS = {
-    "phase1_launch": "Phase 1: Launch & Workshop",
-    "phase2_lunar": "Phase 2: Lunar Surface",
-    "phase3_aurora": "Phase 3: AURORA Spacecraft",
-    "phase4_prehistoric": "Phase 4: Prehistoric Savanna",
+    "phase1_launch": "01　発射場と工房",
+    "phase2_lunar": "02　月面",
+    "phase3_aurora": "03　AURORA",
+    "phase4_prehistoric": "04　サバンナ",
 }
 
 REVIEW_STATES = ["未定", "新規3D化", "要リテイク", "既存流用", "Blender直作り"]
@@ -67,7 +67,7 @@ class Ctx:
         self.used[rel] = p
         url = quote(rel, safe="/")
         if version and p.is_file():
-            url += f"?v={int(p.stat().st_mtime)}"
+            url += f"?v={hashlib.sha256(p.read_bytes()).hexdigest()[:12]}"
         return url
 
     def broken(self) -> list[str]:
@@ -90,15 +90,13 @@ def form_rows_html(forms: list[dict]) -> str:
     for f in sorted(forms, key=lambda x: (x["fmt"], x["name"])):
         chips = []
         if f["drive_state"] == "drive":
-            chips.append('<span class="chip c-drive">Drive実体あり</span>')
+            chips.append('<span class="chip c-drive">Drive確認済み</span>')
         elif f["drive_state"] == "git":
-            chips.append('<span class="chip c-git">Git管理（Drive無）</span>')
+            chips.append('<span class="chip c-git">Git管理</span>')
         else:
-            chips.append('<span class="chip c-miss">Drive実体なし</span>')
+            chips.append('<span class="chip c-miss">棚卸し未掲載</span>')
         chips.append('<span class="chip c-yaml">台帳あり</span>' if f["in_yaml"]
                      else '<span class="chip c-warn">台帳なし（Driveのみ）</span>')
-        if f["local_exists"]:
-            chips.append('<span class="chip c-local">ローカルあり</span>')
         if f.get("dup_ids"):
             chips.append(f'<span class="chip c-warn">Drive同名{1 + len(f["dup_ids"])}件</span>')
         link = ""
@@ -118,7 +116,7 @@ def form_rows_html(forms: list[dict]) -> str:
 
 
 def thumbs_html(ctx: Ctx, images: list[dict], title: str, limit: int = 3) -> str:
-    order = {"4面図": 0, "3面図": 1, "参照画像": 2, "分割ビュー(wave)": 3}
+    order = {"4面図": 0, "3面図": 1, "参照画像": 2, "正面": 3, "右": 4, "背面": 5, "左": 6}
     imgs = sorted(images, key=lambda i: order.get(i["kind"], 9))[:limit]
     out = []
     for im in imgs:
@@ -138,7 +136,7 @@ def thumbs_html(ctx: Ctx, images: list[dict], title: str, limit: int = 3) -> str
 def candidate_html(ctx: Ctx, cat: dict, cand: dict, new_src: str | None) -> str:
     g = cat["groups"][cand["group"]]
     imgs = ea.images_for(cat, g["key"])
-    new_thumb = (f'<div class="side new"><span class="side-label">新規 v2</span>'
+    new_thumb = (f'<div class="side new"><span class="side-label">v2</span>'
                  f'<img src="{e(new_src)}" alt="new" loading="lazy"></div>') if new_src else ""
     drive_img = ""
     if g["drive_images"]:
@@ -182,28 +180,43 @@ def build_new_card(ctx: Ctx, item: dict, cat: dict, cands: list[dict], refs_dir:
         thumb = ('<div class="thumb-placeholder"><span class="placeholder-icon">NO IMAGE</span>'
                  f'<span class="placeholder-file">{e(asset_id)}_ref.jpg</span></div>')
 
+    source = cat["sources"].get(asset_id)
+    model = cat["by_path"].get(source["path"]) if source else None
+    if source and not model:
+        raise ValueError(f"台帳にないモデル: {source['path']}")
     self_g = ea.self_v2_info(cat, asset_id)
     has_cand = bool(cands)
-    drive_real = any(
-        any(f["drive_exists"] and f["fmt"] in ("FBX", "GLB", "BLEND") for f in cat["groups"][c["group"]]["forms"])
-        for c in cands
-    ) or bool(self_g and self_g["drive_actual"])
+    drive_real = bool(model and model["drive_exists"])
     n_strong = sum(1 for c in cands if c["strength"] == "強")
 
-    badges = [f'<span class="badge status-{e(status) if status in ("done", "todo", "reuse", "retake") else "todo"}">{e(status)}</span>']
+    status_label = {"done": "生成済み", "reuse": "流用", "todo": "未着手", "retake": "再制作待ち"}
+    badges = [f'<span class="badge status-{e(status) if status in ("done", "todo", "reuse", "retake") else "todo"}">{e(status_label.get(status, status))}</span>']
     if has_cand:
         badges.append(f'<span class="badge b-cand">既存候補あり {len(cands)}'
                       + (f"（強{n_strong}）" if n_strong else "") + "</span>")
     if drive_real:
-        badges.append('<span class="badge b-drive">Drive実体あり</span>')
-    if self_g:
-        badges.append('<span class="badge b-self">同ID FBX生成済</span>')
+        badges.append('<span class="badge b-drive">Drive確認済み</span>')
+    destination = ""
+    if model:
+        label = "流用先" if status == "reuse" else "生成先"
+        target = e(model["name"])
+        if model["drive_url"]:
+            target = f'<a href="{e(model["drive_url"])}" target="_blank" rel="noopener">{target} ↗</a>'
+        destination = f'<div class="target">{label}　{target}'
+        if source["reuse_note"]:
+            destination += f'<div>{e(source["reuse_note"])}</div>'
+        destination += '</div>'
+    views = sorted((refs_dir / f"{asset_id}_views").glob("*.jpg"))
+    if views:
+        images = [{"path": os.path.relpath(p, REPO_ROOT), "kind": side}
+                  for p, side in zip(views, ("正面", "右", "背面", "左"))]
+        destination += f'<div class="thumbs">{thumbs_html(ctx, images, name, limit=4)}</div>'
 
     compare = ""
     if self_g:
         compare += ('<div class="cand cand-self"><div class="cand-head"><code>同一ID</code>'
                     '<span class="strength">同</span><span class="reason">'
-                    'Drive tripo_v2 に同じ ID の FBX が既にある（生成済み）</span></div>'
+                    '制作表と同じ ID の生成物</span></div>'
                     + form_rows_html(self_g["forms"]) + "</div>")
     shown = cands[:6]
     for c in shown[:3]:
@@ -216,9 +229,9 @@ def build_new_card(ctx: Ctx, item: dict, cat: dict, cands: list[dict], refs_dir:
         compare += f'<div class="noimg">ほか {len(cands) - len(shown)} 件の弱い候補は省略（既存アセット一覧タブで確認）</div>'
     if compare:
         summ = f"既存アセットと比較（候補 {len(cands)} 件" + ("・同ID生成済" if self_g else "") + "）"
-        compare = f'<details class="cmp"{" open" if n_strong else ""}><summary>{e(summ)}</summary>{compare}</details>'
+        compare = f'<details class="cmp"><summary>{e(summ)}</summary>{compare}</details>'
     else:
-        compare = '<div class="no-cand">既存候補なし（完全な新規）</div>'
+        compare = '<div class="no-cand">類似候補なし</div>'
 
     state_btns = "".join(
         f'<button type="button" class="st-btn {STATE_CLASS[s]}" data-state="{e(s)}" title="{e(STATE_HINTS[s])}">{e(s)}</button>'
@@ -235,7 +248,7 @@ def build_new_card(ctx: Ctx, item: dict, cat: dict, cands: list[dict], refs_dir:
         f'<div class="card-body"><div class="card-head"><code class="asset-id">{e(asset_id)}</code></div>'
         f'<div class="badges">{"".join(badges)}</div>'
         f'<h3 class="asset-name">{e(name)}</h3><div class="meta-line">{" / ".join(meta)}</div>'
-        f'<p class="notes">{e(notes)}</p>{compare}{review}</div></article>'
+        f'{destination}<p class="notes">{e(notes)}</p>{compare}{review}</div></article>'
     )
     return card, {"has_image": has_image, "has_cand": has_cand, "drive": drive_real,
                   "self": bool(self_g), "done": status == "done", "status": status}
@@ -261,11 +274,11 @@ def build_existing_card(ctx: Ctx, cat: dict, g: dict, rev: dict[str, list[tuple[
         tags.append("linked")
     badges = []
     if g["drive_actual"]:
-        badges.append('<span class="chip c-drive">Drive実体あり</span>')
+        badges.append('<span class="chip c-drive">Drive確認済み</span>')
     if any(f["drive_state"] == "git" for f in g["forms"]):
-        badges.append('<span class="chip c-git">Git管理（Drive無）</span>')
+        badges.append('<span class="chip c-git">Git管理</span>')
     if any(f["drive_state"] == "missing" for f in g["forms"]):
-        badges.append('<span class="chip c-miss">台帳はDrive保管だが実体なし</span>')
+        badges.append('<span class="chip c-miss">Drive棚卸し未掲載</span>')
     if g["drive_only"]:
         badges.append('<span class="chip c-warn">Driveのみ（台帳なし）</span>')
     if g["dup_on_drive"]:
@@ -274,7 +287,7 @@ def build_existing_card(ctx: Ctx, cat: dict, g: dict, rev: dict[str, list[tuple[
         badges.append('<span class="chip c-git">3D実体なし（画像のみ）</span>')
     links = ""
     if rev.get(g["key"]):
-        links = ('<div class="rev">関連する新規ID: ' + " ".join(
+        links = ('<div class="rev">関連する制作 ID　 ' + " ".join(
             f'<a href="#card-{e(i)}" class="rev-link {"strong" if s == "強" else ""}" data-goto="{e(i)}">{e(i)}[{e(s)}]</a>'
             for i, s in rev[g["key"]]) + "</div>")
     drive_imgs = ""
@@ -289,12 +302,13 @@ def build_existing_card(ctx: Ctx, cat: dict, g: dict, rev: dict[str, list[tuple[
         f'<div class="ex-head"><code class="asset-id">{e(g["key"])}</code>'
         f'<span class="cat">{e(g["yaml_category"] or "（台帳外）")}</span></div>'
         f'<div class="chips">{"".join(badges)}</div>'
-        f'<div class="ex-body"><div class="thumbs">{thumbs_html(ctx, imgs, g["key"], limit=4)}</div>'
+        f'<div class="ex-body"><div class="thumbs">{thumbs_html(ctx, imgs, g["key"], limit=5)}</div>'
         f'{forms}{drive_imgs}{links}</div></article>'
     )
 
 
 def build_html(rows: list[dict[str, str]], refs_dir: Path, ctx: Ctx, cat: dict, matches: dict) -> str:
+    cat["by_path"] = {f["yaml_path"]: f for g in cat["groups"].values() for f in g["forms"] if f["yaml_path"]}
     phases: OrderedDict[str, list[dict[str, str]]] = OrderedDict()
     for row in rows:
         phases.setdefault(row.get("phase", "unknown").strip() or "unknown", []).append(row)
@@ -356,8 +370,7 @@ def build_html(rows: list[dict[str, str]], refs_dir: Path, ctx: Ctx, cat: dict, 
         "__CAND__": str(totals["cand"]),
         "__DRIVE__": str(totals["drive"]),
         "__SELF__": str(totals["self"]),
-        "__GENERATED__": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "__INV__": e(cat.get("inventory_generated", "") or "未取得"),
+        "__INV__": e(cat.get("inventory_generated", "")[:10] or "未取得"),
         "__NAV__": "".join(nav),
         "__SECTIONS__": "\n".join(sections),
         "__EXCARDS__": "\n".join(ex_cards),
@@ -485,7 +498,33 @@ a{color:#7dd3fc}
 .lightbox-img-wrap{background:#fff;display:flex;align-items:center;justify-content:center;overflow:auto;max-height:calc(92vh - 108px)}
 .lightbox-img-wrap img{max-width:100%;max-height:calc(92vh - 108px);object-fit:contain;display:block}
 .lightbox-notes{padding:10px 14px;font-size:.82rem;color:#cfd6e2;border-top:1px solid var(--border);word-break:break-all}
-@media (max-width:900px){header{position:static}.phase-section{scroll-margin-top:12px}.card-grid,.ex-grid{grid-template-columns:1fr}}
+.target{padding:8px 10px;background:#111820;border-radius:6px;font-size:.82rem;overflow-wrap:anywhere}
+.target a{color:#9acaff;font-weight:600}
+.target div{color:#bac8df;margin-top:4px}
+.card,.ex-card,.card-body,details,.ex-body{min-width:0;overflow-wrap:anywhere}
+.lookup{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lookup input{width:18em;border-radius:6px;border:1px solid var(--border);padding:6px 10px;font:inherit;font-size:.85rem;color:inherit;background:#0e1116}
+.lookup output{color:var(--muted);font-size:.8rem}
+.phase-section{scroll-margin-top:230px}
+.nav-pill[hidden]{display:none}
+.ex-body,details.cmp{container-type:inline-size}
+.ex-body,details .cand{overflow-x:auto}
+@container (max-width:680px){
+  table.forms,table.forms tbody{display:block}
+  table.forms thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  table.forms tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:9px 0;border-top:1px solid var(--border)}
+  table.forms td{display:block;padding:0;border:0;font-size:.79rem;white-space:nowrap}
+  table.forms td:first-child,table.forms td:nth-child(n+5){white-space:normal;flex-basis:100%}
+  table.forms td:nth-child(3)::before{content:'解像度 ';color:var(--muted)}
+  table.forms td:nth-child(4)::before{content:'容量 ';color:var(--muted)}
+  table.forms td .path{display:block;margin-top:3px}
+  table.forms code{font-size:.8rem;word-break:normal;overflow-wrap:anywhere}
+}
+@media (max-width:1100px){header{position:static}.phase-section{scroll-margin-top:12px}.card-grid,.ex-grid{grid-template-columns:1fr}}
+@media (max-width:600px){header,main{padding:12px}.filter-group,.tabs,.nav-links{gap:5px}.filter-btn,.nav-pill,.tab-btn{padding:6px 9px}.ex-toolbar input,.lookup input{min-width:0;max-width:100%;font-size:16px}.phase-key{display:none}.card,.ex-card{max-width:100%}.review-sum{margin:0;font-size:0;gap:0}.review-sum .sum-chip{display:none}
+.card-body>.thumbs .thumb-btn.mini{width:calc(25% - 7px);height:auto;aspect-ratio:1}
+h1{font-size:1.05rem}.lookup{width:100%}.lookup input{flex:1}
+}
 .toast{position:fixed;right:20px;bottom:20px;background:var(--s1);color:#fff;padding:8px 14px;border-radius:8px;font-size:.85rem;display:none;z-index:200}
 .toast.show{display:block}
 </style>
@@ -493,27 +532,31 @@ a{color:#7dd3fc}
 <body>
 <header>
   <div class="header-top">
-    <h1>Dear Mars Tripo v2 参照画像レビューギャラリー</h1>
-    <div class="summary">全 __TOTAL__ 件 / 画像あり __PRESENT__ / 未生成 __MISSING__ / status=done __DONE__ / reuse __REUSE__ / retake __RETAKE__ / todo __TODO__ / 既存候補あり __CAND__ / Drive実体あり __DRIVE__ / 同ID生成済 __SELF__ ／ 生成: __GENERATED__ ／ Drive棚卸し: __INV__</div>
+    <h1>Dear Mars　Tripo v2 素材一覧</h1>
+    <div class="summary">生成済み __DONE__　流用 __REUSE__　再制作待ち __RETAKE__　未着手 __TODO__　｜　Drive 照合 __INV__（UTC）</div>
   </div>
   <div class="toolbar">
-    <div class="tabs" role="tablist">
-      <button type="button" class="tab-btn active" data-tab="new">新規79件（重複比較付き）</button>
-      <button type="button" class="tab-btn" data-tab="existing">既存アセット一覧（ローカル＋Drive）</button>
+    <div class="tabs" role="group" aria-label="資料の切り替え">
+      <button type="button" class="tab-btn active" data-tab="new">制作表（__TOTAL__件）</button>
+      <button type="button" class="tab-btn" data-tab="existing">素材台帳・棚卸し（__EX_ALL__組）</button>
     </div>
-    <div class="review-sum" id="review-sum">仕分け: __STATE_SUMMARY__
-      <button type="button" class="act-btn" id="copy-md">仕分け結果を Markdown でコピー</button>
+    <div class="review-sum" id="review-sum">検討メモ（この端末のみ） __STATE_SUMMARY__
+      <button type="button" class="act-btn" id="copy-md">メモを Markdown でコピー</button>
     </div>
   </div>
   <div class="toolbar" id="new-toolbar">
     <nav class="nav-links">__NAV__</nav>
+    <div class="lookup">
+      <input type="search" id="asset-search" aria-label="制作 ID、素材名、ファイル名で検索" placeholder="制作 ID・素材名・ファイル名">
+      <output id="result-count" aria-live="polite">__TOTAL__件</output>
+    </div>
     <div class="filter-group" role="group" aria-label="表示フィルタ">
       <button type="button" class="filter-btn active" data-filter="all">すべて (__TOTAL__)</button>
-      <button type="button" class="filter-btn" data-filter="present">画像あり (__PRESENT__)</button>
-      <button type="button" class="filter-btn" data-filter="missing">未生成 (__MISSING__)</button>
+      <button type="button" class="filter-btn" data-filter="done">生成済み (__DONE__)</button>
+      <button type="button" class="filter-btn" data-filter="reuse">流用 (__REUSE__)</button>
       <button type="button" class="filter-btn" data-filter="cand">重複候補あり (__CAND__)</button>
-      <button type="button" class="filter-btn" data-filter="drive">Drive実体あり (__DRIVE__)</button>
-      <button type="button" class="filter-btn" data-filter="unsorted">未仕分けのみ (<span id="unsorted-count">__TOTAL__</span>)</button>
+      <button type="button" class="filter-btn" data-filter="drive">Drive確認済み (__DRIVE__)</button>
+      <button type="button" class="filter-btn" data-filter="unsorted">メモ未選択 (<span id="unsorted-count">__TOTAL__</span>)</button>
     </div>
   </div>
 </header>
@@ -527,12 +570,12 @@ __SECTIONS__
       <input type="search" id="ex-search" placeholder="ID・ファイル名で検索">
       <div class="filter-group" role="group" aria-label="既存アセットフィルタ">
         <button type="button" class="filter-btn ex-filter active" data-ex="all">すべて (__EX_ALL__)</button>
-        <button type="button" class="filter-btn ex-filter" data-ex="drive">Drive実体あり (__EX_DRIVE__)</button>
-        <button type="button" class="filter-btn ex-filter" data-ex="git">台帳のみ・Git管理 (__EX_GIT__)</button>
+        <button type="button" class="filter-btn ex-filter" data-ex="drive">Drive確認済み (__EX_DRIVE__)</button>
+        <button type="button" class="filter-btn ex-filter" data-ex="git">Git管理 (__EX_GIT__)</button>
         <button type="button" class="filter-btn ex-filter" data-ex="driveonly">Driveのみ・台帳なし (__EX_DRIVEONLY__)</button>
         <button type="button" class="filter-btn ex-filter" data-ex="dup">Drive同名重複 (__EX_DUP__)</button>
         <button type="button" class="filter-btn ex-filter" data-ex="img">画像・4面図あり (__EX_IMG__)</button>
-        <button type="button" class="filter-btn ex-filter" data-ex="linked">新規IDと関連 (__EX_LINKED__)</button>
+        <button type="button" class="filter-btn ex-filter" data-ex="linked">制作 ID と関連 (__EX_LINKED__)</button>
       </div>
     </div>
     <div class="ex-grid">
@@ -563,16 +606,26 @@ __EXCARDS__
 
   // ---- フィルタ
   let mode = 'all';
+  const query = document.getElementById('asset-search');
+  query.addEventListener('input', applyFilter);
   function applyFilter() {
+    const term = query.value.trim().toLowerCase();
+    let count = 0;
     cards.forEach((c) => {
-      const has = c.dataset.hasImage === 'true';
-      const show = mode === 'all' || (mode === 'present' && has) || (mode === 'missing' && !has) ||
+      const match = [c.dataset.id, c.dataset.name, c.querySelector('.target')?.textContent || ''].join(' ').toLowerCase().includes(term);
+      const show = mode === 'all' || mode === c.dataset.status ||
         (mode === 'cand' && c.dataset.hasCand === 'true') || (mode === 'drive' && c.dataset.drive === 'true') ||
         (mode === 'unsorted' && c.dataset.state === '未定');
-      c.classList.toggle('hidden', !show);
+      c.classList.toggle('hidden', !show || !match);
+      if (show && match) count++;
     });
+    document.getElementById('result-count').textContent = count ? count + '件' : '該当なし';
     document.querySelectorAll('.phase-section').forEach((s) => {
-      s.classList.toggle('hidden', !s.querySelector('.card:not(.hidden)'));
+      const visible = s.querySelectorAll('.card:not(.hidden)').length;
+      s.classList.toggle('hidden', !visible);
+      const pill = document.querySelector('.nav-pill[href="#' + s.id + '"]');
+      pill.hidden = !visible;
+      pill.querySelector('.nav-count').textContent = visible + '件';
     });
   }
   document.querySelectorAll('.filter-btn[data-filter]').forEach((btn) => {
@@ -642,6 +695,7 @@ __EXCARDS__
 
   // ---- タブ
   function showTab(name) {
+    document.getElementById('review-sum').style.display = name === 'new' ? '' : 'none';
     document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
     document.getElementById('view-new').classList.toggle('hidden', name !== 'new');
     document.getElementById('view-existing').classList.toggle('hidden', name !== 'existing');
@@ -650,6 +704,7 @@ __EXCARDS__
   document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
   document.querySelectorAll('[data-goto]').forEach((a) => a.addEventListener('click', (ev) => {
     ev.preventDefault(); showTab('new');
+    query.value = '';
     document.querySelector('.filter-btn[data-filter="all"]').click();
     const c = document.getElementById('card-' + a.dataset.goto);
     if (c) { c.scrollIntoView({ block: 'center' }); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1600); }
@@ -697,6 +752,7 @@ __EXCARDS__
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build static HTML review gallery for Tripo v2 reference images.")
     parser.add_argument("--csv", type=Path, default=DEFAULT_CSV, help="Path to master CSV")
+    parser.add_argument("--check", action="store_true", help="画像と HTML を照合し、書き込まない")
     parser.add_argument("--refs-dir", type=Path, default=DEFAULT_REFS_DIR,
                         help="Directory containing {id}_ref.jpg images")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="Output HTML file path")
@@ -704,26 +760,24 @@ def main() -> int:
 
     rows = ea.master_rows() if args.csv == DEFAULT_CSV else _load_csv(args.csv)
     cat = ea.build_catalog()
+    cat["sources"] = ea.gallery_sources(rows) if args.csv == DEFAULT_CSV else {}
     if not cat["inventory_generated"]:
         print("WARN: Drive 棚卸しスナップショットがありません（python3 tools/gdrive_inventory.py）", file=sys.stderr)
     matches = ea.match_all(rows, cat)
 
-    args.output.parent.mkdir(parents=True, exist_ok=True)
     ctx = Ctx(args.output.parent.resolve())
     html_text = build_html(rows, args.refs_dir, ctx, cat, matches)
-    args.output.write_text(html_text, encoding="utf-8")
-
     broken = ctx.broken()
-    n_cand = sum(1 for v in matches.values() if v)
-    print(f"Wrote {args.output} ({len(rows)} assets, {n_cand} with existing candidates, "
-          f"{len(cat['groups'])} existing groups, {len(ctx.used)} local image links)")
-    real_broken = broken
-    if real_broken:
-        print(f"ERROR: broken local links ({len(real_broken)}):", file=sys.stderr)
-        for b in real_broken:
-            print("  " + b, file=sys.stderr)
+    if broken:
+        print("参照画像がありません", *broken, sep="\n", file=sys.stderr)
         return 1
-    print("Local image links: OK (no broken links)")
+    if args.check:
+        if not args.output.is_file() or args.output.read_text(encoding="utf-8") != html_text:
+            parser.exit(1, "参照ギャラリーを python3 tools/build_ref_gallery.py で再生成してください。\n")
+    else:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(html_text, encoding="utf-8")
+    print(f"参照ギャラリー　制作表 {len(rows)}件、既存素材 {len(cat['groups'])}組、画像 {len(ctx.used)}パス")
     return 0
 
 

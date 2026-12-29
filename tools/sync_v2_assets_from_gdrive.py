@@ -1,97 +1,98 @@
 #!/usr/bin/env python3
-"""ギャラリー全80件（done 70 FBX + reuse 10 GLB）のみを Google Drive から読み取り専用で復元する。
+"""v2 の制作モデル・共通素材・Scene 5 原本の未取得分を本人用 Drive から復元する。
 
-- 対象: dearmars_assets_master.csv の done/reuse。reuse の実体は collect_v2_gallery_models.REUSE。
-- Drive File ID: docs/assets/models.yaml の path → drive_id（storage: drive）。
-- 保存先は models.yaml の path（リポジトリ相対）。既存で SHA-256 一致ならスキップ（冪等）。
-- gdrive CLI の `files download` のみ使用。書き込み・削除は行わない。
-使い方: python3 tools/sync_v2_assets_from_gdrive.py [--dry-run]
+--dry-run はローカル照合のみ。異なる手元のファイルやリンクは保持し、失敗として報告する。
+取得するファイルの ID と SHA-256 は docs/assets/models.yaml で管理する。
 """
 from __future__ import annotations
 
+import argparse
 import csv
-import hashlib
-import re
+import os
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from collect_v2_gallery_models import ASSETS, MASTER, REUSE, ROOT  # noqa: E402
-
-YAML = ROOT / "docs/assets/models.yaml"
+from existing_assets import ASSETS, REPO_ROOT, gallery_sources, parse_models_yaml
+from model_catalog import DOCS, MATERIALS, apollo_path, file_digest
 
 
-def parse_yaml_entries() -> dict[str, dict[str, str]]:
-    """models.yaml の `- path:` 項目を path をキーに簡易パースする（PyYAML 非依存）。"""
-    out: dict[str, dict[str, str]] = {}
-    cur = None
-    for line in YAML.read_text(encoding="utf-8").splitlines():
-        m = re.match(r'\s+- path: "(.*)"', line)
-        if m:
-            cur = out.setdefault(m.group(1), {})
-            continue
-        m = re.match(r'\s+(\w+): "?([^"]*)"?\s*$', line)
-        if m and cur is not None:
-            cur.setdefault(m.group(1), m.group(2))
-    return out
+def restore(dest: Path, record: dict, dry: bool) -> str:
+    if not record.get("sha256"):
+        raise ValueError("照合値が未登録")
+    if dest.exists() or dest.is_symlink():
+        if dest.is_file() and file_digest(dest) == record["sha256"]:
+            return "照合済み"
+        raise ValueError("手元の内容が異なるため保持")
+    if record.get("storage") not in {"drive", "drive_source"} or not record.get("drive_id"):
+        raise ValueError("Drive の取得情報がないため、Git の配置先を確認してください")
+    if dry:
+        return "未取得"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as folder:
+        subprocess.run(["gdrive", "files", "download", record["drive_id"], "--destination", folder],
+                       check=True, capture_output=True)
+        source = Path(folder) / dest.name
+        if source.is_symlink() or not source.is_file() or file_digest(source) != record["sha256"]:
+            raise ValueError("取得名または SHA-256 不一致")
+        # ダウンロード中に同名ファイルが置かれた場合も既存の実体を上書きしない。
+        os.link(source, dest)
+    return "取得済み"
 
 
-def sha256(p: Path) -> str:
-    h = hashlib.sha256()
-    with p.open("rb") as f:
-        for b in iter(lambda: f.read(1 << 20), b""):
-            h.update(b)
-    return h.hexdigest()
+def targets(common=False, scene5=False) -> dict:
+    entries = {x["path"]: x for x in parse_models_yaml() if "path" in x}
+    if scene5:
+        # Drive はモデル別の直下、制作機・Colab の入力はその上に用途の階層がある。
+        selected = {}
+        with (DOCS / "s05-tripo/sources.tsv").open(encoding="utf-8", newline="") as source:
+            for row in csv.DictReader(source, delimiter="\t"):
+                rel = Path(row["path"])
+                path = (ASSETS / "apollo" / apollo_path(rel)).as_posix()
+                if path in selected:
+                    raise ValueError(f"Scene 5 原本の配置が不正: {rel}")
+                selected[path] = {**row, "storage": "drive_source"}
+    elif common:
+        with MATERIALS.open(encoding="utf-8", newline="") as file:
+            for row in csv.DictReader(file, delimiter="\t"):
+                if row["storage"] != "drive_source":
+                    entries[row["path"]] = row
+        selected = {}
+        for line in (DOCS / "tripo_blender.sha256").read_text(encoding="utf-8").splitlines():
+            digest, path = line.split(maxsplit=1)
+            if path in selected or entries.get(path, {}).get("sha256") != digest:
+                raise ValueError(f"共通素材と台帳の不一致: {path}")
+            selected[path] = entries[path]
+    else:
+        selected = {row["path"]: entries[row["path"]] for row in gallery_sources().values()}
+    for path in selected:
+        dest = REPO_ROOT / path
+        if ASSETS not in Path(path).parents or ".." in Path(path).parts or dest.resolve() != dest:
+            raise ValueError(f"想定外の配置先: {path}")
+    return selected
 
 
 def main() -> int:
-    dry = "--dry-run" in sys.argv
-    entries = parse_yaml_entries()
-    targets: list[tuple[str, str]] = []  # (id, repo-relative path)
-    for r in csv.DictReader(MASTER.open(encoding="utf-8", newline="")):
-        rid, st = r["id"].strip(), r["status"].strip()
-        if st == "done":
-            cand = [p for p in entries if p.endswith(f"/{rid}.fbx") and "tripo_v2/" in p]
-            targets.append((rid, cand[0] if cand else f"?{rid}.fbx"))
-        elif st == "reuse":
-            rel = REUSE.get(rid, (None,))[0]
-            targets.append((rid, f"tools/previs_onecut/assets/{rel}" if rel else f"?{rid}"))
-    ok = skip = 0
-    unresolved: list[str] = []
-    failed: list[str] = []
-    for rid, rel in targets:
-        e = entries.get(rel)
-        if not e or e.get("storage") != "drive" or not e.get("drive_id") or e.get("drive_id") == "null":
-            unresolved.append(f"{rid} -> {rel} (Drive ID なし)")
-            continue
-        dest = ROOT / rel
-        if dest.exists() and (not e.get("sha256") or sha256(dest) == e["sha256"]):
-            skip += 1
-            continue
-        if dry:
-            print("要DL:", rid, rel, e["drive_id"])
-            continue
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory() as td:
-            r = subprocess.run(["gdrive", "files", "download", e["drive_id"], "--destination", td],
-                               capture_output=True, text=True)
-            got = list(Path(td).iterdir())
-            if r.returncode or len(got) != 1:
-                failed.append(f"{rid}: {r.stderr.strip()[:120]}")
-                continue
-            if e.get("sha256") and sha256(got[0]) != e["sha256"]:
-                failed.append(f"{rid}: SHA-256 不一致")
-                continue
-            got[0].replace(dest)
-        ok += 1
-        print("DL:", rid, dest.name)
-    print(f"対象{len(targets)}件 / ダウンロード{ok} / スキップ{skip} / 未解決{len(unresolved)} / 失敗{len(failed)}")
-    for x in unresolved + failed:
-        print("  ", x)
-    return 1 if unresolved or failed else 0
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dry-run", action="store_true", help="通信せず、未取得・不一致の一覧を表示")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--common", action="store_true", help="tripo_blender.sha256 の共通素材を照合・復元する")
+    group.add_argument("--scene5", action="store_true", help="Scene 5 原本を assets/apollo 配下に照合・復元する")
+    args = parser.parse_args()
+    sources = targets(args.common, args.scene5)
+    counts = {"照合済み": 0, "取得済み": 0, "未取得": 0, "失敗": 0}
+    for path, row in sources.items():
+        try:
+            result = restore(REPO_ROOT / path, row, args.dry_run)
+            if result != "照合済み":
+                print(result, path, flush=True)
+        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            result = "失敗"
+            print(path, exc)
+        counts[result] += 1
+    print(f"対象 {len(sources)}件", " / ".join(f"{k} {n}件" for k, n in counts.items()))
+    return int(counts["失敗"] > 0)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

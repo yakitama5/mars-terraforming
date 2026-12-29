@@ -82,6 +82,8 @@ tools/previs_onecut/assets/tripo/wave*/*.glb
 !tools/previs_onecut/assets/tripo/wave*/*_inplace.glb
 tools/previs_onecut/assets/tripo_blender/
 tools/previs_onecut/assets/tripo_v2/
+# Scene 5 の FBX 原本と付属テクスチャ。復元先は Colab と同じ interior / launch 構成。
+/tools/previs_onecut/assets/apollo/
 tools/previs_onecut/assets/s02_mammoth/char_mammoth_s02_anatomical.glb
 docs/opening-previs/tripo-refs/wave*_ready/
 .previs_colab_dist/
@@ -93,3 +95,15 @@ sfx_cache/*.wav
 sfx_cache/*.mp3
 sfx_cache/*.ogg
 !sfx_cache/sfx_manifest.json
+
+/tools/previs_onecut/assets/v4_retake_assets/
+/tools/previs_onecut/assets/v5_retake_assets/
+/tools/previs_onecut/retake_v5/audio/sfx_cache/*
+!/tools/previs_onecut/retake_v5/audio/sfx_cache/sfx_manifest.json
+
+/tools/previs_onecut/assets/v6_retake_assets/
+/tools/previs_onecut/retake_v6/audio/sfx_cache/*
+!/tools/previs_onecut/retake_v6/audio/sfx_cache/sfx_manifest.json
+/tools/previs_onecut/retake_v6/drawing25/graduations.png
+
+/tools/previs_onecut/assets/v7_retake_assets/

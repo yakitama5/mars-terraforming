@@ -4,4 +4,5 @@
 
 - [ゲームの開発記録](game.md)
 - [OP の制作記録](opening.md)
+- [OP 各版の比較と制作履歴](../opening-previs/history/README.md)
 - [初期の OP 音楽制作](../opening-previs/music.md)

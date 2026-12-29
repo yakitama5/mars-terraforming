@@ -1,5 +1,7 @@
 # Dear Mars OP v4 — Part 2「月の海から打ち上げへ」v5
 
+このページは [旧絵コンテ v4](README.md) の Part 2。表題末尾の版名にかかわらず、発射の複数カットは旧案。[絵コンテ v5](../storyboard-v5/README.md) で18以降を組み直し、[V7](../scenes/README.md) は図面から発射場までカメラをつなげた。
+
 [全11コマの絵コンテ（4列×3段）](part2_storyboard_11frames.jpg) · [Part 1 設計書](part1_opening_to_origins.md) · [接続元 Frame 10](part1_frames/frame_10_hunt_wide_pursuit.png)
 
 マンモスを追うサバンナで陽光が月光に変わる。満月から引いて海と工房を開き、設計者の机を見下ろして、図面の機体を夜明けの実機へつなぐ。発射台からは司令船内、F-1エンジン、沿岸から見た垂直のロケットロードへ3カットで移る。v5ではFrame 16を差し替え、Frame 15から上昇しながら反時計回りに回り込む途中の視点を描いた。承認済みの10コマはv4から複製した。

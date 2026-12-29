@@ -1,19 +1,40 @@
 # PCでのWeb試遊
 
-2026-12-23 更新。都市配置・研究・設備配分をPCでも試すためのWeb版。
-iOS先行・Android後発という製品方針は変更していない。
-ゲーム進行・日本語UI・FlutterScene描画を共有し、保存先だけをプラットフォームごとに分ける。
+[ゲーム開発の索引](../README.md) · [試作ごとの操作](../development.md#起動と遊び方) · [公開版の運用](github-pages.md)
+
+ターン制 M1 と放置型の旧体験版を PC で試すための手順。iOS シミュレーターと同じゲーム進行・日本語 UI・FlutterScene 描画を使い、保存先はブラウザごとに分ける。
 
 ## 起動
+
+リポジトリのルートで環境を準備したあと、試す版を1つ選ぶ。
 
 ```sh
 mise install
 mise exec -- flutter pub get --enforce-lockfile
+```
+
+### ターン制 M1
+
+```sh
+MARS_ENTRYPOINT=lib/main_turn.dart mise exec -- bash tools/build_web_preview.sh
+python3 -m http.server 8766 --bind 127.0.0.1 --directory site-preview/dist
+```
+
+Chrome で [M1](http://127.0.0.1:8766/) を開く。ルナの案内とアルカディアの街から始まる。
+
+### 放置型の旧体験版
+
+```sh
 mise exec -- bash tools/build_web_preview.sh
 python3 -m http.server 8765 --bind 127.0.0.1 --directory site-preview/dist
 ```
 
-[http://127.0.0.1:8765/](http://127.0.0.1:8765/) をChromeで開く。
+Chrome で [旧体験版](http://127.0.0.1:8765/) を開く。`MARS_ENTRYPOINT` を省略すると `lib/main.dart` が選ばれる。
+
+### 版を切り替えるとき
+
+両方とも出力先は `site-preview/dist` で、次のビルド時に置き換わる。開いているタブを閉じてサーバーを停止し、もう一方の版をビルドする。
+上記の例では版ごとに別のポートを使い、前の版の Service Worker とキャッシュが混ざるのを避けている。
 WebGL2が利用できる環境を使用する。初回は3Dシェーダと描画の初期化に時間がかかることがある。
 配信を終了する場合はHTTPサーバーのターミナルでCtrl+Cを押す。
 Web LocksとService Workerを使うため、HTTPSまたはlocalhost/127.0.0.1で配信する。
@@ -39,23 +60,31 @@ Flutter SDK・依存は `mise.toml`、`pubspec.yaml`、`pubspec.lock` で固定�
 初回ビルドでも npm の取得やローカルの Rive CLI は不要。
 配信元は `RIVE_NATIVE_WASM_HOST` にベースパス込みで設定する。指定のない Web 起動では原画を使い、CDN へは接続しない。
 
-通常の設定と開発用時間送りは別にする。Web試遊ビルドは既定で `DEV_TOOLS=true`。
-通常時間にする場合は次のようにビルドし直す。
+[ビルドスクリプト](../../../tools/build_web_preview.sh) は既定で `DEV_TOOLS=true` を設定し、どちらの版も開発用の保存枠を使う。
+通常用の保存枠に切り替えるときは、以下のどちらか一方で `MARS_DEV_TOOLS=false` を指定してビルドし直す。
 
 ```sh
+# M1
+MARS_DEV_TOOLS=false MARS_ENTRYPOINT=lib/main_turn.dart mise exec -- bash tools/build_web_preview.sh
+# 旧体験版
 MARS_DEV_TOOLS=false mise exec -- bash tools/build_web_preview.sh
 ```
 
-通常時間でも工程の数値は調整中の仮値。初期導入は分単位、新しい研究は時間・日単位。
-開発用「+5分／+1時間／+1日」は通常時間のセーブへ影響しない。
+旧体験版では開発用の「+5分／+1時間／+1日」で工事や資源の蓄積を進められる。
+新しい研究は都市の条件と共通 RP がそろうと即時に解放できる。M1 では「確定」するたびに1ターン進む。
 
 ## 操作を試す
+
+**ターン制 M1** は [街づくりの手順](../development.md#ターン制-m1-を試す) に沿って地区を配置し、「予測」「確定」を試す。
+再読み込みで未読の報告と次のターンが復元されるか確認する。
+
+**放置型の旧体験版** は次の順に進める。
 
 1. 「惑星マップ」で都市を選び、「都市開発」で区画の地形・隣接・費用を比較する。
 2. 「研究ツリー」で研究と実証条件を見る。小画面は「全体表示」で経路を俯瞰できる。
 3. 「設備・進行」の製造・受注／輸送・居住から計画を予約する。
 4. 稼働状況の↑↓で外部受注と自分の計画の順番を変更する。支払済みの1回は継続する。
-5. 初輸送後、火星の都市で居住方式と区画を選び、居住地区を建設する。
+5. [月での拠点建設と火星探査](../progression/space-progression.md#進め方) を経て火星へ居住キットを送る。居住方式と区画を選び、居住地区を建設する。
 6. 開発版の+5分／時間送りメニューの+1時間・+1日で経過を確認し、再読み込みで区画・予約・成果の保持を確認する。
 
 設備の休止中、資金・資源不足、研究や分岐待ちも設備ごとに表示する。
@@ -63,17 +92,18 @@ MARS_DEV_TOOLS=false mise exec -- bash tools/build_web_preview.sh
 
 ## 保存と複数タブ
 
-`lib/infrastructure/save_factory.dart` の条件付きexportで保存実装を選ぶ。
-ネイティブは従来の `FileSaveStore`、Webは `BrowserSaveStore` を使い、
-進行・保存インターフェース・ゲーム状態の形式は共通にする。
+[保存先の選択](../../../lib/infrastructure/save_factory.dart) でネイティブは `FileSaveStore`、Web は `BrowserSaveStore` を使う。
+以下はローカル版の保存キー。[Pages 用に名前空間を指定](github-pages.md#ビルド設定と保存キャッシュの分離) した場合は [Web の保存先](../../../lib/infrastructure/save_factory_web.dart) が保存枠の先頭に名前空間と `_` を付ける。
 
 | 保存枠 | ブラウザのlocalStorageキー |
 | --- | --- |
-| 通常 | `mars_terraforming.save.normal` |
-| 開発用 | `mars_terraforming.save.development` |
+| M1 通常 | `mars_terraforming.save.turn_p1_normal` |
+| M1 開発用 | `mars_terraforming.save.turn_p1_development` |
+| 旧体験版 通常 | `mars_terraforming.save.normal` |
+| 旧体験版 開発用 | `mars_terraforming.save.development` |
 
 1つのキーに現在と直前の2世代をまとめ、1回の `localStorage.setItem` で一括確定する。
-各世代はSHA-256付きJSONで、資金・進行時刻・予約・研究・報酬取得記録を同時に保存する。
+各世代は SHA-256 付きの JSON。M1 では街・ターン・計画・報告、旧体験版では資金・進行時刻・計画・研究・報酬取得記録などを保存する。
 現在世代が破損していれば正常な前世代を採用する。
 両世代が破損している場合や未対応の形式の場合は、新規ゲームで上書きせず説明を表示する。
 
@@ -114,7 +144,8 @@ iOSのファイル保存からの移行・同期は行わない。
 mise exec -- bash tools/check.sh
 ```
 
-Webを上記手順でビルド・配信してから、自動操作を実行する。
+M1 の画面と再開の検証結果は [M1 の現在地](../TASKS.md#m1-の現在地2026-12-27) を参照する。
+以下の自動操作は **旧体験版の開発用ビルド** をポート8765で配信してから実行する。
 インストール済みPlaywrightとChromeを指定できる。個人のChromeプロファイルは使用せず、
 検証用の独立したブラウザコンテキストを作る。
 
@@ -129,9 +160,9 @@ PlaywrightがNodeのモジュール検索パスにあれば `PLAYWRIGHT_MODULE` 
 Playwright管理下のChromiumを使う場合は `CHROME_BIN` も省略できる。
 この自動操作は「+5分」を使うため、既定の開発用ビルドで実行する。
 
-検証する内容は予約、設備内の順番変更、支払済み工程の継続、再読み込み後の順番保持、
-研究→製造→輸送→居住、2タブ目の停止、報酬の保持、オフライン再読み込み、
-外部ホストからのリソース取得がないこと。スクリーンショットを `docs/screenshots/` に出力する。
+[自動操作](../../../tools/web_smoke.cjs) では、製造反復の順序と支払済み工程の継続、都市の条件と研究の即時解放、
+着工と保有上限、再読み込み、2タブ目の停止、オフライン再読み込みなどを検証する。
+外部ホストからのリソース取得がないことを確認し、スクリーンショットを `docs/screenshots/` に出力する。
 `MARS_SCREENSHOT_DIR` で出力先、`MARS_SAVE_KEY` でPagesなどの保存キーを指定できる。
 実施結果と残る確認事項は [開発・検証の引き継ぎ](../development.md) に記録する。
 iOS実機・Android・別ブラウザの検証とは区別する。

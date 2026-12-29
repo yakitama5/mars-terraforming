@@ -1,0 +1,128 @@
+{
+  "scene": 1,
+  "edition": "retake_v4",
+  "date": "2026-12-23",
+  "reviewer": "director",
+  "role": "設計・独立審査",
+  "root": "tools/previs_onecut/assets/v4_retake_assets/scene01",
+  "storyboard": "docs/opening-previs/storyboard-v5/frames/01〜04",
+  "comparison": "tools/previs_onecut/assets/v2_gallery_models/_pipeline_runs/v3/scene01_720p30_mb_v3",
+  "stills": [
+    {
+      "iteration": 1,
+      "take": "still01",
+      "verdict": "FAIL",
+      "cuts": ["PASS", "PASS", "PASS", "FAIL"],
+      "reason": "01〜03の旧画は再撮影のF254までと同一。04はF318〜320で船が見えなくなり、F322〜323で強く戻る。船を除いた対照との差はF319で最大2.93、F323で63.14階調。微細な投影に対する画素内の標本を増やす。",
+      "evidence": ["still01/keys", "still01/control", "still01/inspect", "still01/qa/projection.json", "still02/qa/retakes300.png", "still02/qa/retakes321.png", "still02/qa/retakes342.png"],
+      "projection_sha256": "696b33ac90576cc0b58b6c6f990915a5368b8672e77f2a81b2b35b2d2509223b",
+      "validation_sha256": "7e38e6eea0edb11152a484b26c6b0e0b0de7c3b326ac626443da2f9d37652ee3"
+    },
+    {
+      "iteration": 2,
+      "take": "still02",
+      "aborted": "still02_rounding/cycles.log の局所EXRは640×385で寸法検査に失敗。審査・採用対象から除外。境界の丸めを修正したstill02の640×384を使用。",
+      "verdict": "PASS",
+      "cuts": ["PASS", "PASS", "PASS", "PASS"],
+      "reasons": {
+        "01": "F42・56で斜めの天の川に暗黒帯があり、左下に余白が残る。v3の星野・光量を維持。28mmで船の投影初出はF60.5。冒頭の暗順応は試写で確認する。",
+        "02": "F85・100の近接からF117・132へ向けて外板、金銀の断熱、翼4枚とベル3基が読める。別角度9枚で翼根、ベルの内壁と口縁を確認。評価後53部品、1,285,108頂点。F40〜96の1/4コマ225標本で最短距離5.01086m（F54.75）。",
+        "03": "半コマ719標本でパンの山はF156の22.07度/秒の1回。船速9285.074〜9285.315m/s、途中退場なし。F196〜360で幅が単調に減少。F236.5で火星の縁を一度だけ越え、F240で幅28.01px。F245〜268の連続拡大で翼から微小な反射へ移る。F254に単一の明るい画素があり、F255の局所積分開始部分は試写でも確認する。",
+        "04": "題字はF301で定着。終端の火星中心(641.54,359.24)px、投影直径666.09px。船はF316で2.05px、F331で1.61px、F360で1.14×0.49px。左下の夜側に沈み、初回の消失・再出現なし。F360に最大差10.65階調の微点が残り、原寸で題字の読みを妨げない。"
+      },
+      "evidence": {
+        "files": ["still02/keys", "still02/inspect", "still02/control", "still02/settings.json", "still02/camera.json", "still02/cycles.log"],
+        "qa_dir": "still02/qa",
+        "visual": ["cut1.jpg", "cut2.jpg", "cut3.jpg", "cut4.jpg", "inspect.jpg", "passage.png", "sampling.png", "issue.png", "graphs.png", "compare300.png", "compare321.png", "compare342.png", "retakes300.png", "retakes321.png", "retakes342.png", "cut_reference_crop.png"],
+        "originals": ["keys/0042.png", "keys/0132.png", "keys/0240.png", "keys/0318.png", "keys/0360.png", "inspect/0001.png"],
+        "measurements": ["geometry.json", "optics.json", "projection.json", "summary.json", "variation.json", "validation.json", "reference.json"],
+        "source_counts": {"keys": 172, "inspect": 9, "control": 61, "inherited_png": 75, "new_png": 167, "area_exr": 167},
+        "settings_sha256": "32324c1530b5bacaafabda867fe33373d4cbe314c7e8597198cb04043efdfed6",
+        "camera_sha256": "c6a04440dc023ebda3cf408a025cf3dc7ace19e4da8edc38d185f102fda9de2b",
+        "projection_sha256": "5c5adf3211de355ef363fbd752419d548b164a869115c5167928a567a6199967",
+        "validation_sha256": "a6e9e8a39ee5f9228a51abaa86749b612b7473858efec9339a17a7da53f82ba1",
+        "end_png_sha256": "b47d2e4fdfa19627fb35de4581cc634397d9cedf0abd84cfd21eba4084749a67"
+      },
+      "independent_check": {
+        "hashes": "両テイク各242 PNGとstill02の167 EXRを各メタデータ、cycles.logを各validation.jsonで再照合。全件一致。始終のカメラを含むcamera.jsonのSHAも両テイク同一。撮影ログの集計は初回242回、再撮影334回、各OIDN回数と一致。",
+        "method": "両テイクのF300〜360をFFmpegでRGB24へ読出し、左上(442,462)から16×12pxの固定領域で、輝度係数(0.2126,0.7152,0.0722)を適用した実画と同時刻の船なし対照の絶対差を再計算。各コマの最大差とその上昇量を比較。積算は検査領域に依存する。",
+        "peak_range_316_331": {"still01": [2.9278, 63.1416], "still02": [20.5066, 27.3662]},
+        "largest_peak_rise_316_331": {"still01": 32.8688, "still02": 3.2808},
+        "peak_range_300_360": {"still01": [0.7152, 63.1416], "still02": [8.0, 43.0854]}
+      }
+    }
+  ],
+  "boundary": "PENDING",
+  "boundary_reference": "F346〜360と旧v3 Scene 2 F1〜15の仮比較のみ。境界の絶対輝度差平均は全画面5.11、局所2.46階調。v4 Scene 2との実接続は未審査。",
+  "motion": [
+    {
+      "iteration": 1,
+      "take": "preview01",
+      "verdict": "PASS",
+      "cuts": ["PASS", "PASS", "PASS", "PASS"],
+      "reasons": {
+        "01": "冒頭はほぼ黒。F15〜26で天の川の暗黒帯と星が順に読める。F55までの画面の流れに明滅や飛びなし。",
+        "02": "F61で機首が下端から入り、近景の翼と外板が横切る。F132の4翼と3基のベルが読み取れ、F160の火星の入りまで追従が続く。",
+        "03": "F226〜246で船が火星の手前を横切り、夜側へ抜ける。F247〜248に小さな強い反射があるが、翼全体は途切れない。F254→255の投影中央3×3pxの復号ピークは73.14→72.92。標本切替で位置の飛びや消失なし。",
+        "04": "F267〜299の縮小と題字の入りが連続。F316〜331の復号で船が消えて再び光る現象なし。F337以降は暗い地表に溶け、拡大時にわずかな点が残る。旧版の翼を残したままの切替を解消。"
+      },
+      "movie": "preview01/scene01_480p30_preview01.mp4",
+      "sha256": "910dbb191a24d2fe9ed8a5ba853e5488cef565e14c075dfa2cec8b240be72f3e",
+      "size": [854, 480],
+      "sar": [1280, 1281],
+      "fps": 30,
+      "frames": 360,
+      "unique": 360,
+      "duration_s": 12,
+      "pts_contiguous": true,
+      "comparison": "preview01/qa/comparison.mp4",
+      "comparison_sha256": "0093a1dd6ea2c00216ae4bdda1baecc618baf50c5d5072902a62b9c7630b8e41",
+      "independent_check": {
+        "decode": "FFmpeg -re で試写360枚と比較映像180枚を等速復号。両方の全RGBハッシュの固有数とframemd5の1/30秒刻みを再検証。試写の復号RGB SHA-256、YUV MD5をdecoded.json、全PNGをcapture.jsonと照合。カメラのSHAはstill02と一致。人による鑑賞判断は未実施。",
+        "screen": "F316〜331で固定14×10pxの復号ピーク12.91〜19.91階調、上昇最大2.79階調/枚。F337から固定枠の最高輝度が地表に移るため、船の投影中心を追う計測を追加した。",
+        "tracking": "F246〜360のcamera.jsonの外接枠中心を切り捨て、復号RGBの3×3px最高輝度から5×5px中央値を引いた。F316〜331の差は10〜18階調。F318で14.07、F323で11。末尾15枚は5.00〜7.79、F360で7.00。厳密な船単体輝度ではなく、局所での見え方の指標。",
+        "qa_dir": "preview01/qa",
+        "outputs": ["independent_preview.json", "independent_tracking.json", "independent_comp.jpg", "independent_sheet01.jpg", "independent_sheet02.jpg", "independent_sheet03.jpg"],
+        "sources": ["capture.json", "decoded.json", "screen.json", "tail.json", "comparison.json", "sequence001.jpg〜sequence331.jpg（30枚ごと全12組）", "opening.jpg", "entry.jpg", "turn.jpg", "title.jpg", "limb.png", "sampling.png", "pre_tail.png", "tail300.png", "tail321.png", "tail342.png", "reference.jpg", "reference_crop.png"],
+        "preview_check_sha256": "9dc912be5e284563270b8667bb1c376b8b55632ebe83a020fff2314720fd8074",
+        "tracking_sha256": "c4111e5390eb681586a504e4f19cbd1e80b7c894ac05737352ef8cd1ea801581"
+      },
+      "boundary_reference": "試写末尾15枚とv3 Scene 2冒頭15枚の仮比較。境界の平均絶対輝度差は全画面4.74、局所2.80階調。v4実接続は未審査。"
+    }
+  ],
+  "final": {
+    "iteration": 1,
+    "take": "final01",
+    "verdict": "PASS",
+    "cuts": ["PASS", "PASS", "PASS", "PASS"],
+    "reasons": {
+      "01": "暗転から天の川が次第に見え、暗黒帯と星の流れを保つ。船の進入に先立ち左下の余白が続く。",
+      "02": "F61から機首、外板と翼の近接、船尾のベルへ連続。F132の全景を経て火星が現れる。カメラの軌道は試写・静止02と一致。",
+      "03": "F236前後で火星の手前を一度だけ横切る。F249の中央の強い反射はF250で弱まるが、翼と船体を原寸・拡大の双方で追える。F254→255のサンプル切替でも消失なし。",
+      "04": "火星左下で船が微点になり、白い題字へ自然に視線が移る。F316〜331の明滅と終端の船体の急消失は再現しない。拡大時はF360にも弱い点が残る。"
+    },
+    "movie": "final01/scene01_720p30_final01.mp4",
+    "sha256": "fb5e1e3a6c7eb4bf679c3618a7ab4234565903ded6f2cf5c1ee27243aebaa377",
+    "size": [1280, 720],
+    "fps": 30,
+    "frames": 360,
+    "unique": 360,
+    "duration_s": 12,
+    "pts_contiguous": true,
+    "handoff": "final01/handoff.json",
+    "handoff_sha256": "21c980340d1d31e280b4bbc0261f98cb29cc90b81e73cf2bf03ea62ac57083d2",
+    "manifest_sha256": "04600df44acd12a980854a50367dbfbc1a67d8cb7c536d2bf68098b3b4fc2f55",
+    "independent_check": {
+      "decode": "本番360枚と比較映像180枚をFFmpegで等速復号し、双方で固有数・PTSを確認。本番のRGB SHA-256・YUV MD5は全件一致。PNG360枚とEXR106枚、撮影ログ、manifestの50件、引き渡しの終端原画・復号PNG・RGB・設定・カメラ・撮影記録を再照合。M5 Pro Metalの光線追跡とデノイズは各466回。",
+      "glint": "F249→250の投影中央3×3pxピークと5×5px中央値の差は原画120.75→21.09、復号118.56→23.35。静止02との最大画素差は両方1階調。独立に投影中心の29×15pxで中央値＋3を超える復号輝度の超過分を積算。中央3×3pxを除いた値は2503.95→2278.09、全体で中央値＋23を超える画素は45→39。中央の変動を船全体の暗転と区別した。この広い領域は終盤に地表を含むので末尾の判定には使わない。",
+      "tail": "F316〜331の中央コントラストは復号20.86〜28.00階調、最大上昇3.21階調/枚。F346〜360は10.28〜12.79階調、最大上昇1.07階調/枚。翼形を判別できる大きさでは残らない。",
+      "qa_dir": "final01/qa",
+      "outputs": ["independent_final.json", "independent_comp.jpg", "independent_sheet01.jpg", "independent_sheet02.jpg", "independent_sheet03.jpg"],
+      "sources": ["capture.json", "decoded.json", "comparison.mp4", "assessment.json", "crosscheck.json", "screen.json", "source_glint.png", "tracked246.png", "tracked270.png", "tracked294.png", "tracked318.png", "tracked342.png", "tracking.json", "tracking.png", "transfer.json", "outgoing.json", "outgoing.png"],
+      "original_size": ["final01/decoded/0248.png", "final01/decoded/0249.png", "final01/decoded/0359.png"],
+      "independent_sha256": "9f308a3f47354645b27d2e6171393540500fdbf7e76428060296ca068b6a70e7"
+    },
+    "boundary_reference": "前作側127標本。F360（通しk359、359/30秒）を共有時刻とし、F360.5はガード。並進ゼロ、角速度0.001532rad/s、船の投影速度0.447px/s。マッチカットの例外を適用。旧v3 Scene 2との仮比較は全画面平均絶対差5.14、局所2.59階調。v4実境界の承認は保留。"
+  },
+  "next": "v4 Scene 2が揃ってから実境界を審査。人による鑑賞と監督の採否は未確認。"
+}

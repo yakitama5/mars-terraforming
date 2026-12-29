@@ -71,7 +71,7 @@ class ResearchTechnology {
   final List<String> alternativePrerequisiteIds;
   final ResearchUnlockKind unlockKind;
 
-  /// The shared work queue used to build, fabricate or introduce the unlock.
+  /// The facility used to build, fabricate or introduce the unlock.
   final String unlockFacilityId;
   final ResearchUnlockEffect unlockEffect;
 

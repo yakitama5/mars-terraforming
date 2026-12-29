@@ -1,33 +1,28 @@
 #!/usr/bin/env node
 /**
- * Decode EXT_meshopt_compression + KHR_mesh_quantization and smart-simplify
- * all 28 active Tripo Pro GLBs into pure vanilla glTF 2.0 files for Blender 4.5 LTS
- * on Google Colab Tesla T4 GPU (zero extension errors, ~25x lower RAM/VRAM,
- * full 2K PBR textures and skin weights preserved).
+ * 絵コンテ v4 当時の Tripo 28体を Blender 4.5 用の glTF に変換し、4クリップをコピーする。
+ * 旧素材一式が揃った作業用コピーで実行する。現行のモデル復元手順は ../README.md を参照。
  *
- * Usage:
- *   cd <gltf_tools_dir> && node /path/to/tools/previs_onecut/scripts/prepare_tripo_for_blender.mjs
+ * 依存パッケージの解決には GLTF_TOOLS_PKG が示す package.json を使う。
+ * 未指定の場合は Node.js を起動したディレクトリの package.json を基準にする。
  */
 
 import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
+import { fileURLToPath } from 'node:url';
 
-const require = createRequire(
-  process.env.GLTF_TOOLS_PKG ||
-    '/Users/yakuran/.gemini/antigravity/brain/017ca0fe-6270-4215-90fb-6f4daff9d684/scratch/gltf_tools/package.json',
-);
+const require = createRequire(path.resolve(process.env.GLTF_TOOLS_PKG || 'package.json'));
 
 const { NodeIO } = require('@gltf-transform/core');
 const { ALL_EXTENSIONS } = require('@gltf-transform/extensions');
 const { simplify, dequantize, prune } = require('@gltf-transform/functions');
 const { MeshoptDecoder, MeshoptSimplifier } = require('meshoptimizer');
 
-const REPO_ROOT = '/Users/yakuran/src/github.com/yakitama5/mars_terraforming';
-const SRC_DIR = path.join(REPO_ROOT, 'tools/previs_onecut/assets/tripo');
-const OUT_DIR = path.join(REPO_ROOT, 'tools/previs_onecut/assets/tripo_blender');
+const SRC_DIR = fileURLToPath(new URL('../assets/tripo/', import.meta.url));
+const OUT_DIR = fileURLToPath(new URL('../assets/tripo_blender/', import.meta.url));
 
-// Active 28 canonical GLBs mapped to clean flat filenames + triangle budget
+// 旧 Wave 1〜3 の変換元、出力名、三角形数の削減率。
 const ACTIVE_MODELS = [
   // Wave 1 (8 models)
   { src: 'wave1/ship_aurora_36m.glb', dst: 'ship_aurora_36m.glb', ratio: 0.04, error: 0.0015 },
@@ -70,6 +65,10 @@ const ANIM_CLIPS = [
 ];
 
 async function main() {
+  // 旧素材が一部しかない環境で変換済みモデルを部分的に更新しない。
+  for (const { src } of [...ACTIVE_MODELS, ...ANIM_CLIPS]) {
+    fs.accessSync(path.join(SRC_DIR, src), fs.constants.R_OK);
+  }
   await MeshoptDecoder.ready;
   await MeshoptSimplifier.ready;
   fs.mkdirSync(OUT_DIR, { recursive: true });

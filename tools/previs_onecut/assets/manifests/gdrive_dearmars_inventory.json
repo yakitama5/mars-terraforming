@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T08:53:48+00:00",
+ "generated_at": "2026-12-29T11:36:23+00:00",
  "source": "gdrive CLI v3 (read-only: files list / files info)",
  "roots": {
   "DearMarsPrevis": {
@@ -375,19 +375,6 @@
      "created": "2026-12-19 15:17:16",
      "modified": "2026-12-19 15:17:16",
      "web_url": "https://drive.google.com/file/d/1cGoCEVWwBGqC7Af4RQtEauWHIIIgBV7R/view?usp=drivesdk"
-    },
-    {
-     "id": "1_0OwfYDQd9AHLpT-U4-psLbsx1N6apvu",
-     "name": "p3_10_radiator_panel.fbx",
-     "rel_path": "tripo_v2/p3_10_radiator_panel.fbx",
-     "is_folder": false,
-     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
-     "mime": "application/octet-stream",
-     "ext": "fbx",
-     "size_bytes": 4799116,
-     "created": "2026-12-19 15:16:33",
-     "modified": "2026-12-19 15:16:33",
-     "web_url": "https://drive.google.com/file/d/1_0OwfYDQd9AHLpT-U4-psLbsx1N6apvu/view?usp=drivesdk"
     },
     {
      "id": "17nmKiGgEOZ2mjllagPs0cPG0Hsv_2mhz",
@@ -845,19 +832,6 @@
      "web_url": "https://drive.google.com/file/d/19LtskG9cGopJfg1yfdpcxMW5iLwoDq-J/view?usp=drivesdk"
     },
     {
-     "id": "1-wT2JxDJLUW-SGfcy3_YPqIiSh2gCr_H",
-     "name": "p1_14_transformer_a.fbx",
-     "rel_path": "tripo_v2/p1_14_transformer_a.fbx",
-     "is_folder": false,
-     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
-     "mime": "application/octet-stream",
-     "ext": "fbx",
-     "size_bytes": 3266364,
-     "created": "2026-12-19 12:43:22",
-     "modified": "2026-12-19 12:43:22",
-     "web_url": "https://drive.google.com/file/d/1-wT2JxDJLUW-SGfcy3_YPqIiSh2gCr_H/view?usp=drivesdk"
-    },
-    {
      "id": "1LFMXo1gdDEWG3Nc51AbjrGoXbthxXDCj",
      "name": "p1_13_pipe_rack_valves.fbx",
      "rel_path": "tripo_v2/p1_13_pipe_rack_valves.fbx",
@@ -897,32 +871,6 @@
      "web_url": "https://drive.google.com/file/d/1DreeJBIZx4s4Qk9jIgZRwgA_JGV0jaAe/view?usp=drivesdk"
     },
     {
-     "id": "1-NNW_5-oOChI1oatOXTHcfmPrM34a5xv",
-     "name": "p1_08_swing_arm_crew.fbx",
-     "rel_path": "tripo_v2/p1_08_swing_arm_crew.fbx",
-     "is_folder": false,
-     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
-     "mime": "application/octet-stream",
-     "ext": "fbx",
-     "size_bytes": 7829292,
-     "created": "2026-12-19 00:43:29",
-     "modified": "2026-12-19 00:43:15",
-     "web_url": "https://drive.google.com/file/d/1-NNW_5-oOChI1oatOXTHcfmPrM34a5xv/view?usp=drivesdk"
-    },
-    {
-     "id": "1w3KdteCui9cEDoIMdxiQs8eryCVz3tUR",
-     "name": "p1_10_mlp_side_deck.fbx",
-     "rel_path": "tripo_v2/p1_10_mlp_side_deck.fbx",
-     "is_folder": false,
-     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
-     "mime": "application/octet-stream",
-     "ext": "fbx",
-     "size_bytes": 12466524,
-     "created": "2026-12-19 00:38:37",
-     "modified": "2026-12-19 00:38:37",
-     "web_url": "https://drive.google.com/file/d/1w3KdteCui9cEDoIMdxiQs8eryCVz3tUR/view?usp=drivesdk"
-    },
-    {
      "id": "1nNe8eJ-3y8PoyuKNajN2X8FkSyougGbD",
      "name": "p1_09_swing_arm_fuel.fbx",
      "rel_path": "tripo_v2/p1_09_swing_arm_fuel.fbx",
@@ -934,32 +882,6 @@
      "created": "2026-12-19 00:38:13",
      "modified": "2026-12-19 00:38:13",
      "web_url": "https://drive.google.com/file/d/1nNe8eJ-3y8PoyuKNajN2X8FkSyougGbD/view?usp=drivesdk"
-    },
-    {
-     "id": "1T61kank3YZn1IqDV1IeO0r91NOjmxx4I",
-     "name": "p1_11_crawler_track.fbx",
-     "rel_path": "tripo_v2/p1_11_crawler_track.fbx",
-     "is_folder": false,
-     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
-     "mime": "application/octet-stream",
-     "ext": "fbx",
-     "size_bytes": 18510748,
-     "created": "2026-12-19 00:36:48",
-     "modified": "2026-12-19 00:36:48",
-     "web_url": "https://drive.google.com/file/d/1T61kank3YZn1IqDV1IeO0r91NOjmxx4I/view?usp=drivesdk"
-    },
-    {
-     "id": "1oCihCX_zpQlxObUjQTursjOigrnkF004",
-     "name": "p1_07_hammerhead_crane.fbx",
-     "rel_path": "tripo_v2/p1_07_hammerhead_crane.fbx",
-     "is_folder": false,
-     "parent_id": "1vlMnX8qewmlN1ETL6PY81qSVGg_GkQYG",
-     "mime": "application/octet-stream",
-     "ext": "fbx",
-     "size_bytes": 18041580,
-     "created": "2026-12-19 00:36:40",
-     "modified": "2026-12-19 00:36:40",
-     "web_url": "https://drive.google.com/file/d/1oCihCX_zpQlxObUjQTursjOigrnkF004/view?usp=drivesdk"
     },
     {
      "id": "1xs9jeE9aLnDlAFZqZ58Okp2kVwc3AmXT",
@@ -3638,6 +3560,19 @@
      "created": "2026-12-09 17:30:37",
      "modified": "2026-12-09 17:30:37",
      "web_url": "https://drive.google.com/file/d/1y1V_aduRBpevqPUQdLbJy8wdEY6ctzML/view?usp=drivesdk"
+    },
+    {
+     "id": "12d5149fwp6KZepGY5ANFqJLvMt8vxBdb",
+     "name": "s05_hydraulic_manifold_8k_v6.fbx",
+     "rel_path": "tripo_blender/s05_hydraulic_manifold_8k_v6.fbx",
+     "is_folder": false,
+     "parent_id": "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7",
+     "mime": "application/octet-stream",
+     "ext": "fbx",
+     "size_bytes": 11874428,
+     "created": "2026-12-29 10:23:46",
+     "modified": "2026-12-29 10:23:46",
+     "web_url": "https://drive.google.com/file/d/12d5149fwp6KZepGY5ANFqJLvMt8vxBdb/view?usp=drivesdk"
     },
     {
      "id": "1IqbBJtkdgLxAyLUl5OWOhCxJQldNuiTb",

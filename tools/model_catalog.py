@@ -1,19 +1,26 @@
 #!/usr/bin/env python3
-"""3Dモデル台帳を生成する。Python標準ライブラリのみを使用。"""
+"""3Dモデル台帳・画像対応・制作素材の索引を生成する。Python標準ライブラリのみを使用。"""
 
 import argparse
 import csv
 import hashlib
+import io
 import json
 import re
 import subprocess
 from collections import defaultdict
 from pathlib import Path
 
+if __package__:
+    from .existing_assets import INVENTORY_JSON, gallery_sources, parse_models_yaml
+else:
+    from existing_assets import INVENTORY_JSON, gallery_sources, parse_models_yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs/opening-previs"
 CATALOG = ROOT / "docs/assets/models.yaml"
 INDEX = CATALOG.with_suffix(".md")
+MATERIALS = CATALOG.with_name("materials.tsv")
 LABELS = {
     "opening": "OP", "title": "ゲームのタイトル", "characters": "人物",
     "cockpit": "船内", "environments": "地形・植生", "launch": "発射場",
@@ -125,21 +132,18 @@ def provenance():
     return sources
 
 
-def saved_drive_ids():
-    """生成した YAML の JSON 形式スカラーから既存の取得 ID を引き継ぐ。"""
-    if not CATALOG.exists():
+def saved_drive_ids(catalog_path=CATALOG):
+    """同じパス・内容の原本に限り、以前に照合した取得 ID を引き継ぐ。"""
+    if not catalog_path.exists():
         return {}
+    current = checksums("tripo_blender.sha256")
     ids = {}
-    path = None
-    for line in CATALOG.read_text(encoding="utf-8").splitlines():
-        if line.startswith("    - path: "):
-            path = Path(json.loads(line.split(": ", 1)[1]))
-        elif line.startswith("      drive_id: ") and path and (
-            TRIPO in path.parents or path.parent in DRIVE_FOLDERS
-        ):
-            identifier = json.loads(line.split(": ", 1)[1])
-            if identifier:
-                ids[path.name] = identifier
+    for item in parse_models_yaml(catalog_path):
+        if item.get("storage") != "drive" or not item.get("drive_id"):
+            continue
+        path = Path(item["path"])
+        if path in current and current[path] == item["sha256"]:
+            ids[path.name] = item["drive_id"]
     return ids
 
 
@@ -164,7 +168,7 @@ def file_digest(path):
 
 
 def references(tracked_names):
-    """Tripo に入力した参照画像と、それから生成したモデルの対応を読む。"""
+    """生成入力と比較資料を読む。流用先は生成元の欄に混ぜない。"""
     images = []
     by_model = defaultdict(list)
     tracked = set(subprocess.check_output(
@@ -187,11 +191,115 @@ def references(tracked_names):
             })
     if len({item["image"] for item in images}) != len(images):
         raise ValueError("参照画像が重複しています")
+    prefix = REFERENCES.parent.relative_to(ROOT).as_posix() + "/"
+    inputs = {p for p in tracked if p.startswith(prefix)
+              and Path(p).suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
+              and Path(p).name != "_contact_sheet.jpg"}
+    missing = inputs.difference(item["image"] for item in images)
+    if missing:
+        raise ValueError(f"未登録の参照画像: {sorted(missing)}")
     return images, by_model
+
+
+def bind_gallery(images, records, state, sources):
+    """制作表とモデルを照合し、v2 の代表画像から絵コンテと流用先へ結ぶ。"""
+    by_image = {item["image"]: item for item in images}
+    generated = {rid for rid, row in sources.items() if row["status"] == "done"}
+    finished = {rid for rid, row in state.items() if row["status"] == "done"}
+    if finished != generated:
+        raise ValueError(f"制作表と Tripo の完了状態が異なります: {sorted(finished ^ generated)}")
+    for rid, row in sources.items():
+        name = f"docs/opening-previs/tripo-refs/v2/{rid}_ref.jpg"
+        image = by_image.get(name)
+        path = row["path"]
+        if not image or path not in records:
+            raise ValueError(f"代表画像またはモデルが未登録: {rid} / {path}")
+        image["storyboard_v5"] = row["storyboard_refs"].split(",")
+        if row["status"] == "reuse":
+            if image["models"]:
+                raise ValueError(f"流用と生成が重複しています: {rid}")
+            image.update(reuse_path=path, reuse_note=row["reuse_note"])
+            continue
+        entry = state[rid]
+        model = Path(path).name
+        if (entry["output_path"] != path or entry["reference_image"] != name
+                or image["models"] != [model]):
+            raise ValueError(f"Tripo の出力・代表画像と対応表が異なります: {rid}")
+        if entry["steps"]["mesh"]["tool"] == "tripo_multiview_to_model":
+            prefix = name.removesuffix("_ref.jpg")
+            for view in ("01_front", "02_right", "03_back", "04_left"):
+                src = f"{prefix}_views/{view}.jpg"
+                if by_image.get(src, {}).get("models") != [model]:
+                    raise ValueError(f"マルチビューの対応が不正です: {src}")
+
+
+def apollo_path(relative):
+    """Scene 5 の原本フォルダ内の相対パスを、撮影用の配置に変換する。"""
+    if not relative.parts or relative.is_absolute() or ".." in relative.parts:
+        raise ValueError(f"Scene 5 原本の配置が不正: {relative}")
+    area = "interior" if relative.parts[0] in INTERIOR else "launch"
+    return Path(area) / relative
+
+
+def drive_size(inventory, identifier, path, expected=None, parent=None):
+    item = inventory.get(identifier)
+    if not item or item["name"] != path.name or (parent and item["parent_id"] != parent):
+        raise ValueError(f"Drive の ID・名前・配置を確認し、棚卸しを更新してください: {path}")
+    size = item["size_bytes"]
+    if not size or (expected is not None and size != expected):
+        raise ValueError(f"Drive のサイズが記録と異なります: {path}")
+    return size
+
+
+def material_index(tracked, inventory):
+    """モデルに含まれない原画・材質・付属ファイルの検索用索引を作る。"""
+    output = io.StringIO()
+    writer = csv.writer(output, delimiter="\t", lineterminator="\n")
+    writer.writerow(["kind", "storage", "path", "drive_id", "bytes", "sha256"])
+    root = TRIPO.parent
+    groups = {root / folder: folder for folder in ("cosmos", "planets", "s05_earth_sat", "textures_v4")}
+    groups[Path("docs/opening-previs/storyboard-v5/frames")] = "storyboard_v5"
+    local = {}
+    for path in sorted(tracked):
+        kind = groups.get(path.parent)
+        if path.suffix == ".forma" and root in path.parents:
+            kind = "forma"
+        if kind and path.suffix in {".forma", ".png", ".jpg", ".vdb"}:
+            local[path] = file_digest(ROOT / path)
+            writer.writerow([kind, "git", path, "", (ROOT / path).stat().st_size, local[path]])
+    by_path = defaultdict(list)
+    for identifier, item in inventory.items():
+        by_path[item["rel_path"]].append(identifier)
+    for line in (DOCS / "tripo_blender.sha256").read_text(encoding="utf-8").splitlines():
+        digest, name = line.split(maxsplit=1)
+        path = Path(name)
+        if path.suffix.lower() in MODEL_EXTENSIONS:
+            continue
+        if path in local:
+            if local[path] != digest:
+                raise ValueError(f"共通素材の SHA-256 不一致: {path}")
+            continue
+        matches = by_path[path.relative_to(root).as_posix()]
+        if len(matches) != 1:
+            raise ValueError(f"共通素材の ID が一意に定まりません: {path}")
+        size = drive_size(inventory, matches[0], path)
+        writer.writerow(["tripo_blender", "drive", path, matches[0], size, digest])
+    with (DOCS / "s05-tripo/sources.tsv").open(encoding="utf-8", newline="") as file:
+        for row in csv.DictReader(file, delimiter="\t"):
+            path, identifier = Path(row["path"]), row["drive_id"]
+            if path.suffix.lower() == ".fbx":
+                continue
+            size = drive_size(inventory, identifier, path, int(row["bytes"]))
+            if not inventory[identifier]["rel_path"].endswith("/" + row["path"]):
+                raise ValueError(f"Scene 5 付属画像の配置が異なります: {path}")
+            writer.writerow(["s05_source", "drive_source", path, identifier, size, row["sha256"]])
+    return output.getvalue()
 
 
 def catalog(drive_ids):
     groups = defaultdict(list)
+    items = json.loads(INVENTORY_JSON.read_text(encoding="utf-8"))["roots"]["3Dモデル"]["entries"]
+    inventory = {item["id"]: item for item in items if not item["is_folder"]}
     hashes = checksums("tripo_blender.sha256")
     archived = checksums("render-inputs-v4.sha256")
     for path in hashes.keys() & archived.keys():
@@ -199,12 +307,12 @@ def catalog(drive_ids):
             raise ValueError(f"現行版と ZIP 版の SHA-256 が異なります: {path}")
     if len({path.name for path in hashes}) != len(hashes):
         raise ValueError("Drive の同名モデルをファイル名だけで識別できません")
-    tracked = {
+    git_files = {
         Path(name) for name in subprocess.check_output(
             ["git", "ls-files", "-z"], cwd=ROOT
-        ).decode().split("\0")
-        if Path(name).suffix.lower() in MODEL_EXTENSIONS
+        ).decode().split("\0") if name
     }
+    tracked = {path for path in git_files if path.suffix.lower() in MODEL_EXTENSIONS}
     sources = provenance()
     converted = json.loads(
         (DOCS / "s05-tripo/models.json").read_text(encoding="utf-8")
@@ -249,8 +357,7 @@ def catalog(drive_ids):
             if not re.fullmatch("[0-9a-f]{64}", row["sha256"]):
                 raise ValueError(f"原本の SHA-256 が不正です: {relative}")
             name = relative.parts[0]
-            area = "interior" if name in INTERIOR else "launch"
-            drive_path = f"{area}/{relative.as_posix()}"
+            drive_path = apollo_path(relative).as_posix()
             groups["opening", scene5_category(name)].append({
                 "path": f"/content/assets/apollo/{drive_path}",
                 "storage": "drive_source",
@@ -262,41 +369,48 @@ def catalog(drive_ids):
                 "derived_path": (TRIPO / f"s05_{name}.glb").as_posix(),
             })
 
-    if TRIPO_V2_STATE.exists():
-        v2_state = json.loads(TRIPO_V2_STATE.read_text(encoding="utf-8"))
-        for asset_id, entry in sorted(v2_state.get("assets", {}).items()):
-            if entry.get("status") != "done":
-                continue
-            rel_path = Path(entry["output_path"])
-            sha = entry.get("sha256", "")
-            if not re.fullmatch("[0-9a-f]{64}", sha):
-                raise ValueError(f"tripo_v2 の SHA-256 が不正です: {asset_id}")
-            rec = {
-                "path": rel_path.as_posix(),
-                "storage": "drive",
-                "sha256": sha,
-                "drive_id": entry.get("drive_id") or None,
-                "drive_folder_id": entry.get("drive_folder_id") or v2_state.get("drive_folder_id"),
-                "bytes": int(entry["bytes"]),
-            }
-            steps = entry.get("steps", {})
-            final_model_id = (
-                steps.get("rig", {}).get("model_id")
-                or steps.get("pbr", {}).get("model_id")
-                or steps.get("texture", {}).get("model_id")
-                or steps.get("mesh", {}).get("model_id")
-            )
-            if final_model_id:
-                rec["tripo_model_id"] = final_model_id
-            if steps.get("export", {}).get("task_id"):
-                rec["tripo_task_id"] = steps["export"]["task_id"]
-            groups[group(rel_path)].append(rec)
+    v2_state = json.loads(TRIPO_V2_STATE.read_text(encoding="utf-8"))
+    for asset_id, entry in sorted(v2_state["assets"].items()):
+        if entry.get("status") != "done":
+            continue
+        rel_path = Path(entry["output_path"])
+        sha = entry.get("sha256", "")
+        if not re.fullmatch("[0-9a-f]{64}", sha):
+            raise ValueError(f"tripo_v2 の SHA-256 が不正です: {asset_id}")
+        rec = {
+            "path": rel_path.as_posix(),
+            "storage": "drive",
+            "sha256": sha,
+            "drive_id": entry.get("drive_id") or None,
+            "drive_folder_id": entry.get("drive_folder_id") or v2_state.get("drive_folder_id"),
+            "bytes": int(entry["bytes"]),
+        }
+        steps = entry.get("steps", {})
+        final_model_id = (
+            steps.get("rig", {}).get("model_id")
+            or steps.get("pbr", {}).get("model_id")
+            or steps.get("texture", {}).get("model_id")
+            or steps.get("mesh", {}).get("model_id")
+        )
+        if final_model_id:
+            rec["tripo_model_id"] = final_model_id
+        if steps.get("export", {}).get("task_id"):
+            rec["tripo_task_id"] = steps["export"]["task_id"]
+        groups[group(rel_path)].append(rec)
 
     names = defaultdict(int)
     for records in groups.values():
         for record in records:
-            names[Path(record["path"]).name] += 1
+            path = Path(record["path"])
+            if record["storage"] in {"drive", "drive_source"}:
+                if not record.get("drive_id"):
+                    raise ValueError(f"Drive ID が未登録: {path}。差し替え時も --drive-ids で指定してください")
+                parent = record["drive_folder_id"] if record["storage"] == "drive" else None
+                record["bytes"] = drive_size(inventory, record["drive_id"], path, record.get("bytes"), parent)
+            names[path.name] += 1
     images, by_model = references(names)
+    paths = {item["path"] for records in groups.values() for item in records}
+    bind_gallery(images, paths, v2_state["assets"], gallery_sources())
     for records in groups.values():
         for record in records:
             if Path(record["path"]).name in by_model:
@@ -309,15 +423,16 @@ def catalog(drive_ids):
         "# path はリポジトリ相対。Scene 5 の FBX 原本は Colab の同期先を記載。",
         "# 出典は docs/opening-previs/render-inputs.md と docs/game/title/title-spacecraft-assets.md。",
         "# トップレベルは用途、その下はカテゴリ、各リスト項目は個体ファイル。",
-        "# reference_images は Tripo に入力した参照画像。対応は docs/opening-previs/tripo-refs/references.tsv。",
+        "# reference_images は生成用・比較用の画像。models は生成先、reuse_path は既存品の流用先。",
+        "# 対応表は docs/opening-previs/tripo-refs/ の references.tsv、v2/reuse.tsv。storyboard_v5 は制作表のコマ番号。",
     ]
-    index = ["# 3Dモデル一覧", "", "[素材トップ](README.md) ／ [YAML 台帳](models.yaml)", "",
+    index = ["# 3Dモデル一覧", "", "[素材トップ](README.md) ／ [再利用ガイド](reuse.md) ／ [YAML 台帳](models.yaml) ／ [参照画像](#参照画像)", "",
              "ファイル名から Git・Drive の素材または ZIP の復元手順を参照できる。各分類の原本からは加工後のファイル名も確認できる。", "",
              "<!-- tools/model_catalog.py から生成 -->", ""]
-    paths = {item["path"] for records in groups.values() for item in records}
     if len(paths) != sum(map(len, groups.values())):
         raise ValueError("モデルのパスが重複しています")
     previous = None
+    urls = {}
     for (use, category), records in sorted(groups.items()):
         if use != previous:
             lines.append(f"{use}:")
@@ -342,6 +457,7 @@ def catalog(drive_ids):
                 url = f"https://drive.google.com/file/d/{record['drive_id']}/view"
             else:
                 raise ValueError(f"Drive ID が未登録: {name}。--drive-ids で指定してください")
+            urls[record["path"]] = url
             target = Path(derived).name if derived else "—"
             index.append(f"| [{name}]({url}) | {location} | {target} |")
             for key, value in record.items():
@@ -349,22 +465,54 @@ def catalog(drive_ids):
                 lines.append(f"{prefix}{key}: {json.dumps(value, ensure_ascii=False)}")
         index.append("")
     lines.append("reference_images:")
+    url_by_name = {Path(path).name: url for path, url in urls.items() if names[Path(path).name] == 1}
     index.extend(["## 参照画像", "",
-                  f"Tripo に入力した参照画像（{len(images)}件）。対応は [references.tsv](../opening-previs/tripo-refs/references.tsv) で管理する。", "",
-                  "| 画像 | 内容 | 生成したモデル |", "| --- | --- | --- |"])
+                  f"生成・比較用の画像は{len(images)}パス、SHA-256 で区別すると{len({i['sha256'] for i in images})}種類。"
+                  "[画像の使い分け](../opening-previs/tripo-refs/README.md)を参照。"
+                  "コマは絵コンテ v5 の制作計画。流用は画像から新規生成していない。", "",
+                  "| 画像 | コマ | 内容 | 生成先・流用先 |", "| --- | --- | --- | --- |"])
     for item in images:
-        models = "、".join(item["models"]) or "—"
-        index.append(f"| [{Path(item['image']).name}](../../{item['image']}) | {item['note']} | {models} |")
+        models = "、".join(f"[{n}]({url_by_name[n]})" for n in item["models"]) or "—"
+        if "reuse_path" in item:
+            p = item["reuse_path"]
+            models = f"流用 [{Path(p).name}]({urls[p]})。{item['reuse_note']}"
+        frames = "・".join(item.get("storyboard_v5", [])) or "—"
+        index.append(f"| [{Path(item['image']).name}](../../{item['image']}) | {frames} | {item['note']} | {models} |")
         for key, value in item.items():
             prefix = "  - " if key == "image" else "    "
             lines.append(f"{prefix}{key}: {json.dumps(value, ensure_ascii=False)}")
     index.append("")
-    return {CATALOG: "\n".join(lines) + "\n", INDEX: "\n".join(index)}, len(paths)
+    return {CATALOG: "\n".join(lines) + "\n", INDEX: "\n".join(index),
+            MATERIALS: material_index(git_files, inventory)}, len(paths)
+
+
+def check_local():
+    """制作機で全実体を照合。未復元ファイルと異なる版を区別して返す。"""
+    rows = parse_models_yaml()
+    with MATERIALS.open(encoding="utf-8", newline="") as file:
+        rows.extend(csv.DictReader(file, delimiter="\t"))
+    seen = set()
+    errors = []
+    for item in rows:
+        path = Path(item.get("image") or item["path"])
+        if item.get("storage") == "drive_source":
+            path = TRIPO.parent / "apollo" / apollo_path(Path(item.get("drive_path") or path))
+        if path.is_absolute() or ".." in path.parts or path in seen:
+            raise ValueError(f"配置先が不正または重複しています: {path}")
+        seen.add(path)
+        src = ROOT / path
+        if not src.is_file():
+            errors.append(f"未復元: {path}")
+        elif src.stat().st_size != int(item["bytes"]) or file_digest(src) != item["sha256"]:
+            errors.append(f"容量または SHA-256 不一致: {path}")
+    print(f"制作機 {len(seen)}件のうち {len(seen) - len(errors)}件一致")
+    return errors
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="生成結果と既存の台帳を照合")
+    parser.add_argument("--check-local", action="store_true", help="台帳と復元済みの原本、参照画像、制作素材を照合")
     parser.add_argument("--drive-ids", type=Path, help="Drive直下のファイル名 → ID のJSON")
     args = parser.parse_args()
     drive_ids = saved_drive_ids()
@@ -372,13 +520,17 @@ def main():
         drive_ids.update(json.loads(args.drive_ids.read_text(encoding="utf-8")))
     outputs, count = catalog(drive_ids)
     for path, output in outputs.items():
-        if args.check:
+        if args.check or args.check_local:
             if not path.exists() or path.read_text(encoding="utf-8") != output:
                 parser.exit(1, f"{path.name} が入力と一致しません。再生成してください。\n")
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(output, encoding="utf-8")
-    print(f"3Dモデル台帳: {count}件")
+    print(f"3Dモデル {count}件、制作素材 {len(outputs[MATERIALS].splitlines()) - 1}件")
+    if args.check_local:
+        errors = check_local()
+        if errors:
+            parser.exit(1, "\n".join(errors) + "\n")
 
 
 if __name__ == "__main__":

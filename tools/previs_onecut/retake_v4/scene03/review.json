@@ -1,0 +1,193 @@
+{
+  "scene": 3,
+  "edition": "retake_v4",
+  "date": "2026-12-23",
+  "reviewer": "director",
+  "role": "設計・独立審査",
+  "root": "tools/previs_onecut/assets/v4_retake_assets/scene03",
+  "storyboard": "docs/opening-previs/storyboard-v5/frames/ の11〜13と次の14",
+  "comparison": "tools/previs_onecut/assets/v2_gallery_models/_pipeline_runs/v3/scene03_720p30_mb_v3",
+  "stills": [
+    {
+      "iteration": 1,
+      "take": "still01d",
+      "verdict": "PASS",
+      "cuts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "cut_order": [
+        "11",
+        "12",
+        "13"
+      ],
+      "scope": "静止01・動作計測のみ。検査用F0とF1〜300から選択した計91原画および43対照。still01、dusk01、still01b、still01cは調整用であり今回の合格対象に含めない。",
+      "reasons": {
+        "11": "F0は前作F756と同一時刻でRGB平均絶対差0.04338/255。G1117からの追走が前作末尾から同方向に続く。草・影・土煙・毛は滑らかに推移し、A・Cは柄を持ちBは空手で腕を振る。F2.86569の最初の地面接触はF3露光内。先端は長さ方向103.46mm、鉛直46.30mmまで土に入り、露出する軸は42.77mm以上地上。槍と身体に検査上の交差なし。F4〜6で柄は草に紛れるが前後の反動と先端の位置が読める。実写M1の21時刻と移植後の位相候補を比較し、足裏8,807点の記録で常時1脚以上の支持を確認。F55〜70は胴が暗いが輪郭・顔・鼻・脚の縁と赤い地平が分かれる。",
+        "12": "セット有無の下32行の差が5階調を超える画素はF98で745、F99で0。F124で径491.69px、地上消失から26f、最大の99%以上は5枚。F98の外側の明るさは露光中の月縁移動で説明でき、白い輪や放射状のもやは残らない。F124右下も黒く欠けず、雲の薄い影に月面模様が透ける。望遠部の近い繊維と奥の雲塊を判別できる。雲は5距離のVDB、実風1.30〜2.10m/s、F124の近層の風だけの横移動は約5.71px/s。",
+        "13": "F195は下端の微弱な差だけでF196から海が見える。波の峰と谷に明暗があり、反射の重心は月直下から最大画幅1.021%の差。F285〜300の月幅157.95→150.07px、海の端436.57→422.84px、各15間隔で逆行なし。海の時計はF300で旧n420、格子検査で反転なし。入口と出口の実接線は左右一致。末尾の引きと露光中の姿勢を次作へ転写できる。"
+      },
+      "independent_checks": [
+        "qa/manifest.jsonの144項目、settingsの入力21件とスクリプト27件、motion01/verifiedの70入力のSHAを再照合。134枚のPNGとメタデータ、G=1116+F、Metal描画・GPUデノイズを照合。前作末尾PNGと検査用F0を直接比較。原画91枚は一覧と重点時刻を拡大・等倍確認。旧原画の同演出時刻と絵コンテ11〜13に対し、狩人が左、獲物が右の進行を保持した。",
+        "足裏最低付近4mmの頂点の地表差を同時刻の足指位置の鉛直変位として投影。F0〜78の1/8f標本でA最大4.749mmはF69.125で0.110px、B最大2.795mmはF18.875で0.075px。C最大4.631mmはF12.375で0.124px相当だが中央露光±0.25fの外。Cの露光内最大は0.026mm。全時刻最大のCの41.369mmはF93.625で足指(−595,1256)px、頭基準点(−582,1194)pxの画外かつ露光外。頭が画面高735pxまでの露光内で0.111pxを超える沈み相当は見つからない。支持中心±1.25fの足指の水平差を同じ姿勢のカメラで投影した最大値はA0.548、B0.780、C0.494px。回転を含み、接地頂点そのものの滑り量ではない。拡大と併せて上映上の跳ねや貫通を伴う証拠なし。",
+        "F55とF70の胴中心46×30pxの輝度中央値を再計算し8.40、5.35。左右の同じ高さの草付近は各24.75・21.69、26.99・25.27。低い影は残るが姿の外周は背景より暗く読める。復号後の黒つぶれには注意。",
+        "清天空の月あり・なしでF65、85、98、124、156、300を独立に検算。カメラから各画素への光線と球の中心方向のなす角から角半径を引き、画素焦点距離で換算。露光5標本の最小距離を使用。外2〜46px相当で月ありの輝度が5/255を超えて上昇した画素数はF98で中央時刻だけなら580、露光域の外では0。ほか5時刻も露光域の外は0。最大径で月の縁の発光や均一な黒い欠損は見えない。"
+      ],
+      "boundaries": {
+        "2_to_3_stills": "PASS。±15fの241時刻で前作とのカメラ行列・投影・焦点距離・合焦・絞り・露出の差0。F0露光内257点は前作の実FCurve値と同一。actual_one_sidedも一致。検査用F0は結合しない。",
+        "3_to_4_outgoing_stills": "PASS。両端の10成分で中央と両外側の実ハンドル勾配を再計算し左右差0。末尾ガードの最小速度2.192m/s、レンズ変化−4.79919mm/s、検査用F0への時間移動後の最大評価差0。",
+        "movie": "試写・本番での2→3の復号境界と3→4の実接続は未審査。"
+      },
+      "evidence": [
+        "still01d/frames/*.png、qa/contact_01〜06.png、comparison_1〜2.png、boundary_1〜2.png、entry.png、shared.json",
+        "still01d/qa/{blade,animal}_1〜3.png、hand_A〜C.png、dusk.png、dusk.json、still01d/study_only/phase_1〜3.png（研究用、ローカルのみ）",
+        "motion01/{verified,contacts,summary,pads,limb_report,wind_check,water}.json、{impact,pads,load,parallax}.png",
+        "survey01/{controls,trace,metrics}.json、{entry,exit}.png、scene02/final02/{handoff.json,qa/handles.json,frames/0756.png}",
+        "still01d/qa/{ridge,ocean,mb98,rim_065,rim_085,rim_124,cloud_124,cloud_left,passage,turn,retreat,reflection,sparkle}.png、{tangent,rim,differences,passage}.json、clear_moon/、clear_sky/"
+      ],
+      "limits": [
+        "全300枚の復号、有人等速視聴、他機種、監督採否は未実施。試写でF3〜10の槍、F34〜78の胴と走者、F98の露光、L+26反転の速度感、薄雲の縁と見かけの流速、反射のちらつきを再確認。",
+        "足裏の投影は足指位置での相当値。毛・草の全頂点の衝突、全時刻の手指・足裏の完全な固定と実写の個体速度・左右は未確認。F93.625の画外の沈みは再利用時に注意。"
+      ],
+      "manifest_sha256": "9c86e668624629912b855d34da67e5fa935f3fa7bc4799546057b7d7d05acfaf",
+      "validation_sha256": "9c86e668624629912b855d34da67e5fa935f3fa7bc4799546057b7d7d05acfaf",
+      "capture_sha256": "cb56b2849f7c0b41c0915f06799c9774252fe5907c5d6839a43ccc2a7ebad271",
+      "settings_sha256": "6dbb77b8052317690e60e6fdf54d9c76fc35e33edc35772d5844b3b8aa53c2c6",
+      "shared_sha256": "fe8447d38f5872834bbfcda4f341eacfa6064096ff975c3b3b98477e6cf0e6bf",
+      "camera_sha256": "2bc06b91861717bb2ccfeca15ecb6cd7ead80440566492d209c44efc0a0fdce1",
+      "controls_sha256": "bdf60f788f49565794cb2db79fd35051327eb50b6620d95135812f32d6ec98ec",
+      "prior_sha256": "94d0fba3b33eefcd78701db39c0e849810beb8c5fea8c75326a65d4065fecbaa",
+      "motion_sha256": "9c01dc63023aecd87c5262a57d84e1e0964d30ad255fc5aba2b70875ca7b3a65",
+      "water_sha256": "0a4d784e84c9b81a96fb7588902b11ef113dd3b9a19838b9efee396a7dd13b3e"
+    }
+  ],
+  "previews": [
+    {
+      "iteration": 1,
+      "take": "preview01",
+      "state": "COMPLETE",
+      "verdict": "PASS",
+      "cuts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "cut_order": [
+        "11",
+        "12",
+        "13"
+      ],
+      "scope": "480p30 試写01。F1〜300、G1117〜1416。30fpsで10秒。前作の旧試写02との復号境界と、前作本番02からの実カメラ継承を別々に判定。",
+      "reasons": {
+        "11": "旧版の左右関係を変えた前作本番の向きを維持し、三人が左、獲物が右のまま草と土煙を横切る。Bの手に槍は戻らず、投槍はF2.86569で地面へ達する。原画と復号でF1〜3の細い柄からF4の反動へ続く。草に埋もれるF4〜6の柄は等倍で判別しづらい。F55・70の胴の中央値は復号6.47・3.50/255と暗く、脚の一部は草と重なる。鼻、額と脚の縁は夕空と草原の中で追え、カメラの上昇に伴って画面下へ抜ける。明滅、追走の位置飛びや手足の急変なし。",
+        "12": "地上最終F98から26f後のF124で最大径。最大の99%以上はF122〜126で、以後は縮小。旧版の白い輪とモヤは消え、F119〜130の右下に黒い欠損なし。薄い雲越しにも月面模様が残る。5層、風1.3〜2.1m/s。明るい雲の縁と暗い芯、奥の薄い層が別々に動き、寄りの画角変化と風の移動を区別できる。月面の平均透過率は最低91.26%。",
+        "13": "F196から海が下端に現れ、月直下から手前へ反射が伸びる。遠い水平線と近くの波頭の動きが分かれ、反射の重心は終盤で月直下から画幅の約0.8%右。F285〜300の復号月幅105.62→100.31px、海面上端291.07→281.82px。全15間隔で原画と復号の双方に逆行も停止もない。"
+      },
+      "boundaries": {
+        "2_to_3_preview": "旧試写02 F742〜756→試写01 F1〜15。F0の重複なし。隣接輝度差7.11/255は前後7.02・7.05に近く、同時刻27灯、姿勢、光学を維持。RGB平均絶対差3.031は標本条件を合わせて0.0440。実際の試写同士は前作が線形で片側微分差0.01393m/s、0.001636rad/s、0.03571mm/sを持ち、厳密なC1ではない。補正前との差は画面四隅で最大0.00524px未満。目に見える継ぎ目は認めず、今回のカメラを旧補間に戻す必要はない。",
+        "2_to_3_final_source": "前作本番02 F756＝今回の検査用F0。前作の実ハンドル速度と今回の左右速度が一致。露光内257点の評価値一致、±15fの241点でカメラ行列・投影・レンズ・合焦・絞り・露出の差0。最小速度15.258m/s、最小角速度0.04463rad/s、隣接速度内積の最小232.81。実C1の継承を確認。両シーン本番の復号接続は後段。",
+        "3_to_4_outgoing": "実接線は両側で一致。F300の並進速度ベクトルは(2.0032,−1.0217,−0.4601)m/s、焦点距離は−4.7992mm/s。検査用F0への転写差0。次作の実接続は未検査。"
+      },
+      "independent_checks": [
+        "validation.jsonの179件、検査用F0を含む301組の原画とメタデータ、別撮り26組、全300組の原画・復号PNG・通し番号・PTSを照合。FFmpegの読出し倍率1で本編とedge.mp4を別途復号し、全300枚と前後各15枚のMD5、1/30秒順序、各映像内の全枚固有を照合。実行時間は各9.54・0.60秒でバッファを含む。視覚確認は全枚一覧、原寸重点画、局所拡大と連続画。",
+        "全300枚の原画と復号の輝度MAEを再計算し1.799/255。前後平均からの突出は最大F26で原画0.373・復号0.396。F26の山際、F98・100の雲の縁の通過は前後2枚を含め照合。F119と162の復号突出は0.017・0.023。セットを切り替えた瞬間のフラッシュなし。",
+        "F65、85、98、124、156、300で月あり・なしの晴天対照から球の角半径と画素光線で独立検算。1280幅換算で縁の外2〜46pxに5階調超の正差が出るF98の325画素は、中央だけでなく露光5時刻で月の通過領域を除くと0。ほか5時刻も0。F98〜300の復号月半径90%内は全時刻で輝度47.8〜223.1。終端15枚の復号で画面中央x388〜465・y310〜469の海は平均94.04〜100.58、左右の同幅窓は22.09〜26.16/255。"
+      ],
+      "evidence": [
+        "preview01/scene03_480p30_preview01.mp4、frames/、decoded/、qa/{capture,checksums,decoded,validation,poses,control}.json、qa/sheets/decoded_*、qa/compare_1〜3.png",
+        "preview01/qa/edge.mp4、edge.png、edge_subjects、edge_decoded_1〜2、entry_exposure、exit_exposure、same_time、continuity.json、survey01/{controls,trace}.json、scene02/final02/{handoff.json,qa/handles.json}",
+        "preview01/qa/{cast,limb,pull}.json、spear、tip_detail、release_detail、actors_*、hunt_*、coat、dusk_*、brightness、local_*、ground_*、peak_*、cloud_1、cloud_comparison、rim_098、rim_124、air、ocean_*、waves、last_*、glitter_*、reflection、pull、preview01_tests/{clear_moon,clear_sky}/"
+      ],
+      "limits": [
+        "有人の実速通覧、端末差、監督採否は未確認。実メッシュ接触と動物の実写位相比較は静止01dの審査を継承。",
+        "本番で草に重なる槍と暗い胴の復号を再確認。前作本番との実映像接続と次作の窓への接続は別審査。"
+      ],
+      "movie_sha256": "70491e2fe9b31efbb8b36c3ff99e2028ccb73583ea5672a96f7289b753d870d6",
+      "mp4_sha256": "70491e2fe9b31efbb8b36c3ff99e2028ccb73583ea5672a96f7289b753d870d6",
+      "movie_json_sha256": "083da892b082a2b0f18f1fc98d8cf6a3592db6cb36305175448c82a4dbe50859",
+      "validation_sha256": "bd1cd2d99e0154417000dc865f5f31a9e635e429f45f96437045249d473efe46",
+      "capture_sha256": "2aa153d0e2d64b9eb70fba177f23d21dbc69f176b55762486b75432eac864aa8",
+      "decode_sha256": "97e00871c152ef763c3e6d5c6cbc781ce8ca5184c70f6856f59996cfb8d97fbc",
+      "edge_sha256": "6444d5554fbc56bff1b542870cd2ce888331b038fad66d9d6af0be15f426583d",
+      "controls_sha256": "bdf60f788f49565794cb2db79fd35051327eb50b6620d95135812f32d6ec98ec",
+      "prior_sha256": "94d0fba3b33eefcd78701db39c0e849810beb8c5fea8c75326a65d4065fecbaa",
+      "zero_sha256": "13ba1728913707cceb7733a803e8637f5efd0c95d50a2a69a2669e2bda263ee4",
+      "settings_sha256": "2c00e59a5eb79afdcf35f1da44ebe3411c7285f55b4a31493c43a44198566098",
+      "shared_sha256": "fe8447d38f5872834bbfcda4f341eacfa6064096ff975c3b3b98477e6cf0e6bf",
+      "checksums_sha256": "77ec0d1883d56a47366e29d04c7ccf38ef5e1e749d14a8a183d7ee7e18a95671",
+      "continuity_sha256": "e98798b40a1ceaed8c227f525b912d7e9a29bf65daf48290f87ae7b2fa343dd1",
+      "control_sha256": "c212e09949a76e81485f985548740ed2d493aac01698b2cb2bc95ad4cf33da8f",
+      "prior_preview_sha256": "2794b08f20298f4dd66f1f1d2efb7fb944e16991b93a094540930c83ed717876",
+      "prior_final_sha256": "6cf4d46d629d4e16ce087c11fb39d27e05b46e767d426990c2d7e67e26820e33"
+    }
+  ],
+  "finals": [
+    {
+      "iteration": 1,
+      "take": "final01",
+      "state": "COMPLETE",
+      "verdict": "PASS",
+      "cuts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "cut_order": [
+        "11",
+        "12",
+        "13"
+      ],
+      "scope": "本番01。1280×720、30fps、10秒、F1〜300＝G1117〜1416。前作本番02との実境界、海側の実接線と検査用別時計への転写を含む。",
+      "reasons": {
+        "11": "前作本番の進行を継承し左に狩人三人、右に獲物。鼻・前肢・後肢、草と土煙、各走者の腕の運びと足の位置に境界の跳ねなし。Bは空手。F1〜2で右に進む槍の柄と穂先が見える。F3露光内での接地実測はF2.8656883〜2.8656921。F4〜6は草とブレに細い柄の一部が紛れ、F22では弱い。夕景の斜光から暗いシルエットまで、F55・70の復号胴中央値は8.04・4.50/255。F70で1未満は0.29%。草と脚の重なりはあるが額と鼻、足の縁に光が残り、三人も判別できる。",
+        "12": "F98で地上が消え、26コマ後のF124で最大幅491.69px。99%以上はF122〜126で、直後から縮小。旧版の白いモヤ・輪は見えず、右下も月面の模様が雲越しに残る。明るい稜線と暗い雲腹、奥の薄い層の動きが異なる。雲5層の風1.30〜2.10m/s。ズームに伴う見かけの速さから風だけを分離した近層の移動は最大約5.71px/s。固定した黒い欠けや閃光なし。",
+        "13": "F196で下端に海が入り、反射が月直下から伸びる。近景の波頭の移動と反射の分断・再結合が連続し、反射帯と両脇の終端15枚の平均輝度は70.96・24.38。F285〜300で復号月幅158.02→150.14px、海面上端436.55→422.71px。15間隔の最小変化は0.240・0.790px。原画ともに逆行なし。窓方向への後退速度も保つ。"
+      },
+      "independent_checks": [
+        "validationの223項目、引渡し入力33件、保存済Python73本、両ログとreceipt・resume・設定、撮影301組（検査用0・静止採録90・新規210）、対照37組、逆順の再撮影10組のSHAとMetal・OpenImageDenoise記録を照合。逆順のRGB平均絶対差最大0.0434/255。試写と本番の全時刻・世界行列が一致。旧版との構図、静止と復号の比較、全コマ縮小一覧、重点区間の等倍切り出しと拡大を併用。",
+        "FFmpegの読出し倍率1で本編と境界を別途復号。300枚・30枚それぞれ全枚固有でMD5が元記録と一致、1/30秒順序、G=1116+FとPTSを確認。実行9.60・0.69秒はバッファ込み。原画から復号への全枚輝度MAEを再計算して0.768/255。全体の前後平均からの突出最大F26で0.451は稜線の移動、F98・100の局所は雲の縁の通過。セット切替F119・162は0.066・0.025。",
+        "F65、85、98、124、156、300の晴天対照を球の角半径と画素光線で検算。露光中央だけで月の輪郭外2〜46pxに5階調超の正差を持つF98の580画素は、露光中5時刻の通過範囲を除くと0、ほか5時刻も0。F98〜300の復号月半径90%内は47.02〜227.23/255。F286〜300の復号海面の中央x582〜698、y465〜704の平均は93.46〜99.79、左右の同幅帯は23.35〜27.42/255。"
+      ],
+      "boundaries": {
+        "2_to_3": "PASS。前作本番02 F742〜756→本番01 F1〜15。検査用F0は挿入しない。隣接復号差8.017/255は前後7.979・8.004に近い。同時刻の原画RGB平均絶対差0.04380。27灯一致、投影差0.000324px以下。",
+        "2_to_3_camera": "±15fの241時刻で行列・投影・光学・露出一致。並進最低15.258m/s、角速度最低0.04463rad/s、隣接速度内積最低232.81。露光内257点の評価値と本番同士の実FCurve片側微分が一致。補正前の線形試写は比較専用。短時間の加速度ピークは補正前との画面差0.00785px以内。C1を確認、C2は保証しない。",
+        "3_to_4": "出口の実接線・引渡し転写はPASS。窓と室内を含む実映像接続は未判定。"
+      },
+      "outgoing": {
+        "time": "F300＝S1056＝G1416＝n420。次作の検査用f0と同時刻、f1がG1417、47.2秒。",
+        "c1": "実ハンドル10成分の中央と外端の左右勾配差0。実四元数の世界角速度を独立に再計算し入口・出口・転写で記録との差4×10⁻¹⁸rad/s未満。出口±15fの最小速度2.192m/s、最小角速度0.01211rad/s。実レンズ速度−4.79919mm/s。局所Yは0→15で2.35→1.225mと後退。",
+        "transfer": "±16fの257点で移動前後の投影、光学、EV、時刻を直接照合。旧露出曲線の影響は解消し全点EV0。33時刻の波時計、粒子、環境記録が引渡しと一致。雲・月の転写差0。終端と別時計の検査原画のRGB平均絶対差を再計算して0.01610/255。"
+      },
+      "limits": [
+        "有人の等速通覧、他端末、監督採否、次作の窓・室内を含む実接続は未確認。実メッシュの接触と実写位相比較は静止01dの検査を継承。"
+      ],
+      "evidence": [
+        "final01/scene03_720p30_final01.mp4、receipt・resume・movie・handoff.json、frames/、decoded/、zero/、sources/、qa/{validation,capture,checksums,decoded,repeat,trial,control,poses}.json、qa/sheets/、compare_1〜3",
+        "final01/qa/{edge.mp4,edge.png,edge_decoded_1〜2,edge_subjects,entry_exposure,same_time,continuity.json,cast.json,tip_detail,release_detail,actors_1,hunt_2}、scene02/final02/{handoff.json,qa/handles.json,frames/0756.png,decoded/}、survey01/{controls,trace}.json",
+        "final01/qa/{local_*,brightness,rim_098,rim_124,limb.json,cloud_comparison,cloud_1,parallax,ocean_1〜2,glitter_1〜2,reflection,pull,full_motion,sea_profile,outgoing,exit_exposure,retreat_guard,transfer}、qa/{handles,track,shift,transfer,corridor}.json、final01_tests/{clear_moon,clear_sky,probe}/、final01_test/frames/"
+      ],
+      "movie_sha256": "a8a3c528d9106c1185b6228bd0ce0eccd4be44ff5b02a23dc95094d80bc6043b",
+      "mp4_sha256": "a8a3c528d9106c1185b6228bd0ce0eccd4be44ff5b02a23dc95094d80bc6043b",
+      "movie_json_sha256": "e6b8c4842e1b7c1cf184a8f213b7ca2842d7e242d220bc46550342d831011f92",
+      "validation_sha256": "c58f9d324c7237a1c078bd171175e12e20d897c46f149ca5b241d50ee4d86d3c",
+      "capture_sha256": "9e92f8160eeae246a3ced888af3665efa7fdddcc5bba5bcfd1f4e69453e27e95",
+      "decode_sha256": "31c195207c96edb94e1743515625aa3c9a205168a4824909881db3b3219c74b1",
+      "edge_sha256": "7e902521f19781dae3ef98172c7bb914fe5efca5eb938e65e06eccbc3cea7a49",
+      "controls_sha256": "bdf60f788f49565794cb2db79fd35051327eb50b6620d95135812f32d6ec98ec",
+      "prior_sha256": "94d0fba3b33eefcd78701db39c0e849810beb8c5fea8c75326a65d4065fecbaa",
+      "zero_sha256": "caa027ed554aeb4e529937e24408da9927d3f728ef518272c4bb408652721432",
+      "settings_sha256": "6dbb77b8052317690e60e6fdf54d9c76fc35e33edc35772d5844b3b8aa53c2c6",
+      "shared_sha256": "fe8447d38f5872834bbfcda4f341eacfa6064096ff975c3b3b98477e6cf0e6bf",
+      "checksums_sha256": "975511601b717abb1dba51839580c14368341a209ae0163e2b3968e53584df07",
+      "continuity_sha256": "2c2b66aa3c4b163afe59874e8222d650a06808596589f127d74d3fd96739a1bd",
+      "handoff_sha256": "c6fa9552f345f4d49d938c8bccecdf405db5dec0c796966a145d3578e543adec",
+      "handles_sha256": "bdf60f788f49565794cb2db79fd35051327eb50b6620d95135812f32d6ec98ec",
+      "transfer_sha256": "053a845464fbbaec9525b19be0941b65365ea78613d60fc57c633b75c6921f43",
+      "shift_sha256": "4714c12c67d6eae23758f1c7f76838b6c0631e81d906e277cad2db8797b1fa2b",
+      "track_sha256": "1b6da73157ee097a86d943605080ec8c6d19fdb6443ff07dc504cd407711f150",
+      "prior_final_sha256": "6cf4d46d629d4e16ce087c11fb39d27e05b46e767d426990c2d7e67e26820e33",
+      "handle_sha256": "aa0420fae29004b2b2d329c84451bcaa901cb8b0f68078a23e2fd9655ac0a9c5"
+    }
+  ]
+}

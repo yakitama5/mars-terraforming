@@ -1,0 +1,4685 @@
+{
+  "grass": {
+    "cue_id": "grass",
+    "cache_key": "17d08e75d63b34992e642264645def1ceadcfa0305f80505923f9afb6789912a",
+    "sha256": "9f25136fc7b38f07327fce9e1421b365fcc7afeb321fd39825f8fcea10eb4428",
+    "duration_sec": 19.295791666666666,
+    "provider": "freesound",
+    "query_or_prompt": "id:380941",
+    "source_url": "https://freesound.org/people/mricken1/sounds/380941/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=wind+tall+grass&f=license%3A%22Creative+Commons+0%22",
+      "author": "mricken1",
+      "sound_id": 380941,
+      "url": "https://freesound.org/people/mricken1/sounds/380941/",
+      "title": "wind in bushes edited.wav",
+      "seconds": 19.2958,
+      "preview_url": "https://cdn.freesound.org/previews/380/380941_7043106-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "trumpet": {
+    "cue_id": "trumpet",
+    "cache_key": "84bbf9d0279c877dfe0976571d624fe4d070e4e3124e0cae4cb5c3c11769b64a",
+    "sha256": "8262705e9fe92e846b64334121a7c10840d56f037da5d900e9a178383286c70c",
+    "duration_sec": 3.0612083333333335,
+    "provider": "freesound",
+    "query_or_prompt": "id:885934",
+    "source_url": "https://freesound.org/people/okaywhatever444/sounds/885934/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=elephant+trumpet&f=license%3A%22Creative+Commons+0%22",
+      "author": "okaywhatever444",
+      "sound_id": 885934,
+      "url": "https://freesound.org/people/okaywhatever444/sounds/885934/",
+      "title": "elephant_trumpeting",
+      "seconds": 3.0612,
+      "preview_url": "https://cdn.freesound.org/previews/885/885934_11277034-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "snort": {
+    "cue_id": "snort",
+    "cache_key": "7544e502b4dbd8de0e4f52bf1907bb08f087d1a955fb5b3a4e2c8d1bb1f36f82",
+    "sha256": "1f96ada2e56c7d1b0710199a7c2ce4637e3b95f19ea53493c9a0ec4267ded80c",
+    "duration_sec": 2.5,
+    "provider": "freesound",
+    "query_or_prompt": "id:475483",
+    "source_url": "https://freesound.org/people/o_ciz/sounds/475483/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=horse+snort&f=license%3A%22Creative+Commons+0%22",
+      "author": "o_ciz",
+      "sound_id": 475483,
+      "url": "https://freesound.org/people/o_ciz/sounds/475483/",
+      "title": "Horse(snort)_3.wav",
+      "seconds": 2.5,
+      "preview_url": "https://cdn.freesound.org/previews/475/475483_7009965-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "shore": {
+    "cue_id": "shore",
+    "cache_key": "b37e448b227ff0cc5ddefe6ad8ceca995ce86016ad53bb36ebfccbd958aa96cf",
+    "sha256": "0b91bd07f253412a7e537d687f1ab18686c376baada355343d1c884fc36d04a8",
+    "duration_sec": 21.769916666666667,
+    "provider": "freesound",
+    "query_or_prompt": "id:852826",
+    "source_url": "https://freesound.org/people/kkenny101/sounds/852826/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=ocean+gentle+waves&f=license%3A%22Creative+Commons+0%22",
+      "author": "kkenny101",
+      "sound_id": 852826,
+      "url": "https://freesound.org/people/kkenny101/sounds/852826/",
+      "title": "Gentle Ocean Waves Loop",
+      "seconds": 21.7699,
+      "preview_url": "https://cdn.freesound.org/previews/852/852826_17997500-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "graphite": {
+    "cue_id": "graphite",
+    "cache_key": "cf649560002ebdf97f4f56868acf397707c6ca67b9b43bf4e5a29545f55980e6",
+    "sha256": "c9053225e0e88b6fdf85bd16b8e338c79bb191b43b26f0f55cf2934c6371ccca",
+    "duration_sec": 31.511395833333335,
+    "provider": "freesound",
+    "query_or_prompt": "id:650994",
+    "source_url": "https://freesound.org/people/GeorgeHopkins/sounds/650994/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=pencil+drawing&f=license%3A%22Creative+Commons+0%22",
+      "author": "GeorgeHopkins",
+      "sound_id": 650994,
+      "url": "https://freesound.org/people/GeorgeHopkins/sounds/650994/",
+      "title": "Pencil - drawing lines",
+      "seconds": 31.5114,
+      "preview_url": "https://cdn.freesound.org/previews/650/650994_1920058-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "breath": {
+    "cue_id": "breath",
+    "cache_key": "0e8e1a41c15a810c404eeed8a184985f4408b741d78a8eff8e99ce90ee3c8cc6",
+    "sha256": "a998f1a3ceb5e8b81da5c777ef50723e40ca0b50843e7d062a732829edde6664",
+    "duration_sec": 71.1125,
+    "provider": "freesound",
+    "query_or_prompt": "id:638876",
+    "source_url": "https://freesound.org/people/felix.blume/sounds/638876/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=breathing+mask&f=license%3A%22Creative+Commons+0%22",
+      "author": "felix.blume",
+      "sound_id": 638876,
+      "url": "https://freesound.org/people/felix.blume/sounds/638876/",
+      "title": "A fumigator breathing wearing a mask, exhales and inhales, with village atmosphere, rooster at times",
+      "seconds": 71.1125,
+      "preview_url": "https://cdn.freesound.org/previews/638/638876_1661766-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "gravel": {
+    "cue_id": "gravel",
+    "cache_key": "981a93bab41518c9915a94d72c6cdb5b80be8bf00364dc1edba8bef3857e861d",
+    "sha256": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+    "duration_sec": 37.28,
+    "provider": "freesound",
+    "query_or_prompt": "id:750797",
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=dirt+stomp&f=license%3A%22Creative+Commons+0%22",
+      "author": "simonjeffery13",
+      "sound_id": 750797,
+      "url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+      "title": "Gravel Footsteps 1",
+      "seconds": 37.28,
+      "preview_url": "https://cdn.freesound.org/previews/750/750797_1326393-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "steam": {
+    "cue_id": "steam",
+    "cache_key": "07f925f6dc0c971fe4e8b723a4d2657f8545aff1788fb1604b9f54d54906bce2",
+    "sha256": "20ace462df5eb6db3f65536ba2a4fb35a30a371d04218097c0f109e7921acdec",
+    "duration_sec": 41.517520833333336,
+    "provider": "freesound",
+    "query_or_prompt": "id:438640",
+    "source_url": "https://freesound.org/people/craigsmith/sounds/438640/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=steam+hiss&f=license%3A%22Creative+Commons+0%22",
+      "author": "craigsmith",
+      "sound_id": 438640,
+      "url": "https://freesound.org/people/craigsmith/sounds/438640/",
+      "title": "G39-23-Steam Hiss.wav",
+      "seconds": 41.5175,
+      "preview_url": "https://cdn.freesound.org/previews/438/438640_2524442-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "launch": {
+    "cue_id": "launch",
+    "cache_key": "53fd39583120f7eeff4e563f020c3799adb69e22c16092e11ea259d3c0d87b93",
+    "sha256": "d673a72d7c4000567682d269672bacf85fb2715a0121beb43ccc027b971f99cc",
+    "duration_sec": 265.48295833333333,
+    "provider": "freesound",
+    "query_or_prompt": "id:613855",
+    "source_url": "https://freesound.org/people/felix.blume/sounds/613855/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=rocket+launch&f=license%3A%22Creative+Commons+0%22",
+      "author": "felix.blume",
+      "sound_id": 613855,
+      "url": "https://freesound.org/people/felix.blume/sounds/613855/",
+      "title": "Rocket Launch Rumble at Canaveral",
+      "seconds": 265.483,
+      "preview_url": "https://cdn.freesound.org/previews/613/613855_1661766-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "swish": {
+    "cue_id": "swish",
+    "cache_key": "563ac0ec0a36a4bf349e4313ef29aff13ccb741dcd2f9d73ef3c02060dfe69cf",
+    "sha256": "ff39e96a42fa8a45c9242a9f74b7c57ff71754769cffadbf0fca4c2590d6db43",
+    "duration_sec": 0.65,
+    "provider": "freesound",
+    "query_or_prompt": "id:850168",
+    "source_url": "https://freesound.org/people/Evan_McLoud/sounds/850168/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=stick+swish&f=license%3A%22Creative+Commons+0%22",
+      "author": "Evan_McLoud",
+      "sound_id": 850168,
+      "url": "https://freesound.org/people/Evan_McLoud/sounds/850168/",
+      "title": "swoosh_bamboo_05",
+      "seconds": 0.65,
+      "preview_url": "https://cdn.freesound.org/previews/850/850168_3552348-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "ruler": {
+    "cue_id": "ruler",
+    "cache_key": "89222e60e49ac7d8f7f166ce8b0538d40ad0fd5cf0d395b5e2bc85b3bd66b143",
+    "sha256": "dce63308aa7ce18158071f4c1c01660c04c330e779964f302d3f4798ed4526db",
+    "duration_sec": 2.0,
+    "provider": "freesound",
+    "query_or_prompt": "id:559293",
+    "source_url": "https://freesound.org/people/jaeger2801/sounds/559293/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=wood+ruler&f=license%3A%22Creative+Commons+0%22",
+      "author": "jaeger2801",
+      "sound_id": 559293,
+      "url": "https://freesound.org/people/jaeger2801/sounds/559293/",
+      "title": "sound of a rule in a desk.wav",
+      "seconds": 2.0,
+      "preview_url": "https://cdn.freesound.org/previews/559/559293_12494189-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "beep": {
+    "cue_id": "beep",
+    "cache_key": "6baa8216ffb6179ce95ba29167374247f2082daed670b691ef14b876b57dccf5",
+    "sha256": "48d9ead11fccf06f9d0daf3e7e159c0bee9a57111f39d26d468611693a598293",
+    "duration_sec": 0.38035416666666666,
+    "provider": "freesound",
+    "query_or_prompt": "id:339133",
+    "source_url": "https://freesound.org/people/IndigoRay/sounds/339133/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=beep+short&f=license%3A%22Creative+Commons+0%22",
+      "author": "IndigoRay",
+      "sound_id": 339133,
+      "url": "https://freesound.org/people/IndigoRay/sounds/339133/",
+      "title": "Beep Touch.wav",
+      "seconds": 0.38034,
+      "preview_url": "https://cdn.freesound.org/previews/339/339133_2887210-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "thud": {
+    "cue_id": "thud",
+    "cache_key": "c67ddbd075aa37416c209e462915d9604cb8f4c82d7bfea8e43fcca372243e07",
+    "sha256": "78610639f26cd75b32a3646c92fa2d265513d331b92d15adaf5a264978f6dc14",
+    "duration_sec": 72.43175,
+    "provider": "freesound",
+    "query_or_prompt": "id:150491",
+    "source_url": "https://freesound.org/people/djouppi10/sounds/150491/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=heavy+thud&f=license%3A%22Creative+Commons+0%22",
+      "author": "djouppi10",
+      "sound_id": 150491,
+      "url": "https://freesound.org/people/djouppi10/sounds/150491/",
+      "title": "CINDER BLOCK THUD IN GRASS.wav",
+      "seconds": 72.4317,
+      "preview_url": "https://cdn.freesound.org/previews/150/150491_1891036-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "metal": {
+    "cue_id": "metal",
+    "cache_key": "9b769e75858424c592439e89e72c98d8cdbf193242b78479e37bf7914c311313",
+    "sha256": "bf05a1d7b5f436595e1858c51f4e51a2d1e78951d0f06c2ca5f4b7741a54b24d",
+    "duration_sec": 0.7894791666666666,
+    "provider": "freesound",
+    "query_or_prompt": "id:351372",
+    "source_url": "https://freesound.org/people/wilhellboy/sounds/351372/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=metal+clang&f=license%3A%22Creative+Commons+0%22",
+      "author": "wilhellboy",
+      "sound_id": 351372,
+      "url": "https://freesound.org/people/wilhellboy/sounds/351372/",
+      "title": "LightRingingClang.mp3",
+      "seconds": 0.789478,
+      "preview_url": "https://cdn.freesound.org/previews/351/351372_4603244-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "crush": {
+    "cue_id": "crush",
+    "cache_key": "2080edd86063dbdff38e4a0475f2008ba5485ec6b0c4fcc64c38c91b469988d7",
+    "sha256": "1b6841dacb03764b93d1fc4971c2ea256a094c355badb7ee16bb0f1b85ee0b76",
+    "duration_sec": 9.0,
+    "provider": "freesound",
+    "query_or_prompt": "id:766324",
+    "source_url": "https://freesound.org/people/241051/sounds/766324/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=crush+grass&f=license%3A%22Creative+Commons+0%22",
+      "author": "241051",
+      "sound_id": 766324,
+      "url": "https://freesound.org/people/241051/sounds/766324/",
+      "title": "GRASCrush_Stepping on grass that was burned a while back_KearaP_OWI",
+      "seconds": 9.0,
+      "preview_url": "https://cdn.freesound.org/previews/766/766324_16546283-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "radio": {
+    "cue_id": "radio",
+    "cache_key": "e7059bd40f13ac0b272db3e74804fb536b064ec9b2df13a91d226874666d071c",
+    "sha256": "1a8b6460679513f84c4acbebfdcf9d5e4a5e330addd976d13008e2bc13b49eed",
+    "duration_sec": 0.36595833333333333,
+    "provider": "freesound",
+    "query_or_prompt": "id:47646",
+    "source_url": "https://freesound.org/people/ReadeOnly/sounds/47646/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=static+burst&f=license%3A%22Creative+Commons+0%22",
+      "author": "ReadeOnly",
+      "sound_id": 47646,
+      "url": "https://freesound.org/people/ReadeOnly/sounds/47646/",
+      "title": "End radio transmission",
+      "seconds": 0.365941,
+      "preview_url": "https://cdn.freesound.org/previews/47/47646_545448-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "jet": {
+    "cue_id": "jet",
+    "cache_key": "53e7b1cdfb1b9fdb1239b0b724f038ea2e06d85f43536c47d599dad4e73663b4",
+    "sha256": "64a21da6af4d2c6eac667e11c3727909e983976da26987aea10ec2c071481cd4",
+    "duration_sec": 162.375,
+    "provider": "freesound",
+    "query_or_prompt": "id:704945",
+    "source_url": "https://freesound.org/people/C-V/sounds/704945/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=jet+engine&f=license%3A%22Creative+Commons+0%22",
+      "author": "C-V",
+      "sound_id": 704945,
+      "url": "https://freesound.org/people/C-V/sounds/704945/",
+      "title": "Jet Engine Start Cart.wav",
+      "seconds": 162.375,
+      "preview_url": "https://cdn.freesound.org/previews/704/704945_8956746-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "room": {
+    "cue_id": "room",
+    "cache_key": "6d955eae5baf7a8c46400e1181d5e9319d5e3a7b7c7f77229f6a2778c8caeb58",
+    "sha256": "a1ce2f750f543a103a24cdcac0fa814676f0892f7cb8b4ca0b10ab9d2dac2690",
+    "duration_sec": 97.24,
+    "provider": "freesound",
+    "query_or_prompt": "id:744447",
+    "source_url": "https://freesound.org/people/callmethefoo/sounds/744447/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=room+tone&f=license%3A%22Creative+Commons+0%22",
+      "author": "callmethefoo",
+      "sound_id": 744447,
+      "url": "https://freesound.org/people/callmethefoo/sounds/744447/",
+      "title": "Soft Room Tone",
+      "seconds": 97.24,
+      "preview_url": "https://cdn.freesound.org/previews/744/744447_14793871-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "vent": {
+    "cue_id": "vent",
+    "cache_key": "fe6f0d5e248a593a3f2a0dcc15acc3664481fedb8aa6e5c077be35f90c7f0a58",
+    "sha256": "3b2668e69b339c58b1c35a216de792d540ea9395019cf68f4dffea6308cfbb9a",
+    "duration_sec": 164.091125,
+    "provider": "freesound",
+    "query_or_prompt": "id:574558",
+    "source_url": "https://freesound.org/people/TRP/sounds/574558/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=wind+rumble&f=license%3A%22Creative+Commons+0%22",
+      "author": "TRP",
+      "sound_id": 574558,
+      "url": "https://freesound.org/people/TRP/sounds/574558/",
+      "title": "Wind low frequency gusts vent Saint John 191006.flac",
+      "seconds": 164.091,
+      "preview_url": "https://cdn.freesound.org/previews/574/574558_97550-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "switch": {
+    "cue_id": "switch",
+    "cache_key": "dbea5a73f7d326d0d918b53a6f6a18b793854a609db645b8aca90c98c920c343",
+    "sha256": "ed7ce7135280ef25c285a68c802905941eeb94d20cf8c625d5da3e28233091ad",
+    "duration_sec": 0.18752083333333333,
+    "provider": "freesound",
+    "query_or_prompt": "id:690300",
+    "source_url": "https://freesound.org/people/Ralph0o7/sounds/690300/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=switch+click&f=license%3A%22Creative+Commons+0%22",
+      "author": "Ralph0o7",
+      "sound_id": 690300,
+      "url": "https://freesound.org/people/Ralph0o7/sounds/690300/",
+      "title": "Flashlight Switch Click",
+      "seconds": 0.187506,
+      "preview_url": "https://cdn.freesound.org/previews/690/690300_13580458-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "mask": {
+    "cue_id": "mask",
+    "cache_key": "a132ffbc41da5f035de9727a953a4e50fff24a3d9014f2382aeae6df24ca32ae",
+    "sha256": "34454bc6037a6b542a4c5b305a67abaa25a7e219c4e8b31310570b5b50c17456",
+    "duration_sec": 15.1278125,
+    "provider": "freesound",
+    "query_or_prompt": "id:788056",
+    "source_url": "https://freesound.org/people/Mediasaur/sounds/788056/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=breathing+mask&f=license%3A%22Creative+Commons+0%22",
+      "author": "Mediasaur",
+      "sound_id": 788056,
+      "url": "https://freesound.org/people/Mediasaur/sounds/788056/",
+      "title": "Masked_Breathing_Loop",
+      "seconds": 15.1278,
+      "preview_url": "https://cdn.freesound.org/previews/788/788056_10164671-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "surf": {
+    "cue_id": "surf",
+    "cache_key": "90eb984cce89a0355372933c28a29dbd642607eb5ebfb13ed89882429a62629a",
+    "sha256": "82b3ef3aa5bc80857743b36de3e391149d39014aaf9096db8f5b44e63574a5b8",
+    "duration_sec": 179.71014583333334,
+    "provider": "freesound",
+    "query_or_prompt": "id:578524",
+    "source_url": "https://freesound.org/people/SamsterBirdies/sounds/578524/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=ocean+gentle+waves&f=license%3A%22Creative+Commons+0%22",
+      "author": "SamsterBirdies",
+      "sound_id": 578524,
+      "url": "https://freesound.org/people/SamsterBirdies/sounds/578524/",
+      "title": "Calm ocean waves",
+      "seconds": 179.71,
+      "preview_url": "https://cdn.freesound.org/previews/578/578524_5487341-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "crackle": {
+    "cue_id": "crackle",
+    "cache_key": "58f789b11f828a751726fc7b5c5ddc825ca3ff426488c017855843d040cf96ac",
+    "sha256": "a916073681e29c84fbd7c08a5938aa784b7183dc21dc02a7e4c81fce5f3ef5c2",
+    "duration_sec": 12.727291666666666,
+    "provider": "freesound",
+    "query_or_prompt": "id:730041",
+    "source_url": "https://freesound.org/people/reg7783/sounds/730041/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=rocket+launch&f=license%3A%22Creative+Commons+0%22",
+      "author": "reg7783",
+      "sound_id": 730041,
+      "url": "https://freesound.org/people/reg7783/sounds/730041/",
+      "title": "hobby rocket blastoff",
+      "seconds": 12.7273,
+      "preview_url": "https://cdn.freesound.org/previews/730/730041_2394357-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "hose": {
+    "cue_id": "hose",
+    "cache_key": "292dc05ea6252e02bb02eb81ea0e64d62e106f04367971a05f04634bd7069704",
+    "sha256": "12f7be36fb945b0401a300e8d00c49f264308921df6fc9d686e0ad73230eed27",
+    "duration_sec": 31.267895833333334,
+    "provider": "freesound",
+    "query_or_prompt": "id:675571",
+    "source_url": "https://freesound.org/people/craigsmith/sounds/675571/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=fire+hose&f=license%3A%22Creative+Commons+0%22",
+      "author": "craigsmith",
+      "sound_id": 675571,
+      "url": "https://freesound.org/people/craigsmith/sounds/675571/",
+      "title": "S21-27 Fire hose.wav",
+      "seconds": 31.2679,
+      "preview_url": "https://cdn.freesound.org/previews/675/675571_2524442-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "cascade": {
+    "cue_id": "cascade",
+    "cache_key": "a159e542a3dd55bfce98cae1408133fcf63eb6a3c174d440551a062514171251",
+    "sha256": "9ef3a984dc548cd34a92f7bf0211a6897f355f0d71d8c6308029f65211e47c94",
+    "duration_sec": 31.3426875,
+    "provider": "freesound",
+    "query_or_prompt": "id:348821",
+    "source_url": "https://freesound.org/people/Yoyodaman234/sounds/348821/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "public_metadata": {
+      "search_url": "https://freesound.org/search/?q=waterfall+close&f=license%3A%22Creative+Commons+0%22",
+      "author": "Yoyodaman234",
+      "sound_id": 348821,
+      "url": "https://freesound.org/people/Yoyodaman234/sounds/348821/",
+      "title": "Close Waterfall 5",
+      "seconds": 31.3427,
+      "preview_url": "https://cdn.freesound.org/previews/348/348821_2792951-hq.mp3",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "v5_vent_c40844451d": {
+    "cue_id": "v5_vent_c40844451d",
+    "cache_key": "c40844451df877c9c8f11647de67b1e6c04cea5e810b63ca80317f146057972d",
+    "sha256": "ce3219c936a40c222ffe0f98de1f59d8429157e6d4b9216e5ae93b5d6a60ce4c",
+    "duration_sec": 11.433333333333334,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "vent"
+    ],
+    "source_url": "https://freesound.org/people/TRP/sounds/574558/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "vent",
+      "source_sha": "3b2668e69b339c58b1c35a216de792d540ea9395019cf68f4dffea6308cfbb9a",
+      "offset_sec": 12,
+      "rate": 0.96,
+      "samples": 548800,
+      "hp": 28,
+      "lp": 195,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_jet_9a6de57cb7": {
+    "cue_id": "v5_jet_9a6de57cb7",
+    "cache_key": "9a6de57cb7fa6125e860404f98387102108986e9acfec175daf20fdf0d83e200",
+    "sha256": "f5d8bee1f79c9782cb278a9ff5312e47254e8fbf0e992fc755ebecbdbe40944f",
+    "duration_sec": 18.3,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "jet"
+    ],
+    "source_url": "https://freesound.org/people/C-V/sounds/704945/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "jet",
+      "source_sha": "64a21da6af4d2c6eac667e11c3727909e983976da26987aea10ec2c071481cd4",
+      "offset_sec": 98,
+      "rate": 0.74,
+      "samples": 878400,
+      "hp": 120,
+      "lp": 2500,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_jet_9a0071b31b": {
+    "cue_id": "v5_jet_9a0071b31b",
+    "cache_key": "9a0071b31b6d548e5953d716b6da3d9a3913b83ecd1ec6d663177b9d79c950cf",
+    "sha256": "91dcf0fdd5fa13ff287cabcb509e65e06c16319fd9b171540b829ea0c1e7ac30",
+    "duration_sec": 3.1666666666666665,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "jet"
+    ],
+    "source_url": "https://freesound.org/people/C-V/sounds/704945/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "jet",
+      "source_sha": "64a21da6af4d2c6eac667e11c3727909e983976da26987aea10ec2c071481cd4",
+      "offset_sec": 35,
+      "rate": 1.16,
+      "samples": 152000,
+      "hp": 450,
+      "lp": 5800,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_vent_4645fb25c8": {
+    "cue_id": "v5_vent_4645fb25c8",
+    "cache_key": "4645fb25c84fa9f90b43fe876ee83c545b307fa1c0f45c549569f0df812c6740",
+    "sha256": "9bc2ba7de1ea60479859d50655900af439fe15d5e7a8d96831d3d41da3ca9471",
+    "duration_sec": 15.133333333333333,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "vent"
+    ],
+    "source_url": "https://freesound.org/people/TRP/sounds/574558/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "vent",
+      "source_sha": "3b2668e69b339c58b1c35a216de792d540ea9395019cf68f4dffea6308cfbb9a",
+      "offset_sec": 49,
+      "rate": 1.17,
+      "samples": 726400,
+      "hp": 50,
+      "lp": 460,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_vent_a4081fee91": {
+    "cue_id": "v5_vent_a4081fee91",
+    "cache_key": "a4081fee91876e46f55c04afae8e4a2f37905574bac1b255e28792418c2aff29",
+    "sha256": "7ba7010da472111425f99d630e258d58648a65426809d5b6791fe695c785b8f2",
+    "duration_sec": 16.833333333333332,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "vent"
+    ],
+    "source_url": "https://freesound.org/people/TRP/sounds/574558/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "vent",
+      "source_sha": "3b2668e69b339c58b1c35a216de792d540ea9395019cf68f4dffea6308cfbb9a",
+      "offset_sec": 38,
+      "rate": 1.32,
+      "samples": 808000,
+      "hp": 75,
+      "lp": 2100,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_grass_71727a3b90": {
+    "cue_id": "v5_grass_71727a3b90",
+    "cache_key": "71727a3b902f51c38dd4d092e28ea887fffc323c8bbe387ad88e92bc44d97166",
+    "sha256": "5e3022d546cd3dd9756c0fcbc146ee7dd86d9eb64e2e362882c99521d6018934",
+    "duration_sec": 8.3,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "grass"
+    ],
+    "source_url": "https://freesound.org/people/mricken1/sounds/380941/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "grass",
+      "source_sha": "9f25136fc7b38f07327fce9e1421b365fcc7afeb321fd39825f8fcea10eb4428",
+      "offset_sec": 3,
+      "rate": 0.74,
+      "samples": 398400,
+      "hp": 230,
+      "lp": 3100,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_grass_8da076d64e": {
+    "cue_id": "v5_grass_8da076d64e",
+    "cache_key": "8da076d64ec7380b6353d4acd61968f31d5b987c5b8b0775767baffaf1a15bfc",
+    "sha256": "5a3a6cd108087584b6f0c610b2b1dd4bf3bd28c9f216ce749eda95a8b77f2b48",
+    "duration_sec": 19.766666666666666,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "grass"
+    ],
+    "source_url": "https://freesound.org/people/mricken1/sounds/380941/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "grass",
+      "source_sha": "9f25136fc7b38f07327fce9e1421b365fcc7afeb321fd39825f8fcea10eb4428",
+      "offset_sec": 0.5,
+      "rate": 0.83,
+      "samples": 948800,
+      "hp": 155,
+      "lp": 7500,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_grass_b465db9fab": {
+    "cue_id": "v5_grass_b465db9fab",
+    "cache_key": "b465db9fabcaf3925657a4fcdeb07938e42500124082648f950da1dfc403bfd3",
+    "sha256": "9e643a016d47c9e5060e0aa5c7b993aa47cccb33bb94048964a72f7aa795eec8",
+    "duration_sec": 1.7333333333333334,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "grass"
+    ],
+    "source_url": "https://freesound.org/people/mricken1/sounds/380941/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "grass",
+      "source_sha": "9f25136fc7b38f07327fce9e1421b365fcc7afeb321fd39825f8fcea10eb4428",
+      "offset_sec": 4,
+      "rate": 1.33,
+      "samples": 83200,
+      "hp": 660,
+      "lp": 9200,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_launch_c3bd922cb3": {
+    "cue_id": "v5_launch_c3bd922cb3",
+    "cache_key": "c3bd922cb37db4f23f3f49ea2aaac42cb72ad06fcc8fcca46d7ff42774b3c746",
+    "sha256": "7f199eb0a52d12ef755ee4a8e3375db7fa895cf5127dd49928ef80ca7213e37c",
+    "duration_sec": 2.1666666666666665,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "launch"
+    ],
+    "source_url": "https://freesound.org/people/felix.blume/sounds/613855/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "launch",
+      "source_sha": "d673a72d7c4000567682d269672bacf85fb2715a0121beb43ccc027b971f99cc",
+      "offset_sec": 10,
+      "rate": 1.42,
+      "samples": 104000,
+      "hp": 28,
+      "lp": 195,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_crush_9c0f009e75": {
+    "cue_id": "v5_crush_9c0f009e75",
+    "cache_key": "9c0f009e75da15fd28b01e88425b8474c8be70225a42647f89e0b3013a16470a",
+    "sha256": "2e5a2f7c3d1db43f02f7d2b3f6d16d51bcdc250e78195078588e2d82c00205fb",
+    "duration_sec": 0.75,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "crush"
+    ],
+    "source_url": "https://freesound.org/people/241051/sounds/766324/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "crush",
+      "source_sha": "1b6841dacb03764b93d1fc4971c2ea256a094c355badb7ee16bb0f1b85ee0b76",
+      "offset_sec": 0.84,
+      "rate": 0.76,
+      "samples": 36000,
+      "hp": 35,
+      "lp": 11000,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 2102,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_thud_ad2f0c64f6": {
+    "cue_id": "v5_thud_ad2f0c64f6",
+    "cache_key": "ad2f0c64f684309e03ef600780745e11b6a7bdafbc8e5b42e952b73308715f8d",
+    "sha256": "32706297c2d415ab550056fd55901926b10950263ba28aa1d886f0b985c2d94f",
+    "duration_sec": 0.7,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "thud"
+    ],
+    "source_url": "https://freesound.org/people/djouppi10/sounds/150491/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "thud",
+      "source_sha": "78610639f26cd75b32a3646c92fa2d265513d331b92d15adaf5a264978f6dc14",
+      "offset_sec": 4.2,
+      "rate": 0.62,
+      "samples": 33600,
+      "hp": 23,
+      "lp": 1200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 2686,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_jet_75725dd571": {
+    "cue_id": "v5_jet_75725dd571",
+    "cache_key": "75725dd5714cc077d9574bead052dd2019568112b7195528032895da400a36e0",
+    "sha256": "dc94f7e3d3d1bd1bbf2cc530d4dce1796e9df49b3e969f573eddda4cc95852a5",
+    "duration_sec": 1.4666666666666666,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "jet"
+    ],
+    "source_url": "https://freesound.org/people/C-V/sounds/704945/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "jet",
+      "source_sha": "64a21da6af4d2c6eac667e11c3727909e983976da26987aea10ec2c071481cd4",
+      "offset_sec": 102,
+      "rate": 1.75,
+      "samples": 70400,
+      "hp": 100,
+      "lp": 2100,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_snort_73eaacc8a5": {
+    "cue_id": "v5_snort_73eaacc8a5",
+    "cache_key": "73eaacc8a5cfd3c507cbca8ce889df410b82bcddb72b280175090f5fc4ea6827",
+    "sha256": "00ee26de5874d35ef68d1eaca5d3860e5b2e8797930e6b5092f861bcd8b26182",
+    "duration_sec": 0.76,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "snort"
+    ],
+    "source_url": "https://freesound.org/people/o_ciz/sounds/475483/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "snort",
+      "source_sha": "1f96ada2e56c7d1b0710199a7c2ce4637e3b95f19ea53493c9a0ec4267ded80c",
+      "offset_sec": 0,
+      "rate": 0.53,
+      "samples": 36480,
+      "hp": 35,
+      "lp": 3950,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1189,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_trumpet_a4fcd5cb37": {
+    "cue_id": "v5_trumpet_a4fcd5cb37",
+    "cache_key": "a4fcd5cb37d3058506271a9ecbe63d71c7ff846325f5b23139b5ab0e5f1245f1",
+    "sha256": "df8826ec166c25447d9a77c26a0f5f84f0902bbc872864c8c1a90decff8d960b",
+    "duration_sec": 2.94,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "trumpet"
+    ],
+    "source_url": "https://freesound.org/people/okaywhatever444/sounds/885934/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "trumpet",
+      "source_sha": "8262705e9fe92e846b64334121a7c10840d56f037da5d900e9a178383286c70c",
+      "offset_sec": 0.48,
+      "rate": 0.72,
+      "samples": 141120,
+      "hp": 35,
+      "lp": 4300,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 2213,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_snort_74d22cc865": {
+    "cue_id": "v5_snort_74d22cc865",
+    "cache_key": "74d22cc8650006eead6b1d6e1f2ca1856c15ffb04f0ca52a0587fd670276b5f8",
+    "sha256": "a60809e5989b97a91cd7cd91fa103f707e654f3864a98201e45c44bc3782a5f9",
+    "duration_sec": 0.95,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "snort"
+    ],
+    "source_url": "https://freesound.org/people/o_ciz/sounds/475483/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "snort",
+      "source_sha": "1f96ada2e56c7d1b0710199a7c2ce4637e3b95f19ea53493c9a0ec4267ded80c",
+      "offset_sec": 0,
+      "rate": 0.39,
+      "samples": 45600,
+      "hp": 35,
+      "lp": 2100,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1618,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_thud_d15708b3aa": {
+    "cue_id": "v5_thud_d15708b3aa",
+    "cache_key": "d15708b3aa73b53f9c6bcda5961545bb78b0f85025c337fbdf0a898e8ef7c201",
+    "sha256": "80c53e5d6e8f2dd9ca42d5bf0137c7eabcf1e700de2acd52f022e4b843f0e157",
+    "duration_sec": 0.36,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "thud"
+    ],
+    "source_url": "https://freesound.org/people/djouppi10/sounds/150491/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "thud",
+      "source_sha": "78610639f26cd75b32a3646c92fa2d265513d331b92d15adaf5a264978f6dc14",
+      "offset_sec": 10.59,
+      "rate": 0.87,
+      "samples": 17280,
+      "hp": 32,
+      "lp": 1200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1513,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_thud_4ebb061673": {
+    "cue_id": "v5_thud_4ebb061673",
+    "cache_key": "4ebb06167398d1e396b80c5533f0632a346426a7fb7104d83d5ae10544c63b69",
+    "sha256": "9cab4e2c1c0a32c679a6d26c8dd65e0097546990a0cae4c6d11d75a29f0bc82c",
+    "duration_sec": 0.36,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "thud"
+    ],
+    "source_url": "https://freesound.org/people/djouppi10/sounds/150491/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "thud",
+      "source_sha": "78610639f26cd75b32a3646c92fa2d265513d331b92d15adaf5a264978f6dc14",
+      "offset_sec": 18.97,
+      "rate": 0.79,
+      "samples": 17280,
+      "hp": 32,
+      "lp": 1200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1685,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_crush_234012cc1a": {
+    "cue_id": "v5_crush_234012cc1a",
+    "cache_key": "234012cc1ab05cee606861c787bc11d1fb0713c650a15aefe092b88322ebd912",
+    "sha256": "3e8b7639740eb8342aa04cb3b673b582432a3ecb00459c7477bfccc2ad1ca31a",
+    "duration_sec": 0.34,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "crush"
+    ],
+    "source_url": "https://freesound.org/people/241051/sounds/766324/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "crush",
+      "source_sha": "1b6841dacb03764b93d1fc4971c2ea256a094c355badb7ee16bb0f1b85ee0b76",
+      "offset_sec": 4.2,
+      "rate": 0.96,
+      "samples": 16320,
+      "hp": 35,
+      "lp": 5700,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 605,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_thud_ef40af94f5": {
+    "cue_id": "v5_thud_ef40af94f5",
+    "cache_key": "ef40af94f56f5218c05fff976b10dc4a84955fd1601359575b3b3057f5506fa2",
+    "sha256": "89af004c02467f806eea07e5e30da8da82f3ab486e7a82127030147f5764746c",
+    "duration_sec": 0.36,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "thud"
+    ],
+    "source_url": "https://freesound.org/people/djouppi10/sounds/150491/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "thud",
+      "source_sha": "78610639f26cd75b32a3646c92fa2d265513d331b92d15adaf5a264978f6dc14",
+      "offset_sec": 4.21,
+      "rate": 0.92,
+      "samples": 17280,
+      "hp": 32,
+      "lp": 1200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1292,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_thud_f3b98aebd1": {
+    "cue_id": "v5_thud_f3b98aebd1",
+    "cache_key": "f3b98aebd139436e545cd4745cbd586f5978034efdbfbd2dd247832197ce81df",
+    "sha256": "56f899e440dbcd8f8d2fff7e7c55d69a02501009df0e6180dd149861ce7e379e",
+    "duration_sec": 0.36,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "thud"
+    ],
+    "source_url": "https://freesound.org/people/djouppi10/sounds/150491/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "thud",
+      "source_sha": "78610639f26cd75b32a3646c92fa2d265513d331b92d15adaf5a264978f6dc14",
+      "offset_sec": 10.59,
+      "rate": 0.75,
+      "samples": 17280,
+      "hp": 32,
+      "lp": 1200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1752,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_crush_a3a6644656": {
+    "cue_id": "v5_crush_a3a6644656",
+    "cache_key": "a3a6644656fdd672abea56821fb9fbb62ef7e03bd66050a30a21cdeaeb0f960a",
+    "sha256": "c9ac2d4477bca4fbe960afcca24205ec2a645284639b8527a4ea18136e10a595",
+    "duration_sec": 0.34,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "crush"
+    ],
+    "source_url": "https://freesound.org/people/241051/sounds/766324/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "crush",
+      "source_sha": "1b6841dacb03764b93d1fc4971c2ea256a094c355badb7ee16bb0f1b85ee0b76",
+      "offset_sec": 2.37,
+      "rate": 0.9,
+      "samples": 16320,
+      "hp": 35,
+      "lp": 5700,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 3090,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_thud_869416946a": {
+    "cue_id": "v5_thud_869416946a",
+    "cache_key": "869416946a6852e7550d89923ca5265a4fac27c44eee3c60e590d1eff05fe2df",
+    "sha256": "f8e331674a324b7cae93acb230ecd2b831e9af0c9d7434cccfeccb105627fd52",
+    "duration_sec": 0.36,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "thud"
+    ],
+    "source_url": "https://freesound.org/people/djouppi10/sounds/150491/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "thud",
+      "source_sha": "78610639f26cd75b32a3646c92fa2d265513d331b92d15adaf5a264978f6dc14",
+      "offset_sec": 18.97,
+      "rate": 0.87,
+      "samples": 17280,
+      "hp": 32,
+      "lp": 1200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1531,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_thud_95e4113e3a": {
+    "cue_id": "v5_thud_95e4113e3a",
+    "cache_key": "95e4113e3af0601d07b25a7c0db521b31f44460b65c5ae87c84f6535cc5d9365",
+    "sha256": "f0f8c678e441224766f30439187dde99ecf7cb34f8ca4100f537a9683272167c",
+    "duration_sec": 0.36,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "thud"
+    ],
+    "source_url": "https://freesound.org/people/djouppi10/sounds/150491/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "thud",
+      "source_sha": "78610639f26cd75b32a3646c92fa2d265513d331b92d15adaf5a264978f6dc14",
+      "offset_sec": 4.21,
+      "rate": 0.79,
+      "samples": 17280,
+      "hp": 32,
+      "lp": 1200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1503,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_crush_b87c84158e": {
+    "cue_id": "v5_crush_b87c84158e",
+    "cache_key": "b87c84158ec77a76425ef96c8d169d4e10e7b0a6ac571af3072f2722a46d0b15",
+    "sha256": "ec3769549647a81e81d077956817fb8f053c0f9b3f06a8357ae5fdca907fbec2",
+    "duration_sec": 0.34,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "crush"
+    ],
+    "source_url": "https://freesound.org/people/241051/sounds/766324/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "crush",
+      "source_sha": "1b6841dacb03764b93d1fc4971c2ea256a094c355badb7ee16bb0f1b85ee0b76",
+      "offset_sec": 0.84,
+      "rate": 0.96,
+      "samples": 16320,
+      "hp": 35,
+      "lp": 5700,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1666,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_thud_471af02ec7": {
+    "cue_id": "v5_thud_471af02ec7",
+    "cache_key": "471af02ec7ec3ad0673dd60f4b2d916cd5d840c4d78ade6721269327dc550c3e",
+    "sha256": "420360c0390c1ca120ce961c625f570539f322b78d818bb2bdb1d865441fdc27",
+    "duration_sec": 0.36,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "thud"
+    ],
+    "source_url": "https://freesound.org/people/djouppi10/sounds/150491/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "thud",
+      "source_sha": "78610639f26cd75b32a3646c92fa2d265513d331b92d15adaf5a264978f6dc14",
+      "offset_sec": 10.59,
+      "rate": 0.92,
+      "samples": 17280,
+      "hp": 32,
+      "lp": 1200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1432,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_thud_3e9076a591": {
+    "cue_id": "v5_thud_3e9076a591",
+    "cache_key": "3e9076a59154766266b99ee49fffd1b050e5595c86c5ab15880f3276bae2271e",
+    "sha256": "f1954205356f47d8738712053a261eefdc636669c58722a6609dda9329267624",
+    "duration_sec": 0.36,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "thud"
+    ],
+    "source_url": "https://freesound.org/people/djouppi10/sounds/150491/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "thud",
+      "source_sha": "78610639f26cd75b32a3646c92fa2d265513d331b92d15adaf5a264978f6dc14",
+      "offset_sec": 18.97,
+      "rate": 0.75,
+      "samples": 17280,
+      "hp": 32,
+      "lp": 1200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1775,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_crush_edf78b36ac": {
+    "cue_id": "v5_crush_edf78b36ac",
+    "cache_key": "edf78b36aca1f4b2ba79bcaa2a84348e66bc4c5596d12d62eaeecda63b97c5c0",
+    "sha256": "216adb05cb2023949f4afed99565d023434fd25b552afc7bdc386c4eac34ac7d",
+    "duration_sec": 0.34,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "crush"
+    ],
+    "source_url": "https://freesound.org/people/241051/sounds/766324/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "crush",
+      "source_sha": "1b6841dacb03764b93d1fc4971c2ea256a094c355badb7ee16bb0f1b85ee0b76",
+      "offset_sec": 4.2,
+      "rate": 0.9,
+      "samples": 16320,
+      "hp": 35,
+      "lp": 5700,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 645,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_thud_10bdd30fbf": {
+    "cue_id": "v5_thud_10bdd30fbf",
+    "cache_key": "10bdd30fbfb7c05861d82ea1b5b605466dd613514bac1442f90db55b2d1288ab",
+    "sha256": "0daba6cb343f3cd8de47df0aa95aeedae9afd19b3dd259c8fb007f07612856b9",
+    "duration_sec": 0.36,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "thud"
+    ],
+    "source_url": "https://freesound.org/people/djouppi10/sounds/150491/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "thud",
+      "source_sha": "78610639f26cd75b32a3646c92fa2d265513d331b92d15adaf5a264978f6dc14",
+      "offset_sec": 4.21,
+      "rate": 0.87,
+      "samples": 17280,
+      "hp": 32,
+      "lp": 1200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1365,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_thud_c04c1d97e4": {
+    "cue_id": "v5_thud_c04c1d97e4",
+    "cache_key": "c04c1d97e4ed8a72fb32a0ffa2f2f3963586032ed3283f53d4d28983bdfa10f0",
+    "sha256": "1a76547f79cd49512c94c6ff45f5699caa3f96359707125826184f0467b7c2e2",
+    "duration_sec": 0.36,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "thud"
+    ],
+    "source_url": "https://freesound.org/people/djouppi10/sounds/150491/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "thud",
+      "source_sha": "78610639f26cd75b32a3646c92fa2d265513d331b92d15adaf5a264978f6dc14",
+      "offset_sec": 10.59,
+      "rate": 0.79,
+      "samples": 17280,
+      "hp": 32,
+      "lp": 1200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1664,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_crush_bdf5612b36": {
+    "cue_id": "v5_crush_bdf5612b36",
+    "cache_key": "bdf5612b368adfe6b76f714fee05aaecad12370b7abb21f70016215536d98039",
+    "sha256": "4653ee1758db4d5225ed1e46ca64c1faea9ef4234991fb616ccacd1e8b814b39",
+    "duration_sec": 0.34,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "crush"
+    ],
+    "source_url": "https://freesound.org/people/241051/sounds/766324/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "crush",
+      "source_sha": "1b6841dacb03764b93d1fc4971c2ea256a094c355badb7ee16bb0f1b85ee0b76",
+      "offset_sec": 2.37,
+      "rate": 0.96,
+      "samples": 16320,
+      "hp": 35,
+      "lp": 5700,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 2897,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_thud_cf2393f677": {
+    "cue_id": "v5_thud_cf2393f677",
+    "cache_key": "cf2393f67733a804461d03af926cf904e5aa46893693e868cf10f0ccd294eb0c",
+    "sha256": "1f466f60ee475b730ee4d24ebbfa9126a66f07c3b03d4640cc50e772eb6ce35a",
+    "duration_sec": 0.36,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "thud"
+    ],
+    "source_url": "https://freesound.org/people/djouppi10/sounds/150491/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "thud",
+      "source_sha": "78610639f26cd75b32a3646c92fa2d265513d331b92d15adaf5a264978f6dc14",
+      "offset_sec": 18.97,
+      "rate": 0.92,
+      "samples": 17280,
+      "hp": 32,
+      "lp": 1200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1448,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_thud_94285ec7a5": {
+    "cue_id": "v5_thud_94285ec7a5",
+    "cache_key": "94285ec7a5ecadf4e4129542fa7651a3d8554b06e33eaf1efed5216827688767",
+    "sha256": "b878e9ee04d324cb4856c2424df6d241a583a903456948e73e10d0bbd3811fa9",
+    "duration_sec": 0.36,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "thud"
+    ],
+    "source_url": "https://freesound.org/people/djouppi10/sounds/150491/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "thud",
+      "source_sha": "78610639f26cd75b32a3646c92fa2d265513d331b92d15adaf5a264978f6dc14",
+      "offset_sec": 4.21,
+      "rate": 0.75,
+      "samples": 17280,
+      "hp": 32,
+      "lp": 1200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1583,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_crush_c281ead33c": {
+    "cue_id": "v5_crush_c281ead33c",
+    "cache_key": "c281ead33c6cdfe011be374d5f50f038711cda587582eeb052ea2af14620c059",
+    "sha256": "6f5920d49bcb4a882233dd976b7088945baf508e91b3d95d49067d1cf82c1ce3",
+    "duration_sec": 0.34,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "crush"
+    ],
+    "source_url": "https://freesound.org/people/241051/sounds/766324/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "crush",
+      "source_sha": "1b6841dacb03764b93d1fc4971c2ea256a094c355badb7ee16bb0f1b85ee0b76",
+      "offset_sec": 0.84,
+      "rate": 0.9,
+      "samples": 16320,
+      "hp": 35,
+      "lp": 5700,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1777,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_7f69fa0457": {
+    "cue_id": "v5_gravel_7f69fa0457",
+    "cache_key": "7f69fa0457e6c74a0631622bf41d785c254b7f5506b4c863be219f3b5e010825",
+    "sha256": "ee7e6d4ac01025efdf89c96aa402df5336fa327ad84ccbde43a48bc85c6e5934",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 1.25,
+      "rate": 0.91,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 260,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_d0464d2ce4": {
+    "cue_id": "v5_gravel_d0464d2ce4",
+    "cache_key": "d0464d2ce473517d696e3ea6991743e33287b99c2ff30e50028d55f2ba93c9dc",
+    "sha256": "24dc2ef68a2693df93a3863cacdef9b75ed1045f2aa74a7e4dd09f8cd5d2bbeb",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 1.75,
+      "rate": 0.9650000000000001,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1420,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_37edacc957": {
+    "cue_id": "v5_gravel_37edacc957",
+    "cache_key": "37edacc957c799c06d6e8301d77801dcfec97b65c165abec3e4928694429b509",
+    "sha256": "22754d9911f233eed784cff439fc7a578dbd2a6df174a2a66252f4b62e2f0f6b",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 2.34,
+      "rate": 1.02,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1290,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_ea80750ba4": {
+    "cue_id": "v5_gravel_ea80750ba4",
+    "cache_key": "ea80750ba4ff79e091d73efc4994d2868cb7862586a71cdbe2b5409b272de255",
+    "sha256": "2fc656e238436edfd654f91ef5942e2a1919f8fa0a834ff57e3ccf7fcd4d6e86",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 8.64,
+      "rate": 1.075,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1943,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_4ac5a3e08e": {
+    "cue_id": "v5_gravel_4ac5a3e08e",
+    "cache_key": "4ac5a3e08e9f9e062354f0c6ae900972e8ea3daccf5edbbfe4419b9f10f9b70c",
+    "sha256": "368acc332670fc2b403c8923ab7f533c631134fa8909484eac0e5f57ab769691",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 13.03,
+      "rate": 1.1300000000000001,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 673,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_7df497dbae": {
+    "cue_id": "v5_gravel_7df497dbae",
+    "cache_key": "7df497dbaecf6a114e0e30103869086ca11363380c2d18c4527d9477e939f1db",
+    "sha256": "3af13ebf23b07ed80f0b76b40f5ed8e1bc6155a6f762f56e37132c0135a26686",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 20.48,
+      "rate": 0.91,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 435,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_a613e3b0b6": {
+    "cue_id": "v5_gravel_a613e3b0b6",
+    "cache_key": "a613e3b0b6ac2c3263045c65fc5cc28e37828f04a8afc73937d64076a8562f47",
+    "sha256": "8eef0bb067c7427158457333baf8e7f3c2172f259abc6c9bdea379424680e3d0",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 1.25,
+      "rate": 0.9650000000000001,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 245,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_81c930b81d": {
+    "cue_id": "v5_gravel_81c930b81d",
+    "cache_key": "81c930b81ded3dd0261794465caf273c71853185dc2dee175325f2a702bbb450",
+    "sha256": "2c61ab22fdfd05c7b4abe887cbe501ad82e5e1359f13e6eda70fb3b9e623a019",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 1.75,
+      "rate": 1.02,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1344,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_6a2613bda1": {
+    "cue_id": "v5_gravel_6a2613bda1",
+    "cache_key": "6a2613bda1d2706f39c4f00d623f73a17a3513276ab31ec10cad74c0c23223c2",
+    "sha256": "5f8f2edd69c8f282763bc82ca7dd14d232346321c1ed93ea0617d4bfb68f8524",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 2.34,
+      "rate": 1.075,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1224,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_5851d6c658": {
+    "cue_id": "v5_gravel_5851d6c658",
+    "cache_key": "5851d6c658e04aae4ed631edc56e2f7a26618326d4a267d017f7ee67eac75d19",
+    "sha256": "075bd5d0b8ef97bf18b774879d2f32cc73b7a3d1e73d31188bab404a0edfcd75",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 8.64,
+      "rate": 1.1300000000000001,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1847,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_ef03b0a693": {
+    "cue_id": "v5_gravel_ef03b0a693",
+    "cache_key": "ef03b0a693e6e78b06dbd4d602aaec7bb1b839fcd770815f48c9c5bdc154afb3",
+    "sha256": "1b3a420245f637c57c5624661f9c464c4ead1be2f37c258673a92c24c3c0ce0c",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 13.03,
+      "rate": 0.91,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 836,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_0dd51eca8e": {
+    "cue_id": "v5_gravel_0dd51eca8e",
+    "cache_key": "0dd51eca8e6f41942f31e1bdec10a3ba1fc1c0f72c666b8663014fece9f83d20",
+    "sha256": "4c9535c77301082442fd32bf5e4f3cd61aba09275d2a125f8a87afbdd638ba30",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 20.48,
+      "rate": 0.9650000000000001,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 410,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_021bed2bc7": {
+    "cue_id": "v5_gravel_021bed2bc7",
+    "cache_key": "021bed2bc7017f0bcf2d3ff0d0b06c506e0424ec1d39a6820a5144df542e7f41",
+    "sha256": "a2c6b62d68ddec07562f4fe7f037caae1296c3430621ef605e2ce5963790fc23",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 1.25,
+      "rate": 1.02,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 232,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_77434fc93b": {
+    "cue_id": "v5_gravel_77434fc93b",
+    "cache_key": "77434fc93bb4dbf9d6969ef79ef78ba6fcaf6aabe9413fe073de6827d309987a",
+    "sha256": "d3a5816c1e18f1927482fe9c76913cd00336a2e0f831dbf0e73ab6ac3f8dd936",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 1.75,
+      "rate": 1.075,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1275,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_ced90063d1": {
+    "cue_id": "v5_gravel_ced90063d1",
+    "cache_key": "ced90063d1797dec0544178d831a03007be4b43223f8922b2f98dfb583944b5e",
+    "sha256": "fa4093320a43ecf382a4fa2b0cdc5dfaccd4b4843389c0aa06aee5161c9e7b8f",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 2.34,
+      "rate": 1.1300000000000001,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1164,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_ff7552f24c": {
+    "cue_id": "v5_gravel_ff7552f24c",
+    "cache_key": "ff7552f24c75c6c342a0b0d9454449d2737ebd9a919d2a20ef4025c3acef1669",
+    "sha256": "24f94857acd5407e275bd77af0019a17b829b15a96feb96e2638149e46101fef",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 8.64,
+      "rate": 0.91,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 2327,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_11e302eccc": {
+    "cue_id": "v5_gravel_11e302eccc",
+    "cache_key": "11e302ecccad15064203781979cbcbb69c7b6457417cd62b56c0f1d2b1d4fd04",
+    "sha256": "8ba393f873cae4678c867a05cf990ed5b68c773e24b6c2196d65c202697ec49a",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 13.03,
+      "rate": 0.9650000000000001,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 788,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_2be7120476": {
+    "cue_id": "v5_gravel_2be7120476",
+    "cache_key": "2be7120476522b1d32f8bb6e806df890a266fd80eb597415de04abf10e3af84d",
+    "sha256": "76398ee1e506d26ded07096bdb3184a12b3ce6fbe42af782fce77fdc305c91e6",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 20.48,
+      "rate": 1.02,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 388,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_13e514aabe": {
+    "cue_id": "v5_gravel_13e514aabe",
+    "cache_key": "13e514aabe3ccc7ef432a46dbcf9d32121f9f6d1541f83cd21e5d48fa4e0eb6a",
+    "sha256": "e7461a8b7b73ab4dafeaad0e7c0992e0efab9891bb0629529f2bfa96e2f48931",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 1.25,
+      "rate": 1.075,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 220,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_612419d08f": {
+    "cue_id": "v5_gravel_612419d08f",
+    "cache_key": "612419d08f26c15d7032fcd5374d6671d1b79455a85535caee73beaad314fab2",
+    "sha256": "ff1487eb0b70493f14ec31337e3fa369ef582fb1bcc2df9db654336e6735c040",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 1.75,
+      "rate": 1.1300000000000001,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1213,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_ad656c3cdf": {
+    "cue_id": "v5_gravel_ad656c3cdf",
+    "cache_key": "ad656c3cdf185e0df994144305fdfcfa246d7035e1c8a2ae7dda9bb925b590d0",
+    "sha256": "f32ef6da7e1532a438ff9c0f47218de039a63aa3559535fab26c513c189480f2",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 2.34,
+      "rate": 0.91,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1445,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_5743f46920": {
+    "cue_id": "v5_gravel_5743f46920",
+    "cache_key": "5743f46920e571e4b9b71cc6e82e8670fbad25d4ee02e002eab66162063ecef0",
+    "sha256": "9c35a139ba5152c205fb7dea1bf16dac24aacf707f77b08092e92ea4b3644b82",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 8.64,
+      "rate": 0.9650000000000001,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 2194,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_3abc7c31c1": {
+    "cue_id": "v5_gravel_3abc7c31c1",
+    "cache_key": "3abc7c31c1050b447497c6c03b33476c68c3728e60dd0a4cc5ccf47731941944",
+    "sha256": "4cf55d7f64cda9fa6ff8ef2996203796f4c080cda2521b328d779d4fe08fd562",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 13.03,
+      "rate": 1.02,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 746,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_f3aa100304": {
+    "cue_id": "v5_gravel_f3aa100304",
+    "cache_key": "f3aa100304d6564409f47fbfff383ff380d7b7917b51714e1672d47db668d010",
+    "sha256": "bc6f84cdaadeaeb17608dfd09331e323e0319938a88b736ba5af339abeace114",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 20.48,
+      "rate": 1.075,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 368,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_3b217dac83": {
+    "cue_id": "v5_gravel_3b217dac83",
+    "cache_key": "3b217dac83adab6a64a1b28218914c5271e8201bc7ac6084455036273aa1c84c",
+    "sha256": "f39ca36c22c741c5f25949f7c54c7a2159fe60b25f44fcace83f5fdd630a4814",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 1.25,
+      "rate": 1.1300000000000001,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 210,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_66cc882613": {
+    "cue_id": "v5_gravel_66cc882613",
+    "cache_key": "66cc882613e367ca22ce824745938457d2c43f5b5a0a88cc7870df2e6ba0d802",
+    "sha256": "9e66e2e0707e089324e4e8635aa6a34c7c013b14aaa407dac87b5b865adcac20",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 1.75,
+      "rate": 0.91,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1506,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_c48bc3ef56": {
+    "cue_id": "v5_gravel_c48bc3ef56",
+    "cache_key": "c48bc3ef56512b99841829074ff775d08d147840e54d2ddc706f2793e6808d9c",
+    "sha256": "1ace3a92c4a53940861489fac3b79e94249fba6faa7f88b86e105be1f5a41318",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 2.34,
+      "rate": 0.9650000000000001,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1363,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_fd3ae5c51c": {
+    "cue_id": "v5_gravel_fd3ae5c51c",
+    "cache_key": "fd3ae5c51cd671008b830964d38ad5e07bb44f5d121b479b8f53f8378ccf4328",
+    "sha256": "d2ab9d4712298103603a72fe317adc3602d8044368bbcf71d1aab8be5291af21",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 8.64,
+      "rate": 1.02,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 2076,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_57388ebd0d": {
+    "cue_id": "v5_gravel_57388ebd0d",
+    "cache_key": "57388ebd0d84b024e776a622ac4ce19b298c28ff7536900706558f223303ba13",
+    "sha256": "588f8e7cfc4be007cd9fe1ade88ddc52328861fade6586f33e4207f0e84b6608",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 13.03,
+      "rate": 1.075,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 708,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_198591a467": {
+    "cue_id": "v5_gravel_198591a467",
+    "cache_key": "198591a4673f4f16e6ea7d015117284b6a7069feb5056b11fbbcc3f82d1b381b",
+    "sha256": "bc79d0484c262b79497189b5e85c8cbb28de7719985a572b54c92071bc6c1583",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 20.48,
+      "rate": 1.1300000000000001,
+      "samples": 11040,
+      "hp": 35,
+      "lp": 6800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 350,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_swish_06b6ccc9c1": {
+    "cue_id": "v5_swish_06b6ccc9c1",
+    "cache_key": "06b6ccc9c15365ac20bd2da23fcf079176b10cd0af6bf98f758ff478bf4d44ba",
+    "sha256": "dea9fcd308483a216676c75c6579b4e30869e8e7553b0d81eddfbeec9d8f4033",
+    "duration_sec": 0.46,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "swish"
+    ],
+    "source_url": "https://freesound.org/people/Evan_McLoud/sounds/850168/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "swish",
+      "source_sha": "ff39e96a42fa8a45c9242a9f74b7c57ff71754769cffadbf0fca4c2590d6db43",
+      "offset_sec": 0.02,
+      "rate": 0.42,
+      "samples": 22080,
+      "hp": 35,
+      "lp": 11000,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 2022,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_swish_c5813d86a0": {
+    "cue_id": "v5_swish_c5813d86a0",
+    "cache_key": "c5813d86a07e2c0d0115efa0aae30d3e5764e70b2e68ca79e8416b820daa21de",
+    "sha256": "87e08021ba0c47bfd3fbb18629e1e54ee814ef0d11ceadf2dea190cb1ac4a3f0",
+    "duration_sec": 0.43,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "swish"
+    ],
+    "source_url": "https://freesound.org/people/Evan_McLoud/sounds/850168/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "swish",
+      "source_sha": "ff39e96a42fa8a45c9242a9f74b7c57ff71754769cffadbf0fca4c2590d6db43",
+      "offset_sec": 0.02,
+      "rate": 0.91,
+      "samples": 20640,
+      "hp": 35,
+      "lp": 11000,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 935,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_grass_01939f8df4": {
+    "cue_id": "v5_grass_01939f8df4",
+    "cache_key": "01939f8df409f3ce4e69df11e00e813d4c45f0dc42b9a14097dea885f79aac10",
+    "sha256": "e255c7f683f7564ee51dd062cc07d3a3eb5b219c490a5be8f25ad58098ea87f7",
+    "duration_sec": 1.3,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "grass"
+    ],
+    "source_url": "https://freesound.org/people/mricken1/sounds/380941/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "grass",
+      "source_sha": "9f25136fc7b38f07327fce9e1421b365fcc7afeb321fd39825f8fcea10eb4428",
+      "offset_sec": 5,
+      "rate": 1.8,
+      "samples": 62400,
+      "hp": 1250,
+      "lp": 6500,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_gravel_d6dd8e0a2b": {
+    "cue_id": "v5_gravel_d6dd8e0a2b",
+    "cache_key": "d6dd8e0a2bef23786d78eec263cf4b34aa119113f92078394815ac5e4508f8b1",
+    "sha256": "a603b562716534f42171510102a6e324f00fc6218c398be6fb582cc041245e27",
+    "duration_sec": 0.45,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "gravel"
+    ],
+    "source_url": "https://freesound.org/people/simonjeffery13/sounds/750797/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "gravel",
+      "source_sha": "b12f009854442043f86c076a4beea2beb20138f3b31b4de469c7e94cc510aee9",
+      "offset_sec": 13.03,
+      "rate": 0.69,
+      "samples": 21600,
+      "hp": 35,
+      "lp": 11000,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1101,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_thud_031311e661": {
+    "cue_id": "v5_thud_031311e661",
+    "cache_key": "031311e661a605073b863b5a3b5ff702576ebe009d259351d6346e1d80035f71",
+    "sha256": "0e8b10774de480fe4f5dbb0edf8a8ec573d1d0cb1a7a108c2bed2a79b5f6d3f4",
+    "duration_sec": 0.24,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "thud"
+    ],
+    "source_url": "https://freesound.org/people/djouppi10/sounds/150491/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "thud",
+      "source_sha": "78610639f26cd75b32a3646c92fa2d265513d331b92d15adaf5a264978f6dc14",
+      "offset_sec": 10.59,
+      "rate": 1.21,
+      "samples": 11520,
+      "hp": 35,
+      "lp": 1900,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1088,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_vent_ed22a3fc2c": {
+    "cue_id": "v5_vent_ed22a3fc2c",
+    "cache_key": "ed22a3fc2cc12b84c9e07cb172869bbf49188e3aa61ff9d0a6b5e2c8ebff13be",
+    "sha256": "f7a317e846ea6647fb34be621f7f2160f410dfe92c9990e84a0e04b70e89c9bc",
+    "duration_sec": 2.8666666666666667,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "vent"
+    ],
+    "source_url": "https://freesound.org/people/TRP/sounds/574558/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "vent",
+      "source_sha": "3b2668e69b339c58b1c35a216de792d540ea9395019cf68f4dffea6308cfbb9a",
+      "offset_sec": 53,
+      "rate": 1.2,
+      "samples": 137600,
+      "hp": 55,
+      "lp": 670,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_surf_75386dac4c": {
+    "cue_id": "v5_surf_75386dac4c",
+    "cache_key": "75386dac4c9ecf32a7a5d537124409ac8ff313dc814160e2b9966ea367799846",
+    "sha256": "9be2a0047a825c3c4cf71850f5b2393dd24ead43c703707529adaa98b31ebd5f",
+    "duration_sec": 7.633333333333334,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "surf"
+    ],
+    "source_url": "https://freesound.org/people/SamsterBirdies/sounds/578524/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "surf",
+      "source_sha": "82b3ef3aa5bc80857743b36de3e391149d39014aaf9096db8f5b44e63574a5b8",
+      "offset_sec": 8,
+      "rate": 0.88,
+      "samples": 366400,
+      "hp": 90,
+      "lp": 6200,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_surf_d8fbfd3578": {
+    "cue_id": "v5_surf_d8fbfd3578",
+    "cache_key": "d8fbfd357879bd8a9a999e200e90454a2846b9bc34d43d766ef0878218638393",
+    "sha256": "5c117ed3e01590e464ea22785ecfc843e2b0cb84ea488242fd8dc0ccd116336b",
+    "duration_sec": 14.1,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "surf"
+    ],
+    "source_url": "https://freesound.org/people/SamsterBirdies/sounds/578524/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "surf",
+      "source_sha": "82b3ef3aa5bc80857743b36de3e391149d39014aaf9096db8f5b44e63574a5b8",
+      "offset_sec": 12,
+      "rate": 0.86,
+      "samples": 676800,
+      "hp": 155,
+      "lp": 1220,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_room_7f7ac0c573": {
+    "cue_id": "v5_room_7f7ac0c573",
+    "cache_key": "7f7ac0c573b1fcedaea9a65241ab0f585ae2c58b4b5d037cfc241cc3c337af4f",
+    "sha256": "89642961ddba9680f6b0842cadbc89c53ec51c99a52a40b30656dcb2fe8b4bea",
+    "duration_sec": 16.566666666666666,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "room"
+    ],
+    "source_url": "https://freesound.org/people/callmethefoo/sounds/744447/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "room",
+      "source_sha": "a1ce2f750f543a103a24cdcac0fa814676f0892f7cb8b4ca0b10ab9d2dac2690",
+      "offset_sec": 17,
+      "rate": 1,
+      "samples": 795200,
+      "hp": 75,
+      "lp": 6800,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_graphite_aa8fad5ab1": {
+    "cue_id": "v5_graphite_aa8fad5ab1",
+    "cache_key": "aa8fad5ab128c0de67c2456b1a4165aff02bf6775b7ac2a8b9ae59e01a921764",
+    "sha256": "bfded025d37e82743ca5814c12462c8b5bd1c8fd97a5296bab1fe72fe2fa8498",
+    "duration_sec": 0.9333333333333333,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "graphite"
+    ],
+    "source_url": "https://freesound.org/people/GeorgeHopkins/sounds/650994/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "graphite",
+      "source_sha": "c9053225e0e88b6fdf85bd16b8e338c79bb191b43b26f0f55cf2934c6371ccca",
+      "offset_sec": 0.17,
+      "rate": 0.74,
+      "samples": 44800,
+      "hp": 300,
+      "lp": 4250,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_ruler_282fb65d86": {
+    "cue_id": "v5_ruler_282fb65d86",
+    "cache_key": "282fb65d86406127d5843bd1139043a5a07142a43ba0e0060724cf1dacf9155e",
+    "sha256": "b13e865a5bf6f454d0746ff07f59960dbd33548953b4ae6544108f040529af65",
+    "duration_sec": 0.36,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "ruler"
+    ],
+    "source_url": "https://freesound.org/people/jaeger2801/sounds/559293/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "ruler",
+      "source_sha": "dce63308aa7ce18158071f4c1c01660c04c330e779964f302d3f4798ed4526db",
+      "offset_sec": 0.09,
+      "rate": 1.0,
+      "samples": 17280,
+      "hp": 35,
+      "lp": 5300,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 593,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_graphite_f2d7c834be": {
+    "cue_id": "v5_graphite_f2d7c834be",
+    "cache_key": "f2d7c834be7c0b8e97a69d7289caf1920621bf5574defb3662b0cf9828208598",
+    "sha256": "eb851e683203355c2e5beb625e080936f01578b1dc0553875239d59f77db84e4",
+    "duration_sec": 1.6333333333333333,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "graphite"
+    ],
+    "source_url": "https://freesound.org/people/GeorgeHopkins/sounds/650994/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "graphite",
+      "source_sha": "c9053225e0e88b6fdf85bd16b8e338c79bb191b43b26f0f55cf2934c6371ccca",
+      "offset_sec": 0.17,
+      "rate": 0.74,
+      "samples": 78400,
+      "hp": 300,
+      "lp": 4250,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_ruler_d2f7249489": {
+    "cue_id": "v5_ruler_d2f7249489",
+    "cache_key": "d2f724948923a166ee5ec0e14fa2057a4d672747fa1948fbcc4d5b1202822c3c",
+    "sha256": "ac058cb5f0dda14c06f81319d99fb8bbc706ffa23e99217ffe26088ee4004130",
+    "duration_sec": 0.36,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "ruler"
+    ],
+    "source_url": "https://freesound.org/people/jaeger2801/sounds/559293/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "ruler",
+      "source_sha": "dce63308aa7ce18158071f4c1c01660c04c330e779964f302d3f4798ed4526db",
+      "offset_sec": 0.09,
+      "rate": 1.15,
+      "samples": 17280,
+      "hp": 35,
+      "lp": 5300,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 516,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_graphite_3407292392": {
+    "cue_id": "v5_graphite_3407292392",
+    "cache_key": "3407292392693eebc8bb595daafd0e8ea44367957c3c4d4e7f4ce2ff5e3e023d",
+    "sha256": "25dae922a5e8d2d69454825fad1260357ee20068dfd434149e46aec39aea5a47",
+    "duration_sec": 1.2666666666666666,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "graphite"
+    ],
+    "source_url": "https://freesound.org/people/GeorgeHopkins/sounds/650994/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "graphite",
+      "source_sha": "c9053225e0e88b6fdf85bd16b8e338c79bb191b43b26f0f55cf2934c6371ccca",
+      "offset_sec": 0.4,
+      "rate": 0.84,
+      "samples": 60800,
+      "hp": 190,
+      "lp": 10500,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_switch_de265e12a0": {
+    "cue_id": "v5_switch_de265e12a0",
+    "cache_key": "de265e12a000c0864f3959c8cb312926f38c8d89eeeea1678375b864d3ab36c3",
+    "sha256": "fc80da2a0ed2c9011ba2e9451c26c74751a44a010a4acd36fc9385dc6149d763",
+    "duration_sec": 0.12,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "switch"
+    ],
+    "source_url": "https://freesound.org/people/Ralph0o7/sounds/690300/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "switch",
+      "source_sha": "ed7ce7135280ef25c285a68c802905941eeb94d20cf8c625d5da3e28233091ad",
+      "offset_sec": 0,
+      "rate": 0.87,
+      "samples": 5760,
+      "hp": 35,
+      "lp": 4500,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 116,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_metal_b1b1c15695": {
+    "cue_id": "v5_metal_b1b1c15695",
+    "cache_key": "b1b1c156955cad9111a938c9fb55f32ae2bddeefd1efe267bbdf2e595975036b",
+    "sha256": "113b30bbe23ec005dd888a90b9e38deac909270c54d011b911060a60d6539d56",
+    "duration_sec": 1.2,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "metal"
+    ],
+    "source_url": "https://freesound.org/people/wilhellboy/sounds/351372/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "metal",
+      "source_sha": "bf05a1d7b5f436595e1858c51f4e51a2d1e78951d0f06c2ca5f4b7741a54b24d",
+      "offset_sec": 0.1,
+      "rate": 0.49,
+      "samples": 57600,
+      "hp": 35,
+      "lp": 4800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1639,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_jet_5a9bfcb383": {
+    "cue_id": "v5_jet_5a9bfcb383",
+    "cache_key": "5a9bfcb383da51030f3d180e13477fab235035e996d36001c499d7e0d19ec0e2",
+    "sha256": "fd2d11b278a8000517c560c7ce13b45c1959796480a53ebe8caea5ac46443733",
+    "duration_sec": 2.1666666666666665,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "jet"
+    ],
+    "source_url": "https://freesound.org/people/C-V/sounds/704945/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "jet",
+      "source_sha": "64a21da6af4d2c6eac667e11c3727909e983976da26987aea10ec2c071481cd4",
+      "offset_sec": 18,
+      "rate": 0.76,
+      "samples": 104000,
+      "hp": 120,
+      "lp": 3100,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_metal_e346c4055e": {
+    "cue_id": "v5_metal_e346c4055e",
+    "cache_key": "e346c4055e4464f4187257234e85424099583a437fc68d6103b27c0dc362bb1f",
+    "sha256": "970136afec17c2aa6a31dcf331bc10e7171839d43c77127eb48543201305590f",
+    "duration_sec": 1.26,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "metal"
+    ],
+    "source_url": "https://freesound.org/people/wilhellboy/sounds/351372/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "metal",
+      "source_sha": "bf05a1d7b5f436595e1858c51f4e51a2d1e78951d0f06c2ca5f4b7741a54b24d",
+      "offset_sec": 0.11,
+      "rate": 0.32,
+      "samples": 60480,
+      "hp": 35,
+      "lp": 2800,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1010,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_beep_69e7dbcb3d": {
+    "cue_id": "v5_beep_69e7dbcb3d",
+    "cache_key": "69e7dbcb3ddb284bf41b4e0354429a7f08baf68e5838b2f18be78c1abaafa58a",
+    "sha256": "d4c48f1d58f02afb542f2d27e9eafb5b50e313bf4ca13f3809dbf11c8e8180fa",
+    "duration_sec": 0.24,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "beep"
+    ],
+    "source_url": "https://freesound.org/people/IndigoRay/sounds/339133/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "beep",
+      "source_sha": "48d9ead11fccf06f9d0daf3e7e159c0bee9a57111f39d26d468611693a598293",
+      "offset_sec": 0,
+      "rate": 0.86,
+      "samples": 11520,
+      "hp": 350,
+      "lp": 6200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 15,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_metal_0d52dcf6d0": {
+    "cue_id": "v5_metal_0d52dcf6d0",
+    "cache_key": "0d52dcf6d0f24a27a0ba1bc19c161ed88de7b400a874bfadafef37cbd9d4d6b5",
+    "sha256": "f5596e91dc8abb6d7fc43790308c013a25b69cf1613187e0f8f91b838a5a3c5a",
+    "duration_sec": 0.82,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "metal"
+    ],
+    "source_url": "https://freesound.org/people/wilhellboy/sounds/351372/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "metal",
+      "source_sha": "bf05a1d7b5f436595e1858c51f4e51a2d1e78951d0f06c2ca5f4b7741a54b24d",
+      "offset_sec": 0.1,
+      "rate": 0.39,
+      "samples": 39360,
+      "hp": 35,
+      "lp": 2900,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 2060,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_metal_e2ed6fff40": {
+    "cue_id": "v5_metal_e2ed6fff40",
+    "cache_key": "e2ed6fff40dc5350d0b067a97611f58ad7842f5f62bf7518526108aa2d3af54c",
+    "sha256": "476303e37c58f408911f32bc4794a40a75eef91b7919a44e9db42701a7c3d8cb",
+    "duration_sec": 0.82,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "metal"
+    ],
+    "source_url": "https://freesound.org/people/wilhellboy/sounds/351372/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "metal",
+      "source_sha": "bf05a1d7b5f436595e1858c51f4e51a2d1e78951d0f06c2ca5f4b7741a54b24d",
+      "offset_sec": 0.1,
+      "rate": 0.33,
+      "samples": 39360,
+      "hp": 35,
+      "lp": 2900,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 2434,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_metal_0cb2d4be74": {
+    "cue_id": "v5_metal_0cb2d4be74",
+    "cache_key": "0cb2d4be74845daec85965ed8276e673a1732ba0ec3709b96e93abbc98c1d76a",
+    "sha256": "1d16cb21e1fcbfd590fdfa80e06928e7448f4badb06d26fbedd187d528e71c27",
+    "duration_sec": 0.82,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "metal"
+    ],
+    "source_url": "https://freesound.org/people/wilhellboy/sounds/351372/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "metal",
+      "source_sha": "bf05a1d7b5f436595e1858c51f4e51a2d1e78951d0f06c2ca5f4b7741a54b24d",
+      "offset_sec": 0.1,
+      "rate": 0.48,
+      "samples": 39360,
+      "hp": 35,
+      "lp": 2900,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1674,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_hose_e43ade244e": {
+    "cue_id": "v5_hose_e43ade244e",
+    "cache_key": "e43ade244e3817a7925a904980ce60139d2dd9233faa477d1c22b891d41b0059",
+    "sha256": "f888ec51d063fb464f2ea69dce7b9fcdd28cbc652742f7a66412a0afd7e435c6",
+    "duration_sec": 2.8333333333333335,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "hose"
+    ],
+    "source_url": "https://freesound.org/people/craigsmith/sounds/675571/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "hose",
+      "source_sha": "12f7be36fb945b0401a300e8d00c49f264308921df6fc9d686e0ad73230eed27",
+      "offset_sec": 0.48,
+      "rate": 0.9,
+      "samples": 136000,
+      "hp": 95,
+      "lp": 6700,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_cascade_c4624f6690": {
+    "cue_id": "v5_cascade_c4624f6690",
+    "cache_key": "c4624f66903e362de9fa82d307696eedbe06d237519388aedc73291083630fc7",
+    "sha256": "a0c532b17c4e70c0427366cdf1d227f1374072f782a4612bf6da13f0aa0bf83b",
+    "duration_sec": 2.566666666666667,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "cascade"
+    ],
+    "source_url": "https://freesound.org/people/Yoyodaman234/sounds/348821/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "cascade",
+      "source_sha": "9ef3a984dc548cd34a92f7bf0211a6897f355f0d71d8c6308029f65211e47c94",
+      "offset_sec": 2,
+      "rate": 0.65,
+      "samples": 123200,
+      "hp": 70,
+      "lp": 2800,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_steam_2717ee7b32": {
+    "cue_id": "v5_steam_2717ee7b32",
+    "cache_key": "2717ee7b32212e3ec4846b244f10db32f323464889a75cc2e0eb72b66f21b54c",
+    "sha256": "899784a3b88593861f0d302ac8545ebb4fe08016e91b6ff76e898327ab03b906",
+    "duration_sec": 5.166666666666667,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "steam"
+    ],
+    "source_url": "https://freesound.org/people/craigsmith/sounds/438640/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "steam",
+      "source_sha": "20ace462df5eb6db3f65536ba2a4fb35a30a371d04218097c0f109e7921acdec",
+      "offset_sec": 21.46,
+      "rate": 0.89,
+      "samples": 248000,
+      "hp": 1000,
+      "lp": 9700,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_thud_2bb50e879c": {
+    "cue_id": "v5_thud_2bb50e879c",
+    "cache_key": "2bb50e879cb1c0f2d394cbba5b1683361827e018428d5f6c839fd23dddd950d3",
+    "sha256": "afe803ab6f5f7564976e09ee4681e60a31b943a14850d9efa089e729ddc02d1b",
+    "duration_sec": 0.64,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "thud"
+    ],
+    "source_url": "https://freesound.org/people/djouppi10/sounds/150491/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "thud",
+      "source_sha": "78610639f26cd75b32a3646c92fa2d265513d331b92d15adaf5a264978f6dc14",
+      "offset_sec": 18.96,
+      "rate": 0.53,
+      "samples": 30720,
+      "hp": 27,
+      "lp": 2200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 3407,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_crackle_21c25e0e54": {
+    "cue_id": "v5_crackle_21c25e0e54",
+    "cache_key": "21c25e0e542f9bc4d2f8373cdd44c6362b8c1c044981c9b0464223a841f98fda",
+    "sha256": "d65dd88477a791030ff62411af10be2ad512cf43f590c6ca62b7cec75e32650e",
+    "duration_sec": 3.58,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "crackle"
+    ],
+    "source_url": "https://freesound.org/people/reg7783/sounds/730041/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "crackle",
+      "source_sha": "a916073681e29c84fbd7c08a5938aa784b7183dc21dc02a7e4c81fce5f3ef5c2",
+      "offset_sec": 4.12,
+      "rate": 0.69,
+      "samples": 171840,
+      "hp": 70,
+      "lp": 8300,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 16,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_launch_ad9fd892f0": {
+    "cue_id": "v5_launch_ad9fd892f0",
+    "cache_key": "ad9fd892f04ae1cacd4e6d82f770e3add5637c0a3e8fcf2f289df7dde3475330",
+    "sha256": "60fc6a7670567691019fb178bf51bffc5a2a8faf096ba172fc1771e78b7d0c40",
+    "duration_sec": 4.0,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "launch"
+    ],
+    "source_url": "https://freesound.org/people/felix.blume/sounds/613855/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "launch",
+      "source_sha": "d673a72d7c4000567682d269672bacf85fb2715a0121beb43ccc027b971f99cc",
+      "offset_sec": 25,
+      "rate": 1.6,
+      "samples": 192000,
+      "hp": 24,
+      "lp": 480,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_jet_53b046f4e2": {
+    "cue_id": "v5_jet_53b046f4e2",
+    "cache_key": "53b046f4e21ed117b36b33c83261173af69af06b167823d8dfcfe1013b0a15c2",
+    "sha256": "89170e9a8f250f74a10f6903d0c7a28d500cf92fc4d464072f12157de55dd24e",
+    "duration_sec": 3.7333333333333334,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "jet"
+    ],
+    "source_url": "https://freesound.org/people/C-V/sounds/704945/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "jet",
+      "source_sha": "64a21da6af4d2c6eac667e11c3727909e983976da26987aea10ec2c071481cd4",
+      "offset_sec": 31,
+      "rate": 0.68,
+      "samples": 179200,
+      "hp": 70,
+      "lp": 4600,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_cascade_8907dde07b": {
+    "cue_id": "v5_cascade_8907dde07b",
+    "cache_key": "8907dde07bad793a2e774284eb6ee73c63441bdc988cb17c9371cce4783e4fd2",
+    "sha256": "eb17a36a33500e84e7cbd040445eac28605970da2c509e3049ad756041b1417e",
+    "duration_sec": 0.8333333333333334,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "cascade"
+    ],
+    "source_url": "https://freesound.org/people/Yoyodaman234/sounds/348821/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "cascade",
+      "source_sha": "9ef3a984dc548cd34a92f7bf0211a6897f355f0d71d8c6308029f65211e47c94",
+      "offset_sec": 4,
+      "rate": 0.47,
+      "samples": 40000,
+      "hp": 90,
+      "lp": 5600,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_mask_251419ce74": {
+    "cue_id": "v5_mask_251419ce74",
+    "cache_key": "251419ce74770d95cc36c305281f977e79e6adefd04e826a1a234ad0a2d57c6f",
+    "sha256": "3088903986feb2cf1a6a6ba9933241e4888941840177221a09770646738f61f8",
+    "duration_sec": 14.3,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "mask"
+    ],
+    "source_url": "https://freesound.org/people/Mediasaur/sounds/788056/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "mask",
+      "source_sha": "34454bc6037a6b542a4c5b305a67abaa25a7e219c4e8b31310570b5b50c17456",
+      "offset_sec": 0.2,
+      "rate": 1,
+      "samples": 686400,
+      "hp": 180,
+      "lp": 2100,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_vent_53278ceccf": {
+    "cue_id": "v5_vent_53278ceccf",
+    "cache_key": "53278ceccf8875f0c23223b15dc78a8954984781f0f8cca9d350bced7dbea0ed",
+    "sha256": "ae2f109b7217118a5e96a6a193c3a3755aa9d373788d4d376cf375d6881e46a6",
+    "duration_sec": 15.833333333333334,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "vent"
+    ],
+    "source_url": "https://freesound.org/people/TRP/sounds/574558/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "vent",
+      "source_sha": "3b2668e69b339c58b1c35a216de792d540ea9395019cf68f4dffea6308cfbb9a",
+      "offset_sec": 24,
+      "rate": 1.5,
+      "samples": 760000,
+      "hp": 100,
+      "lp": 880,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_thud_5a2e4d3880": {
+    "cue_id": "v5_thud_5a2e4d3880",
+    "cache_key": "5a2e4d3880809a29c94487e964077f1a1ee73785f46e4b98080d1a9fd433fed1",
+    "sha256": "10ab9084ef0196a08149ace4f3d9409b224c2b0e3f5ce742628aac7b52ce186d",
+    "duration_sec": 0.42,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "thud"
+    ],
+    "source_url": "https://freesound.org/people/djouppi10/sounds/150491/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "thud",
+      "source_sha": "78610639f26cd75b32a3646c92fa2d265513d331b92d15adaf5a264978f6dc14",
+      "offset_sec": 10.59,
+      "rate": 0.81,
+      "samples": 20160,
+      "hp": 39,
+      "lp": 155,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1665,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_beep_2aee6f7da8": {
+    "cue_id": "v5_beep_2aee6f7da8",
+    "cache_key": "2aee6f7da82e6352cf13f19a216463c26b7ed09dc98ecac1df8c228b1cc96bfb",
+    "sha256": "5a0e9e03afcefaa1f2fc1aad74179f93b4a1aca2c6e7a3194d6b88c356d7fa0d",
+    "duration_sec": 0.15,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "beep"
+    ],
+    "source_url": "https://freesound.org/people/IndigoRay/sounds/339133/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "beep",
+      "source_sha": "48d9ead11fccf06f9d0daf3e7e159c0bee9a57111f39d26d468611693a598293",
+      "offset_sec": 0,
+      "rate": 1.36,
+      "samples": 7200,
+      "hp": 390,
+      "lp": 3200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 10,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_radio_4c4dab3b06": {
+    "cue_id": "v5_radio_4c4dab3b06",
+    "cache_key": "4c4dab3b06295839a108a35ca247e79fa2fa3ad8d57d880814244774f73749fe",
+    "sha256": "b6b09c46d4e4126ba9786950f94abd3bba46eace3c9675f0fdd3e0b541322b2f",
+    "duration_sec": 0.35,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "radio"
+    ],
+    "source_url": "https://freesound.org/people/ReadeOnly/sounds/47646/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "radio",
+      "source_sha": "1a8b6460679513f84c4acbebfdcf9d5e4a5e330addd976d13008e2bc13b49eed",
+      "offset_sec": 0,
+      "rate": 0.94,
+      "samples": 16800,
+      "hp": 520,
+      "lp": 3100,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 7,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_room_aa15376e5d": {
+    "cue_id": "v5_room_aa15376e5d",
+    "cache_key": "aa15376e5d7b8b2d5ac3dd3fae929807b958ffe8784ed4fc9f1cded9de0f1473",
+    "sha256": "60eca741484101db8410b741912d29ac70ebbb350c0c9748d43a1779617308ce",
+    "duration_sec": 3.8333333333333335,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "room"
+    ],
+    "source_url": "https://freesound.org/people/callmethefoo/sounds/744447/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "room",
+      "source_sha": "a1ce2f750f543a103a24cdcac0fa814676f0892f7cb8b4ca0b10ab9d2dac2690",
+      "offset_sec": 42,
+      "rate": 1.3,
+      "samples": 184000,
+      "hp": 90,
+      "lp": 2500,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_switch_62ccb8a234": {
+    "cue_id": "v5_switch_62ccb8a234",
+    "cache_key": "62ccb8a23409bfa3c54be9784e187d090b525c15d4e65fea0ec23aa440f17a7f",
+    "sha256": "6c572868707bc2d60607104a7eb90ba055136ce5d27bc3af2c978ead345a3032",
+    "duration_sec": 0.17,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "switch"
+    ],
+    "source_url": "https://freesound.org/people/Ralph0o7/sounds/690300/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "switch",
+      "source_sha": "ed7ce7135280ef25c285a68c802905941eeb94d20cf8c625d5da3e28233091ad",
+      "offset_sec": 0,
+      "rate": 0.87,
+      "samples": 8160,
+      "hp": 35,
+      "lp": 11000,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 116,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_beep_14f9a49d90": {
+    "cue_id": "v5_beep_14f9a49d90",
+    "cache_key": "14f9a49d90031c150cf85b728a1c5a615fb2e3b043b86f052e95d10e360cc1d5",
+    "sha256": "2fc5ec6fee3f49d9cf19b280246ba23544b5df37a64be5b7aa0060a396ef96da",
+    "duration_sec": 0.16,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "beep"
+    ],
+    "source_url": "https://freesound.org/people/IndigoRay/sounds/339133/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "beep",
+      "source_sha": "48d9ead11fccf06f9d0daf3e7e159c0bee9a57111f39d26d468611693a598293",
+      "offset_sec": 0,
+      "rate": 1.1,
+      "samples": 7680,
+      "hp": 35,
+      "lp": 11000,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 11,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_switch_03152f3255": {
+    "cue_id": "v5_switch_03152f3255",
+    "cache_key": "03152f3255f0132911ba8d7af8939f7057164746cc34429bdc24fe558f0446c9",
+    "sha256": "bd75d42f4c1b7e3b115a5257e0c7a57826a3897d7ea622b4fa6945c5c4bc7b8c",
+    "duration_sec": 0.14,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "switch"
+    ],
+    "source_url": "https://freesound.org/people/Ralph0o7/sounds/690300/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "switch",
+      "source_sha": "ed7ce7135280ef25c285a68c802905941eeb94d20cf8c625d5da3e28233091ad",
+      "offset_sec": 0,
+      "rate": 1.23,
+      "samples": 6720,
+      "hp": 35,
+      "lp": 11000,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 82,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_jet_dcc684b754": {
+    "cue_id": "v5_jet_dcc684b754",
+    "cache_key": "dcc684b7549eda4e798b817aef36df5b902509c820459782e81b351cb8bba2b6",
+    "sha256": "460453c7b770c0632a146c73fbeac913229948584ab8379ca1adc1e22365c75a",
+    "duration_sec": 9.133333333333333,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "jet"
+    ],
+    "source_url": "https://freesound.org/people/C-V/sounds/704945/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "jet",
+      "source_sha": "64a21da6af4d2c6eac667e11c3727909e983976da26987aea10ec2c071481cd4",
+      "offset_sec": 94,
+      "rate": 0.93,
+      "samples": 438400,
+      "hp": 100,
+      "lp": 4450,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_jet_af2385b8c5": {
+    "cue_id": "v5_jet_af2385b8c5",
+    "cache_key": "af2385b8c5793d18b0b5b8881a3260b3fd9e34f9b3eed6556b63e1b88db71cc8",
+    "sha256": "b7d3eed1bcc794de57ab7f370897349026f5ab80d0179c272dc79745a1aec0c3",
+    "duration_sec": 10.966666666666667,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "jet"
+    ],
+    "source_url": "https://freesound.org/people/C-V/sounds/704945/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "jet",
+      "source_sha": "64a21da6af4d2c6eac667e11c3727909e983976da26987aea10ec2c071481cd4",
+      "offset_sec": 99,
+      "rate": 0.82,
+      "samples": 526400,
+      "hp": 165,
+      "lp": 1900,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_vent_832f029862": {
+    "cue_id": "v5_vent_832f029862",
+    "cache_key": "832f0298629c507625502cef043d52a82a690df76f0b8bd5492fdc8e0735ea27",
+    "sha256": "0fa79b1b399f25926a50fcee82e6fe41bd9462a53b4363bc078cd95de68f1b40",
+    "duration_sec": 12.533333333333333,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "vent"
+    ],
+    "source_url": "https://freesound.org/people/TRP/sounds/574558/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "vent",
+      "source_sha": "3b2668e69b339c58b1c35a216de792d540ea9395019cf68f4dffea6308cfbb9a",
+      "offset_sec": 44,
+      "rate": 0.92,
+      "samples": 601600,
+      "hp": 36,
+      "lp": 420,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_vent_77edc52b27": {
+    "cue_id": "v5_vent_77edc52b27",
+    "cache_key": "77edc52b2743565e6115c982e82353aef0ea733d39935cf9b91d2de2929434f0",
+    "sha256": "4f464a902ab9845b320ac87656e7c4e17e891ff0fac9eb9760b23bcbf71f852e",
+    "duration_sec": 3.4,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "vent"
+    ],
+    "source_url": "https://freesound.org/people/TRP/sounds/574558/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "vent",
+      "source_sha": "3b2668e69b339c58b1c35a216de792d540ea9395019cf68f4dffea6308cfbb9a",
+      "offset_sec": 16,
+      "rate": 0.83,
+      "samples": 163200,
+      "hp": 40,
+      "lp": 170,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_swish_2f827d7074": {
+    "cue_id": "v5_swish_2f827d7074",
+    "cache_key": "2f827d707432fd7487d0f1efd1eb71ff75d87c7f5980bb4a7f61c0de5b11f135",
+    "sha256": "55b31bbd4d12c811cdd53758365cb044aebbbd4380a6e197ab7348ab47e84913",
+    "duration_sec": 0.43,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "swish"
+    ],
+    "source_url": "https://freesound.org/people/Evan_McLoud/sounds/850168/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "swish",
+      "source_sha": "ff39e96a42fa8a45c9242a9f74b7c57ff71754769cffadbf0fca4c2590d6db43",
+      "offset_sec": 0.02,
+      "rate": 0.81,
+      "samples": 20640,
+      "hp": 35,
+      "lp": 11000,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1050,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_vent_21f0f4d43f": {
+    "cue_id": "v5_vent_21f0f4d43f",
+    "cache_key": "21f0f4d43f53691686719947ecb4ebfe1303cb2c546e89ca36375e554b912c14",
+    "sha256": "b3e96f6b6fc24ac1ebf05e12b661af257f5860c8d5a78d9e6601c39b44a2671b",
+    "duration_sec": 4.3,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "vent"
+    ],
+    "source_url": "https://freesound.org/people/TRP/sounds/574558/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "vent",
+      "source_sha": "3b2668e69b339c58b1c35a216de792d540ea9395019cf68f4dffea6308cfbb9a",
+      "offset_sec": 53,
+      "rate": 1.2,
+      "samples": 206400,
+      "hp": 55,
+      "lp": 670,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_room_33016376a9": {
+    "cue_id": "v5_room_33016376a9",
+    "cache_key": "33016376a9ad665838c29039619e46a1b888a047640ccd76c9fe5df798fcc824",
+    "sha256": "523af01ecdca4f560da77d329b8fafe5c7f9949c51b0cfa9a4a5aca00269f70d",
+    "duration_sec": 6.066666666666666,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "room"
+    ],
+    "source_url": "https://freesound.org/people/callmethefoo/sounds/744447/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "room",
+      "source_sha": "a1ce2f750f543a103a24cdcac0fa814676f0892f7cb8b4ca0b10ab9d2dac2690",
+      "offset_sec": 38,
+      "rate": 1.1,
+      "samples": 291200,
+      "hp": 85,
+      "lp": 1020,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_surf_d0135f3e19": {
+    "cue_id": "v5_surf_d0135f3e19",
+    "cache_key": "d0135f3e1927ef5585802d8185b0ba25d82f657918616c03ef78aa24a3cd61d4",
+    "sha256": "edd498fbdbb3f481da5f25a40bafc16eda0927995e84bc65ddd85c12ba32fc8e",
+    "duration_sec": 10.966666666666667,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "surf"
+    ],
+    "source_url": "https://freesound.org/people/SamsterBirdies/sounds/578524/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "surf",
+      "source_sha": "82b3ef3aa5bc80857743b36de3e391149d39014aaf9096db8f5b44e63574a5b8",
+      "offset_sec": 8,
+      "rate": 0.88,
+      "samples": 526400,
+      "hp": 90,
+      "lp": 6200,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_vent_eb5a586d98": {
+    "cue_id": "v5_vent_eb5a586d98",
+    "cache_key": "eb5a586d9818fa2cac39d487b91ab67d60a0f7bfd82323fdd84d241c189b71d0",
+    "sha256": "8050cf5c051411cac364d0c82e79ea5018914e29590e87d0e2b0c6963c70c42c",
+    "duration_sec": 3.933333333333333,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "vent"
+    ],
+    "source_url": "https://freesound.org/people/TRP/sounds/574558/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "vent",
+      "source_sha": "3b2668e69b339c58b1c35a216de792d540ea9395019cf68f4dffea6308cfbb9a",
+      "offset_sec": 63,
+      "rate": 1.42,
+      "samples": 188800,
+      "hp": 68,
+      "lp": 1000,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_beep_f29d71d1e3": {
+    "cue_id": "v5_beep_f29d71d1e3",
+    "cache_key": "f29d71d1e37c6780bba4934b82134e45a4985b1104adcdd5e6d9d58c0df5e44f",
+    "sha256": "7758d951f807eb0703930509a5edc02532c995d7e0ce9e57e50679bdf1b63e0e",
+    "duration_sec": 0.23,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "beep"
+    ],
+    "source_url": "https://freesound.org/people/IndigoRay/sounds/339133/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "beep",
+      "source_sha": "48d9ead11fccf06f9d0daf3e7e159c0bee9a57111f39d26d468611693a598293",
+      "offset_sec": 0,
+      "rate": 0.31,
+      "samples": 11040,
+      "hp": 350,
+      "lp": 6200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 38,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_metal_8fad04628c": {
+    "cue_id": "v5_metal_8fad04628c",
+    "cache_key": "8fad04628cb4edc8d2f648d292db74481d836eba50d9e94216f37c544cc5852b",
+    "sha256": "0fb12951fa5e14d8f796c7eafb9411c5650341eb15b5181934777c2b8dd0c551",
+    "duration_sec": 0.74,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "metal"
+    ],
+    "source_url": "https://freesound.org/people/wilhellboy/sounds/351372/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "metal",
+      "source_sha": "bf05a1d7b5f436595e1858c51f4e51a2d1e78951d0f06c2ca5f4b7741a54b24d",
+      "offset_sec": 0.1,
+      "rate": 0.39,
+      "samples": 35520,
+      "hp": 35,
+      "lp": 2900,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 2060,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_metal_dc1a8e3382": {
+    "cue_id": "v5_metal_dc1a8e3382",
+    "cache_key": "dc1a8e3382faaa297703d7bc7594db7fcbc7d3bb09f31c7c99507e3dd7034685",
+    "sha256": "3f164ad04993f37862a36b46d0baa1d43163341f4a3f711a6d691156ffaa492c",
+    "duration_sec": 0.74,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "metal"
+    ],
+    "source_url": "https://freesound.org/people/wilhellboy/sounds/351372/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "metal",
+      "source_sha": "bf05a1d7b5f436595e1858c51f4e51a2d1e78951d0f06c2ca5f4b7741a54b24d",
+      "offset_sec": 0.1,
+      "rate": 0.33,
+      "samples": 35520,
+      "hp": 35,
+      "lp": 2900,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 2434,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_metal_4a31dbe123": {
+    "cue_id": "v5_metal_4a31dbe123",
+    "cache_key": "4a31dbe1235668fb93ad2f4db59a04d9bbd75f1e1b7eb424fce2115d62c61013",
+    "sha256": "30dec17ac087b234eb36c23ed6db6503230a39e3a1558cedf946a37b6926bdc3",
+    "duration_sec": 0.74,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "metal"
+    ],
+    "source_url": "https://freesound.org/people/wilhellboy/sounds/351372/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "metal",
+      "source_sha": "bf05a1d7b5f436595e1858c51f4e51a2d1e78951d0f06c2ca5f4b7741a54b24d",
+      "offset_sec": 0.1,
+      "rate": 0.48,
+      "samples": 35520,
+      "hp": 35,
+      "lp": 2900,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1674,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_thud_181462d80c": {
+    "cue_id": "v5_thud_181462d80c",
+    "cache_key": "181462d80cebd38d9211c3ee7477fc9a093d24ddb5dc3389074ac4adc9fc605f",
+    "sha256": "65b6fb362b6fccc9f3bfbf30ffa112fb26f4de06e51ab8c73d1ff7066b616710",
+    "duration_sec": 0.42,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "thud"
+    ],
+    "source_url": "https://freesound.org/people/djouppi10/sounds/150491/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "thud",
+      "source_sha": "78610639f26cd75b32a3646c92fa2d265513d331b92d15adaf5a264978f6dc14",
+      "offset_sec": 10.59,
+      "rate": 0.81,
+      "samples": 20160,
+      "hp": 39,
+      "lp": 3200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 1616,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_beep_db208fd14b": {
+    "cue_id": "v5_beep_db208fd14b",
+    "cache_key": "db208fd14b511899c5844137fdace0789e84d1c7621586f7d086238c71d1e2c4",
+    "sha256": "adcecfd5bddc51b9064e437e1816349fb9d5ddf4e9af9b0df7828a58b6cc62b0",
+    "duration_sec": 0.145,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "beep"
+    ],
+    "source_url": "https://freesound.org/people/IndigoRay/sounds/339133/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "beep",
+      "source_sha": "48d9ead11fccf06f9d0daf3e7e159c0bee9a57111f39d26d468611693a598293",
+      "offset_sec": 0,
+      "rate": 0.42,
+      "samples": 6960,
+      "hp": 390,
+      "lp": 3200,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 30,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_room_16aa8d95cd": {
+    "cue_id": "v5_room_16aa8d95cd",
+    "cache_key": "16aa8d95cdc2457af5c85053351b0455cabc43241fe706baaf9ac7130c840744",
+    "sha256": "d1d17975a33ad872c21705d2b81310583d5a009c8dd2ccf5daeb266a7f29bff8",
+    "duration_sec": 3.2666666666666666,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "room"
+    ],
+    "source_url": "https://freesound.org/people/callmethefoo/sounds/744447/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "room",
+      "source_sha": "a1ce2f750f543a103a24cdcac0fa814676f0892f7cb8b4ca0b10ab9d2dac2690",
+      "offset_sec": 42,
+      "rate": 1.3,
+      "samples": 156800,
+      "hp": 90,
+      "lp": 2500,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_beep_3007c81549": {
+    "cue_id": "v5_beep_3007c81549",
+    "cache_key": "3007c81549b0554faf24161fba9beab06218e699e9fd6e283ee3af94f17a3c78",
+    "sha256": "b30207b3086e802606f9ca2d12c4785dde1cfad6cb86ec866be0b5febc0f7db6",
+    "duration_sec": 0.16,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "beep"
+    ],
+    "source_url": "https://freesound.org/people/IndigoRay/sounds/339133/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "beep",
+      "source_sha": "48d9ead11fccf06f9d0daf3e7e159c0bee9a57111f39d26d468611693a598293",
+      "offset_sec": 0,
+      "rate": 0.57,
+      "samples": 7680,
+      "hp": 35,
+      "lp": 11000,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 20,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_jet_16f2dab6d7": {
+    "cue_id": "v5_jet_16f2dab6d7",
+    "cache_key": "16f2dab6d7e635c31ddd02aa4a305e660ec513f5c5f1e763c60f5ae9e1fdceb1",
+    "sha256": "7e493aaec27dcde49bd3c47d18907f9b58151b4d45d091e5b9c9c89db8e0777e",
+    "duration_sec": 10.833333333333334,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "jet"
+    ],
+    "source_url": "https://freesound.org/people/C-V/sounds/704945/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "jet",
+      "source_sha": "64a21da6af4d2c6eac667e11c3727909e983976da26987aea10ec2c071481cd4",
+      "offset_sec": 94,
+      "rate": 0.93,
+      "samples": 520000,
+      "hp": 100,
+      "lp": 4450,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_jet_5f00e30eb9": {
+    "cue_id": "v5_jet_5f00e30eb9",
+    "cache_key": "5f00e30eb979f11a2e60fd97a8f7eb87d1ffca8ad32a50a93480b8781b012e4b",
+    "sha256": "78fc64b12edae874551991df998cd094b35e63c7c83ec24590f85b6ac2bc6991",
+    "duration_sec": 12.466666666666667,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "jet"
+    ],
+    "source_url": "https://freesound.org/people/C-V/sounds/704945/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "jet",
+      "source_sha": "64a21da6af4d2c6eac667e11c3727909e983976da26987aea10ec2c071481cd4",
+      "offset_sec": 99,
+      "rate": 0.82,
+      "samples": 598400,
+      "hp": 165,
+      "lp": 1900,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_crush_d84e3c6073": {
+    "cue_id": "v5_crush_d84e3c6073",
+    "cache_key": "d84e3c6073c971dd7a672425f8fa1b1dd5dc773660c028b1d8addfc23e43aaae",
+    "sha256": "d300e448e3801559fca5d44b7fc60262fddf5dbef2f23b359cf238628f0ccfa3",
+    "duration_sec": 0.75,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "crush"
+    ],
+    "source_url": "https://freesound.org/people/241051/sounds/766324/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "crush",
+      "source_sha": "1b6841dacb03764b93d1fc4971c2ea256a094c355badb7ee16bb0f1b85ee0b76",
+      "offset_sec": 0.988,
+      "rate": 0.76,
+      "samples": 36000,
+      "hp": 35,
+      "lp": 11000,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 252,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_crush_c6adb76ea1": {
+    "cue_id": "v5_crush_c6adb76ea1",
+    "cache_key": "c6adb76ea1695b9857ab0b031018efa41e71eeb475052a281268bc5fd11a126a",
+    "sha256": "756b5331c06d61ec640cbe7a7758b8864f6f7c7e40d4acd8ee1103c5d7ec095d",
+    "duration_sec": 0.34,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "crush"
+    ],
+    "source_url": "https://freesound.org/people/241051/sounds/766324/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "crush",
+      "source_sha": "1b6841dacb03764b93d1fc4971c2ea256a094c355badb7ee16bb0f1b85ee0b76",
+      "offset_sec": 4.23,
+      "rate": 0.96,
+      "samples": 16320,
+      "hp": 35,
+      "lp": 5700,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 25,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_crush_11ebc75828": {
+    "cue_id": "v5_crush_11ebc75828",
+    "cache_key": "11ebc758288730b43a216e0e07f7a2596d3f0cb8ca565a3ec910b39ffffe447e",
+    "sha256": "73950fc81b796ab38d4a542bd17a46f5dff7957a0f151efd9804058b45b436ce",
+    "duration_sec": 0.34,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "crush"
+    ],
+    "source_url": "https://freesound.org/people/241051/sounds/766324/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "crush",
+      "source_sha": "1b6841dacb03764b93d1fc4971c2ea256a094c355badb7ee16bb0f1b85ee0b76",
+      "offset_sec": 2.475,
+      "rate": 0.9,
+      "samples": 16320,
+      "hp": 35,
+      "lp": 5700,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 438,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_crush_d57c218814": {
+    "cue_id": "v5_crush_d57c218814",
+    "cache_key": "d57c2188149b0670abb71da872f2c0575e1aa64cebb1f28ae9db1e824a7c5142",
+    "sha256": "616f92f08863cce681f2065f064f0c5d668c19a36ad11749c9fd8346c9c4888b",
+    "duration_sec": 0.34,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "crush"
+    ],
+    "source_url": "https://freesound.org/people/241051/sounds/766324/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "crush",
+      "source_sha": "1b6841dacb03764b93d1fc4971c2ea256a094c355badb7ee16bb0f1b85ee0b76",
+      "offset_sec": 0.988,
+      "rate": 0.96,
+      "samples": 16320,
+      "hp": 35,
+      "lp": 5700,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 200,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_crush_edbc135d9b": {
+    "cue_id": "v5_crush_edbc135d9b",
+    "cache_key": "edbc135d9b14fff048a49abbf76568559d33b365bca6dbad78aba3cf60683b28",
+    "sha256": "24cce14cd6ab19381440a8aa481db947cac66d479158fd365e65e25ee1d37760",
+    "duration_sec": 0.34,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "crush"
+    ],
+    "source_url": "https://freesound.org/people/241051/sounds/766324/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "crush",
+      "source_sha": "1b6841dacb03764b93d1fc4971c2ea256a094c355badb7ee16bb0f1b85ee0b76",
+      "offset_sec": 4.23,
+      "rate": 0.9,
+      "samples": 16320,
+      "hp": 35,
+      "lp": 5700,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 27,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_crush_50fd3cc67a": {
+    "cue_id": "v5_crush_50fd3cc67a",
+    "cache_key": "50fd3cc67a2ccf238bc93c806c8ee1dc456b1c4d5ffa406609cd143ddba9dce7",
+    "sha256": "1ecbc10becba6b9c12bed71d28638d00098a8c80d52229be7e8b8fcb3bf9928a",
+    "duration_sec": 0.34,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "crush"
+    ],
+    "source_url": "https://freesound.org/people/241051/sounds/766324/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "crush",
+      "source_sha": "1b6841dacb03764b93d1fc4971c2ea256a094c355badb7ee16bb0f1b85ee0b76",
+      "offset_sec": 2.475,
+      "rate": 0.96,
+      "samples": 16320,
+      "hp": 35,
+      "lp": 5700,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 410,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_crush_39ff2b6ec8": {
+    "cue_id": "v5_crush_39ff2b6ec8",
+    "cache_key": "39ff2b6ec8d9430e528c5878be16d53fa0e303f8f3061760c25b0af2e514209a",
+    "sha256": "1e87abd82a4300cfaedb489cfe82af8c5408d043cb9ec75c2160f96b166c16a4",
+    "duration_sec": 0.34,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "crush"
+    ],
+    "source_url": "https://freesound.org/people/241051/sounds/766324/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "crush",
+      "source_sha": "1b6841dacb03764b93d1fc4971c2ea256a094c355badb7ee16bb0f1b85ee0b76",
+      "offset_sec": 0.988,
+      "rate": 0.9,
+      "samples": 16320,
+      "hp": 35,
+      "lp": 5700,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 214,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_swish_5844e8add3": {
+    "cue_id": "v5_swish_5844e8add3",
+    "cache_key": "5844e8add3e0038151a5a9714f82d6dd73a56d85a23056077c4d6f9e04e68633",
+    "sha256": "07d61e0cf4f80f5c94b7bc1d50550a902687d845bbd02fb449403632910047d2",
+    "duration_sec": 0.27,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "swish"
+    ],
+    "source_url": "https://freesound.org/people/Evan_McLoud/sounds/850168/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "swish",
+      "source_sha": "ff39e96a42fa8a45c9242a9f74b7c57ff71754769cffadbf0fca4c2590d6db43",
+      "offset_sec": 0.02,
+      "rate": 0.64,
+      "samples": 12960,
+      "hp": 680,
+      "lp": 11000,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 924,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_swish_0535facf5e": {
+    "cue_id": "v5_swish_0535facf5e",
+    "cache_key": "0535facf5e6a19acf7c306524cf73692e9a18bd0d3cea109f2d242964a12a598",
+    "sha256": "91207880246a34a0c9f994c2e139e1e84121dbc8d477c23fd65a39093dcce2a2",
+    "duration_sec": 0.18,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "swish"
+    ],
+    "source_url": "https://freesound.org/people/Evan_McLoud/sounds/850168/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "swish",
+      "source_sha": "ff39e96a42fa8a45c9242a9f74b7c57ff71754769cffadbf0fca4c2590d6db43",
+      "offset_sec": 0.02,
+      "rate": 1.17,
+      "samples": 8640,
+      "hp": 850,
+      "lp": 13500,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 506,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_beep_5787d574eb": {
+    "cue_id": "v5_beep_5787d574eb",
+    "cache_key": "5787d574ebe10ff89dd9ba16ece2668c85642f0b468dc8343888de0d5108a1a0",
+    "sha256": "e15ecb83cb14d06ec8b1a161ea4c14a5e1d66c8bdbe8a41f4877ab9dd6572fb5",
+    "duration_sec": 0.15,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "beep"
+    ],
+    "source_url": "https://freesound.org/people/IndigoRay/sounds/339133/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "beep",
+      "source_sha": "48d9ead11fccf06f9d0daf3e7e159c0bee9a57111f39d26d468611693a598293",
+      "offset_sec": 0,
+      "rate": 0.31,
+      "samples": 7200,
+      "hp": 350,
+      "lp": 6200,
+      "trigger": true,
+      "version": 2
+    },
+    "trim_samples": 38,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_beep_1d8c2309f3": {
+    "cue_id": "v5_beep_1d8c2309f3",
+    "cache_key": "1d8c2309f3057d46d770de6cde319eb41dce71178145eb7577b942575c013a4c",
+    "sha256": "d706b101e07c5b21691a096ff218934bfd8c97160cca85ee5857a658da0d5098",
+    "duration_sec": 0.145,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "beep"
+    ],
+    "source_url": "https://freesound.org/people/IndigoRay/sounds/339133/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "beep",
+      "source_sha": "48d9ead11fccf06f9d0daf3e7e159c0bee9a57111f39d26d468611693a598293",
+      "offset_sec": 0,
+      "rate": 0.42,
+      "samples": 6960,
+      "hp": 390,
+      "lp": 3200,
+      "trigger": true,
+      "version": 2
+    },
+    "trim_samples": 30,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_beep_d25530803f": {
+    "cue_id": "v5_beep_d25530803f",
+    "cache_key": "d25530803f45491f2b0473222f11f29e664502a3b7e5b7dc6df7d4e8601371bc",
+    "sha256": "616316c1da98af071e7bafb4a16cd6e33c547cb8f1268c169972bebbdf926323",
+    "duration_sec": 0.16,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "beep"
+    ],
+    "source_url": "https://freesound.org/people/IndigoRay/sounds/339133/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "beep",
+      "source_sha": "48d9ead11fccf06f9d0daf3e7e159c0bee9a57111f39d26d468611693a598293",
+      "offset_sec": 0,
+      "rate": 0.57,
+      "samples": 7680,
+      "hp": 35,
+      "lp": 11000,
+      "trigger": true,
+      "version": 2
+    },
+    "trim_samples": 20,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_jet_59e1ad88c8": {
+    "cue_id": "v5_jet_59e1ad88c8",
+    "cache_key": "59e1ad88c8d041204754588c2abe720bd6caf1e9cb88bc99ac5c41be981734cd",
+    "sha256": "064d8ad5be5ffc209c3b014706ee703ed66f50b4e3997f97dca7e4bc19bfdef5",
+    "duration_sec": 9.433333333333334,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "jet"
+    ],
+    "source_url": "https://freesound.org/people/C-V/sounds/704945/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "jet",
+      "source_sha": "64a21da6af4d2c6eac667e11c3727909e983976da26987aea10ec2c071481cd4",
+      "offset_sec": 98,
+      "rate": 0.74,
+      "samples": 452800,
+      "hp": 120,
+      "lp": 2500,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_vent_c301b22fcc": {
+    "cue_id": "v5_vent_c301b22fcc",
+    "cache_key": "c301b22fccc2ed111dc3ddf4713fd00bc7b386df797212369763dd5d1d92b825",
+    "sha256": "c9eab126613856fce7f547b0cf0004325eece77481f5e44a2654e9594410b3f6",
+    "duration_sec": 6.266666666666667,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "vent"
+    ],
+    "source_url": "https://freesound.org/people/TRP/sounds/574558/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "vent",
+      "source_sha": "3b2668e69b339c58b1c35a216de792d540ea9395019cf68f4dffea6308cfbb9a",
+      "offset_sec": 49,
+      "rate": 1.17,
+      "samples": 300800,
+      "hp": 50,
+      "lp": 460,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_grass_54c1d08694": {
+    "cue_id": "v5_grass_54c1d08694",
+    "cache_key": "54c1d08694263d2417759639d5d2ea6d7d9c2b2ac08cc5bb3eb527c0c2e1ef64",
+    "sha256": "158e6e4fa6ae131b3dff5d25b8f44e068f35212ae96675708fd97ea189c161cb",
+    "duration_sec": 8.3,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "grass"
+    ],
+    "source_url": "https://freesound.org/people/mricken1/sounds/380941/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "grass",
+      "source_sha": "9f25136fc7b38f07327fce9e1421b365fcc7afeb321fd39825f8fcea10eb4428",
+      "offset_sec": 3,
+      "rate": 0.74,
+      "samples": 398400,
+      "hp": 230,
+      "lp": 3100,
+      "trigger": false,
+      "version": 3,
+      "clean_end_sec": 5.79,
+      "crossfade_sec": 0.42
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_grass_bcb3a319b3": {
+    "cue_id": "v5_grass_bcb3a319b3",
+    "cache_key": "bcb3a319b37e9abcb8d1d5ab9a27bf23de1aa7cacc3ae6800174af3f525cad75",
+    "sha256": "7ba0ae3e6b75149498fa04f8fc9927ad347911e4450e7e2ad90659f6ed6f9480",
+    "duration_sec": 19.766666666666666,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "grass"
+    ],
+    "source_url": "https://freesound.org/people/mricken1/sounds/380941/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "grass",
+      "source_sha": "9f25136fc7b38f07327fce9e1421b365fcc7afeb321fd39825f8fcea10eb4428",
+      "offset_sec": 3.13,
+      "rate": 0.83,
+      "samples": 948800,
+      "hp": 155,
+      "lp": 7500,
+      "trigger": false,
+      "version": 3,
+      "clean_end_sec": 5.79,
+      "crossfade_sec": 0.42
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_grass_9c2af35883": {
+    "cue_id": "v5_grass_9c2af35883",
+    "cache_key": "9c2af358832ae97bd7778bb678e769a5bc4282c4f70af780ee46ce15e555267a",
+    "sha256": "43fb1372309f8404e8d46a923736bf9683eb89329ca1a2db26cd7f9a26302795",
+    "duration_sec": 1.7333333333333334,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "grass"
+    ],
+    "source_url": "https://freesound.org/people/mricken1/sounds/380941/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "grass",
+      "source_sha": "9f25136fc7b38f07327fce9e1421b365fcc7afeb321fd39825f8fcea10eb4428",
+      "offset_sec": 3.65,
+      "rate": 1.33,
+      "samples": 83200,
+      "hp": 660,
+      "lp": 9200,
+      "trigger": false,
+      "version": 3,
+      "clean_end_sec": 5.79,
+      "crossfade_sec": 0.42
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_swish_769b9c944c": {
+    "cue_id": "v5_swish_769b9c944c",
+    "cache_key": "769b9c944cc8038c9d97022af79b8d2eb2a42bbf6a5f04825c217074dee86e6e",
+    "sha256": "49470a38f4af64c3154663c1e3835c3a389a68638a9134d148f27483197925fb",
+    "duration_sec": 0.18,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "swish"
+    ],
+    "source_url": "https://freesound.org/people/Evan_McLoud/sounds/850168/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "swish",
+      "source_sha": "ff39e96a42fa8a45c9242a9f74b7c57ff71754769cffadbf0fca4c2590d6db43",
+      "offset_sec": 0.02,
+      "rate": 1.31,
+      "samples": 8640,
+      "hp": 1850,
+      "lp": 13500,
+      "trigger": true,
+      "version": 1
+    },
+    "trim_samples": 371,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_grass_793a268fcd": {
+    "cue_id": "v5_grass_793a268fcd",
+    "cache_key": "793a268fcd6b38f2725c60d15b42d793b2ce1c24ba25baaab676fc440d4664fc",
+    "sha256": "b2b3a65260f763e2d5ea64347d0dfce5faa46fa70e27708b972ff6875bd38022",
+    "duration_sec": 1.3,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "grass"
+    ],
+    "source_url": "https://freesound.org/people/mricken1/sounds/380941/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "grass",
+      "source_sha": "9f25136fc7b38f07327fce9e1421b365fcc7afeb321fd39825f8fcea10eb4428",
+      "offset_sec": 3.24,
+      "rate": 1.8,
+      "samples": 62400,
+      "hp": 1250,
+      "lp": 6500,
+      "trigger": false,
+      "version": 3,
+      "clean_end_sec": 5.79,
+      "crossfade_sec": 0.42
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_beep_05ce50066d": {
+    "cue_id": "v5_beep_05ce50066d",
+    "cache_key": "05ce50066d773d2894bca1e70dd5d893473a8d33ee3aae947dd585dc722497b1",
+    "sha256": "4ee0b4cdc11580adefbdb6a72752491c68078fc838781f738c271e6fa18cacf5",
+    "duration_sec": 0.132,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "beep"
+    ],
+    "source_url": "https://freesound.org/people/IndigoRay/sounds/339133/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "beep",
+      "source_sha": "48d9ead11fccf06f9d0daf3e7e159c0bee9a57111f39d26d468611693a598293",
+      "offset_sec": 0,
+      "rate": 0.31,
+      "samples": 6336,
+      "hp": 350,
+      "lp": 6200,
+      "trigger": true,
+      "version": 3,
+      "loop_source_samples": [
+        487,
+        543
+      ]
+    },
+    "trim_samples": 2,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_beep_315b616a9e": {
+    "cue_id": "v5_beep_315b616a9e",
+    "cache_key": "315b616a9e3856f6fa0726c3f75737a56ab418e071bb350bf031ff5b28e169ff",
+    "sha256": "1ebeae8220c8f1580bf25f5f9a5540ee52bcc1b8832b6e63dcd1fed2d99abd82",
+    "duration_sec": 0.119,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "beep"
+    ],
+    "source_url": "https://freesound.org/people/IndigoRay/sounds/339133/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "beep",
+      "source_sha": "48d9ead11fccf06f9d0daf3e7e159c0bee9a57111f39d26d468611693a598293",
+      "offset_sec": 0,
+      "rate": 0.42,
+      "samples": 5712,
+      "hp": 390,
+      "lp": 3200,
+      "trigger": true,
+      "version": 3,
+      "loop_source_samples": [
+        487,
+        543
+      ]
+    },
+    "trim_samples": 6,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_beep_d2487e7400": {
+    "cue_id": "v5_beep_d2487e7400",
+    "cache_key": "d2487e7400b8eae3d2b1e9f00bf70b241e4da5af2998437c4024d6199287461d",
+    "sha256": "8bd0559cc78b2fe811dab597594640228f983b19f181ddd7d5eb0209a3c62e4c",
+    "duration_sec": 0.089,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "beep"
+    ],
+    "source_url": "https://freesound.org/people/IndigoRay/sounds/339133/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "beep",
+      "source_sha": "48d9ead11fccf06f9d0daf3e7e159c0bee9a57111f39d26d468611693a598293",
+      "offset_sec": 0,
+      "rate": 0.57,
+      "samples": 4272,
+      "hp": 35,
+      "lp": 11000,
+      "trigger": true,
+      "version": 3,
+      "loop_source_samples": [
+        487,
+        543
+      ]
+    },
+    "trim_samples": 1,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_vent_55f895128d": {
+    "cue_id": "v5_vent_55f895128d",
+    "cache_key": "55f895128dd3c06eda020b3f8eb62b05015460251c4713776bc3b77f7a3f1163",
+    "sha256": "b3c50b5fb6b764e6b789cc1d274cc7b57aaad0dea4db4e6815251b9214717a60",
+    "duration_sec": 12.0,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "vent"
+    ],
+    "source_url": "https://freesound.org/people/TRP/sounds/574558/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "vent",
+      "source_sha": "3b2668e69b339c58b1c35a216de792d540ea9395019cf68f4dffea6308cfbb9a",
+      "offset_sec": 12,
+      "rate": 0.96,
+      "samples": 576000,
+      "hp": 28,
+      "lp": 195,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_vent_c242c65602": {
+    "cue_id": "v5_vent_c242c65602",
+    "cache_key": "c242c656027d7c2e92e47cfa6b74e97804fd48d492335628fb93464448ba9163",
+    "sha256": "f10ec5c461f77ceb5138748c42f9f52e45a267bdcaa025fa523732db02abf462",
+    "duration_sec": 6.833333333333333,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "vent"
+    ],
+    "source_url": "https://freesound.org/people/TRP/sounds/574558/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "vent",
+      "source_sha": "3b2668e69b339c58b1c35a216de792d540ea9395019cf68f4dffea6308cfbb9a",
+      "offset_sec": 49,
+      "rate": 1.17,
+      "samples": 328000,
+      "hp": 50,
+      "lp": 460,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  },
+  "v5_vent_d345f9adff": {
+    "cue_id": "v5_vent_d345f9adff",
+    "cache_key": "d345f9adffb00f07964f66d484c6d95928ad28ecd30d4d5627f03228417648e7",
+    "sha256": "5000e9ccdcfbed0d8aac8237f2f66805b8f225a573fbe2876dd449ac17babef5",
+    "duration_sec": 1.4666666666666666,
+    "provider": "cc0_edit",
+    "source_cues": [
+      "vent"
+    ],
+    "source_url": "https://freesound.org/people/TRP/sounds/574558/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "commercial_ok": true,
+    "commercial_review_required": false,
+    "attribution_required": false,
+    "edit": {
+      "source": "vent",
+      "source_sha": "3b2668e69b339c58b1c35a216de792d540ea9395019cf68f4dffea6308cfbb9a",
+      "offset_sec": 17.9,
+      "rate": 2.54,
+      "samples": 70400,
+      "hp": 170,
+      "lp": 2200,
+      "trigger": false,
+      "version": 1
+    },
+    "trim_samples": 0,
+    "query_or_prompt": "CC0原音を切り出し、変速、帯域調整、ピーク正規化"
+  }
+}

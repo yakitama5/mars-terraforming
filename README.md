@@ -1,81 +1,55 @@
 # Dear Mars
 
-地球の都市・産業で資金を作り、共用設備を研究・製造・輸送へ配分して、
-火星の複数都市へ進むFlutter / FlutterSceneの戦略試作です。
-球体の惑星から円形に切り出した都市の3D地形を開き、各都市25区画の配置・隣接効果、3系統の研究を操作できます。
-施設を選び、地形上の六角タイルで立地と隣接効果を比較して予約します。
-住宅街・研究施設群・工場・発電設備が同じ地図へ現れ、隣接する地区が道路でつながります。
-地球では川と橋、火星では枯れ谷を眺めながら、箱庭の全景と市街への接写を切り替えられます。
-上部の国力HUDと下部の開発指令から、地図・研究・設備・機関運営を操作します。
-住宅は基本5分から。既存地区の増強と別都市への展開を「比較に保存」で比べられます。
-都市基盤研究から住宅Lv.2や短い応用研究を選べ、設備画面の「予約の見通し」で離席後を試算できます。
-画面下の「ガイド」から最初の1時間の手引きと状況別Tips、「通知」から離席中を含む完了履歴を確認できます。
-予約には所要時間・未払い費用を表示し、「次に実行」で優先順を変更できます。
-「機関運営」でドル表記の資金と各指標を確認し、研究者・工業員の配分や技術提携・支援を選べます。
-iOS先行・Android後発、横画面・日本語・完全オフラインの方針を維持しています。
-PCで操作を試せるWeb版も用意しました。UIと数値は仮仕様です。
+火星に人が暮らせる街をつくる、日本語・横画面の戦略ゲームです。Flutter と FlutterScene で開発しています。
+いま試作しているのは、**ターンごとに地区を配置して街の収支を整える遊び**です。地球から月を経て火星へ進む従来の体験版も遊べます。
 
-## ブラウザで遊ぶ
+| 遊びたい内容 | 起動口 | 進め方 |
+| --- | --- | --- |
+| ターン制の試作 M1 | [lib/main_turn.dart](lib/main_turn.dart) | 火星のアルカディアを25〜40ターン目の16回で育てる。街づくりの方針「開発ドクトリン」を選び、地区の配置を工夫する |
+| 放置型の旧体験版（既定） | [lib/main.dart](lib/main.dart) | ルナの案内で地球の都市を育て、研究・製造・輸送を進める。着工済みの工事はゲームを閉じている間も進む |
 
-- [main：通常版](https://yakitama5.github.io/mars-terraforming/)
-- [develop：時間送り付き試遊版](https://yakitama5.github.io/mars-terraforming/develop/)
+M1 では住民25.0万人以上を目指し、水・食料・機材・電力の収支をすべて0以上にします。
+競争相手、外交、自立試験はまだ登場しません。Android での試遊を受け、次は [M1 の操作と説明を見直します](docs/game/TASKS.md#ターン制への転換m1-の-ui-見直し)。
 
-Chrome推奨。両方とも公開済みで、保存データは別々です。
-まずdevelopで都市の配置・研究投資・設備の順番変更を試せます。初回の読み込みとキャッシュ完了後はオフラインでも再開できます。
-2026年12月11日にpushによる自動更新を停止しました。復旧手順と検証記録は [Pages運用ガイド](docs/game/release/github-pages.md) に記録しています。
+## 手元で試す
 
-## iOSで起動
+リポジトリのルートで、[mise.toml](mise.toml) と [pubspec.lock](pubspec.lock) に固定した環境を用意します。
+ゲームだけを動かす場合は、最初に `export MISE_DISABLE_TOOLS=conda:ffmpeg` を実行すると OP 制作用の ffmpeg を省けます。
 
 ```sh
 mise install
 mise exec -- flutter pub get --enforce-lockfile
-mise exec -- flutter run --dart-define=DEV_TOOLS=true -d <iOS-device-id>
 ```
 
-`mise install` では OP 制作用の ffmpeg（依存込みで約412MB）も入ります。ゲームだけを動かす場合は、先に `export MISE_DISABLE_TOOLS=conda:ffmpeg` を実行すると省けます。
-
-`DEV_TOOLS=true` で専用の保存枠と「+5分」「+1時間」「+1日」を使えます。
-通常プレイではdart-defineを省きます。時間送りは通常セーブへ影響しません。
-
-1. 「惑星マップ」で都市を選び、「都市開発」で施設→六角タイル→建設予約。地図上の「保存」「比較」から、別の区画/都市と費用・工期・収支を比べられます。
-2. 「設備・進行 → 製造・受注」で資金を作り、「研究ツリー」で生命維持を実証します。
-3. キット製造と火星輸送を予約。工場の無期限受注より製造を前へ動かすと、支払済みの1回の後に着手します。
-4. 初輸送後、火星の居住方式を選び、アルカディアの区画へ居住地区を建設します。
-5. 工業・宇宙港・温室や別都市へ投資し、次の研究の実証条件を満たしていきます。
-
-研究費・工期・効率上限・区画数は仮値です。建設完了時24人が入居する簡略表現で、
-独立した移住操作や全球の屋外居住は未実装です。設計・調整・検証記録は
-[都市・惑星の戦略試作](docs/game/progression/strategy-prototype.md)を参照してください。
-
-## このPCのブラウザで試す
-
-ChromeとWebGL2を利用します。FlutterSceneによる3D表示もWeb版で動かします。
+### ブラウザで M1 を遊ぶ
 
 ```sh
-mise exec -- bash tools/build_web_preview.sh
-python3 -m http.server 8765 --bind 127.0.0.1 --directory site-preview/dist
+MARS_ENTRYPOINT=lib/main_turn.dart mise exec -- bash tools/build_web_preview.sh
+python3 -m http.server 8766 --bind 127.0.0.1 --directory site-preview/dist
 ```
 
-[ローカル試遊画面](http://127.0.0.1:8765/)を開いてください。
-Web試遊は既定で開発用の別セーブと時間送りを使います。
-初回にアプリ一式を読み込んでキャッシュした後は、同じURLでオフライン再読み込み・プレイができます。
-ブラウザ保存はiOSと別で、ブラウザのサイトデータ削除やプライベートモードでは失われます。
+Chrome で [M1 を開きます](http://127.0.0.1:8766/)。WebGL2 が必要です。
+旧体験版を試すときはサーバーを停止し、[Web 試遊ガイド](docs/game/release/web-preview.md#起動) の手順で別のポートへ切り替えます。
+どちらも出力先は `site-preview/dist` で、既定では開発用の保存枠を使います。ブラウザのサイトデータを消すと保存内容も失われます。
 
-初期版の[所有者向けSites試遊URL](https://mars-terraforming-playtest.yakuran01.chatgpt.site)も残しています。
-今回の都市・惑星の改善版は、上記のGitHub Pagesで公開します。
-通常時間でのビルド、保存仕様、ブラウザ自動検証、配布手順は
-[Web試遊ガイド](docs/game/release/web-preview.md)を参照してください。
+### iOS シミュレーターで M1 を遊ぶ
 
-## 資料と検証
+起動したシミュレーターの ID を `mise exec -- flutter devices` で調べ、下の `SIMULATOR_ID` を置き換えます。
+M1 の iOS 確認にはシミュレーターを使います。
 
-[資料トップ](docs/README.md) から、各分野の決定事項、進捗、検証記録へ進めます。
+```sh
+mise exec -- flutter run --target=lib/main_turn.dart -d SIMULATOR_ID
+```
 
-- [ゲーム開発](docs/game/README.md)
-- [OP 制作](docs/opening-previs/README.md)
-- [素材・モデル台帳](docs/assets/README.md)
+旧体験版は `--target=lib/main.dart` で起動します。開発用の時間送りを使う場合は `--dart-define=DEV_TOOLS=true` を付けます。
+M1 と旧体験版は、それぞれ通常用と開発用の [別々の保存枠](docs/game/development.md#起動と遊び方) を使います。
 
-検証: `mise exec -- bash tools/check.sh`。
-Google連携・全球環境・ED・周回・火星復元は今後の段階です。
+## 開発と資料
+
+- [資料トップ](docs/README.md) から [ゲーム開発](docs/game/README.md)、[OP 制作](docs/opening-previs/README.md)、[素材の再利用](docs/assets/reuse.md) と [モデル台帳](docs/assets/README.md) へ進めます。
+- [実装と検証の手順](docs/game/development.md) で両方の起動口と通し試験を確認できます。基本のチェックは `mise exec -- bash tools/check.sh` です。
+- [GitHub Pages](docs/game/release/github-pages.md) は2026年12月11日に自動更新を停止しました。手元の版は [ローカル試遊](docs/game/release/web-preview.md#起動) で確認できます。
+- [モバイル内部テスト](docs/game/release/mobile-cd.md#配信経路) は手動配信です。公開時期や収益化は未定です。
 
 ## ライセンス
 
