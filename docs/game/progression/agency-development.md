@@ -147,11 +147,11 @@
 
 ### 公開と残る確認
 
-通常版はmain、時間送り付きはdevelopへ、既存のpush連動Pagesで反映する。
-現在の公開SHAとrunは [配信記録](https://yakitama5.github.io/mars-terraforming/deployment.json)、
+当時は通常版に `main`、時間送り付きの開発版に `develop` を使い、push に連動して Pages を更新した。[現在の配信手順](../release/github-pages.md#main-からの手動配信)は手動実行に切り替わっている。
+配信した SHA と実行番号は [配信記録](https://yakitama5.github.io/mars-terraforming/deployment.json)、
 各版の成果物は [main](https://yakitama5.github.io/mars-terraforming/) と
 [develop](https://yakitama5.github.io/mars-terraforming/develop/) を参照。
-公開後は `tools/web_smoke.cjs` と `tools/pages_smoke.cjs` で配信先の実操作を確認する。
+当時の公開手順では、`tools/web_smoke.cjs` と `tools/pages_smoke.cjs` を実操作の確認に使う。
 後者は両版のdistrict-5、人員変更の保存/分離、提携タブ、同時オフライン再開を確認する。
 
 未実施: 初見の人による通常時間1時間の連続試遊、20時間の能動プレイ評価、

@@ -75,6 +75,9 @@ play-store-service-account*.json
 **/fastlane/screenshots/
 **/fastlane/test_output/
 
+# ゲーム向け Tripo の参照画像・原本・編集用モデル。Flutter の入力にも含めない。
+/.game-models/
+
 # OP制作: Tripo大容量メッシュGLB(約842MB)と一時切り出し画像はGit履歴へ含めない
 # （軽量モーションクリップ *_clip.glb / *_inplace.glb、プレビューPNG、manifest.json は追跡）
 tools/previs_onecut/assets/tripo/wave*/*.glb

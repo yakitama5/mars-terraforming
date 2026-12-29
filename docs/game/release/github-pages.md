@@ -1,65 +1,44 @@
-# main / develop と GitHub Pages の運用
+# GitHub Pages の通常版と試遊版
 
-2026-12-11 に push によるサイトの自動更新を停止した。[Pages の設定](../../../.github/workflows/pages.yaml) は手動実行のみで、両ブランチとも `lib/main.dart` の旧体験版をビルドする。
-[2026-12-06 の手引き検証](luna-production-release.md#現行の手引きの検証2026-12-06) では通常版と開発版の URL はともに HTTP 404 だった。下表は配信設定上の URL で、現在の公開状態は未確認。
-手元の両版を試すときは [Web 試遊ガイド](web-preview.md#起動) を使う。再開時には両ブランチの設定と GitHub 側の無効化状態を確認する。
+<a id="main--develop-と-github-pages-の運用"></a>
 
-更新: 2026-10-13。ユーザーがPublic化し、main/developの作成・初回push・両方の配信を承認済み。
-**main/developの作成・初回配信・実URLでのChrome検証に加え、当時は両ブランチのpush自動配信も確認した。** 既存の非公開Sites試遊は別の配信先として残す。
+[公開と配布](README.md) ／ [ローカルでの Web 試遊](web-preview.md#起動)
 
-iOS先行・Android後発は維持し、PagesはPCなどから試作を触るために使う。
-GitHub FreeではPublicリポジトリでPagesを利用できる。有料プランではPrivateリポジトリも
-対象になり得るため、Pagesのために常にPublic化が必須というわけではない。
-[GitHub公式: Pagesの公開元](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+**2026-12-29 の確認**　[Pages ワークフロー](../../../.github/workflows/pages.yaml) の状態は `active`、起動方法は手動のみ。Pages API と、下表の通常版・試遊版の両 URL への HEAD リクエストは HTTP 404 を返した。サイトの再有効化や手動配信は行っていない。
 
-## ブランチ運用
+2026-12-11 に push による自動更新を停止し、当時は GitHub 上のワークフローも無効化した。[12月6日の実 URL 検証](luna-production-release.md#現行の手引きの検証2026-12-06)でも両 URL は HTTP 404 だった。試遊には[ローカルの起動手順](web-preview.md#起動)を使う。
 
-| ブランチ | 役割 | 配信設定上の URL | 時間送り |
-| --- | --- | --- | --- |
-| main | 確認済みの試作 | https://yakitama5.github.io/mars-terraforming/ | なし |
-| develop | 次の変更の試遊 | https://yakitama5.github.io/mars-terraforming/develop/ | 開発 +5分・+1時間・+1日 |
-| codex/内容 | 個別の実装 | 自動配信なし | ローカル設定による |
+## main からの手動配信
 
-普段はdevelopから作業ブランチを作り、PRでdevelopへまとめて試遊し、確認後に
-`develop → main` のPRで通常版へ反映する。mainを直接修正する緊急対応では、
-修正をdevelopへも戻して次の反映で失わないようにする。
-初回は同じコミット履歴からmainとdevelopを用意した。
-main/developとも「完成品」を意味せず、同じ短時間試作の配信経路を分ける。
+検証した変更を `main` に統合し、GitHub Actions の [Pages ワークフロー](../../../.github/workflows/pages.yaml) を `main` から手動で実行する。GitHub の環境 `github-pages` でも配信元を `main` に限定する。通常版と試遊版は **同じコミット** から旧体験版の `lib/main.dart` をビルドする。
 
-## ひとつのサイトにふたつのビルドを同梱する
+| 配信枠 | 配信設定上の URL | 時間送り |
+| --- | --- | --- |
+| 通常版 | https://yakitama5.github.io/mars-terraforming/ | なし |
+| 試遊版 | https://yakitama5.github.io/mars-terraforming/develop/ | +5分・+1時間・+1日 |
 
-`.github/workflows/pages.yaml` は手動実行を入口にする。2026-12-11 には GitHub 上のワークフローも無効化した。
-両方のブランチの先頭SHAを取得して固定し、それぞれのcheckoutで依存解決、ハーネス、Webビルドを
-実行する。mainをサイト直下、developを `develop/` にまとめ、1個のPages artifactを配信する。
-片方だけをdeployしてもう片方の配信内容を消してしまうことを避ける。
-[GitHub公式: カスタムワークフロー](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+既存のブックマーク、セーブ、配信確認ツールとの互換性を保つため、試遊版の URL、保存名、`deployment.json` のキー `develop` を維持する。
 
-両方のチェックとビルドが成功したときだけ配信する。例えばdevelopのチェックが失敗した場合、
-mainも含め配信中のサイトを更新しない。安定版の更新を開発版から独立させる必要が出たら、
-前回成功成果物の保持や配信先の分離を検討する。最初はこの一括更新を採用する。
+## ビルドと配信結果の確認
 
-ワークフロー全体を共通concurrency groupで直列化する。実行中の配信は途中キャンセルせず、
-待機後に最新の両ブランチを取得する。配信直前にもSHAを照合し、ビルド中に更新があった場合は
-古い成果物の配信をスキップして待機中の実行に任せる。GitHubの待機実行は通常1つで、新しい
-待機実行に置き換わる場合がある。全コミットを個別に配信する運用ではない。
-[GitHub公式: concurrency](https://docs.github.com/en/actions/concepts/workflows-and-actions/concurrency)
-
-`deployment.json` に両ブランチのSHAとActions run IDを含め、どの組合せを配信したか確認できる。
-Pages設定やbranchが不足するとワークフローは失敗し、代わりのブランチや初期状態で配信しない。
+1. 手動実行時の `main` のコミット（`GITHUB_SHA`）を取得する。依存解決と `bash tools/check.sh game` はそれぞれ1回実行する。
+2. 通常版をビルドし、出力を `pages-site/` にコピーする。次に同じソースで時間送りを有効にして試遊版を作り、`pages-site/develop/` に配置する。両方が成功したときだけ、1件の [Pages 成果物](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)にまとめる。
+3. [同時実行の制御](https://docs.github.com/en/actions/concepts/workflows-and-actions/concurrency)で配信を直列化する。配信直前に `main` の先頭と `GITHUB_SHA` が異なれば配信を見送る。最新版を配信するには `main` から再度手動で実行する。
+4. 配信後に [deployment.json](https://yakitama5.github.io/mars-terraforming/deployment.json) を開く。`main` と `develop` がどちらも同じ `GITHUB_SHA`、`run` が今回の Actions 実行 ID と一致することを確認する。
 
 ## ビルド設定と保存・キャッシュの分離
 
-Flutterは3.47.7、依存は `pubspec.lock` を `--enforce-lockfile` で再現する。
-変更時は既存のcheckワークフローとPagesワークフローのSDK指定をそろえる。
-`tools/build_web_preview.sh` は次の設定を受け取り、各checkoutの `site-preview/dist` へ出力する。
+Flutter は 3.47.7 を使い、`flutter pub get --enforce-lockfile` で `pubspec.lock` の依存を再現する。
+SDK の更新時は [CI](../../../.github/workflows/check.yaml) と [Pages](../../../.github/workflows/pages.yaml) の指定をそろえる。
+[Web ビルド](../../../tools/build_web_preview.sh)は次の設定を受け取り、`site-preview/dist` へ出力する。
 
-| 変数 | main | develop |
+| 変数 | 通常版 | 試遊版 |
 | --- | --- | --- |
 | MARS_DEV_TOOLS | false | true |
 | MARS_WEB_BASE_HREF | /mars-terraforming/ | /mars-terraforming/develop/ |
 | MARS_WEB_SAVE_NAMESPACE | mars-terraforming-main | mars-terraforming-develop |
 
-通常版と開発版はlocalStorageとWeb Locksの名前空間を分け、同じブラウザで同時に開いても
+通常版と試遊版は localStorage と Web Locks の名前空間を分け、同じブラウザで同時に開いても
 別世界として扱う。Service Workerのキャッシュも配信パスごとに分け、一方の更新で
 もう一方のオフライン資材を削除しない。Pagesへ移るとSitesとはoriginが変わるため、
 既存Sitesのセーブは自動移行されない。iOSとの同期も未実装。
@@ -69,22 +48,57 @@ Flutterは3.47.7、依存は `pubspec.lock` を `--enforce-lockfile` で再現�
 タブを閉じて開き直すと待機中のService Workerが有効になる。
 リポジトリ名変更・カスタムドメイン導入時はbase hrefとURL、保存名前空間の扱いを見直す。
 
-ローカルでそれぞれビルドする例:
+ローカルで両版を比較する場合は、リポジトリのルートで次を実行する。M1 の試遊にポート 8766 を使っている場合は、そのサーバーを先に止める。2回目のビルドで `site-preview/dist` が置き換わるため、通常版を一時フォルダへコピーしてから試遊版を作る。
 
 ```sh
-MARS_DEV_TOOLS=false \
-MARS_WEB_BASE_HREF=/mars-terraforming/ \
-MARS_WEB_SAVE_NAMESPACE=mars-terraforming-main \
-mise exec -- bash tools/build_web_preview.sh
+(
+  set -e
+  unset MARS_ENTRYPOINT
+  preview_root=$(mktemp -d)
+  echo "$preview_root"
+  mise exec -- flutter pub get --enforce-lockfile
 
-MARS_DEV_TOOLS=true \
-MARS_WEB_BASE_HREF=/mars-terraforming/develop/ \
-MARS_WEB_SAVE_NAMESPACE=mars-terraforming-develop \
-mise exec -- bash tools/build_web_preview.sh
+  # 通常版
+  MARS_DEV_TOOLS=false \
+  MARS_WEB_BASE_HREF=/mars-terraforming/ \
+  MARS_WEB_SAVE_NAMESPACE=mars-terraforming-main \
+  mise exec -- bash tools/build_web_preview.sh
+  mkdir "$preview_root/mars-terraforming"
+  cp -R site-preview/dist/. "$preview_root/mars-terraforming/"
+
+  # 試遊版
+  MARS_DEV_TOOLS=true \
+  MARS_WEB_BASE_HREF=/mars-terraforming/develop/ \
+  MARS_WEB_SAVE_NAMESPACE=mars-terraforming-develop \
+  mise exec -- bash tools/build_web_preview.sh
+  mkdir "$preview_root/mars-terraforming/develop"
+  cp -R site-preview/dist/. "$preview_root/mars-terraforming/develop/"
+  python3 -m http.server 8766 --bind 127.0.0.1 --directory "$preview_root"
+)
 ```
 
-同じcheckoutで順に実行すると、最後のビルドが `site-preview/dist` に残る。
-両方を確認する場合はそれぞれの成果物を退避し、上のURLと同じパス配置で静的配信する。
+[通常版](http://127.0.0.1:8766/mars-terraforming/)と[試遊版](http://127.0.0.1:8766/mars-terraforming/develop/)を同じブラウザで開き、試遊版だけに時間送りが表示されることと、互いのセーブが独立していることを確認する。
+
+[ブラウザ検証の環境](web-preview.md#ブラウザ検証)を用意し、別のターミナルで次を実行すると、両版の操作とオフライン再開も検査できる。
+
+```sh
+MARS_PAGES_TEST_URL=http://127.0.0.1:8766/mars-terraforming/ node tools/pages_smoke.cjs
+```
+
+## 旧ブランチでの公開記録
+
+以下は2026年10月の記録。旧 `develop` ブランチを使った初回設定と自動配信の調査を当時の条件で残す。
+
+<details>
+<summary>初回設定・配信検証・コミット一覧を開く</summary>
+
+2026-10-13。ユーザーがPublic化し、main/developの作成・初回push・両方の配信を承認済み。
+**main/developの作成・初回配信・実URLでのChrome検証に加え、当時は両ブランチのpush自動配信も確認した。** 既存の非公開Sites試遊は別の配信先として残す。
+
+iOS先行・Android後発は維持し、PagesはPCなどから試作を触るために使う。
+GitHub FreeではPublicリポジトリでPagesを利用できる。有料プランではPrivateリポジトリも
+対象になり得るため、Pagesのために常にPublic化が必須というわけではない。
+[GitHub公式: Pagesの公開元](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
 ## 初回設定の再現手順（実施済み）
 
@@ -105,7 +119,7 @@ Pages artifactのdeployには `pages: write` と `id-token: write` が必要。�
 
 ## 検証の状態
 
-以下は2026年10月の初回公開時の検証記録。公開先の確認には [配信状況と試し方](#main--develop-と-github-pages-の運用) も参照する。
+以下は2026年10月の初回公開時の検証記録。現在の[配信元と URL](#main-からの手動配信)は冒頭を参照。
 
 通常版・開発版のWebビルドと、同一originの2URLでのChrome検証が成功。
 84件の既存テスト、YAML/埋込スクリプト構文、配信条件のfixture検証も成功。
@@ -152,16 +166,7 @@ iOS Simulatorでの直前の操作検証は成功しており、今回の配信�
 手動で配信した。その後、リポジトリのActions再有効化でpush自動起動が復旧した。
 切り分けと実pushの当時の検証記録は次節を参照。現在は冒頭のとおり自動配信を停止している。
 
-配信を再実行する場合はワークフローを有効化したうえでActions画面の「Run workflow」、または次のコマンドを使う。
-どちらのブランチから起動しても、main/develop両方の最新SHAを検証して同梱する。
-
-```sh
-gh workflow run pages.yaml --repo yakitama5/mars-terraforming --ref develop
-gh run list --repo yakitama5/mars-terraforming --workflow pages.yaml
-```
-
-mainから起動する場合は `--ref main` にする。配信後は `deployment.json` と
-両ブランチのSHAを比較し、以前の配信を新しい配信と取り違えない。
+当時は `develop` と `main` のどちらからも手動実行でき、両ブランチの先頭 SHA をまとめて配信した。配信後は `deployment.json` と突き合わせた。
 
 ## push自動起動の追加調査（2026-10-13）
 
@@ -181,9 +186,8 @@ push起点のrunは作成されなかった。続いてリポジトリのActions
 GitHub内部の登録状態は直接観測できないため、内部原因やPublic化との因果関係は断定しない。
 ワークフロー単位の再有効化では改善せず、リポジトリ単位の再有効化後に復旧した事実を残す。
 
-同じ症状が再発した場合は、まずPushEvent・実行条件・skip指示・Actions設定・pushの認証方式を
-確認する。リポジトリ全体の再有効化は、実行中のrunがないことと元の許可設定を確認してから
-Settings → Actions → Generalで実施し、元の設定へ戻す。恒常的なワークフロー処理には組み込まない。
+当時の調査では PushEvent・実行条件・skip 指示・Actions 設定・push の認証方式を確認した。
+リポジトリ全体の再有効化は当時の対処で、現在の手動配信手順には含めない。
 
 ### 両ブランチの実pushによる確認
 
@@ -225,3 +229,5 @@ main/developはこの同じ履歴から開始する。配信後の検証記録�
 | [b596f56](https://github.com/yakitama5/mars-terraforming/commit/b596f56) | 🔧chore: 責務分離と品質チェックをCIで検証 |
 | [e734004](https://github.com/yakitama5/mars-terraforming/commit/e734004) | ✨feat: mainとdevelopを別URLへGitHub Pages配信 |
 | [52781db](https://github.com/yakitama5/mars-terraforming/commit/52781db) | 📚doc: 試作の操作・検証結果・仮仕様を引き継ぎに記録 |
+
+</details>

@@ -14,6 +14,8 @@
 
 [開発・検証の手順](development.md#起動と遊び方) と [Web 試遊ガイド](release/web-preview.md) に、起動口と保存枠の切り替え方をまとめています。
 
+ゲーム本体とタイトル画面の変更は[検証](development.md#構造とハーネス)後に `main` に統合します。モデルの追加と差し替えは[ゲーム用台帳の手順](../assets/game/README.md)に沿って進めます。
+
 ## 企画と実装範囲
 
 - [ターン制への転換案](progression/turn-based-redesign.md) は、宇宙開発競争とシナリオの全体構想です。ライバル企業、契約や自立試験は M1 の範囲外です。

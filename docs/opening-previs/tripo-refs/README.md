@@ -1,6 +1,6 @@
 # Tripo 参照画像とモデルの対応
 
-[再利用ガイド](../../assets/reuse.md) ／ [画像からモデルを探す](../../assets/models.md#参照画像) ／ [モデル台帳](../../assets/models.yaml)
+[再利用ガイド](../../assets/reuse.md) ／ [画像からモデルを探す](../../assets/op/models.md#参照画像) ／ [OP 用台帳](../../assets/op/models.yaml)
 
 ## 探し方
 

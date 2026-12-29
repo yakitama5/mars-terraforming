@@ -201,7 +201,7 @@
 
 `.github/workflows/mobile-internal.yaml` を使う。**`main` からの手動実行（`workflow_dispatch`）専用**とし、`main` への push による自動配信は行わない。
 手動実行では `platform=android` / `ios` / `both` と `entrypoint=lib/main.dart` / `lib/main_turn.dart` を指定できる。`lib/main_turn.dart` は Android のみ許可し、iOS を含む指定や `main` 以外からの実行は拒否する。
-配信前に `tools/check.sh` を実行し、releaseでは `DEV_TOOLS=false` を明示する。配信記録（`*-release.json` と Step Summary）にも起動口を記録する。
+配信前に `bash tools/check.sh game` を実行し、releaseでは `DEV_TOOLS=false` を明示する。配信記録（`*-release.json` と Step Summary）にも起動口を記録する。
 既存のPages配信・Webの保存枠は変更しない。
 PRでは別の `mobile-builds.yaml` でAndroid debug / release AAB（`lib/main.dart` と `lib/main_turn.dart` の両方） / iOS Simulatorのビルドと
 署名なしreleaseの拒否、iOSのmanifest同梱を確認する。ストア資格情報は使わない。
@@ -214,8 +214,10 @@ PRでは別の `mobile-builds.yaml` でAndroid debug / release AAB（`lib/main.d
 ビルド番号・再実行の扱い、資格情報の検証は `tools/mobile_cd.py`、配信は `fastlane/Fastfile` に置く。
 
 採用版はFlutter 3.47.7、Ruby 3.4.11、Bundler 4.0.16、fastlane 2.240.1、CocoaPods 1.17.0、
-Temurin 17.0.19+10、CIのXcode 26.2（ローカルの26.1.1は維持）。Ruby / runnerはワークフロー、Ruby依存は `Gemfile.lock`、
+Temurin 17.0.19+10、CI・内部配信の Xcode 26.2。[制作機での検証](../TASKS.md#実施済み)には 2026-12-29 時点の Xcode 27.3 を使用した。Ruby とランナーはワークフロー、Ruby 依存は `Gemfile.lock`、
 Flutter / Dart依存はmise・pubspec・pubspec.lockで固定する。ActionsもコミットSHAを固定する。
+
+[iOS のシミュレータ検査](../../../.github/workflows/mobile-builds.yaml)は `macos-26-intel`、[署名と内部配信](../../../.github/workflows/mobile-internal.yaml)は `macos-26` を使う。2026-12-29、[検査の実行記録](https://github.com/yakitama5/mars-terraforming/actions/runs/52530916560)で arm64 の実行枠不足による開始前のキャンセルが3回続いたため、検査だけを[標準の Intel 枠](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)へ移した。どちらも Xcode 26.2 を指定する。
 
 初回Console用のAndroid buildは1、CDではAndroid=`run_number * 100 + run_attempt`、
 iOS=`run_number.run_attempt`。再実行時にも別番号を使い、既存ストア番号以下なら拒否する。

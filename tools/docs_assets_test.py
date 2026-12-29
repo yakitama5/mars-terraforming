@@ -80,6 +80,18 @@ class ModelsTest(Fixture):
         with contextlib.redirect_stdout(io.StringIO()):
             return gallery.collect(self.sources, {self.rel: self.record}, self.root, self.out, check)
 
+    def test_op_image_cannot_import_from_game_or_non_image(self):
+        table = self.write("docs/opening-previs/tripo-refs/references.tsv", "")
+        dirs = self.root / "docs/opening-previs"
+        for image in ("assets/title/spacecraft/nasa_mro.glb", "assets/images/mina_joy.png",
+                      "docs/opening-previs/tripo-refs/references.tsv"):
+            table.write_text(f"image\tmodels\tnote\n{image}\t\ttest\n")
+            with patch.object(catalog, "ROOT", self.root), patch.object(catalog, "DOCS", dirs), \
+                    patch.object(catalog, "REFERENCES", table), \
+                    patch.object(catalog.subprocess, "check_output", return_value=(image + "\0").encode()):
+                with self.assertRaisesRegex(ValueError, "OP の参照画像"):
+                    catalog.references({})
+
     def test_changed_bytes_require_explicit_drive_id(self):
         path = catalog.TRIPO / "pipe.fbx"
         old = self.write("models.yaml", 'opening:\n  launch:\n'
@@ -113,14 +125,14 @@ class ModelsTest(Fixture):
 
     def test_pack_has_no_machine_paths_and_previews_are_local(self):
         rows = list(guide.entries())
-        local = {r["path"] for r in rows if not r["drive"]}
+        local = {r["path"] for r in rows if not r["drive"] and not r.get("archive")}
         gallery_text = (assets.REPO_ROOT / guide.GALLERY).read_text(encoding="utf-8")
         self.assertNotIn(str(assets.REPO_ROOT), gallery_text)
         self.assertNotRegex(gallery_text, r"(?:file:///|/Users/|/home/)[^\s]+/")
         for row in rows:
             if row["preview"]:
                 self.assertIn(row["preview"], local)
-            if not row["drive"]:
+            if not row["drive"] and not row.get("archive"):
                 self.assertTrue((assets.REPO_ROOT / row["path"]).is_file())
         for record in sync.targets(scene5=True).values():
             self.assertTrue(record["drive_id"])

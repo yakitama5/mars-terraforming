@@ -6,6 +6,8 @@
 
 依頼と作業内容に応じて [.agents/skills](.agents/skills) の説明から該当する手順を選び、必要なら併用する。質問だけなら更新しない。
 
+- 作業を始めるときは関連する GitHub Issue と `git status --short --branch` を確認する。個別作業は親 Issue のサブ Issue で管理する。一時的な作業先は Issue に記録し、資料や手順に固定しない。
+- モデルの登録先は[ゲーム](docs/assets/game/README.md)と[OP](docs/assets/README.md#台帳の更新)に分かれる。`python3 tools/model_catalog.py --scope game` または `--scope op` で担当分だけを生成する。本人用の原本や試写映像を Git に追加しない。
 - 未コミットの変更を保持し、企画書の推奨案を完成仕様として固定しない。
 - Flutter と依存の採用版は `mise.toml` / `pubspec.yaml` / `pubspec.lock` に残す。
 - 進行処理は `lib/domain`、時刻と操作は `lib/application`、保存は
@@ -16,7 +18,7 @@
 - サブエージェントへ委譲する際は、対象・完了条件・返答形式を依頼に明記する。
   前置きやログ全文は省き、未確認事項や失敗理由は残す。OP 制作の分担と書式は
   [previs-orchestration](.agents/skills/previs-orchestration/SKILL.md) を参照する。
-- 変更に応じて `bash tools/check.sh` と必要なiOS検証を実行する。
+- `bash tools/check.sh game` または `bash tools/check.sh op` で担当を検査し、共通変更や統合時は `bash tools/check.sh` と必要なiOS検証を実行する。
 - 時間、保存、反復の変更では一括/分割、再起動、二重付与、時計前後退、
   異常終了を重点的にテストする。
 - 火星復元・全球判定・周回継承・収益化の未決定ルールは着手前に相談する。

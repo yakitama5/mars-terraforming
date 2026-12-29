@@ -5,7 +5,15 @@ description: Dear Mars の3D素材を登録・差し替え・移動・復元す�
 
 # 3D素材を登録・復元する
 
-[Assets](../../../docs/assets/README.md) で保管先を確認し、[既存素材](../mars-model-query/SKILL.md) と照合する。新規生成は [Tripo の制作手順](../previs-tripo-hd-asset/SKILL.md) を参照する。作業はリポジトリのルートで行う。
+[Assets](../../../docs/assets/README.md) で保管先を確認し、[既存素材](../mars-model-query/SKILL.md) と照合する。コマンドはリポジトリのルートで実行する。
+
+## ゲーム用
+
+[ゲームの登録・復元手順](../../../docs/assets/game/README.md) に従う。`tripo.json` に制作中の ID と状態を記録する。原本・参照画像・編集版は本人用 Drive の `ゲーム制作/3Dモデル` と Git 管理外の `.game-models/` に置く。Flutter の `assets/` に入れるのは公開・採用する軽量 GLB だけ。対象を絞ってステージした後、`python3 tools/model_catalog.py --scope game` と `python3 tools/model_catalog.py --scope game --check` を実行する。OP の棚卸しや制作表は更新しない。
+
+## OP 用
+
+[OP の Tripo 制作手順](../previs-tripo-hd-asset/SKILL.md) を参照する。以下は撮影用の [OP 台帳](../../../docs/assets/op/models.yaml) の手順。
 
 **復元のみ**なら指定版を一時領域で照合し、必要な付属画像も含めて配置する。ローカルに異なる内容があれば保全する。不一致を解消するために台帳のハッシュを書き換えない。
 
@@ -26,11 +34,13 @@ Scene 5 の原本 TSV に FBX を追加すると、生成器は対応する `s05
 ```bash
 # ID 追加・変更時のみ、確認した {"ファイル名": "ファイルID"} の JSON を指定
 if [ -n "${ID_JSON:-}" ]; then
-  python3 tools/model_catalog.py --drive-ids "$ID_JSON"
+  python3 tools/model_catalog.py --scope op --drive-ids "$ID_JSON"
 else
-  python3 tools/model_catalog.py
+  python3 tools/model_catalog.py --scope op
 fi
-python3 tools/model_catalog.py --check
+python3 tools/model_catalog.py --scope op --check
+python3 tools/build_ref_gallery.py
+python3 tools/build_ref_gallery.py --check
 ```
 
 YAML と Markdown の差分、原本との対応、利用コード・コメント・資料の旧パスを確認する。全素材があるときは `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256`、部分復元では対象分を照合する。保管・検証状況は [素材の進捗](../../../docs/assets/TASKS.md) へ。登録だけでシーンの採用判断を変えない。

@@ -1,12 +1,12 @@
 # Dear Mars 資料室
 
-[共通方針](project-memory.md)を確認し、担当分野の現在地から作業を始める。
+[共通方針](project-memory.md)と、担当分野の現在地を確認してから作業を始める。
 
 | 分野 | 仕様・採用判断 | 現在地 |
 | --- | --- | --- |
 | [ゲーム開発](game/README.md) | [企画](game/game-design.md) ／ [決定と保留](game/decisions.md) ／ [起動と検証](game/development.md) | [ターン制 M1 と旧体験版](game/TASKS.md) |
 | [OP 制作](opening-previs/README.md) | [演出の決定](opening-previs/decisions.md) ／ [絵コンテ v5](opening-previs/storyboard-v5/README.md) ／ [V7 の7章と上映時刻](opening-previs/scenes/README.md) | [監督試写と次の検品](opening-previs/TASKS.md) |
-| [制作素材](assets/README.md) | [再利用ガイド](assets/reuse.md) ／ [モデル一覧](assets/models.md) ／ [YAML 台帳](assets/models.yaml) ／ [Tripo の参照画像](opening-previs/tripo-refs/README.md) | [保管と復元の確認](assets/TASKS.md) |
+| [制作素材](assets/README.md) | [再利用ガイド](assets/reuse.md) ／ [モデル一覧](assets/models.md) ／ [ゲーム](assets/game/models.yaml)・[OP](assets/op/models.yaml)の各台帳 ／ [Tripo の参照画像](opening-previs/tripo-refs/README.md) | [保管と復元の確認](assets/TASKS.md) |
 
 ## 比較と履歴
 

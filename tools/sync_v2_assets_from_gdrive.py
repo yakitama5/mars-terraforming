@@ -2,7 +2,7 @@
 """v2 の制作モデル・共通素材・Scene 5 原本の未取得分を本人用 Drive から復元する。
 
 --dry-run はローカル照合のみ。異なる手元のファイルやリンクは保持し、失敗として報告する。
-取得するファイルの ID と SHA-256 は docs/assets/models.yaml で管理する。
+取得するファイルの ID と SHA-256 は docs/assets/op/models.yaml で管理する。
 """
 from __future__ import annotations
 

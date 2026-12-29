@@ -5,6 +5,8 @@
 開発の優先項目は [ターン制 M1 の UI 見直し](TASKS.md#ターン制への転換m1-の-ui-見直し)。通常の `flutter run` は放置型の旧体験版を起動する。
 M1 の iOS 確認にはシミュレーターを指定する。[内部テスト配信](release/mobile-cd.md#配信経路) は別途、手動で行う。
 
+以下のコマンドはリポジトリのルートで実行する。検証した変更を `main` に統合する。[Pages の手動配信](release/github-pages.md#main-からの手動配信)では `main` の同じコミットから通常版と時間送り付きの試遊版を作る。
+
 ## 旧体験版の更新履歴
 
 <details>
@@ -259,7 +261,7 @@ mise exec -- flutter build ios --simulator --debug
 ```
 
 これらと`flutter test`/`flutter drive`は同じcheckoutで並列実行しない。
-依存・フォーマット・進行と画面の単体検証は従来の`mise exec -- bash tools/check.sh`、
+依存・フォーマット・進行と画面の単体検証は `mise exec -- bash tools/check.sh game`、
 シェーダー/Sceneの生成とGPU読込はbuildと通し試験で確認する。
 
 宇宙機の派生GLBを作り直す場合は、PillowとNumPyのあるPythonで以下を実行する。
@@ -309,8 +311,10 @@ Chrome/Playwrightの用意は[Web検証ガイド](release/web-preview.md)を参�
 | lib/domain/turn、lib/application/turn、lib/presentation/turn | ターン制の計算、操作と保存、画面。放置型とは互いに参照しない |
 | tools/check_architecture.dart | 層を逆向きに参照しないか、放置型とターン制が混ざらないかを検査 |
 
+ゲームの変更は下記の順で検証する。共通の設定や OP も変更するときと `main` への統合時は、先頭のコマンドを `mise exec -- bash tools/check.sh` に置き換えて全体を検査する。
+
 ```sh
-mise exec -- bash tools/check.sh
+mise exec -- bash tools/check.sh game
 mise exec -- flutter build ios --simulator --debug --target=lib/main_turn.dart
 mise exec -- flutter drive --driver=test_driver/integration_test.dart \
   --target=integration_test/turn_city_test.dart -d SIMULATOR_ID
@@ -468,7 +472,7 @@ PagesはActions方式で有効化し、github-pages環境はmainとdevelopの2�
 
 地図の都市選択、施設の比較、研究の前提、予約の進行、機関の指標、ガイドと通知を横断して改善。
 提携・居住方式を確認後に決定し、詳細説明は必要に応じて開く。数値・進行・保存形式は変更していない。
-小さいコミットに分け、作業ブランチ→develop→mainの順で反映する。
+当時は `develop` から `main` へ順に反映した。
 具体的な変更と検証は [操作性レビュー](experience/product-usability.md) を参照。
 
 ## 2026-10-16: ルナの初回操作とOP音楽

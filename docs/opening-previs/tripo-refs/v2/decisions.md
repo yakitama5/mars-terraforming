@@ -129,7 +129,7 @@
 
 ### 差し替え前の Drive ID（比較記録）
 
-復元先は[共通台帳](../../../assets/models.yaml)の ID を使う。ここに記載した ID は旧版の識別用。
+復元先は[OP 用台帳](../../../assets/op/models.yaml)の ID を使う。ここに記載した ID は旧版の識別用。
 
 - `p1_07_hammerhead_crane`: `1oCihCX_zpQlxObUjQTursjOigrnkF004`
 - `p1_08_swing_arm_crew`: `1-NNW_5-oOChI1oatOXTHcfmPrM34a5xv`

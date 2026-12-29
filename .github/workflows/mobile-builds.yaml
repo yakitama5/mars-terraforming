@@ -1,18 +1,8 @@
 name: Mobile build checks
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/mobile-*.yaml'
-      - '.github/workflows/android-bootstrap.yaml'
-      - 'Gemfile*'
-      - 'android/**'
-      - 'ios/**'
-      - 'lib/**'
-      - 'assets/**'
-      - 'pubspec.*'
-      - 'fastlane/**'
-      - 'tools/mobile_cd*'
+  # check.yaml calls this after the PR file list has been checked.
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -72,7 +62,8 @@ jobs:
           git diff --exit-code -- pubspec.lock
 
   ios:
-    runs-on: macos-26
+    # シミュレータ検査は標準 Intel 枠を使う。署名と配信は mobile-internal.yaml の arm64 で行う。
+    runs-on: macos-26-intel
     timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer

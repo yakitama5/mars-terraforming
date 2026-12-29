@@ -6,18 +6,26 @@
 
 ## まとめて閲覧する
 
-本人用 Drive の `OP制作/制作資料` から `Dear_Mars_assets.zip` を取得し、ひとつのフォルダに展開して `Dear_Mars_assets/index.html` を開く。検索に通信は不要。重い原本は「Drive で開く」で個別に取得する。[V7 固定版の試写・復元](../opening-previs/render-inputs.md#v7-試写版の復元)は別フォルダで管理している。
+本人用 Drive に用途別の検索用 ZIP がある。フォルダ構成を保って展開し、目的の `index.html` をブラウザで開く。
+
+| 用途 | 本人用 Drive | 展開後の入口 |
+| --- | --- | --- |
+| ゲーム | `ゲーム制作/制作資料/Dear_Mars_game_assets.zip` | `Dear_Mars_game_assets/index.html` |
+| OP | `OP制作/制作資料/Dear_Mars_assets.zip` | `Dear_Mars_assets/index.html` |
+
+検索に通信は不要。重い原本は「Drive で開く」で個別に取得する。[V7 固定版の試写・復元](../opening-previs/render-inputs.md#v7-試写版の復元)は別フォルダで管理している。
 
 - 名前、用途、パス、SHA-256 を検索できる。モデルのサムネイルから参照画像、右のリンクから実ファイルを開く。
-- 展開した `Dear_Mars_assets` の直下で `shasum -a 256 -c SHA256SUMS.txt` を実行すると、同梱ファイルを照合できる。
-- 更新時は下の手順で台帳を整え、リポジトリ直下で `python3 tools/pack_asset_guide.py` を実行する。[作成処理](../../tools/pack_asset_guide.py)は Git 管理の資料だけを `build/Dear_Mars_assets.zip` にまとめる。既存ファイルを残すときは `--output` に新しい ZIP 名を指定する。
+- 展開した各フォルダの直下で `shasum -a 256 -c SHA256SUMS.txt` を実行すると、同梱ファイルを照合できる。
+- 更新時は下の手順で台帳を整え、リポジトリ直下で `python3 tools/pack_asset_guide.py --scope game` または `python3 tools/pack_asset_guide.py --scope op` を実行する。[作成処理](../../tools/pack_asset_guide.py)は Git 管理の資料を用途別に `build/` の ZIP にまとめる。既存ファイルを残すときは `--output` に新しい ZIP 名を指定する。
 
 ## 3Dモデル
 
-[分類別にモデルを見る](models.md) ／ [モデル台帳](models.yaml) は用途（opening・title）→ 分類 → ファイルの順にたどる。ファイル名が同じでも、用途と配置先が異なるものは別々に数える。
+[モデルの入口](models.md)で[ゲーム用の台帳](game/models.yaml)と[OP 用の台帳](op/models.yaml)を選ぶ。ファイル名が同じでも、用途と配置先が異なるものは別々に数える。
 
 | 用途 | 入手先と使い方 |
 | --- | --- |
+| ゲーム用 Tripo | [制作状況と登録方法](game/README.md)。参照画像と原本は本人用 Drive の `ゲーム制作/3Dモデル`、採用 GLB は `assets/game/models/`。 |
 | ゲームのタイトル | [宇宙機の出典](../game/title/title-spacecraft-assets.md) と [ビルド手順](../game/development.md)。Git の GLB から生成する。 |
 | OP の加工済みモデル | [3Dモデル](https://drive.google.com/drive/folders/1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6) → [tripo_blender](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7) ／ [s02_mammoth](https://drive.google.com/drive/folders/1Qc_biysD12PB_bX_kcRP1cnK3OuQwwiQ)。[復元手順とライセンス](../opening-previs/render-inputs.md) に従う。 |
 | Tripo v2 の撮影候補 | [参照画像・生成記録・流用先](../opening-previs/tripo-refs/README.md)から選ぶ。生成した FBX は Drive の `3Dモデル/tripo_v2`、流用品は [流用表](../opening-previs/tripo-refs/v2/reuse.tsv) の各パスへ復元する。 |
@@ -41,6 +49,8 @@ Scene 6 の [FBX 原本と Blender 調整版](../opening-previs/render-inputs.md
 
 ## 制作機での復元
 
+ゲーム用の原本は[ゲームの復元手順](game/README.md#原本を復元する)で取得する。以下は OP の復元手順。
+
 Drive へのアクセスには `gdrive` CLI v3 で認証した本人用アカウントを使う。二つの一覧には共通の流用品があるため、両方を使う場合も照合済みのファイルは再取得しない。異なる内容を見つけたら保持し、取得を見送った理由を表示する。
 
 ```bash
@@ -60,9 +70,11 @@ Scene 5 の [FBX 原本と付属画像](../opening-previs/s05-tripo/sources.tsv)
 
 ## 台帳の更新
 
+[ゲームの台帳](game/models.md)は [ゲームの制作記録](game/tripo.json) を更新し、`python3 tools/model_catalog.py --scope game` で再生成する。[手順と確認項目](game/README.md#更新と確認)を参照する。以下の表とコマンドは OP 用。
+
 全区分の復元後は `python3 tools/model_catalog.py --check-local` でモデル、参照画像、絵コンテ、材質と付属画像の実ファイルをまとめて照合する。`python3 tools/check_docs.py --local` は過去の試写データと検品用の画像もそろった制作機で使う。
 
-[生成器](../../tools/model_catalog.py)が [YAML](models.yaml) と [一覧](models.md)、[制作素材の索引](materials.tsv) を同時に出力する。YAML はパスと SHA-256 が同じ加工済みモデルの取得 ID を引き継ぐため、削除せずに更新する。中身を差し替えた場合は、保管後に照合したファイル ID を再指定する。
+[生成器](../../tools/model_catalog.py)が [OP の YAML](op/models.yaml) と [一覧](op/models.md)、[制作素材の索引](materials.tsv) を同時に出力する。YAML はパスと SHA-256 が同じ加工済みモデルの取得 ID を引き継ぐため、削除せずに更新する。中身を差し替えた場合は、保管後に照合したファイル ID を再指定する。
 
 | 対象 | 更新する記録 |
 | --- | --- |
@@ -77,12 +89,12 @@ Scene 5 の [FBX 原本と付属画像](../opening-previs/s05-tripo/sources.tsv)
 ```bash
 # 加工済みモデルの追加・差し替え・取得 ID 変更時は ID_JSON に「ファイル名 → Drive のファイル ID」の JSON を指定する
 if [ -n "${ID_JSON:-}" ]; then
-  python3 tools/model_catalog.py --drive-ids "$ID_JSON"
+  python3 tools/model_catalog.py --scope op --drive-ids "$ID_JSON"
 else
-  python3 tools/model_catalog.py
+  python3 tools/model_catalog.py --scope op
 fi
 python3 tools/build_ref_gallery.py
-python3 tools/model_catalog.py --check
+python3 tools/model_catalog.py --scope op --check
 python3 tools/build_ref_gallery.py --check
 python3 tools/check_docs.py
 ```
