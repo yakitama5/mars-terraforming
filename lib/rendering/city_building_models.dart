@@ -18,20 +18,27 @@ extension _CityBuildingModels on CityModels {
           building.slotIndex,
           occupiesWholePlot: building.occupiesWholePlot,
         );
-    final modelScale =
-        scaleOverride ?? (building.occupiesWholePlot ? .90 : .48);
+    final modelScale = scaleOverride ?? CityModels.plotBuildingScale(building);
     final node = fs.Node(name: building.name)
       ..position = center
       ..scale = vm.Vector3.all(modelScale);
     root.add(node);
     final mesh = _CityMesh();
     if (building.workState == SceneWorkState.queued) {
-      _buildingReservation(mesh);
+      if (_model(
+            node,
+            CityModelCatalog.siteMarker,
+            vm.Vector3.zero(),
+            width: 1.2,
+          ) ==
+          null) {
+        _buildingReservation(mesh);
+      }
       mesh.attach(node, '予約された施設の用地');
       return;
     }
     if (building.workState == SceneWorkState.building) {
-      _buildingConstruction(mesh, building.constructionStage);
+      _buildingWork(node, mesh, terrain, building);
       mesh.attach(node, '施設の工事現場');
       return;
     }
@@ -50,7 +57,16 @@ extension _CityBuildingModels on CityModels {
       vm.Vector3(1.35, .09, 1.32),
       terrain.moon ? const Color(0xff7d828b) : CityModels.paving,
     );
-    switch (building.catalogId) {
+    final authored = _model(
+      node,
+      CityModelCatalog.resolveBuildingCompletedAsset(building),
+      vm.Vector3(0, .04, vehicleSite ? -.12 : -.06),
+      width: 1.06,
+    );
+    if (authored != null && vehicleSite && building.vehiclePresent) {
+      _siteVehicle(node, mesh, building.catalogId);
+    }
+    switch (authored == null ? building.catalogId : null) {
       case 'base_lab':
         _unit(mesh, -.17, -.10, .82, .67, .38, roof: accent);
         _unit(mesh, .37, .20, .32, .34, .27);
@@ -120,6 +136,52 @@ extension _CityBuildingModels on CityModels {
     mesh.attach(node, active ? '稼働中の施設と搬出入ヤード' : '休止中の施設');
   }
 
+  void _buildingWork(
+    fs.Node node,
+    _CityMesh mesh,
+    CityTerrain terrain,
+    SceneBuilding building,
+  ) {
+    final vehicles = CityModelCatalog.resolveBuildingVehicles(
+      earth: terrain.earth,
+      moon: terrain.moon,
+    );
+    final framed = CityModelCatalog.showsFrame(building.workProgress);
+    final stage = _model(
+      node,
+      framed
+          ? CityModelCatalog.resolveBuildingFrameAsset(building)
+          : CityModelCatalog.resolveBuildingFoundationAsset(building),
+      vm.Vector3.zero(),
+      width: 1.2,
+    );
+    final crane = _model(
+      node,
+      vehicles.crane,
+      vm.Vector3(.55, 0, -.50),
+      width: .84,
+      yaw: .6,
+    );
+    if (!framed) {
+      _model(
+        node,
+        vehicles.rover,
+        vm.Vector3(.55, 0, .62),
+        width: .36,
+        yaw: math.pi * .8,
+      );
+    }
+    if (stage == null) {
+      _buildingConstruction(
+        mesh,
+        building.constructionStage,
+        drawCrane: crane == null,
+      );
+    } else if (crane == null) {
+      _buildingCrane(mesh);
+    }
+  }
+
   vm.Vector3 _vehicleFoundationCenter(
     CityTerrain terrain,
     vm.Vector3 center,
@@ -183,7 +245,11 @@ extension _CityBuildingModels on CityModels {
     }
   }
 
-  void _buildingConstruction(_CityMesh mesh, int stage) {
+  void _buildingConstruction(
+    _CityMesh mesh,
+    int stage, {
+    required bool drawCrane,
+  }) {
     _buildingReservation(mesh);
     mesh.box(
       vm.Vector3(0, .035, 0),
@@ -208,6 +274,17 @@ extension _CityBuildingModels on CityModels {
         CityModels.steel,
       );
     }
+    if (drawCrane) _buildingCrane(mesh);
+    if (stage > 0) {
+      mesh.box(
+        vm.Vector3(0, height / 2, 0),
+        vm.Vector3(.94, height * .75, .76),
+        CityModels.warmWalls,
+      );
+    }
+  }
+
+  void _buildingCrane(_CityMesh mesh) {
     mesh.box(
       vm.Vector3(.48, .78, -.45),
       vm.Vector3(.05, 1.56, .05),
@@ -223,13 +300,6 @@ extension _CityBuildingModels on CityModels {
       vm.Vector3(.015, .54, .015),
       CityModels.steel,
     );
-    if (stage > 0) {
-      mesh.box(
-        vm.Vector3(0, height / 2, 0),
-        vm.Vector3(.94, height * .75, .76),
-        CityModels.warmWalls,
-      );
-    }
   }
 
   void _unit(
@@ -521,6 +591,52 @@ extension _CityBuildingModels on CityModels {
     );
   }
 
+  /// The spacecraft stands or lies on the exposed +X apron. The standard
+  /// camera looks from +Z, so it stays clear of the roof and selection label.
+  void _siteVehicle(fs.Node root, _CityMesh mesh, String catalogId) {
+    if (_spacecraft(root, catalogId, vm.Vector3(.56, .05, .42), .70)) return;
+    if (catalogId == 'M25') {
+      root.add(
+        p.rocket()
+          ..position = vm.Vector3(.56, .30, -.36)
+          ..scale = vm.Vector3.all(.40)
+          ..rotation = vm.Quaternion.axisAngle(
+            vm.Vector3(1, 0, 0),
+            math.pi / 2,
+          ),
+      );
+      return;
+    }
+    p.part(
+      root,
+      p.cylinder,
+      p.white,
+      vm.Vector3(.50, .36, .48),
+      vm.Vector3(.30, .44, .30),
+    );
+    p.part(
+      root,
+      p.cone,
+      p.white,
+      vm.Vector3(.50, .69, .48),
+      vm.Vector3(.30, .26, .30),
+    );
+    for (final sign in [-1, 1]) {
+      mesh.beam(
+        vm.Vector3(.50, .26, .48),
+        vm.Vector3(.50 + sign * .26, .05, .48),
+        .03,
+        CityModels.steel,
+      );
+      mesh.beam(
+        vm.Vector3(.50, .26, .48),
+        vm.Vector3(.50, .05, .48 + sign * .26),
+        .03,
+        CityModels.steel,
+      );
+    }
+  }
+
   void _hangar(_CityMesh mesh, Color accent) {
     _unit(
       mesh,
@@ -557,19 +673,7 @@ extension _CityBuildingModels on CityModels {
     bool vehiclePresent,
   ) {
     _hangar(mesh, accent);
-    // The standard camera looks from +Z. Keep the complete recovery vehicle
-    // on the exposed +X apron, clear of the roof and central selection label.
-    if (vehiclePresent) {
-      root.add(
-        p.rocket()
-          ..position = vm.Vector3(.56, .30, -.36)
-          ..scale = vm.Vector3.all(.40)
-          ..rotation = vm.Quaternion.axisAngle(
-            vm.Vector3(1, 0, 0),
-            math.pi / 2,
-          ),
-      );
-    }
+    if (vehiclePresent) _siteVehicle(root, mesh, 'M25');
     for (final z in [-.14, .30]) {
       mesh.box(
         vm.Vector3(.56, .12, z),
@@ -586,36 +690,7 @@ extension _CityBuildingModels on CityModels {
     bool vehiclePresent,
   ) {
     _hangar(mesh, accent);
-    if (vehiclePresent) {
-      p.part(
-        root,
-        p.cylinder,
-        p.white,
-        vm.Vector3(.50, .36, .48),
-        vm.Vector3(.30, .44, .30),
-      );
-      p.part(
-        root,
-        p.cone,
-        p.white,
-        vm.Vector3(.50, .69, .48),
-        vm.Vector3(.30, .26, .30),
-      );
-      for (final sign in [-1, 1]) {
-        mesh.beam(
-          vm.Vector3(.50, .26, .48),
-          vm.Vector3(.50 + sign * .26, .05, .48),
-          .03,
-          CityModels.steel,
-        );
-        mesh.beam(
-          vm.Vector3(.50, .26, .48),
-          vm.Vector3(.50, .05, .48 + sign * .26),
-          .03,
-          CityModels.steel,
-        );
-      }
-    }
+    if (vehiclePresent) _siteVehicle(root, mesh, 'M13');
     mesh.box(
       vm.Vector3(.50, .03, .48),
       vm.Vector3(.60, .025, .60),

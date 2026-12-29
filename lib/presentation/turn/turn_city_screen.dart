@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -327,7 +329,7 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        _maps(state, layout),
+        _maps(state, layout, covered: covered),
         if (_hint == null) _tag(state, layout),
         if (_radialPlot case final plot? when !_showMap)
           TurnRadialMenu(
@@ -492,7 +494,11 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
     );
   }
 
-  Widget _maps(TurnGameState state, TurnHudLayout layout) {
+  Widget _maps(
+    TurnGameState state,
+    TurnHudLayout layout, {
+    required bool covered,
+  }) {
     final city = state.city.definition;
     final insets = layout.freeInsets;
     return IndexedStack(
@@ -516,9 +522,18 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
           cameraController: _camera,
           showCameraControls: false,
           showGestureHint: false,
-          // Notices of the scene go below the line of the planned building.
-          overlayPadding: insets.copyWith(top: insets.top + 32, bottom: 0),
+          // Notices of the scene go below the line of the planned building,
+          // which grows with the text.
+          overlayPadding: insets.copyWith(
+            top:
+                insets.top +
+                math.max(32, 8 + MediaQuery.textScalerOf(context).scale(18)),
+            bottom: 0,
+          ),
           renderScene: widget.renderScene,
+          // Confirmed work is built in sight, once the report is closed.
+          pauseConstructionAnimation: covered,
+          sceneResetKey: state.worldId,
         ),
         TurnDoctrineMap(
           state: state,

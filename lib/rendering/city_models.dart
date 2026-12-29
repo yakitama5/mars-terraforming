@@ -5,12 +5,16 @@ import 'package:flutter/material.dart' show Color;
 import 'package:flutter_scene/scene.dart' as fs;
 import 'package:vector_math/vector_math.dart' as vm;
 
+import 'city_construction_animator.dart';
+import 'city_game_models.dart';
 import 'city_geometry.dart';
+import 'city_model_catalog.dart';
 import 'city_snapshot.dart';
 import 'city_surface.dart';
 import 'planet_models.dart';
 
 part 'city_building_models.dart';
+part 'city_construction_models.dart';
 
 /// Districts grow across the terrain instead of standing on display plinths.
 /// The numerous low-poly houses, trees and roads share one baked mesh; domes,
@@ -23,6 +27,13 @@ class CityModels {
   final greenhouseGlass = PlanetModels.material(.12, .28, .18, metallic: .18)
     ..roughnessFactor = .32;
   final tank = PlanetModels.material(.43, .50, .45, metallic: .2);
+  late final _sand = PlanetModels.material(.56, .46, .31);
+  late final _weldingLight = PlanetModels.material(1, .72, .30)
+    ..emissiveFactor = vm.Vector4(1, .55, .16, 1);
+
+  /// Authored models for the tree being built. Null keeps every procedural
+  /// mesh; so does any single model that has not loaded yet.
+  CityGameModels? _game;
   static const walls = Color(0xffe6d8b9);
   static const warmWalls = Color(0xffd4bc92);
   static const roof = Color(0xff527780);
@@ -33,7 +44,12 @@ class CityModels {
   static const orange = Color(0xffcf833d);
   static const steel = Color(0xff889491);
 
-  fs.Node landscape(CityTerrain terrain, {String? cityId}) {
+  fs.Node landscape(
+    CityTerrain terrain, {
+    String? cityId,
+    CityGameModels? gameModels,
+  }) {
+    _game = gameModels;
     final root = fs.Node(name: '円形に切り出した箱庭の地形');
     root.add(fs.Node(mesh: fs.Mesh(terrain.mesh(), surface.ground)));
     root.add(
@@ -56,7 +72,7 @@ class CityModels {
       terrain,
       hasHeadquarters: cityId == 'earth_delta',
     );
-    if (terrain.hasRiver) _riverbank(surroundings, terrain);
+    if (terrain.hasRiver) _riverbank(root, surroundings, terrain);
     if (cityId == 'earth_delta') _headquarters(root, surroundings, terrain);
     surroundings.attach(root, '周辺景観と区画外の既存市街');
     _cacheShadows(root);
@@ -67,7 +83,11 @@ class CityModels {
     CityTerrain terrain,
     List<ScenePlot> plots, {
     List<SceneBuilding> legacyBuildings = const [],
+    CityGameModels? gameModels,
+    Set<int> excludingPlotIndices = const {},
+    Set<String> excludingBuildingIds = const {},
   }) {
+    _game = gameModels;
     final root = fs.Node(name: '地域の集落・植生・建設現場');
     final mesh = _CityMesh();
     final developed = plots
@@ -98,47 +118,33 @@ class CityModels {
                 building.isBuilt ||
                 building.workState == SceneWorkState.building,
           )) {
-        _nature(mesh, terrain, plot, center);
+        _nature(root, mesh, terrain, plot, center);
       }
-      if (plot.isDeveloped) {
-        if (plot.buildings.isEmpty) {
-          _district(root, mesh, terrain, plot, center);
-        } else {
-          // An existing district remains one physical asset in pad A. Its
-          // supporting models move with it; no second copy remains at center.
-          final districtRoot = fs.Node(name: '既存地区の用地A');
-          final districtMesh = _CityMesh();
-          _district(districtRoot, districtMesh, terrain, plot, center);
-          districtMesh.attach(districtRoot, '既存地区の建物群');
-          districtRoot
-            ..position = vm.Vector3(
-              center.x * .52 - .40,
-              center.y * .32,
-              center.z * .30,
-            )
-            ..scale = vm.Vector3(.48, .68, .70);
-          root.add(districtRoot);
-        }
+      final animated = excludingPlotIndices.contains(plot.index);
+      if (plot.isDeveloped && !animated) {
+        _placeDistrict(root, mesh, terrain, plot, center);
       }
       for (final building in plot.buildings) {
+        if (excludingBuildingIds.contains(building.id)) continue;
         _researchBuilding(root, terrain, plot.index, building);
       }
-      if (plot.workState == SceneWorkState.queued) {
-        _reservation(mesh, terrain, center);
-      } else if (plot.workState == SceneWorkState.building) {
-        _construction(mesh, terrain, center, upgrade: plot.isDeveloped);
+      if (plot.workState != SceneWorkState.none && !animated) {
+        _plotWork(root, mesh, terrain, plot, center);
       }
     }
     for (var index = 0; index < legacyBuildings.length; index++) {
       final building = legacyBuildings[index];
-      if (building.id == 'base_lab') continue;
+      if (building.id == 'base_lab' ||
+          excludingBuildingIds.contains(building.id)) {
+        continue;
+      }
       _researchBuilding(
         root,
         terrain,
         0,
         building,
         centerOverride: terrain.legacyBuildingCenter(index),
-        scaleOverride: building.occupiesWholePlot ? .60 : .48,
+        scaleOverride: legacyBuildingScale(building),
       );
     }
     // Updating a completed/paid district also updates its ground cover. Trees
@@ -146,6 +152,40 @@ class CityModels {
     mesh.attach(root, '街区・道路・自然物の共通メッシュ');
     _cacheShadows(root);
     return root;
+  }
+
+  /// Facilities outside the plots share a crowded strip.
+  static double legacyBuildingScale(SceneBuilding building) =>
+      building.occupiesWholePlot ? .60 : .48;
+  static double plotBuildingScale(SceneBuilding building) =>
+      building.occupiesWholePlot ? .90 : .48;
+
+  void _placeDistrict(
+    fs.Node root,
+    _CityMesh mesh,
+    CityTerrain terrain,
+    ScenePlot plot,
+    vm.Vector3 center,
+  ) {
+    if (_districtModel(root, mesh, terrain, plot)) return;
+    if (plot.buildings.isEmpty) {
+      _district(root, mesh, terrain, plot, center);
+      return;
+    }
+    // An existing district remains one physical asset in pad A. Its
+    // supporting models move with it; no second copy remains at center.
+    final districtRoot = fs.Node(name: '既存地区の用地A');
+    final districtMesh = _CityMesh();
+    _district(districtRoot, districtMesh, terrain, plot, center);
+    districtMesh.attach(districtRoot, '既存地区の建物群');
+    districtRoot
+      ..position = vm.Vector3(
+        center.x * .52 - .40,
+        center.y * .32,
+        center.z * .30,
+      )
+      ..scale = vm.Vector3(.48, .68, .70);
+    root.add(districtRoot);
   }
 
   /// This tree never animates or changes mesh while mounted. CityScene removes
@@ -159,6 +199,7 @@ class CityModels {
   }
 
   void _nature(
+    fs.Node root,
     _CityMesh mesh,
     CityTerrain terrain,
     ScenePlot plot,
@@ -178,6 +219,20 @@ class CityModels {
           final x = center.x + dx, z = center.z + dz;
           final density = _forestDensity(x, z);
           if (density < (plot.terrain == 'ridge' ? .60 : -.15)) continue;
+          // A few authored trees vary the grove without a node per tree.
+          if (seed % 6 == 0 &&
+              terrain.containsLand(x, z, inset: .25) &&
+              !terrain.isWater(x, z) &&
+              _model(
+                    root,
+                    CityModelCatalog.resolveTreeAsset(seed ~/ 6),
+                    terrain.surfacePoint(x, z),
+                    width: .26 + _noise(seed + 37) * .10,
+                    yaw: _noise(seed) * math.pi * 2,
+                  ) !=
+                  null) {
+            continue;
+          }
           _tree(
             mesh,
             terrain,
@@ -201,7 +256,11 @@ class CityModels {
       'crater' => 4 + plot.index % 3,
       _ => 2 + plot.index % 4,
     };
+    final outcrops = _game == null ? 0 : (count / 3).ceil();
+    var authored = 0;
     for (var i = 0; i < count; i++) {
+      // One authored cluster stands in for about three single stones.
+      if (authored > 0 && i % 3 != 0) continue;
       final variation = _noise(plot.index * 23 + i * 7);
       // An irregular vein or shoreline patch, rather than a radial counter.
       final along = (i / count - .45) * .98;
@@ -220,6 +279,23 @@ class CityModels {
         continue;
       }
       final y = terrain.height(x, z);
+      if (authored < outcrops &&
+          _model(
+                root,
+                CityModelCatalog.resolveOutcropAsset(
+                  earth: terrain.earth,
+                  moon: terrain.moon,
+                  terrain: plot.terrain,
+                  variation: plot.index + i ~/ 3,
+                ),
+                vm.Vector3(x, y - .01, z),
+                width: .26 + variation * .16,
+                yaw: variation * math.pi * 2,
+              ) !=
+              null) {
+        authored++;
+        continue;
+      }
       final ice = plot.terrain == 'ice';
       final color = ice
           ? const Color(0xffbfdbda)
@@ -315,7 +391,7 @@ class CityModels {
 
   /// Pebbles, reeds and a small timber footbridge explain the watercourse at
   /// both overview and close range. These are scenery, not extra game assets.
-  void _riverbank(_CityMesh mesh, CityTerrain terrain) {
+  void _riverbank(fs.Node root, _CityMesh mesh, CityTerrain terrain) {
     const bridgeX = -.85;
     for (var i = 0; i <= 36; i++) {
       final x = -terrain.landRadius + .35 + i * .36;
@@ -388,7 +464,35 @@ class CityModels {
         }
       }
     }
-    _riverBridge(mesh, terrain, bridgeX);
+    if (!_bridgeModel(root, terrain, bridgeX)) {
+      _riverBridge(mesh, terrain, bridgeX);
+    }
+  }
+
+  bool _bridgeModel(fs.Node root, CityTerrain terrain, double x) {
+    final middle = terrain.riverCenterZ(x);
+    final halfLength = terrain.riverHalfWidth(x) + .24;
+    final node = _model(
+      root,
+      CityModelCatalog.riverBridge,
+      vm.Vector3(
+        x,
+        math.min(
+          terrain.height(x, middle - halfLength),
+          terrain.height(x, middle + halfLength),
+        ),
+        middle,
+      ),
+      width: halfLength * 2,
+    );
+    if (node == null) return false;
+    // The span crosses the river along Z, whichever way it was authored.
+    final bounds = node.children.first.combinedLocalBounds;
+    if (bounds != null &&
+        bounds.max.x - bounds.min.x > bounds.max.z - bounds.min.z) {
+      node.rotation = _yaw(math.pi / 2);
+    }
+    return true;
   }
 
   void _riverBridge(_CityMesh mesh, CityTerrain terrain, double x) {
@@ -1810,6 +1914,7 @@ class CityModels {
     CityTerrain terrain,
     vm.Vector3 c, {
     required bool upgrade,
+    bool drawCrane = true,
   }) {
     _reservation(mesh, terrain, c);
     if (!upgrade) {
@@ -1857,27 +1962,29 @@ class CityModels {
         steel,
       );
     }
-    final x = c.x + .56,
-        z = c.z - .50,
-        y = terrain.height(c.x + .56, c.z - .50);
-    mesh.beam(vm.Vector3(x, y, z), vm.Vector3(x, y + .91, z), .045, orange);
-    mesh.beam(
-      vm.Vector3(x - .79, y + .89, z),
-      vm.Vector3(x + .14, y + .89, z),
-      .042,
-      orange,
-    );
-    mesh.beam(
-      vm.Vector3(x - .72, y + .89, z),
-      vm.Vector3(x - .72, y + .47, z),
-      .009,
-      steel,
-    );
-    mesh.box(
-      vm.Vector3(x + .10, y + .81, z),
-      vm.Vector3(.16, .13, .13),
-      warmWalls,
-    );
+    if (drawCrane) {
+      final x = c.x + .56,
+          z = c.z - .50,
+          y = terrain.height(c.x + .56, c.z - .50);
+      mesh.beam(vm.Vector3(x, y, z), vm.Vector3(x, y + .91, z), .045, orange);
+      mesh.beam(
+        vm.Vector3(x - .79, y + .89, z),
+        vm.Vector3(x + .14, y + .89, z),
+        .042,
+        orange,
+      );
+      mesh.beam(
+        vm.Vector3(x - .72, y + .89, z),
+        vm.Vector3(x - .72, y + .47, z),
+        .009,
+        steel,
+      );
+      mesh.box(
+        vm.Vector3(x + .10, y + .81, z),
+        vm.Vector3(.16, .13, .13),
+        warmWalls,
+      );
+    }
     for (var i = 0; i < 3; i++) {
       mesh.box(
         terrain.surfacePoint(c.x - .39 + i * .17, c.z + .58, offset: .045),
@@ -1951,17 +2058,25 @@ class CityModels {
       );
     }
     // Civic tower and launch apron remain the original settlement landmarks.
-    _building(mesh, terrain, 1.05, 5.72, width: .48, depth: .36, height: .57);
-    _building(mesh, terrain, .71, 5.72, width: .19, depth: .26, height: .22);
-    final mast = terrain.surfacePoint(1.05, 5.72, offset: .86);
-    mesh.box(mast, vm.Vector3(.027, .42, .027), steel);
-    p.part(
-      root,
-      p.sphere,
-      tank,
-      mast + vm.Vector3(0, .21, 0),
-      vm.Vector3(.25, .06, .21),
-    );
+    if (_model(
+          root,
+          CityModelCatalog.headquarters,
+          terrain.surfacePoint(.98, 5.72, offset: .02),
+          width: .62,
+        ) ==
+        null) {
+      _building(mesh, terrain, 1.05, 5.72, width: .48, depth: .36, height: .57);
+      _building(mesh, terrain, .71, 5.72, width: .19, depth: .26, height: .22);
+      final mast = terrain.surfacePoint(1.05, 5.72, offset: .86);
+      mesh.box(mast, vm.Vector3(.027, .42, .027), steel);
+      p.part(
+        root,
+        p.sphere,
+        tank,
+        mast + vm.Vector3(0, .21, 0),
+        vm.Vector3(.25, .06, .21),
+      );
+    }
     _road(mesh, terrain, 1.92, 5.66, 1.92, 6.29, width: .63);
     root.add(
       p.rocket()

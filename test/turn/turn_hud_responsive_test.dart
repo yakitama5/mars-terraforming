@@ -290,6 +290,166 @@ void main() {
     }
   }
 
+  for (final size in const [
+    Size(667, 375),
+    Size(844, 390),
+    Size(1280, 800),
+    Size(390, 844),
+  ]) {
+    testWidgets('建築の演出のスキップは、$sizeのどの設定でもHUDに重ならない', (tester) async {
+      for (final hudSize in TurnHudSize.values) {
+        for (final side in TurnHudSide.values) {
+          for (final scale in [1.0, 1.3, 2.0]) {
+            final controller = await show(
+              tester,
+              size: size,
+              scale: scale,
+              preferences: TurnHudPreferences(size: hudSize, side: side),
+            );
+            tester.platformDispatcher.accessibilityFeaturesTestValue =
+                const FakeAccessibilityFeatures();
+            await tester.pump();
+            final turn = controller.state!.turn;
+            await controller.updatePlan(
+              expectedTurn: turn,
+              plan: recordedRoute[2],
+            );
+            await controller.confirmTurn(expectedTurn: turn);
+            await tester.pump();
+            await tap(tester, 'turn-report-acknowledge');
+            // The next plan adds its own line above the button.
+            await controller.updatePlan(
+              expectedTurn: turn + 1,
+              plan: recordedRoute[3],
+            );
+            await tester.pump();
+            const skip = 'city-construction-skip';
+            expectUsable(tester, [
+              ...rail,
+              ...dock,
+              ...camera,
+              'turn-hud-luna-badge',
+              skip,
+            ]);
+            expectApart(tester, [
+              skip,
+              'turn-scene-plan',
+              'turn-status-scroll',
+              'turn-edge-rail',
+            ]);
+            await tap(tester, skip);
+            expect(key(skip), findsNothing);
+            expect(key('turn-radial-close'), findsNothing);
+            await tester.pumpWidget(const SizedBox.shrink());
+            expect(tester.takeException(), isNull);
+          }
+        }
+      }
+    });
+  }
+
+  group('建築の演出', () {
+    const skip = 'city-construction-skip';
+
+    // The animator limits one step to 0.1 seconds, so one long pump would
+    // hide a sequence that runs unseen.
+    Future<void> pass(WidgetTester tester, int seconds) async {
+      for (var i = 0; i < seconds * 20; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    Future<TurnGameController> showAnimated(WidgetTester tester) async {
+      final controller = await show(tester, size: const Size(844, 390));
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures();
+      await tester.pump();
+      return controller;
+    }
+
+    Future<void> confirm(
+      WidgetTester tester,
+      TurnGameController controller,
+      TurnPlan plan,
+    ) async {
+      await controller.updatePlan(
+        expectedTurn: controller.state!.turn,
+        plan: plan,
+      );
+      await tester.pump();
+      await tap(tester, 'turn-confirm');
+      expect(key('turn-report-acknowledge'), findsOneWidget);
+    }
+
+    testWidgets('報告を読む間は待ち、閉じてから再生して止まる', (tester) async {
+      final controller = await showAnimated(tester);
+      await confirm(tester, controller, recordedRoute[2]);
+      await pass(tester, 5);
+      expect(key(skip), findsNothing);
+      await tap(tester, 'turn-report-acknowledge');
+      expect(key(skip).hitTestable(), findsOneWidget);
+      await pass(tester, 1);
+      expect(key(skip), findsOneWidget);
+      // Another notice over the city holds the sequence as well.
+      await tap(tester, 'turn-hud-luna-badge');
+      await pass(tester, 5);
+      expect(key(skip), findsNothing);
+      await tap(tester, 'turn-luna-advisor-close');
+      expect(key(skip), findsOneWidget);
+      await pass(tester, 2);
+      expect(key(skip), findsNothing);
+      expect(tester.hasRunningAnimations, isFalse);
+
+      await confirm(tester, controller, recordedRoute[3]);
+      await pass(tester, 5);
+      await tap(tester, 'turn-report-acknowledge');
+      await tap(tester, skip);
+      expect(key(skip), findsNothing);
+      await tester.pumpAndSettle();
+      expect(tester.hasRunningAnimations, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('はじめからやり直しても、初期地区への建て替えとして再生しない', (tester) async {
+      final controller = await showAnimated(tester);
+      final initial = newWorld().city.districts;
+      const plot = 7;
+      expect(initial[plot], residence);
+      await confirm(tester, controller, build(plot, powerPlant));
+      await tap(tester, 'turn-report-acknowledge');
+      await tap(tester, skip);
+      expect(controller.state!.city.districts[plot], powerPlant);
+
+      await tap(tester, 'turn-hud-settings-button');
+      await tap(tester, 'turn-restart');
+      await tap(tester, 'turn-restart-confirm');
+      expect(controller.state!.city.districts, initial);
+      // Nothing covers the city any more, so nothing holds a sequence either.
+      expect(find.byType(ModalBarrier).hitTestable(), findsNothing);
+      expect(key(skip), findsNothing);
+      await tester.pumpAndSettle();
+      expect(tester.hasRunningAnimations, isFalse);
+
+      // The new world still shows its own construction.
+      // Its seed is new, so the doctrine comes from the actual offer.
+      await confirm(
+        tester,
+        controller,
+        build(
+          10,
+          residence,
+          doctrine: TurnResolver.doctrineCandidates(controller.state!)
+              .firstWhere((id) => id != DoctrineId.compactCore),
+        ),
+      );
+      await tap(tester, 'turn-report-acknowledge');
+      expect(key(skip), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(key(skip), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   test('ポップアウトは、どの幅でも確定ドックに重ならない', () {
     for (final size in TurnHudSize.values) {
       final metrics = TurnHudMetrics.of(size);

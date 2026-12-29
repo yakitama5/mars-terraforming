@@ -138,6 +138,37 @@ void main() {
       await binding.takeScreenshot('turn-$name');
     }
 
+    const skip = 'city-construction-skip';
+    bool building() => find
+        .byType(fs.SceneView)
+        .evaluate()
+        .map((element) => (element.widget as fs.SceneView).scene!.root)
+        .any((root) => root.children.any((n) => n.name == '建築中の動的な層'));
+
+    /// Reads the report longer than a sequence lasts, then watches the
+    /// confirmed building being built and the city coming to rest.
+    Future<void> watchConstruction(String name) async {
+      await tester.pump(const Duration(milliseconds: 100));
+      for (var i = 0; i < 60; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(key(skip), findsNothing);
+      expect(building(), isTrue, reason: '報告の裏で演出が終わった');
+      await tap('turn-report-acknowledge');
+      expect(key(skip).hitTestable(), findsOneWidget);
+      expect(building(), isTrue);
+      await binding.takeScreenshot('turn-$name');
+      final wait = Stopwatch()..start();
+      while (key(skip).evaluate().isNotEmpty && wait.elapsed.inSeconds < 30) {
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+      expect(key(skip), findsNothing);
+      expect(building(), isFalse);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(tester.hasRunningAnimations, isFalse);
+      expect(tester.takeException(), isNull);
+    }
+
     await launch();
     addTearDown(() => controller.dispose());
     addTearDown(() => hud.dispose());
@@ -241,7 +272,14 @@ void main() {
       );
       if (turn == 27) await relaunch();
       if (turn == 32) await shot('09-report');
-      await tap('turn-report-acknowledge');
+      // A new district on turn 25 and a rebuilt one on turn 36.
+      if (turn == 25) {
+        await watchConstruction('17-construction');
+      } else if (turn == 36) {
+        await watchConstruction('18-rebuilding');
+      } else {
+        await tap('turn-report-acknowledge');
+      }
     }
 
     expect(controller.state!.isEnded, isTrue);
@@ -252,6 +290,19 @@ void main() {
     expect(key('turn-result-restart'), findsOneWidget);
     await tap('turn-result-city');
     await shot('11-ended-city');
+    // A new world replaces the old city without any construction.
+    await openPopout('settings');
+    await tap('turn-restart');
+    await tap('turn-restart-confirm');
+    expect(controller.state!.turn, 25);
+    expect(key('turn-panel-doctrine'), findsOneWidget);
+    expect(key(skip), findsNothing);
+    expect(building(), isFalse);
+    // The button and the opened panel come to rest first.
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+    expect(key(skip), findsNothing);
+    expect(tester.hasRunningAnimations, isFalse);
     // Only this test's own slot exists below the temporary directory.
     expect(
       directory

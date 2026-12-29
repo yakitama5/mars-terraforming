@@ -1,11 +1,16 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_scene/scene.dart' as fs;
 import 'package:vector_math/vector_math.dart' as vm;
 
+import 'city_construction_animator.dart';
+import 'city_game_models.dart';
 import 'city_geometry.dart';
+import 'city_model_catalog.dart';
 import 'city_models.dart';
 import 'city_snapshot.dart';
 
@@ -56,6 +61,10 @@ class CityScene extends StatefulWidget {
     this.buildingPlacementMode = false,
     this.buildingOccupiesWholePlot = false,
     this.availableBuildingSlots = const {0, 1},
+    this.enableGlbModels = true,
+    this.enableConstructionAnimation = true,
+    this.pauseConstructionAnimation = false,
+    this.sceneResetKey,
     this.showCameraControls = true,
     this.showGestureHint = true,
     this.overlayPadding = EdgeInsets.zero,
@@ -82,10 +91,24 @@ class CityScene extends StatefulWidget {
   final bool buildingPlacementMode, buildingOccupiesWholePlot;
   final Set<int> availableBuildingSlots;
 
+  /// Authored models replace the procedural ones as soon as they are loaded.
+  final bool enableGlbModels;
+
+  /// Completed work plays a short building sequence. The system's reduced
+  /// motion setting always takes precedence.
+  final bool enableConstructionAnimation;
+
+  /// Holds sequences at their current frame, for example below an overlay.
+  final bool pauseConstructionAnimation;
+
+  /// Identifies the world shown. When it changes, the new plots appear as they
+  /// are: the difference to the previous world is no construction work.
+  final Object? sceneResetKey;
+
   /// An outer HUD may replace the built-in camera buttons and hint.
   final bool showCameraControls, showGestureHint;
 
-  /// Keeps the loading and error notices clear of an outer HUD.
+  /// Keeps the notices and the skip button clear of an outer HUD.
   final EdgeInsets overlayPadding;
 
   /// Called after [onPlotSelected] with the plot's center on the map.
@@ -100,11 +123,27 @@ class CityScene extends StatefulWidget {
   State<CityScene> createState() => _CitySceneState();
 }
 
-class _CitySceneState extends State<CityScene> {
+class _CitySceneState extends State<CityScene>
+    with SingleTickerProviderStateMixin {
   late CityTerrain _terrain;
   fs.Scene? _scene;
   CityModels? _models;
-  fs.Node? _landscape, _developments;
+  fs.Node? _landscape, _developments, _animationRoot;
+  CityGameModels? _gameModels;
+  Set<String> _landscapeModels = const {};
+  final _animator = CityConstructionAnimator();
+  final _tracks = <String, CityConstructionTrackNode>{};
+
+  /// The only clock of the sequences, stopped while nothing moves. SceneView
+  /// cannot restart its own: it creates a second ticker, which asserts.
+  late final Ticker _ticker;
+  static const _framePeriod = Duration(microseconds: 33333);
+  Duration _lastFrame = Duration.zero;
+  Duration? _frameDue;
+
+  /// Repaints the map, in 3D or simplified, without rebuilding the controls.
+  final _frame = ValueNotifier<int>(0);
+  bool _reduceMotion = false;
   Object? _error;
   bool _loading = false;
   int _initialization = 0;
@@ -122,6 +161,10 @@ class _CitySceneState extends State<CityScene> {
     super.initState();
     widget.cameraController?._state = this;
     _terrain = _makeTerrain();
+    _ticker = createTicker(_onTick);
+    _animator
+      ..setPaused(widget.pauseConstructionAnimation)
+      ..seed(widget.plots, widget.legacyBuildings);
     if (widget.buildingPlacementMode && widget.selectedPlot >= 0) {
       _showNeighborhood();
     }
@@ -130,6 +173,21 @@ class _CitySceneState extends State<CityScene> {
     }
     if (widget.renderScene) _initialize();
   }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (_applyMotionPreference()) _updateModels();
+    _updateTicker();
+  }
+
+  /// Returns whether running sequences were finished early.
+  bool _applyMotionPreference() => _animator.setReduceMotion(
+    _reduceMotion || !widget.enableConstructionAnimation,
+  );
+
+  bool get _gpuReady => widget.renderScene && _scene != null && !_loading;
 
   CityTerrain _makeTerrain() => CityTerrain(
     earth: widget.earth,
@@ -175,11 +233,13 @@ class _CitySceneState extends State<CityScene> {
         ..halfResolution = true;
       _models = CityModels();
       _scene = pending;
+      _attachGameModels();
       _updateModels(landscape: true);
       setState(() {
         _loading = false;
         _error = null;
       });
+      _updateTicker();
     } catch (error, stack) {
       pending?.dispose();
       debugPrint('City FlutterScene initialization: $error\n$stack');
@@ -187,20 +247,91 @@ class _CitySceneState extends State<CityScene> {
         setState(() {
           _scene = null;
           _models = null;
+          _landscape = null;
+          _developments = null;
+          _animationRoot = null;
+          _tracks.clear();
+          _detachGameModels();
           _loading = false;
           _error = error;
         });
+        _updateTicker();
       }
     }
+  }
+
+  void _attachGameModels() {
+    _detachGameModels();
+    if (!widget.enableGlbModels) return;
+    _gameModels = CityGameModels()..addListener(_onGameModelsLoaded);
+  }
+
+  void _detachGameModels() {
+    _gameModels?.dispose();
+    _gameModels = null;
+    _landscapeModels = const {};
+  }
+
+  void _onGameModelsLoaded() {
+    if (!mounted || _scene == null) return;
+    // The terrain mesh is costly, so it is rebuilt only for its own models.
+    final landscape = !setEquals(_readyLandscapeModels(), _landscapeModels);
+    setState(() {
+      _tracks.clear();
+      _updateModels(landscape: landscape);
+    });
+  }
+
+  Set<String> _readyLandscapeModels() => {
+    if (widget.cityId == 'earth_delta') CityModelCatalog.headquarters,
+    if (widget.earth) CityModelCatalog.riverBridge,
+  }.where((id) => _gameModels?.isReady(id) ?? false).toSet();
+
+  Set<String> _requiredAssets() {
+    final earth = widget.earth, moon = widget.moon;
+    final required = CityModelCatalog.requiredAssetsForScene(
+      earth: earth,
+      moon: moon,
+      plots: widget.plots,
+      buildings: widget.legacyBuildings,
+    );
+    // Only one city has the headquarters in its landscape.
+    if (widget.cityId != 'earth_delta') {
+      required.remove(CityModelCatalog.headquarters);
+    }
+    for (final pose in _animator.framePoses()) {
+      final site = _siteOf(pose);
+      if (site == null) continue;
+      required.addAll(
+        site.building == null
+            ? CityModelCatalog.constructionAssetsForPlot(
+                earth: earth,
+                moon: moon,
+                plot: site.plot!,
+              )
+            : CityModelCatalog.constructionAssetsForBuilding(
+                earth: earth,
+                moon: moon,
+                building: site.building!,
+              ),
+      );
+    }
+    return required;
   }
 
   void _updateModels({bool landscape = false}) {
     final scene = _scene;
     final models = _models;
     if (scene == null || models == null) return;
+    _gameModels?.requestAssets(_requiredAssets());
     if (landscape) {
       if (_landscape != null) scene.remove(_landscape!);
-      _landscape = models.landscape(_terrain, cityId: widget.cityId);
+      _landscapeModels = _readyLandscapeModels();
+      _landscape = models.landscape(
+        _terrain,
+        cityId: widget.cityId,
+        gameModels: _gameModels,
+      );
       scene.add(_landscape!);
     }
     if (_developments != null) scene.remove(_developments!);
@@ -208,8 +339,150 @@ class _CitySceneState extends State<CityScene> {
       _terrain,
       widget.plots,
       legacyBuildings: widget.legacyBuildings,
+      gameModels: _gameModels,
+      excludingPlotIndices: _animator.activePlotIndices,
+      excludingBuildingIds: _animator.activeBuildingIds,
     );
     scene.add(_developments!);
+    _updateTracks();
+  }
+
+  /// Moving sites live apart from the static tree and its cached shadows.
+  void _updateTracks() {
+    final scene = _scene!;
+    final poses = _animator.framePoses();
+    if (_animationRoot != null) scene.remove(_animationRoot!);
+    _animationRoot = null;
+    final running = <String, CityConstructionTrackNode>{};
+    for (final pose in poses) {
+      final site = _siteOf(pose);
+      if (site == null) continue;
+      final existing = _tracks[pose.trackKey];
+      // A first facility moves the district to half of its plot, so the parts
+      // are built again there and continue from the current pose.
+      if (existing != null &&
+          existing.trackId == pose.trackId &&
+          existing.sharesPlot == (site.plot?.buildings.isNotEmpty ?? false)) {
+        // Another site may have completed in this frame; this one still moves.
+        running[pose.trackKey] = existing
+          ..root.detach()
+          ..applyPose(pose);
+        continue;
+      }
+      running[pose.trackKey] = _models!.buildConstructionTrackNode(
+        _terrain,
+        pose,
+        plot: site.plot,
+        building: site.building,
+        center: site.center,
+        buildingScale: site.scale,
+        gameModels: _gameModels,
+      );
+    }
+    _tracks
+      ..clear()
+      ..addAll(running);
+    if (running.isEmpty) return;
+    _animationRoot = fs.Node(name: '建築中の動的な層');
+    for (final track in running.values) {
+      _animationRoot!.add(track.root);
+    }
+    scene.add(_animationRoot!);
+  }
+
+  ({
+    ScenePlot? plot,
+    SceneBuilding? building,
+    vm.Vector3? center,
+    double scale,
+  })?
+  _siteOf(ConstructionFramePose pose) {
+    final id = pose.buildingId;
+    for (final plot in widget.plots) {
+      if (plot.index != pose.plotIndex) continue;
+      if (id == null) {
+        return (plot: plot, building: null, center: null, scale: 1);
+      }
+      for (final building in plot.buildings) {
+        if (building.id != id || !building.isBuilt) continue;
+        return (
+          plot: null,
+          building: building,
+          center: _terrain.buildingCenter(
+            plot.index,
+            building.slotIndex,
+            occupiesWholePlot: building.occupiesWholePlot,
+          ),
+          scale: CityModels.plotBuildingScale(building),
+        );
+      }
+    }
+    for (var index = 0; index < widget.legacyBuildings.length; index++) {
+      final building = widget.legacyBuildings[index];
+      if (id == null || building.id != id) continue;
+      return (
+        plot: null,
+        building: building,
+        center: _terrain.legacyBuildingCenter(index),
+        scale: CityModels.legacyBuildingScale(building),
+      );
+    }
+    return null;
+  }
+
+  void _onTick(Duration elapsed) {
+    // A quarter period of slack picks the refresh nearest the deadline.
+    final due = _frameDue;
+    if (due != null && elapsed < due - _framePeriod ~/ 4) return;
+    _frameDue = due == null || elapsed - due > _framePeriod
+        ? elapsed + _framePeriod
+        : due + _framePeriod;
+    final delta = elapsed - _lastFrame;
+    _lastFrame = elapsed;
+    _advance(delta.inMicroseconds / Duration.microsecondsPerSecond);
+  }
+
+  void _advance(double deltaSeconds) {
+    final result = _animator.tick(deltaSeconds);
+    if (!result.advanced || !mounted) return;
+    if (result.hasCompleted) {
+      setState(_updateModels);
+      _updateTicker();
+      return;
+    }
+    for (final pose in _animator.framePoses()) {
+      _tracks[pose.trackKey]?.applyPose(pose);
+    }
+    _frame.value++;
+  }
+
+  void _updateTicker() {
+    final needed = _animator.isTicking;
+    if (needed == _ticker.isActive) return;
+    _lastFrame = Duration.zero;
+    _frameDue = null;
+    needed ? _ticker.start() : _ticker.stop();
+  }
+
+  void _skipConstruction() {
+    if (!_animator.skipAll()) return;
+    setState(_updateModels);
+    _updateTicker();
+  }
+
+  void _tapPlot(ScenePlot plot) {
+    // The first tap only selects. A second one on the same busy plot skips.
+    if (widget.selectedPlot == plot.index) {
+      var skipped = _animator.skipPlot(plot.index);
+      for (final building in plot.buildings) {
+        skipped |= _animator.skipBuilding(building.id);
+      }
+      if (skipped) {
+        setState(_updateModels);
+        _updateTicker();
+      }
+    }
+    widget.onPlotSelected(plot.index);
   }
 
   void _resetView() {
@@ -297,6 +570,18 @@ class _CitySceneState extends State<CityScene> {
       _terrain = _makeTerrain();
       _resetView();
     }
+    _animator.setPaused(widget.pauseConstructionAnimation);
+    // Dependencies are reported only after this method, so read the setting
+    // now in case it changed together with the plots.
+    _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    var changedTracks = _applyMotionPreference();
+    if (changedTerrain || oldWidget.sceneResetKey != widget.sceneResetKey) {
+      changedTracks |= _animator.hasActiveAnimations;
+      _animator.seed(widget.plots, widget.legacyBuildings);
+      _tracks.clear();
+    } else {
+      changedTracks |= _animator.sync(widget.plots, widget.legacyBuildings);
+    }
     if (oldWidget.renderScene != widget.renderScene) {
       if (widget.renderScene) {
         _initialize();
@@ -305,14 +590,26 @@ class _CitySceneState extends State<CityScene> {
         _loading = false;
         _error = null;
       }
-    } else if (changedTerrain ||
-        !_sameBuildings(oldWidget.legacyBuildings, widget.legacyBuildings) ||
-        List.generate(
-          widget.plots.length,
-          (i) => i,
-        ).any((i) => !widget.plots[i].hasSameModel(oldWidget.plots[i]))) {
-      _updateModels(landscape: changedTerrain);
+    } else {
+      final changedModels =
+          oldWidget.enableGlbModels != widget.enableGlbModels && _scene != null;
+      if (changedModels) {
+        _tracks.clear();
+        _attachGameModels();
+      }
+      if (changedTerrain) _gameModels?.retainOnly(_requiredAssets());
+      if (changedTerrain ||
+          changedTracks ||
+          changedModels ||
+          !_sameBuildings(oldWidget.legacyBuildings, widget.legacyBuildings) ||
+          List.generate(
+            widget.plots.length,
+            (i) => i,
+          ).any((i) => !_samePlot(widget.plots[i], oldWidget.plots[i]))) {
+        _updateModels(landscape: changedTerrain || changedModels);
+      }
     }
+    _updateTicker();
     if (widget.buildingPlacementMode &&
         widget.selectedPlot >= 0 &&
         (!oldWidget.buildingPlacementMode ||
@@ -328,8 +625,20 @@ class _CitySceneState extends State<CityScene> {
       a.length == b.length &&
       List.generate(
         a.length,
-        (i) => a[i].hasSameModel(b[i]),
+        (i) => _sameBuilding(a[i], b[i]),
       ).every((value) => value);
+
+  // Progress alone rebuilds the site only when its visible stage changes.
+  bool _sameBuilding(SceneBuilding a, SceneBuilding b) =>
+      a.hasSameModel(b) &&
+      CityModelCatalog.showsFrame(a.workProgress) ==
+          CityModelCatalog.showsFrame(b.workProgress);
+
+  bool _samePlot(ScenePlot a, ScenePlot b) =>
+      a.hasSameModel(b) &&
+      CityModelCatalog.showsFrame(a.workProgress) ==
+          CityModelCatalog.showsFrame(b.workProgress) &&
+      _sameBuildings(a.buildings, b.buildings);
 
   void _focusBuilding(String id) {
     vm.Vector3? center;
@@ -370,11 +679,16 @@ class _CitySceneState extends State<CityScene> {
     _models = null;
     _landscape = null;
     _developments = null;
+    _animationRoot = null;
+    _tracks.clear();
+    _detachGameModels();
   }
 
   @override
   void dispose() {
     _releaseController(widget.cameraController);
+    _ticker.dispose();
+    _frame.dispose();
     _disposeScene();
     super.dispose();
   }
@@ -411,7 +725,6 @@ class _CitySceneState extends State<CityScene> {
           );
           _lastView = view;
           _lastSize = size;
-          final gpuReady = widget.renderScene && _scene != null && !_loading;
           return Listener(
             onPointerSignal: (event) {
               if (event is PointerScrollEvent) {
@@ -457,14 +770,19 @@ class _CitySceneState extends State<CityScene> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  if (gpuReady)
+                  if (_gpuReady)
                     ExcludeSemantics(
-                      child: fs.SceneView(
-                        _scene!,
-                        camera: view.camera,
-                        maxFrameRate: 30,
-                        pixelRatio: MediaQuery.devicePixelRatioOf(context)
-                            .clamp(1, 2),
+                      // A new SceneView widget repaints once, even while its
+                      // own ticker is off.
+                      child: ValueListenableBuilder(
+                        valueListenable: _frame,
+                        builder: (context, _, _) => fs.SceneView(
+                          _scene!,
+                          camera: view.camera,
+                          autoTick: false,
+                          pixelRatio: MediaQuery.devicePixelRatioOf(context)
+                              .clamp(1, 2),
+                        ),
                       ),
                     )
                   else
@@ -473,6 +791,8 @@ class _CitySceneState extends State<CityScene> {
                         view,
                         widget.plots,
                         widget.legacyBuildings,
+                        _animator,
+                        _frame,
                       ),
                     ),
                   IgnorePointer(
@@ -523,6 +843,26 @@ class _CitySceneState extends State<CityScene> {
                       right: 10,
                       bottom: 10,
                       child: _controls(size.width >= 700 ? 40 : 36),
+                    ),
+                  if (_animator.isTicking)
+                    Positioned(
+                      top:
+                          widget.overlayPadding.top +
+                          (_error != null
+                              ? 72
+                              : _loading
+                              ? 38
+                              : 8),
+                      left: 8 + widget.overlayPadding.left,
+                      right: 8 + widget.overlayPadding.right,
+                      child: Align(
+                        // An outer HUD keeps its camera buttons at an edge.
+                        alignment: widget.showCameraControls
+                            ? Alignment.topRight
+                            : Alignment.topCenter,
+                        heightFactor: 1,
+                        child: _skipChip(),
+                      ),
                     ),
                   if (_loading)
                     Positioned(
@@ -594,7 +934,7 @@ class _CitySceneState extends State<CityScene> {
             key: Key('plot-${widget.cityId}-${plot.index}'),
             behavior: HitTestBehavior.opaque,
             onTap: () {
-              widget.onPlotSelected(plot.index);
+              _tapPlot(plot);
               widget.onPlotTapWithPosition?.call(
                 plot.index,
                 view.center(plot.index, size),
@@ -783,6 +1123,39 @@ class _CitySceneState extends State<CityScene> {
       ),
     ];
   }
+
+  Widget _skipChip() => Semantics(
+    button: true,
+    label: '建築の演出をスキップ',
+    onTap: _skipConstruction,
+    excludeSemantics: true,
+    child: GestureDetector(
+      key: const Key('city-construction-skip'),
+      behavior: HitTestBehavior.opaque,
+      onTap: _skipConstruction,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: const Color(0xe6102028),
+              border: Border.all(color: const Color(0xff6b7b78)),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Text(
+                '演出をスキップ',
+                style: TextStyle(color: Color(0xffe4dcc3), fontSize: 11),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 
   Widget _controls(double targetSize) => DecoratedBox(
     decoration: BoxDecoration(
@@ -1038,12 +1411,24 @@ class _PlotBoundaryPainter extends CustomPainter {
 /// The same map remains selectable while the GPU initializes or is unavailable.
 /// Widget tests use this path without allocating any FlutterScene resources.
 class _MapFallbackPainter extends CustomPainter {
-  const _MapFallbackPainter(this.view, this.plots, this.legacyBuildings);
+  _MapFallbackPainter(
+    this.view,
+    this.plots,
+    this.legacyBuildings,
+    this.animator,
+    Listenable frame,
+  ) : super(repaint: frame);
+  final CityConstructionAnimator animator;
   final CityMapProjection view;
   final List<ScenePlot> plots;
   final List<SceneBuilding> legacyBuildings;
   @override
   void paint(Canvas canvas, Size size) {
+    // Buildings simply rise with the sequence that the 3D scene would play.
+    final growth = {
+      for (final pose in animator.framePoses())
+        pose.trackKey: math.max(.15, pose.normalizedTime),
+    };
     final paint = Paint();
     final terrain = view.terrain;
     final camera = view.camera;
@@ -1139,11 +1524,18 @@ class _MapFallbackPainter extends CustomPainter {
                 size,
               )!;
         paint.color = const Color(0xffa8beb6);
+        final grown = growth[CityConstructionAnimator.plotKey(plot.index)] ?? 1;
         canvas.drawRect(
           Rect.fromCenter(
             center: screen,
-            width: (8 + plot.level * 3) * (plot.buildings.isEmpty ? 1 : .55),
-            height: (7 + plot.level * 3) * (plot.buildings.isEmpty ? 1 : .75),
+            width:
+                (8 + plot.level * 3) *
+                (plot.buildings.isEmpty ? 1 : .55) *
+                grown,
+            height:
+                (7 + plot.level * 3) *
+                (plot.buildings.isEmpty ? 1 : .75) *
+                grown,
           ),
           paint,
         );
@@ -1158,6 +1550,7 @@ class _MapFallbackPainter extends CustomPainter {
             building.slotIndex,
             occupiesWholePlot: building.occupiesWholePlot,
           ),
+          grown: growth[CityConstructionAnimator.buildingKey(building.id)] ?? 1,
         );
       }
     }
@@ -1169,6 +1562,7 @@ class _MapFallbackPainter extends CustomPainter {
         building,
         terrain.legacyBuildingCenter(index, baseLab: building.id == 'base_lab'),
         legacy: true,
+        grown: growth[CityConstructionAnimator.buildingKey(building.id)] ?? 1,
       );
     }
   }
@@ -1179,12 +1573,10 @@ class _MapFallbackPainter extends CustomPainter {
     SceneBuilding building,
     vm.Vector3 center, {
     bool legacy = false,
+    double grown = 1,
   }) {
-    final scale = legacy
-        ? .48
-        : building.occupiesWholePlot
-        ? .90
-        : .48;
+    final scale =
+        grown * (legacy ? .48 : CityModels.plotBuildingScale(building));
     final paint = Paint();
     Offset point(double x, double y, double z) => view.camera.worldToScreen(
       center + vm.Vector3(x * scale, y * scale, z * scale),
