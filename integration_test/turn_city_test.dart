@@ -6,9 +6,12 @@ import 'package:flutter_scene/scene.dart' as fs;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:mars_terraforming/application/turn/turn_game_controller.dart';
+import 'package:mars_terraforming/application/turn/turn_hud_preferences_controller.dart';
 import 'package:mars_terraforming/domain/turn/turn_resolver.dart';
 import 'package:mars_terraforming/infrastructure/file_save_store.dart';
+import 'package:mars_terraforming/infrastructure/turn/turn_hud_preferences_storage_native.dart';
 import 'package:mars_terraforming/presentation/turn/turn_app.dart';
+import 'package:mars_terraforming/rendering/city_scene.dart';
 
 import '../test/turn/turn_test_support.dart';
 
@@ -24,10 +27,15 @@ void main() {
     final directory = await Directory.systemTemp.createTemp('mars-turn-m1-');
     addTearDown(() => directory.delete(recursive: true));
     FileSaveStore open() => FileSaveStore(directory, slot: 'turn_p1_test');
+    // Display settings use their own directory, as in the installed app.
+    final hudDirectory = await Directory.systemTemp.createTemp('mars-hud-');
+    addTearDown(() => hudDirectory.delete(recursive: true));
+    final hudStorage = createTurnHudPreferencesStorageIn(hudDirectory);
     // A fixed seed makes the offered doctrines match the recorded route.
     await open().save(newWorld().toJson());
 
     late TurnGameController controller;
+    late TurnHudPreferencesController hud;
     var launches = 0;
 
     Finder key(String name) => find.byKey(Key(name));
@@ -49,8 +57,17 @@ void main() {
       await controller.initialize();
       expect(controller.error, isNull);
       expect(controller.recovered, isFalse);
+      hud = TurnHudPreferencesController(
+        readRaw: hudStorage.read,
+        writeRaw: hudStorage.write,
+      );
+      await hud.initialize();
       await tester.pumpWidget(
-        TurnApp(key: ValueKey(launches++), controller: controller),
+        TurnApp(
+          key: ValueKey(launches++),
+          controller: controller,
+          hudPreferences: hud,
+        ),
       );
       for (
         var i = 0;
@@ -66,16 +83,47 @@ void main() {
 
     Future<void> relaunch() async {
       final before = controller.state!.toJson();
+      final settings = hud.preferences;
       await tester.pumpWidget(const SizedBox.shrink());
       controller.dispose();
+      hud.dispose();
       await launch();
       expect(controller.state!.toJson(), before);
+      expect(hud.preferences, settings);
     }
 
     Future<void> tap(String name) async {
       await tester.ensureVisible(key(name));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.tap(key(name));
+      await settle();
+    }
+
+    /// The rail's buttons also close, so an open panel is left alone.
+    Future<void> openPopout(String name) async {
+      if (key('turn-panel-$name').evaluate().isEmpty) {
+        await tap(
+          name == 'settings' ? 'turn-hud-settings-button' : 'turn-tab-$name',
+        );
+      }
+      expect(key('turn-panel-$name'), findsOneWidget);
+    }
+
+    Future<void> closePopout() async {
+      if (key('turn-popout-close').evaluate().isNotEmpty) {
+        await tap('turn-popout-close');
+      }
+    }
+
+    /// Taps the 3D scene itself, where the camera says the plot is.
+    Future<void> tapTile(int plot) async {
+      final scene = find.byType(CityScene);
+      final projected = tester
+          .widget<CityScene>(scene)
+          .cameraController!
+          .projectPlot(plot)!;
+      expect(projected.viewportSize, tester.getSize(scene));
+      await tester.tapAt(tester.getTopLeft(scene) + projected.center);
       await settle();
     }
 
@@ -92,6 +140,7 @@ void main() {
 
     await launch();
     addTearDown(() => controller.dispose());
+    addTearDown(() => hud.dispose());
     await shot('01-opening');
     await tap('turn-opening-finish');
     await shot('02-doctrine');
@@ -100,7 +149,7 @@ void main() {
       final turn = 25 + index;
       expect(controller.state!.turn, turn);
       if (plan.doctrineId case final doctrine?) {
-        await tap('turn-tab-doctrine');
+        await openPopout('doctrine');
         await tap('turn-doctrine-${doctrine.name}');
         if (plan.compactCenter case final center?) {
           await selectPlot(center);
@@ -108,9 +157,20 @@ void main() {
         }
       }
       if (plan.construction case final construction?) {
-        await tap('turn-tab-plot');
-        await selectPlot(construction.plotIndex);
-        await tap('turn-build-${construction.type.name}');
+        if (turn == 28) {
+          // The same order, given directly on the city.
+          await closePopout();
+          await shot('12-fullscreen-city');
+          await tapTile(construction.plotIndex);
+          expect(key('turn-radial-close'), findsOneWidget);
+          await shot('13-radial');
+          await tap('turn-radial-build-${construction.type.name}');
+          expect(key('turn-radial-close'), findsNothing);
+        } else {
+          await openPopout('plot');
+          await selectPlot(construction.plotIndex);
+          await tap('turn-build-${construction.type.name}');
+        }
       }
       expect(controller.state!.plan, plan);
       final expected = TurnResolver.forecast(
@@ -136,8 +196,31 @@ void main() {
         await tap('turn-toggle-map');
         await shot('06-doctrine-map');
         await tap('turn-toggle-map');
-        await tap('turn-tab-balance');
+        await openPopout('balance');
         await shot('07-balance');
+      }
+      if (turn == 30) {
+        await openPopout('settings');
+        await tap('turn-hud-size-large');
+        await tap('turn-hud-side-right');
+        await shot('14-large-right');
+        expect(
+          tester.getCenter(key('turn-edge-rail')).dx,
+          greaterThan(tester.getCenter(key('turn-confirm')).dx),
+        );
+      }
+      if (turn == 31) {
+        expect(hud.size, TurnHudSize.large);
+        expect(hud.side, TurnHudSide.right);
+        await openPopout('settings');
+        await tap('turn-hud-size-compact');
+        await shot('15-compact-right');
+        await tap('turn-hud-size-standard');
+        await tap('turn-hud-side-left');
+        await closePopout();
+        await tap('turn-hud-luna-badge');
+        await shot('16-luna-advice');
+        await tap('turn-luna-advisor-close');
       }
       // A draft survives a restart as well as a confirmed turn does.
       if (turn == 30) await relaunch();
@@ -177,5 +260,8 @@ void main() {
           .every((file) => file.uri.pathSegments.last.contains('turn_p1_test')),
       isTrue,
     );
+    expect(hudDirectory.listSync().map((file) => file.uri.pathSegments.last), [
+      'turn_hud_preferences.json',
+    ]);
   }, timeout: const Timeout(Duration(minutes: 15)));
 }
