@@ -95,7 +95,7 @@ void main() {
     );
   });
 
-  test('IDと読み込み先の命名規則を守り、登録済みGLBは全て計画にある', () {
+  test('IDと読み込み先の命名規則を守り、登録済みGLBと計画が過不足なく一致する', () {
     for (final id in ids) {
       expect(id, matches(RegExp(r'^[a-z][a-z0-9_-]*$')));
       expect(CityModelCatalog.assetPath(id), 'assets/game/models/$id.glb');
@@ -105,7 +105,7 @@ void main() {
         .map((file) => file.uri.pathSegments.last)
         .where((name) => name.endsWith('.glb'))
         .map((name) => name.substring(0, name.length - 4));
-    expect(ids, containsAll(bundled));
+    expect(bundled, unorderedEquals(ids));
   });
 
   for (final MapEntry(key: planet, value: districts) in _districts.entries) {

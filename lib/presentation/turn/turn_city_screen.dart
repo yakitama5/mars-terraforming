@@ -1,26 +1,39 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../application/turn/turn_game_controller.dart';
+import '../../application/turn/turn_hud_preferences_controller.dart';
+import '../../domain/game_content.dart';
 import '../../domain/turn/turn_resolver.dart';
 import '../../rendering/city_scene.dart';
 import '../mission_adviser.dart';
-import '../strategy_widgets.dart';
 import 'turn_city_scene_data.dart';
+import 'turn_confirm_dial.dart';
 import 'turn_doctrine_map.dart';
+import 'turn_edge_rail.dart';
 import 'turn_format.dart';
+import 'turn_hud_slots.dart';
+import 'turn_hud_theme.dart';
 import 'turn_panels.dart';
+import 'turn_popout_panel.dart';
+import 'turn_radial_menu.dart';
+import 'turn_top_status_strip.dart';
 
-enum _Dialog { none, forecast, restart }
+enum TurnHudModal { none, forecast, restart, lunaAdvisor }
 
-/// The city stays mounted under every report and dialog, so the 3D scene is
-/// never initialized twice.
+/// The city fills the whole screen and stays mounted under every panel, report
+/// and dialog, so the 3D scene is never initialized twice.
 class TurnCityScreen extends StatefulWidget {
   const TurnCityScreen({
     super.key,
     required this.controller,
+    required this.hudPreferences,
     this.renderScene = true,
   });
   final TurnGameController controller;
+  final TurnHudPreferencesController hudPreferences;
   final bool renderScene;
 
   @override
@@ -28,12 +41,24 @@ class TurnCityScreen extends StatefulWidget {
 }
 
 class _TurnCityScreenState extends State<TurnCityScreen> {
+  final _camera = CitySceneController();
+  final _keyboard = FocusNode(debugLabel: 'turn-city', skipTraversal: true);
   int _selectedPlot = 12;
-  TurnPanelTab _tab = TurnPanelTab.plot;
+  TurnHudPopout _popout = TurnHudPopout.none;
   bool _showMap = false;
   bool _viewingEndedCity = false;
   late bool _recoveryNotice = widget.controller.recovered;
-  _Dialog _dialog = _Dialog.none;
+  TurnHudModal _modal = TurnHudModal.none;
+
+  /// The tile whose menu is open, its center on the screen, and the screen
+  /// size that center belongs to.
+  int? _radialPlot;
+  Offset _radialAnchor = Offset.zero;
+  Size? _radialViewport;
+
+  /// The answer to a tap on something that cannot be used: a reserved place,
+  /// or with an open tile menu a district that cannot be built there.
+  String? _hint;
 
   /// Repeats the command whose save failed, with its original arguments.
   VoidCallback? _retry;
@@ -42,6 +67,12 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
   late CityMultipliers _current;
   late TurnForecast _forecast;
   late TurnLedger _ledger;
+
+  @override
+  void dispose() {
+    _keyboard.dispose();
+    super.dispose();
+  }
 
   /// Domain results are reused until another state is published.
   void _calculate(TurnGameState state) {
@@ -57,7 +88,11 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
     VoidCallback? onSaved,
   }) async {
     if (widget.controller.busy) return;
-    setState(() => _retry = null);
+    setState(() {
+      _retry = null;
+      _radialPlot = null;
+      _hint = null;
+    });
     final result = await command();
     if (!mounted) return;
     setState(() {
@@ -75,47 +110,180 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
   void _confirm(TurnGameState state) => _run(
     () => widget.controller.confirmTurn(expectedTurn: state.turn),
     onSaved: () {
-      _dialog = _Dialog.none;
+      _modal = TurnHudModal.none;
+      _popout = TurnHudPopout.none;
       _viewingEndedCity = false;
     },
   );
 
+  /// A turn starts with the bare city unless a doctrine has to be chosen.
+  void _openForTurn() => _popout =
+      TurnResolver.doctrineCandidates(widget.controller.state!).isEmpty
+      ? TurnHudPopout.none
+      : TurnHudPopout.doctrine;
+
+  void _open(TurnHudPopout popout) => setState(() {
+    _radialPlot = null;
+    _hint = null;
+    _popout = popout;
+  });
+
+  void _openModal(TurnHudModal modal) => setState(() {
+    _retry = null;
+    _radialPlot = null;
+    _hint = null;
+    _modal = modal;
+  });
+
+  void _closeModal() => setState(() {
+    _retry = null;
+    _modal = TurnHudModal.none;
+  });
+
+  void _closeRadial() {
+    if (_radialPlot != null || _hint != null) {
+      setState(() {
+        _radialPlot = null;
+        _hint = null;
+      });
+    }
+  }
+
+  void _onSlot(HudNavSlotId id) {
+    if (id == HudNavSlotId.mapToggle) {
+      _closeRadial();
+      setState(() => _showMap = !_showMap);
+      return;
+    }
+    final popout = switch (id) {
+      HudNavSlotId.plot => TurnHudPopout.plot,
+      HudNavSlotId.doctrine => TurnHudPopout.doctrine,
+      HudNavSlotId.balance => TurnHudPopout.balance,
+      HudNavSlotId.settings => TurnHudPopout.settings,
+      // The map is no popout, and the reserved places have none yet.
+      HudNavSlotId.mapToggle ||
+      HudNavSlotId.research ||
+      HudNavSlotId.diplomacy ||
+      HudNavSlotId.transport ||
+      HudNavSlotId.planets => null,
+    };
+    if (popout == null) return;
+    _open(_popout == popout ? TurnHudPopout.none : popout);
+  }
+
+  /// Without an [anchor] the plot was chosen on the flat map, which has no
+  /// tile menu.
+  void _onPlot(
+    TurnGameState state,
+    int plot, [
+    Offset? anchor,
+    Size? viewport,
+  ]) {
+    setState(() {
+      _selectedPlot = plot;
+      _radialPlot = null;
+      _hint = null;
+      if (_popout == TurnHudPopout.doctrine &&
+          state.plan.doctrineId == DoctrineId.compactCore) {
+        return; // The doctrine panel asks for exactly this choice.
+      }
+      if (_popout == TurnHudPopout.none &&
+          anchor != null &&
+          widget.hudPreferences.radialMenuEnabled &&
+          !state.isEnded) {
+        _radialPlot = plot;
+        _radialAnchor = anchor;
+        _radialViewport = viewport;
+      } else {
+        _popout = TurnHudPopout.plot;
+      }
+    });
+  }
+
+  /// A resized city shows the tile elsewhere, but only once it is laid out.
+  void _followTile(Size viewport) {
+    if (_radialPlot == null || _radialViewport == viewport) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final plot = _radialPlot;
+      if (!mounted || plot == null || _radialViewport == viewport) return;
+      final projected = _camera.projectPlot(plot);
+      setState(() {
+        _radialViewport = viewport;
+        if (projected != null) _radialAnchor = projected.center;
+      });
+    });
+  }
+
+  /// Closes what is open, innermost first. The opening, a report and other
+  /// notices need an answer, and nothing behind them may close unseen.
+  void _onEscape() {
+    final state = widget.controller.state;
+    if (state == null ||
+        (_modal == TurnHudModal.none && _overlay(state) != null)) {
+      return;
+    }
+    if (_modal != TurnHudModal.none) {
+      if (!widget.controller.busy) _closeModal();
+    } else if (_radialPlot != null || _hint != null) {
+      _closeRadial();
+    } else if (_popout != TurnHudPopout.none) {
+      _open(TurnHudPopout.none);
+    }
+  }
+
+  /// Focus leaves with a closed panel or a covered city. Take it back, so
+  /// that Escape keeps working, unless a menu route holds it.
+  void _keepKeyboard() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted &&
+        !_keyboard.hasFocus &&
+        (ModalRoute.isCurrentOf(context) ?? true)) {
+      _keyboard.requestFocus();
+    }
+  });
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: widget.controller,
+    listenable: Listenable.merge([widget.controller, widget.hudPreferences]),
     builder: (context, _) {
       final state = widget.controller.state;
       if (state == null) return const SizedBox.shrink();
       _calculate(state);
+      _keepKeyboard();
       final overlay = _overlay(state);
       return Scaffold(
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            ExcludeFocus(
-              excluding: overlay != null,
-              child: SafeArea(child: _city(state, covered: overlay != null)),
-            ),
-            if (overlay != null)
-              // The city below is neither reachable nor read aloud.
-              BlockSemantics(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    const ModalBarrier(
-                      dismissible: false,
-                      color: Color(0xe6040c16),
-                    ),
-                    SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: overlay,
-                      ),
-                    ),
-                  ],
+        body: CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.escape): _onEscape,
+          },
+          child: Focus(
+            focusNode: _keyboard,
+            autofocus: true,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ExcludeFocus(
+                  excluding: overlay != null,
+                  child: _city(state, covered: overlay != null),
                 ),
-              ),
-          ],
+                if (overlay != null)
+                  // The city below is neither reachable nor read aloud.
+                  BlockSemantics(
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        const ModalBarrier(dismissible: false, color: hudScrim),
+                        SafeArea(
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: overlay,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       );
     },
@@ -125,156 +293,248 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
       TurnSaveNotice(busy: widget.controller.busy, onRetry: _retry);
 
   Widget _city(TurnGameState state, {required bool covered}) {
+    final preferences = widget.hudPreferences.preferences;
     final enabled = !widget.controller.busy && !state.isEnded;
-    final scaler = MediaQuery.textScalerOf(context);
-    return Column(
+    final viewport = MediaQuery.sizeOf(context);
+    final popoutOpen = _popout != TurnHudPopout.none;
+    final layout = TurnHudLayout(
+      viewport: viewport,
+      padding: MediaQuery.paddingOf(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      size: preferences.size,
+      side: preferences.side,
+      popoutOpen: popoutOpen,
+      futureSlots: preferences.showFutureSlots,
+    );
+    _followTile(viewport);
+    void showFuture(String label) => setState(() {
+      _radialPlot = null;
+      _hint = '$labelは、今後の開発で追加予定です';
+    });
+    final towardsDock = preferences.side == TurnHudSide.left
+        ? Alignment.centerRight
+        : Alignment.centerLeft;
+    final plan = TurnPlanSummary(
+      state: state,
+      issue: _forecast.issue,
+      // An open dialog shows the same notice itself.
+      notice: covered
+          ? const TurnSaveNotice(busy: false, onRetry: null)
+          : _notice,
+      enabled: enabled,
+      expand: layout.planInPopout,
+      onClear: () => _plan(state, TurnPlan.empty),
+      onIssue: () => _open(TurnHudPopout.doctrine),
+    );
+    return Stack(
+      fit: StackFit.expand,
       children: [
-        Container(
-          height: 14 + scaler.scale(10) * 1.2 + scaler.scale(13) * 1.3,
-          constraints: const BoxConstraints(minHeight: 48),
-          decoration: const BoxDecoration(
-            color: strategyPanel,
-            border: Border(bottom: BorderSide(color: strategyLine)),
+        _maps(state, layout),
+        if (_hint == null) _tag(state, layout),
+        if (_radialPlot case final plot? when !_showMap)
+          TurnRadialMenu(
+            key: ValueKey('turn-radial-$plot'),
+            state: state,
+            current: _current,
+            plotIndex: plot,
+            anchor: _radialAnchor,
+            preferences: preferences,
+            topBarHeight: layout.topBar.height,
+            bottomDockHeight: layout.bottomReserve,
+            enabled: enabled,
+            onPlan: (plan) => _plan(state, plan),
+            onDetail: () => _open(TurnHudPopout.plot),
+            onClose: _closeRadial,
+            onUnavailableTap: (reason) => setState(() => _hint = reason),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: TurnStatusBar(state: state, ledger: _ledger),
-              ),
-              TextButton(
-                key: const Key('turn-toggle-map'),
-                onPressed: () => setState(() => _showMap = !_showMap),
-                child: Text(_showMap ? '3D表示' : '配置図'),
-              ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final portrait =
-                  constraints.maxWidth < 600 &&
-                  constraints.maxHeight > constraints.maxWidth;
-              final panel = TurnSidePanel(
-                state: state,
-                current: _current,
-                forecast: _forecast,
-                tab: _tab,
-                selectedPlot: _selectedPlot,
-                enabled: enabled,
-                onTab: (tab) => setState(() => _tab = tab),
-                onPlan: (plan) => _plan(state, plan),
-                onRestart: widget.controller.busy
-                    ? null
-                    : () => setState(() {
-                        _retry = null;
-                        _dialog = _Dialog.restart;
-                      }),
-              );
-              return Flex(
-                direction: portrait ? Axis.vertical : Axis.horizontal,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: _maps(state)),
-                  SizedBox(
-                    width: portrait
-                        ? null
-                        : (constraints.maxWidth * .42).clamp(280.0, 380.0),
-                    height: portrait ? constraints.maxHeight * .5 : null,
-                    child: panel,
-                  ),
-                ],
-              );
-            },
+        // Above the menu, which may reach up to the status strip.
+        if (_hint != null) _tag(state, layout),
+        Positioned.fromRect(
+          rect: layout.topBar,
+          child: TurnTopStatusStrip(
+            state: state,
+            ledger: _ledger,
+            issue: _forecast.issue,
+            preferences: preferences,
+            onPopout: _open,
+            onLuna: () => _openModal(TurnHudModal.lunaAdvisor),
+            onFuture: showFuture,
           ),
         ),
-        TurnPlanBar(
-          state: state,
-          issue: _forecast.issue,
-          // An open dialog shows the same notice itself.
-          notice: covered
-              ? const TurnSaveNotice(busy: false, onRetry: null)
-              : _notice,
-          enabled: enabled,
-          onClear: () => _plan(state, TurnPlan.empty),
-          onForecast: () => setState(() {
-            _retry = null;
-            _dialog = _Dialog.forecast;
-          }),
-          // Passing a turn without building is always shown once more.
-          onConfirm: state.plan.construction == null
-              ? () => setState(() {
-                  _retry = null;
-                  _dialog = _Dialog.forecast;
-                })
-              : () => _confirm(state),
-          onResult: () => setState(() => _viewingEndedCity = false),
+        Positioned.fromRect(
+          rect: layout.rail,
+          child: TurnEdgeRail(
+            key: const Key('turn-edge-rail'),
+            slots: turnNavSlots(state, _forecast.issue, _ledger),
+            preferences: preferences,
+            popout: _popout,
+            showMap: _showMap,
+            onSlot: _onSlot,
+            onFuture: showFuture,
+          ),
+        ),
+        // The tile menu may need this place; any camera move closes it anyway.
+        if (!_showMap && _radialPlot == null && layout.showsCamera)
+          Positioned.fromRect(
+            rect: layout.camera,
+            child: TurnCameraControls(camera: _camera, onUsed: _closeRadial),
+          ),
+        if (popoutOpen)
+          Positioned.fromRect(
+            rect: layout.popout,
+            child: Align(
+              alignment: layout.isSheet
+                  ? Alignment.bottomCenter
+                  : Alignment.topCenter,
+              child: HudEntrance(
+                key: ValueKey(_popout),
+                begin: .96,
+                child: TurnPopoutPanel(
+                  key: const Key('turn-popout'),
+                  popout: _popout,
+                  state: state,
+                  current: _current,
+                  forecast: _forecast,
+                  selectedPlot: _selectedPlot,
+                  enabled: enabled,
+                  preferences: widget.hudPreferences,
+                  onPlan: (plan) => _plan(state, plan),
+                  onRestart: widget.controller.busy
+                      ? null
+                      : () => _openModal(TurnHudModal.restart),
+                  onClose: () => _open(TurnHudPopout.none),
+                  footer: layout.planInPopout ? plan : null,
+                ),
+              ),
+            ),
+          ),
+        if (!layout.planInPopout)
+          Positioned(
+            left: layout.pill.left,
+            width: layout.pill.width,
+            bottom: viewport.height - layout.pill.bottom,
+            child: Align(
+              alignment: towardsDock,
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: 420,
+                  minHeight: layout.pill.height,
+                ),
+                child: HudGlassSurface(
+                  radius: 20,
+                  child: Align(widthFactor: 1, heightFactor: 1, child: plan),
+                ),
+              ),
+            ),
+          ),
+        Positioned.fromRect(
+          rect: layout.dock,
+          child: TurnConfirmDock(
+            state: state,
+            issue: _forecast.issue,
+            enabled: enabled,
+            preferences: preferences,
+            onForecast: () => _openModal(TurnHudModal.forecast),
+            // Passing a turn without building is always shown once more.
+            onConfirm: state.plan.construction == null
+                ? () => _openModal(TurnHudModal.forecast)
+                : () => _confirm(state),
+            onResult: () => setState(() => _viewingEndedCity = false),
+          ),
         ),
       ],
     );
   }
 
-  Widget _maps(TurnGameState state) {
-    final city = state.city.definition;
+  /// One line below the status strip: the planned building, or the answer to
+  /// a tapped reserved place.
+  Widget _tag(TurnGameState state, TurnHudLayout layout) {
     final planned = state.plan.construction;
-    void select(int plot) => setState(() {
-      _selectedPlot = plot;
-      // Choosing a compact center needs the doctrine tab to stay open.
-      if (_tab == TurnPanelTab.balance) _tab = TurnPanelTab.plot;
-    });
+    final hint = _hint;
+    final unavailable = hint != null && _radialPlot != null;
+    if (hint == null && (planned == null || _showMap)) {
+      return const SizedBox.shrink();
+    }
+    final text = Text(
+      hint ??
+          '計画：${constructionText(planned, replaced: state.city.districts[planned!.plotIndex])}',
+      maxLines: hint == null ? 1 : 2,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(fontSize: 12, color: hudAmberBright),
+    );
+    return Padding(
+      padding: layout.freeInsets,
+      child: IgnorePointer(
+        child: Align(
+          // Beside the tile menu where the screen is wide enough.
+          alignment: !unavailable
+              ? Alignment.topCenter
+              : _radialAnchor.dx < layout.free.center.dx
+              ? Alignment.topRight
+              : Alignment.topLeft,
+          child: HudGlassSurface(
+            key: Key(switch (hint) {
+              null => 'turn-scene-plan',
+              _ when unavailable => 'turn-unavailable-hint',
+              _ => 'turn-future-hint',
+            }),
+            radius: hint == null ? 999 : 14,
+            borderColor: hudAmber,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              // The summary beside the dial already reads the plan aloud.
+              child: hint == null
+                  ? ExcludeSemantics(child: text)
+                  : Semantics(liveRegion: true, child: text),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _maps(TurnGameState state, TurnHudLayout layout) {
+    final city = state.city.definition;
+    final insets = layout.freeInsets;
     return IndexedStack(
       index: _showMap ? 1 : 0,
       sizing: StackFit.expand,
       children: [
-        Stack(
-          fit: StackFit.expand,
-          children: [
-            CityScene(
-              cityId: city.id,
-              cityName: city.name,
-              earth: false,
-              columns: city.width,
-              rows: city.height,
-              plots: scenePlotsForTurn(state, _current),
-              selectedPlot: _selectedPlot,
-              adjacentPlots: city.adjacentPlots(_selectedPlot).toSet(),
-              onPlotSelected: select,
-              renderScene: widget.renderScene,
-              gestureHintTop: 10,
-            ),
-            if (planned != null)
-              Positioned(
-                left: 10,
-                right: 10,
-                bottom: 68,
-                child: IgnorePointer(
-                  child: Align(
-                    alignment: Alignment.bottomLeft,
-                    child: ExcludeSemantics(
-                      child: Container(
-                        key: const Key('turn-scene-plan'),
-                        color: strategySelected.withValues(alpha: .92),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        child: Text(
-                          '計画：${constructionText(planned, replaced: state.city.districts[planned.plotIndex])}',
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
+        CityScene(
+          cityId: city.id,
+          cityName: city.name,
+          earth: false,
+          columns: city.width,
+          rows: city.height,
+          plots: scenePlotsForTurn(state, _current),
+          selectedPlot: _selectedPlot,
+          adjacentPlots: city.adjacentPlots(_selectedPlot).toSet(),
+          onPlotSelected: (_) {},
+          onPlotTapWithPosition: (plot, position, size) =>
+              _onPlot(state, plot, position, size),
+          onBackgroundTap: _closeRadial,
+          onCameraInteraction: _closeRadial,
+          cameraController: _camera,
+          showCameraControls: false,
+          showGestureHint: false,
+          // Notices of the scene go below the line of the planned building,
+          // which grows with the text.
+          overlayPadding: insets.copyWith(
+            top:
+                insets.top +
+                math.max(32, 8 + MediaQuery.textScalerOf(context).scale(18)),
+            bottom: 0,
+          ),
+          renderScene: widget.renderScene,
         ),
         TurnDoctrineMap(
           state: state,
           multipliers: _forecast.after ?? _current,
           previous: _current,
           selectedPlot: _selectedPlot,
-          onPlotSelected: select,
+          insets: insets,
+          onPlotSelected: (plot) => _onPlot(state, plot),
         ),
       ],
     );
@@ -307,19 +567,14 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
         children: const [Text('最新の保存データを読み込めなかったため、その前に保存した状態に戻っています。')],
       );
     }
-    if (_dialog == _Dialog.restart) {
+    if (_modal == TurnHudModal.restart) {
       return TurnDialogCard(
         title: 'はじめからやり直しますか？',
         notice: _notice,
         actions: [
           OutlinedButton(
             key: const Key('turn-restart-cancel'),
-            onPressed: free
-                ? () => setState(() {
-                    _retry = null;
-                    _dialog = _Dialog.none;
-                  })
-                : null,
+            onPressed: free ? _closeModal : null,
             child: const Text('やめる'),
           ),
           FilledButton(
@@ -328,10 +583,10 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
                 ? () => _run(
                     () => controller.restart(expectedWorldId: state.worldId),
                     onSaved: () {
-                      _dialog = _Dialog.none;
+                      _modal = TurnHudModal.none;
                       _viewingEndedCity = false;
                       _selectedPlot = 12;
-                      _tab = TurnPanelTab.plot;
+                      _openForTurn();
                     },
                   )
                 : null,
@@ -362,10 +617,7 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
           FilledButton(
             key: const Key('turn-opening-finish'),
             onPressed: free
-                ? () => _run(
-                    controller.finishOpening,
-                    onSaved: () => _tab = TurnPanelTab.doctrine,
-                  )
+                ? () => _run(controller.finishOpening, onSaved: _openForTurn)
                 : null,
             child: const Text('街づくりを始める'),
           ),
@@ -390,11 +642,7 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
             onPressed: free
                 ? () => _run(
                     () => controller.acknowledgeReport(reportTurn: report.turn),
-                    onSaved: () => _tab =
-                        TurnResolver.doctrineCandidates(controller.state!)
-                            .isEmpty
-                        ? TurnPanelTab.plot
-                        : TurnPanelTab.doctrine,
+                    onSaved: _openForTurn,
                   )
                 : null,
             child: Text(state.isEnded ? '結果を見る' : '次の計画へ'),
@@ -424,24 +672,38 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
           FilledButton(
             key: const Key('turn-result-restart'),
             onPressed: free
-                ? () => setState(() => _dialog = _Dialog.restart)
+                ? () => setState(() => _modal = TurnHudModal.restart)
                 : null,
             child: const Text('はじめからやり直す'),
           ),
         ],
       );
     }
-    if (_dialog == _Dialog.forecast && _forecast.projection != null) {
+    if (_modal == TurnHudModal.forecast && _forecast.projection != null) {
       return TurnForecastDialog(
         state: state,
         forecast: _forecast,
         notice: _notice,
         enabled: free,
-        onClose: () => setState(() {
-          _retry = null;
-          _dialog = _Dialog.none;
-        }),
+        onClose: _closeModal,
         onConfirm: () => _confirm(state),
+      );
+    }
+    if (_modal == TurnHudModal.lunaAdvisor) {
+      return TurnLunaOverlay(
+        title: 'ルナの報告と助言',
+        text: advisorText(state, _forecast, _ledger),
+        expression: _ledger.shortages.isEmpty
+            ? MinaExpression.joy
+            : MinaExpression.sorrow,
+        notice: _notice,
+        actions: [
+          FilledButton(
+            key: const Key('turn-luna-advisor-close'),
+            onPressed: _closeModal,
+            child: const Text('街に戻る'),
+          ),
+        ],
       );
     }
     return null;

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -15,6 +16,24 @@ import 'city_snapshot.dart';
 
 export 'city_geometry.dart' show CityTerrain, CityMapProjection;
 export 'city_snapshot.dart' show ScenePlot, SceneBuilding, SceneWorkState;
+
+/// Lets an outer HUD move the camera or ask where a plot appears, without
+/// exposing the scene itself. Every call is ignored while no map is mounted.
+class CitySceneController {
+  _CitySceneState? _state;
+
+  void zoomIn() => _state?._adjustZoom(.25);
+  void zoomOut() => _state?._adjustZoom(-.25);
+  void rotateLeft() => _state?._rotateAzimuth(-math.pi / 6);
+  void rotateRight() => _state?._rotateAzimuth(math.pi / 6);
+  void showOverview() => _state?._changeView(_state!._showOverview);
+  void showNeighborhood() => _state?._changeView(_state!._showNeighborhood);
+  void resetView() => _state?._changeView(_state!._resetView);
+
+  /// The plot's center in the map's own coordinates, as last laid out.
+  ({Offset center, Size viewportSize})? projectPlot(int plotIndex) =>
+      _state?._projectPlot(plotIndex);
+}
 
 /// A regional map, with terrain, developments and plot input sharing one frame.
 /// No progress, cost, adjacency rules or persistence are calculated here.
@@ -45,6 +64,13 @@ class CityScene extends StatefulWidget {
     this.enableGlbModels = true,
     this.enableConstructionAnimation = true,
     this.pauseConstructionAnimation = false,
+    this.showCameraControls = true,
+    this.showGestureHint = true,
+    this.overlayPadding = EdgeInsets.zero,
+    this.onPlotTapWithPosition,
+    this.onBackgroundTap,
+    this.onCameraInteraction,
+    this.cameraController,
     super.key,
   });
 
@@ -73,6 +99,20 @@ class CityScene extends StatefulWidget {
 
   /// Holds sequences at their current frame, for example below an overlay.
   final bool pauseConstructionAnimation;
+
+  /// An outer HUD may replace the built-in camera buttons and hint.
+  final bool showCameraControls, showGestureHint;
+
+  /// Keeps the notices and the skip button clear of an outer HUD.
+  final EdgeInsets overlayPadding;
+
+  /// Called after [onPlotSelected] with the plot's center on the map.
+  final void Function(int plotIndex, Offset localPosition, Size viewportSize)?
+  onPlotTapWithPosition;
+
+  /// A tap outside every plot, and the start of a pan, pinch or wheel zoom.
+  final VoidCallback? onBackgroundTap, onCameraInteraction;
+  final CitySceneController? cameraController;
 
   @override
   State<CityScene> createState() => _CitySceneState();
@@ -108,10 +148,13 @@ class _CitySceneState extends State<CityScene>
   double _azimuth = CityMapProjection.neighborhoodAzimuth;
   double _gestureAzimuth = CityMapProjection.neighborhoodAzimuth;
   double _elevation = CityMapProjection.overviewElevation;
+  CityMapProjection? _lastView;
+  Size? _lastSize;
 
   @override
   void initState() {
     super.initState();
+    widget.cameraController?._state = this;
     _terrain = _makeTerrain();
     _ticker = createTicker(_onTick);
     _animator
@@ -227,7 +270,7 @@ class _CitySceneState extends State<CityScene>
   void _onGameModelsLoaded() {
     if (!mounted || _scene == null) return;
     // The terrain mesh is costly, so it is rebuilt only for its own models.
-    final landscape = _readyLandscapeModels().length != _landscapeModels.length;
+    final landscape = !setEquals(_readyLandscapeModels(), _landscapeModels);
     setState(() {
       _tracks.clear();
       _updateModels(landscape: landscape);
@@ -309,7 +352,10 @@ class _CitySceneState extends State<CityScene>
     for (final pose in poses) {
       final existing = _tracks[pose.trackKey];
       if (existing != null && existing.trackId == pose.trackId) {
-        running[pose.trackKey] = existing..root.detach();
+        // Another site may have completed in this frame; this one still moves.
+        running[pose.trackKey] = existing
+          ..root.detach()
+          ..applyPose(pose);
         continue;
       }
       final site = _siteOf(pose);
@@ -461,6 +507,27 @@ class _CitySceneState extends State<CityScene>
     _clampPan();
   }
 
+  void _changeView(VoidCallback change) {
+    if (mounted) setState(change);
+  }
+
+  void _adjustZoom(double delta) => _changeView(() => _setZoom(_zoom + delta));
+  void _rotateAzimuth(double delta) => _changeView(() => _azimuth += delta);
+
+  ({Offset center, Size viewportSize})? _projectPlot(int plotIndex) {
+    final view = _lastView, size = _lastSize;
+    if (view == null ||
+        size == null ||
+        !widget.plots.any((plot) => plot.index == plotIndex)) {
+      return null;
+    }
+    return (center: view.center(plotIndex, size), viewportSize: size);
+  }
+
+  void _releaseController(CitySceneController? controller) {
+    if (identical(controller?._state, this)) controller!._state = null;
+  }
+
   void _clampPan() {
     // At close range every border plot can be brought into the center. At
     // overview scale the frame stays near the city instead of drifting away.
@@ -474,6 +541,10 @@ class _CitySceneState extends State<CityScene>
   @override
   void didUpdateWidget(covariant CityScene oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.cameraController, widget.cameraController)) {
+      _releaseController(oldWidget.cameraController);
+      widget.cameraController?._state = this;
+    }
     final changedTerrain =
         oldWidget.cityId != widget.cityId ||
         oldWidget.earth != widget.earth ||
@@ -605,6 +676,7 @@ class _CitySceneState extends State<CityScene>
 
   @override
   void dispose() {
+    _releaseController(widget.cameraController);
     _ticker.dispose();
     _frame.dispose();
     _disposeScene();
@@ -641,6 +713,8 @@ class _CitySceneState extends State<CityScene>
             panX: _panX,
             panZ: _panZ,
           );
+          _lastView = view;
+          _lastSize = size;
           return Listener(
             onPointerSignal: (event) {
               if (event is PointerScrollEvent) {
@@ -648,6 +722,7 @@ class _CitySceneState extends State<CityScene>
                   event,
                 ) {
                   final scroll = event as PointerScrollEvent;
+                  widget.onCameraInteraction?.call();
                   setState(
                     () => _setZoom(_zoom - scroll.scrollDelta.dy * .0015),
                   );
@@ -656,7 +731,11 @@ class _CitySceneState extends State<CityScene>
             },
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
+              // The background is no control of its own to assistive tools.
+              excludeFromSemantics: true,
+              onTap: widget.onBackgroundTap,
               onScaleStart: (_) {
+                widget.onCameraInteraction?.call();
                 _gestureZoom = _zoom;
                 _gestureAzimuth = _azimuth;
               },
@@ -721,49 +800,65 @@ class _CitySceneState extends State<CityScene>
                   for (final plot in widget.plots)
                     _plotTarget(plot, view, size),
                   ..._buildingTargets(view, size),
-                  Positioned(
-                    left: 10,
-                    bottom: hintTop == null ? 10 : null,
-                    top: hintTop,
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: const BoxDecoration(
-                          color: Color(0xb30b1820),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 5,
+                  if (widget.showGestureHint)
+                    Positioned(
+                      left: 10,
+                      bottom: hintTop == null ? 10 : null,
+                      top: hintTop,
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: const BoxDecoration(
+                            color: Color(0xb30b1820),
                           ),
-                          child: Text(
-                            size.width < 700
-                                ? 'ドラッグで移動'
-                                : '地形を選択 · ドラッグで移動 · ピンチ／ホイールで拡大',
-                            style: const TextStyle(
-                              color: Color(0xffc5d0ce),
-                              fontSize: 10,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 5,
+                            ),
+                            child: Text(
+                              size.width < 700
+                                  ? 'ドラッグで移動'
+                                  : '地形を選択 · ドラッグで移動 · ピンチ／ホイールで拡大',
+                              style: const TextStyle(
+                                color: Color(0xffc5d0ce),
+                                fontSize: 10,
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    right: 10,
-                    bottom: 10,
-                    child: _controls(size.width >= 700 ? 40 : 36),
-                  ),
+                  if (widget.showCameraControls)
+                    Positioned(
+                      right: 10,
+                      bottom: 10,
+                      child: _controls(size.width >= 700 ? 40 : 36),
+                    ),
                   if (_animator.isTicking)
                     Positioned(
-                      top: _loading ? 38 : 8,
-                      right: 8,
-                      child: _skipChip(),
+                      top:
+                          widget.overlayPadding.top +
+                          (_error != null
+                              ? 72
+                              : _loading
+                              ? 38
+                              : 8),
+                      left: 8 + widget.overlayPadding.left,
+                      right: 8 + widget.overlayPadding.right,
+                      child: Align(
+                        // An outer HUD keeps its camera buttons at an edge.
+                        alignment: widget.showCameraControls
+                            ? Alignment.topRight
+                            : Alignment.topCenter,
+                        heightFactor: 1,
+                        child: _skipChip(),
+                      ),
                     ),
                   if (_loading)
-                    const Positioned(
-                      top: 10,
-                      right: 12,
-                      child: SizedBox(
+                    Positioned(
+                      top: 10 + widget.overlayPadding.top,
+                      right: 12 + widget.overlayPadding.right,
+                      child: const SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
@@ -771,9 +866,9 @@ class _CitySceneState extends State<CityScene>
                     ),
                   if (_error != null)
                     Positioned(
-                      top: 8,
-                      left: 8,
-                      right: 8,
+                      top: 8 + widget.overlayPadding.top,
+                      left: 8 + widget.overlayPadding.left,
+                      right: 8 + widget.overlayPadding.right,
                       child: Material(
                         color: const Color(0xeb15232b),
                         child: Padding(
@@ -828,7 +923,14 @@ class _CitySceneState extends State<CityScene>
           child: GestureDetector(
             key: Key('plot-${widget.cityId}-${plot.index}'),
             behavior: HitTestBehavior.opaque,
-            onTap: () => _tapPlot(plot),
+            onTap: () {
+              _tapPlot(plot);
+              widget.onPlotTapWithPosition?.call(
+                plot.index,
+                view.center(plot.index, size),
+                size,
+              );
+            },
             child: const SizedBox.expand(),
           ),
         ),

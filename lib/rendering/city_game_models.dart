@@ -140,6 +140,7 @@ class CityGameModels {
   /// Drops everything outside [keepAssetIds] and the substitutes standing in
   /// for unavailable members. Copies already in a scene stay valid.
   void retainOnly(Set<String> keepAssetIds) {
+    if (_disposed) return;
     final keep = {
       ...keepAssetIds,
       for (final id in keepAssetIds.where(hasFailed)) ?_substitute(id),
