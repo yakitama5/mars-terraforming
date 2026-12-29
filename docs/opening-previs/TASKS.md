@@ -2,6 +2,30 @@
 
 [OP 資料トップ](README.md) ／ [決定事項](decisions.md)
 
+## 2026-12-29 通し映像 v7
+
+**監督試写用として承認。** [最新の試写室](../../tools/previs_onecut/assets/v7_retake_assets/master/index.html) ／ [章付き軽量版](../../tools/previs_onecut/assets/v7_retake_assets/master/Dear_Mars_v7_preview.mp4) ／ [音声入り本編](../../tools/previs_onecut/assets/v7_retake_assets/master/Dear_Mars_720p30_mb_v7_sfx.mp4) ／ [新旧の比較シート](../../tools/previs_onecut/assets/v7_retake_assets/master/Dear_Mars_v7_changes.jpg) ／ [試写ZIP](../../tools/previs_onecut/assets/v7_retake_assets/master/Dear_Mars_v7_review.zip)
+
+[撮影計画と分担](../../tools/previs_onecut/retake_v7/design/README.md) ／ [7章の撮影と編集](../../tools/previs_onecut/retake_v7/README.md) ／ [監督指摘と審査](../../tools/previs_onecut/retake_v7/review/README.md) ／ [試写と復元](render-inputs.md)
+
+全7章、1280 × 720、30 fps。v6から発射の後半を256コマ短縮し、全3,200コマ、1分46秒20コマ。発射場以前の時刻は固定し、点火を45コマ後ろへ送った。月面以降は8秒16コマ早い。v6と比較するときは同じ上映時刻と同じ演技の時刻を区別する。
+
+| v7 時刻 | 変更点 |
+| --- | --- |
+| 00:49 | 左手の5指と前腕を調整。顎を下から支え、指を緩めながら図面に戻す。袖と肘の接触も再確認 |
+| 01:05 | Google AI Studioの無料利用で生成したGemini TTSの英語6語を管制音に加工。01:08.400の点火に最後の強勢を合わせる |
+| 01:14 | 大小の霜が機体に沿って落ち、日射と噴射光を拾う。旧版の同じ演技はG2176、新版はG2221 |
+| 01:16 | カメラが真下に入る前に発射を終了。G2278〜2285の8コマを煙だけで覆い、砂の接写に移る |
+| 01:19.100 | 旗の先端が地面に届く。飛砂と盛り上がりを見せてから引き、人影、宇宙服、旗、着陸船を順に入れる |
+
+- [独立審査と制作側の確認](../../tools/previs_onecut/retake_v7/review/README.md) は Claude Code Opus 5.6 の7項目、追加3枚を含む比較表41枚で要修正0件。Codex が映像、音、全コマの時刻、6境界、比較試写、復元を確認した。監督本人の最終採否は試写後。
+- 船の外装と翼、草原の山と霧、地面の振動、夕雲と月光、研究者の服、発射場遠景、宇宙服とバイザーも調整。旗は金色の部分の変形を抑え、縁に布の動きを残した。地面からの引きで画面内の移動のピークは1コマ94.55画素から57.40画素へ下がった。
+- 本編、軽量版、左右比較を等速で復号。重複、欠落、音声の時間ずれはいずれも0。試写室とZIP展開物をChromeとWebKitで操作。全3,200枚と復元用の音源を展開し、同じ環境での再出力は本編と全バイト一致。[照合値](render-outputs-v7.sha256)
+- `bash tools/check.sh` で解析、Python 34件、Flutter 974件が通過。ゲーム本体に変更はなく、iOS実機への組み込みや別端末での再撮影は未実施。
+- [モデル台帳](../assets/models.yaml)201件。配管の原本と台帳を個人用Driveに保存し、[撮影素材の保管先](../assets/TASKS.md)を照合した。公開リポジトリには本編、連番原画、録音や試写ZIPを含めない。
+
+**v8 候補**　顎を支える指と皮膚の柔らかい接触、月の砂粒が戻って地表に残す小さな崩れを実寸の寄りで検討する。小型端末では、明るい環境での暗部と低い音量での管制の聞こえ方を試写してから調整する。
+
 ## 2026-12-28 通し映像 v6 の監督修正
 
 **2026-12-29（日本時間）完成。** [音声入り](../../tools/previs_onecut/assets/v6_retake_assets/master/Dear_Mars_720p30_mb_v6_sfx.mp4) ／ [無音マスター](../../tools/previs_onecut/assets/v6_retake_assets/master/Dear_Mars_720p30_mb_v6.mp4) ／ [監督用の比較試写室](../../tools/previs_onecut/assets/v6_retake_assets/master/index.html) ／ [持ち運び用ZIP](../../tools/previs_onecut/assets/v6_retake_assets/master/Dear_Mars_v6_review.zip)

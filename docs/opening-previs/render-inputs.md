@@ -6,13 +6,41 @@
 
 モデルを追加したら [台帳の更新](../assets/README.md#台帳の更新) に従い、Drive ID と配置先を記録する。
 
+## v7 試写版の復元
+
+制作機の作業場所は `tools/previs_onecut/assets/v7_retake_assets`。撮影コードと検査手順は [retake_v7](../../tools/previs_onecut/retake_v7/README.md) にある。個人用 Drive の「OP制作 / V7」は非共有で保管する。閲覧、音の修正、映像の再出力で必要なファイルが異なる。
+
+| 目的 | 取得するもの | 使い方 |
+| --- | --- | --- |
+| 通しで確認 | `Dear_Mars_v7_preview.mp4` | 音声と7章のチャプター付き |
+| 試写と比較 | `Dear_Mars_v7_review.zip` | 一式を展開し、フォルダ内の `index.html` を開く。音声入り本編、無音版、v6との左右比較、4本の抜粋も収録 |
+| 音の再編集、時計とカットの照合 | `Dear_Mars_v7_recovery.zip` | 展開先の `README.txt` と `restore.py` を使用。声、効果音、PCM、AAC、出典、撮影記録、比較表、章境界の静止画を収録 |
+| 上映用映像の再出力 | 上記の復元資料と `Dear_Mars_v7_originals.zip` | 同じ階層に展開する。全3,200枚の現像済みPNGは本編の圧縮前の画像 |
+| 撮り直し | [各章の入力](#素材を復元するときの参照先)、[モデル台帳](../assets/models.md)、v4〜6 の制作原画と中間素材 | 上映原画から3Dリグやシミュレーションは復元できない。編集と再撮影の入力を分ける |
+
+[v7 試写版の照合値](render-outputs-v7.sha256) は非共有フォルダ内の `V7_SHA256SUMS.txt` と同じ内容。全10ファイルを取得した場合、そのフォルダで `shasum -a 256 -c V7_SHA256SUMS.txt` を実行する。試写室内の `SHA256SUMS.txt` の照合値は `e1617e6b1b3bc34f1e2b3833943a4b8431f10d7631ea98c4ee7bb1325415beac`。ダウンロードした試写室の検査では、この値を [verify_room.py](../../tools/previs_onecut/retake_v7/review/verify_room.py) の展開ルートに続く引数に指定できる。
+
+制作機では復元資料670件と現像原画3,200件を検証し、ZIPの中の原画とAACから再出力した。ffmpeg 9.0.2と同じ制作機の設定で、音声入り本編は633,853,182バイトすべてが一致した。別環境でのエンコーダーの出力は一致しないことがある。
+
+3種類のZIPを展開した親フォルダで行う照合と再出力の例。照合には Python 3、映像の再圧縮には ffmpeg と ffprobe も必要。元のファイルはそのまま残る。
+
+```sh
+python3 Dear_Mars_v7_recovery/restore.py \
+  --originals Dear_Mars_v7_originals \
+  --film Dear_Mars_v7_review/Dear_Mars_720p30_mb_v7_sfx.mp4
+python3 Dear_Mars_v7_recovery/restore.py \
+  --originals Dear_Mars_v7_originals --encode Dear_Mars_v7_rebuilt.mp4
+```
+
 ## v6 発射台の油圧配管
 
 2026-12-29、v6 撮影後に発射台の弁と配管を [非共有の Drive 原本](https://drive.google.com/file/d/12d5149fwp6KZepGY5ANFqJLvMt8vxBdb/view) へ保管し、[共通の SHA 一覧](tripo_blender.sha256) と [モデル台帳](../assets/models.yaml) に追加した。撮影時の [v6 ローカル照合表](render-inputs-v6.sha256) も残す。バイナリは Git に含めない。リポジトリ直下で `shasum -a 256 -c docs/opening-previs/render-inputs-v6.sha256` を実行する。
 
-| ファイル | 内容 | 復元元 |
+| FBX | 8K テクスチャ | 書き出し（task / export） |
 | --- | --- | --- |
-| `s05_hydraulic_manifold_8k_v6.fbx` | 11,874,428 バイト、内蔵色画像 8192×8192 | Tripo model `01a2b9fb-7655-70b7-9956-c4fcc36f30d7`、export task `01a2b9fe-1970-778b-8621-77a173acb191` |
+| `s05_hydraulic_manifold_8k_v6.fbx`（11,874,428 バイト、内蔵色画像 8192×8192） | task `01a2b9f9-9faa-77b4-ba12-d2addc8b4528`、model `01a2b9fb-7655-70b7-9956-c4fcc36f30d7` | `01a2b9fd-f74b-727b-82d7-153db89d2bcd` / `01a2b9fe-1970-778b-8621-77a173acb191` |
+
+Tripo の直近4件と制作機の `assets/v6_retake_assets/tripo26` の撮影記録を照合した。形状の初案 `01a2b9ef-b321-79c7-903b-0ce2ad815279` を経て、直管の形状 `01a2b9f2-6eb4-7804-9684-ee9fbabd81ce` から2種類の塗装を作成。先の塗装 `01a2b9f5-5dab-7e67-b1f8-e9a684057ce7` は比較に使い、黒鉛色の取付板と鋳鉄ブロックに仕上げた後の版を上表のFBXに書き出した。共通台帳は実ファイルごとに登録し、この4件に対応する撮影原本は1件。
 
 復元時は上の Drive 原本を優先し、再取得が必要な場合に Tripo で書き出し結果を確認する。原本を `tools/previs_onecut/assets/tripo_blender/` に置く。期限付き URL は記録しない。再書き出しでバイト列が変われば同一ファイルと扱わず、形状・画像・配置を検査する。Tripo の追加 PBR 処理は3回とも失敗したため、金属度、塗装、摩耗、粗さは [Blender の組み立て処理](../../tools/previs_onecut/retake_v6/ignition26/service.py) で制御する。
 

@@ -1,0 +1,13 @@
+{
+  "service": "Google AI Studio",
+  "mode": "No API key selected",
+  "date": "2026-12-29",
+  "model": "gemini-3.8-flash-tts",
+  "speaker": "Charon",
+  "text": "five, four, three, two, one, ignition",
+  "style": "Calm American launch controller in a quiet mission control room. Matter-of-fact, focused, low register. A crisp five-count at even 0.68-second intervals with very distinct short pauses. Give ignition a firm decisive stress. Read only the six words, dry and clear, no effects.",
+  "sha256": "a12e4c9c9d641338833931a5199237043632124ce9bf0341bf2949713eb0193b",
+  "rate": 24000,
+  "channels": 1,
+  "samples": 168000
+}

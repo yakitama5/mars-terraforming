@@ -500,7 +500,7 @@ opening:
       drive_id: "12d5149fwp6KZepGY5ANFqJLvMt8vxBdb"
       drive_folder_id: "12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7"
       tripo_model_id: "01a2b9fb-7655-70b7-9956-c4fcc36f30d7"
-      tripo_task_id: "01a2b9fe-1970-778b-8621-77a173acb191"
+      tripo_task_id: "01a2b9f9-9faa-77b4-ba12-d2addc8b4528"
     - path: "tools/previs_onecut/assets/tripo_blender/s05_launch_tower_section.glb"
       storage: "drive"
       sha256: "e7c19d9159328c844efcf7e1eca517535011669476b25b2ef1f7e7662a901386"

@@ -2,6 +2,8 @@
 
 [制作進捗](TASKS.md) で現在地を、[決定事項](decisions.md) で採用版を確認する。
 
+[通し映像 v7](../../tools/previs_onecut/retake_v7/README.md) は106.667秒。管制の声が01:05、月面への切り替えが01:16、旗の接地が01:19.100。[監督試写室](../../tools/previs_onecut/assets/v7_retake_assets/master/index.html) ／ [撮影設計](../../tools/previs_onecut/retake_v7/design/README.md) ／ [音源と処理](../../tools/previs_onecut/retake_v7/sound/README.md) ／ [復元方法](render-inputs.md#v7-試写版の復元)
+
 [通し映像 v6](TASKS.md#2026-12-28-通し映像-v6-の監督修正) は115.2秒。[監督試写室](../../tools/previs_onecut/assets/v6_retake_assets/master/index.html) ／ [指摘箇所と時刻](../../tools/previs_onecut/retake_v6/reviews/verification.md) ／ [35項目の改善前後と評価](../../tools/previs_onecut/retake_v6/reviews/highlights.md) ／ [音響と使用条件](../../tools/previs_onecut/retake_v6/rescore/README.md)
 
 [通し映像 v5](TASKS.md#2026-12-26-通し映像-v5) から効果音入りと無音の本編、v4と並べて再生する試写室、修正8点、7章の効果音と検査記録へ進める。[比較元の通し映像 v4](TASKS.md#2026-12-26-通し版の検証) も残した。動画・連続画・音源は制作機内のキャッシュに保存している。

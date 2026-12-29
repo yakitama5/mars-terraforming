@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file: data:; media-src 'self' file:; connect-src 'none'; base-uri 'none'; object-src 'none'">
+<title>Dear Mars　V7 監督試写室</title>
+<style>/* CSS */</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4Q6 2.8 7 3.4L20.3 11.2Q21.5 12 20.3 12.8L7 20.6Q6 21.2 6 20Z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M7.5 4v16m9-16v16" stroke-width="4.7" stroke-linecap="butt"/></symbol>
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15 9a4 4 0 0 1 0 6m3-9a8.2 8.2 0 0 1 0 12"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16.5 9.5l5 5m-5 0l5-5"/></symbol>
+  <symbol id="step" viewBox="0 0 24 24"><path d="M6 6v12l10-6z" fill="currentColor" stroke="none"/><path d="M18 5v14"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></symbol>
+  <symbol id="repeat" viewBox="0 0 24 24"><path d="M3 13v-3a4 4 0 0 1 4-4h12m-4-4 4 4-4 4m6 1v3a4 4 0 0 1-4 4H5m4-4-4 4 4 4"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="keys" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1m4 0h.1m4 0h.1m4 0h.1M6 12h.1m4 0h.1m4 0h.1m4 0h.1M8 15h8"/></symbol>
+  <symbol id="split" viewBox="0 0 24 24"><path d="M12 3v18M8 6H3v12h5m8-12h5v12h-5"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+</svg>
+<main>
+<header>
+ <a class="brand" href="#film" aria-label="Dear Mars 本編へ">
+ <svg viewBox="0 0 50 42" class="mark" aria-hidden="true"><circle cx="25" cy="21" r="15.8" fill="currentColor" stroke="none"/><g transform="rotate(-30 25 21)"><ellipse cx="25" cy="21" rx="26" ry="6.5" stroke-width="3.7" stroke="var(--bg)"/><ellipse cx="25" cy="21" rx="26" ry="6.5" stroke-width="1.35"/><circle cx="46" cy="17" r="2.6" fill="var(--paper)" stroke="none"/></g></svg>
+ <b>Dear Mars</b></a>
+ <span class="eyebrow room">監督試写室</span>
+ <nav><a href="#compare">修正箇所</a><a href="#audio">音響</a><a href="#files">書き出し</a>
+ <button class="icon" id="help" aria-label="操作キー" title="操作キー"><svg><use href="#keys"/></svg></button></nav>
+</header>
+<section id="film" aria-label="本編とチャプター">
+ <div class="topline">
+  <div class="modes" role="group" aria-label="上映する版">
+   <button data-mode="new" aria-pressed="true">V7 本編</button>
+   <button data-mode="pair" aria-pressed="false"><svg><use href="#split"/></svg>左右比較</button>
+   <button data-mode="old" aria-pressed="false">V6</button>
+  </div>
+  <span id="format" class="mono">1280 × 720  /  30 fps</span>
+ </div>
+ <div class="stage">
+  <section id="booth" aria-label="再生画面">
+   <div id="picture">
+    <video id="reel" preload="metadata" playsinline aria-label="Dear Mars 本編"></video>
+    <button id="poster" aria-label="本編を最初から再生"><img src="stills/cover.jpg" alt=""><span><svg><use href="#play"/></svg>本編を再生</span></button>
+    <div id="labels" hidden><span>V6</span><span>V7</span></div>
+    <p id="notice" hidden role="alert"></p>
+   </div>
+   <div class="transport">
+    <div class="track"><input id="seek" type="range" min="1" max="3200" value="1" step="1" aria-label="再生位置"><span id="markers"></span></div>
+    <div id="deck">
+     <button class="icon" id="toggle" title="再生・停止（K）" aria-label="再生"><svg><use href="#play"/></svg></button>
+     <button class="icon previous" id="prev" title="1コマ戻る（←）" aria-label="1コマ戻る"><svg><use href="#step"/></svg></button>
+     <button class="icon" id="next" title="1コマ進む（→）" aria-label="1コマ進む"><svg><use href="#step"/></svg></button>
+     <button id="speaker" class="icon" title="音声（M）" aria-label="消音"><svg><use href="#sound"/></svg></button>
+     <button id="stamp" class="mono" aria-label="再生位置の指定" title="分・秒・コマを指定"><b>00:00:00</b> <span>/ 01:46:20</span></button>
+     <span id="frame" class="mono">G0001</span>
+     <button id="speed" class="mono" title="再生速度（S）" aria-label="再生速度">1×</button>
+     <button id="loop" class="icon" title="章を繰り返す（L）" aria-label="章を繰り返す" aria-pressed="false"><svg><use href="#repeat"/></svg></button>
+     <button id="full" class="icon" title="全画面（F）" aria-label="全画面"><svg><use href="#expand"/></svg></button>
+    </div>
+    <p id="caption"></p>
+   </div>
+  </section>
+  <aside>
+   <h2>チャプター <span class="mono">07</span></h2>
+   <div id="chapters"></div>
+   <div id="joints"><h3>つなぎを前後15コマずつ再生</h3><div></div></div>
+  </aside>
+ </div>
+</section>
+<section id="compare" class="module">
+ <div class="kicker">01　/　REVIEW</div>
+ <div class="intro"><h2>修正箇所</h2><p>画像の仕切りを動かすと、同じ位置で V6 と V7 を見比べられます。</p></div>
+ <div id="spots" role="group" aria-label="比較する箇所"></div>
+ <div class="comparison">
+  <div id="wipe"><img id="stillNew" alt="V7"><img id="stillOld" alt="V6"><i></i><span class="old tag">V6</span><span class="new tag">V7</span><input type="range" min="0" max="100" value="50" aria-label="左右の仕切り"></div>
+  <article><div class="cue"><span class="mono" id="point"></span><button id="locate">本編のこのコマへ<svg aria-hidden="true"><use href="#arrow"/></svg></button></div><h3 id="look"></h3>
+    <div id="moments" role="group" aria-label="比較する瞬間"></div>
+    <p id="detail" aria-live="polite"></p>
+    <div class="timing"><a id="left" target="_blank" rel="noopener">V6</a><a id="right" target="_blank" rel="noopener">V7</a></div>
+    <button id="jump" class="action">前後を再生<svg><use href="#play"/></svg></button>
+    <button id="showPair" class="secondary">左右比較で開く<svg><use href="#arrow"/></svg></button>
+  </article>
+ </div>
+</section>
+<section id="audio" class="module">
+ <div class="kicker">02　/　SOUND</div>
+ <div class="intro"><h2>発射管制</h2><p>英語のカウントは 01:05 から。「ignition」の強勢に中央エンジンが点火します。</p></div>
+ <div class="soundbox"><a href="stills/timeline.png" target="_blank" rel="noopener" title="波形を拡大"><img loading="lazy" src="stills/timeline.png" alt="英語6語と効果音の波形、スペクトログラム、旗のポールが接地するまでの時刻表"></a>
+  <article><div class="mono">G1951 – G2053</div><h3>管制室から</h3><p>Gemini TTS の声に、無線機の帯域制限と小さなスケルチ音を加えました。カウント後は離床の低音が前に出て、煙に包まれると宇宙服の呼吸に移ります。</p>
+  <audio controls preload="none" src="dispatch.wav" aria-label="管制音声のみ"></audio>
+  <button class="secondary" id="count">映像と一緒に聴く<svg><use href="#arrow"/></svg></button></article>
+ </div>
+</section>
+<section id="files" class="module">
+ <div class="kicker">03　/　MASTERS</div>
+ <div class="intro"><h2>書き出し</h2><p>タイムコードは分・秒・コマ。コマ番号 G は 1 から始まります。</p></div>
+ <div id="links"></div>
+ <div id="summary"></div>
+</section>
+<footer><span>Dear Mars</span><span class="mono">OPENING FILM　 /　 V7</span></footer>
+</main>
+<dialog id="shortcuts">
+ <button class="close" aria-label="閉じる">×</button>
+ <h2>操作キー</h2>
+ <dl><dt>K / Space</dt><dd>再生・停止</dd><dt>←　→</dt><dd>1コマずつ移動</dd><dt>J</dt><dd>時刻・コマを指定</dd><dt>S</dt><dd>再生速度を変更</dd><dt>L</dt><dd>今の章を繰り返す</dd><dt>M</dt><dd>消音・解除</dd><dt>F</dt><dd>全画面</dd></dl>
+</dialog>
+<dialog id="go"><button class="close" aria-label="閉じる">×</button>
+ <form id="goForm"><h2>再生位置を指定</h2><label for="cue">時刻または通し番号</label><input id="cue" type="text" required spellcheck="false" autocomplete="off" placeholder="01:14:00 / G2221"><p id="cueError"></p><button class="action" type="submit">移動する</button></form>
+</dialog>
+<script id="data" type="application/json">__DATA__</script>
+<script>/* SCRIPT */</script>
+</body>
+</html>
