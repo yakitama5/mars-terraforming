@@ -23,10 +23,19 @@ def mobile_require_current_main
   UI.user_error!("main が更新されたため、この古いビルドの配信を中止します。") unless head.strip == ENV.fetch("GITHUB_SHA")
 end
 
-def mobile_record(platform, build, destination)
+def mobile_entrypoint(platform)
+  entrypoint = ENV.fetch("MOBILE_ENTRYPOINT", "lib/main.dart").strip
+  entrypoint = "lib/main.dart" if entrypoint.empty?
+  allowed = platform == "android" ? ["lib/main.dart", "lib/main_turn.dart"] : ["lib/main.dart"]
+  UI.user_error!("許可されていない起動口です: #{entrypoint}") unless allowed.include?(entrypoint)
+  entrypoint
+end
+
+def mobile_record(platform, build, destination, entrypoint)
   record = {
     platform: platform,
     identifier: ENV.fetch("MOBILE_APP_IDENTIFIER"),
+    entrypoint: entrypoint,
     commit: ENV.fetch("GITHUB_SHA"),
     run: ENV.fetch("GITHUB_RUN_ID"),
     build: build,
@@ -38,7 +47,7 @@ def mobile_record(platform, build, destination)
   File.write(File.join(directory, "#{platform}-release.json"), JSON.pretty_generate(record) + "\n")
   if ENV["GITHUB_STEP_SUMMARY"]
     File.open(ENV.fetch("GITHUB_STEP_SUMMARY"), "a") do |file|
-      file.puts("#{platform}: #{destination} への配信を確認しました。build #{build} / #{record[:commit]}")
+      file.puts("#{platform}: #{destination} への配信を確認しました。build #{build} / #{entrypoint} / #{record[:commit]}")
     end
   end
 end
@@ -46,6 +55,7 @@ end
 platform :android do
   desc "Google Play の内部テストへ配信し、completed 状態を再確認"
   lane :internal do
+    entrypoint = mobile_entrypoint("android")
     mobile_preflight("android")
     require "supply"
     require "supply/client"
@@ -87,13 +97,14 @@ platform :android do
     ensure
       client.abort_current_edit if client.current_edit
     end
-    mobile_record("android", build, "Google Play internal")
+    mobile_record("android", build, "Google Play internal", entrypoint)
   end
 end
 
 platform :ios do
   desc "署名した iOS アプリを指定の TestFlight 内部グループへ配信"
   lane :internal do
+    entrypoint = mobile_entrypoint("ios")
     mobile_preflight("ios")
     identifier = ENV.fetch("MOBILE_APP_IDENTIFIER")
     build_number = ENV.fetch("IOS_BUILD_NUMBER")
@@ -157,7 +168,7 @@ platform :ios do
 
       Dir.chdir(mobile_root) do
         sh("flutter", "build", "ios", "--release", "--no-codesign", "--no-pub",
-           "--build-number=#{build_number}", "--dart-define=DEV_TOOLS=false")
+           "--target=#{entrypoint}", "--build-number=#{build_number}", "--dart-define=DEV_TOOLS=false")
       end
       # Scope the profile to Runner. Global xcodebuild overrides also affect Pods.
       original_project = File.binread(project_file)
@@ -193,7 +204,7 @@ platform :ios do
         report: ->(message) { UI.message(message) }
       )
       UI.user_error!("IPA はアップロードされましたが、内部グループへの配信を確認できません。TestFlight を確認してください。") unless distributed
-      mobile_record("ios", build_number, "TestFlight internal group")
+      mobile_record("ios", build_number, "TestFlight internal group", entrypoint)
     ensure
       File.binwrite(project_file, original_project) if original_project
       delete_keychain(keychain_path: keychain_path) if created_keychain

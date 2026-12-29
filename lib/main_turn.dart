@@ -1,0 +1,43 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+
+import 'application/turn/turn_game_controller.dart';
+import 'application/turn/turn_save_slot.dart';
+import 'infrastructure/save_factory.dart';
+import 'presentation/turn/turn_app.dart';
+
+/// Entrypoint of the turn-based prototype. It opens only its own save slot;
+/// the original game's repository is never created here.
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (kIsWeb) {
+    // Keep the canvas UI accessible to keyboard and assistive technology.
+    SemanticsBinding.instance.ensureSemantics();
+  } else {
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  }
+  try {
+    const development = bool.fromEnvironment('DEV_TOOLS');
+    final controller = TurnGameController(
+      await createSaveRepository(slot: turnSaveSlot(development: development)),
+    );
+    runApp(TurnApp(controller: controller));
+    await controller.initialize();
+  } catch (error) {
+    runApp(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: Text('起動できませんでした。端末の空き容量を確認して再起動してください。\n$error'),
+          ),
+        ),
+      ),
+    );
+  }
+}

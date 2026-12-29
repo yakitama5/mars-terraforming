@@ -12,6 +12,9 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_ENTRYPOINT = "lib/main.dart"
+ALLOWED_ENTRYPOINTS = (DEFAULT_ENTRYPOINT, "lib/main_turn.dart")
+ALLOWED_PLATFORMS = ("both", "android", "ios")
 ANDROID_BUILD_REQUIRED = (
     "MOBILE_APP_IDENTIFIER", "ANDROID_KEYSTORE_BASE64", "ANDROID_KEYSTORE_PASSWORD",
     "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASSWORD",
@@ -37,16 +40,32 @@ FILES = {
 }
 
 
-def selection(event, platform, android_enabled, ios_enabled, ref):
+def validate_entrypoint(platform, entrypoint):
+    target = (entrypoint or "").strip() or DEFAULT_ENTRYPOINT
+    if target not in ALLOWED_ENTRYPOINTS:
+        raise ValueError("許可されていない起動口です: " + target)
+    if target == "lib/main_turn.dart" and platform != "android":
+        raise ValueError("ターン制（lib/main_turn.dart）の内部配信は Android のみ許可されています。")
+    return target
+
+
+def selection(event, platform, android_enabled, ios_enabled, ref, entrypoint=DEFAULT_ENTRYPOINT):
     if ref != "refs/heads/main":
         raise ValueError("内部配信は main ブランチだけで実行できます。")
+    if event != "workflow_dispatch":
+        raise ValueError("内部配信は手動実行（workflow_dispatch）だけで実行できます。")
+    selected_platform = (platform or "").strip()
+    if selected_platform not in ALLOWED_PLATFORMS:
+        raise ValueError("許可されていないプラットフォームです: " + selected_platform)
+    target = validate_entrypoint(selected_platform, entrypoint)
     enabled = {"android": android_enabled == "true", "ios": ios_enabled == "true"}
-    requested = ("android", "ios") if platform == "both" else (platform,)
-    if event == "workflow_dispatch":
-        missing = [f"MOBILE_{name.upper()}_ENABLED=true" for name in requested if not enabled[name]]
-        if missing:
-            raise ValueError("ストア初期設定後に有効化してください: " + ", ".join(missing))
-    return {name: enabled[name] and name in requested for name in enabled}
+    requested = ("android", "ios") if selected_platform == "both" else (selected_platform,)
+    missing = [f"MOBILE_{name.upper()}_ENABLED=true" for name in requested if not enabled[name]]
+    if missing:
+        raise ValueError("ストア初期設定後に有効化してください: " + ", ".join(missing))
+    result = {name: enabled[name] and name in requested for name in enabled}
+    result["entrypoint"] = target
+    return result
 
 
 def build_numbers(run, attempt):
@@ -63,6 +82,8 @@ def build_numbers(run, attempt):
 def preflight(platform, env, root=ROOT, *, build_only=False):
     if build_only and platform != "android":
         raise ValueError("--build-only は Android の初回ビルド専用です。")
+    if "MOBILE_ENTRYPOINT" in env:
+        validate_entrypoint(platform, env.get("MOBILE_ENTRYPOINT"))
     required = ANDROID_BUILD_REQUIRED if build_only else REQUIRED[platform]
     missing = [key for key in required if not env.get(key, "").strip()]
     if missing:
@@ -120,7 +141,8 @@ def main():
                        os.environ.get("REQUESTED_PLATFORM", "both"),
                        os.environ.get("MOBILE_ANDROID_ENABLED"),
                        os.environ.get("MOBILE_IOS_ENABLED"),
-                       os.environ.get("GITHUB_REF")))
+                       os.environ.get("GITHUB_REF"),
+                       os.environ.get("REQUESTED_ENTRYPOINT", DEFAULT_ENTRYPOINT)))
     elif args.command == "numbers":
         emit(build_numbers(os.environ.get("GITHUB_RUN_NUMBER", ""),
                            os.environ.get("GITHUB_RUN_ATTEMPT", "")))

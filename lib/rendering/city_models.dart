@@ -906,6 +906,7 @@ class CityModels {
         );
         break;
       case 'industry':
+      case 'turn_workshop':
         _industry(root, mesh, terrain, c, level);
         break;
       case 'solar':
@@ -934,6 +935,7 @@ class CityModels {
         break;
       case 'extractor':
       case 'moon_extractor':
+      case 'turn_ice_mine':
         _extractor(root, mesh, terrain, c, level);
         break;
     }
