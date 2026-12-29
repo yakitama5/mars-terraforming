@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""既存アセット台帳（models.yaml + Drive 棚卸し + ローカル参照画像）と、
+"""OPの既存アセット台帳（op/models.yaml + Drive 棚卸し + ローカル参照画像）と、
 Tripo v2 の制作表（dearmars_assets_master.csv）との重複・類似候補の突合。
 
 標準ライブラリのみ。build_ref_gallery.py から import して使う。
@@ -15,7 +15,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MANIFESTS = REPO_ROOT / "tools/previs_onecut/assets/manifests"
-MODELS_YAML = REPO_ROOT / "docs/assets/models.yaml"
+MODELS_YAML = REPO_ROOT / "docs/assets/op/models.yaml"
+GAME_MODELS_YAML = REPO_ROOT / "docs/assets/game/models.yaml"
 REFS_ROOT = REPO_ROOT / "docs/opening-previs/tripo-refs"
 REFERENCES_TSV = REFS_ROOT / "references.tsv"
 INVENTORY_JSON = MANIFESTS / "gdrive_dearmars_inventory.json"
@@ -40,7 +41,7 @@ def _parse_value(raw: str):
 
 
 def parse_models_yaml(path: Path = MODELS_YAML) -> list[dict]:
-    """models.yaml は規則的なので最小パーサで足りる（PyYAML 非依存）。"""
+    """生成済みの定型 YAML を読み取る。既定は OP のみ。"""
     entries: list[dict] = []
     top = sub = None
     cur: dict | None = None
@@ -198,7 +199,7 @@ def build_catalog() -> dict:
     for g in groups.values():
         by_name: dict[tuple, dict] = {}
         for f in g["forms"]:
-            # ゲーム用と OP 用で同名の Git 素材はパスごとに表示する。
+            # 同名の Git 素材は配置先ごとに表示する。
             identity = f["yaml_path"] if f["storage"] == "git" else f["name"]
             first = by_name.setdefault((identity, f["fmt"]), f)
             first.setdefault("dup_ids", [])

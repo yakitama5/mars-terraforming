@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""3Dモデル台帳・画像対応・制作素材の索引を生成する。Python標準ライブラリのみを使用。"""
+"""OP とゲームのモデル台帳を独立して生成・照合する。Python標準ライブラリのみを使用。"""
 
 import argparse
 import csv
@@ -12,17 +12,17 @@ from collections import defaultdict
 from pathlib import Path
 
 if __package__:
-    from .existing_assets import INVENTORY_JSON, gallery_sources, parse_models_yaml
+    from .existing_assets import GAME_MODELS_YAML, INVENTORY_JSON, MODELS_YAML, gallery_sources, parse_models_yaml
 else:
-    from existing_assets import INVENTORY_JSON, gallery_sources, parse_models_yaml
+    from existing_assets import GAME_MODELS_YAML, INVENTORY_JSON, MODELS_YAML, gallery_sources, parse_models_yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs/opening-previs"
-CATALOG = ROOT / "docs/assets/models.yaml"
-INDEX = CATALOG.with_suffix(".md")
-MATERIALS = CATALOG.with_name("materials.tsv")
+CATALOG = MODELS_YAML
+MATERIALS = ROOT / "docs/assets/materials.tsv"
 LABELS = {
-    "opening": "OP", "title": "ゲームのタイトル", "characters": "人物",
+    "opening": "OP", "title": "ゲームのタイトル", "game": "ゲーム", "characters": "人物",
+    "buildings": "建築・施設", "vehicles": "車両", "props": "小物",
     "cockpit": "船内", "environments": "地形・植生", "launch": "発射場",
     "prehistoric": "狩猟・古代", "spacecraft": "宇宙機・ロケット",
     "workshop": "工房", "celestial_bodies": "天体", "other": "その他", "models": "モデル",
@@ -51,8 +51,6 @@ REFERENCES = DOCS / "tripo-refs/references.tsv"
 
 def group(path):
     name = path.stem
-    if path.parts[0] == "assets":
-        return "title", "celestial_bodies" if name == "nasa_bennu" else "spacecraft"
     if "tripo_v2" in path.parts:
         subdir = "/".join(path.parts[path.parts.index("tripo_v2") + 1:-1])
         if subdir == "apollo/launch_v2":
@@ -91,7 +89,7 @@ def group(path):
         return "opening", "launch"
     if name.startswith(("s04_", "prop_")):
         return "opening", "workshop"
-    return "other", "models"
+    return "opening", "other"
 
 
 def scene5_category(name):
@@ -174,11 +172,18 @@ def references(tracked_names):
     tracked = set(subprocess.check_output(
         ["git", "ls-files", "-z"], cwd=ROOT
     ).decode().split("\0"))
+    # 現行の制作表と、保管場所を維持した v4 の機体・ヘルメット原画を照合する。
+    folders = (REFERENCES.parent, DOCS / "v4-qa/s06_step_a/tripo_ref_v01",
+               DOCS / "v4-qa/s07_step_a/tripo_ref_v01")
+    prefixes = tuple(p.relative_to(ROOT).as_posix() + "/" for p in folders)
+    inputs = {p for p in tracked if p.startswith(prefixes)
+              and Path(p).suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
+              and Path(p).name != "_contact_sheet.jpg"}
     with REFERENCES.open(encoding="utf-8", newline="") as tsv:
         for row in csv.DictReader(tsv, delimiter="\t"):
             image = row["image"]
-            if image not in tracked:
-                raise ValueError(f"参照画像が Git に未登録: {image}")
+            if image not in inputs or (ROOT / image).resolve() != ROOT / image:
+                raise ValueError(f"OP の参照画像に登録できないパス: {image}")
             models = [name for name in row["models"].split(",") if name]
             for name in models:
                 if tracked_names.get(name) != 1:
@@ -191,10 +196,6 @@ def references(tracked_names):
             })
     if len({item["image"] for item in images}) != len(images):
         raise ValueError("参照画像が重複しています")
-    prefix = REFERENCES.parent.relative_to(ROOT).as_posix() + "/"
-    inputs = {p for p in tracked if p.startswith(prefix)
-              and Path(p).suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
-              and Path(p).name != "_contact_sheet.jpg"}
     missing = inputs.difference(item["image"] for item in images)
     if missing:
         raise ValueError(f"未登録の参照画像: {sorted(missing)}")
@@ -296,7 +297,7 @@ def material_index(tracked, inventory):
     return output.getvalue()
 
 
-def catalog(drive_ids):
+def op_models(git_files, drive_ids):
     groups = defaultdict(list)
     items = json.loads(INVENTORY_JSON.read_text(encoding="utf-8"))["roots"]["3Dモデル"]["entries"]
     inventory = {item["id"]: item for item in items if not item["is_folder"]}
@@ -307,17 +308,14 @@ def catalog(drive_ids):
             raise ValueError(f"現行版と ZIP 版の SHA-256 が異なります: {path}")
     if len({path.name for path in hashes}) != len(hashes):
         raise ValueError("Drive の同名モデルをファイル名だけで識別できません")
-    git_files = {
-        Path(name) for name in subprocess.check_output(
-            ["git", "ls-files", "-z"], cwd=ROOT
-        ).decode().split("\0") if name
-    }
-    tracked = {path for path in git_files if path.suffix.lower() in MODEL_EXTENSIONS}
+    tracked = {p for p in git_files if TRIPO.parent in p.parents and p.suffix.lower() in MODEL_EXTENSIONS}
     sources = provenance()
     converted = json.loads(
         (DOCS / "s05-tripo/models.json").read_text(encoding="utf-8")
     )
     for path in sorted(tracked | hashes.keys() | archived.keys()):
+        if TRIPO.parent not in path.parents or ".." in path.parts:
+            raise ValueError(f"OP 用の配置先ではありません: {path}")
         record = {
             "path": path.as_posix(), "storage": "git" if path in tracked else "drive",
             "sha256": hashes.get(path, archived.get(path)), "drive_id": None,
@@ -345,8 +343,6 @@ def catalog(drive_ids):
         record.update(sources.get(path.name, {}))
         if path.name in NASA_ASSETS:
             record["source_url"] = f"https://science.nasa.gov/3d-resources/{NASA_ASSETS[path.name]}/"
-        if path.parts[0] == "assets" and path.name in NASA_ASSETS:
-            record["source_revision"] = "11ebb4ee043715aefbba6aeec8a61746fad67fa7"
         groups[group(path)].append(record)
 
     with (DOCS / "s05-tripo/sources.tsv").open(encoding="utf-8", newline="") as tsv:
@@ -374,6 +370,8 @@ def catalog(drive_ids):
         if entry.get("status") != "done":
             continue
         rel_path = Path(entry["output_path"])
+        if TRIPO.parent / "tripo_v2" not in rel_path.parents or ".." in rel_path.parts:
+            raise ValueError(f"OP 用 Tripo v2 の配置先が不正: {rel_path}")
         sha = entry.get("sha256", "")
         if not re.fullmatch("[0-9a-f]{64}", sha):
             raise ValueError(f"tripo_v2 の SHA-256 が不正です: {asset_id}")
@@ -416,19 +414,47 @@ def catalog(drive_ids):
             if Path(record["path"]).name in by_model:
                 record["reference_images"] = by_model[Path(record["path"]).name]
 
-    lines = [
-        "# 3Dモデル台帳。再生成は python3 tools/model_catalog.py",
-        "# Drive直下のID更新は --drive-ids にファイル名 → ID の JSON を指定する。",
-        "# drive_id: null は Git または ZIP から取得する素材。",
-        "# path はリポジトリ相対。Scene 5 の FBX 原本は Colab の同期先を記載。",
-        "# 出典は docs/opening-previs/render-inputs.md と docs/game/title/title-spacecraft-assets.md。",
-        "# トップレベルは用途、その下はカテゴリ、各リスト項目は個体ファイル。",
-        "# reference_images は生成用・比較用の画像。models は生成先、reuse_path は既存品の流用先。",
-        "# 対応表は docs/opening-previs/tripo-refs/ の references.tsv、v2/reuse.tsv。storyboard_v5 は制作表のコマ番号。",
-    ]
-    index = ["# 3Dモデル一覧", "", "[素材トップ](README.md) ／ [再利用ガイド](reuse.md) ／ [YAML 台帳](models.yaml) ／ [参照画像](#参照画像)", "",
-             "ファイル名から Git・Drive の素材または ZIP の復元手順を参照できる。各分類の原本からは加工後のファイル名も確認できる。", "",
+    return groups, images, material_index(git_files, inventory)
+
+
+def render(scope, groups, images, pending=()):
+    """台帳は完全パス、OP の既存画像対応表だけは一意なファイル名を使う。"""
+    op = scope == "op"
+    target = CATALOG if op else GAME_MODELS_YAML
+    paths = {entry["path"] for records in groups.values() for entry in records}
+    name_counts = defaultdict(int)
+    for path in paths:
+        name_counts[Path(path).name] += 1
+    label = "OP" if op else "ゲーム"
+    lines = [f"# {label}の3Dモデル台帳。再生成は python3 tools/model_catalog.py --scope {scope}"]
+    if op:
+        lines.extend([
+            "# Drive直下のID更新は --drive-ids にファイル名 → ID の JSON を指定する。",
+            "# drive_id: null は Git または ZIP から取得する素材。",
+            "# path はリポジトリ相対。Scene 5 の FBX 原本は Colab の同期先を記載。",
+            "# 出典は docs/opening-previs/render-inputs.md。",
+            "# トップレベルは用途、その下はカテゴリ、各リスト項目は個体ファイル。",
+            "# reference_images は生成用・比較用の画像。models は生成先、reuse_path は既存品の流用先。",
+            "# 対応表は docs/opening-previs/tripo-refs/ の references.tsv、v2/reuse.tsv。storyboard_v5 は制作表のコマ番号。",
+        ])
+        help_links = "[再利用ガイド](../reuse.md) ／ [参照画像](#参照画像)"
+    else:
+        lines.extend(["# title は既存のタイトル素材、game は Tripo の原本・編集版・採用 GLB。",
+                      "# 生成中の記録は tripo.json を参照。参照画像とモデルの対応には完全な相対パスを使う。"])
+        help_links = "[登録と復元](README.md) ／ [Tripo の制作状況](#tripo-の制作状況)"
+    index = [f"# {label}の3Dモデル一覧", "",
+             f"[用途別の入口](../models.md) ／ [YAML 台帳](models.yaml) ／ {help_links}", "",
              "<!-- tools/model_catalog.py から生成 -->", ""]
+    if not op:
+        index.extend(["## Tripo の制作状況", ""])
+        if pending:
+            index.extend(["| 制作 ID | 分類 | 状態 | タスク ID |", "| --- | --- | --- | --- |"])
+            for item in pending:
+                index.append(f"| `{item['asset_id']}` | {LABELS[item['category']]} | {item['status']} | "
+                             f"{item.get('tripo_task_id', '—')} |")
+        else:
+            index.append("ゲーム用 Tripo モデルは未登録。タイトル用の素材は下記に収録。")
+        index.append("")
     if len(paths) != sum(map(len, groups.values())):
         raise ValueError("モデルのパスが重複しています")
     previous = None
@@ -450,47 +476,95 @@ def catalog(drive_ids):
                         "archive": "ZIP（復元手順）"}[record["storage"]]
             name = record.get("drive_path", path.name)
             if record["storage"] == "git":
-                url = f"../../{path}"
+                url = f"../../../{path}"
             elif record["storage"] == "archive":
-                url = "../opening-previs/render-inputs.md#動画とモデルの保管先"
+                url = "../../opening-previs/render-inputs.md#動画とモデルの保管先"
             elif record["drive_id"]:
                 url = f"https://drive.google.com/file/d/{record['drive_id']}/view"
             else:
                 raise ValueError(f"Drive ID が未登録: {name}。--drive-ids で指定してください")
             urls[record["path"]] = url
-            target = Path(derived).name if derived else "—"
-            index.append(f"| [{name}]({url}) | {location} | {target} |")
+            derivative = Path(derived).name if derived else "—"
+            if "asset_id" in record:
+                name = f"{record['asset_id']} / {name}"
+                location += " " + {"source": "原本", "edit": "編集版", "runtime": "実装版"}[record["role"]]
+            index.append(f"| [{name}]({url}) | {location} | {derivative} |")
             for key, value in record.items():
                 prefix = "    - " if key == "path" else "      "
                 lines.append(f"{prefix}{key}: {json.dumps(value, ensure_ascii=False)}")
         index.append("")
-    lines.append("reference_images:")
-    url_by_name = {Path(path).name: url for path, url in urls.items() if names[Path(path).name] == 1}
-    index.extend(["## 参照画像", "",
-                  f"生成・比較用の画像は{len(images)}パス、SHA-256 で区別すると{len({i['sha256'] for i in images})}種類。"
-                  "[画像の使い分け](../opening-previs/tripo-refs/README.md)を参照。"
-                  "コマは絵コンテ v5 の制作計画。流用は画像から新規生成していない。", "",
-                  "| 画像 | コマ | 内容 | 生成先・流用先 |", "| --- | --- | --- | --- |"])
+    if images:
+        lines.append("reference_images:")
+    index.extend(["## 参照画像", ""])
+    if op:
+        index.extend([f"生成・比較用の画像は{len(images)}パス、SHA-256 で区別すると{len({i['sha256'] for i in images})}種類。"
+                      "[画像の使い分け](../../opening-previs/tripo-refs/README.md)を参照。"
+                      "コマは絵コンテ v5 の制作計画。流用は画像から新規生成していない。", ""])
+    elif not images:
+        index.extend(["参照画像は未登録。", ""])
+    if images:
+        index.extend([f"| 画像 | {'コマ' if op else '制作 ID'} | 内容 | 生成先・流用先 |",
+                      "| --- | --- | --- | --- |"])
+    image_targets = ({Path(p).name: url for p, url in urls.items() if name_counts[Path(p).name] == 1}
+                     if op else urls)
     for item in images:
-        models = "、".join(f"[{n}]({url_by_name[n]})" for n in item["models"]) or "—"
+        models = "、".join(f"[{Path(n).name}]({image_targets[n]})" for n in item["models"]) or "—"
         if "reuse_path" in item:
             p = item["reuse_path"]
             models = f"流用 [{Path(p).name}]({urls[p]})。{item['reuse_note']}"
-        frames = "・".join(item.get("storyboard_v5", [])) or "—"
-        index.append(f"| [{Path(item['image']).name}](../../{item['image']}) | {frames} | {item['note']} | {models} |")
+        key_column = "・".join(item.get("storyboard_v5", [])) or item.get("asset_id", "—")
+        link = (f"../../../{item['image']}" if op
+                else f"https://drive.google.com/file/d/{item['drive_id']}/view")
+        index.append(f"| [{Path(item['image']).name}]({link}) | {key_column} | {item['note']} | {models} |")
         for key, value in item.items():
             prefix = "  - " if key == "image" else "    "
             lines.append(f"{prefix}{key}: {json.dumps(value, ensure_ascii=False)}")
-    index.append("")
-    return {CATALOG: "\n".join(lines) + "\n", INDEX: "\n".join(index),
-            MATERIALS: material_index(git_files, inventory)}, len(paths)
+    return {target: "\n".join(lines) + "\n", target.with_suffix(".md"): "\n".join(index).rstrip() + "\n"}
 
 
-def check_local():
+def outputs_for(scope, drive_ids=None):
+    """指定した領域の入力だけを読み、書込み前に出力を確定する。"""
+    if scope not in {"op", "game", "all"}:
+        raise ValueError(f"不明な用途: {scope}")
+    if drive_ids is not None and scope != "op":
+        raise ValueError("--drive-ids は --scope op で指定してください")
+    tracked = {Path(name) for name in subprocess.check_output(
+        ["git", "ls-files", "-z"], cwd=ROOT
+    ).decode().split("\0") if name}
+    model_files = {p for p in tracked if p.suffix.lower() in MODEL_EXTENSIONS}
+    if any(p.parts[0] == ".game-models" for p in tracked):
+        raise ValueError("ゲーム用の非公開原本を Git に登録しないでください")
+    if scope == "all":
+        unknown = [p for p in model_files if p.parts[0] != "assets" and TRIPO.parent not in p.parents]
+        if unknown:
+            raise ValueError(f"用途が不明なモデル: {sorted(unknown)}")
+    outputs = {}
+    if scope in {"op", "all"}:
+        ids = saved_drive_ids()
+        if drive_ids is not None:
+            ids.update(drive_ids)
+        groups, images, materials = op_models(tracked, ids)
+        outputs.update(render("op", groups, images))
+        outputs[MATERIALS] = materials
+    if scope in {"game", "all"}:
+        if __package__:
+            from .game_models import collect
+        else:
+            from game_models import collect
+        files = {p for p in model_files if p.parts[0] == "assets"}
+        outputs.update(render("game", *collect(ROOT, files, file_digest, NASA_ASSETS)))
+    return outputs
+
+
+def check_local(scope="op"):
     """制作機で全実体を照合。未復元ファイルと異なる版を区別して返す。"""
-    rows = parse_models_yaml()
-    with MATERIALS.open(encoding="utf-8", newline="") as file:
-        rows.extend(csv.DictReader(file, delimiter="\t"))
+    rows = []
+    if scope in {"op", "all"}:
+        rows.extend(parse_models_yaml())
+        with MATERIALS.open(encoding="utf-8", newline="") as file:
+            rows.extend(csv.DictReader(file, delimiter="\t"))
+    if scope in {"game", "all"}:
+        rows.extend(parse_models_yaml(GAME_MODELS_YAML))
     seen = set()
     errors = []
     for item in rows:
@@ -500,10 +574,13 @@ def check_local():
         if path.is_absolute() or ".." in path.parts or path in seen:
             raise ValueError(f"配置先が不正または重複しています: {path}")
         seen.add(path)
-        src = ROOT / path
-        if not src.is_file():
+        src = ROOT.resolve() / path
+        if src.resolve() != src:
+            errors.append(f"配置先にリンクが含まれます: {path}")
+        elif not src.is_file():
             errors.append(f"未復元: {path}")
-        elif src.stat().st_size != int(item["bytes"]) or file_digest(src) != item["sha256"]:
+        elif (("bytes" in item and src.stat().st_size != int(item["bytes"]))
+              or file_digest(src) != item["sha256"]):
             errors.append(f"容量または SHA-256 不一致: {path}")
     print(f"制作機 {len(seen)}件のうち {len(seen) - len(errors)}件一致")
     return errors
@@ -511,26 +588,38 @@ def check_local():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scope", choices=["op", "game"], help="生成対象。検査で省略すると両方を照合")
     parser.add_argument("--check", action="store_true", help="生成結果と既存の台帳を照合")
     parser.add_argument("--check-local", action="store_true", help="台帳と復元済みの原本、参照画像、制作素材を照合")
-    parser.add_argument("--drive-ids", type=Path, help="Drive直下のファイル名 → ID のJSON")
+    parser.add_argument("--drive-ids", type=Path, help="OP 用のファイル名 → Drive ID の JSON")
     args = parser.parse_args()
-    drive_ids = saved_drive_ids()
-    if args.drive_ids:
-        drive_ids.update(json.loads(args.drive_ids.read_text(encoding="utf-8")))
-    outputs, count = catalog(drive_ids)
-    for path, output in outputs.items():
-        if args.check or args.check_local:
-            if not path.exists() or path.read_text(encoding="utf-8") != output:
-                parser.exit(1, f"{path.name} が入力と一致しません。再生成してください。\n")
-        else:
+    verify = args.check or args.check_local
+    if not verify and not args.scope:
+        parser.error("生成する台帳を --scope game または --scope op で指定してください")
+    scope = args.scope or "all"
+    try:
+        overrides = json.loads(args.drive_ids.read_text(encoding="utf-8")) if args.drive_ids else None
+        outputs = outputs_for(scope, overrides)
+        for path, output in outputs.items():
+            if path.is_file() and path.read_bytes() == output.encode("utf-8"):
+                continue
+            if verify:
+                parser.exit(1, f"{path.relative_to(ROOT)} が入力と一致しません。対象の台帳を再生成してください。\n")
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(output, encoding="utf-8")
-    print(f"3Dモデル {count}件、制作素材 {len(outputs[MATERIALS].splitlines()) - 1}件")
-    if args.check_local:
-        errors = check_local()
-        if errors:
-            parser.exit(1, "\n".join(errors) + "\n")
+        for path, label in [(CATALOG, "OP"), (GAME_MODELS_YAML, "ゲーム")]:
+            if path in outputs:
+                rows = parse_models_yaml(path)
+                models = sum("path" in row for row in rows)
+                print(f"{label}の3Dモデル {models}件、参照画像 {len(rows)-models}件")
+        if MATERIALS in outputs:
+            print(f"OP の制作素材 {len(outputs[MATERIALS].splitlines()) - 1}件")
+        if args.check_local:
+            errors = check_local(scope)
+            if errors:
+                parser.exit(1, "\n".join(errors) + "\n")
+    except (ValueError, OSError) as error:
+        parser.exit(1, f"台帳を確認してください。{error}\n")
 
 
 if __name__ == "__main__":

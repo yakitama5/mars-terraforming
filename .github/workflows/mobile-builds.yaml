@@ -1,18 +1,8 @@
 name: Mobile build checks
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/mobile-*.yaml'
-      - '.github/workflows/android-bootstrap.yaml'
-      - 'Gemfile*'
-      - 'android/**'
-      - 'ios/**'
-      - 'lib/**'
-      - 'assets/**'
-      - 'pubspec.*'
-      - 'fastlane/**'
-      - 'tools/mobile_cd*'
+  # check.yaml calls this after the PR file list has been checked.
+  workflow_call:
   workflow_dispatch:
 
 permissions:

@@ -11,8 +11,9 @@ from mobile_cd import REQUIRED, build_numbers, preflight, selection
 
 class MobileCdTest(unittest.TestCase):
     def test_manual_run_selection_and_push_rejection(self):
-        with self.assertRaisesRegex(ValueError, "workflow_dispatch"):
-            selection("push", "both", "true", "true", "refs/heads/main")
+        for event in ("push", "pull_request", "workflow_call"):
+            with self.subTest(event=event), self.assertRaisesRegex(ValueError, "workflow_dispatch"):
+                selection(event, "both", "true", "true", "refs/heads/main")
         with self.assertRaisesRegex(ValueError, "MOBILE_IOS_ENABLED"):
             selection("workflow_dispatch", "both", "true", "false", "refs/heads/main")
         self.assertEqual(
@@ -57,8 +58,10 @@ class MobileCdTest(unittest.TestCase):
                 preflight("ios", {"MOBILE_ENTRYPOINT": "lib/main_turn.dart"}, root)
 
     def test_other_branches_cannot_distribute(self):
-        with self.assertRaisesRegex(ValueError, "main"):
-            selection("workflow_dispatch", "both", "true", "true", "refs/heads/develop")
+        for ref in ("refs/heads/develop-game", "refs/heads/develop-op", "refs/heads/develop",
+                    "refs/tags/main", "refs/pull/1/merge"):
+            with self.subTest(ref=ref), self.assertRaisesRegex(ValueError, "main"):
+                selection("workflow_dispatch", "both", "true", "true", ref)
 
     def test_retry_and_next_run_have_distinct_increasing_numbers(self):
         first, retry, following = [build_numbers(*pair) for pair in (("1", "1"), ("1", "2"), ("2", "1"))]

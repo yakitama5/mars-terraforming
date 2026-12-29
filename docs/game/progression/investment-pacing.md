@@ -124,6 +124,6 @@ FlutterSceneの球体表示、地球/火星の建設、実際の隣接効果、�
 20時間の能動プレイと4〜6週間のEDは未検証。次は序盤後半の判断密度と、研究系統ごとの都市の違いを試す。
 メニューやオープニングは引き続き後回しにする。
 
-公開先は [通常版main](https://yakitama5.github.io/mars-terraforming/) と
+当時の公開先は [通常版main](https://yakitama5.github.io/mars-terraforming/) と
 [時間送り付きdevelop](https://yakitama5.github.io/mars-terraforming/develop/)。
-配信された両SHAとActions実行番号は [deployment.json](https://yakitama5.github.io/mars-terraforming/deployment.json) へ自動記録する。
+配信した両 SHA と Actions 実行番号を [deployment.json](https://yakitama5.github.io/mars-terraforming/deployment.json) に記録する。開発版のビルド元は[現在の配信手順](../release/github-pages.md#ブランチ運用)を参照。

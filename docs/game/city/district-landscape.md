@@ -73,9 +73,9 @@
   [iOSの隣接地区と強化停止理由](../../screenshots/district-ios-neighborhood.png)。
   初回描画パイプライン生成に最大約0.86秒の警告あり。実機fpsは未計測。
 
-公開先は [main（通常時間）](https://yakitama5.github.io/mars-terraforming/) と
+当時の公開先は [main（通常時間）](https://yakitama5.github.io/mars-terraforming/) と
 [develop（時間送りあり）](https://yakitama5.github.io/mars-terraforming/develop/)。
-push起点のPages実行・各SHA・公開操作の証跡はリリースPRへ追記する。
+両版の SHA と push 後の Pages 実行記録、公開後の操作結果をリリース PR に追記する計画だった。[現在の配信手順](../release/github-pages.md#ブランチ運用)は手動実行に切り替わっている。
 
 ## 仮仕様と残る課題
 

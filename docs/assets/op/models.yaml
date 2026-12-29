@@ -1,8 +1,8 @@
-# 3Dモデル台帳。再生成は python3 tools/model_catalog.py
+# OPの3Dモデル台帳。再生成は python3 tools/model_catalog.py --scope op
 # Drive直下のID更新は --drive-ids にファイル名 → ID の JSON を指定する。
 # drive_id: null は Git または ZIP から取得する素材。
 # path はリポジトリ相対。Scene 5 の FBX 原本は Colab の同期先を記載。
-# 出典は docs/opening-previs/render-inputs.md と docs/game/title/title-spacecraft-assets.md。
+# 出典は docs/opening-previs/render-inputs.md。
 # トップレベルは用途、その下はカテゴリ、各リスト項目は個体ファイル。
 # reference_images は生成用・比較用の画像。models は生成先、reuse_path は既存品の流用先。
 # 対応表は docs/opening-previs/tripo-refs/ の references.tsv、v2/reuse.tsv。storyboard_v5 は制作表のコマ番号。
@@ -1495,30 +1495,6 @@ opening:
       tripo_model_id: "01a28c94-91de-74f3-a715-076ebc031b02"
       tripo_task_id: "01a28c95-24ba-7eb6-8be2-e39df27b50c4"
       reference_images: ["docs/opening-previs/tripo-refs/v2/p1_32_blueprint_rolls_ref.jpg"]
-title:
-  celestial_bodies:
-    - path: "assets/title/spacecraft/nasa_bennu.glb"
-      storage: "git"
-      sha256: "6415dd543e59bf2b1238d03727e5f7b25f0f856c173e66540a66eda219799f5a"
-      drive_id: null
-      bytes: 2447592
-      source_url: "https://science.nasa.gov/3d-resources/1999-rq36-asteroid/"
-      source_revision: "11ebb4ee043715aefbba6aeec8a61746fad67fa7"
-  spacecraft:
-    - path: "assets/title/spacecraft/nasa_mro.glb"
-      storage: "git"
-      sha256: "3e7c81d358d46e5851226b0d145c8aed9f57ed167e4ad0b3e7a2a09065b47df0"
-      drive_id: null
-      bytes: 3980612
-      source_url: "https://science.nasa.gov/3d-resources/mars-reconnaissance-orbiter-mro-a/"
-      source_revision: "11ebb4ee043715aefbba6aeec8a61746fad67fa7"
-    - path: "assets/title/spacecraft/nasa_saturn_v.glb"
-      storage: "git"
-      sha256: "b9b55011074b60b6d42e0fb05b02bc86b802f3cb60479ae6bec5614ba9051afb"
-      drive_id: null
-      bytes: 927312
-      source_url: "https://science.nasa.gov/3d-resources/saturn-v/"
-      source_revision: "11ebb4ee043715aefbba6aeec8a61746fad67fa7"
 reference_images:
   - image: "docs/opening-previs/tripo-refs/batch_a1_characters/char_hunter_a_4view.png"
     sha256: "1bca064e708b1e7d43bcc864e88c2f0ab8507ef0a6f0d9fa2d1d1bfc9f045b98"

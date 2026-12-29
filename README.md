@@ -46,6 +46,8 @@ M1 と旧体験版は、それぞれ通常用と開発用の [別々の保存枠
 
 ## 開発と資料
 
+[並行制作の手順](docs/branches.md)に沿って、`develop-game` でゲームを、`develop-op` で映像を作り、`main` に統合します。[ゲームの台帳](docs/assets/game/models.md)と[OP の台帳](docs/assets/op/models.md)は別々に更新できます。
+
 - [資料トップ](docs/README.md) から [ゲーム開発](docs/game/README.md)、[OP 制作](docs/opening-previs/README.md)、[素材の再利用](docs/assets/reuse.md) と [モデル台帳](docs/assets/README.md) へ進めます。
 - [実装と検証の手順](docs/game/development.md) で両方の起動口と通し試験を確認できます。基本のチェックは `mise exec -- bash tools/check.sh` です。
 - [GitHub Pages](docs/game/release/github-pages.md) は2026年12月11日に自動更新を停止しました。手元の版は [ローカル試遊](docs/game/release/web-preview.md#起動) で確認できます。

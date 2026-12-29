@@ -4,7 +4,7 @@
 
 ## 2026-12-29 通し映像 v7
 
-**V7 の監督試写版を完成。監督本人の最終採否は試写後。** 制作コードと記録は `develop` の `8d57212`、試写室と復元用のファイルは本人用の非共有 Drive「OP制作 / V7」に保管した。[別の端末で試写する手順](render-inputs.md#v7-試写版の復元)
+**V7 の監督試写版を完成。監督本人の最終採否は試写後。** 制作コードと記録は[コミット 8d57212](https://github.com/yakitama5/mars-terraforming/tree/8d57212a6189329162881cc12f9d76a03154f9de)、試写室と復元用のファイルは本人用の非共有 Drive「OP制作 / V7」に保管した。[別の端末で試写する手順](render-inputs.md#v7-試写版の復元)
 
 **制作機のファイル**　[V7 試写室](../../tools/previs_onecut/assets/v7_retake_assets/master/index.html) ／ [章付き軽量版](../../tools/previs_onecut/assets/v7_retake_assets/master/Dear_Mars_v7_preview.mp4) ／ [音声入り本編](../../tools/previs_onecut/assets/v7_retake_assets/master/Dear_Mars_720p30_mb_v7_sfx.mp4) ／ [新旧の比較シート](../../tools/previs_onecut/assets/v7_retake_assets/master/Dear_Mars_v7_changes.jpg) ／ [試写ZIP](../../tools/previs_onecut/assets/v7_retake_assets/master/Dear_Mars_v7_review.zip)
 
@@ -30,11 +30,15 @@ G は1始まりの通し番号。時刻は分と秒で、小数部は秒の端�
 - 船の外装と翼、草原の山と霧、地面の振動、夕雲と月光、研究者の服、発射場遠景、宇宙服とバイザーも調整。旗は金色の部分の変形を抑え、縁に布の動きを残した。地面からの引きで画面内の移動のピークは1コマ94.55画素から57.40画素へ下がった。
 - 本編、軽量版、左右比較を等速で復号。重複、欠落、音声の時間ずれはいずれも0。試写室とZIP展開物をChromeとWebKitで操作。全3,200枚と復元用の音源を展開し、同じ環境での再出力は本編と全バイト一致。[照合値](render-outputs-v7.sha256)
 - `bash tools/check.sh` で解析、Python 34件、Flutter 974件が通過。V7 の CI も成功。ゲーム本体に変更はなく、iOS実機への組み込みや別端末での再撮影は未実施。
-- [モデル台帳](../assets/models.yaml)は V7 納品時点で201件。配管の原本と台帳を個人用Driveに保存し、[撮影素材の保管先](../assets/TASKS.md)を照合した。公開リポジトリには本編、連番原画、録音や試写ZIPを含めない。
+- [V7 納品時の統合台帳](render-inputs.md#v7-試写版の復元)はゲームのタイトル用を含む201件。配管の原本と台帳を個人用Driveに保存し、[撮影素材の保管先](../assets/TASKS.md)を照合した。公開リポジトリには本編、連番原画、録音や試写ZIPを含めない。
 
 ### 素材と履歴の整理
 
-同日、[章別の再利用ガイド](../assets/reuse.md)から生成時の画像、モデル、材質、音源と制作コードをたどれるようにした。試写映像と納品時の照合表は固定し、[現行の台帳と検索用 ZIP](../assets/TASKS.md#2026-12-29-制作資料とモデルの整理)は別に更新した。旧版の進捗は[制作履歴](history/README.md)へ移し、以前の見出しからも参照できる。
+同日、[章別の再利用ガイド](../assets/reuse.md)から生成時の画像、モデル、材質、音源と制作コードをたどれるようにした。試写映像と納品時の照合表は固定し、[用途別の台帳と検索用 ZIP](../assets/TASKS.md#2026-12-29-用途別の台帳と作業場所)は別に更新した。旧版の進捗は[制作履歴](history/README.md)へ移し、以前の見出しからも参照できる。
+
+新しい撮影は [`develop-op` の作業ツリー](../branches.md)で進める。[OP 用台帳](../assets/op/models.yaml)の配置先と [入力の復元手順](render-inputs.md#作業ツリーと制作素材)を確認する。ゲーム用の台帳は[別に管理](../assets/game/README.md)する。
+
+台帳を分ける際に、制作機で [V7 の納品物10件](render-outputs-v7.sha256)と制作コード181件の SHA-256 を再照合した。復元 ZIP 内のモデル一覧・YAML・素材照合表はコミット `8d57212` の3ファイルと一致。分離直後の OP 198件とゲーム3件を合わせた全201件の配置先と SHA-256 は納品時の統合台帳に一致した。納品時の ZIP と検査記録は保持した。
 
 ## 次の判断
 

@@ -5,7 +5,7 @@
   - tools/previs_onecut/assets/manifests/dearmars_assets_master.csv  制作 ID と状態
   - tools/previs_onecut/assets/manifests/gdrive_dearmars_inventory.json
         Drive 棚卸しスナップショット（tools/gdrive_inventory.py で更新。オフラインで再生成可）
-  - docs/assets/models.yaml / docs/opening-previs/tripo-refs/**  既存アセット台帳・参照画像
+  - docs/assets/op/models.yaml / docs/opening-previs/tripo-refs/**  既存アセット台帳・参照画像
 出力:
   - docs/opening-previs/tripo-refs/v2/review_gallery.html
 

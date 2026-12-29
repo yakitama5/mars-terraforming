@@ -201,7 +201,7 @@
 
 `.github/workflows/mobile-internal.yaml` を使う。**`main` からの手動実行（`workflow_dispatch`）専用**とし、`main` への push による自動配信は行わない。
 手動実行では `platform=android` / `ios` / `both` と `entrypoint=lib/main.dart` / `lib/main_turn.dart` を指定できる。`lib/main_turn.dart` は Android のみ許可し、iOS を含む指定や `main` 以外からの実行は拒否する。
-配信前に `tools/check.sh` を実行し、releaseでは `DEV_TOOLS=false` を明示する。配信記録（`*-release.json` と Step Summary）にも起動口を記録する。
+配信前に `bash tools/check.sh game` を実行し、releaseでは `DEV_TOOLS=false` を明示する。配信記録（`*-release.json` と Step Summary）にも起動口を記録する。
 既存のPages配信・Webの保存枠は変更しない。
 PRでは別の `mobile-builds.yaml` でAndroid debug / release AAB（`lib/main.dart` と `lib/main_turn.dart` の両方） / iOS Simulatorのビルドと
 署名なしreleaseの拒否、iOSのmanifest同梱を確認する。ストア資格情報は使わない。

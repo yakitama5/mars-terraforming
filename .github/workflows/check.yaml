@@ -1,23 +1,81 @@
 name: Prototype checks
-on: [push, pull_request]
+
+# 作業枝はこの3枝へのPRで検査する。必須チェックはパスで除外しない。
+on:
+  push:
+    branches: [main, develop-game, develop-op]
+  pull_request:
+    # 既存 PR の宛先を main に変更した場合も全検査に切り替える。
+    types: [opened, synchronize, reopened, edited]
+    branches: [main, develop-game, develop-op]
+
+permissions:
+  contents: read
+
+concurrency:
+  # PR の差分は累積。push は直前のコミットとの差分ごとに検査を完走する。
+  group: prototype-checks-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
-  flutter:
-    runs-on: ubuntu-latest
+  checks:
+    runs-on: ubuntu-24.04
+    outputs:
+      mobile: ${{ steps.scope.outputs.mobile }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 2
+          filter: blob:none
+          persist-credentials: false
+      - name: Select checks using the PR base or previous push
+        id: scope
+        env:
+          CHECK_BRANCH: ${{ github.base_ref || github.ref_name }}
+          CHECK_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 -B tools/ci_scope.py
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        if: steps.scope.outputs.scope != 'op'
         with:
           flutter-version: '3.47.7'
           channel: stable
           cache: true
-      - run: flutter pub get --enforce-lockfile
-      - run: bash tools/check.sh
-      - run: bash tools/build_web_preview.sh
+      - if: steps.scope.outputs.scope != 'op'
+        run: flutter pub get --enforce-lockfile
+      - name: Validate ${{ steps.scope.outputs.scope }}
+        env:
+          SCOPE: ${{ steps.scope.outputs.scope }}
+        run: bash tools/check.sh "$SCOPE"
+      - if: steps.scope.outputs.scope != 'op'
+        run: bash tools/build_web_preview.sh
       - name: Upload research visual review
-        if: always()
+        if: always() && (steps.scope.outputs.scope == 'game' || steps.scope.outputs.scope == 'all')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: research-visual-review
           path: build/research-review/*.png
           if-no-files-found: warn
           retention-days: 14
+
+  mobile:
+    needs: checks
+    if: github.event_name == 'pull_request' && needs.checks.outputs.mobile == 'true'
+    uses: ./.github/workflows/mobile-builds.yaml
+
+  required-checks:
+    needs: [checks, mobile]
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Require every selected check to pass
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          MOBILE_REQUIRED: ${{ needs.checks.outputs.mobile }}
+          MOBILE: ${{ needs.mobile.result }}
+        run: |
+          echo "checks=$CHECKS mobile_required=$MOBILE_REQUIRED mobile=$MOBILE"
+          case "$CHECKS:$MOBILE_REQUIRED:$MOBILE" in
+            success:true:success|success:false:skipped) exit 0 ;;
+            *) exit 1 ;;
+          esac

@@ -12,7 +12,7 @@
 
 管制の英語6語は Gemini TTS の無料利用だけを対象とした。先頭の five は65.000秒、ignition の強勢は68.400秒の点火に合わせる。[原音と無線処理](../../tools/previs_onecut/retake_v7/sound/README.md) ／ [設計と担当](../../tools/previs_onecut/retake_v7/design/README.md) ／ [進捗](TASKS.md)
 
-同日、全3,200コマの V7 が[制作側の審査](../../tools/previs_onecut/retake_v7/review/README.md)を通過し、監督試写用に確定。制作コードと記録は `develop`、試写室・音源・上映原画と復元資料は[本人用の非共有 Drive](render-inputs.md#v7-試写版の復元)に保管した。監督自身による採否は[未決定](#未決定)。
+同日、全3,200コマの V7 が[制作側の審査](../../tools/previs_onecut/retake_v7/review/README.md)を通過し、監督試写用に確定。制作コードと記録は当時の `develop` に[コミット 8d57212](https://github.com/yakitama5/mars-terraforming/tree/8d57212a6189329162881cc12f9d76a03154f9de)として残し、試写室・音源・上映原画と復元資料は[本人用の非共有 Drive](render-inputs.md#v7-試写版の復元)に保管した。監督自身による採否は[未決定](#未決定)。
 
 ## 通し映像 v6 の制作指示
 
@@ -63,7 +63,9 @@
 
 ## 制作ルール
 
-- [画作り](../../.agents/skills/previs-look-craft/SKILL.md)・[動作検品](../../.agents/skills/previs-motion-qa/SKILL.md)・[納品](../../.agents/skills/previs-scene-handoff/SKILL.md) は作業に応じて参照。V7 は [Blender と Metal でローカル撮影](../../tools/previs_onecut/retake_v7/README.md#撮影と現像)した。[Colab の描画手順](../../.agents/skills/previs-colab-render/SKILL.md)は Colab 利用時に使う。モデルの特定には[モデル台帳](../assets/models.yaml)、入力の配置には[復元手順](render-inputs.md)を参照する。
+2026-12-29、ゲーム開発と撮影を別の作業ツリーで並行できるよう、OP の変更は `develop-op` で進め、`main` に統合する。[共通の運用](../branches.md)に従い、[V7 の復元資料](render-inputs.md#v7-試写版の復元)には納品時のモデル台帳を残す。
+
+- [画作り](../../.agents/skills/previs-look-craft/SKILL.md)・[動作検品](../../.agents/skills/previs-motion-qa/SKILL.md)・[納品](../../.agents/skills/previs-scene-handoff/SKILL.md) は作業に応じて参照。V7 は [Blender と Metal でローカル撮影](../../tools/previs_onecut/retake_v7/README.md#撮影と現像)した。[Colab の描画手順](../../.agents/skills/previs-colab-render/SKILL.md)は Colab 利用時に使う。モデルの特定には[OP 用台帳](../assets/op/models.yaml)、入力の配置には[復元手順](render-inputs.md)を参照する。
 - [絵コンテ v5](storyboard-v5/README.md) と最新指示を基準に3D CGIで制作。実写は参考用。モデルは基本 Tripo で作り、仕上げは Blender（2026-12-18 から。以前は追加造形を Forma で作っていた）。素の基本図形や単色板を避け、映像にクレジットを焼き込まない。外部素材は作品名・作者・変更・原典URL・ライセンスを台帳に記録。
 
 - 2026-12-25、外部 Skill `nano-code2video` を試しに追加したが、同日ユーザーの判断で外した。短い映像を少ないコードで一から作る手順で、途中再開と記録を省くため、OP の進め方と合わない。[精査と見送りの理由](nanolize-audit.md)

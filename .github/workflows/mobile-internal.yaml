@@ -82,7 +82,7 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - run: bash tools/check.sh
+      - run: bash tools/check.sh game
 
   android:
     needs: [prepare, checks]

@@ -2,7 +2,9 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dear Mars　制作資料</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Dear Mars　<!-- op -->OP<!-- end --><!-- game -->ゲーム<!-- end -->制作資料</title>
 <style>
 :root{color-scheme:dark;--fg:#f0eee9;--sub:#a8afb6;--line:#36393b;--rust:#ffaf78;--panel:#1c1f22}
 *{box-sizing:border-box}
@@ -18,6 +20,7 @@ a:not(:hover){text-decoration:none}
 h1{margin:32px 0 0;font-size:clamp(26px,3vw,38px);line-height:1.3;font-weight:560;letter-spacing:.03em}
 h2{font-size:17px;letter-spacing:.04em;margin:0}
 p{margin:8px 0 18px;color:var(--sub);font-size:14px}
+#stats span{white-space:nowrap}
 .story{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:25px 0 6px}
 .story a{display:block;position:relative;overflow:hidden;background:var(--panel);border-radius:4px}
 .story img{width:100%;aspect-ratio:16/10;display:block;object-fit:cover;transition:transform .25s}
@@ -26,6 +29,10 @@ p{margin:8px 0 18px;color:var(--sub);font-size:14px}
 .guide{padding:15px 0 20px;border-bottom:1px solid var(--line);margin-bottom:6px}
 .guide summary{cursor:pointer;list-style-position:inside;font-size:13px;color:var(--sub)}
 .guide p{max-width:78ch}
+.process{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px;margin:24px 0 12px;list-style:none;padding:0}
+.process li{padding:14px 17px;border:1px solid var(--line);border-radius:7px;background:var(--panel)}
+.process b{font-size:14px;color:var(--rust);font-weight:580}
+.process p{font-size:13px;margin:4px 0}
 .controls{position:sticky;top:0;z-index:2;background:#101214fa;border-bottom:1px solid var(--line);padding:16px 0 12px}
 .bar{gap:12px;margin-bottom:12px}
 button,input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid #393d41;border-radius:7px;padding:8px 13px;min-height:41px}
@@ -43,6 +50,8 @@ output,small{font-size:12px;color:var(--sub)}
 .row strong{font-size:15px;font-weight:580}
 .row small,.row .note{display:block;line-height:1.5}
 .row .note{font-size:13px;margin-top:2px;color:#c8c9cc}
+.related{display:flex;flex-wrap:wrap;gap:3px 16px;font-size:13px;margin-top:4px}
+.related a{min-width:0}
 .row .go{font-size:13px;width:120px;text-align:right}
 .row .go small{font-variant-numeric:tabular-nums}
 details.hash{font-size:12px;line-height:1.45;color:#8f999f;margin-top:4px}
@@ -57,22 +66,42 @@ footer{margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
 <main id="top">
 <header>
 <div class="mast"><i class="planet" aria-hidden="true"></i>DEAR MARS</div>
+<!-- op -->
 <nav aria-label="制作資料"><a href="docs/opening-previs/tripo-refs/v2/review_gallery.html">Tripo 比較</a>
 <a href="docs/opening-previs/storyboard-v5/contact_sheet_31frames.jpg">絵コンテ一覧</a>
-<a href="https://github.com/yakitama5/mars-terraforming/blob/develop/docs/assets/reuse.md">再利用ガイド ↗</a></nav>
+<a href="https://github.com/yakitama5/mars-terraforming/blob/main/docs/assets/reuse.md">再利用ガイド ↗</a></nav>
+<!-- end -->
+<!-- game -->
+<nav aria-label="ゲームの制作資料"><a href="docs/assets/game/models.yaml">同梱のモデル台帳</a>
+<a href="https://github.com/yakitama5/mars-terraforming/blob/main/docs/assets/game/README.md">登録と復元の手順 ↗</a>
+<a href="https://github.com/yakitama5/mars-terraforming/blob/main/docs/assets/game/models.md">Tripo の制作状況 ↗</a></nav>
+<!-- end -->
 </header>
-<h1>制作資料</h1>
+<h1><!-- op -->OP<!-- end --><!-- game -->ゲーム<!-- end -->制作資料</h1>
 <p id="stats"></p>
+<!-- op -->
 <div class="story" id="story"></div>
-<div class="bar"><small>絵コンテ v5 から各章の構図を抜粋</small><a href="https://github.com/yakitama5/mars-terraforming/blob/develop/docs/opening-previs/scenes/README.md">V7 の上映時刻と採用カット ↗</a></div>
+<div class="bar"><small>絵コンテ v5 から各章の構図を抜粋</small><a href="https://github.com/yakitama5/mars-terraforming/blob/main/docs/opening-previs/scenes/README.md">V7 の上映時刻と採用カット ↗</a></div>
 <details class="guide">
 <summary>モデル、付属ファイル、試写版の使い分け</summary>
 <p>「開く」はこのフォルダのファイルです。「Drive」は保管先の原本で、取得には本人用アカウントが必要です。表示名が同じ素材はパスと SHA-256 で区別できます。FBX の付属画像は原本フォルダからの相対パスを保ちます。</p>
-<p>V7 の上映版・音源・原画は本人用 Drive の「OP制作 / V7」にあります。絵コンテ22〜25は撮影時に変更し、斜め下から煙で覆い、月面の接写から旗を刺して引きます。<a href="https://github.com/yakitama5/mars-terraforming/blob/develop/docs/opening-previs/render-inputs.md">復元手順 ↗</a></p>
-<nav><a href="docs/assets/models.yaml">モデル台帳</a><a href="docs/assets/materials.tsv">素材の索引</a>
+<p>V7 の上映版・音源・原画は本人用 Drive の「OP制作 / V7」にあります。絵コンテ22〜25は撮影時に変更し、斜め下から煙で覆い、月面の接写から旗を刺して引きます。<a href="https://github.com/yakitama5/mars-terraforming/blob/main/docs/opening-previs/render-inputs.md">復元手順 ↗</a></p>
+<nav><a href="docs/assets/op/models.yaml">モデル台帳</a><a href="docs/assets/materials.tsv">素材の索引</a>
 <a href="docs/opening-previs/tripo-refs/v2/reuse.tsv">流用先</a><a href="tools/previs_onecut/retake_v7/sound/take.json">管制の原音記録</a>
 <a href="tools/previs_onecut/retake_v5/audio/sfx_cache/sfx_manifest.json">効果音の出典</a></nav>
 </details>
+<!-- end -->
+<!-- game -->
+<details class="guide" id="game-help" open>
+<summary>ゲーム素材の探し方と Tripo の登録</summary>
+<ol class="process" aria-label="ゲーム素材の使い方">
+<li><b>01　タイトルの機体と天体</b><p>探査機 MRO、サターン V、ベンヌの GLB を同梱しています。<a href="docs/game/title/title-spacecraft-assets.md">出典と加工内容</a>を確認してから使ってください。</p></li>
+<li><b>02　Tripo の原本と参照画像</b><p>原本、参照画像、Blender 作業版は制作 ID ごとに本人用 Drive に保管します。生成中の案件は「Tripo の制作状況」で確認できます。</p></li>
+<li><b>03　ゲームに組み込む軽量 GLB</b><p>軽量版を <code>assets/game/models/</code> に置き、原本と同じ制作 ID で登録します。登録後の ZIP では ID で検索し、加工元をたどれます。</p></li>
+</ol>
+<small>「開く」は同梱ファイル、↗ はオンラインの資料です。Drive の画像は自動で読み込みません。</small>
+</details>
+<!-- end -->
 <section aria-label="素材検索">
 <div class="controls">
 <div class="bar">
@@ -87,35 +116,62 @@ footer{margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
 <div id="list"></div>
 <button type="button" id="more" hidden>続きを表示</button>
 </section>
-<footer><nav><a href="#top">先頭に戻る</a><a href="SHA256SUMS.txt">同梱ファイルの照合表</a><a href="assets/title/spacecraft/NOTICE.md">NASA 由来モデルの出典</a><a href="https://github.com/yakitama5/mars-terraforming/blob/develop/docs/assets/TASKS.md">保管状況 ↗</a></nav></footer>
+<footer><nav><a href="#top">先頭に戻る</a><a href="SHA256SUMS.txt">同梱ファイルの照合表</a>
+<!-- op -->
+<a href="tools/previs_onecut/assets/licenses/SPACECRAFT-NOTICE.md">NASA 由来モデルの出典</a>
+<a href="https://github.com/yakitama5/mars-terraforming/blob/main/docs/assets/TASKS.md">保管状況 ↗</a>
+<!-- end -->
+<!-- game -->
+<a href="assets/title/spacecraft/NOTICE.md">NASA 由来モデルの出典と利用条件</a>
+<!-- end -->
+</nav></footer>
 </main>
 <script type="application/json" id="data"><!-- CONTENTS --></script>
 <script>
 'use strict';
 const inputData=document.getElementById('data').textContent;
 const entries=inputData.trim().startsWith('[')?JSON.parse(inputData):[];
+const byPath=new Map(entries.map(r=>[r.path,r]));
 const get=id=>document.getElementById(id);
+const localUrl=path=>path.split('/').map(encodeURIComponent).join('/');
+const storageOf=r=>r.archive?'archive':r.drive?'drive':'local';
+const fileUrl=r=>r.archive||(r.drive?'https://drive.google.com/file/d/'+encodeURIComponent(r.drive)+'/view':localUrl(r.path));
 function element(tag,text,cls){
  const el=document.createElement(tag);
  if(text) el.textContent=text;
  if(cls) el.className=cls;
  return el;
 }
-const story=entries.filter(r=>r.label==='絵コンテ v5');
 const counts=k=>entries.filter(r=>r.kind===k).length;
-get('stats').textContent='3Dモデル '+counts('model')+'件　/　参照画像 '+counts('ref')+'件　/　絵コンテ・材質・付属資料 '+counts('material')+'件';
-if(!entries.length)get('stats').textContent='制作資料のテンプレートです。リポジトリ直下で python3 tools/pack_asset_guide.py を実行し、作成された ZIP を展開して index.html を開いてください。';
+const names={all:'すべて',model:'3Dモデル',ref:'参照画像'};
+const stats=['3Dモデル '+counts('model')+'件','参照画像 '+counts('ref')+'件'];
+<!-- op -->
+names.material='制作素材';
+stats.push('絵コンテ・材質・付属資料 '+counts('material')+'件');
+if(entries.some(r=>r.archive)){
+ const archive=element('option','旧ZIP');archive.value='archive';get('store').append(archive);
+}
+const story=entries.filter(r=>r.label==='絵コンテ v5'&&storageOf(r)==='local');
 for(const n of [3,10,13,15,19,24,29]){
  const file=story.find(r=>r.path.split('/').pop().startsWith(String(n).padStart(2,'0')+'_'));
  if(!file) continue;
  const a=element('a'),img=element('img');
- a.href=img.src=file.path;
+ a.href=img.src=localUrl(file.path);
  img.alt=file.path.split('/').pop();
  a.append(img,element('span','F'+String(n).padStart(2,'0')));
  get('story').append(a);
 }
+<!-- end -->
+<!-- game -->
+if(window.matchMedia('(max-width: 780px)').matches)get('game-help').open=false;
+stats.push('同梱 '+entries.filter(r=>!r.drive).length+'件','Drive '+entries.filter(r=>r.drive).length+'件');
+<!-- end -->
+stats.forEach((value,index)=>{
+ if(index)get('stats').append('　/　');
+ get('stats').append(element('span',value));
+});
+if(!entries.length)get('stats').textContent='制作資料のテンプレートです。tools/pack_asset_guide.py で作成した ZIP を展開して index.html を開いてください。';
 let kind='all', visible=[], to=0;
-const names={all:'すべて',model:'3Dモデル',ref:'参照画像',material:'制作素材'};
 for(const [value,label] of Object.entries(names)){
  const btn=element('button',label);
  btn.type='button';btn.dataset.kind=value;
@@ -124,20 +180,32 @@ for(const [value,label] of Object.entries(names)){
 }
 function draw(r){
  const row=element('article',null,'row'),name=r.path.split('/').pop(),ext=name.split('.').pop().toUpperCase();
- const url=r.drive?'https://drive.google.com/file/d/'+encodeURIComponent(r.drive)+'/view':r.path.split('/').map(encodeURIComponent).join('/');
+ const url=fileUrl(r);
  const icon=element('a',null,'icon');icon.href=url;icon.setAttribute('aria-label',name);
- if(r.preview||(!r.drive&&/^(PNG|JPG|JPEG|WEBP)$/.test(ext))){
-   const image=element('img');image.loading='lazy';image.src=r.preview||url;image.alt='';icon.append(image);
-   if(r.preview){icon.href=r.preview;icon.title='参照画像を見る';icon.setAttribute('aria-label',name+' の参照画像')}
+ const preview=byPath.get(r.preview)||r;
+ if(storageOf(preview)==='local'&&/\.(png|jpe?g|webp)$/i.test(preview.path)){
+   const image=element('img');image.loading='lazy';image.src=localUrl(preview.path);image.alt='';icon.append(image);
+   if(r.preview){icon.href=localUrl(preview.path);icon.title='参照画像を見る';icon.setAttribute('aria-label',name+' の参照画像')}
  }else icon.textContent=ext;
  const body=element('div',null,'desc'),go=element('div',null,'go');
- body.append(element('small',r.label),element('strong',name));
+ body.append(element('small',[r.label,r.asset_id].filter(Boolean).join('　·　')),element('strong',name));
  if(r.info)body.append(element('div',r.info,'note'));
+ const related=element('div',null,'related');
+ for(const [path,label] of Object.entries(r.links)){
+   const target=byPath.get(path);
+   const link=element('a',label+'　'+path.split('/').pop()+(target.archive?' 復元手順 ↗':target.drive?' ↗':''));
+   link.href=fileUrl(target);link.title=target.label+'　'+path;related.append(link);
+ }
+ if(r.source){
+   const link=element('a','出典 ↗');link.href=r.source;related.append(link);
+ }
+ if(related.children.length)body.append(related);
  const details=element('details',null,'hash');
  details.append(element('summary','配置と SHA-256'),element('div',r.path),element('code',r.sha));
  body.append(details);
- const link=element('a',r.drive?'Drive で開く ↗':'開く →');link.href=url;
- go.append(link,element('small',r.bytes>1048576?(r.bytes/1048576).toFixed(1)+' MiB':(r.bytes/1024).toFixed(1)+' KiB'));
+ const link=element('a',r.archive?'復元手順 ↗':r.drive?'Drive で開く ↗':'開く →');link.href=url;
+ go.append(link);
+ if(r.bytes!==null)go.append(element('small',r.bytes>1048576?(r.bytes/1048576).toFixed(1)+' MiB':(r.bytes/1024).toFixed(1)+' KiB'));
  row.append(icon,body,go);
  return row;
 }
@@ -150,8 +218,8 @@ function appendRows(){
 function filter(){
  const parts=get('q').value.toLowerCase().trim().split(/\s+/);
  const store=get('store').value;
- visible=entries.filter(r=>(kind==='all'||r.kind===kind)&&(store==='all'||(store==='drive')===!!r.drive)
- &&parts.every(s=>[r.label,r.path,r.info,r.sha,r.drive].join(' ').toLowerCase().includes(s)));
+ visible=entries.filter(r=>(kind==='all'||r.kind===kind)&&(store==='all'||store===storageOf(r))
+ &&parts.every(s=>[r.label,r.path,r.info,r.asset_id,r.role,r.sha,r.drive,r.source].join(' ').toLowerCase().includes(s)));
  for(const b of get('types').children)b.setAttribute('aria-pressed',String(b.dataset.kind===kind));
  get('subhead').textContent=names[kind];get('list').replaceChildren();to=0;appendRows();
  if(!visible.length)get('list').append(element('p','該当する資料がありません。検索語や保管場所を変更してください。'));

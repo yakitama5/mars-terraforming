@@ -32,7 +32,7 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - run: bash tools/check.sh
+      - run: bash tools/check.sh game
       - name: Prepare initial-upload signing material
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

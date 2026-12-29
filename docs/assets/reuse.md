@@ -1,6 +1,6 @@
 # 制作素材の再利用ガイド
 
-[資料トップ](../README.md) ／ [保管と更新](README.md) ／ [3Dモデル一覧](models.md) ／ [機械用台帳](models.yaml) ／ [制作素材の索引](materials.tsv) ／ [照合状況](TASKS.md)
+[資料トップ](../README.md) ／ [保管と更新](README.md) ／ [3Dモデル一覧](models.md) ／ [OP 台帳](op/models.yaml) ／ [ゲーム台帳](game/models.yaml) ／ [制作素材の索引](materials.tsv) ／ [照合状況](TASKS.md)
 
 [検索用 ZIP の使い方](README.md#まとめて閲覧する) ／ [原本を制作機に戻す](README.md#制作機での復元)
 
@@ -11,16 +11,17 @@
 | V7 を見る・比較する | [試写と復元](../opening-previs/render-inputs.md#v7-試写版の復元) | 個人用 Drive の `OP制作/V7` から試写 ZIP を展開する。本編、無音版、V6との左右比較、抜粋、クレジットがある。 |
 | 音を直す・動画を書き出す | [管制と効果音](../../tools/previs_onecut/retake_v7/sound/README.md) ／ [出力の SHA-256](../opening-previs/render-outputs-v7.sha256) | 復元 ZIP 内の原音と編集記録を使う。映像の再圧縮には原画 ZIP の現像済み PNG 3,200枚も必要。 |
 | カットを作り直す | [7章の時刻と採用テイク](../opening-previs/scenes/README.md) → [撮影コード](../../tools/previs_onecut/README.md) → [入力の復元](../opening-previs/render-inputs.md#素材を復元するときの参照先) | 3D の変更にはモデル、材質と撮影時の中間素材が必要。旧版の制作機にある原画・シミュレーションも確認する。 |
-| モデルを選ぶ | [絵コンテ v5](../opening-previs/storyboard-v5/README.md) → [画像と生成記録](../opening-previs/tripo-refs/README.md) → [モデル一覧](models.md#op) | 撮影に使う版を `path` と SHA-256 で特定する。流用の制約と Blender の寸法補正も確認する。 |
+| モデルを選ぶ | [絵コンテ v5](../opening-previs/storyboard-v5/README.md) → [画像と生成記録](../opening-previs/tripo-refs/README.md) → [モデル一覧](op/models.md#op) | 撮影に使う版を `path` と SHA-256 で特定する。流用の制約と Blender の寸法補正も確認する。 |
+| ゲーム用の Tripo モデルを作る | [専用の制作記録と手順](game/README.md) | 制作 ID を起点に参照画像と原本、編集版、軽量版をたどる。 |
 | タイトル・ゲーム画面を作る | [タイトル素材](../game/title/README.md) ／ [導入と人物の素材](../game/experience/generated-story-assets.md) ／ [画面の記録](../screenshots/README.md) | タイトル用 GLB、実装用画像、検証用の映像を区別する。 |
 
-**版の選び方**　今後の制作では develop の台帳を使う。V7 の照合や再出力には `OP制作/V7` 内の固定版を使う。制作時のコード・台帳は [8d57212](https://github.com/yakitama5/mars-terraforming/tree/8d57212a6189329162881cc12f9d76a03154f9de) でも参照できる。別の版を上書きせず、照合値の違うファイルは由来を確認する。
+**版の選び方**　`develop-op` で [OP の台帳](op/models.md)、`develop-game` で [ゲームの台帳](game/models.md)を使う。統合済みの版は `main` から取得する。V7 の照合や再出力には `OP制作/V7` 内の固定版を使う。制作時のコード・台帳は [8d57212](https://github.com/yakitama5/mars-terraforming/tree/8d57212a6189329162881cc12f9d76a03154f9de) でも参照できる。別の版を上書きせず、照合値の違うファイルは由来を確認する。
 
 ## ファイルから逆引きする
 
 [制作素材の索引](materials.tsv)は絵コンテ v5 の各コマ、Forma の設計、天体画像、衛星画像、材質、雲の VDB、モデルに付属する画像や設定を収録する。パス・取得 ID・サイズ・SHA-256 で照合できる。`git` と `drive` のパスはリポジトリのルート基準、`drive_source` は Scene 5 の原本フォルダ基準。旗と設計図のテクスチャは画像対応表の同名原画と同じ内容で、用途ごとに配置先を分けている。
 
-- 形状を探すときは[3Dモデル一覧](models.md)から、生成時の画像を探すときは[画像対応表](models.md#参照画像)からたどる。
+- 形状を探すときは[3Dモデル一覧](models.md)から、生成時の画像を探すときは[画像対応表](op/models.md#参照画像)からたどる。
 - 同じ名前でも異なる配置を同一視しない。例として [OP の Saturn V](../../tools/previs_onecut/assets/models/nasa_saturn_v.glb) と [タイトルの Saturn V](../../assets/title/spacecraft/nasa_saturn_v.glb) は内容が一致する。[出典と加工範囲](../../tools/previs_onecut/assets/licenses/SPACECRAFT-NOTICE.md)を参照する。
 
 ## 章別の素材と加工
@@ -39,7 +40,7 @@
 
 ## マンモスの本体と走行クリップ
 
-[モデル一覧](models.md#op)の本体と下表のクリップを組み合わせる。クリップだけを Blender で開くと、アクションはあるがメッシュとスキンは表示されない。各クリップが動かすノード名と本体のジョイント名を照合した。
+[モデル一覧](op/models.md#op)の本体と下表のクリップを組み合わせる。クリップだけを Blender で開くと、アクションはあるがメッシュとスキンは表示されない。各クリップが動かすノード名と本体のジョイント名を照合した。
 
 | 対象 | 本体 | 走行クリップ | 動かすボーン |
 | --- | --- | --- | ---: |

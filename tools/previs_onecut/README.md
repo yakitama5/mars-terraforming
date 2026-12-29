@@ -1,6 +1,6 @@
 # Dear Mars OP の制作手順
 
-[OP の現在地](../../docs/opening-previs/TASKS.md) ／ [版別の制作履歴](../../docs/opening-previs/history/README.md) ／ [制作素材の再利用](../../docs/assets/reuse.md) ／ [モデル台帳](../../docs/assets/models.md)
+[OP の現在地](../../docs/opening-previs/TASKS.md) ／ [版別の制作履歴](../../docs/opening-previs/history/README.md) ／ [制作素材の再利用](../../docs/assets/reuse.md) ／ [OP 用モデル一覧](../../docs/assets/op/models.md)
 
 現行の監督試写は [V7 の制作と再現](retake_v7/README.md)。7章の通し番号は G1〜3200、章ごとの番号は F1 から始まる。30 fps で上映時刻は (G − 1) ÷ 30 秒。各版で尺が違うため、比較には[同じ動きが映る両版のコマ番号](retake_v7/review/README.md#見比べる位置)を使う。
 
@@ -12,7 +12,7 @@
 | 音を直す、現像済みの原画から本編を再出力する | [復元資料と上映原画の使い分け](../../docs/opening-previs/render-inputs.md#v7-試写版の復元)と [V7 の録音手順](retake_v7/sound/README.md) |
 | 画を撮り直す | [V7 の章別手順と採用テイク](retake_v7/README.md)から該当の章へ進み、[各章の入力](../../docs/opening-previs/render-inputs.md#素材を復元するときの参照先)と旧版の原画・中間素材を揃える |
 
-各手順の作業場所は、別記がなければ `tools/previs_onecut`。この下の `assets/` は制作機の作業領域で、動画・原画・検査票への相対リンクは該当の素材がある環境で開ける。上映用 PNG からはモデル、リグ、シミュレーションを復元できない。
+[OP 用の作業ツリー](../../docs/branches.md)は `develop-op`、統合先は `main`。各手順の作業場所は、別記がなければ `tools/previs_onecut`。この下の `assets/` は制作機の作業領域で、動画・原画・検査票への相対リンクは該当の素材がある環境で開ける。上映用 PNG からはモデル、リグ、シミュレーションを復元できない。新しい作業場所を使う場合は[撮影素材と GPU の排他](../../docs/opening-previs/render-inputs.md#作業ツリーと制作素材)を確認する。
 
 ## 旧版から引き継ぐもの
 

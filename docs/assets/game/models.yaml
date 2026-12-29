@@ -1,0 +1,27 @@
+# ゲームの3Dモデル台帳。再生成は python3 tools/model_catalog.py --scope game
+# title は既存のタイトル素材、game は Tripo の原本・編集版・採用 GLB。
+# 生成中の記録は tripo.json を参照。参照画像とモデルの対応には完全な相対パスを使う。
+title:
+  celestial_bodies:
+    - path: "assets/title/spacecraft/nasa_bennu.glb"
+      storage: "git"
+      sha256: "6415dd543e59bf2b1238d03727e5f7b25f0f856c173e66540a66eda219799f5a"
+      drive_id: null
+      bytes: 2447592
+      source_url: "https://science.nasa.gov/3d-resources/1999-rq36-asteroid/"
+      source_revision: "11ebb4ee043715aefbba6aeec8a61746fad67fa7"
+  spacecraft:
+    - path: "assets/title/spacecraft/nasa_mro.glb"
+      storage: "git"
+      sha256: "3e7c81d358d46e5851226b0d145c8aed9f57ed167e4ad0b3e7a2a09065b47df0"
+      drive_id: null
+      bytes: 3980612
+      source_url: "https://science.nasa.gov/3d-resources/mars-reconnaissance-orbiter-mro-a/"
+      source_revision: "11ebb4ee043715aefbba6aeec8a61746fad67fa7"
+    - path: "assets/title/spacecraft/nasa_saturn_v.glb"
+      storage: "git"
+      sha256: "b9b55011074b60b6d42e0fb05b02bc86b802f3cb60479ae6bec5614ba9051afb"
+      drive_id: null
+      bytes: 927312
+      source_url: "https://science.nasa.gov/3d-resources/saturn-v/"
+      source_revision: "11ebb4ee043715aefbba6aeec8a61746fad67fa7"

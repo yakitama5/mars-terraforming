@@ -56,7 +56,7 @@
   400ms待って再撮影し不透明になることを確認。UIの透明度は変更していない。
 - iPhone 17 Pro / iOS 26.1 Simulator: GPUを使う統合試験が1分25秒で完走、ドライバ自然終了0。
   ガイド・通知・比較・見通し・提携・人員・都市進行・保存再開を確認。初回シェーダー生成に最大767msの停止警告が残る。
-- 公開は作業ブランチ→develop→mainのPRとCIで反映し、配信メタデータのSHAと公開URLの実操作を確認する。
+- 当時の公開計画では、作業ブランチから `develop`、`main` へ順に反映し、配信メタデータの SHA と公開 URL での操作を確認することにした。[現在の配信手順](../release/github-pages.md#ブランチ運用)を別に記録している。
   実際の公開結果・対象SHAは該当PRと `deployment.json` を参照。
 
 画面例: [研究](../../screenshots/product-web-research.png)、[ガイド](../../screenshots/product-web-guide.png)、
