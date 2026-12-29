@@ -4,13 +4,13 @@
 
 [ブランチと作業場所](../../branches.md) ／ [公開と配布](README.md) ／ [ローカルでの Web 試遊](web-preview.md#起動)
 
-**2026-12-29 の確認**　[Pages ワークフロー](../../../.github/workflows/pages.yaml) の状態は `active`、起動方法は手動のみ。Pages API は HTTP 404 を返した。今回の整理ではサイトの再有効化や手動配信は行っていない。下表は設定上の URL で、現在の公開状態は未確認。
+**2026-12-29 の確認**　[Pages ワークフロー](../../../.github/workflows/pages.yaml) の状態は `active`、起動方法は手動のみ。Pages API と、下表の通常版・開発版の両 URL への HEAD リクエストは HTTP 404 を返した。サイトの再有効化や手動配信は行っていない。
 
 2026-12-11 に push による自動更新を停止し、当時は GitHub 上のワークフローも無効化した。[12月6日の実 URL 検証](luna-production-release.md#現行の手引きの検証2026-12-06)では通常版・開発版とも HTTP 404 だった。試遊には[ローカルの起動手順](web-preview.md#起動)を使う。
 
 ## ブランチ運用
 
-ゲームの変更は `develop-game` で進め、確認後に `main` に統合する。Pages の手動実行元は `main` のみ。両版とも旧体験版の `lib/main.dart` を使う。OP の作業ブランチ `develop-op` には配信枠を設けない。
+ゲームの変更は `develop-game` で進め、確認後に `main` に統合する。Pages は `main` から手動実行する。GitHub の環境 `github-pages` でも配信を許可するブランチを `main` に限定する。両版とも旧体験版の `lib/main.dart` を使う。OP の作業ブランチ `develop-op` には配信枠を設けない。
 
 | 配信枠 | ビルド元 | 配信設定上の URL | 時間送り |
 | --- | --- | --- | --- |

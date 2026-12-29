@@ -37,9 +37,14 @@ git worktree add --track -b develop-game ../mars-terraforming-game origin/develo
 - 新しい作業場所で `mise exec -- flutter pub get --enforce-lockfile` を実行し、[起動手順](game/development.md#起動と遊び方)から対象の起動口を選ぶ。Flutter のビルド結果や IDE の設定を別の作業場所からコピーしない。
 - ゲーム用 Tripo は `docs/assets/game/tripo.json` で管理する。原本は `.game-models/`、採用した軽量 GLB は `assets/game/models/`。OP の作業場所を参照する絶対パスを持たせない。
 
+## どちらの作業にも関わる変更
+
+- [資料トップ](README.md)、[共通方針](project-memory.md)、[開発ガイド](../AGENTS.md)、CI、台帳の生成器は共通。両方で使う修正は、どちらかの PR か `main` から切った短期ブランチの PR にまとめる。
+- 台帳の競合は担当側の入力を先に確認する。[ゲーム用の制作記録](assets/game/README.md)と [OP の撮影入力](assets/README.md#台帳の更新)をそれぞれ更新し、`python3 -B tools/model_catalog.py --scope game` または `--scope op` で担当分だけ作り直す。OP 原本の Drive ID は[台帳の更新手順](assets/README.md#台帳の更新)に従って保持する。
+- 2026-12-29 の移行検証では、一時的な作業ツリーにゲームのテスト用モデルを登録し、別の作業ツリーで OP の参照画像の説明を変更した。相手側の台帳に差分は発生せず、どちらを先に取り込んでも統合後のファイルが一致した。
+
 ## 統合と配信
 
-- 共通の資料トップ、[共通方針](project-memory.md)、[開発ガイド](../AGENTS.md)、CI、台帳の生成器にまたがる変更は、片方の PR または `main` から切った独立の PR にまとめる。両方で同じ変更を作らない。
 - [検査](../.github/workflows/check.yaml)は3つのブランチへの push と、それらを宛先にする PR が対象。短期ブランチは PR で検査する。`main` とその宛先の PR は全検査。開発ブランチでは[変更範囲](../tools/ci_scope.py)が担当だけなら対象を絞り、複数領域・共通・判定不能なら全検査する。モバイルのビルドは関係する PR で追加する。`required-checks` で選択した検査の成否を確認する。
 - マージ前に変更と検査を確認し、継続する開発ブランチは履歴がつながるマージコミットで取り込む。マージ後は両方の作業場所で最新の `origin/main` を取り込む。長く使う2枝は削除しない。
 - `main` の更新だけでは配信しない。[モバイルの内部配信](game/release/mobile-cd.md#配信経路)と[Pages](game/release/github-pages.md)は `main` から手動実行する。Pages の通常版は `main`、試遊用は `develop-game` からビルドし、試遊の URL `/develop/` と保存用の識別子は維持する。OP の試写は引き続き本人用 Drive で管理する。
