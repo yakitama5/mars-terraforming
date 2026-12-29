@@ -2,7 +2,7 @@
 
 - **記録日**: 2026-12-07
 - **対象シーン**: `s03_hunt_moon_sea`（絵コンテ Frame 11〜13、全編 37.5〜51.5 秒、**14.0 秒・24fps・336 コマ**・Block A 連続ワンカメラ／ユーザー緩速化要望反映済み v2 採用版）
-- **作業ブランチ / worktree**: `codex/opening-scene3`（`/Users/yakuran/.codex/worktrees/dear-mars-scene3/mars_terraforming`）
+- **作業ブランチ / worktree**: `codex/opening-scene3`（`~/.codex/worktrees/dear-mars-scene3/mars_terraforming`）
 - **着手基点コミット**: `d78ebdf7f9bca72b73e15821f71939d50a23f313`（`origin/develop`）
 - **最終ステータス**: **1080p マスター描画・検品完了（Opus 5.5 R3＋v2 緩速ゲート合格・Colab アクティブ 0 件確認済み・`develop` 反映対象）**
 

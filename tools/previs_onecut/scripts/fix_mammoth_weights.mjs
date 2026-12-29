@@ -1,3 +1,5 @@
+// 旧 Wave 1 の専用リグに対する補正。現行のマンモスの取得先は ../README.md を参照。
+import { fileURLToPath } from 'node:url';
 import { NodeIO } from '@gltf-transform/core';
 import { KHRMeshQuantization, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
@@ -12,8 +14,9 @@ const io = new NodeIO()
     'meshopt.encoder': MeshoptEncoder,
   });
 
-const inPath = '/Users/yakuran/src/github.com/yakitama5/mars_terraforming/tools/previs_onecut/assets/tripo/wave1/char_mammoth_rigged.glb';
-const outPath = '/Users/yakuran/src/github.com/yakitama5/mars_terraforming/tools/previs_onecut/assets/tripo/wave1/char_mammoth_rigged_fixed.glb';
+const wave = new URL('../assets/tripo/wave1/', import.meta.url);
+const inPath = fileURLToPath(new URL('char_mammoth_rigged.glb', wave));
+const outPath = fileURLToPath(new URL('char_mammoth_rigged_fixed.glb', wave));
 
 const doc = await io.read(inPath);
 const skin = doc.getRoot().listSkins()[0];

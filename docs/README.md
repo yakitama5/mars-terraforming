@@ -1,17 +1,23 @@
 # Dear Mars 資料室
 
-[共通方針](project-memory.md) を確認し、担当分野へ進む。
+[共通方針](project-memory.md)を確認し、担当分野の現在地から作業を始める。
 
-| 分野 | 仕様・採用判断 | 進捗 |
+| 分野 | 仕様・採用判断 | 現在地 |
 | --- | --- | --- |
-| [ゲーム開発](game/README.md) | [企画](game/game-design.md) ／ [決定と保留](game/decisions.md) | [実装と次の評価](game/TASKS.md) |
-| [OP 制作](opening-previs/README.md) | [決定と保留](opening-previs/decisions.md) ／ [シーン一覧](opening-previs/scenes/README.md) | [制作と次の検品](opening-previs/TASKS.md) |
-| [Assets](assets/README.md) | [モデル一覧](assets/models.md) ／ [YAML](assets/models.yaml) ／ [絵コンテ v5](opening-previs/storyboard-v5/README.md) ／ [v4](opening-previs/storyboard-v4/README.md) | [保管と復元の確認](assets/TASKS.md) |
+| [ゲーム開発](game/README.md) | [企画](game/game-design.md) ／ [決定と保留](game/decisions.md) ／ [起動と検証](game/development.md) | [ターン制 M1 と旧体験版](game/TASKS.md) |
+| [OP 制作](opening-previs/README.md) | [演出の決定](opening-previs/decisions.md) ／ [絵コンテ v5](opening-previs/storyboard-v5/README.md) ／ [V7 の7章と上映時刻](opening-previs/scenes/README.md) | [監督試写と次の検品](opening-previs/TASKS.md) |
+| [制作素材](assets/README.md) | [再利用ガイド](assets/reuse.md) ／ [モデル一覧](assets/models.md) ／ [YAML 台帳](assets/models.yaml) ／ [Tripo の参照画像](opening-previs/tripo-refs/README.md) | [保管と復元の確認](assets/TASKS.md) |
 
-決定事項には採用日・理由・対象版を残し、進捗には次の作業と完了条件、検証記録へのリンクを置く。古い判断の調査には [セッション履歴](archive/README.md) を使う。
+## 比較と履歴
+
+- ゲームの見え方を比較するときは[画面別の索引](screenshots/README.md)と[導入・表情の動画](videos/README.md)を使う。記録当時の仕様は撮影時の資料に戻って確認する。
+- OP の変更経緯は[版別の制作履歴](opening-previs/history/README.md)、[旧絵コンテ v4](opening-previs/storyboard-v4/README.md)、[旧シーンの検品](opening-previs/v4-qa/README.md)からたどる。
+- 過去の依頼と経緯は[セッション履歴](archive/README.md)を参照する。採用日・理由・対象版は各分野の `decisions.md`、次の作業と完了条件は `TASKS.md` に残す。
+
+## 資料の検査
+
+[通常の検査](../tools/check.sh)で相対リンク・見出し・資料トップからの到達性と、モデル台帳・ギャラリーの再生成結果を照合する。資料だけを確認する場合はリポジトリ直下で `python3 tools/check_docs.py` を実行する。本人用 Drive から復元した素材も含めて検査するときは[素材の手順](assets/README.md#制作機での復元)を参照する。
 
 ## AI からの利用
 
-[開発ガイド](../AGENTS.md) と [共通の手順](../.agents/skills) を参照する。手順名の指定は不要。
-
-2026-12-17 に資料・モデル管理の4手順を OP と同じ場所に統合。前回の選択例と一時環境での台帳追加検証に続き、Codex の自動検出、全10手順の形式・名前・相互参照、資料のリンクを確認した。Claude Code と Antigravity は共有リンクのみ確認し、実機での自動選択は未検証。
+[開発ガイド](../AGENTS.md)と[共通の手順](../.agents/skills)を参照する。資料を[探す](../.agents/skills/mars-doc-query/SKILL.md)・[更新する](../.agents/skills/mars-doc-write/SKILL.md)手順と、モデルを[照合する](../.agents/skills/mars-model-query/SKILL.md)・[登録する](../.agents/skills/mars-model-write/SKILL.md)手順がある。OP の[分担](../.agents/skills/previs-orchestration/SKILL.md)、[画づくり](../.agents/skills/previs-look-craft/SKILL.md)、[音の制作](../.agents/skills/sfx-pipeline/SKILL.md)も同じ場所で管理する。

@@ -2,6 +2,8 @@
 
 [OP 資料トップ](../README.md) ／ [シーン一覧](../scenes/README.md)
 
+**旧絵コンテ v4 の検証記録。** 採用・承認は各シーンを単独で制作した当時の範囲を示す。[通し映像 V4 の検査](../history/v4.md#v4-の検証)と [V7 の審査](../../../tools/previs_onecut/retake_v7/review/README.md)にはそれぞれ別の記録がある。
+
 | シーン | 検証記録・成果物 |
 | --- | --- |
 | 1 | [比較画像](s01_space_aurora_mars/compare_s01_space_aurora_mars.jpg) ／ [キーフレーム計測](s01_space_aurora_mars/keyframes_report.json) |

@@ -1,6 +1,6 @@
 # Dear Mars　v5 の撮影と検査
 
-[OP の現在地](../../../docs/opening-previs/TASKS.md) ／ [制作設計と手法](design.md) ／ [独立検品](reviews/README.md) ／ [効果音](audio/README.md)
+[各版の制作手順](../README.md) ／ [V7 の監督試写](../retake_v7/README.md) ／ [OP の現在地](../../../docs/opening-previs/TASKS.md) ／ [制作設計と手法](design.md) ／ [独立検品](reviews/README.md) ／ [効果音](audio/README.md)
 
 2026-12-26、最終審査 [E01](reviews/E01.md) 合格。[効果音入り](../assets/v5_retake_assets/master/Dear_Mars_720p30_mb_v5_sfx.mp4) ／ [無音](../assets/v5_retake_assets/master/Dear_Mars_720p30_mb_v5.mp4) ／ [試写室](../assets/v5_retake_assets/master/Dear_Mars_review_v5.html) ／ [ZIP](../assets/v5_retake_assets/Dear_Mars_review_v5.zip) ／ [同梱8ファイルのサイズとSHA-256](../assets/v5_retake_assets/E/01/archive.json)。
 

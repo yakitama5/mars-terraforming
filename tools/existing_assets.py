@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """既存アセット台帳（models.yaml + Drive 棚卸し + ローカル参照画像）と、
-新規 79 件（dearmars_assets_master.csv）との重複・類似候補の突合。
+Tripo v2 の制作表（dearmars_assets_master.csv）との重複・類似候補の突合。
 
 標準ライブラリのみ。build_ref_gallery.py から import して使う。
 単体実行すると突合結果を Markdown 表で標準出力へ出す。
@@ -20,6 +20,8 @@ REFS_ROOT = REPO_ROOT / "docs/opening-previs/tripo-refs"
 REFERENCES_TSV = REFS_ROOT / "references.tsv"
 INVENTORY_JSON = MANIFESTS / "gdrive_dearmars_inventory.json"
 MASTER_CSV = MANIFESTS / "dearmars_assets_master.csv"
+REUSE_TSV = REFS_ROOT / "v2/reuse.tsv"
+ASSETS = MANIFESTS.parent.relative_to(REPO_ROOT)
 
 MODEL_EXTS = {"fbx", "glb", "blend", "gltf"}
 IMAGE_EXTS = {"png", "jpg", "jpeg"}
@@ -71,6 +73,8 @@ _RES = re.compile(r"(?:^|_)(1k|2k|4k|8k)(?:_|$)")
 
 def group_key(name: str, rel_path: str = "") -> str:
     stem = name.rsplit(".", 1)[0].lower()
+    if re.match(r"p[0-9]+_[0-9]", stem):
+        return stem  # 制作 ID の末尾 _v2 も識別子の一部。
     if stem.startswith("tripo_convert_"):
         parts = [p for p in rel_path.split("/") if p]
         # 原本/Scene 05 - FBX/<key>/tripo_convert_*.fbx → <key>
@@ -95,41 +99,25 @@ def resolution_of(name: str, note: str = "") -> str:
 
 
 # ---------------------------------------------------------------- local images
-def _rel_to_refs(p: Path) -> str:
-    """リポジトリ相対パス（HTML 出力時に出力先からの相対へ変換する）。"""
-    return p.relative_to(REPO_ROOT).as_posix()
-
-
 def collect_local_images() -> dict[str, list[dict]]:
-    """group_key → [{path(リポジトリ相対), kind}]。v2/ は新規側なので除外。"""
+    """対応表から画像を引く。制作機だけにある分割・退避画像を配布用 HTML に含めない。"""
     out: dict[str, list[dict]] = {}
-
-    def add(key: str, p: Path, kind: str) -> None:
-        out.setdefault(key, []).append({"path": _rel_to_refs(p), "kind": kind})
-
-    for d in sorted(REFS_ROOT.glob("batch_*")):
-        for p in sorted(d.glob("*.png")):
-            stem = re.sub(r"_(\d)view$|_small$|_medium$|_\dvariants$", "", p.stem)
-            kind = "4面図" if p.stem.endswith("4view") else (
-                "3面図" if p.stem.endswith("3view") else "参照画像")
-            add(group_key(stem), p, kind)
-    for d in sorted(REFS_ROOT.glob("wave*_ready")):
-        for sd in sorted(x for x in d.iterdir() if x.is_dir()):
-            for p in sorted(sd.glob("*.png"))[:4]:
-                add(group_key(sd.name), p, "分割ビュー(wave)")
-    # references.tsv: 複数モデル→1枚の対応（variants 画像等）を拾う
-    if REFERENCES_TSV.is_file():
-        for row in csv.DictReader(REFERENCES_TSV.open(encoding="utf-8"), delimiter="\t"):
-            img = (row.get("image") or "").strip()
-            models = [m for m in (row.get("models") or "").split(",") if m]
-            p = REPO_ROOT / img if img else None
-            if not p or not p.is_file() or "/v2/" in img:
-                continue
-            for m in models:
-                key = group_key(m)
-                rel = _rel_to_refs(p)
-                if not any(x["path"] == rel for x in out.get(key, [])):
-                    add(key, p, "参照画像")
+    with REFERENCES_TSV.open(encoding="utf-8", newline="") as file:
+        for row in csv.DictReader(file, delimiter="\t"):
+            image = Path(row["image"])
+            if image.stem.endswith("_4view") and image.parent.name == "v2":
+                continue  # _ref.jpg の別名。入力方向は下の分割画像で確認できる。
+            models = [m for m in row["models"].split(",") if m]
+            stem = re.sub(r"_(?:[34]view|small|medium|\d+variants)$", "", image.stem)
+            keys = {group_key(m) for m in models} or {group_key(stem.removesuffix("_ref"))}
+            if image.parent.name.endswith("_views"):
+                kind = {"01_front": "正面", "02_right": "右", "03_back": "背面", "04_left": "左"}[image.stem]
+            elif image.stem.endswith(("4view", "3view")):
+                kind = image.stem[-5] + "面図"
+            else:
+                kind = "参照画像"
+            for key in sorted(keys):
+                out.setdefault(key, []).append({"path": row["image"], "kind": kind})
     return out
 
 
@@ -145,7 +133,7 @@ def build_catalog() -> dict:
     for e in yaml_entries:
         if "image" in e:
             for m in e.get("models") or []:
-                note_by_model[m] = e.get("note", "")
+                note_by_model.setdefault(m, e.get("note", ""))
 
     groups: dict[str, dict] = {}
 
@@ -210,7 +198,9 @@ def build_catalog() -> dict:
     for g in groups.values():
         by_name: dict[tuple, dict] = {}
         for f in g["forms"]:
-            first = by_name.setdefault((f["name"], f["fmt"]), f)
+            # ゲーム用と OP 用で同名の Git 素材はパスごとに表示する。
+            identity = f["yaml_path"] if f["storage"] == "git" else f["name"]
+            first = by_name.setdefault((identity, f["fmt"]), f)
             first.setdefault("dup_ids", [])
             if first is not f:
                 if f["drive_id"]:
@@ -403,6 +393,42 @@ def master_rows() -> list[dict]:
         return list(csv.DictReader(f))
 
 
+def gallery_sources(rows=None, reuse_tsv=REUSE_TSV) -> dict[str, dict]:
+    """各制作 ID の実体。候補の類似度やローカルの同名バックアップでは選ばない。"""
+    with reuse_tsv.open(encoding="utf-8", newline="") as f:
+        reuse = {}
+        for item in csv.DictReader(f, delimiter="\t"):
+            rid = item["id"]
+            if rid in reuse or not item["note"].strip():
+                raise ValueError(f"重複または理由のない流用: {rid}")
+            reuse[rid] = item
+    sources = {}
+    seen = set()
+    for row in master_rows() if rows is None else rows:
+        rid, status = row["id"], row["status"]
+        if rid in seen or not re.fullmatch(r"[a-zA-Z0-9_]+", rid):
+            raise ValueError(f"制作 ID の重複または不正値: {rid}")
+        seen.add(rid)
+        note = ""
+        if status == "done":
+            path = ASSETS / "tripo_v2" / row["output_subdir"] / f"{rid}.fbx"
+        elif status == "reuse":
+            if rid not in reuse:
+                raise ValueError(f"流用先が未登録: {rid}")
+            item = reuse.pop(rid)
+            path, note = Path(item["path"]), item["note"]
+        elif status in {"todo", "retake"}:
+            continue
+        else:
+            raise ValueError(f"制作状態が不正: {rid} / {status}")
+        if ASSETS not in path.parents or ".." in path.parts:
+            raise ValueError(f"制作素材の範囲外: {path}")
+        sources[rid] = {**row, "path": path.as_posix(), "reuse_note": note}
+    if reuse:
+        raise ValueError(f"制作表の状態と異なる流用指定: {sorted(reuse)}")
+    return sources
+
+
 def _find_group(groups: dict, key: str) -> dict | None:
     if key in groups:
         return groups[key]
@@ -440,7 +466,7 @@ def match_all(rows: list[dict], catalog: dict) -> dict[str, list[dict]]:
 
 def self_v2_info(catalog: dict, rid: str) -> dict | None:
     """同一 ID の v2 FBX（既に生成済み）があれば返す。"""
-    g = catalog["groups"].get(rid)
+    g = catalog["groups"].get(group_key(rid + ".fbx"))
     return g if g and g["self_v2"] else None
 
 

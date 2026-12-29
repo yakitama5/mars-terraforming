@@ -1,11 +1,17 @@
 # Android / iOS の内部テスト配信
 
-更新: 2026-12-27。2026-12-25にユーザー承認のもと、`mobile-internal.yaml` の `main` push 自動配信を停止して**手動実行（`workflow_dispatch`）専用**とし、起動口（`lib/main.dart` / `lib/main_turn.dart`）を選択できるように変更した。ターン制試作（`lib/main_turn.dart`）の配信は Android のみ許可する。[決定記録](../decisions.md#2026-12-25-m1-を-google-play-内部テストへ手動配信する方針を承認)
-2026-12-25 に `main` から Android 内部テストへ `lib/main_turn.dart`（build `1901`、[run 51780447215](https://github.com/yakitama5/mars-terraforming/actions/runs/51780447215)）を配信して実機起動を確認した。2026-12-27 に M1 の UI 見直しを優先する決定を受け、見直し完了まで内部テストは旧体験版（`lib/main.dart`）を再配信して戻す。[UI 見直し方針](../decisions.md#2026-12-27-m1-の試遊を受けm2-より先に-ui-見直しを優先し内部テストは旧体験版へ戻す)
-従来の「Androidは後段」から、**Android / iOSの内部配信を並行して準備する**方針へ更新済み。
-一般公開の時期や収益化は決定していない。
+[配信方法](#配信経路) · [端末での試遊結果](../TASKS.md#m1-の現在地2026-12-27) · [過去の検証記録](#検証記録)
 
 ## 現在地
+
+- 2026-12-25 に [M1 と手動配信の実装](https://github.com/yakitama5/mars-terraforming/pull/63) を `develop` に取り込み、[PR #64](https://github.com/yakitama5/mars-terraforming/pull/64) で `main` に反映した。内部配信は [実行設定](../../../.github/workflows/mobile-internal.yaml) に従い `main` から手動で行う。[起動口と配信先の決定](../decisions.md#2026-12-25-m1-を-google-play-内部テストへ手動配信する方針を承認)
+- 同日、Google Play 内部テストへ `lib/main_turn.dart`（Android build `1901`、[run 51780447215](https://github.com/yakitama5/mars-terraforming/actions/runs/51780447215)）を配信した。12月27日にユーザー端末で起動を確認した。
+- [M1 の UI 見直し方針](../decisions.md#2026-12-27-m1-の試遊を受けm2-より先に-ui-見直しを優先し内部テストは旧体験版へ戻す) により、見直し中の Google Play 内部テストは旧体験版へ戻す。手動実行で `platform=android`、`entrypoint=lib/main.dart` を選ぶ。この記録では旧体験版の再配信結果まで確認していない。
+- iOS への M1 配信は行わない。一般公開の時期や収益化は決まっていない。
+
+## 2026年10月の登録と初回配信
+
+以下の自動配信、登録待ちや確認予定は当時の経緯。後続の [Android 1601・iOS 16.1 の配信記録](../title/title-screen.md#前回の遠景の実角径への反映) には両 OS の完了確認、配信記録と後片付けの照合結果がある。
 
 - Google PlayにDear Marsを無料・日本語のゲームとして登録した。両OSの識別子は
   `io.github.yakitama5.marsterraforming`。ユーザーは内部テスターを本人だけに指定した。
@@ -31,7 +37,7 @@
   `ASC_KEY_ID=J4ACAMS57J` Variableを保存・検証した。
   `ios-testflight` の既存ID・Team ID・Issuer IDも設定済みで、配信資格情報は揃った。
   秘密値やファイル本体はGit・記録に含めない。
-  iOSの確定資材8ファイルは `/Users/yakuran/.config/mars-terraforming/mobile-cd/ios/` へ保護保管した。
+  iOSの確定資材8ファイルは `~/.config/mars-terraforming/mobile-cd/ios/` へ保護保管した。
   dir 0700 / file 0600とコピー元との全ハッシュ一致を確認。Downloads原本も0600に制限した。
   P12のmacOS一時keychainへの読み込み、profileのCMS署名・Apple信頼チェーン・Team・ID・
   配布方式・証明書一致を検証し、一時keychainの削除と既存設定の復元を確認済み。
@@ -161,7 +167,7 @@
 - ローカルの有効な署名はApple Developmentのみ。Apple DistributionとApp Store profile、
   App Store Connect APIキー、Google Play APIの認可は別途必要。
 - Android専用のRSA 4096-bit upload鍵を新規作成し、`android-internal` の上表の4 Secretsへ保存済み。
-  秘密のローカル保管先は `/Users/yakuran/.config/mars-terraforming/mobile-cd/`。
+  秘密のローカル保管先は `~/.config/mars-terraforming/mobile-cd/`。
   `upload.jks` と `android-upload.json` は所有者だけが読める権限で保管し、Gitには含めない。
   ストア登録後に別の鍵を生成し直さず、この一式を安全にバックアップする。
 - ASCのアプリレコード作成、両ストアの初回アップロードと内部配信成功はまだ確認できていない。
@@ -309,8 +315,7 @@ Webのセーブは今回のID変更の対象外。
 
 ## 検証記録
 
-以下は段階ごとの実施履歴。各時点の未実施・確認予定を現在の保留事項と混同せず、
-最新の配信状態は冒頭「現在地」とこの節末尾を参照する。
+以下は初期の導入・検証時の記録。現在の運用は [現在地](#現在地) と [配信経路](#配信経路) を参照する。
 
 - `mise exec -- bash tools/check.sh`: 依存方向・整形・静的解析と434テストが成功。
   既知の `agency_widget_test.dart` の画面外tap警告はあるが、失敗はない。
@@ -429,6 +434,8 @@ Webのセーブは今回のID変更の対象外。
   ローカルでは依存方向・Python 6件・122ファイル整形・静的解析・Flutter 434件が成功。
   既存の画面外tap警告1件は残る。固定gemでRuby回帰8件40 assertions、Fastfile読込・構文検査も成功。
   ローカルRubyは4.0.6 / Bundler 4.0.16で、採用Ruby 3.4.11の確認と修正後の実自動配信はCIに残る。
+
+### 初回配信時のまとめと当時の課題
 
 登録名はDear Mars、Playの本人向け内部テストとWIF経由の自動CDは確認済み。
 Androidはユーザーによるインストール成功報告済み。端末機種・実際のビルド番号・起動動作・性能は未報告。

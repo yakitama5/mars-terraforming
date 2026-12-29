@@ -12,7 +12,7 @@
 ## 1. 4K PBR 研究者モデル引き継ぎ・Forma 造形小物・Scene 5 先行 4K PBR 準備
 
 ### 1-1. 研究者 4K PBR 採用モデル（`char_von_braun_4k.glb`）
-- Scene 3 作業ツリー（`/Users/yakuran/.codex/worktrees/dear-mars-scene3/mars_terraforming/tools/previs_onecut/assets/tripo_blender/char_von_braun_4k.glb`）から本 worktree の `tools/previs_onecut/assets/tripo_blender/char_von_braun_4k.glb` へコピーし、[spec.py](../../../../tools/previs_onecut/v4/spec.py) および [run_scene_colab_cli.sh](../../../../tools/previs_onecut/v4/run_scene_colab_cli.sh) の読込先を `char_von_braun_4k.glb` へ切り替えた。
+- Scene 3 作業ツリー（`~/.codex/worktrees/dear-mars-scene3/mars_terraforming/tools/previs_onecut/assets/tripo_blender/char_von_braun_4k.glb`）から本 worktree の `tools/previs_onecut/assets/tripo_blender/char_von_braun_4k.glb` へコピーし、[spec.py](../../../../tools/previs_onecut/v4/spec.py) および [run_scene_colab_cli.sh](../../../../tools/previs_onecut/v4/run_scene_colab_cli.sh) の読込先を `char_von_braun_4k.glb` へ切り替えた。
 - **SHA-256 照合（[char_von_braun_4k_sha256.json](char_von_braun_4k_sha256.json)）**: `4925f26b7bacda640a5f93bcc15ec5c00f5c78053a593a56c288fe484f6ce4c4`（20,853,888 bytes、Scene 3 Opus 5.5 合格版とビット単位で完全一致）。
 
 ### 1-2. 書斎クローズアップ小物（Forma v0.4.2 厳密水密造形）

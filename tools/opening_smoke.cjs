@@ -111,7 +111,7 @@ const output = process.env.MARS_SCREENSHOT_DIR || path.resolve(__dirname, '../do
     const renamed = await snapshot();
     assert.equal(renamed.missionIdentity.rocketName, 'あおぞら二号');
     assert.equal(renamed.worldId, started.worldId);
-    // 自由プレイでは研究の残り時間が進む。改名で予約自体を増減しない。
+    // 改名中も時刻は進む。計画の ID と種類が変わらないことを確認する。
     assert.deepEqual(renamed.plans.map(p => [p.id, p.taskId]), started.plans.map(p => [p.id, p.taskId]));
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 60000 });
     await context.setOffline(true);

@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+python3 -B tools/check_docs.py
+python3 -B tools/model_catalog.py --check
+python3 -B tools/build_ref_gallery.py --check
+python3 -B -m unittest discover -s tools -p docs_assets_test.py
 dart run tools/check_architecture.dart
 dart tools/verify_research.dart
 dart tools/verify_map_buildings.dart

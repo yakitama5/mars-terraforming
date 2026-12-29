@@ -1,5 +1,7 @@
 # 480p 試写後の監督修正
 
+ここで確定した [V6 の 3,456 コマ](../README.md) が [V7](../../retake_v7/README.md) の比較元。V7 との対応は[両版の通し番号](../../retake_v7/review/README.md#見比べる位置)を参照。
+
 [照合記録](../reviews/verification.md) ／ [全試行の判定](../reviews/README.md) ／ [モデルの出典](../../../../docs/opening-previs/render-inputs.md#v6-発射台の油圧配管)
 
 ## 二つのコマ番号

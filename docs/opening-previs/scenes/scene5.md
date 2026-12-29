@@ -1,8 +1,12 @@
 # Scene 5 打ち上げ
 
-[シーン一覧](README.md) ／ [進捗](../TASKS.md#scene-5v4-基準作り直し対象) ／ [採用静止画の検証](../v4-qa/s05_step_a/review.md)
+[シーン一覧](README.md) ／ [当時の進捗](../TASKS.md#scene-5v4-基準作り直し対象) ／ [採用静止画の検証](../v4-qa/s05_step_a/review.md)
 
-## 現行の制作条件
+> **旧絵コンテ v4 の6カット版。** [絵コンテ v5 への移行](../decisions.md#v5-採用で置き換えた判断)で構成を変更した。V7 の第5章は[発射・氷片・煙](../../../tools/previs_onecut/retake_v7/pad/README.md)と[管制の声](../../../tools/previs_onecut/retake_v7/sound/README.md)を参照。
+
+<a name="現行の制作条件"></a>
+
+## 6カット版の制作条件
 
 6セットは独立実装。17.5秒、24fps・420コマ。[Scene 4 採用終端](../scene4_handoff.md#現在地) からハードカットで入る。Scene 6 へは時間を省略してハードカットで出る（2026-12-18 決定）。
 

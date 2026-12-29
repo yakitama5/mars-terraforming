@@ -1,6 +1,6 @@
 # Dear Mars　v6 撮影・試写記録
 
-[作品の現在地](../../../docs/opening-previs/TASKS.md) ／ [v5](../retake_v5/README.md) ／ [実写と物理量の確認](design/README.md) ／ [nanolizeの採用箇所](design/nanolize.md) ／ [審査記録](reviews)
+[各版の制作手順](../README.md) ／ [V7 の監督試写](../retake_v7/README.md) ／ [作品の現在地](../../../docs/opening-previs/TASKS.md) ／ [v5](../retake_v5/README.md) ／ [実写と物理量の確認](design/README.md) ／ [nanolizeの採用箇所](design/nanolize.md) ／ [審査記録](reviews)
 
 ## v6 完成版　2026-12-29（日本時間）
 

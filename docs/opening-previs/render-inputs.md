@@ -1,14 +1,14 @@
 # Dear Mars OP の制作資産と復元手順
 
-`develop` に絵コンテ v4、制作コード、テクスチャと雲の VDB、軽量なモーションクリップ、採用時の検品資料を収録する。Scene 1 の完成動画は小容量で、Scene 2 と Scene 8 の接続基準として使う。[Scene 1 完成動画](v4-qa/s01_space_aurora_mars/dear_mars_scene1_1080p_24fps_clean.mp4)
+[OP 資料トップ](README.md) ／ [制作素材の保管先](../assets/README.md) ／ [章別の再利用ガイド](../assets/reuse.md)
 
-[OP 資料トップ](README.md) ／ [素材全体の案内](../assets/README.md)
-
-モデルを追加したら [台帳の更新](../assets/README.md#台帳の更新) に従い、Drive ID と配置先を記録する。
+現行の試写版は [V7 の7章](scenes/README.md)。`develop` には[絵コンテ v5](storyboard-v5/README.md)、制作コード、モデル台帳、軽量なモデルと動作、テクスチャ、雲の VDB、検品記録を含める。モデルを追加したら[台帳の更新](../assets/README.md#台帳の更新)に従い、配置先と出典を記録する。
 
 ## v7 試写版の復元
 
 制作機の作業場所は `tools/previs_onecut/assets/v7_retake_assets`。撮影コードと検査手順は [retake_v7](../../tools/previs_onecut/retake_v7/README.md) にある。個人用 Drive の「OP制作 / V7」は非共有で保管する。閲覧、音の修正、映像の再出力で必要なファイルが異なる。
+
+復元 ZIP の `catalog/` と Drive の V7 台帳は[試写版を公開リポジトリに記録した時点](https://github.com/yakitama5/mars-terraforming/tree/8d57212a6189329162881cc12f9d76a03154f9de)の控え。更新後の [共通台帳](../assets/models.yaml) とは参照画像や流用先の情報が異なる。V7 の再照合には同梱版を使う。
 
 | 目的 | 取得するもの | 使い方 |
 | --- | --- | --- |
@@ -48,14 +48,15 @@ Tripo の直近4件と制作機の `assets/v6_retake_assets/tripo26` の撮影�
 
 | 対象 | 入口 |
 | --- | --- |
-| 現行の Tripo / Blender 素材 | [Drive からの取得・配置](#tripo--blender-用モデル一式google-drive-の写し最優先の取得元) ／ [SHA-256 台帳](tripo_blender.sha256) |
+| 絵コンテ v5 の制作候補 | [Tripo v2 の分割画像・流用先・復元手順](tripo-refs/README.md) ／ [モデル台帳](../assets/models.md) |
+| 共通の Tripo / Blender 素材 | [不足分だけ復元](../assets/README.md#制作機での復元) ／ [Drive からの取得・配置](#tripo--blender-用モデル一式google-drive-の写し最優先の取得元) ／ [SHA-256 台帳](tripo_blender.sha256) |
 | Scene 1〜3 の共通・追加素材 ZIP | [新しい作業場所で復元する](#新しい作業場所で復元する) ／ [両 ZIP の展開後の SHA-256 台帳](render-inputs-v4.sha256) |
 | Scene 4 の採用動画・Scene 5 への接続 | [Scene 4 採用版と Scene 5 の引継ぎ](#scene-4-採用版と-scene-5-の引継ぎ2026-12-11) |
 | Scene 5 の r100 用素材 | [Step A 追加素材](#scene-5-step-a-追加素材tripo-max-8k-fbx--衛星地球画像2026-12-16) ／ [r100 検証](v4-qa/s05_step_a/review.md) |
 | Scene 6 の機体 | [Tripo Max の FBX と生成履歴](#scene-6-の機体-v01) |
 | Scene 6 Step A r04（r03 は比較用） | [機体と静止画の再現](v4-qa/s06_step_a/review.md#ローカルでの再現) ／ [F24 の月面色と標高](#scene-6-f24-の月面色と標高) |
 
-以下の改訂日付きの記録は各時点の構成と照合結果。復元後は使用する作業版の台帳をリポジトリのルートで照合する。
+旧絵コンテ v4 では [Scene 1 の完成動画](v4-qa/s01_space_aurora_mars/dear_mars_scene1_1080p_24fps_clean.mp4)を Scene 2 と Scene 8 の接続基準に使った。以下の改訂日付きの記録は各時点の構成と照合結果。復元後は使用する作業版の台帳をリポジトリのルートで照合する。
 
 ## 通し映像 v5 の出典と復元
 
@@ -136,15 +137,15 @@ Scene 5 用の女性・男性・F-1 4K GLB は、検索で旧個体を列挙で�
 
 ## Tripo / Blender 用モデル一式（Google Drive の写し・最優先の取得元）
 
-`tools/previs_onecut/assets/tripo_blender/` は容量が大きいため Git 管理外にしている（`.gitignore` 83 行目）。作業に使う全ファイルを、ローカルと**同じ構成**で Google Drive に置いている。
+`tools/previs_onecut/assets/tripo_blender/` は容量が大きいため Git 管理外にしている（[除外設定](../../.gitignore)）。共通の加工済みモデルを Drive から復元する。Tripo v2 の制作表で `done` の FBX は別の `tripo_v2/` で管理する。
 
 - **Drive の場所**: `Dear Mars/Assets/3Dモデル/tripo_blender/` → [tripo_blender フォルダ](https://drive.google.com/drive/folders/12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7)（フォルダ ID `12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7`）
 - **ローカルの配置先**: リポジトリ（または worktree）のルートから `tools/previs_onecut/assets/tripo_blender/`。Drive フォルダの中身を、サブフォルダ `char_von_braun_v40/`（FBX と `.fbm/` テクスチャ）も含めてそのまま置く。
 - Scene 2 のマンモスは [s02_mammoth](https://drive.google.com/drive/folders/1Qc_biysD12PB_bX_kcRP1cnK3OuQwwiQ) から取得し、`tools/previs_onecut/assets/s02_mammoth/` に置く。アカシア2点と砂岩は上記の `tripo_blender/` に含まれる。
 - **照合**: `shasum -a 256 -c docs/opening-previs/tripo_blender.sha256`。[現行台帳](tripo_blender.sha256) は Git を正本とし、背景・地面5点は Git の `s05_earth_sat/` で照合する。Drive の `tripo_blender_SHA256SUMS.txt` は旧版。鉛筆 v3・発射塔 v2・発射塔 v2 open の 3 点は 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認済み。机の小物 8 点（下の表の `prop_drafting_compass_4k.glb` ほか）も 2026-12-10 に Drive へ保存し、Drive 上で SHA-256 一致を確認、小物を追加した時点では 63 件。`qa_v40_5` の付属品図面 3 点を加え、当時の Drive 台帳は 66 件で一致した。
-- **取得方法**: ブラウザでフォルダごとダウンロードして展開するか、`gdrive` CLI（Antigravity の Google Drive プラグイン）の `gdrive readonly ls 12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7` と `gdrive readonly download <FILE_ID> --out <配置先>` を使う。
-- 同じ Mac の既存 worktree から再利用する場合も、配置後に現行台帳との一致を確認する。
-- **更新するときの決まり**: Tripo で素材を作り直して採用したら、(1) ローカルの `tripo_blender/` に置く、(2) Drive の同じフォルダにアップロードする、(3) `tripo_blender.sha256` を作り直す、(4) 下の表に model_id と SHA-256 を記録する、の 4 つをまとめて行う。
+- **取得方法**　モデル単位で [YAML 台帳](../assets/models.yaml) の `drive_id` と `path` を確認する。ブラウザで取得するか、gdrive CLI v3 の `gdrive files list --parent 12Mm3NQE0_ubIbOD3INj_l_15t8KwwpC7 --max 200 --full-name` と `gdrive files download <FILE_ID> --destination <一時フォルダ>` を使う。同名の別 ID もあるので、配置前に SHA-256 を照合する。
+- **再利用**　既存の worktree からコピーする場合も、配置後に現行の照合表と比較する。異なる版は保全する。
+- **採用後**　撮影用の原本と付属画像を本人用 Drive に保存し、[台帳を更新](../assets/README.md#台帳の更新)する。参照画像と Tripo の model / task ID は再生成に備えて残す。
 
 ### Scene 4 の付属品図面（`qa_v40_5`）
 
@@ -156,7 +157,9 @@ Scene 5 用の女性・男性・F-1 4K GLB は、検索で旧個体を列挙で�
 | `s04_accessory_fairing.png` | 点検カバー | `c74c89f9404ca627f1c35f7d783a44966e56d1c9131c5da2d9b912922e54814a` | [原画を開く](https://drive.google.com/file/d/1Qkzl5XAEhIkjao0wg_QfWaTaj9eMPNUq/view) |
 | `s04_accessory_instrument_mount.png` | 計器取付枠 | `68a31a44fea13f6c11b995818d8f52aad83f8d42eecf5d173007ac7cd35b6520` | [原画を開く](https://drive.google.com/file/d/1GwOYoV3k4jKuUQPeZaFTqIWZVFTrjOYr/view) |
 
-### Scene 4 で現在使用・準備中の主な素材
+<a id="scene-4-で現在使用準備中の主な素材"></a>
+
+### 旧 Scene 4 で検討した主な素材
 
 | ファイル | 内容・状態 |
 | --- | --- |
@@ -186,6 +189,8 @@ Scene 5 用の女性・男性・F-1 4K GLB は、検索で旧個体を列挙で�
 - **検証**: gltf-validator でエラー 0（警告は Tripo 原本と同じ `MESH_PRIMITIVE_GENERATED_TANGENT_SPACE` のみ）、`shasum -a 256 -c docs/opening-previs/tripo_blender.sha256` で 63 件すべて OK。プレビュー画像は `.previs_colab_dist/s04-asset-previews/props_*.png`（8 点の 4 面図、実寸比較、F14 / F15 / F16 への配置合成、上面の配置図）。Blender（Cycles）への読み込みと描画は `qa_v40_3` で実施済み（Colab L4。結果は検証記録 §11。この項の検証自体は three.js での確認まで）。
 
 ## 動画とモデルの保管先
+
+この表は絵コンテ v4 の制作時に保存した個別映像とモデル。現行版は[V7 試写版の復元](#v7-試写版の復元)を参照する。
 
 | 内容 | 保管状況と用途 |
 | --- | --- |
@@ -253,6 +258,8 @@ python3 tools/previs_onecut/v4/colab_bundle_v4.py code --scene s02_mars_sun_sava
 クレジット: MPFB (MakeHuman Community)、MakeHuman system assets (CC0)。`S04_CHARACTER=tripo` で従来の Tripo 人物に戻せる。
 
 ## 2026-12-15 Scene 5 追加素材
+
+**原本の配置**　Drive の「原本 / Scene 05 - FBX」はモデル名から始まる。制作機では [復元コマンド](../assets/README.md#制作機での復元) の `--scene5` で、`tools/previs_onecut/assets/apollo/` の下に船内の `interior/` と発射場の `launch/` を分ける。FBX と同じ階層の `.fbm/` 内に画像を置く。[旧版の同期処理](../../tools/previs_onecut/v4/s05_step_a.py)にはこの2フォルダが入る親を渡し、Colab では `/content/assets/apollo/` に展開する。
 
 [受け渡し](https://drive.google.com/drive/folders/1QwgO4eC8scMuy2W-7K_Vi0v8d6uuo5Yt) の FBX 21点と JPEG 103点（計482,783,222 bytes）を保持。[原本一覧](s05-tripo/sources.tsv) にパス・ID・容量・画素数・SHA-256、[変換一覧](s05-tripo/models.json) に Blender 座標での境界・寸法・原点・回転・面数・UV層・カスタム法線・材質・画像接続と GLB の容量・SHA-256 を記録した。
 [モデル比較ボード](https://drive.google.com/file/d/1AISyujf-EN-LPLdNNcN_mnE3tn0E3yO5/view) は各素材を斜め前後から撮影。旧版の男女・ベルも比較用に収録。

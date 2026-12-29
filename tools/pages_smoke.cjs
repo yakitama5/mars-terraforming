@@ -103,7 +103,7 @@ const developKey = 'mars_terraforming.save.mars-terraforming-develop_development
       await target.getByText(/^完了通知 · 未読 \d+件$/).waitFor({ state: 'hidden' });
       const after = await snapshot(target, saveKey);
       assert.equal(after.worldId, before.worldId);
-      // 稼働中研究は時計で進む。案内の閲覧による新しい予約・地区変更はない。
+      // 案内を開く前後で計画と地区が変わらず、解放済みの研究が残ることを確かめる。
       assert.deepEqual(after.plans.map(p => [p.id, p.taskId]), before.plans.map(p => [p.id, p.taskId]));
       assert.ok(before.research.every(id => after.research.includes(id)));
       assert.deepEqual(after.districts, before.districts);

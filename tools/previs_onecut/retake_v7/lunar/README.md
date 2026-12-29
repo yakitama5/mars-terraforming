@@ -1,40 +1,6 @@
 # V7 月面の接写と回り込み
 
-章6 F1〜360 は通し G2281〜2640、30fps の12秒。旧版の [suit54B](../../assets/v6_retake_assets/scene06/suit54B/) を比較元とする。V6のシーン、FBX、旧原画を書き換えない。V7の煙は前章と共通の仕上げで重ねるため、月面の生原画では全コマとも旧発射場の発光を0、透過を1に固定した。Cycles の光学、AgX、ゲートの粒状感は残した。記録調の現像、音、通し試写、配布の方針は[全体設計](../design/README.md)を参照。
-
-## 飛砂の露光
-
-幅240 pxで試写すると、旗が刺さった直後の砂が背景と同化した。[Retreat02 の露光曲線](pulse.py)は、F97〜110の14コマに限ってシャッターが開いている時間の中央に感度を寄せた。露光の両端、カメラ、ポールの圧入、月面重力での飛翔はそのまま。F99〜102が最も短く、感度の分布の標準偏差を矩形シャッターに換算すると約66.8度相当。F111で通常の180度の均一な感度に戻る。
-
-[対照撮影](pulse_reference.py)と[飛砂の比較](pulse_audit.py)では、F98、100、102、105、108の5枚で、均一な感度と中央に寄せた感度のそれぞれについて、砂粒だけを隠した原画も撮った。幅240 pxに縮めて輝度差が12階調を超えた面積は平均2,269から2,707画素へ増加。F100に空中にある粒はどちらも22,980個。陰影やノイズ除去による差も含むため、面積から粒数を求めることはできない。[比較表](../../assets/v7_retake_assets/lunar/scene06/Retreat02/qc/sensitivity.png)の右端だけは確認用に差を3倍にした。
-
-```sh
-bash retake_v6/py.sh retake_v6/serial.py bash retake_v6/py.sh retake_v7/lunar/pulse_run.py Retreat02 97..110 nodust:98,100,102,105,108
-bash retake_v6/py.sh retake_v6/serial.py bash retake_v6/py.sh retake_v7/lunar/pulse_reference.py
-bash retake_v6/py.sh retake_v7/lunar/pulse_audit.py Retreat02 --trial
-bash retake_v6/py.sh retake_v6/serial.py bash retake_v6/py.sh retake_v7/lunar/pulse_run.py Retreat02 changed
-bash retake_v6/py.sh retake_v7/lunar/retreat_check.py Retreat02
-bash retake_v6/py.sh retake_v7/lunar/retreat_dust.py Retreat02
-bash retake_v6/py.sh retake_v7/lunar/pulse_audit.py Retreat02
-bash retake_v6/py.sh retake_v7/lunar/review_set.py Retreat02 Slide01 Traverse01
-```
-
-## 採用版の検査結果
-
-[採用版の原画試写](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat02_Slide01_Traverse01/qc/lunar.mp4) ／ [統合検査票](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat02_Slide01_Traverse01/qc/qc.json) ／ [煙と次章を含めた音声付き試写](../../assets/v7_retake_assets/tests/Luna03/clips/Dear_Mars_v7_Moon.mp4)
-
-- 12秒の原画試写は全360枚が異なり、PTSの誤差は0。原画から復号後までのRGB平均絶対差の最大は2.08階調。[接続画像](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat02_Slide01_Traverse01/qc/joins.jpg) と[復号結果](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat02_Slide01_Traverse01/qc/preview.json)
-- 露光の変更後も竿の先端はF90に入り、F94で接地、F114で人影が入る。最大速度3.359 m/s。金の刺繍の面積変動は95パーセンタイル0.966%、最大4.462%。F360の余白は8.73 pxで、次の章へ続く寄りの中で旗が右端へ抜ける。第7章との原画のRGB平均絶対差は前10.68、境界10.80、後10.88階調だった。
-- 音声付き試写はG2257〜2672の416枚。煙で隠す最後の発射場から、旗を刺し、飛行士の通信を経てバイザーが迫るまでを確認。旗の接地と空が画面に入る瞬間を、前後のコマ、波形、試写の順で確認した。
-
-## 横移動と引きの先行検査
-
-[月面の原画試写](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Slide01_Traverse01/qc/lunar.mp4) は3つの変更区間をつないだ12秒の無音試写。煙、追加の現像、録音は全編の仕上げ側で確認する。[検査票](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Slide01_Traverse01/qc/qc.json) で各採用区間と計測値、[原画一覧](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Slide01_Traverse01/qc/frames.json) でコマごとの入力と照合値を確認できる。
-
-- [復号結果](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Slide01_Traverse01/qc/preview.json) は1280×720、30fps、全360枚を照合し、重複0、PTS誤差0。復号画像と原画のRGB平均絶対差は最大2.09階調。
-- [接続部](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Slide01_Traverse01/qc/joins.jpg) で、横移動を加える前と比べて変わった原画はF1〜87のみ。F88に戻る前・境界・後のRGB平均絶対差は1.611、1.608、1.603階調。影や靴型との離隔の検査をすべての撮影位置に広げた。接地点を通る撮像面に平行な面の写幅は97.423mmで変わらない。接地時の斜距離に基づく基準写幅は97.538mm。
-- [影と旗の進入](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Slide01_Traverse01/qc/marks.jpg) を確認。横移動はF87.5までに収まり、F94で接地、F101.25から引く。左上の影はF114、最大速度3.359m/sはF148.94、最大加速度8.321m/s²はF157.5。姿勢・光学を含む第7章への継承差0。
-- [紋章の原寸](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Slide01_Traverse01/qc/gold_entry.jpg) では初めて全体が入るF156からF163にかけてブレが減る。F156〜360の金色部分の面積差は95パーセンタイル0.966%、最大4.462%がF159。最小余白はF360で8.73px。次版で右端の余裕を増やす場合は、第7章の冒頭と共通のカメラを合わせて設計する。
+章6 F1〜360 は通し G2281〜2640、30fps の12秒。旧版の [suit54B](../../assets/v6_retake_assets/scene06/suit54B/) を比較元とする。V6のシーン、FBX、旧原画を書き換えない。V7の煙は前章と共通の仕上げで重ねるため、月面の生原画では全コマとも旧発射場の発光を0、透過を1に固定した。Cycles の光学、AgX、ゲートの粒状感は残した。[実装前の設計](../design/README.md)と、[現像・録音・試写の手順](../README.md)を参照。
 
 ## 採用カット
 
@@ -50,11 +16,26 @@ bash retake_v6/py.sh retake_v7/lunar/review_set.py Retreat02 Slide01 Traverse01
 
 冒頭でカメラを3.5mmだけ横に移動し、F87.5で元の位置に戻す。F94で旗が接地し、F101.25まで寄りを保つ。F179では前後のカメラの露光が重ならない。通話では手と紋章を優先し、周回では全身と影を見せる。F344から先は第7章につながるカメラを共有する。
 
-[引きと周回を採用した通し検査](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Traverse01/qc/qc.json) と [原画試写](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Traverse01/qc/lunar.mp4) は横移動の比較元。露光中の人影の進入はF114で約0.15%、F115で約0.70%。[テイク間のつながり](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Traverse01/qc/joins.jpg) は各境界前後で確認した。隣接コマのRGB平均絶対差の最大はAのF120で35.05階調から、採用版のF151で26.03階調になった。
+[上映用の現像](../finish/grade.py)では、F6〜28 は煙の Key05 と Slide01 を合成する。復元資料の `records/order.json` ではこの23枚を `take=Key05`、`underlay=Slide01` と記録した。F29〜87 の59枚は `take=Slide01`。
 
-[紋章進入時の原寸](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Traverse01/qc/gold_entry.jpg) ではF156〜163にかけて引きの減速とともに輪郭が鮮明になる。金色の抽出面積はF158から159で4.462%減少した。F156〜360では変動の95パーセンタイルが0.966%、上・右の最小余白はF360の8.73px。F158〜344の共通区間は最小余白がAの58.24pxから74.65pxに増えた一方、変動の95パーセンタイルが0.694%から0.864%に増えた。引きの終わりに一時的にブレが残るため、刺繍の形そのものの安定性とは分けて扱う。
+## 採用版の検査結果
+
+[採用版の原画試写](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat02_Slide01_Traverse01/qc/lunar.mp4) ／ [統合検査票](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat02_Slide01_Traverse01/qc/qc.json) ／ [RunA の音声付き抜粋](../../assets/v7_retake_assets/master/clips/Dear_Mars_v7_Moon.mp4)
+
+- 12秒の原画試写は全360枚が異なり、PTSの誤差は0。原画から復号後までのRGB平均絶対差の最大は2.08階調。[接続画像](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat02_Slide01_Traverse01/qc/joins.jpg) と[復号結果](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat02_Slide01_Traverse01/qc/preview.json)
+- 露光の変更後も竿の先端はF90に入り、F94で接地、F114で人影が入る。最大速度3.359 m/s。金の刺繍の面積変動は95パーセンタイル0.966%、最大4.462%。F360の余白は8.73 pxで、次の章へ続く寄りの中で旗が右端へ抜ける。第7章との原画のRGB平均絶対差は前10.68、境界10.80、後10.88階調だった。
+- 試写室の抜粋は煙が晴れた G2309〜2660 の352枚。[煙と次章を含めた制作中の試写 Luna03](../../assets/v7_retake_assets/tests/Luna03/clips/Dear_Mars_v7_Moon.mp4) は G2257〜2672 の416枚。煙で隠す最後の発射場から、旗を刺し、飛行士の通信を経てバイザーが迫るまでを確認。旗の接地と空が画面に入る瞬間を、前後のコマ、波形、試写の順で確認した。
+
+## 再撮影の順序
+
+1. [地形と基準撮影](#再撮影)で Landing01 を全360枚用意する。以下の比較ではこれを A と呼ぶ。
+2. [横移動の Slide01](#冒頭の横移動の比較)（D）、[引きの Retreat01](#引きの比較)（B）、[周回の Traverse01](#通信から全景への回り込みの比較)（C）をそれぞれ A と比べる。
+3. [飛砂の露光](#飛砂の露光)で B の軌道を引き継ぎ、Retreat02 を撮る。F97〜178 の82枚すべてにこのテイクを使う。
+4. [採用区間を合わせた検査](#採用区間を合わせた検査)で章内の原画を照合し、[発射場と共通の煙](../pad/README.md#氷片と煙)を重ねた後に本編で接続を確認する。
 
 ## 最初の撮影 Landing01
+
+[代表コマの抽出](review_pack.py)と [cross.json](../../assets/v7_retake_assets/lunar/scene06/Landing01/qc/cross.json) の説明は Landing01 専用。F104「左上から人影が入る」はこの撮影での位置を示す。採用した引きでは [F114 が影の入り始め](#採用版の検査結果)になる。
 
 [原画](../../assets/v7_retake_assets/lunar/scene06/Landing01/frames/) は4桁の章内番号で、F1〜360のPNGと線形原画、各露光の記録を同名で残した。V6との比較は[接写](../../assets/v7_retake_assets/lunar/scene06/Landing01/qc/entry.jpg)、[引き](../../assets/v7_retake_assets/lunar/scene06/Landing01/qc/pull.jpg)、[通信と周回](../../assets/v7_retake_assets/lunar/scene06/Landing01/qc/orbit.jpg)の順。[代表28コマの索引](../../assets/v7_retake_assets/lunar/scene06/Landing01/qc/cross.json)には通し番号、秒、撮影条件、浮遊粒子数とファイルの照合値がある。
 
@@ -155,7 +136,7 @@ bash retake_v6/py.sh -B retake_v7/lunar/retreat_dust.py Retreat01
 
 起動スクリプトではシステムのPython 3.9と同梱のNumPyの組み合わせで読み込みが失敗した。撮影範囲の定義を純粋なPythonに分け、NumPyを使う軌道計算はBlender内で実行するようにした。
 
-F101で接地後の土を見せ、F132〜141で影を背にした飛砂、F160で両手との接触が読めるのでBを採用。本撮影は以下で再開する。すでに撮影済みのフレームはBlender側の署名照合後に再利用する。Bの原画を開く際は、F97〜178の範囲だけ `Retreat01/frames/` とし、それ以外は `Landing01/frames/` を使う。サンプルだけの時点で両テイクを交互につながない。
+F101で接地後の土を見せ、F132〜141で影を背にした飛砂、F160で両手との接触が読めるため、Bのカメラ軌道を採用した。以下は比較元 Retreat01 の本撮影と検査。撮影済みのフレームはBlender側の署名照合後に再利用する。上映用の原画は同じ軌道で[飛砂の露光](#飛砂の露光)を調整した Retreat02 を使う。
 
 ```sh
 bash retake_v6/py.sh retake_v6/serial.py python3 -B retake_v7/lunar/retreat_run.py Retreat01 changed
@@ -198,13 +179,30 @@ bash retake_v6/py.sh retake_v6/serial.py python3 -B retake_v7/lunar/traverse_run
 bash retake_v6/py.sh -B retake_v7/lunar/traverse_check.py Traverse01
 ```
 
+## 飛砂の露光
+
+幅240 pxで試写すると、旗が刺さった直後の砂が背景と同化した。[Retreat02 の露光曲線](pulse.py)は、F97〜110の14コマに限ってシャッターが開いている時間の中央に感度を寄せた。露光の両端、カメラ、ポールの圧入、月面重力での飛翔はそのまま。F99〜102が最も短く、感度の分布の標準偏差を矩形シャッターに換算すると約66.8度相当。F111で通常の180度の均一な感度に戻る。
+
+[対照撮影](pulse_reference.py)と[飛砂の比較](pulse_audit.py)では、F98、100、102、105、108の5枚で、均一な感度と中央に寄せた感度のそれぞれについて、砂粒だけを隠した原画も撮った。幅240 pxに縮めて輝度差が12階調を超えた面積は平均2,269から2,707画素へ増加。F100に空中にある粒はどちらも22,980個。陰影やノイズ除去による差も含むため、面積から粒数を求めることはできない。[比較表](../../assets/v7_retake_assets/lunar/scene06/Retreat02/qc/sensitivity.png)の右端だけは確認用に差を3倍にした。
+
+[比較検査](pulse_audit.py)は `Retreat01/frames/` の5枚を参照する。比較用の撮影名は `RetreatControl01`。変更した露光の試料を検査後、`changed` で F97〜178 を揃える。
+
+```sh
+bash retake_v6/py.sh retake_v6/serial.py bash retake_v6/py.sh retake_v7/lunar/pulse_run.py Retreat02 97..110 nodust:98,100,102,105,108
+bash retake_v6/py.sh retake_v6/serial.py bash retake_v6/py.sh retake_v7/lunar/pulse_reference.py
+bash retake_v6/py.sh retake_v7/lunar/pulse_audit.py Retreat02 --trial
+bash retake_v6/py.sh retake_v6/serial.py bash retake_v6/py.sh retake_v7/lunar/pulse_run.py Retreat02 changed
+bash retake_v6/py.sh retake_v7/lunar/retreat_check.py Retreat02
+bash retake_v6/py.sh retake_v7/lunar/retreat_dust.py Retreat02
+bash retake_v6/py.sh retake_v7/lunar/pulse_audit.py Retreat02
+```
 
 ## 採用区間を合わせた検査
 
-[通し検査](review_set.py) では原画が揃った採用テイク名だけを引数にする。採用版は以下のコマンドを使う。横移動を加える前の試写には `Slide01` を省く。Aだけの照合は `--check-only` で実行できる。
+[通し検査](review_set.py) では原画が揃った採用テイク名だけを引数にする。Landing01 を基準とし、以下の3区間を差し替える。出力は `Review_Retreat02_Slide01_Traverse01/qc/`。原画の照合だけを行うときは `--check-only` を付ける。
 
 ```sh
-bash retake_v6/py.sh -B retake_v7/lunar/review_set.py Retreat01 Slide01 Traverse01
+bash retake_v6/py.sh -B retake_v7/lunar/review_set.py Retreat02 Slide01 Traverse01
 ```
 
 撮影票で各コマの時計、露光、人物、旗、飛砂、光源、画像のハッシュを確認し、各採用区間の先頭と末尾をまたぐ4コマを並べる。[連続性と構図の集計](sequence_metrics.py) は採用コマの露光と1/8コマ刻みの軌道を照合する。引きの長さが変わるため、刺繍の検査格子全体が最初に入った時刻から章末までの集計と、A、B、Cで比較できる共通区間F158〜344の集計を分ける。連番の一時リンクで月面12秒の原画試写を作り、全コマを復号して時刻と原画との差を照合する。公開映像の煙、現像、音入れは全体の仕上げ工程で行う。
@@ -218,3 +216,18 @@ bash retake_v6/py.sh -B retake_v7/lunar/review_set.py Retreat01 Slide01 Traverse
 | `contact.first_contact`、`shadow.first_entry` | 竿の接地時刻。左382列からグレー24未満の連結領域を測り、画面の0.1%を超えた最初のコマを影の進入の指標とする。0.4%を超えた最初のコマも `first_shadow_over_04pct` に残す |
 | `camera.max_speed_mps`、`camera.max_speed_at` | 月面の実寸に換算したカメラの最大移動速度。1/8コマの両端の差分で測り、その区間の中間時刻を付ける |
 | `joins`、`handoff` | テイクを切り替えたコマの前・境界・後のRGB平均絶対差。第7章との接続の実測と姿勢・速度の照合結果 |
+
+## 横移動と引きの先行検査
+
+以下は飛砂の露光を調整する前の Retreat01 を使った比較。RunA の測定値は[採用版の検査結果](#採用版の検査結果)にまとめた。
+
+[月面の原画試写](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Slide01_Traverse01/qc/lunar.mp4) は3つの変更区間をつないだ12秒の無音試写。煙、追加の現像、録音は全編の仕上げ側で確認する。[検査票](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Slide01_Traverse01/qc/qc.json) で各採用区間と計測値、[原画一覧](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Slide01_Traverse01/qc/frames.json) でコマごとの入力と照合値を確認できる。
+
+- [復号結果](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Slide01_Traverse01/qc/preview.json) は1280×720、30fps、全360枚を照合し、重複0、PTS誤差0。復号画像と原画のRGB平均絶対差は最大2.09階調。
+- [接続部](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Slide01_Traverse01/qc/joins.jpg) で、横移動を加える前と比べて変わった原画はF1〜87のみ。F88に戻る前・境界・後のRGB平均絶対差は1.611、1.608、1.603階調。影や靴型との離隔の検査をすべての撮影位置に広げた。接地点を通る撮像面に平行な面の写幅は97.423mmで変わらない。接地時の斜距離に基づく基準写幅は97.538mm。
+- [影と旗の進入](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Slide01_Traverse01/qc/marks.jpg) を確認。横移動はF87.5までに収まり、F94で接地、F101.25から引く。左上の影はF114、最大速度3.359m/sはF148.94、最大加速度8.321m/s²はF157.5。姿勢・光学を含む第7章への継承差0。
+- [紋章の原寸](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Slide01_Traverse01/qc/gold_entry.jpg) では初めて全体が入るF156からF163にかけてブレが減る。F156〜360の金色部分の面積差は95パーセンタイル0.966%、最大4.462%がF159。最小余白はF360で8.73px。次版で右端の余裕を増やす場合は、第7章の冒頭と共通のカメラを合わせて設計する。
+
+[引きと周回を採用した通し検査](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Traverse01/qc/qc.json) と [原画試写](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Traverse01/qc/lunar.mp4) は横移動の比較元。露光中の人影の進入はF114で約0.15%、F115で約0.70%。[テイク間のつながり](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Traverse01/qc/joins.jpg) は各境界前後で確認した。隣接コマのRGB平均絶対差の最大はAのF120で35.05階調から、採用版のF151で26.03階調になった。
+
+[紋章進入時の原寸](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat01_Traverse01/qc/gold_entry.jpg) ではF156〜163にかけて引きの減速とともに輪郭が鮮明になる。金色の抽出面積はF158から159で4.462%減少した。F156〜360では変動の95パーセンタイルが0.966%、上・右の最小余白はF360の8.73px。F158〜344の共通区間は最小余白がAの58.24pxから74.65pxに増えた一方、変動の95パーセンタイルが0.694%から0.864%に増えた。引きの終わりに一時的にブレが残るため、刺繍の形そのものの安定性とは分けて扱う。

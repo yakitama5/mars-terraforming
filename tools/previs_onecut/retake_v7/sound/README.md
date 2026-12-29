@@ -1,5 +1,7 @@
 # 発射管制と音のつなぎ
 
+[V7 の章と上映時刻](../README.md) ／ [録音と原画の復元](../../../../docs/opening-previs/render-inputs.md#v7-試写版の復元) ／ [発射と煙](../pad/README.md) ／ [月面の採用カット](../lunar/README.md#採用カット)
+
 [上映時計](../clock7.py) は 30 fps。G1 の先頭が標本 0、1 コマは 48 kHz で 1,600 標本。全編の音声は左右各 5,120,000 標本。
 
 ## 声

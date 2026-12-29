@@ -2,6 +2,11 @@
 
 [ゲーム開発の索引](../README.md)
 
+[ルナの立ち絵](mina-expressions.md) は Rive の設定・確認手順を含む。旧資料の「ミナ」はルナの旧名で、ファイル名と識別子には `mina` が残る。
+下記の OP は [旧体験版の導入](../../../lib/presentation/mission_opening.dart) を指す。別途制作している映像の進捗は [OP 制作](../../opening-previs/README.md) を参照する。
+
+## 制作と検証の記録
+
 - [青い地球・物語・研究の改善ループ](blue-horizon-improvements.md)
 - [青を基調とするUI・土地効果のレビュー](blue-ui-review.md)
 - [3Dの未来序章とノベル形式の案内](cinematic-introduction.md)

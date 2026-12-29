@@ -1,0 +1,11 @@
+id	path	note
+p1_24_bankers_lamp	tools/previs_onecut/assets/tripo_blender/prop_bankers_lamp.glb	工房の緑のシェード付きランプ
+p1_26_set_square	tools/previs_onecut/assets/tripo_blender/prop_set_squares_4k.glb	三角定規の4K版
+p1_27_brass_compass	tools/previs_onecut/assets/tripo_blender/prop_drafting_compass_4k.glb	製図用コンパスの4K版
+p1_30_vintage_bookshelf	tools/previs_onecut/assets/tripo_blender/prop_shelf_books_row_4k.glb	近似。書籍の並びで代用し、書棚そのものは含まない
+p1_31_stacked_books	tools/previs_onecut/assets/tripo_blender/prop_workshop_books.glb	積んだ書籍の代用
+p2_16_chest_camera_tools	tools/previs_onecut/assets/tripo_blender/s05_space_camera.glb	近似。胸部のカメラのみ。採取用の工具は含まない
+p4_01_woolly_mammoth	tools/previs_onecut/assets/s02_mammoth/char_mammoth_s02_anatomical.glb	Scene 2 の解剖形状を修正した本体。走行モーションは別管理
+p4_02_hunter_a	tools/previs_onecut/assets/tripo_blender/char_hunter_a.glb	狩人Aの本体
+p4_03_hunter_b	tools/previs_onecut/assets/tripo_blender/char_hunter_b.glb	狩人Bの本体。走行モーションは別管理
+p4_04_hunter_c	tools/previs_onecut/assets/tripo_blender/char_hunter_c.glb	狩人Cの本体。走行モーションは別管理

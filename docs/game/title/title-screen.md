@@ -279,9 +279,8 @@ iPhone 17 Pro Max / iOS 26.1 Simulatorで最終のGPU通し試験が成功し、
 
 ### 共通倍率で拡大した惑星への反映（今回）
 
-共通128倍版は検証中で、今回のdevelop→main反映・内部配信は未確定。
-ユーザー回答を反映した最終iOS/Webを確認し、確定HEADのCI・差分・CLEAN後にdevelop→mainへ反映する。
-確定記録は両PR本文とローカルdocsへ残し、記録だけの追加main pushはしない。
+2026-10-26 の [検証](#2026-10-26-惑星の比率を保つ共通拡大) 後、[PR #56](https://github.com/yakitama5/mars-terraforming/pull/56) で `develop`（`9c3f328`）、[PR #57](https://github.com/yakitama5/mars-terraforming/pull/57) で `main`（`7183aa3`）へ反映した。両コミットのファイルツリーは一致する。
+この版の内部配信ビルド番号と実機性能は、手元の記録から確認できていない。次節の Android 1601・iOS 16.1 は1倍版の記録。
 
 ### 前回の遠景の実角径への反映
 

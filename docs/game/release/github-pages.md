@@ -1,8 +1,8 @@
 # main / develop と GitHub Pages の運用
 
-2026-12-11: ユーザーの依頼でWebの自動デプロイを停止する。developのワークフローから
-pushトリガーを削除し、手動実行を残す。main側の旧設定でも自動実行されないよう、
-GitHub上のPagesワークフローも無効化する。再開時は両ブランチの設定と無効化状態を確認する。
+2026-12-11 に push によるサイトの自動更新を停止した。[Pages の設定](../../../.github/workflows/pages.yaml) は手動実行のみで、両ブランチとも `lib/main.dart` の旧体験版をビルドする。
+[2026-12-06 の手引き検証](luna-production-release.md#現行の手引きの検証2026-12-06) では通常版と開発版の URL はともに HTTP 404 だった。下表は配信設定上の URL で、現在の公開状態は未確認。
+手元の両版を試すときは [Web 試遊ガイド](web-preview.md#起動) を使う。再開時には両ブランチの設定と GitHub 側の無効化状態を確認する。
 
 更新: 2026-10-13。ユーザーがPublic化し、main/developの作成・初回push・両方の配信を承認済み。
 **main/developの作成・初回配信・実URLでのChrome検証に加え、当時は両ブランチのpush自動配信も確認した。** 既存の非公開Sites試遊は別の配信先として残す。
@@ -14,21 +14,21 @@ GitHub FreeではPublicリポジトリでPagesを利用できる。有料プラ�
 
 ## ブランチ運用
 
-| ブランチ | 役割 | 公開URL | 時間送り |
+| ブランチ | 役割 | 配信設定上の URL | 時間送り |
 | --- | --- | --- | --- |
 | main | 確認済みの試作 | https://yakitama5.github.io/mars-terraforming/ | なし |
-| develop | 次の変更の試遊 | https://yakitama5.github.io/mars-terraforming/develop/ | 開発 +5分 |
+| develop | 次の変更の試遊 | https://yakitama5.github.io/mars-terraforming/develop/ | 開発 +5分・+1時間・+1日 |
 | codex/内容 | 個別の実装 | 自動配信なし | ローカル設定による |
 
 普段はdevelopから作業ブランチを作り、PRでdevelopへまとめて試遊し、確認後に
 `develop → main` のPRで通常版へ反映する。mainを直接修正する緊急対応では、
 修正をdevelopへも戻して次の反映で失わないようにする。
-最初は同じコミット履歴からmainとdevelopを用意する。
+初回は同じコミット履歴からmainとdevelopを用意した。
 main/developとも「完成品」を意味せず、同じ短時間試作の配信経路を分ける。
 
 ## ひとつのサイトにふたつのビルドを同梱する
 
-`.github/workflows/pages.yaml` は手動実行を入口にする（現在はGitHub上で無効化）。
+`.github/workflows/pages.yaml` は手動実行を入口にする。2026-12-11 には GitHub 上のワークフローも無効化した。
 両方のブランチの先頭SHAを取得して固定し、それぞれのcheckoutで依存解決、ハーネス、Webビルドを
 実行する。mainをサイト直下、developを `develop/` にまとめ、1個のPages artifactを配信する。
 片方だけをdeployしてもう片方の配信内容を消してしまうことを避ける。
@@ -104,6 +104,8 @@ Pages artifactのdeployには `pages: write` と `id-token: write` が必要。�
 [GitHub公式: 配信ブランチ制限](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
 
 ## 検証の状態
+
+以下は2026年10月の初回公開時の検証記録。公開先の確認には [配信状況と試し方](#main--develop-と-github-pages-の運用) も参照する。
 
 通常版・開発版のWebビルドと、同一originの2URLでのChrome検証が成功。
 84件の既存テスト、YAML/埋込スクリプト構文、配信条件のfixture検証も成功。

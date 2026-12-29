@@ -1,5 +1,7 @@
 # AURORA の外装と往復の連続性
 
+[V7 の上映版](../README.md#基本の編集から上映まで) は [Refined の目録](../../assets/v7_retake_assets/hull/Refined/index.json)を使う。以下の Hull01 全569枚を収めた `Selected` から、遠い翼の格子が目立つ第1章 G221〜254 の34枚を [Integral02 の露光](optics/README.md) に差し替えた。再撮影では先に Hull01 を揃え、次に[光学系の検査と再撮影](optics/README.md#再検証)に進む。
+
 主題は、星の前を通過した船が後半でも同じ機体に見えること。翼の根元の銀箔、太陽電池の青、白い居住区が画面で接する箇所を優先した。編集用の通算番号は [clock7.py](../clock7.py) の G、旧原板の番号は章内 F で照合する。
 
 | 章 | 章内 F | V6 上映 G | V7 上映 G | V6 の原板 | 連番枚数 |

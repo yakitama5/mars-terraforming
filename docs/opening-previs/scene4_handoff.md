@@ -1,10 +1,10 @@
 # Dear Mars OP Scene 4 の制作・再開ガイド
 
-Scene 4 は採用済み。以下は制作と引き継ぎの記録。現在進行中の制作は [OP の進捗](TASKS.md) を参照。
+> **旧絵コンテ v4 の Scene 4。** 以下の「現在地」「残作業」と再開用の依頼文は当時の記録。設計図から発射場への転換は[絵コンテ v5 への移行](decisions.md#採用済み)で変更した。V7 の第4章は[左手と製図](../../tools/previs_onecut/retake_v7/workshop/README.md)、[発射場へのつなぎ](../../tools/previs_onecut/retake_v7/README.md#図面から海辺の発射場へ)、[OP の進捗](TASKS.md)を参照。
 
 ## 現在地と再開手順
 
-> この節が最新。研究者はユーザー作成の `char_von_braun_v40`（`S04_CHARACTER=v40`）を使用する。
+> 2026-12-11 の単独版の採用時点。研究者はユーザー作成の `char_von_braun_v40`（`S04_CHARACTER=v40`）を使用した。
 
 ### 現在地
 
@@ -221,6 +221,6 @@ claude -p --model claude-opus-5-5 \
 
 ## 進捗と検証の記録先
 
-- **[TASKS.md の Scene 4](TASKS.md)** に状態、着手基点コミット、直近の結果、詰まっている点、次の作業を記録し、検証記録へのリンクを追加する。
+- 当時は [TASKS.md](TASKS.md) に状態、着手基点コミット、直近の結果、詰まっている点、次の作業を記録する運用だった。採用された432コマは [Scene 4 の検証記録](v4-qa/s04_workshop_to_pad/review.md#21-承認済み鉛筆動作を反映した全尺マスター)からたどる。
 - **`docs/opening-previs/v4-qa/s04_workshop_to_pad/review.md`** に採用コミット、自己レビューと Opus 5.5 の結果（`modelUsage` 含む）、前後接続と Frame 17→18 軸誤差計測、実施・未実施の検証、外部素材の出典と改変、Colab 終了確認、および全成果物の保存先・サイズ・SHA-256 一覧を残す。
 - ユーザー方針や確定事項は [project-memory.md](../project-memory.md) と [render-inputs.md](render-inputs.md) にも反映する。

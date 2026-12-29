@@ -82,6 +82,8 @@ tools/previs_onecut/assets/tripo/wave*/*.glb
 !tools/previs_onecut/assets/tripo/wave*/*_inplace.glb
 tools/previs_onecut/assets/tripo_blender/
 tools/previs_onecut/assets/tripo_v2/
+# Scene 5 の FBX 原本と付属テクスチャ。復元先は Colab と同じ interior / launch 構成。
+/tools/previs_onecut/assets/apollo/
 tools/previs_onecut/assets/s02_mammoth/char_mammoth_s02_anatomical.glb
 docs/opening-previs/tripo-refs/wave*_ready/
 .previs_colab_dist/

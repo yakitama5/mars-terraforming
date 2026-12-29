@@ -1,6 +1,6 @@
 # Dear Mars OP Scene 3 の制作・再開ガイド
 
-Scene 3 は採用済み。以下は制作と引き継ぎの記録。現在進行中の制作は [OP の進捗](TASKS.md) を参照。
+> **旧絵コンテ v4 の Scene 3。** 以下は当時の採用と引き継ぎの記録。開始文、Colab のコマンド、検品の依頼先も当時のもの。V7 の第3章は[夕景と雲](../../tools/previs_onecut/retake_v7/skies/README.md)、[月光と海](../../tools/previs_onecut/retake_v7/ocean/README.md)、[OP の進捗](TASKS.md)を参照。
 
 [採用 v2 の検証記録](v4-qa/s03_hunt_moon_sea/review.md) では、更新後の尺14秒・336コマと前後接続を確認できる。
 
@@ -84,6 +84,6 @@ claude -p --model claude-opus-5-5 \
 
 ## 進捗と検証の記録先
 
-- **[TASKS.md の Scene 3](TASKS.md)** に状態、着手時のコミット、直近の結果、詰まっている点、次に行う作業を記録する。作業の区切りごとに更新し、検証記録ができたらリンクする。
+- 当時は [TASKS.md](TASKS.md) に状態、着手時のコミット、直近の結果、詰まっている点、次に行う作業を記録する運用だった。採用された336コマは [Scene 3 の検証記録](v4-qa/s03_hunt_moon_sea/review.md)からたどる。
 - **`docs/opening-previs/v4-qa/s03_hunt_moon_sea/review.md`** に採用コミット、自己レビューと Opus の結果、前後の接続確認、実施・未実施の検証、外部素材の出典と改変、Colab の終了確認を残す。
 - 同じ検証記録で、各成果物のファイル名、保存先へのリンク、必要な場合はローカルパス、SHA-256 を一覧にする。比較ボードと接続用 PNG は Scene 3 の検品ディレクトリに収録する。大きい動画やモデルは Drive の保存先または取得元がここから分かるようにする。

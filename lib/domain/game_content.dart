@@ -5,10 +5,8 @@ import 'research_catalog.dart';
 export 'research_catalog.dart';
 export 'agency_state.dart';
 
-/// Tuning data for the first playable prototype. Money is in dollars,
-/// durations are real seconds, and operating rates are dollars per real minute.
-/// Starter jobs remain short for compatibility; city investment and research
-/// branch over several real days. This does not model the finished 4–6 week game.
+/// In the real-time prototype, money is in dollars, task durations are in
+/// seconds and facility upkeep is in dollars per minute.
 class FacilityDefinition {
   const FacilityDefinition(this.id, this.name, this.upkeepPerMinute);
   final String id;

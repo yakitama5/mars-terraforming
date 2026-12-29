@@ -401,7 +401,7 @@ class GameEngine {
       }
     }
     state.developmentEnabled[id] = enabled;
-    // Suspending an installation releases its research team explicitly.
+    // Clear the legacy staffing field when an installation stops.
     if (!enabled) state.developmentResearchers[id] = 0;
     _record(
       '${GameContent.technology(state.developmentTechnologyId(id)).unlockName}を${enabled ? '稼働' : '休止'}',
@@ -1068,8 +1068,8 @@ class GameEngine {
 
   void _suspendForBudget() {
     if (state.moneyUnits > 0 || state.netPerMinute >= 0) return;
-    // Pause the newly operated assets first. Ownership and construction stay,
-    // but personnel and ongoing costs are released without reselling assets.
+    // Pause recent developments first to cut upkeep. Ownership and
+    // construction progress are preserved.
     for (final id in state.developments.toList().reversed) {
       if (state.netPerMinute >= 0) break;
       if (state.developmentEnabled[id] == true) {

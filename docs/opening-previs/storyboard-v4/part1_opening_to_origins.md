@@ -1,5 +1,7 @@
 # Dear Mars OP v4 — Part 1「星空から人類の起源へ」
 
+[旧絵コンテ v4](README.md) の01〜10。[絵コンテ v5](../storyboard-v5/README.md) に引き継いだ構図と、[V7 の第1〜2章](../scenes/README.md) の上映時刻を区別する。
+
 星空から始まり、AURORAを追って火星の全景へ引く。タイトルが消えたあと、カメラが引き続けるなかで火星が発火し、縮みながら太陽へ変わる。地球の青空から谷へ降下し、マンモスの脚の下をくぐる。背後へ回り込み、狩人3人が駆け抜ける勢いを低いワイドの追跡へつなぐ。全10コマは1台のカメラで進む連続ショットのキーポーズ。原本はFigmaのオープニング節 `1:46`。 [DearMars 原本](https://www.figma.com/design/0vWrMkGgHBny1U76P0b2J2/DearMars?node-id=1-46)
 
 [Part 1 全10コマの一覧（5×2、3200×804）](part1_storyboard_10frames.jpg)

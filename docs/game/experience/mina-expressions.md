@@ -32,7 +32,7 @@ Apple 向けの CocoaPods では [セットアップの実行場所](../../../to
 CI で初回だけ `ios/Pods` に `pubspec.yaml` が見つからず失敗したため。プラグインを更新したら、この補正の要否を空のキャッシュで確認する。
 
 初回は `mise install` と `mise exec -- flutter pub get --enforce-lockfile` で開発環境を準備する。
-`flutter run -t lib/mina_preview.dart` でセーブに触れない[確認画面](../../../lib/mina_preview.dart)を起動できる。
+`mise exec -- flutter run -t lib/mina_preview.dart` でセーブに触れない [確認画面](../../../lib/mina_preview.dart) を起動できる。
 5表情、呼吸と髪の揺れ、自動・手動の瞬き、発話、手動の開口、背景の明暗を切り替えられる。
 「原画」が出ている間は PNG 表示。アニメーションを減らす端末設定も尊重する。
 
@@ -177,13 +177,13 @@ ffmpeg_bin=$(build/mina_env/bin/python -c 'import imageio_ffmpeg as ff; print(ff
 - [実ファイルでの統合試験](../../../integration_test/mina_live_portrait_test.dart) では表情割り込み時のコントローラ維持、入力値、手動瞬き、開口、発話、非表示・再表示、動きの抑制・再開を確認した。iOS では既存の丸型アイコンの統合試験も通過した。
 
 ```sh
-flutter devices
-MARS_SCREENSHOT_DIR=build/mina_visual_check flutter drive --debug \
+mise exec -- flutter devices
+MARS_SCREENSHOT_DIR=build/mina_visual_check mise exec -- flutter drive --debug \
   --driver=test_driver/integration_test.dart \
   --target=integration_test/mina_live_portrait_test.dart -d "$DEVICE_ID"
 ```
 
-`DEVICE_ID` に `flutter devices` の対象 ID を指定する。Android の計測は `--profile` に変更する。Web release 後は検証用プラグインの再登録が必要なので上のコマンドで pub get を省略しない。
+`DEVICE_ID` に `mise exec -- flutter devices` の対象 ID を指定する。Android の計測では `--debug` を `--profile` に変更する。Web release 後は検証用プラグインを再登録するため、上のコマンドで pub get を省略しない。
 各場面で2秒待ち、撮影用に描画先を切り替える前に、8秒ずつ Flutter の FrameTiming を収集した。
 各欄の数字は次の順で、呼吸と自動瞬きは3場面とも有効。
 

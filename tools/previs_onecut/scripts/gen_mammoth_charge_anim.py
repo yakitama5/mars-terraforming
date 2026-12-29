@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Generate a dynamic OP-grade charging-gallop animation clip (.glb) for
-tools/previs_onecut/assets/tripo/wave1/char_mammoth_rigged.glb.
+旧 Wave 1 の char_mammoth_rigged.glb 専用の突進クリップを作る。
+現行のマンモスの取得先は ../README.md を参照。
 
 v2 fixes:
 - Eliminates tusk rubber-bending caused by Tripo auto-weight bleed from

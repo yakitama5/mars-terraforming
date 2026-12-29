@@ -1,5 +1,7 @@
 # 書斎の海面と前景
 
+[V7 の現像順](../README.md#基本の編集から上映まで) ／ [書斎の演技と材質](../workshop/README.md) ／ [最初の海面差分 silver01](README.md)
+
 ## 採用版 Cloth02
 
 第4章の[採用原画](../workshop/cloth/README.md)には、現像後に `ocean/cloth.py` の差分を一度だけ加える。区間は G1278〜1628、入力は1280×720、uint8 BGR。範囲外は入力をそのまま返す。

@@ -207,8 +207,8 @@ void main() {
     var game = ready();
     game.enqueueDistrict('earth_delta', 4, 'campus');
     game.advanceBy(const Duration(minutes: 9));
-    // An already-paid v6 research retains its own timer and committed staff;
-    // only new research uses the shared RP bank without an extra timer.
+    // A paid v6 project keeps its timer. The old staff count is retained
+    // for save compatibility. New research spends RP and unlocks immediately.
     final snapshot = game.state.toJson()..['contentVersion'] = 'district-6';
     (snapshot['plans'] as List).add({
       'id': 'legacy-paid-research',
