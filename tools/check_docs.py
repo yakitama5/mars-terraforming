@@ -18,7 +18,7 @@ ASSETS = Path("tools/previs_onecut/assets")
 # 試写・検品メディアは制作機の復元物。公開 CI に音声・動画や Drive の認証を求めない。
 LOCAL_DIRECTORIES = {
     "v2_gallery_models", "v4_retake_assets", "v5_retake_assets",
-    "v6_retake_assets", "v7_retake_assets", "tripo_blender", "tripo_v2",
+    "v6_retake_assets", "v7_retake_assets", "v8_retake_assets", "tripo_blender", "tripo_v2",
 }
 LINK = re.compile(r'(?:\]\(|^ {0,3}\[[^]]+\]:\s+)(?:<([^>]+)>|((?:[^\s()<>]|\([^()]*\))+))')
 LINE_RANGE = re.compile(r"L(\d+)(?:-L(\d+))?")

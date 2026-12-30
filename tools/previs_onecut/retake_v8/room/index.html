@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; img-src 'self' file: data:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file:; connect-src 'none'">
+  <title>Dear Mars　V8 監督試写室</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="stills/mark.png">
+  <script defer src="show.js"></script>
+  <script defer src="player.js"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16" stroke-width="3.5"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12 19 19Z"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M19 5v14M5 5 15 12 5 19Z"/></symbol>
+  <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 8q3 4 0 8M19 5q6 7 0 14"/></symbol>
+  <symbol id="quiet" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 9l6 6M16 15l6-6"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h6M15 4h6v5M21 15v5h-6M9 20H3v-5"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12M6.5 10l5.5 5.5 5.5-5.5M4 16v4h16v-4"/></symbol>
+</svg>
+<header>
+  <div class="brand"><img src="stills/mark.png" width="38" height="38" alt="">Dear Mars</div>
+  <span class="edition">OP 監督試写室 <b>V8</b></span>
+  <nav><a href="#contact">比較写真</a><a href="#sound">音と動き</a><a href="#copies">保存</a></nav>
+</header>
+<main>
+  <section id="screening" aria-label="上映">
+    <div class="bar">
+      <div id="modes" role="group" aria-label="上映する版"></div>
+      <span id="format" class="digits"></span>
+    </div>
+    <div class="theater">
+      <div>
+        <div class="viewer" id="viewer">
+          <video id="movie" playsinline preload="metadata" controls poster="stills/poster.jpg" src="Dear_Mars_720p30_mb_v8_sfx.mp4">このファイルを再生できません。</video>
+          <button id="start" aria-label="本編を再生"><svg><use href="#play"/></svg></button>
+          <p id="error" role="alert" hidden></p>
+        </div>
+        <div class="panel" aria-label="再生操作">
+          <div class="scrub">
+            <input id="seek" type="range" min="1" max="3184" value="1" step="1" aria-label="通しコマ番号">
+            <div id="ticks"></div>
+          </div>
+          <div class="transport">
+            <button id="toggle" aria-label="再生" title="再生・一時停止（K）"><svg><use href="#play"/></svg></button>
+            <button id="prev" aria-label="1コマ戻る" title="1コマ戻る（←）"><svg><use href="#left"/></svg></button>
+            <button id="next" aria-label="1コマ進む" title="1コマ進む（→）"><svg><use href="#right"/></svg></button>
+            <span class="digits" id="code">00:00:00</span>
+            <span class="digits" id="duration"></span>
+            <span class="digits" id="frame">G0001</span>
+            <span class="spacer"></span>
+            <button id="mute" aria-label="消音" title="消音・解除（M）"><svg><use href="#speaker"/></svg></button>
+            <input id="volume" type="range" step=".01" min="0" max="1" value="1" aria-label="音量">
+            <select aria-label="再生速度" id="speed">
+              <option value=".25">0.25×</option><option value=".5">0.5×</option>
+              <option value="1" selected>1×</option><option value="1.5">1.5×</option>
+            </select>
+            <button id="full" aria-label="全画面" title="全画面（F）"><svg><use href="#expand"/></svg></button>
+          </div>
+        </div>
+        <div class="status"><span id="caption"></span><span class="keys"><kbd>K</kbd> 再生　<kbd>←</kbd><kbd>→</kbd> コマ送り</span></div>
+      </div>
+      <aside>
+        <div class="chap-head"><h1>チャプター</h1><span class="digits">01 — 07</span></div>
+        <div id="chapters" aria-label="チャプター移動"></div>
+      </aside>
+    </div>
+    <div class="cue-row"><h2>見どころ</h2><div id="cues"></div></div>
+    <p id="notice" role="status"></p>
+  </section>
+  <section class="block" id="contact">
+    <div class="heading"><h2>比較写真</h2><p>つまみを左右に動かすと、同じ動作の新旧を見比べられます。</p></div>
+    <div class="desk">
+      <div class="box">
+        <div id="wipe">
+          <img id="new" alt="V8 本編の1コマ"><img id="old" alt="V7 本編の1コマ">
+          <div id="border"><span>‹ ›</span></div>
+          <span class="badge before">V7</span><span class="badge after">V8</span>
+          <input id="split" type="range" min="0" max="100" value="50" aria-label="新旧の境界">
+        </div>
+        <div class="originals"><a id="before" target="_blank" rel="noopener"></a><a id="after" target="_blank" rel="noopener"></a></div>
+      </div>
+      <div class="notes">
+        <label for="still">場面を選ぶ</label><select id="still"></select>
+        <p id="stillText"></p><div id="angles" role="group" aria-label="同じ場面の前後"></div>
+        <button class="outline" id="locate">本編のこのコマへ ↑</button>
+      </div>
+    </div>
+  </section>
+  <section class="block" id="sound">
+    <div class="heading"><h2>音と動き</h2><p>音声は 48 kHz ステレオ。時刻は分・秒・コマ、G は1からの通し番号です。</p></div>
+    <div id="soundCues"></div>
+    <a href="waveform.png" target="_blank" rel="noopener"><img id="waveform" src="waveform.png" loading="lazy" alt="V7とV8のカウントダウン、点火、煙の遮蔽と噴射音、旗の接地と押し込みを示す波形。別画面で開く"></a>
+  </section>
+  <section class="block" id="copies">
+    <div class="heading"><h2>保存用ファイル</h2><p>本人用・非共有</p></div>
+    <div id="downloads"></div>
+  </section>
+</main>
+<footer><span>Dear Mars　/　V8</span><a href="README.txt">試写の手引き</a><a href="credits.txt">音源クレジット</a><a href="SHA256SUMS.txt">照合値</a><a href="#screening">上映へ ↑</a></footer>
+</body>
+</html>

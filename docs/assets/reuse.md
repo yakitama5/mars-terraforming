@@ -8,6 +8,7 @@
 
 | 作業 | 入口 | どこまで戻れるか |
 | --- | --- | --- |
+| V8 を見る・比較する | [試写と復元](../opening-previs/render-inputs.md#v8-試写版の復元) | 個人用 Drive の `OP制作/V8` から試写 ZIP を展開する。V7 の音声入り本編と同じ動作での左右比較を収録。 |
 | V7 を見る・比較する | [試写と復元](../opening-previs/render-inputs.md#v7-試写版の復元) | 個人用 Drive の `OP制作/V7` から試写 ZIP を展開する。本編、無音版、V6との左右比較、抜粋、クレジットがある。 |
 | 音を直す・動画を書き出す | [管制と効果音](../../tools/previs_onecut/retake_v7/sound/README.md) ／ [出力の SHA-256](../opening-previs/render-outputs-v7.sha256) | 復元 ZIP 内の原音と編集記録を使う。映像の再圧縮には原画 ZIP の現像済み PNG 3,200枚も必要。 |
 | カットを作り直す | [7章の時刻と採用テイク](../opening-previs/scenes/README.md) → [撮影コード](../../tools/previs_onecut/README.md) → [入力の復元](../opening-previs/render-inputs.md#素材を復元するときの参照先) | 3D の変更にはモデル、材質と撮影時の中間素材が必要。旧版の制作機にある原画・シミュレーションも確認する。 |
@@ -15,7 +16,7 @@
 | ゲーム用の Tripo モデルを作る | [専用の制作記録と手順](game/README.md) | 制作 ID を起点に参照画像と原本、編集版、軽量版をたどる。 |
 | タイトル・ゲーム画面を作る | [タイトル素材](../game/title/README.md) ／ [導入と人物の素材](../game/experience/generated-story-assets.md) ／ [画面の記録](../screenshots/README.md) | タイトル用 GLB、実装用画像、検証用の映像を区別する。 |
 
-**版の選び方**　撮影用の素材は [OP の台帳](op/models.md)、アプリに組み込む素材は [ゲームの台帳](game/models.md)で配置先と SHA-256 を確認する。V7 の照合や再出力には `OP制作/V7` 内の固定版を使う。制作時のコード・台帳は [8d57212](https://github.com/yakitama5/mars-terraforming/tree/8d57212a6189329162881cc12f9d76a03154f9de) でも参照できる。別の版を上書きせず、照合値の違うファイルは由来を確認する。
+**版の選び方**　撮影用の素材は [OP の台帳](op/models.md)、アプリに組み込む素材は [ゲームの台帳](game/models.md)で配置先と SHA-256 を確認する。V8 の照合には復元 ZIP の `models/` にある撮影時の OP 用台帳を使う。V7 の照合や再出力には `OP制作/V7` 内の固定版を使う。制作時のコード・台帳は [8d57212](https://github.com/yakitama5/mars-terraforming/tree/8d57212a6189329162881cc12f9d76a03154f9de) でも参照できる。別の版を上書きせず、照合値の違うファイルは由来を確認する。
 
 ## ファイルから逆引きする
 
@@ -26,7 +27,7 @@
 
 ## 章別の素材と加工
 
-この表は再利用の候補をまとめたもの。上映中に使ったカットは [V7 の制作記録](../../tools/previs_onecut/retake_v7/README.md) を優先する。`p1_`〜`p4_` はモデルの制作グループ、01〜31 は絵コンテのコマ、G は本編の通し番号。
+この表は再利用の候補をまとめたもの。上映中に使ったカットは [V8 の制作記録](../../tools/previs_onecut/retake_v8/README.md) を優先する。`p1_`〜`p4_` はモデルの制作グループ、01〜31 は絵コンテのコマ、G は本編の通し番号。
 
 | 章 | 原資料とモデル | 映像での加工・確認 |
 | --- | --- | --- |
@@ -51,6 +52,6 @@
 
 ## 再利用時に一緒に確認するもの
 
-- **音声**　[Gemini TTS の収録条件](../../tools/previs_onecut/retake_v7/sound/take.json)と復元 ZIP の `sound/charon.wav` を使う。効果音は [原録音と出典](../../tools/previs_onecut/retake_v5/audio/sfx_cache/sfx_manifest.json) → [V6 の配置](../../tools/previs_onecut/retake_v6/rescore/cues.md) → [V7 の編集](../../tools/previs_onecut/retake_v7/sound/mix.py) の順で確認する。V7 は CC0 の録音23種を198か所に配置し、BGM は含まない。
+- **音声**　[Gemini TTS の収録条件](../../tools/previs_onecut/retake_v7/sound/take.json)と復元 ZIP の `sound/charon.wav` を使う。効果音は [原録音と出典](../../tools/previs_onecut/retake_v5/audio/sfx_cache/sfx_manifest.json) → [V6 の配置](../../tools/previs_onecut/retake_v6/rescore/cues.md) → [V7 の編集](../../tools/previs_onecut/retake_v7/sound/mix.py) → [V8 の配置と同期](../../tools/previs_onecut/retake_v8/sound/README.md)の順で確認する。両版とも CC0 の録音23種を198か所に配置し、BGM は含まない。
 - **出典**　[タイトルの3D素材](../game/title/title-spacecraft-assets.md)、[OP 素材の取得元と利用条件](../opening-previs/render-inputs.md)、[旧絵コンテと検品](../opening-previs/v4-qa/README.md)を確認する。動作を研究した映像と、上映に組み込んだ素材を区別する。
 - **保管**　Git には制作コード・資料・登録済みの軽量素材、本人用の非共有 Drive には大型原本・試写・復元一式を置く。新しい素材は[登録と照合](README.md#台帳の更新)を行い、[確認状況](TASKS.md)に記録する。

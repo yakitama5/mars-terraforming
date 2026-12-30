@@ -2,16 +2,51 @@
 
 [OP 資料トップ](README.md) ／ [制作素材の保管先](../assets/README.md) ／ [章別の再利用ガイド](../assets/reuse.md)
 
-現行の試写版は [V7 の7章](scenes/README.md)。[絵コンテ v5](storyboard-v5/README.md)、制作コード、[OP 用モデル一覧](../assets/op/models.md)、軽量なモデルと動作、テクスチャ、雲の VDB、検品記録を Git に残す。原画・録音・大容量モデルは[本人用 Drive の保管先](../assets/README.md)から必要な分を取得する。
+現行の試写版は [V8 の7章](scenes/README.md)。[絵コンテ v5](storyboard-v5/README.md)、制作コード、[OP 用モデル一覧](../assets/op/models.md)、軽量なモデルと動作、テクスチャ、雲の VDB、検品記録を Git に残す。原画・録音・大容量モデルは[本人用 Drive の保管先](../assets/README.md)から必要な分を取得する。
 
 ## 撮影素材の準備と検査
 
 1. [各章の入力](#素材を復元するときの参照先)から使う素材と版を特定し、[OP 用台帳](../assets/op/models.yaml)の `path` で配置先を確認する。
 2. `tools/previs_onecut/assets/` には Git 管理の素材もある。未復元のファイルだけを追加し、配置後に対象の SHA-256 を照合する。既存のファイルと照合値が異なる場合は両方の版を保全する。
-3. 同じ GPU を使う撮影ではロックファイルを共有する。[V6・V7 の排他処理](../../tools/previs_onecut/retake_v6/serial.py)は `tools/previs_onecut/assets/` 配下の `v5_retake_assets/cycles.lock` を先に開き、続いて `v6_retake_assets/cycles.lock` を使う。複製したロックファイルでは同時使用を防げない。
+3. 同じ GPU を使う撮影ではロックファイルを共有する。[V6〜V8 の排他処理](../../tools/previs_onecut/retake_v6/serial.py)は `tools/previs_onecut/assets/` 配下の `v5_retake_assets/cycles.lock` を先に開き、続いて `v6_retake_assets/cycles.lock` を使う。複製したロックファイルでは同時使用を防げない。
 4. 素材を追加したら[台帳の更新](../assets/README.md#台帳の更新)に従い、出典、取得 ID、配置先を記録する。タイトルやゲーム内で使うモデルは[ゲーム用台帳](../assets/game/README.md)で扱う。
 
 リポジトリのルートで[検査](../../tools/check.sh)を実行する。OP だけの変更は `bash tools/check.sh op`、ゲームや共通設定にも変更がある場合は `bash tools/check.sh` を使う。制作機では `python3 -B tools/check_docs.py --local` で Git 管理外の試写・検品メディアも照合できる。
+
+## v8 試写版の復元
+
+制作機では [V8 の試写室](../../tools/previs_onecut/assets/v8_retake_assets/master/index.html) を開く。`master` には試写 ZIP を展開したものと同じ一式を置き、試写・復元・原画の ZIP は `master` の一つ上にまとめる。別の環境では、本人用の非共有 Drive「Dear Mars / OP制作 / V8」から目的に応じて次のファイルを取得する。元の V7 は別フォルダに残す。
+
+| 目的 | 取得するファイル | 内容 |
+| --- | --- | --- |
+| 見どころを確認する | `Dear_Mars_v8_changes.jpg`、`V8_guide.txt` | 新旧の同じ瞬間、管制と煙の動き、章別の確認位置 |
+| 音付きで通す | `Dear_Mars_v8_preview.mp4` | 720p、7章の頭出し、本編と同じ音声 |
+| 高画質で確認する | `Dear_Mars_720p30_mb_v8_sfx.mp4` | 1280 × 720、30 fps、3,184コマ、48 kHz ステレオ |
+| 新旧を比較する | `Dear_Mars_v8_review.zip` | 全体を展開して `index.html` を開く。V7とV8の本編、軽量版、無音版、左右比較、抜粋4本、原寸60組、試聴6場面、波形、クレジット |
+| 音を直す、時計や検品結果を照合する | `Dear_Mars_v8_recovery.zip` | 原音と編集済みの効果音、声、ミックス、AAC、原画の出典、撮影票、復号記録、比較表、検品結果。照合は同梱の `restore.py` |
+| 音付き本編を再出力する | 復元資料と `Dear_Mars_v8_originals.zip` | 上映用の現像済み PNG 3,184枚。3D からの再撮影は[担当別の入力と手順](../../tools/previs_onecut/retake_v8/README.md)を参照 |
+
+個人用フォルダの `V8_SHA256SUMS.txt` は、上の7件と撮影時の OP 用 `models.md`、`models.yaml`、`tripo_blender.sha256` の計10件を照合する。[Git の照合表](render-outputs-v8.sha256)も同じ内容。復元 ZIP の `models/` には同じ台帳を収録した。V7 の照合には[当時の統合台帳](#v7-試写版の復元)を使う。
+
+全10件と照合表を取得した場合は1行目を実行する。続いて、3種類の ZIP を同じ場所に展開し、照合と再出力を行う。照合は Python 3 の標準ライブラリで動く。再出力には ffmpeg と ffprobe が必要。既存のファイルは上書きしない。
+
+```sh
+shasum -a 256 -c V8_SHA256SUMS.txt
+python3 Dear_Mars_v8_recovery/restore.py \
+  --originals Dear_Mars_v8_originals \
+  --film Dear_Mars_v8_review/Dear_Mars_720p30_mb_v8_sfx.mp4
+python3 Dear_Mars_v8_recovery/restore.py \
+  --originals Dear_Mars_v8_originals --encode Dear_Mars_v8_rebuilt.mp4
+```
+
+[試写室の検査](../../tools/previs_onecut/retake_v8/review/checkroom.py)には、展開した試写室のフォルダと、案内にある試写室内の照合表の SHA-256 を渡す。写真と比較時刻、保存用ファイル、HTML の参照先も確認する。
+
+制作機で照合する例。リポジトリのルートから実行し、別の端末では `master` のパスを ZIP の展開先 `Dear_Mars_v8_review` に置き換える。末尾の照合値は試写室内の `SHA256SUMS.txt` に対するもの。
+
+```sh
+python3 -B tools/previs_onecut/retake_v8/review/checkroom.py \
+  tools/previs_onecut/assets/v8_retake_assets/master d5016f44ca0976ef99ea5efb5decfd4ab65ab9fdaf43ffb55a5c5041131d56b5
+```
 
 ## v7 試写版の復元
 
@@ -203,7 +238,7 @@ Scene 5 用の女性・男性・F-1 4K GLB は、検索で旧個体を列挙で�
 
 ## 動画とモデルの保管先
 
-この表は絵コンテ v4 の制作時に保存した個別映像とモデル。現行版は[V7 試写版の復元](#v7-試写版の復元)を参照する。
+この表は絵コンテ v4 の制作時に保存した個別映像とモデル。現行版は[V8 試写版の復元](#v8-試写版の復元)を参照する。
 
 | 内容 | 保管状況と用途 |
 | --- | --- |

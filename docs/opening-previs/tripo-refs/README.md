@@ -6,7 +6,7 @@
 
 | 目的 | 最初に見る資料 | 確かめること |
 | --- | --- | --- |
-| 絵コンテから候補を探す | [絵コンテ v5 の31コマ](../storyboard-v5/contact_sheet_31frames.jpg) → [制作表](../../../tools/previs_onecut/assets/manifests/dearmars_assets_master.csv) | `storyboard_refs` は制作計画のコマ番号。V7 の通し番号は[上映時刻表](../scenes/README.md)で調べる。 |
+| 絵コンテから候補を探す | [絵コンテ v5 の31コマ](../storyboard-v5/contact_sheet_31frames.jpg) → [制作表](../../../tools/previs_onecut/assets/manifests/dearmars_assets_master.csv) | `storyboard_refs` は制作計画のコマ番号。V8 の通し番号は[上映時刻表](../scenes/README.md)で調べる。 |
 | 画像と形を見比べる | [v2 ギャラリー](v2/review_gallery.html) | Git を取得した端末で HTML を開く。生成済みと流用を絞り込み、カードから該当ファイルへ進む。メモは閲覧ブラウザ内だけに保存される。 |
 | 生成したモデルを取り出す | [画像対応表](references.tsv) → [生成記録](../../../tools/previs_onecut/assets/manifests/tripo_state.json) | 生成時の画像、各処理の ID と `output_path`、Drive ID、SHA-256 を照合する。 |
 | 他のモデルを流用する | [流用先と制約](v2/reuse.tsv) | 書棚は本の並び、胸部装備はカメラ部分のみ。近似の範囲を確認する。 |
