@@ -7,6 +7,10 @@ v4 の 18〜26（発射台・船内・F-1・ロケットロード・段分離・
 >
 > [通し映像 V8](../scenes/README.md) では、設計図からカウントを開始し、22 の真下からの炎に代わって斜め下から煙だけで画面を覆う。23〜25 は影のない砂の接写から旗を刺して引く。[演出の変更](../decisions.md#通し映像-v8-の制作指示) ／ [管制と効果音](../../../tools/previs_onecut/retake_v8/sound/README.md)
 
+## 第3章の追加絵コンテ
+
+2026-12-30、12 の満月と13 の海の間に [航海と天体観測のA案](voyage/README.md) を挟む構成を[採用](../decisions.md#第3章に航海と天体観測を追加)。[HTML の絵コンテ](voyage/index.html) に追加8カットと比較用のB案を収録。下記の31コマと一覧シートは従来の番号を保つ。
+
 ## 一覧シート
 
 - 全31コマ: [contact_sheet_31frames.jpg](contact_sheet_31frames.jpg)
