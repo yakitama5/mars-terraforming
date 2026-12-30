@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../application/turn/turn_hud_preferences_controller.dart';
 import '../../domain/game_content.dart';
 import '../../domain/turn/turn_resolver.dart';
-import 'turn_coach_tutorial.dart' show TurnCoachKeys;
 import 'turn_format.dart';
 import 'turn_hud_slots.dart';
 import 'turn_hud_theme.dart';
@@ -20,12 +18,11 @@ class TurnPopoutPanel extends StatelessWidget {
     required this.forecast,
     required this.selectedPlot,
     required this.enabled,
-    required this.preferences,
     required this.onPlan,
-    required this.onRestart,
     required this.onClose,
     this.header,
     this.footer,
+    this.blurred = true,
   });
   final TurnHudPopout popout;
   final TurnGameState state;
@@ -35,11 +32,8 @@ class TurnPopoutPanel extends StatelessWidget {
 
   /// False while saving and after the last turn.
   final bool enabled;
-  final TurnHudPreferencesController preferences;
   final ValueChanged<TurnPlan> onPlan;
 
-  /// Asks for confirmation before replacing the world; null while saving.
-  final VoidCallback? onRestart;
   final VoidCallback onClose;
 
   /// Luna's guide, where the screen has no room for her bubble. It scrolls with
@@ -49,225 +43,35 @@ class TurnPopoutPanel extends StatelessWidget {
   /// The plan summary, where the screen has no other room for it.
   final Widget? footer;
 
+  /// See [HudPanelFrame.blurred].
+  final bool blurred;
+
   @override
   Widget build(BuildContext context) {
     final (icon, title) = switch (popout) {
       TurnHudPopout.doctrine => (Icons.auto_awesome_outlined, 'ドクトリン'),
       TurnHudPopout.balance => (Icons.analytics_outlined, '収支と目標'),
-      TurnHudPopout.settings => (Icons.tune_outlined, '画面の設定'),
       _ => (Icons.apartment_outlined, '区画と建設'),
     };
-    return HudGlassSurface(
-      panel: true,
-      blurred: true,
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: hudMinTouch,
-              child: Row(
-                children: [
-                  const SizedBox(width: 12),
-                  Icon(icon, size: 18, color: hudAmberBright),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          title,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: hudTitanium,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  HudTouchTarget(
-                    key: const Key('turn-popout-close'),
-                    onTap: onClose,
-                    semanticLabel: '$titleを閉じる',
-                    child: const Icon(
-                      Icons.close,
-                      size: 20,
-                      color: hudTitaniumSub,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1, color: hudGlassBorder),
-            Flexible(
-              child: SingleChildScrollView(
-                key: ValueKey('turn-panel-${popout.name}'),
-                padding: const EdgeInsets.all(10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ?header,
-                    ...switch (popout) {
-                      TurnHudPopout.doctrine => _doctrine(),
-                      TurnHudPopout.balance => [..._balance(), _restart()],
-                      TurnHudPopout.settings => [..._settings(), _restart()],
-                      _ => _plot(),
-                    },
-                  ],
-                ),
-              ),
-            ),
-            if (footer case final footer?) ...[
-              const Divider(height: 1, color: hudGlassBorder),
-              footer,
-            ],
-          ],
-        ),
-      ),
+    return HudPanelFrame(
+      icon: icon,
+      title: title,
+      closeLabel: '$titleを閉じる',
+      closeKey: const Key('turn-popout-close'),
+      onClose: onClose,
+      scrollKey: ValueKey('turn-panel-${popout.name}'),
+      footer: footer,
+      blurred: blurred,
+      children: [
+        ?header,
+        ...switch (popout) {
+          TurnHudPopout.doctrine => _doctrine(),
+          TurnHudPopout.balance => _balance(),
+          _ => _plot(),
+        },
+      ],
     );
   }
-
-  Widget _restart() => Padding(
-    padding: const EdgeInsets.only(top: 20),
-    child: OutlinedButton.icon(
-      key: const Key('turn-restart'),
-      onPressed: onRestart,
-      icon: const Icon(Icons.restart_alt, size: 18),
-      label: const Text('はじめからやり直す'),
-    ),
-  );
-
-  List<Widget> _settings() => [
-    ..._choice('メニューの大きさ', [
-      for (final size in TurnHudSize.values)
-        (
-          'turn-hud-size-${size.name}',
-          size.label,
-          size == preferences.size,
-          () => preferences.setSize(size),
-        ),
-    ]),
-    const SizedBox(height: 12),
-    ..._choice('メニューの位置', [
-      for (final side in TurnHudSide.values)
-        (
-          'turn-hud-side-${side.name}',
-          side.label,
-          side == preferences.side,
-          () => preferences.setSide(side),
-        ),
-    ]),
-    const SizedBox(height: 8),
-    _toggle(
-      const Key('turn-hud-radial-toggle'),
-      '箱庭タップでメニューを開く',
-      'オフにすると、区画の詳細を開きます',
-      preferences.radialMenuEnabled,
-      preferences.setRadialMenuEnabled,
-    ),
-    _toggle(
-      TurnCoachKeys.settingsCoachToggle,
-      '操作ガイド（ルナ）を表示',
-      '左下ルナの吹き出しと強調表示で初回操作を案内します',
-      !preferences.coachTutorialDismissed,
-      (value) => preferences.setCoachTutorialDismissed(!value),
-    ),
-    _toggle(
-      const Key('turn-hud-future-toggle'),
-      '将来の拡張枠を表示（開発予定）',
-      null,
-      preferences.showFutureSlots,
-      preferences.setShowFutureSlots,
-    ),
-  ];
-
-  Widget _toggle(
-    Key key,
-    String title,
-    String? note,
-    bool value,
-    ValueChanged<bool> onChanged,
-  ) => HudTouchTarget(
-    key: key,
-    onTap: () => onChanged(!value),
-    toggled: value,
-    semanticLabel: [title, ?note].join('。'),
-    child: Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  color: note == null ? hudSteelMuted : hudTitanium,
-                ),
-              ),
-              if (note != null)
-                Text(
-                  note,
-                  style: const TextStyle(fontSize: 12, color: hudSteelMuted),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        // The whole row is the control; the switch only shows its state.
-        IgnorePointer(
-          child: ExcludeFocus(
-            child: Switch(value: value, onChanged: onChanged),
-          ),
-        ),
-      ],
-    ),
-  );
-
-  List<Widget> _choice(
-    String title,
-    List<(String, String, bool, VoidCallback)> options,
-  ) => [
-    Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-    const SizedBox(height: 6),
-    Row(
-      children: [
-        for (final (index, (name, label, selected, onTap))
-            in options.indexed) ...[
-          if (index > 0) const SizedBox(width: 6),
-          Expanded(
-            child: HudTouchTarget(
-              key: Key(name),
-              onTap: onTap,
-              selected: selected,
-              semanticLabel: '$title、$label',
-              child: HudCard(
-                selected: selected,
-                padding: const EdgeInsets.symmetric(vertical: 11),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (selected)
-                      const Icon(Icons.check, size: 16, color: hudAmberBright),
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(label),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ],
-    ),
-  ];
 
   List<Widget> _plot() {
     final city = state.city.definition;
@@ -590,59 +394,54 @@ class _OptionCard extends StatelessWidget {
         : hudTitanium;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: MergeSemantics(
-        child: Semantics(
-          button: true,
-          selected: selected,
-          enabled: onTap != null,
-          child: InkWell(
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
-              child: HudCard(
-                selected: selected,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 8,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(icon, size: 18, color: color),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: color,
-                            ),
+      // The texts below merge into this one node.
+      child: Semantics(
+        container: true,
+        button: true,
+        selected: selected,
+        enabled: onTap != null,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: HudCard(
+              selected: selected,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      HudSilentSemantics(
+                        child: Icon(icon, size: 18, color: color),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: color,
                           ),
                         ),
-                      ],
+                      ),
+                    ],
+                  ),
+                  if (effects.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Wrap(spacing: 4, runSpacing: 4, children: effects),
                     ),
-                    if (effects.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Wrap(
-                          spacing: 4,
-                          runSpacing: 4,
-                          children: effects,
-                        ),
+                  for (final line in lines)
+                    Text(
+                      line,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: hudSteelMuted,
                       ),
-                    for (final line in lines)
-                      Text(
-                        line,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: hudSteelMuted,
-                        ),
-                      ),
-                  ],
-                ),
+                    ),
+                ],
               ),
             ),
           ),

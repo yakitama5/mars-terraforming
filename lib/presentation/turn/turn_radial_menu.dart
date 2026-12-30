@@ -20,7 +20,9 @@ class TurnRadialMenu extends StatelessWidget {
     required this.plotIndex,
     required this.anchor,
     required this.preferences,
-    required this.topBarHeight,
+    required this.safePadding,
+    required this.topInset,
+    required this.oppositeInset,
     required this.bottomDockHeight,
     required this.enabled,
     required this.onPlan,
@@ -37,7 +39,10 @@ class TurnRadialMenu extends StatelessWidget {
   /// The tile's center in this widget's own coordinates.
   final Offset anchor;
   final TurnHudPreferences preferences;
-  final double topBarHeight, bottomDockHeight;
+
+  /// The room other HUD parts take, from the layout they share.
+  final EdgeInsets safePadding;
+  final double topInset, oppositeInset, bottomDockHeight;
   final bool enabled;
   final ValueChanged<TurnPlan> onPlan;
   final VoidCallback onDetail, onClose;
@@ -100,11 +105,12 @@ class TurnRadialMenu extends StatelessWidget {
         final layout = TurnRadialLayout.compute(
           anchor: anchor,
           viewport: viewport,
-          safePadding: MediaQuery.paddingOf(context),
+          safePadding: safePadding,
           metrics: metrics,
           side: preferences.side,
           actionCount: nodes.length,
-          topBarHeight: topBarHeight,
+          topInset: topInset,
+          oppositeInset: oppositeInset,
           bottomDockHeight: bottomDockHeight,
         );
         return HudEntrance(

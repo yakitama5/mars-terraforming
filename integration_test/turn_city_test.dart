@@ -10,6 +10,7 @@ import 'package:mars_terraforming/application/turn/turn_hud_preferences_controll
 import 'package:mars_terraforming/domain/turn/turn_resolver.dart';
 import 'package:mars_terraforming/infrastructure/file_save_store.dart';
 import 'package:mars_terraforming/infrastructure/turn/turn_hud_preferences_storage_native.dart';
+import 'package:mars_terraforming/presentation/mission_adviser.dart';
 import 'package:mars_terraforming/presentation/turn/turn_app.dart';
 import 'package:mars_terraforming/rendering/city_scene.dart';
 
@@ -174,7 +175,16 @@ void main() {
     addTearDown(() => hud.dispose());
     await shot('01-opening');
     await tap('turn-opening-finish');
+    // Luna guides from her one place, and the dial asks for the doctrine.
+    expect(key('turn-luna-coach-bubble'), findsOneWidget);
+    expect(find.byType(MinaAvatar), findsOneWidget);
+    expect(key('turn-confirm-attention-badge'), findsOneWidget);
     await shot('02-doctrine');
+    await tap('turn-popout-close');
+    await shot('20-coach');
+    await tap('turn-confirm');
+    expect(controller.state!.turn, 25);
+    expect(key('turn-panel-doctrine'), findsOneWidget);
 
     for (final (index, plan) in recordedRoute.indexed) {
       final turn = 25 + index;
@@ -210,17 +220,18 @@ void main() {
       ).projection!.nextState;
 
       if (turn == 25) {
-        // Real fonts only: all four balances fit without scrolling the bar,
-        // even while the widest warnings are shown.
-        final power = find.descendant(
-          of: key('turn-status-scroll'),
-          matching: find.textContaining('電力'),
-        );
+        // Real fonts only: every figure fits without scrolling the bar.
         expect(
-          tester.getRect(power).right,
+          tester.getRect(key('turn-chip-power')).right,
           lessThanOrEqualTo(tester.getRect(key('turn-status-scroll')).right),
         );
         await shot('03-planned');
+        await closePopout();
+        await tap('turn-chip-water');
+        expect(key('turn-status-detail'), findsOneWidget);
+        await shot('19-status-detail');
+        await tap('turn-chip-water');
+        expect(key('turn-status-detail'), findsNothing);
       }
       if (turn == 33) {
         await shot('05-planned-late');
@@ -234,6 +245,7 @@ void main() {
         await openPopout('settings');
         await tap('turn-hud-size-large');
         await tap('turn-hud-side-right');
+        expect(key('turn-hud-coach-toggle'), findsOneWidget);
         await shot('14-large-right');
         expect(
           tester.getCenter(key('turn-edge-rail')).dx,

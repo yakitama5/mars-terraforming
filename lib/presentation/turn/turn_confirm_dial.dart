@@ -27,7 +27,7 @@ class TurnConfirmAttention {
   final VoidCallback onTap;
 }
 
-/// The forecast button and the dial that ends the turn.
+/// The dial that ends the turn, or the way to the result after the last one.
 class TurnConfirmDock extends StatelessWidget {
   const TurnConfirmDock({
     super.key,
@@ -35,7 +35,6 @@ class TurnConfirmDock extends StatelessWidget {
     required this.issue,
     required this.enabled,
     required this.preferences,
-    required this.onForecast,
     required this.onConfirm,
     required this.onResult,
     this.attention,
@@ -47,7 +46,7 @@ class TurnConfirmDock extends StatelessWidget {
   /// False while saving and after the last turn.
   final bool enabled;
   final TurnHudPreferences preferences;
-  final VoidCallback onForecast, onConfirm, onResult;
+  final VoidCallback onConfirm, onResult;
   final TurnConfirmAttention? attention;
 
   /// Marks the place of the dial for guidance drawn above it.
@@ -55,7 +54,6 @@ class TurnConfirmDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final metrics = TurnHudMetrics.of(preferences.size);
     if (state.isEnded) {
       return FilledButton(
         key: const Key('turn-show-result'),
@@ -67,56 +65,19 @@ class TurnConfirmDock extends StatelessWidget {
         child: const FittedBox(child: Text('結果を見る')),
       );
     }
-    final children = [
-      Expanded(
-        child: SizedBox(
-          height: (metrics.dialSize * .8).clamp(hudMinTouch, 60),
-          child: HudGlassSurface(
-            child: OutlinedButton(
-              key: const Key('turn-forecast'),
-              onPressed: enabled ? onForecast : null,
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                side: BorderSide.none,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: const FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.query_stats_outlined, size: 18),
-                    SizedBox(width: 4),
-                    Text('予測'),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-      SizedBox(width: metrics.dialGap),
-      TurnConfirmDial(
-        turn: state.turn,
-        size: metrics.dialSize,
-        dialKey: dialKey,
-        attention: attention,
-        onPressed: !enabled
-            ? null
-            : attention != null
-            ? attention!.onTap
-            : issue == null
-            ? onConfirm
-            : null,
-      ),
-    ];
-    return Row(
-      children: preferences.side == TurnHudSide.left
-          ? children
-          : children.reversed.toList(),
+    final attention = this.attention;
+    return TurnConfirmDial(
+      turn: state.turn,
+      size: TurnHudMetrics.of(preferences.size).dialSize,
+      dialKey: dialKey,
+      attention: attention,
+      onPressed: !enabled
+          ? null
+          : attention != null
+          ? attention.onTap
+          : issue == null
+          ? onConfirm
+          : null,
     );
   }
 }
@@ -188,7 +149,9 @@ class TurnConfirmDial extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (attention != null) ...[
-                const Icon(Icons.priority_high_rounded, size: 22),
+                const HudSilentSemantics(
+                  child: Icon(Icons.priority_high_rounded, size: 22),
+                ),
                 Text(
                   attention.dialLabel,
                   style: const TextStyle(
@@ -198,7 +161,9 @@ class TurnConfirmDial extends StatelessWidget {
                   ),
                 ),
               ] else ...[
-                const Icon(Icons.play_arrow_rounded, size: 20),
+                const HudSilentSemantics(
+                  child: Icon(Icons.play_arrow_rounded, size: 20),
+                ),
                 Text(
                   '確定',
                   semanticsLabel: '$turnターン目を確定',
@@ -226,19 +191,20 @@ class TurnConfirmDial extends StatelessWidget {
           '${attention.semanticHint}。操作ガイドを開く',
       // The texts of the dial are excluded, so its action is repeated here.
       onTap: onPressed,
-      excludeSemantics: true,
-      child: Tooltip(
-        message: attention.tooltip,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            dial,
-            Positioned(
-              top: -2,
-              right: -2,
-              child: IgnorePointer(child: _AttentionBadge(attention.count)),
-            ),
-          ],
+      child: HudSilentSemantics(
+        child: Tooltip(
+          message: attention.tooltip,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              dial,
+              Positioned(
+                top: -2,
+                right: -2,
+                child: IgnorePointer(child: _AttentionBadge(attention.count)),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -329,10 +295,11 @@ class TurnPlanSummary extends StatelessWidget {
                 ),
                 child: roomy
                     ? const Text('取り消す')
-                    : const Icon(
-                        Icons.undo_rounded,
-                        size: 20,
-                        semanticLabel: '計画を取り消す',
+                    : Semantics(
+                        label: '計画を取り消す',
+                        child: const HudSilentSemantics(
+                          child: Icon(Icons.undo_rounded, size: 20),
+                        ),
                       ),
               ),
           ],
@@ -412,22 +379,23 @@ class TurnPlanSummary extends StatelessWidget {
       button: true,
       label: '$label。ドクトリンを開く',
       onTap: onIssue,
-      excludeSemantics: true,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          key: const Key('turn-plan-issue'),
-          onTap: onIssue,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minWidth: hudMinTouch,
-              minHeight: hudMinTouch,
-            ),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              widthFactor: 1,
-              heightFactor: 1,
-              child: lines,
+      child: HudSilentSemantics(
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            key: const Key('turn-plan-issue'),
+            onTap: onIssue,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth: hudMinTouch,
+                minHeight: hudMinTouch,
+              ),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                widthFactor: 1,
+                heightFactor: 1,
+                child: lines,
+              ),
             ),
           ),
         ),
@@ -460,10 +428,12 @@ class TurnCameraControls extends StatelessWidget {
             key: const Key('turn-camera-menu'),
             tooltip: '地図の視点を変える',
             padding: EdgeInsets.zero,
-            icon: const Icon(
-              Icons.my_location_outlined,
-              size: 20,
-              color: hudTitaniumSub,
+            icon: const HudSilentSemantics(
+              child: Icon(
+                Icons.my_location_outlined,
+                size: 20,
+                color: hudTitaniumSub,
+              ),
             ),
             onSelected: _use,
             itemBuilder: (_) => [

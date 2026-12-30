@@ -9,6 +9,7 @@ import '../../domain/game_content.dart';
 import '../../domain/turn/turn_resolver.dart';
 import '../../rendering/city_scene.dart';
 import '../mission_adviser.dart';
+import 'turn_bottom_left_slot.dart';
 import 'turn_city_scene_data.dart';
 import 'turn_coach_tutorial.dart';
 import 'turn_confirm_dial.dart';
@@ -20,6 +21,7 @@ import 'turn_hud_theme.dart';
 import 'turn_panels.dart';
 import 'turn_popout_panel.dart';
 import 'turn_radial_menu.dart';
+import 'turn_top_right_controls.dart';
 import 'turn_top_status_strip.dart';
 
 enum TurnHudModal { none, forecast, restart, lunaAdvisor }
@@ -47,6 +49,10 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
   int _selectedPlot = 12;
   TurnHudPopout _popout = TurnHudPopout.none;
   bool _showMap = false;
+
+  /// The two panels above every other part. At most one of them, a popout and
+  /// a tile menu is open at a time.
+  bool _statusExpanded = false, _settingsOpen = false;
   bool _viewingEndedCity = false;
   late bool _recoveryNotice = widget.controller.recovered;
   TurnHudModal _modal = TurnHudModal.none;
@@ -136,6 +142,8 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
   void _confirm(TurnGameState state) => _run(
     () => widget.controller.confirmTurn(expectedTurn: state.turn),
     onSaved: () {
+      // One may have been opened while the turn was being saved.
+      _closePanels();
       _modal = TurnHudModal.none;
       _popout = TurnHudPopout.none;
       _viewingEndedCity = false;
@@ -152,16 +160,40 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
       ? TurnHudPopout.none
       : TurnHudPopout.doctrine;
 
-  void _open(TurnHudPopout popout) => setState(() {
+  void _closePanels() {
+    _statusExpanded = false;
+    _settingsOpen = false;
     _radialPlot = null;
     _hint = null;
+  }
+
+  void _open(TurnHudPopout popout) => setState(() {
+    _closePanels();
     _popout = popout;
+  });
+
+  void _toggleStatus() => setState(() {
+    final expand = !_statusExpanded;
+    _closePanels();
+    _statusExpanded = expand;
+    if (expand) _popout = TurnHudPopout.none;
+  });
+
+  void _toggleSettings() => setState(() {
+    final open = !_settingsOpen;
+    _closePanels();
+    _settingsOpen = open;
+    if (open) _popout = TurnHudPopout.none;
+  });
+
+  void _toggleMap() => setState(() {
+    _closePanels();
+    _showMap = !_showMap;
   });
 
   void _openModal(TurnHudModal modal) => setState(() {
     _retry = null;
-    _radialPlot = null;
-    _hint = null;
+    _closePanels();
     _modal = modal;
   });
 
@@ -233,13 +265,16 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
       return;
     }
     setState(() {
-      _radialPlot = null;
-      _hint = null;
       if (!fits) _popout = TurnHudPopout.none;
-      _coachBubbleExpanded = true;
-      _coachTipsExpanded = false;
-      _coachPulseToken++;
+      _openCoach();
     });
+  }
+
+  void _openCoach() {
+    _closePanels();
+    _coachBubbleExpanded = true;
+    _coachTipsExpanded = false;
+    _coachPulseToken++;
   }
 
   /// The dial's exclamation mark explains what is missing and opens the place
@@ -254,11 +289,8 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
   }
 
   void _explain(TurnAttentionAction action) => setState(() {
-    _radialPlot = null;
-    _hint = null;
-    _coachBubbleExpanded = true;
+    _openCoach();
     _coachTipsExpanded = true;
-    _coachPulseToken++;
     switch (action.kind) {
       case TurnAttentionKind.unreadReport:
         break; // The report itself already covers the city.
@@ -285,18 +317,11 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
   }
 
   void _onSlot(HudNavSlotId id) {
-    if (id == HudNavSlotId.mapToggle) {
-      _closeRadial();
-      setState(() => _showMap = !_showMap);
-      return;
-    }
     final popout = switch (id) {
       HudNavSlotId.plot => TurnHudPopout.plot,
       HudNavSlotId.doctrine => TurnHudPopout.doctrine,
       HudNavSlotId.balance => TurnHudPopout.balance,
-      HudNavSlotId.settings => TurnHudPopout.settings,
-      // The map is no popout, and the reserved places have none yet.
-      HudNavSlotId.mapToggle ||
+      // The reserved places have none yet.
       HudNavSlotId.research ||
       HudNavSlotId.diplomacy ||
       HudNavSlotId.transport ||
@@ -316,8 +341,7 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
   ]) {
     setState(() {
       _selectedPlot = plot;
-      _radialPlot = null;
-      _hint = null;
+      _closePanels();
       if (_popout == TurnHudPopout.doctrine &&
           state.plan.doctrineId == DoctrineId.compactCore) {
         return; // The doctrine panel asks for exactly this choice.
@@ -359,6 +383,10 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
     }
     if (_modal != TurnHudModal.none) {
       if (!widget.controller.busy) _closeModal();
+    } else if (_settingsOpen) {
+      _toggleSettings();
+    } else if (_statusExpanded) {
+      _toggleStatus();
     } else if (_radialPlot != null || _hint != null) {
       _closeRadial();
     } else if (_popout != TurnHudPopout.none) {
@@ -387,6 +415,10 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
       _calculate(state);
       _keepKeyboard();
       final overlay = _overlay(state);
+      // The only source of insets for every part of the HUD.
+      final safePadding = TurnHudLayout.resolveSafePadding(
+        MediaQuery.of(context),
+      );
       return Scaffold(
         body: CallbackShortcuts(
           bindings: {
@@ -400,7 +432,7 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
               children: [
                 ExcludeFocus(
                   excluding: overlay != null,
-                  child: _city(state, covered: overlay != null),
+                  child: _city(state, safePadding, covered: overlay != null),
                 ),
                 if (overlay != null)
                   // The city below is neither reachable nor read aloud.
@@ -409,11 +441,9 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
                       fit: StackFit.expand,
                       children: [
                         const ModalBarrier(dismissible: false, color: hudScrim),
-                        SafeArea(
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: overlay,
-                          ),
+                        Padding(
+                          padding: safePadding + const EdgeInsets.all(12),
+                          child: overlay,
                         ),
                       ],
                     ),
@@ -429,19 +459,24 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
   TurnSaveNotice get _notice =>
       TurnSaveNotice(busy: widget.controller.busy, onRetry: _retry);
 
-  Widget _city(TurnGameState state, {required bool covered}) {
+  Widget _city(
+    TurnGameState state,
+    EdgeInsets safePadding, {
+    required bool covered,
+  }) {
     final preferences = widget.hudPreferences.preferences;
     final enabled = !widget.controller.busy && !state.isEnded;
     final viewport = MediaQuery.sizeOf(context);
     final popoutOpen = _popout != TurnHudPopout.none;
     final layout = TurnHudLayout(
       viewport: viewport,
-      padding: MediaQuery.paddingOf(context),
+      padding: safePadding,
       textScaler: MediaQuery.textScalerOf(context),
       size: preferences.size,
       side: preferences.side,
       popoutOpen: popoutOpen,
       futureSlots: preferences.showFutureSlots,
+      isEnded: state.isEnded,
     );
     _followTile(viewport);
     final guide = _guide(state);
@@ -451,25 +486,32 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
     TurnLunaCoachLayout coachLayout({required bool expanded}) =>
         TurnLunaCoachLayout(
           layout: layout,
-          padding: MediaQuery.paddingOf(context),
           popoutOpen: popoutOpen,
           radialOpen: _radialPlot != null,
           bubbleExpanded: expanded && bubbleAllowed,
           tipsExpanded: _coachTipsExpanded,
           choosingOnMap: guide.target == TurnCoachTarget.cityMapPlot,
-          keepClear: _showMap
-              ? TurnDoctrineMap.boardIn(state.city.definition, layout.free)
-              : null,
         );
     final coach = coachLayout(expanded: _coachBubbleExpanded);
     final inlineCoach =
         popoutOpen && _coachBubbleExpanded && coach.bubbleRect == null;
+    final coachOpen = coach.bubbleRect != null || inlineCoach;
     final firstTurn = state.turn == state.scenario.firstTurn;
+    final canResume = firstTurn && widget.hudPreferences.coachTutorialDismissed;
+    // Luna guides while there is something to do or her bubble is open. The
+    // rest of the time, a tap opens her report and advice.
+    final guiding =
+        _coachBubbleExpanded ||
+        guide.step != TurnTutorialStep.completed ||
+        guide.attentions.isNotEmpty ||
+        canResume;
+    // Neither the keyboard nor any motion goes on below another surface.
+    final behindSomething = covered || _statusExpanded || _settingsOpen;
     final coachContent = TurnCoachContent(
       guide: guide,
       tipsExpanded: _coachTipsExpanded,
       canDismiss: guide.step != TurnTutorialStep.completed,
-      canResume: firstTurn && widget.hudPreferences.coachTutorialDismissed,
+      canResume: canResume,
       enabled: !widget.controller.busy,
       onClose: _closeCoach,
       onToggleTips: () =>
@@ -481,7 +523,7 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
       onAdvisor: () => _openModal(TurnHudModal.lunaAdvisor),
     );
     void showFuture(String label) => setState(() {
-      _radialPlot = null;
+      _closePanels();
       _hint = '$labelは、今後の開発で追加予定です';
     });
     final towardsDock = preferences.side == TurnHudSide.left
@@ -499,25 +541,20 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
       onClear: () => _plan(state, TurnPlan.empty),
       onIssue: () => _open(TurnHudPopout.doctrine),
     );
-    final city = Stack(
+    // Everything the scrim of an open panel covers.
+    final behindPanels = Stack(
       key: _cityStackKey,
       fit: StackFit.expand,
       children: [
         _maps(state, layout, covered: covered),
         if (_hint == null) _tag(state, layout),
-        TurnLunaCoachDock(
-          content: coachContent,
-          placement: coach,
-          viewport: viewport,
-          shortages: _ledger.shortages.length,
-          goalMet: state.goalFirstMetTurn != null,
-          open: coach.bubbleRect != null || inlineCoach,
-          covered: covered,
-          onAvatar: () => _onLuna(
-            visible: coach.bubbleRect != null || inlineCoach,
-            fits: coachLayout(expanded: true).bubbleRect != null,
+        if (coach.bubbleRect case final rect?)
+          TurnLunaCoachDock(
+            content: coachContent,
+            rect: rect,
+            layout: layout,
+            covered: behindSomething,
           ),
-        ),
         if (_radialPlot case final plot? when !_showMap)
           TurnRadialMenu(
             key: ValueKey('turn-radial-$plot'),
@@ -526,8 +563,10 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
             plotIndex: plot,
             anchor: _radialAnchor,
             preferences: preferences,
-            topBarHeight: layout.topBar.height,
-            bottomDockHeight: layout.bottomReserve,
+            safePadding: safePadding,
+            topInset: layout.radialTopInset,
+            oppositeInset: layout.radialOppositeInset,
+            bottomDockHeight: layout.bottomReserve + layout.metrics.edgeMargin,
             enabled: enabled,
             onPlan: (plan) => _plan(state, plan),
             onDetail: () => _open(TurnHudPopout.plot),
@@ -537,18 +576,6 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
         // Above the menu, which may reach up to the status strip.
         if (_hint != null) _tag(state, layout),
         Positioned.fromRect(
-          rect: layout.topBar,
-          child: TurnTopStatusStrip(
-            state: state,
-            ledger: _ledger,
-            issue: _forecast.issue,
-            preferences: preferences,
-            onPopout: _open,
-            onLuna: () => _openModal(TurnHudModal.lunaAdvisor),
-            onFuture: showFuture,
-          ),
-        ),
-        Positioned.fromRect(
           rect: layout.rail,
           child: KeyedSubtree(
             key: _railKey,
@@ -557,7 +584,6 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
               slots: turnNavSlots(state, _forecast.issue, _ledger),
               preferences: preferences,
               popout: _popout,
-              showMap: _showMap,
               onSlot: _onSlot,
               onFuture: showFuture,
             ),
@@ -591,11 +617,7 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
                   forecast: _forecast,
                   selectedPlot: _selectedPlot,
                   enabled: enabled,
-                  preferences: widget.hudPreferences,
                   onPlan: (plan) => _plan(state, plan),
-                  onRestart: widget.controller.busy
-                      ? null
-                      : () => _openModal(TurnHudModal.restart),
                   onClose: () => _open(TurnHudPopout.none),
                   header: inlineCoach
                       ? KeyedSubtree(
@@ -604,6 +626,7 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
                         )
                       : null,
                   footer: layout.planInPopout ? plan : null,
+                  blurred: !covered,
                 ),
               ),
             ),
@@ -629,13 +652,34 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
             ),
           ),
         Positioned.fromRect(
+          rect: layout.lunaSlot,
+          child: TurnBottomLeftSlot(
+            state: state,
+            ledger: _ledger,
+            metrics: layout.metrics,
+            onLuna: () => _openModal(TurnHudModal.lunaAdvisor),
+            coach: guiding
+                ? TurnCoachAvatar(
+                    guide: guide,
+                    metrics: layout.metrics,
+                    shortages: _ledger.shortages.length,
+                    goalMet: state.goalFirstMetTurn != null,
+                    open: coachOpen,
+                    onTap: () => _onLuna(
+                      visible: coachOpen,
+                      fits: coachLayout(expanded: true).bubbleRect != null,
+                    ),
+                  )
+                : null,
+          ),
+        ),
+        Positioned.fromRect(
           rect: layout.dock,
           child: TurnConfirmDock(
             state: state,
             issue: _forecast.issue,
             enabled: enabled,
             preferences: preferences,
-            onForecast: () => _openModal(TurnHudModal.forecast),
             // Passing a turn without building is always shown once more.
             onConfirm: state.plan.construction == null
                 ? () => _openModal(TurnHudModal.forecast)
@@ -654,6 +698,14 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
             },
           ),
         ),
+        if (!state.isEnded)
+          Positioned.fromRect(
+            rect: layout.forecast,
+            child: TurnForecastTrigger(
+              enabled: enabled,
+              onPressed: () => _openModal(TurnHudModal.forecast),
+            ),
+          ),
         TurnCoachHighlightOverlay(
           target: _coachBubbleExpanded ? guide.target : TurnCoachTarget.none,
           suggestedPlots: guide.suggestedPlot == null
@@ -666,7 +718,7 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
           camera: _camera,
           showMap: _showMap,
           radialOpen: _radialPlot != null,
-          covered: covered,
+          covered: behindSomething,
           pulseToken: _coachPulseToken,
           refresh: _coachRefresh,
           stackKey: _cityStackKey,
@@ -680,6 +732,66 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
         ),
       ],
     );
+    final city = Stack(
+      fit: StackFit.expand,
+      children: [
+        // The scrim stops taps; the keyboard must not get behind it either.
+        ExcludeFocus(excluding: behindSomething, child: behindPanels),
+        // The strip and the buttons above it close their panels again.
+        if (_statusExpanded)
+          _scrim('turn-status-scrim', _toggleStatus)
+        else if (_settingsOpen)
+          _scrim('turn-settings-scrim', _toggleSettings),
+        Positioned.fromRect(
+          rect: layout.topBar,
+          child: TurnTopStatusStrip(
+            state: state,
+            ledger: _ledger,
+            preferences: preferences,
+            expanded: _statusExpanded,
+            onToggleExpanded: _toggleStatus,
+            onFuture: showFuture,
+          ),
+        ),
+        Positioned.fromRect(
+          rect: layout.topRightControls,
+          child: TurnTopRightControls(
+            key: const Key('turn-top-right-controls'),
+            showMap: _showMap,
+            settingsOpen: _settingsOpen,
+            onToggleMap: _toggleMap,
+            onToggleSettings: _toggleSettings,
+          ),
+        ),
+        if (_statusExpanded)
+          _panel(
+            layout.statusDetail,
+            Alignment.topLeft,
+            TurnStatusDetailPanel(
+              key: const Key('turn-status-detail'),
+              state: state,
+              ledger: _ledger,
+              onClose: _toggleStatus,
+              onOpenBalance: () => _open(TurnHudPopout.balance),
+              blurred: !covered,
+            ),
+          )
+        else if (_settingsOpen)
+          _panel(
+            layout.settingsPopover,
+            Alignment.topRight,
+            TurnSettingsPopover(
+              key: const Key('turn-settings-popover'),
+              preferences: widget.hudPreferences,
+              onRestart: widget.controller.busy
+                  ? null
+                  : () => _openModal(TurnHudModal.restart),
+              onClose: _toggleSettings,
+              blurred: !covered,
+            ),
+          ),
+      ],
+    );
     // A scrolled rail or panel takes the highlighted control along.
     return NotificationListener<ScrollNotification>(
       onNotification: (_) {
@@ -689,6 +801,27 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
       child: city,
     );
   }
+
+  /// Takes every tap beside an open panel, which closes it. What it covers is
+  /// not read aloud either.
+  Widget _scrim(String name, VoidCallback onTap) => BlockSemantics(
+    child: GestureDetector(
+      key: Key(name),
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: onTap,
+      child: const ColoredBox(color: Color(0x59050B18)),
+    ),
+  );
+
+  Widget _panel(Rect rect, Alignment alignment, Widget child) =>
+      Positioned.fromRect(
+        rect: rect,
+        child: Align(
+          alignment: alignment,
+          child: HudEntrance(alignment: alignment, begin: .96, child: child),
+        ),
+      );
 
   /// One line below the status strip: the planned building, or the answer to
   /// a tapped reserved place.
@@ -882,9 +1015,7 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
                     onSaved: () {
                       _openForTurn();
                       if (!widget.hudPreferences.coachTutorialDismissed) {
-                        _coachBubbleExpanded = true;
-                        _coachTipsExpanded = false;
-                        _coachPulseToken++;
+                        _openCoach();
                       }
                     },
                   )
@@ -968,6 +1099,17 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
             : MinaExpression.sorrow,
         notice: _notice,
         actions: [
+          // The way to her bubble when a tap on Luna opens this advice.
+          if (!_coachBubbleExpanded)
+            OutlinedButton(
+              key: const Key('turn-luna-advisor-guide'),
+              onPressed: () => setState(() {
+                _retry = null;
+                _modal = TurnHudModal.none;
+                _openCoach();
+              }),
+              child: const Text('操作ガイドを開く'),
+            ),
           FilledButton(
             key: const Key('turn-luna-advisor-close'),
             onPressed: _closeModal,

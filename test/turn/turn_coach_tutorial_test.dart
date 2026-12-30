@@ -145,6 +145,8 @@ bool expectPointerClear(WidgetTester tester, String reason) {
   for (final (name, part) in [
     ('カメラ', find.byType(TurnCameraControls)),
     ('ドック', find.byType(TurnConfirmDock)),
+    ('予測', key('turn-forecast')),
+    ('右上の操作', key('turn-top-right-controls')),
     ('ルナ', avatar),
     ('レール', key('turn-edge-rail')),
     ('上部の帯', find.byType(TurnTopStatusStrip)),
@@ -369,7 +371,7 @@ void main() {
 
   group('配置', () {
     test('どの画面・設定・文字倍率でも、ほかのHUDと重ならず画面に収まる', () {
-      var avatars = 0, bubbles = 0;
+      var bubbles = 0;
       for (final viewport in sizes) {
         for (final size in TurnHudSize.values) {
           for (final side in TurnHudSide.values) {
@@ -393,7 +395,6 @@ void main() {
                       );
                       final coach = TurnLunaCoachLayout(
                         layout: layout,
-                        padding: padding,
                         popoutOpen: popoutOpen,
                         radialOpen: false,
                         bubbleExpanded: true,
@@ -413,13 +414,15 @@ void main() {
                       );
                       final parts = [
                         layout.topBar,
+                        layout.topRightControls,
+                        layout.forecast,
                         layout.rail,
                         layout.dock,
                         if (layout.showsCamera) layout.camera,
                         if (popoutOpen) layout.popout,
                         if (!layout.planInPopout && pill.width > 0) pill,
                       ];
-                      final own = [?coach.avatarRect, ?coach.bubbleRect];
+                      final own = [coach.avatarRect, ?coach.bubbleRect];
                       for (final (index, rect) in own.indexed) {
                         expect(rect.intersect(safe), rect, reason: reason);
                         expect(
@@ -438,7 +441,6 @@ void main() {
                           );
                         }
                       }
-                      if (coach.avatarRect != null) avatars++;
                       if (coach.bubbleRect != null) bubbles++;
                       // No portrait phone has cutouts on both sides.
                       if (!popoutOpen &&
@@ -446,18 +448,12 @@ void main() {
                               padding.left == 0)) {
                         expect(coach.bubbleRect, isNotNull, reason: reason);
                       }
-                      if (!popoutOpen &&
-                          !future &&
-                          scale == 1 &&
-                          padding == EdgeInsets.zero) {
-                        expect(coach.avatarRect, isNotNull, reason: reason);
-                        expect(
-                          coach.avatarRect!.center.dx,
-                          lessThan(viewport.width / 2),
-                          reason: '左下に置く $reason',
-                        );
-                        expect(coach.bubbleRect, isNotNull, reason: reason);
-                      }
+                      expect(coach.avatarRect, layout.lunaSlot, reason: reason);
+                      expect(
+                        coach.avatarRect.center.dx < viewport.width / 2,
+                        side == TurnHudSide.left,
+                        reason: 'レール側の下の隅に置く $reason',
+                      );
                     }
                   }
                 }
@@ -466,7 +462,6 @@ void main() {
           }
         }
       }
-      expect(avatars, greaterThan(0));
       expect(bubbles, greaterThan(0));
     });
 
@@ -481,13 +476,12 @@ void main() {
       for (final (open, radial) in [(false, false), (true, true)]) {
         final coach = TurnLunaCoachLayout(
           layout: layout,
-          padding: EdgeInsets.zero,
           popoutOpen: false,
           radialOpen: radial,
           bubbleExpanded: open,
           tipsExpanded: false,
         );
-        expect(coach.avatarRect, isNotNull);
+        expect(coach.avatarRect, layout.lunaSlot);
         expect(coach.bubbleRect, isNull);
       }
     });
@@ -773,6 +767,10 @@ void main() {
 
       await press(tester, key('turn-hud-settings-button'));
       final toggle = find.byKey(TurnCoachKeys.settingsCoachToggle);
+      expect(
+        find.ancestor(of: toggle, matching: key('turn-settings-popover')),
+        findsOneWidget,
+      );
       await press(tester, toggle);
       expect(hud.coachTutorialDismissed, isTrue);
       expect(bubble, findsNothing);

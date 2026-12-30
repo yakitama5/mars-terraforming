@@ -7,12 +7,13 @@ import '../../application/turn/turn_hud_preferences_controller.dart';
 import '../../domain/turn/turn_resolver.dart';
 import '../../rendering/city_scene.dart' show CitySceneController;
 import '../mission_adviser.dart';
+import 'turn_bottom_left_slot.dart';
 import 'turn_format.dart';
 import 'turn_hud_slots.dart';
 import 'turn_hud_theme.dart';
 import 'turn_top_status_strip.dart' show HudBadge;
 
-/// Luna's guidance from the lower left corner. Nothing here blocks the city:
+/// Luna's guidance from her corner below the rail. Nothing here blocks the city:
 /// steps follow from the game state, so any way of doing them moves her on.
 abstract final class TurnCoachKeys {
   static const dock = Key('turn-luna-coach-dock');
@@ -359,150 +360,61 @@ String? _targetHint(TurnCoachTarget target) => switch (target) {
   TurnCoachTarget.balanceTab => '画面端の収支のボタン',
 };
 
-/// Where Luna and her bubble go. Both stay clear of every other HUD part;
-/// where there is no room, a part is left out rather than overlapping.
+/// Where Luna and her bubble go. She keeps her corner; the bubble takes a part
+/// of [TurnHudLayout.free], which no other HUD part covers and which lies
+/// inside the safe area. Where there is no room, the bubble is left out.
 @immutable
 class TurnLunaCoachLayout {
   const TurnLunaCoachLayout._({
-    required this.avatarSize,
     required this.avatarRect,
     required this.bubbleRect,
   });
 
   factory TurnLunaCoachLayout({
     required TurnHudLayout layout,
-    required EdgeInsets padding,
     required bool popoutOpen,
     required bool radialOpen,
     required bool bubbleExpanded,
     required bool tipsExpanded,
     bool choosingOnMap = false,
-    Rect? keepClear,
-  }) {
-    final size = avatarSizeOf(layout.metrics);
-    final avatar = _avatar(layout, padding, popoutOpen, size);
-    // The cells of the flat map cannot be moved out from under Luna. Her
-    // bubble may still open there, because it can be closed again.
-    final hidden = keepClear != null && (avatar?.overlaps(keepClear) ?? false);
-    return TurnLunaCoachLayout._(
-      avatarSize: size,
-      avatarRect: hidden ? null : avatar,
-      bubbleRect: !bubbleExpanded || radialOpen || avatar == null
-          ? null
-          : _bubble(
-              layout,
-              padding,
-              popoutOpen,
-              !tipsExpanded
-                  ? 144
-                  // Low screens keep a row of tiles in sight; Tips scroll.
-                  : choosingOnMap
-                  ? (layout.free.height * .55).clamp(144, 240)
-                  : 240,
-              avatar,
-            ),
-    );
-  }
-
-  final double avatarSize;
-  final Rect? avatarRect;
-
-  /// The largest area of the bubble, which shrinks towards its lower left.
-  final Rect? bubbleRect;
-
-  static double avatarSizeOf(TurnHudMetrics metrics) =>
-      identical(metrics, TurnHudMetrics.compact)
-      ? 44
-      : identical(metrics, TurnHudMetrics.standard)
-      ? 52
-      : 56;
-
-  /// The plan summary beside the dial grows with the text, so its real height
-  /// counts as well as the dock's.
-  static double _bottomAnchor(TurnHudLayout layout, Rect safe) =>
-      math.min(
-        layout.dock.top,
-        safe.bottom - layout.metrics.edgeMargin - layout.bottomReserve,
-      ) -
-      8;
-
-  static Rect? _avatar(
-    TurnHudLayout layout,
-    EdgeInsets padding,
-    bool popoutOpen,
-    double size,
-  ) {
-    final safe = padding.deflateRect(Offset.zero & layout.viewport);
-    final edge = layout.metrics.edgeMargin;
-    final anchor = _bottomAnchor(layout, safe);
-    final overSheet = popoutOpen && layout.isSheet;
-    final highest = layout.topBar.bottom + 6;
-    final double left, top, right;
-    if (layout.side == TurnHudSide.right) {
-      left = layout.showsCamera ? layout.camera.right + 8 : safe.left + edge;
-      top = (overSheet ? layout.popout.top - 8 : anchor) - size;
-      right =
-          (popoutOpen && !layout.isSheet
-              ? layout.popout.left
-              : layout.rail.left) -
-          8;
-    } else if (layout.isSheet) {
-      top = (overSheet ? layout.popout.top - 8 : anchor) - size;
-      left = top >= layout.rail.bottom + 6
-          ? safe.left + edge + (layout.metrics.railWidth - size) / 2
-          : layout.rail.right + 8;
-      right = (layout.showsCamera ? layout.camera.left : safe.right - edge) - 8;
-    } else {
-      final corner = safe.bottom - edge - size;
-      if (corner >= layout.rail.bottom + 6) {
-        return Rect.fromLTWH(
-          safe.left + edge + (layout.metrics.railWidth - size) / 2,
-          corner,
-          size,
-          size,
-        );
-      }
-      left = (popoutOpen ? layout.popout : layout.rail).right + 8;
-      top = anchor - size;
-      right = (layout.showsCamera ? layout.camera.left : safe.right - edge) - 8;
-    }
-    return left + size > right || top < highest
+  }) => TurnLunaCoachLayout._(
+    avatarRect: layout.lunaSlot,
+    bubbleRect: !bubbleExpanded || radialOpen
         ? null
-        : Rect.fromLTWH(left, top, size, size);
-  }
+        : _bubble(
+            layout,
+            popoutOpen,
+            !tipsExpanded
+                ? 144
+                // Low screens keep a row of tiles in sight; Tips scroll.
+                : choosingOnMap
+                ? (layout.free.height * .55).clamp(144, 240)
+                : 240,
+          ),
+  );
+
+  final Rect avatarRect;
+
+  /// The largest area of the bubble, which shrinks towards Luna's corner.
+  final Rect? bubbleRect;
 
   static Rect? _bubble(
     TurnHudLayout layout,
-    EdgeInsets padding,
     bool popoutOpen,
     double maxHeight,
-    Rect avatar,
   ) {
-    final safe = padding.deflateRect(Offset.zero & layout.viewport);
-    final beside = popoutOpen && !layout.isSheet;
-    final double left, right;
-    if (layout.side == TurnHudSide.left) {
-      left = math.max(avatar.right, beside ? layout.popout.right : 0) + 8;
-      right =
-          (layout.showsCamera
-              ? layout.camera.left
-              : safe.right - layout.metrics.edgeMargin) -
-          8;
-    } else {
-      left = avatar.right + 8;
-      right = (beside ? layout.popout.left : layout.rail.left) - 8;
-    }
-    final bottom = popoutOpen && layout.isSheet
-        ? layout.popout.top - 8
-        : _bottomAnchor(layout, safe);
-    final width = right - left;
-    final height = bottom - (layout.topBar.bottom + 8);
-    if (width < 180 || height < 96) return null;
-    return Rect.fromLTRB(
-      left,
-      bottom - math.min(maxHeight, height),
-      left + math.min(layout.viewport.width >= 900 ? 340 : 280, width),
-      bottom,
+    final free = layout.free;
+    // An open panel can show the guide itself, better than a narrow bubble.
+    if (free.width < (popoutOpen ? 220 : 180) || free.height < 96) return null;
+    final width = math.min(
+      layout.viewport.width >= 900 ? 340.0 : 280.0,
+      free.width,
+    );
+    return Rect.fromLTWH(
+      layout.side == TurnHudSide.left ? free.left : free.right - width,
+      free.bottom - math.min(maxHeight, free.height),
+      width,
+      math.min(maxHeight, free.height),
     );
   }
 }
@@ -533,118 +445,105 @@ class TurnCoachContent {
   final VoidCallback onSkipBuild, onDismiss, onResume, onAdvisor;
 }
 
-/// Luna in the lower left corner, with her bubble beside her.
-class TurnLunaCoachDock extends StatelessWidget {
-  const TurnLunaCoachDock({
-    super.key,
-    required this.content,
-    required this.placement,
-    required this.viewport,
+/// Luna as a guide, in her own corner. A tap opens and closes her bubble.
+class TurnCoachAvatar extends StatelessWidget {
+  const TurnCoachAvatar({
+    required this.guide,
+    required this.metrics,
     required this.shortages,
     required this.goalMet,
     required this.open,
-    required this.covered,
-    required this.onAvatar,
-  });
-  final TurnCoachContent content;
-  final TurnLunaCoachLayout placement;
-  final Size viewport;
+    required this.onTap,
+  }) : super(key: TurnCoachKeys.avatar);
+  final TurnCoachGuide guide;
+  final TurnHudMetrics metrics;
   final int shortages;
   final bool goalMet;
 
   /// Whether the guide is readable, in the bubble or inside a panel.
   final bool open;
-
-  /// Below a report or a dialog, where nothing may move.
-  final bool covered;
-  final VoidCallback onAvatar;
-
-  TurnCoachGuide get guide => content.guide;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Stack(
-    key: TurnCoachKeys.dock,
-    children: [
-      if (placement.avatarRect case final rect?)
-        Positioned.fromRect(rect: rect, child: _avatar()),
-      if (placement.bubbleRect case final rect?)
-        Positioned(
-          left: rect.left,
-          width: rect.width,
-          bottom: viewport.height - rect.bottom,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: rect.height),
-            child: HudEntrance(
-              alignment: Alignment.bottomLeft,
-              begin: .92,
-              child: _bubble(context, rect),
-            ),
-          ),
-        ),
-    ],
-  );
-
-  Widget _avatar() {
+  Widget build(BuildContext context) {
     final waiting = guide.attentions.length;
-    final ring = waiting > 0
-        ? hudAmberBright
-        : shortages > 0
-        ? hudCoral
-        : goalMet
-        ? hudEmerald
-        : hudGlassBorderStrong;
     final summary = [
       if (waiting > 0) '要対応が$waiting件あります',
       if (shortages > 0) '不足が$shortages件あります',
       if (goalMet) '試作目標を達成済みです',
       if (waiting == 0 && shortages == 0 && !goalMet) '街は安定しています',
     ].join('、');
-    return HudTouchTarget(
-      key: TurnCoachKeys.avatar,
-      onTap: onAvatar,
-      minHitSize: placement.avatarSize,
+    return TurnLunaButton(
+      metrics: metrics,
+      onTap: onTap,
       selected: open,
       tooltip: open ? '吹き出しを閉じる' : 'ルナの操作ガイド',
       semanticLabel:
           '操作ガイドのルナ、$summary。'
           '${open ? '吹き出しを開いています。閉じる' : '吹き出しを開く'}',
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: ring, width: 2),
-            ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(color: ring.withValues(alpha: .35), blurRadius: 8),
-                ],
-              ),
-              child: MinaAvatar(
-                size: placement.avatarSize - 4,
-                expression: guide.expression,
-              ),
-            ),
-          ),
-          if (waiting > 0 || shortages > 0)
-            Positioned(
-              top: -2,
-              right: -2,
-              child: HudBadge(
-                text: waiting > 1 ? '$waiting' : '!',
-                tone: waiting > 0 ? HudBadgeTone.amber : HudBadgeTone.coral,
-              ),
-            ),
-        ],
-      ),
+      ring: waiting > 0
+          ? hudAmberBright
+          : shortages > 0
+          ? hudCoral
+          : goalMet
+          ? hudEmerald
+          : hudGlassBorderStrong,
+      expression: guide.expression,
+      badge: waiting > 0 || shortages > 0
+          ? HudBadge(
+              text: waiting > 1 ? '$waiting' : '!',
+              tone: waiting > 0 ? HudBadgeTone.amber : HudBadgeTone.coral,
+            )
+          : null,
     );
   }
+}
 
-  Widget _bubble(BuildContext context, Rect rect) => HudGlassSurface(
+/// Luna's speech bubble beside her corner. She herself stays in
+/// `TurnBottomLeftSlot`, so that she is never on the screen twice.
+class TurnLunaCoachDock extends StatelessWidget {
+  const TurnLunaCoachDock({
+    super.key,
+    required this.content,
+    required this.rect,
+    required this.layout,
+    required this.covered,
+  });
+  final TurnCoachContent content;
+
+  /// See [TurnLunaCoachLayout.bubbleRect].
+  final Rect rect;
+  final TurnHudLayout layout;
+
+  /// Below a report, a dialog or an open panel, where nothing may move.
+  final bool covered;
+
+  Size get viewport => layout.viewport;
+  TurnCoachGuide get guide => content.guide;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    key: TurnCoachKeys.dock,
+    children: [
+      Positioned(
+        left: rect.left,
+        width: rect.width,
+        bottom: viewport.height - rect.bottom,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: rect.height),
+          child: HudEntrance(
+            alignment: layout.side == TurnHudSide.left
+                ? Alignment.bottomLeft
+                : Alignment.bottomRight,
+            begin: .92,
+            child: _bubble(context),
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _bubble(BuildContext context) => HudGlassSurface(
     key: TurnCoachKeys.bubble,
     panel: true,
     radius: 14,
@@ -978,7 +877,6 @@ class _TurnCoachHighlightOverlayState extends State<TurnCoachHighlightOverlay>
   bool _motionAllowed = false;
   bool _measuring = false;
   Rect? _rect;
-  Rect _bounds = Rect.zero;
   bool? _plotInSight;
 
   bool get _hidden =>
@@ -1056,7 +954,6 @@ class _TurnCoachHighlightOverlayState extends State<TurnCoachHighlightOverlay>
         if (!mounted) return;
         final box = _boxOf(widget.stackKey);
         final rect = box == null || _hidden ? null : _measure(box);
-        final bounds = box == null ? Rect.zero : Offset.zero & box.size;
         if (box != null &&
             !_hidden &&
             widget.target == TurnCoachTarget.cityMapPlot &&
@@ -1064,11 +961,7 @@ class _TurnCoachHighlightOverlayState extends State<TurnCoachHighlightOverlay>
           _plotInSight = rect != null;
           widget.onPlotInSight?.call(rect != null);
         }
-        if (rect == _rect && bounds == _bounds) return;
-        setState(() {
-          _rect = rect;
-          _bounds = bounds;
-        });
+        if (rect != _rect) setState(() => _rect = rect);
       })
       ..ensureVisualUpdate();
   }
@@ -1151,7 +1044,12 @@ class _TurnCoachHighlightOverlayState extends State<TurnCoachHighlightOverlay>
           // Luna stays where she is, unlike her bubble.
           .where((tile) => avatar == null || !tile.overlaps(avatar))
           .toList();
-      final covered = [?widget.bubble, ?_camera, ?_pill];
+      final covered = [
+        ?widget.bubble,
+        ?_camera,
+        ?_pill,
+        widget.layout.forecast,
+      ];
       return tiles.where((tile) => !covered.any(tile.overlaps)).firstOrNull ??
           // On small screens, at least the middle of the tile can be tapped.
           tiles
@@ -1203,7 +1101,7 @@ class _TurnCoachHighlightOverlayState extends State<TurnCoachHighlightOverlay>
     final frame = rect.inflate(4);
     final pointer = placeCoachPointer(
       frame,
-      _bounds,
+      widget.layout.safeRect,
       // Towards the middle of the screen, where nothing else is resident.
       switch (widget.target) {
         TurnCoachTarget.confirmDial || TurnCoachTarget.cityMapPlot => const [
@@ -1229,6 +1127,8 @@ class _TurnCoachHighlightOverlayState extends State<TurnCoachHighlightOverlay>
         ?_camera,
         ?_pill,
         widget.layout.topBar,
+        widget.layout.topRightControls,
+        widget.layout.forecast,
         widget.layout.rail,
         widget.layout.dock,
         if (widget.popoutOpen) widget.layout.popout,
@@ -1237,63 +1137,69 @@ class _TurnCoachHighlightOverlayState extends State<TurnCoachHighlightOverlay>
     return IgnorePointer(
       key: TurnCoachKeys.coachOverlay,
       child: ExcludeSemantics(
-        child: Stack(
-          fit: StackFit.expand,
-          clipBehavior: Clip.none,
-          children: [
-            Positioned.fromRect(
-              rect: frame,
-              child: _outline(
-                key: still
-                    ? TurnCoachKeys.coachStaticFrame
-                    : TurnCoachKeys.coachFrame,
-                radius: radius,
-                width: 3,
-                color: hudAmberBright,
-                // Without motion, a second line makes up for the pulse.
-                child: still
-                    ? Padding(
-                        padding: const EdgeInsets.all(2),
-                        child: _outline(
-                          radius: math.max(0, radius - 5),
-                          width: 1.5,
-                          color: hudTitanium,
-                        ),
-                      )
-                    : null,
+        // The growing pulse ends at the safe area as well.
+        child: ClipRect(
+          clipper: _SafeAreaClipper(widget.layout.safeRect),
+          child: Stack(
+            fit: StackFit.expand,
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fromRect(
+                rect: frame,
+                child: _outline(
+                  key: still
+                      ? TurnCoachKeys.coachStaticFrame
+                      : TurnCoachKeys.coachFrame,
+                  radius: radius,
+                  width: 3,
+                  color: hudAmberBright,
+                  // Without motion, a second line makes up for the pulse.
+                  child: still
+                      ? Padding(
+                          padding: const EdgeInsets.all(2),
+                          child: _outline(
+                            radius: math.max(0, radius - 5),
+                            width: 1.5,
+                            color: hudTitanium,
+                          ),
+                        )
+                      : null,
+                ),
               ),
-            ),
-            if (!still)
-              AnimatedBuilder(
-                animation: _pulse,
-                builder: (context, _) => Positioned.fromRect(
-                  rect: frame.inflate(14 * _pulse.value),
-                  child: _outline(
-                    radius: radius + 14 * _pulse.value,
-                    width: 3,
-                    color: hudAmberBright.withValues(
-                      alpha: _pulse.isAnimating ? 1 - _pulse.value : 0,
+              if (!still)
+                AnimatedBuilder(
+                  animation: _pulse,
+                  builder: (context, _) => Positioned.fromRect(
+                    rect: frame.inflate(14 * _pulse.value),
+                    child: _outline(
+                      radius: radius + 14 * _pulse.value,
+                      width: 3,
+                      color: hudAmberBright.withValues(
+                        alpha: _pulse.isAnimating ? 1 - _pulse.value : 0,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            if (pointer != null)
-              Positioned.fromRect(
-                rect: pointer.rect,
-                child: Icon(
-                  key: TurnCoachKeys.coachPointer,
-                  switch (pointer.side) {
-                    AxisDirection.right => Icons.arrow_back_rounded,
-                    AxisDirection.left => Icons.arrow_forward_rounded,
-                    AxisDirection.up => Icons.arrow_downward_rounded,
-                    AxisDirection.down => Icons.arrow_upward_rounded,
-                  },
-                  size: pointer.rect.width,
-                  color: hudAmberBright,
-                  shadows: const [Shadow(color: hudBackground, blurRadius: 6)],
+              if (pointer != null)
+                Positioned.fromRect(
+                  rect: pointer.rect,
+                  child: Icon(
+                    key: TurnCoachKeys.coachPointer,
+                    switch (pointer.side) {
+                      AxisDirection.right => Icons.arrow_back_rounded,
+                      AxisDirection.left => Icons.arrow_forward_rounded,
+                      AxisDirection.up => Icons.arrow_downward_rounded,
+                      AxisDirection.down => Icons.arrow_upward_rounded,
+                    },
+                    size: pointer.rect.width,
+                    color: hudAmberBright,
+                    shadows: const [
+                      Shadow(color: hudBackground, blurRadius: 6),
+                    ],
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1313,4 +1219,13 @@ class _TurnCoachHighlightOverlayState extends State<TurnCoachHighlightOverlay>
     ),
     child: child,
   );
+}
+
+class _SafeAreaClipper extends CustomClipper<Rect> {
+  const _SafeAreaClipper(this.safe);
+  final Rect safe;
+  @override
+  Rect getClip(Size size) => safe;
+  @override
+  bool shouldReclip(_SafeAreaClipper oldClipper) => oldClipper.safe != safe;
 }

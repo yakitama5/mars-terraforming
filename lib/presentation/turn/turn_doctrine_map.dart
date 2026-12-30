@@ -32,24 +32,6 @@ class TurnDoctrineMap extends StatelessWidget {
   /// Keeps every row at least 44 logical pixels apart.
   static const minCellWidth = 54.0;
 
-  static double _cellWidth(CityDefinition city, Size area) => math.max(
-    minCellWidth,
-    math.min(
-      (area.width - 16) / (city.width + .5),
-      (area.height - 40) / ((city.height - 1) * .75 + 1) * _ratio,
-    ),
-  );
-
-  /// The part of [area] whose cells must stay free of other controls.
-  static Rect boardIn(CityDefinition city, Rect area) => Rect.fromCenter(
-    center: area.center,
-    width: math.min(
-      area.width,
-      _cellWidth(city, area.size) * (city.width + .5),
-    ),
-    height: area.height,
-  );
-
   @override
   Widget build(BuildContext context) {
     final city = state.city.definition;
@@ -72,7 +54,13 @@ class TurnDoctrineMap extends StatelessWidget {
             final legend = _legend(doctrines);
             final columns = city.width + .5;
             final rows = (city.height - 1) * .75 + 1;
-            final width = _cellWidth(city, constraints.biggest);
+            final width = math.max(
+              minCellWidth,
+              math.min(
+                (constraints.maxWidth - 16) / columns,
+                (constraints.maxHeight - 40) / rows * _ratio,
+              ),
+            );
             final height = width / _ratio;
             return SingleChildScrollView(
               key: const Key('turn-doctrine-map-scroll'),
@@ -179,65 +167,66 @@ class TurnDoctrineMap extends StatelessWidget {
         if (planned) '計画中',
       ].join('、'),
       onTap: () => onPlotSelected(plot),
-      excludeSemantics: true,
-      child: ClipPath(
-        clipper: const _HexClipper(),
-        child: GestureDetector(
-          key: Key('turn-map-plot-$plot'),
-          behavior: HitTestBehavior.opaque,
-          onTap: () => onPlotSelected(plot),
-          child: CustomPaint(
-            painter: _HexPainter(
-              fill: multiplier == null
-                  ? const Color(0xFF0D182E)
-                  : const Color(0xFF1B2A4A),
-              border: selected
-                  ? hudAmberBright
-                  : planned
-                  ? hudEmerald
-                  : hudGlassBorder,
-              width: selected || planned ? 5 : 2,
-            ),
-            child: Center(
-              child: FractionallySizedBox(
-                widthFactor: .92,
-                heightFactor: .72,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '${planned ? '計画 ' : ''}${isCenter ? '★' : ''}'
-                        '${plot + 1} $terrain',
-                        style: TextStyle(
-                          fontSize: 10 * enlarge,
-                          color: hudSteelMuted,
-                          height: 1.2,
-                        ),
-                      ),
-                      if (multiplier != null) ...[
+      child: HudSilentSemantics(
+        child: ClipPath(
+          clipper: const _HexClipper(),
+          child: GestureDetector(
+            key: Key('turn-map-plot-$plot'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onPlotSelected(plot),
+            child: CustomPaint(
+              painter: _HexPainter(
+                fill: multiplier == null
+                    ? const Color(0xFF0D182E)
+                    : const Color(0xFF1B2A4A),
+                border: selected
+                    ? hudAmberBright
+                    : planned
+                    ? hudEmerald
+                    : hudGlassBorder,
+                width: selected || planned ? 5 : 2,
+              ),
+              child: Center(
+                child: FractionallySizedBox(
+                  widthFactor: .92,
+                  heightFactor: .72,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                         Text(
-                          '${districtName(multiplier.type).replaceAll('地区', '')}'
-                          ' ${formatMultiplier(multiplier.outputPpm)}$change',
+                          '${planned ? '計画 ' : ''}${isCenter ? '★' : ''}'
+                          '${plot + 1} $terrain',
                           style: TextStyle(
-                            fontSize: 12 * enlarge,
-                            fontWeight: FontWeight.w700,
-                            color: hudTitanium,
-                            height: 1.25,
+                            fontSize: 10 * enlarge,
+                            color: hudSteelMuted,
+                            height: 1.2,
                           ),
                         ),
-                        if (ordered.isNotEmpty)
+                        if (multiplier != null) ...[
                           Text(
-                            ordered.map((e) => tierSymbol(e.tier)).join(' '),
+                            '${districtName(multiplier.type).replaceAll('地区', '')}'
+                            ' ${formatMultiplier(multiplier.outputPpm)}$change',
                             style: TextStyle(
-                              fontSize: 13 * enlarge,
-                              color: hudTitaniumSub,
-                              height: 1.2,
+                              fontSize: 12 * enlarge,
+                              fontWeight: FontWeight.w700,
+                              color: hudTitanium,
+                              height: 1.25,
                             ),
                           ),
+                          if (ordered.isNotEmpty)
+                            Text(
+                              ordered.map((e) => tierSymbol(e.tier)).join(' '),
+                              style: TextStyle(
+                                fontSize: 13 * enlarge,
+                                color: hudTitaniumSub,
+                                height: 1.2,
+                              ),
+                            ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),

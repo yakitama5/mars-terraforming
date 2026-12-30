@@ -4,6 +4,7 @@ import 'package:mars_terraforming/application/turn/turn_hud_preferences_controll
 import 'package:mars_terraforming/domain/turn/turn_resolver.dart';
 import 'package:mars_terraforming/presentation/turn/turn_confirm_dial.dart';
 import 'package:mars_terraforming/presentation/turn/turn_hud_theme.dart';
+import 'package:mars_terraforming/presentation/turn/turn_top_right_controls.dart';
 
 import 'turn_test_support.dart';
 
@@ -31,29 +32,43 @@ void main() {
     double scale = 1,
     Key? dialKey,
   }) {
-    final metrics = TurnHudMetrics.of(preferences.size);
+    // The forecast has a place of its own, away from the dial.
+    final layout = TurnHudLayout(
+      viewport: const Size(800, 600),
+      padding: EdgeInsets.zero,
+      textScaler: TextScaler.linear(scale),
+      size: preferences.size,
+      side: preferences.side,
+    );
     return tester.pumpWidget(
       MaterialApp(
         theme: buildTurnTheme(),
         home: MediaQuery(
           data: MediaQueryData(textScaler: TextScaler.linear(scale)),
           child: Scaffold(
-            body: Center(
-              child: SizedBox(
-                width: metrics.dialDockWidth,
-                height: metrics.bottomDockHeight,
-                child: TurnConfirmDock(
-                  state: newWorld(),
-                  issue: issue,
-                  enabled: enabled,
-                  preferences: preferences,
-                  attention: attention,
-                  dialKey: dialKey,
-                  onForecast: () => calls.add('forecast'),
-                  onConfirm: () => calls.add('confirm'),
-                  onResult: () => calls.add('result'),
+            body: Stack(
+              children: [
+                Positioned.fromRect(
+                  rect: layout.dock,
+                  child: TurnConfirmDock(
+                    state: newWorld(),
+                    issue: issue,
+                    enabled: enabled,
+                    preferences: preferences,
+                    attention: attention,
+                    dialKey: dialKey,
+                    onConfirm: () => calls.add('confirm'),
+                    onResult: () => calls.add('result'),
+                  ),
                 ),
-              ),
+                Positioned.fromRect(
+                  rect: layout.forecast,
+                  child: TurnForecastTrigger(
+                    enabled: enabled,
+                    onPressed: () => calls.add('forecast'),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -166,7 +181,21 @@ void main() {
             );
             expect(rect.overlaps(forecast), isFalse, reason: reason);
             expect(
-              rect.center.dx > forecast.center.dx,
+              find.descendant(
+                of: find.byType(TurnConfirmDock),
+                matching: find.byKey(const Key('turn-forecast')),
+              ),
+              findsNothing,
+              reason: reason,
+            );
+            expect(
+              rect.size,
+              Size.square(TurnHudMetrics.of(size).dialSize),
+              reason: reason,
+            );
+            expect(rect.top - forecast.bottom, greaterThan(44), reason: reason);
+            expect(
+              rect.center.dx > 400,
               side == TurnHudSide.left,
               reason: reason,
             );

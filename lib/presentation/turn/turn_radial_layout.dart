@@ -21,7 +21,9 @@ class TurnRadialLayout {
   });
 
   /// [topBarHeight] and [bottomDockHeight] replace the metrics where large
-  /// text made those parts taller.
+  /// text made those parts taller; the latter includes its distance to
+  /// [safePadding]. [topInset] and [oppositeInset] replace the
+  /// whole distance to [safePadding], above and opposite the rail.
   factory TurnRadialLayout.compute({
     required Offset anchor,
     required Size viewport,
@@ -31,12 +33,16 @@ class TurnRadialLayout {
     required int actionCount,
     double? topBarHeight,
     double? bottomDockHeight,
+    double? topInset,
+    double? oppositeInset,
   }) {
     final railInset = metrics.edgeMargin + metrics.railWidth + 8;
-    final oppositeInset = metrics.edgeMargin + 8;
+    final otherInset = oppositeInset ?? metrics.edgeMargin + 8;
     final railLeft = side == TurnHudSide.left;
-    final left = safePadding.left + (railLeft ? railInset : oppositeInset);
-    final top = safePadding.top + (topBarHeight ?? metrics.topBarHeight) + 8;
+    final left = safePadding.left + (railLeft ? railInset : otherInset);
+    final top =
+        safePadding.top +
+        (topInset ?? (topBarHeight ?? metrics.topBarHeight) + 8);
     final bounds = Rect.fromLTRB(
       left,
       top,
@@ -44,7 +50,7 @@ class TurnRadialLayout {
         left,
         viewport.width -
             safePadding.right -
-            (railLeft ? oppositeInset : railInset),
+            (railLeft ? otherInset : railInset),
       ),
       math.max(
         top,
