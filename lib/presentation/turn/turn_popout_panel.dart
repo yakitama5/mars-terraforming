@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../application/turn/turn_hud_preferences_controller.dart';
 import '../../domain/game_content.dart';
 import '../../domain/turn/turn_resolver.dart';
+import 'turn_coach_tutorial.dart' show TurnCoachKeys;
 import 'turn_format.dart';
 import 'turn_hud_slots.dart';
 import 'turn_hud_theme.dart';
@@ -23,6 +24,7 @@ class TurnPopoutPanel extends StatelessWidget {
     required this.onPlan,
     required this.onRestart,
     required this.onClose,
+    this.header,
     this.footer,
   });
   final TurnHudPopout popout;
@@ -39,6 +41,10 @@ class TurnPopoutPanel extends StatelessWidget {
   /// Asks for confirmation before replacing the world; null while saving.
   final VoidCallback? onRestart;
   final VoidCallback onClose;
+
+  /// Luna's guide, where the screen has no room for her bubble. It scrolls with
+  /// the content below it.
+  final Widget? header;
 
   /// The plan summary, where the screen has no other room for it.
   final Widget? footer;
@@ -104,12 +110,15 @@ class TurnPopoutPanel extends StatelessWidget {
                 padding: const EdgeInsets.all(10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: switch (popout) {
-                    TurnHudPopout.doctrine => _doctrine(),
-                    TurnHudPopout.balance => [..._balance(), _restart()],
-                    TurnHudPopout.settings => [..._settings(), _restart()],
-                    _ => _plot(),
-                  },
+                  children: [
+                    ?header,
+                    ...switch (popout) {
+                      TurnHudPopout.doctrine => _doctrine(),
+                      TurnHudPopout.balance => [..._balance(), _restart()],
+                      TurnHudPopout.settings => [..._settings(), _restart()],
+                      _ => _plot(),
+                    },
+                  ],
                 ),
               ),
             ),
@@ -155,14 +164,21 @@ class TurnPopoutPanel extends StatelessWidget {
     ]),
     const SizedBox(height: 8),
     _toggle(
-      'turn-hud-radial-toggle',
+      const Key('turn-hud-radial-toggle'),
       '箱庭タップでメニューを開く',
       'オフにすると、区画の詳細を開きます',
       preferences.radialMenuEnabled,
       preferences.setRadialMenuEnabled,
     ),
     _toggle(
-      'turn-hud-future-toggle',
+      TurnCoachKeys.settingsCoachToggle,
+      '操作ガイド（ルナ）を表示',
+      '左下ルナの吹き出しと強調表示で初回操作を案内します',
+      !preferences.coachTutorialDismissed,
+      (value) => preferences.setCoachTutorialDismissed(!value),
+    ),
+    _toggle(
+      const Key('turn-hud-future-toggle'),
       '将来の拡張枠を表示（開発予定）',
       null,
       preferences.showFutureSlots,
@@ -171,13 +187,13 @@ class TurnPopoutPanel extends StatelessWidget {
   ];
 
   Widget _toggle(
-    String name,
+    Key key,
     String title,
     String? note,
     bool value,
     ValueChanged<bool> onChanged,
   ) => HudTouchTarget(
-    key: Key(name),
+    key: key,
     onTap: () => onChanged(!value),
     toggled: value,
     semanticLabel: [title, ?note].join('。'),
