@@ -1,6 +1,22 @@
 # Dear Mars OP シーン一覧
 
-[OP 資料トップ](../README.md) ／ [制作進捗](../TASKS.md) ／ [V7 の指示](../decisions.md#通し映像-v7-の制作指示) ／ [旧版の履歴](../history/README.md)
+[OP 資料トップ](../README.md) ／ [制作進捗](../TASKS.md) ／ [V8 の指示](../decisions.md#通し映像-v8-の制作指示) ／ [旧版の履歴](../history/README.md)
+
+## V8 の上映時刻と担当資料
+
+[試写室](../../../tools/previs_onecut/assets/v8_retake_assets/master/index.html) の時刻は分・秒・コマで、毎秒30コマ。G は本編の冒頭、F は各章の先頭を1とする。上映は G3184 の終わりまで、計01:46:04。[上映時計](../../../tools/previs_onecut/retake_v8/clock8.py)で時刻と音の位置を管理する。
+
+| 章 | 開始 | G の範囲 | 絵コンテ v5 | 主な変更と制作資料 |
+| --- | --- | --- | --- | --- |
+| 1 星空と火星 | 00:00:00 | 1〜360 | 01〜04 | [太陽電池が居住区を横切る視差と火星の陰影](../../../tools/previs_onecut/retake_v8/README.md#探査船と火星) |
+| 2 低空から草原へ | 00:12:00 | 361〜1084 | 05〜10 | [稜線の手前の雲、草の透過光、歩幅に合う砂と槍の露光](../../../tools/previs_onecut/retake_v8/landscape/README.md) |
+| 3 月の出と海 | 00:36:04 | 1085〜1384 | 11〜13 | [谷の残照と雲の層、水面の反射](../../../tools/previs_onecut/retake_v8/landscape/README.md#奥行きと時刻) |
+| 4 窓辺と設計図 | 00:46:04 | 1385〜1933 | 14〜18 | [横顔から鉛筆へ送るピント、機体の起立](../../../tools/previs_onecut/retake_v8/workshop/README.md)と [five からの管制](../../../tools/previs_onecut/retake_v8/sound/README.md) |
+| 5 射場と発射 | 01:04:13 | 1934〜2264 | 19〜22 | [周回の短縮、点火、上昇の延長と床を走る煙](../../../tools/previs_onecut/retake_v8/pad/README.md) |
+| 6 月面 | 01:15:14 | 2265〜2624 | 23〜25 | [接写の横移動、接地、手袋と視線](../../../tools/previs_onecut/retake_v8/README.md#旗と飛行士) |
+| 7 バイザーから新たな航路へ | 01:27:14 | 2625〜3184 | 26〜31 | [操縦席の反射、窓から船外への移動](../../../tools/previs_onecut/retake_v8/README.md#探査船と火星) |
+
+[V7 と同じ動作を探す](../../../tools/previs_onecut/retake_v8/review/README.md#見比べる位置)ときは第5章の周回・点火・上昇で対応が変わる。G2262〜2269 は煙だけの8コマ。月面で竿が接地する F94 は G2358、01:18:17（78.567秒）。
 
 ## V7 の上映時刻と担当資料
 

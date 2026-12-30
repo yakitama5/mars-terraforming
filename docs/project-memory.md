@@ -9,6 +9,7 @@
 - 2026-12-28 の監督レビュー。OP は全章でモデルの材質と造形、動きに伴う反射・遮蔽、周囲への光の影響も通しで評価する。当時の v6 では[監督試写後の指示](opening-previs/decisions.md#通し映像-v6-の制作指示)を優先し、素材生成も含めた担当と独立審査、Claude Code Opus 5.6 による検算を分けた。[担当の記録](../tools/previs_onecut/retake_v6/design/team.md)
 - 2026-12-29 の共通方針。統合と手動配信の起点を `main` とする。[ゲーム用](assets/game/README.md)と[OP 用](assets/README.md#台帳の更新)のモデル台帳を独立させ、ゲーム用 Tripo の原本は本人用 Drive のゲーム制作側に保存する。
 - 2026-12-29 の保管方針。公開リポジトリと個人用の制作素材を分ける。[OP v7](opening-previs/decisions.md#通し映像-v7-の制作指示) の制作コードと納品時の台帳は旧 `develop` の [8d57212](https://github.com/yakitama5/mars-terraforming/tree/8d57212a6189329162881cc12f9d76a03154f9de) に記録し、[PR #68](https://github.com/yakitama5/mars-terraforming/pull/68) で `main` に統合した。配管原本、上映用映像、試写 ZIP、復元資料は本人用の非共有 Drive に置く。
+- 2026-12-30 の OP 試写。[V8 の検品](opening-previs/decisions.md#通し映像-v8-の制作指示)では、編集で尺が変わる箇所を同じ動作で照合する。制作と独立検品を分け、修正後の全編を両者で再検査する。制作側の完了、監督本人の採否、ゲームへの組み込みを区別する。
 - 2026-12-29 の再利用方針。[制作素材の入口](assets/reuse.md)から、撮影に使う入力、上映用の原画と音源、検証用の資料を区別する。新規制作では用途別の台帳を更新し、納品済みの版を照合するときはその版の台帳・取得記録を使う。
 - 2026-12-17 の整理方針。資料は分野から段階的にたどれるようにする。採用と理由は各分野の decisions.md、完了状況と次の作業は TASKS.md に記録する。モデルと絵コンテは [Assets](assets/README.md) に集約し、モデルは用途・分類別の YAML で特定する。
 

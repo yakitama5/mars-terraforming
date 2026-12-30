@@ -13,7 +13,7 @@
 | ゲーム | `ゲーム制作/制作資料/Dear_Mars_game_assets.zip` | `Dear_Mars_game_assets/index.html` |
 | OP | `OP制作/制作資料/Dear_Mars_assets.zip` | `Dear_Mars_assets/index.html` |
 
-検索に通信は不要。重い原本は「Drive で開く」で個別に取得する。[V7 固定版の試写・復元](../opening-previs/render-inputs.md#v7-試写版の復元)は別フォルダで管理している。
+検索に通信は不要。重い原本は「Drive で開く」で個別に取得する。[V8 の試写・復元](../opening-previs/render-inputs.md#v8-試写版の復元)と [V7 固定版の試写・復元](../opening-previs/render-inputs.md#v7-試写版の復元)は別フォルダで管理している。
 
 - 名前、用途、パス、SHA-256 を検索できる。モデルのサムネイルから参照画像、右のリンクから実ファイルを開く。
 - 展開した各フォルダの直下で `shasum -a 256 -c SHA256SUMS.txt` を実行すると、同梱ファイルを照合できる。
@@ -33,8 +33,8 @@
 
 ## 絵コンテと映像
 
-- [絵コンテ v5](../opening-previs/storyboard-v5/README.md) が構図の基準。V7 で変わったカットと時刻は [7章の上映表](../opening-previs/scenes/README.md)、映像と音源は[試写・復元手順](../opening-previs/render-inputs.md#v7-試写版の復元)を参照する。
-- 個人用 Drive の `OP制作/V7` には上映版とその照合用台帳を固定保存する。新しい台帳を同名で上書きしない。
+- [絵コンテ v5](../opening-previs/storyboard-v5/README.md) が構図の基準。V8 で変わったカットと時刻は [7章の上映表](../opening-previs/scenes/README.md)、映像と音源は[試写・復元手順](../opening-previs/render-inputs.md#v8-試写版の復元)を参照する。
+- 個人用 Drive の `OP制作/V8` と `OP制作/V7` には上映版とその照合用台帳を固定保存する。新しい台帳を同名で上書きしない。
 - ゲームの見え方は [画面の記録](../screenshots/README.md) と [導入・表情の動画](../videos/README.md) で比較する。
 
 ### 旧版の保管記録

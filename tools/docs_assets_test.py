@@ -46,9 +46,11 @@ class DocsTest(Fixture):
         self.assertEqual(len(self.check()), 4)
 
     def test_local_media_checked_on_production_machine(self):
-        self.write("docs/README.md", "[確認](../tools/previs_onecut/assets/v7_retake_assets/master/film.mp4)")
-        self.assertEqual(self.check(), [])
-        self.assertEqual(len(self.check(local=True)), 1)
+        for version in ("v7", "v8"):
+            with self.subTest(version=version):
+                self.write("docs/README.md", f"[確認](../tools/previs_onecut/assets/{version}_retake_assets/master/film.mp4)")
+                self.assertEqual(self.check(), [])
+                self.assertEqual(len(self.check(local=True)), 1)
 
     def test_deeply_nested_list_is_not_a_code_example(self):
         self.write("docs/README.md", "- 索引\n  - 一覧\n    - [資料](a.md)\n    - [旧](missing.md)")
