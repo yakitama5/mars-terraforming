@@ -390,14 +390,14 @@ game:
       derived_path: "assets/game/models/fac_r15_fab_lab_v1.glb"
     - path: ".game-models/mars_greenhouse_v1/source.glb"
       storage: "drive"
-      sha256: "fb5c403a0c330499ff780274ab5bab5eab34e9924c01a6bea72f807302854d0d"
-      drive_id: "1VugE9s2fb53gmDMpATogFFD39y9JtUqL"
-      bytes: 910400
+      sha256: "c7aabd1dee4f69f1d1a1d55c640f997aa504e7c2fe7f1e460385cd2de4879087"
+      drive_id: "1r5HpC1-_oKqlq-eFUe03wq6qUZaL18Sf"
+      bytes: 14734368
       drive_folder_id: "1I_zHjAilUWQJXo72L7reY80vp7IoxdLH"
       asset_id: "mars_greenhouse_v1"
       role: "source"
-      tripo_model_id: "01a2c286-b854-7307-8e5c-0c95f79a3b84"
-      tripo_task_id: "01a2c285-6a3f-7804-a880-4e47861e2218"
+      tripo_model_id: "01a2c4e4-83ee-7253-9eae-2906549d4e29"
+      tripo_task_id: "01a2c4e2-f1e9-7610-8234-91219ccbb716"
       derived_path: "assets/game/models/mars_greenhouse_v1.glb"
     - path: ".game-models/mars_greenhouse_v2/source.glb"
       storage: "drive"
@@ -423,14 +423,14 @@ game:
       derived_path: "assets/game/models/mars_greenhouse_v3.glb"
     - path: ".game-models/mars_hab_dome_v1/source.glb"
       storage: "drive"
-      sha256: "df44d8fc67fe1161d5ce86f30dec630d269bc289f2230f50cc30d59ade01c645"
-      drive_id: "1SAGWV6glX8eN30pPqq6d8PIAkl8FxM55"
-      bytes: 755164
+      sha256: "b4e195e1f56327579642c7aab12ebf8c4948a3049db59a16851e2b3e2e987766"
+      drive_id: "1aK41lKfJOni7ryZSFJmpx9tDp6VJ7Ufo"
+      bytes: 18810712
       drive_folder_id: "1yORS2-2hb7mowpCcPlVCJi8Zc0UuxnZF"
       asset_id: "mars_hab_dome_v1"
       role: "source"
-      tripo_model_id: "01a2c287-634d-7933-8317-13c3f0367a49"
-      tripo_task_id: "01a2c285-3f54-795a-8a79-7a504f74b973"
+      tripo_model_id: "01a2c4de-0325-74b9-b5f7-14354fd9bd77"
+      tripo_task_id: "01a2c4dc-63f1-7997-a043-fbc5aae61ddb"
       derived_path: "assets/game/models/mars_hab_dome_v1.glb"
     - path: ".game-models/mars_hab_dome_v2/source.glb"
       storage: "drive"
@@ -445,25 +445,25 @@ game:
       derived_path: "assets/game/models/mars_hab_dome_v2.glb"
     - path: ".game-models/mars_hab_dome_v3/source.glb"
       storage: "drive"
-      sha256: "8360af0140db7bb67e3d6c4753b04c152100ba24b549bdffe61945e17ce199cb"
-      drive_id: "1VB7mQ47huWVoTm9SKhh-ggLsm1BpX1Wd"
-      bytes: 917456
+      sha256: "4d73fbe60afbf62bc419129e82773bcb6551cfd3715fbe4db89c9209c730b8bc"
+      drive_id: "1F-ZiNIIgJVcLqxOLXUekKaz5YU6ddlsn"
+      bytes: 17857080
       drive_folder_id: "1CFx0m67bBQXFIgEHa7YBe4r5CRxNAD-1"
       asset_id: "mars_hab_dome_v3"
       role: "source"
-      tripo_model_id: "01a2c2b3-ef50-7c34-9ad1-6b5d87af0d0c"
-      tripo_task_id: "01a2c2b2-3e18-7c20-8978-a89390c72cce"
+      tripo_model_id: "01a2c4e2-a0c6-7ea7-aedf-8b2a8a3d1f2c"
+      tripo_task_id: "01a2c4e1-2aeb-7e04-b4c7-5bf2c560b458"
       derived_path: "assets/game/models/mars_hab_dome_v3.glb"
     - path: ".game-models/mars_hab_ug_v1/source.glb"
       storage: "drive"
-      sha256: "3c22f437f555884a386d10f9f1a3d61f424da45bc09de75a95e1e2520a639032"
-      drive_id: "1ckoB-WLqXv4UrXuckjYHG6oRNGzmmaf4"
-      bytes: 615620
+      sha256: "2aec42429a7266ee5cc8c5d34b3039be8ce47114de254de956a4649ef1bebef1"
+      drive_id: "1ayB84-YTqxyu2NBH-OXDj_p83B9qwDLk"
+      bytes: 17369884
       drive_folder_id: "13Fgc8vjY5RL9PlSjT5AFKnVpXT4GLA13"
       asset_id: "mars_hab_ug_v1"
       role: "source"
-      tripo_model_id: "01a2c287-8c5a-7ea1-88ad-ef07f3f33bb7"
-      tripo_task_id: "01a2c285-5344-705d-a6c1-5043e6ef0c3e"
+      tripo_model_id: "01a2c4e3-a7e5-74e1-b12b-02163540be3f"
+      tripo_task_id: "01a2c4e1-f696-721a-b8a7-bded4af2875a"
       derived_path: "assets/game/models/mars_hab_ug_v1.glb"
     - path: ".game-models/mars_hab_ug_v2/source.glb"
       storage: "drive"
@@ -489,14 +489,14 @@ game:
       derived_path: "assets/game/models/mars_hab_ug_v3.glb"
     - path: ".game-models/mars_ice_mine_v1/source.glb"
       storage: "drive"
-      sha256: "8bef1a10eca712ab6649b476207375ea8a5f964f98c15172f60d777f65f1ebdf"
-      drive_id: "1xAgUWgfUdVnFhXvTGWEEgH7okgZGeJPW"
-      bytes: 797836
+      sha256: "98e4fbdd8c4fb74ebb2359923c77fe2c4e6102862ab91eeca2abc3e69f3f0b33"
+      drive_id: "11gvzLSvuIQa5FzTKKM-Q0a-YrTjQGUwk"
+      bytes: 19458948
       drive_folder_id: "11YYHufkYZzztCnKkrWKYJkThHjjubJWj"
       asset_id: "mars_ice_mine_v1"
       role: "source"
-      tripo_model_id: "01a2c286-f00b-74c6-90ff-d47dd5149144"
-      tripo_task_id: "01a2c285-5ecf-70aa-8858-c972e24aa41d"
+      tripo_model_id: "01a2c4e6-38b7-729d-a06a-2145992f9a4e"
+      tripo_task_id: "01a2c4e3-f558-7eb5-b8a6-4ec523278e35"
       derived_path: "assets/game/models/mars_ice_mine_v1.glb"
     - path: ".game-models/mars_ice_mine_v2/source.glb"
       storage: "drive"
@@ -544,25 +544,25 @@ game:
       derived_path: "assets/game/models/mars_lab_v2.glb"
     - path: ".game-models/mars_power_rtg_v1/source.glb"
       storage: "drive"
-      sha256: "14e4810ec628eef508618d674075769101aa8c27344d6c5f25839ff0212e92b5"
-      drive_id: "1bq5nEc3YLvWmL8CPAVeMHFkz9NRwRVjw"
-      bytes: 723148
+      sha256: "d408419092f3eb80a1d5f5122c991bb62859f2b4070862a3ce86bf985bc0156a"
+      drive_id: "1bHzUY-SsT8j589DNYvyS3Dn2G5MmIVJS"
+      bytes: 15738932
       drive_folder_id: "1EiVnriSfBHkt1SVChHh_mKWdREA8cbdT"
       asset_id: "mars_power_rtg_v1"
       role: "source"
-      tripo_model_id: "01a2c2b4-7364-7764-bf31-172d5bac0550"
-      tripo_task_id: "01a2c2b2-bcf6-791c-b42a-f4394ac21562"
+      tripo_model_id: "01a2c4e6-d528-7104-9f8e-4648bf799684"
+      tripo_task_id: "01a2c4e4-f93a-7dcf-add4-0af5646dce88"
       derived_path: "assets/game/models/mars_power_rtg_v1.glb"
     - path: ".game-models/mars_power_solar_v1/source.glb"
       storage: "drive"
-      sha256: "89d03a0dabd7a871ad9e6900e14c3acfda9be3dda0ff0b0159aa773e914ad129"
-      drive_id: "1T3FoCCNTBNVQYdIj8Y0kmUczHSo-GKac"
-      bytes: 681040
+      sha256: "0f91714dc08537484b4270dc16f02d419019917866569c2fc7455d40219b2dd1"
+      drive_id: "1rdUKWV4vCQWPh3JM9tSI45iwHb7VFj9z"
+      bytes: 17744236
       drive_folder_id: "1jYXSEgD3SVkCev3u0MEDXmIrG3_Mjkox"
       asset_id: "mars_power_solar_v1"
       role: "source"
-      tripo_model_id: "01a2c286-f20e-7c1a-a0a4-87610748985e"
-      tripo_task_id: "01a2c285-80ab-7c85-84f0-76817d4a80d9"
+      tripo_model_id: "01a2c4e6-6097-7b2e-bc8b-c6531f1c6c46"
+      tripo_task_id: "01a2c4e4-d2b7-7d54-afc7-89c3529fe04c"
       derived_path: "assets/game/models/mars_power_solar_v1.glb"
     - path: ".game-models/mars_power_solar_v2/source.glb"
       storage: "drive"
@@ -577,14 +577,14 @@ game:
       derived_path: "assets/game/models/mars_power_solar_v2.glb"
     - path: ".game-models/mars_workshop_v1/source.glb"
       storage: "drive"
-      sha256: "ba9a57e9b64b054207b9940d356626e83b66d29d87d257f8fdd65a6496a3eaed"
-      drive_id: "1YA1dWuyfYAV37uDfK_deNdlJcWEusv-w"
-      bytes: 697600
+      sha256: "de512d7ec0fe899167797d52390aca89a0405779930a342febc31e149fb27cf5"
+      drive_id: "1sBc0CrjRzvBeTyhVdOAchVDMza7L1j37"
+      bytes: 17109848
       drive_folder_id: "1C08nhKVYkka5iqLemSp8wtYx5EqENVXB"
       asset_id: "mars_workshop_v1"
       role: "source"
-      tripo_model_id: "01a2c288-075e-7dbf-900b-e27b18e1b9a8"
-      tripo_task_id: "01a2c285-75a7-75b6-915a-9d649dde9359"
+      tripo_model_id: "01a2c4e5-d012-7b6a-965b-1d2d6d9f4f14"
+      tripo_task_id: "01a2c4e4-1326-7a0a-a3bb-3971ff87a4f0"
       derived_path: "assets/game/models/mars_workshop_v1.glb"
     - path: ".game-models/mars_workshop_v2/source.glb"
       storage: "drive"
@@ -698,9 +698,9 @@ game:
       derived_path: "assets/game/models/moon_spaceport_v2.glb"
     - path: "assets/game/models/const_frame_dome_v1.glb"
       storage: "git"
-      sha256: "49c12798120772e0daa7b78ec30792c6324824cfad91fceded286048807b5852"
+      sha256: "2cdad0f65e592e1374d2c3e1e732f19e92550f0349af8ba04e2a52ee0e9f9e0f"
       drive_id: null
-      bytes: 70876
+      bytes: 207460
       asset_id: "const_frame_dome_v1"
       role: "runtime"
       tripo_model_id: "01a2c2bf-dd60-7764-977b-232b4f5923f3"
@@ -708,9 +708,9 @@ game:
       source_path: ".game-models/const_frame_dome_v1/source.glb"
     - path: "assets/game/models/const_frame_green_v1.glb"
       storage: "git"
-      sha256: "841aeb621147f35bef762eab3bbee9f993ee8a02f2c9743e0960a09f5c8393a8"
+      sha256: "31c86a95f9e7003de108c793bd1c73f353b422f547df5564d82bdd41806c488b"
       drive_id: null
-      bytes: 72204
+      bytes: 222156
       asset_id: "const_frame_green_v1"
       role: "runtime"
       tripo_model_id: "01a2c2b4-83df-7987-acad-9f4fa3932eca"
@@ -718,9 +718,9 @@ game:
       source_path: ".game-models/const_frame_green_v1/source.glb"
     - path: "assets/game/models/const_frame_ice_v1.glb"
       storage: "git"
-      sha256: "a1b5d69f8c7356b6c23a7ed82f42e7b9b7227ca617b0144e7726bac6b884112a"
+      sha256: "02ee3ae1778aebae43fcdc6e7671809f1c71df89830b60e0e1a7e0ae1ad7685a"
       drive_id: null
-      bytes: 72056
+      bytes: 238600
       asset_id: "const_frame_ice_v1"
       role: "runtime"
       tripo_model_id: "01a2c2b4-7b6b-7d83-a58f-1912bef6423b"
@@ -728,9 +728,9 @@ game:
       source_path: ".game-models/const_frame_ice_v1/source.glb"
     - path: "assets/game/models/const_frame_power_v1.glb"
       storage: "git"
-      sha256: "49b5b52b4dbcdb534359fe9dee556b69b912fd14c9543db076b5b366661eecaa"
+      sha256: "29079549ebade2b8a205fa7d7a96ac707e5bbcff7d1ea2923f8389cef9ea3a68"
       drive_id: null
-      bytes: 65000
+      bytes: 243696
       asset_id: "const_frame_power_v1"
       role: "runtime"
       tripo_model_id: "01a2c2c9-365e-7d6d-84f6-bb7ea863e754"
@@ -738,9 +738,9 @@ game:
       source_path: ".game-models/const_frame_power_v1/source.glb"
     - path: "assets/game/models/const_frame_ug_v1.glb"
       storage: "git"
-      sha256: "82aaf5739a1b91d701b91cd7c267271b387c7ced0fec556845a86087fdd4ebe8"
+      sha256: "249bcdf744c77d0d26a0fb8bd2350ec3233423986c805050b2a9ed5ef0eac895"
       drive_id: null
-      bytes: 73352
+      bytes: 222620
       asset_id: "const_frame_ug_v1"
       role: "runtime"
       tripo_model_id: "01a2c2c5-7706-7bf2-aa16-643313a71e8e"
@@ -748,9 +748,9 @@ game:
       source_path: ".game-models/const_frame_ug_v1/source.glb"
     - path: "assets/game/models/const_frame_work_v1.glb"
       storage: "git"
-      sha256: "d9329699cbae823ed95aa40165579d1bf5c7b7548a019dd931daa3936020ab5c"
+      sha256: "76a01b47c51dba8cc1235cf025e641a8eae5f522c6ad0139e9052b1af1d3a724"
       drive_id: null
-      bytes: 69836
+      bytes: 226700
       asset_id: "const_frame_work_v1"
       role: "runtime"
       tripo_model_id: "01a2c2ba-f471-737f-a018-297a67e67867"
@@ -758,9 +758,9 @@ game:
       source_path: ".game-models/const_frame_work_v1/source.glb"
     - path: "assets/game/models/const_pad_dome_v1.glb"
       storage: "git"
-      sha256: "d990180c068cbbbbd53af8fe0ba3bfe12c3adb2d609bf4ceeaaa1d859440d1bd"
+      sha256: "f16a26862ca13a622951c99960b613fe8e3dbb0082d5f3bc1e1059a0a99179bd"
       drive_id: null
-      bytes: 71480
+      bytes: 185256
       asset_id: "const_pad_dome_v1"
       role: "runtime"
       tripo_model_id: "01a2c2b4-474b-7b4a-a510-15ab27a1acb0"
@@ -768,9 +768,9 @@ game:
       source_path: ".game-models/const_pad_dome_v1/source.glb"
     - path: "assets/game/models/const_pad_flat_v1.glb"
       storage: "git"
-      sha256: "1a36e1d8f5c7c72a7b2d9a81a8175a34f708a313bd3946c1c0e39ca97ca692b5"
+      sha256: "77d3fedb9357bf8c406bdaa5f71606e232b24c2e1e0ef1de6e6c5750962bdc27"
       drive_id: null
-      bytes: 75208
+      bytes: 216520
       asset_id: "const_pad_flat_v1"
       role: "runtime"
       tripo_model_id: "01a2c2b4-a8c0-779d-a335-9e176d774fc8"
@@ -778,9 +778,9 @@ game:
       source_path: ".game-models/const_pad_flat_v1/source.glb"
     - path: "assets/game/models/const_pad_pit_v1.glb"
       storage: "git"
-      sha256: "eb1b022516b9e7c401b7d8883266f6b421cf482e069228476bc1277a5a59bd4c"
+      sha256: "75fa620cdd463b3d70f756fa3d4c15077b121c5880473236c8d6d83cd190bc5c"
       drive_id: null
-      bytes: 72576
+      bytes: 240668
       asset_id: "const_pad_pit_v1"
       role: "runtime"
       tripo_model_id: "01a2c2b4-b0cc-77e4-acfe-72054cd9cd15"
@@ -788,9 +788,9 @@ game:
       source_path: ".game-models/const_pad_pit_v1/source.glb"
     - path: "assets/game/models/earth_campus_v1.glb"
       storage: "git"
-      sha256: "07c1a913226257dc4473e19e9e7801b36dfac80f20e92e075e599be72f29705c"
+      sha256: "a62658ecec9013006ae723f40a96e4b6c11911063c1ffa9ba321413b95827252"
       drive_id: null
-      bytes: 99832
+      bytes: 384608
       asset_id: "earth_campus_v1"
       role: "runtime"
       tripo_model_id: "01a2c2c5-1ebe-709a-827e-c9002e069d52"
@@ -798,9 +798,9 @@ game:
       source_path: ".game-models/earth_campus_v1/source.glb"
     - path: "assets/game/models/earth_campus_v2.glb"
       storage: "git"
-      sha256: "d1e4b1bd4b357bea17e595a0232d2d871627ad3c0c2bef11157be8e0905d675d"
+      sha256: "5070514b71d8a57542b0eb27fe27307104d10c51a98487c2661001611910650d"
       drive_id: null
-      bytes: 141056
+      bytes: 507576
       asset_id: "earth_campus_v2"
       role: "runtime"
       tripo_model_id: "01a2c2c5-11bf-76b7-8188-2d1edc741d2f"
@@ -808,9 +808,9 @@ game:
       source_path: ".game-models/earth_campus_v2/source.glb"
     - path: "assets/game/models/earth_housing_v1.glb"
       storage: "git"
-      sha256: "748060f18cb072343d6bcece2ec629766d93825c3b496990228eea80aa3848fa"
+      sha256: "26895e7bed0e772e91c7792decdf008f66472ac5417658ae9fba057f77498677"
       drive_id: null
-      bytes: 112724
+      bytes: 452580
       asset_id: "earth_housing_v1"
       role: "runtime"
       tripo_model_id: "01a2c2c4-5f72-71aa-a572-710a25c54783"
@@ -818,9 +818,9 @@ game:
       source_path: ".game-models/earth_housing_v1/source.glb"
     - path: "assets/game/models/earth_housing_v2.glb"
       storage: "git"
-      sha256: "5d227d5dcff1a914f40ac87fc86ddd1b691ce0ad4a89669ef5e9b25b15ace936"
+      sha256: "c7ad8e730ee5fc62aecf09f550f4e47017e91c2d0e271ecdc1ba47e6c819ad49"
       drive_id: null
-      bytes: 111664
+      bytes: 451208
       asset_id: "earth_housing_v2"
       role: "runtime"
       tripo_model_id: "01a2c2c4-f4c9-7639-8a04-ec3baf5ef74b"
@@ -828,9 +828,9 @@ game:
       source_path: ".game-models/earth_housing_v2/source.glb"
     - path: "assets/game/models/earth_housing_v3.glb"
       storage: "git"
-      sha256: "6b3fb09092e458df1a64db796f9ce97ddc7ddd0eb7716fffd2491854dce5c985"
+      sha256: "20ffbe78816e70c9dbe8fb4e013df26086062ced07a502f7c4bdf31633201940"
       drive_id: null
-      bytes: 142524
+      bytes: 486020
       asset_id: "earth_housing_v3"
       role: "runtime"
       tripo_model_id: "01a2c2c5-049c-7c66-bbf8-d3b0c9c96777"
@@ -838,9 +838,9 @@ game:
       source_path: ".game-models/earth_housing_v3/source.glb"
     - path: "assets/game/models/earth_hq_tower_v1.glb"
       storage: "git"
-      sha256: "b51b2767256b688b681c7a00d70374ea618b85897f729246f7e86b5fe686c570"
+      sha256: "ea701eae158e7d3764993f0f046cdbdfac7e085aa4330c32668c1507007048b3"
       drive_id: null
-      bytes: 128652
+      bytes: 414124
       asset_id: "earth_hq_tower_v1"
       role: "runtime"
       tripo_model_id: "01a2c2c7-5143-7f3e-bad8-23f9dc84224a"
@@ -848,9 +848,9 @@ game:
       source_path: ".game-models/earth_hq_tower_v1/source.glb"
     - path: "assets/game/models/earth_industry_v1.glb"
       storage: "git"
-      sha256: "b891a4793e2a61499d740deb9724936e5e3d48a489871a05f03cc61694243fde"
+      sha256: "281d54568159dcc8c0462e8d1bc91117e5c4dfdbd26c05511dffb966624bd1a8"
       drive_id: null
-      bytes: 100880
+      bytes: 389080
       asset_id: "earth_industry_v1"
       role: "runtime"
       tripo_model_id: "01a2c2c5-c37a-7990-8f1e-14864d2f5a00"
@@ -858,9 +858,9 @@ game:
       source_path: ".game-models/earth_industry_v1/source.glb"
     - path: "assets/game/models/earth_industry_v2.glb"
       storage: "git"
-      sha256: "53c536d9cc183c9e9064e7601f7155fcb40652526e68f8e51645bf4b532c54bb"
+      sha256: "6a14b75ece9ac51b7df2c137e59e536bb8cf9ac9a34a48b5cf1e77475eea69b7"
       drive_id: null
-      bytes: 137116
+      bytes: 428320
       asset_id: "earth_industry_v2"
       role: "runtime"
       tripo_model_id: "01a2c2ca-0bfe-778d-bfb7-6d06fad5da4e"
@@ -868,9 +868,9 @@ game:
       source_path: ".game-models/earth_industry_v2/source.glb"
     - path: "assets/game/models/earth_solar_v1.glb"
       storage: "git"
-      sha256: "333bb8855c5396719f711fd146034eeb73b3499d9992d571e3d1c81463ac025b"
+      sha256: "17dc4b115e19c9ec1e2dd5c40b8624139f4fa639ef8cec0556712c710b774a3a"
       drive_id: null
-      bytes: 101976
+      bytes: 478040
       asset_id: "earth_solar_v1"
       role: "runtime"
       tripo_model_id: "01a2c2c4-9563-7d0f-8e25-5495c28d0bc1"
@@ -878,9 +878,9 @@ game:
       source_path: ".game-models/earth_solar_v1/source.glb"
     - path: "assets/game/models/earth_solar_v2.glb"
       storage: "git"
-      sha256: "bdab0111913f38ebf4ab127639934daf233de136d6593899e49d230091ed217e"
+      sha256: "c51e8e33f7f33e9114f3592c6a9f7fddd884f3a14644c4a3ef37802fe9cd3c6f"
       drive_id: null
-      bytes: 99296
+      bytes: 429432
       asset_id: "earth_solar_v2"
       role: "runtime"
       tripo_model_id: "01a2c2c5-9fda-7dd8-b673-c088f855fd5f"
@@ -888,9 +888,9 @@ game:
       source_path: ".game-models/earth_solar_v2/source.glb"
     - path: "assets/game/models/earth_space_elevator_v1.glb"
       storage: "git"
-      sha256: "44e9bd7af39559265e11d3e348faf11e6b18ab7bdedb53e1c1eea4c9b9b995ad"
+      sha256: "ad274574f2e42005ce3c710873218f683b5ff506adc71c89d66b41fe0e7bffb4"
       drive_id: null
-      bytes: 131608
+      bytes: 438136
       asset_id: "earth_space_elevator_v1"
       role: "runtime"
       tripo_model_id: "01a2c2c4-af68-7bbc-9f2f-2207bce0c111"
@@ -898,9 +898,9 @@ game:
       source_path: ".game-models/earth_space_elevator_v1/source.glb"
     - path: "assets/game/models/earth_spaceport_v1.glb"
       storage: "git"
-      sha256: "7be175134baece8576456fbe4ba842ab0f2a4cfe6e7e5f6903fc32f0098682db"
+      sha256: "335de1a5b8e02b3778855ba2e2deac630ccbf028ad4c0b264c24e74782dd1e48"
       drive_id: null
-      bytes: 135996
+      bytes: 512816
       asset_id: "earth_spaceport_v1"
       role: "runtime"
       tripo_model_id: "01a2c2c5-3fb9-743b-9223-f0b9df067dd6"
@@ -908,9 +908,9 @@ game:
       source_path: ".game-models/earth_spaceport_v1/source.glb"
     - path: "assets/game/models/earth_spaceport_v2.glb"
       storage: "git"
-      sha256: "732a07dbd027122124e15e9b83828348bd4e3e6e95a29581f62fa42b6d29babe"
+      sha256: "602efaee0b2654b4fa4ad1c850cbc4d6be818f954d7c6709d2953d894e49714f"
       drive_id: null
-      bytes: 135748
+      bytes: 471704
       asset_id: "earth_spaceport_v2"
       role: "runtime"
       tripo_model_id: "01a2c2c6-547c-794f-8b87-b85eb71782cb"
@@ -918,9 +918,9 @@ game:
       source_path: ".game-models/earth_spaceport_v2/source.glb"
     - path: "assets/game/models/fac_b01_hydroponic_v1.glb"
       storage: "git"
-      sha256: "ec1065262deb09c0fe288374066fe1c43c9412ac8157b86df6586e1fbacaff27"
+      sha256: "3684dc2c9de054afb171b19a842c9febe2d600131c4fc067d43d9a3d9c9a2e0e"
       drive_id: null
-      bytes: 99052
+      bytes: 420544
       asset_id: "fac_b01_hydroponic_v1"
       role: "runtime"
       tripo_model_id: "01a2c2c7-0d07-72e5-aff3-de3df9f5b4fb"
@@ -928,9 +928,9 @@ game:
       source_path: ".game-models/fac_b01_hydroponic_v1/source.glb"
     - path: "assets/game/models/fac_b13_food_depot_v1.glb"
       storage: "git"
-      sha256: "1bb9f4e82610218bdcc3e96bb6c5e75847ec42cc6295542d14a4318c768f46d6"
+      sha256: "308818c3682c26b87ab2e141702253aab69199bb2165bbf5f7823dca925fc076"
       drive_id: null
-      bytes: 95616
+      bytes: 400668
       asset_id: "fac_b13_food_depot_v1"
       role: "runtime"
       tripo_model_id: "01a2c2d7-53a6-78cb-b78c-0e82a111b799"
@@ -938,9 +938,9 @@ game:
       source_path: ".game-models/fac_b13_food_depot_v1/source.glb"
     - path: "assets/game/models/fac_base_lab_v1.glb"
       storage: "git"
-      sha256: "57efbde830a90161ab9ceb0f7bab2c42c0da543ca49c6456f2c7ca6ad345e0fa"
+      sha256: "eb90f97861f078587a66fd4266994b5ff93061fc104befb4a12bfb66d71b601b"
       drive_id: null
-      bytes: 88724
+      bytes: 394868
       asset_id: "fac_base_lab_v1"
       role: "runtime"
       tripo_model_id: "01a2c2c6-b160-7b28-97aa-8313246e1f55"
@@ -948,9 +948,9 @@ game:
       source_path: ".game-models/fac_base_lab_v1/source.glb"
     - path: "assets/game/models/fac_e09_battery_v1.glb"
       storage: "git"
-      sha256: "5b1dd9aeedac9fdbc855d34be766715aeda1468558c6e6e65d6d6ccad3844848"
+      sha256: "6bba6620ecfa307ec5d705f33d80fc209f21b790ba29e69fed1a75d94cadd9b3"
       drive_id: null
-      bytes: 100180
+      bytes: 385764
       asset_id: "fac_e09_battery_v1"
       role: "runtime"
       tripo_model_id: "01a2c2d7-8f8c-73f8-a98e-2878a41ac4ce"
@@ -958,9 +958,9 @@ game:
       source_path: ".game-models/fac_e09_battery_v1/source.glb"
     - path: "assets/game/models/fac_e10_electrolysis_v1.glb"
       storage: "git"
-      sha256: "88950b84759ca8b2da9382d99fe568d339a9866aba4627ff79ff7f5a2b0faecd"
+      sha256: "5dc89bd5d4612099be43efc1e9da92900dc1bb46855b6cb5c1071c435aa341e5"
       drive_id: null
-      bytes: 109136
+      bytes: 418524
       asset_id: "fac_e10_electrolysis_v1"
       role: "runtime"
       tripo_model_id: "01a2c2d7-c516-72d2-9ecb-90dfb6e9725a"
@@ -968,9 +968,9 @@ game:
       source_path: ".game-models/fac_e10_electrolysis_v1/source.glb"
     - path: "assets/game/models/fac_e13_grid_hub_v1.glb"
       storage: "git"
-      sha256: "a2f30818ffde5c749dcf980397a6a126351ca817eea7e7e9ba2bebdc22c6cb38"
+      sha256: "91404598a51fddb13932abd82a55d1f29f1ec58699da1f672d4e7fdf4785a2d3"
       drive_id: null
-      bytes: 104692
+      bytes: 427432
       asset_id: "fac_e13_grid_hub_v1"
       role: "runtime"
       tripo_model_id: "01a2c2d7-afeb-740a-98b2-75664f47e73e"
@@ -978,9 +978,9 @@ game:
       source_path: ".game-models/fac_e13_grid_hub_v1/source.glb"
     - path: "assets/game/models/fac_m08_maint_bay_v1.glb"
       storage: "git"
-      sha256: "5657414ce87d83c8873de8103983b10ef206f06c5faafed6772077c40109156a"
+      sha256: "b6648634b4d571788fe6f61118ff82ca6917ee9d80e133593c2691e460dd5573"
       drive_id: null
-      bytes: 95232
+      bytes: 389888
       asset_id: "fac_m08_maint_bay_v1"
       role: "runtime"
       tripo_model_id: "01a2c2d7-bec7-7834-b024-4a531ca81933"
@@ -988,9 +988,9 @@ game:
       source_path: ".game-models/fac_m08_maint_bay_v1/source.glb"
     - path: "assets/game/models/fac_m13_lunar_hangar_v1.glb"
       storage: "git"
-      sha256: "3a55269dc4a622721165b9a76379de993773e2b834d3eee2572fc6771302d46b"
+      sha256: "67ffff00cf8389e516cd994bb178d71d7cc54249ee8ac09ca7920ad86fb92dfc"
       drive_id: null
-      bytes: 126352
+      bytes: 573756
       asset_id: "fac_m13_lunar_hangar_v1"
       role: "runtime"
       tripo_model_id: "01a2c2d7-9aff-71ae-852f-fb45c5c727c6"
@@ -998,9 +998,9 @@ game:
       source_path: ".game-models/fac_m13_lunar_hangar_v1/source.glb"
     - path: "assets/game/models/fac_m25_reusable_hangar_v1.glb"
       storage: "git"
-      sha256: "0c324b88503334b8b6d5fb8e647cde2783eda28e5731686c61e6bed3ba5be0cc"
+      sha256: "d8c806b77a7b47e5b42de5064d419aec83d9d9b11b47943338b854fd18cb42e9"
       drive_id: null
-      bytes: 129344
+      bytes: 535076
       asset_id: "fac_m25_reusable_hangar_v1"
       role: "runtime"
       tripo_model_id: "01a2c2d7-edaf-7585-9660-b9495bd8c6c3"
@@ -1008,9 +1008,9 @@ game:
       source_path: ".game-models/fac_m25_reusable_hangar_v1/source.glb"
     - path: "assets/game/models/fac_r01_analysis_v1.glb"
       storage: "git"
-      sha256: "fe800d8ca3db98ffa7d45e623f5077ad7c59cab9e95a1720fae2d8e13cdc4edd"
+      sha256: "1a9ba3e652b1874d1fc638060c46bb13c1f5de16f410ffe184410e60a5c9998a"
       drive_id: null
-      bytes: 95048
+      bytes: 436420
       asset_id: "fac_r01_analysis_v1"
       role: "runtime"
       tripo_model_id: "01a2c2d7-35f0-764b-acdc-9e1f591c35e7"
@@ -1018,9 +1018,9 @@ game:
       source_path: ".game-models/fac_r01_analysis_v1/source.glb"
     - path: "assets/game/models/fac_r05_ice_rig_v1.glb"
       storage: "git"
-      sha256: "44ed9b2d97eb2954d7f558e00232c9d7053d407ecd94b8490213ad6f65ee8a10"
+      sha256: "9d0d00091ad25c722785c871944e7d2310e46b9c2a4b869d93778ddd230ede00"
       drive_id: null
-      bytes: 109712
+      bytes: 421164
       asset_id: "fac_r05_ice_rig_v1"
       role: "runtime"
       tripo_model_id: "01a2c2dd-3a3b-7d34-8916-40283b7dc822"
@@ -1028,9 +1028,9 @@ game:
       source_path: ".game-models/fac_r05_ice_rig_v1/source.glb"
     - path: "assets/game/models/fac_r07_water_plant_v1.glb"
       storage: "git"
-      sha256: "ce29d48b39ea8b236af6e662ce5d7ecd2077c7d69fa06825b495ed9a07f8c588"
+      sha256: "acf65d3aad3c3514bc2638a1fec1a7194b0947aea42d734ad1fc0db4b1b4c234"
       drive_id: null
-      bytes: 98768
+      bytes: 395256
       asset_id: "fac_r07_water_plant_v1"
       role: "runtime"
       tripo_model_id: "01a2c2d7-896b-778f-9f1c-b19564254976"
@@ -1038,9 +1038,9 @@ game:
       source_path: ".game-models/fac_r07_water_plant_v1/source.glb"
     - path: "assets/game/models/fac_r15_fab_lab_v1.glb"
       storage: "git"
-      sha256: "f74a5d68c1f97ba2886a64761aae9f21481aff4c7e1e3b1455f9d19e0c9512b5"
+      sha256: "610f853a643ba7c0977bfcb1b78656f7a488b3d39b2f102941642af1fb13d874"
       drive_id: null
-      bytes: 92940
+      bytes: 356516
       asset_id: "fac_r15_fab_lab_v1"
       role: "runtime"
       tripo_model_id: "01a2c2d7-c6b6-7f1a-a32f-397d630bbd15"
@@ -1048,19 +1048,19 @@ game:
       source_path: ".game-models/fac_r15_fab_lab_v1/source.glb"
     - path: "assets/game/models/mars_greenhouse_v1.glb"
       storage: "git"
-      sha256: "d0f72a5e86b03a7f424b82755ea7de2b96ba374433b15a7d2e453b982b6a16db"
+      sha256: "82b5f29117d7e23355cc221693b20ac5b0b049a9ef13295a6b42194f9de8cfe9"
       drive_id: null
-      bytes: 101604
+      bytes: 565396
       asset_id: "mars_greenhouse_v1"
       role: "runtime"
-      tripo_model_id: "01a2c286-b854-7307-8e5c-0c95f79a3b84"
-      tripo_task_id: "01a2c285-6a3f-7804-a880-4e47861e2218"
+      tripo_model_id: "01a2c4e4-83ee-7253-9eae-2906549d4e29"
+      tripo_task_id: "01a2c4e2-f1e9-7610-8234-91219ccbb716"
       source_path: ".game-models/mars_greenhouse_v1/source.glb"
     - path: "assets/game/models/mars_greenhouse_v2.glb"
       storage: "git"
-      sha256: "329a3671826ceaaf79b77a9947e3cd77a84035c807ed96a8df862129e3f54150"
+      sha256: "51b472ead4189a6ee1308ad262c5f266f1843841747d5e87823023471f3876f4"
       drive_id: null
-      bytes: 94972
+      bytes: 381308
       asset_id: "mars_greenhouse_v2"
       role: "runtime"
       tripo_model_id: "01a2c2b3-b550-7443-96a7-c5b32fbab694"
@@ -1068,9 +1068,9 @@ game:
       source_path: ".game-models/mars_greenhouse_v2/source.glb"
     - path: "assets/game/models/mars_greenhouse_v3.glb"
       storage: "git"
-      sha256: "f8bdbfd831d3df8e51e765cda2030e963af1aff8bff185a20d87523322cc1770"
+      sha256: "ad88d6a563dbe8419b6378ec28326574614839794c54a0af5ce91090143981bd"
       drive_id: null
-      bytes: 142312
+      bytes: 668156
       asset_id: "mars_greenhouse_v3"
       role: "runtime"
       tripo_model_id: "01a2c2b3-b391-7917-bf1b-cce9f5026cc6"
@@ -1078,19 +1078,19 @@ game:
       source_path: ".game-models/mars_greenhouse_v3/source.glb"
     - path: "assets/game/models/mars_hab_dome_v1.glb"
       storage: "git"
-      sha256: "cb9d6385434680f9f905fcaa9e43fc477d42affdd05ddad96a5fc6a0153a94f3"
+      sha256: "c31414ab04eb087dc0ee97bfd489cfb1f7bf8578ca6d8e762cfad1f582404408"
       drive_id: null
-      bytes: 102204
+      bytes: 645896
       asset_id: "mars_hab_dome_v1"
       role: "runtime"
-      tripo_model_id: "01a2c287-634d-7933-8317-13c3f0367a49"
-      tripo_task_id: "01a2c285-3f54-795a-8a79-7a504f74b973"
+      tripo_model_id: "01a2c4de-0325-74b9-b5f7-14354fd9bd77"
+      tripo_task_id: "01a2c4dc-63f1-7997-a043-fbc5aae61ddb"
       source_path: ".game-models/mars_hab_dome_v1/source.glb"
     - path: "assets/game/models/mars_hab_dome_v2.glb"
       storage: "git"
-      sha256: "57d64e62fd135655b0a3b2926d90fb18ea283b99126179a838c8d030809b5cd4"
+      sha256: "36eb2ed7fd96ea7e78f74c0c2bf68d33374a9d655c672c0664e51420cac1e785"
       drive_id: null
-      bytes: 83768
+      bytes: 411336
       asset_id: "mars_hab_dome_v2"
       role: "runtime"
       tripo_model_id: "01a2c2b3-90d9-7300-aa0b-4d95af26c2d7"
@@ -1098,29 +1098,29 @@ game:
       source_path: ".game-models/mars_hab_dome_v2/source.glb"
     - path: "assets/game/models/mars_hab_dome_v3.glb"
       storage: "git"
-      sha256: "d0b6b7f68b0805aae2ee5c15a2dca6a661686443979454fd39992e7c5d0cf276"
+      sha256: "fd09ae31f49d8dbd53abff49c26c78313bf901ce3709028e80f86efbb179b56d"
       drive_id: null
-      bytes: 128152
+      bytes: 701556
       asset_id: "mars_hab_dome_v3"
       role: "runtime"
-      tripo_model_id: "01a2c2b3-ef50-7c34-9ad1-6b5d87af0d0c"
-      tripo_task_id: "01a2c2b2-3e18-7c20-8978-a89390c72cce"
+      tripo_model_id: "01a2c4e2-a0c6-7ea7-aedf-8b2a8a3d1f2c"
+      tripo_task_id: "01a2c4e1-2aeb-7e04-b4c7-5bf2c560b458"
       source_path: ".game-models/mars_hab_dome_v3/source.glb"
     - path: "assets/game/models/mars_hab_ug_v1.glb"
       storage: "git"
-      sha256: "f66166a8742ba6f64e2aca998f702a53b4dbdaa3492c47198a0d0f8c8edebd25"
+      sha256: "bb47b80652da74e5226ff020a0fa8584f5238380cae6f18cb5534c8e05e2635e"
       drive_id: null
-      bytes: 101656
+      bytes: 632752
       asset_id: "mars_hab_ug_v1"
       role: "runtime"
-      tripo_model_id: "01a2c287-8c5a-7ea1-88ad-ef07f3f33bb7"
-      tripo_task_id: "01a2c285-5344-705d-a6c1-5043e6ef0c3e"
+      tripo_model_id: "01a2c4e3-a7e5-74e1-b12b-02163540be3f"
+      tripo_task_id: "01a2c4e1-f696-721a-b8a7-bded4af2875a"
       source_path: ".game-models/mars_hab_ug_v1/source.glb"
     - path: "assets/game/models/mars_hab_ug_v2.glb"
       storage: "git"
-      sha256: "be4c53dc9eb8ce4fcc983a69a01fa6aed96465067f874b60e7b5b21fb44df189"
+      sha256: "0cfd1b067309d41c2e6b360a5611203fe6e5a1f93e2b9c06e151615c1c13bcb8"
       drive_id: null
-      bytes: 93188
+      bytes: 387436
       asset_id: "mars_hab_ug_v2"
       role: "runtime"
       tripo_model_id: "01a2c2b4-22d4-7e66-a148-c6b7b3f24b27"
@@ -1128,9 +1128,9 @@ game:
       source_path: ".game-models/mars_hab_ug_v2/source.glb"
     - path: "assets/game/models/mars_hab_ug_v3.glb"
       storage: "git"
-      sha256: "e1d69326413ac944d47db5c8dfdc7b9df92cf3fda53d874c8bd598f72b7f5916"
+      sha256: "1b1b7080d25ced0d7f05fdae6971e71d96f7c5a0b0b6295e1285a5b5b7810d78"
       drive_id: null
-      bytes: 140548
+      bytes: 537700
       asset_id: "mars_hab_ug_v3"
       role: "runtime"
       tripo_model_id: "01a2c2b4-3aad-7afd-b8c1-ee0726e22a5b"
@@ -1138,19 +1138,19 @@ game:
       source_path: ".game-models/mars_hab_ug_v3/source.glb"
     - path: "assets/game/models/mars_ice_mine_v1.glb"
       storage: "git"
-      sha256: "18ee6ef1df5d440a76a3cacb6bd7fb52fa86f2e67b3c0227cd9e3334a5e96688"
+      sha256: "b749db6ffe4b093dbf84841b9bb9def7d89f94a0e6bc476ed6c8bc4033016d38"
       drive_id: null
-      bytes: 109032
+      bytes: 650132
       asset_id: "mars_ice_mine_v1"
       role: "runtime"
-      tripo_model_id: "01a2c286-f00b-74c6-90ff-d47dd5149144"
-      tripo_task_id: "01a2c285-5ecf-70aa-8858-c972e24aa41d"
+      tripo_model_id: "01a2c4e6-38b7-729d-a06a-2145992f9a4e"
+      tripo_task_id: "01a2c4e3-f558-7eb5-b8a6-4ec523278e35"
       source_path: ".game-models/mars_ice_mine_v1/source.glb"
     - path: "assets/game/models/mars_ice_mine_v2.glb"
       storage: "git"
-      sha256: "ea86f75955427c9287edc0c4de291e6dc048edc4bc43fdbe08cf686fc0c8f56b"
+      sha256: "89df299319b8899b19a2981092162337e365c5ef87091ed70b6ed6b2951e3654"
       drive_id: null
-      bytes: 105364
+      bytes: 391732
       asset_id: "mars_ice_mine_v2"
       role: "runtime"
       tripo_model_id: "01a2c2b4-25fa-759d-b47d-0aea4464ba45"
@@ -1158,9 +1158,9 @@ game:
       source_path: ".game-models/mars_ice_mine_v2/source.glb"
     - path: "assets/game/models/mars_ice_mine_v3.glb"
       storage: "git"
-      sha256: "c479fa8251b16db6cf8eddf8f343ed022fc7c486adc6fa47810ca5936e1e787d"
+      sha256: "75386a6deecfa9cf054e9593db07b98e55a33e7427bfb2d556c77b15da917eae"
       drive_id: null
-      bytes: 140192
+      bytes: 536460
       asset_id: "mars_ice_mine_v3"
       role: "runtime"
       tripo_model_id: "01a2c2b4-bf3b-782f-9c31-eb3c17231625"
@@ -1168,9 +1168,9 @@ game:
       source_path: ".game-models/mars_ice_mine_v3/source.glb"
     - path: "assets/game/models/mars_lab_v1.glb"
       storage: "git"
-      sha256: "8444576718a5cc052a1c3eb5c63ed02c66d5ba40353aead2b161d1e1a2bbc5ae"
+      sha256: "5a2f415d75169a6c57c7a2ae6dae99e4b412cb3f7975a630769f247b94e096d4"
       drive_id: null
-      bytes: 96820
+      bytes: 433160
       asset_id: "mars_lab_v1"
       role: "runtime"
       tripo_model_id: "01a2c2b4-dd85-7bb9-8c87-27b6b0cc2f44"
@@ -1178,9 +1178,9 @@ game:
       source_path: ".game-models/mars_lab_v1/source.glb"
     - path: "assets/game/models/mars_lab_v2.glb"
       storage: "git"
-      sha256: "2e2083733e442a220903073c04dcf1afebd67048626dbe60af7a6fc29d70cdf2"
+      sha256: "3e6e3b41a386a17ddfbc1c7dd5818b2b886a4e72d6e55275cc230f44a00d298f"
       drive_id: null
-      bytes: 93796
+      bytes: 361128
       asset_id: "mars_lab_v2"
       role: "runtime"
       tripo_model_id: "01a2c2b3-b9b3-7cb5-be51-b03fe4469755"
@@ -1188,29 +1188,29 @@ game:
       source_path: ".game-models/mars_lab_v2/source.glb"
     - path: "assets/game/models/mars_power_rtg_v1.glb"
       storage: "git"
-      sha256: "75a1ce3d2d8961b4824796021fcb3348878d9e1f13a297012f831c451a06fae9"
+      sha256: "ff0bb3290cac7c5324851781b832e80f5bce047172f0f9db37718bb1110fc4ce"
       drive_id: null
-      bytes: 95556
+      bytes: 553760
       asset_id: "mars_power_rtg_v1"
       role: "runtime"
-      tripo_model_id: "01a2c2b4-7364-7764-bf31-172d5bac0550"
-      tripo_task_id: "01a2c2b2-bcf6-791c-b42a-f4394ac21562"
+      tripo_model_id: "01a2c4e6-d528-7104-9f8e-4648bf799684"
+      tripo_task_id: "01a2c4e4-f93a-7dcf-add4-0af5646dce88"
       source_path: ".game-models/mars_power_rtg_v1/source.glb"
     - path: "assets/game/models/mars_power_solar_v1.glb"
       storage: "git"
-      sha256: "85a3cdcd3ae5f0785f4f5f9c13e926f8d7ebcef0df22f6572159e4b3862df11d"
+      sha256: "56dd10d014f24b6e253ef5104edaa291587d92f0232e7714643868ae3c7231b2"
       drive_id: null
-      bytes: 105372
+      bytes: 593004
       asset_id: "mars_power_solar_v1"
       role: "runtime"
-      tripo_model_id: "01a2c286-f20e-7c1a-a0a4-87610748985e"
-      tripo_task_id: "01a2c285-80ab-7c85-84f0-76817d4a80d9"
+      tripo_model_id: "01a2c4e6-6097-7b2e-bc8b-c6531f1c6c46"
+      tripo_task_id: "01a2c4e4-d2b7-7d54-afc7-89c3529fe04c"
       source_path: ".game-models/mars_power_solar_v1/source.glb"
     - path: "assets/game/models/mars_power_solar_v2.glb"
       storage: "git"
-      sha256: "d3f846a5c75f78b781d6a4dffb2f2d78d1d3952aeb9e0420a401e2c47718ef90"
+      sha256: "22ec206f6267f891e38baf1552338851789f4b9c680945af90f790a68938b5c1"
       drive_id: null
-      bytes: 97100
+      bytes: 418868
       asset_id: "mars_power_solar_v2"
       role: "runtime"
       tripo_model_id: "01a2c2b3-9a3b-7607-8bf9-f14ae2bb9e38"
@@ -1218,19 +1218,19 @@ game:
       source_path: ".game-models/mars_power_solar_v2/source.glb"
     - path: "assets/game/models/mars_workshop_v1.glb"
       storage: "git"
-      sha256: "b3c2d7d7781f7a64cbfdff1b38d454fe991a340c21bf248906f2d8f9cf3fdfc0"
+      sha256: "1ffe95d57668f7f5fce5d961bf497fade348ee689e590e4bcd8e2485674401f5"
       drive_id: null
-      bytes: 101752
+      bytes: 557892
       asset_id: "mars_workshop_v1"
       role: "runtime"
-      tripo_model_id: "01a2c288-075e-7dbf-900b-e27b18e1b9a8"
-      tripo_task_id: "01a2c285-75a7-75b6-915a-9d649dde9359"
+      tripo_model_id: "01a2c4e5-d012-7b6a-965b-1d2d6d9f4f14"
+      tripo_task_id: "01a2c4e4-1326-7a0a-a3bb-3971ff87a4f0"
       source_path: ".game-models/mars_workshop_v1/source.glb"
     - path: "assets/game/models/mars_workshop_v2.glb"
       storage: "git"
-      sha256: "c71039372083f36e705475cfc9840ffa8de067a08af9aa1223d1dd2a7032a4b4"
+      sha256: "f9377b18597389c488d5f1c51835dcce687d55ab6d806148f68e7be34e4c2509"
       drive_id: null
-      bytes: 109044
+      bytes: 399440
       asset_id: "mars_workshop_v2"
       role: "runtime"
       tripo_model_id: "01a2c2b4-82b8-74c6-b697-26016f913d78"
@@ -1238,9 +1238,9 @@ game:
       source_path: ".game-models/mars_workshop_v2/source.glb"
     - path: "assets/game/models/mars_workshop_v3.glb"
       storage: "git"
-      sha256: "cbf3509eabea087afc8402987fb37a003b90a49e6a8666fc4909e7dcd7c82b46"
+      sha256: "be7d2a80f7b2b62fffb1345f02fbe874c424f70adf78656793fc79f530f3dd7f"
       drive_id: null
-      bytes: 104672
+      bytes: 539304
       asset_id: "mars_workshop_v3"
       role: "runtime"
       tripo_model_id: "01a2c2ba-72b9-7a42-b827-2575c0e49dc5"
@@ -1248,9 +1248,9 @@ game:
       source_path: ".game-models/mars_workshop_v3/source.glb"
     - path: "assets/game/models/moon_extractor_v1.glb"
       storage: "git"
-      sha256: "e352008e64e29eb9ee9d97aa203b9f9507ed7cfe73f483b3225cd7058715dc3a"
+      sha256: "9f08187bc098142f6b80610530343d03fb7aaf3ec724e2260424d71ab48077c5"
       drive_id: null
-      bytes: 105896
+      bytes: 437932
       asset_id: "moon_extractor_v1"
       role: "runtime"
       tripo_model_id: "01a2c2c6-cf49-73bd-aaa4-f81a52831d46"
@@ -1258,9 +1258,9 @@ game:
       source_path: ".game-models/moon_extractor_v1/source.glb"
     - path: "assets/game/models/moon_extractor_v2.glb"
       storage: "git"
-      sha256: "5b985e5777f301c35af16b03869d31e6143e58a1715a2ea1f3d43dfc5469c6c1"
+      sha256: "880dcb970f1c3fd93739e5c98dd558ae08c361bfcfa75ed6f752fc0bc3dedb42"
       drive_id: null
-      bytes: 105572
+      bytes: 461804
       asset_id: "moon_extractor_v2"
       role: "runtime"
       tripo_model_id: "01a2c2c6-f5ba-7c3c-94eb-25b4e5568815"
@@ -1268,9 +1268,9 @@ game:
       source_path: ".game-models/moon_extractor_v2/source.glb"
     - path: "assets/game/models/moon_outpost_v1.glb"
       storage: "git"
-      sha256: "d44687224efb2e290824ae97de4787315139efd66eb936c7939dc6a42883185b"
+      sha256: "ebe37eab2cd19147532736cf8ce73f437c8f6630d8f181469b200a5552f6e642"
       drive_id: null
-      bytes: 90864
+      bytes: 432232
       asset_id: "moon_outpost_v1"
       role: "runtime"
       tripo_model_id: "01a2c2c6-2bb7-7c89-930e-ff153002288b"
@@ -1278,9 +1278,9 @@ game:
       source_path: ".game-models/moon_outpost_v1/source.glb"
     - path: "assets/game/models/moon_outpost_v2.glb"
       storage: "git"
-      sha256: "dca77d8d48ad2a0905ee26057f3cc27ebe5de0396665cc4e6a979dbcd5d008ad"
+      sha256: "d985c6b86f7975b73fe41553bfc0eef0689edb75cfe51645b4c56df4254d6ab7"
       drive_id: null
-      bytes: 87808
+      bytes: 419984
       asset_id: "moon_outpost_v2"
       role: "runtime"
       tripo_model_id: "01a2c2c6-d65a-791e-a1ab-7849be4f36e8"
@@ -1288,9 +1288,9 @@ game:
       source_path: ".game-models/moon_outpost_v2/source.glb"
     - path: "assets/game/models/moon_solar_v1.glb"
       storage: "git"
-      sha256: "b2aa622e6dba4eb96958465b51aa0d7394e8be7fd87e4f0b36b7d71cb8e789aa"
+      sha256: "8dac945a462c880f533ffea17dd5d87550a77fd2b8e99c06f1b13ea5adeda503"
       drive_id: null
-      bytes: 92184
+      bytes: 423704
       asset_id: "moon_solar_v1"
       role: "runtime"
       tripo_model_id: "01a2c2c6-7240-7cfe-bdd3-6e2b422fff85"
@@ -1298,9 +1298,9 @@ game:
       source_path: ".game-models/moon_solar_v1/source.glb"
     - path: "assets/game/models/moon_solar_v2.glb"
       storage: "git"
-      sha256: "f5d42f826c2da7fb99c1ac304305b261b46a0d6799c210958d4e70c3d0ea844b"
+      sha256: "c69b2e07f0d3353fd0e0e1a2023a43ef357bf40d738960151b005afbe63a4648"
       drive_id: null
-      bytes: 108288
+      bytes: 431544
       asset_id: "moon_solar_v2"
       role: "runtime"
       tripo_model_id: "01a2c2c6-603b-7494-b0a5-37f0080c2c14"
@@ -1308,9 +1308,9 @@ game:
       source_path: ".game-models/moon_solar_v2/source.glb"
     - path: "assets/game/models/moon_spaceport_v1.glb"
       storage: "git"
-      sha256: "bee26567e160bba52ae8b0f78d47ec8490d10b0018c71e63f97a3eab86642887"
+      sha256: "986e5fa5f837c35fb83b8523e0932f3955fa9a63c5e9a6c4abe37f6cc8cf7dfe"
       drive_id: null
-      bytes: 115088
+      bytes: 542780
       asset_id: "moon_spaceport_v1"
       role: "runtime"
       tripo_model_id: "01a2c2c6-b7ca-7ee7-b8a3-2a9778843dcc"
@@ -1318,9 +1318,9 @@ game:
       source_path: ".game-models/moon_spaceport_v1/source.glb"
     - path: "assets/game/models/moon_spaceport_v2.glb"
       storage: "git"
-      sha256: "2000634f09ea4b97da9241971466ab06228a2711c4fbafb4d435587d86f43c8c"
+      sha256: "bc860111f054dd10d37c58d41728a6aee49b6b291a7127f22ae10ad7a7144ce0"
       drive_id: null
-      bytes: 122572
+      bytes: 557824
       asset_id: "moon_spaceport_v2"
       role: "runtime"
       tripo_model_id: "01a2c2c6-7cf9-7600-87d8-58170cc05a93"
@@ -1472,9 +1472,9 @@ game:
       derived_path: "assets/game/models/env_moon_rock_a.glb"
     - path: "assets/game/models/earth_river_bridge_v1.glb"
       storage: "git"
-      sha256: "83b262cfad765668bcc0e845ffc74b3dff24285dbb28855df2ea66123d02c83e"
+      sha256: "402bb145e4ca58c13ae5737b3366cc9e4e34e4fa21b7390913796d80e0c43128"
       drive_id: null
-      bytes: 67172
+      bytes: 219408
       asset_id: "earth_river_bridge_v1"
       role: "runtime"
       tripo_model_id: "01a2c2c9-184d-739c-bcd4-b2bab1b30348"
@@ -1482,9 +1482,9 @@ game:
       source_path: ".game-models/earth_river_bridge_v1/source.glb"
     - path: "assets/game/models/env_earth_rock_a.glb"
       storage: "git"
-      sha256: "82022c1312c1134758b8ab93845bee279a315b8a243b2a2ba515933d23ecf894"
+      sha256: "91a6b100a08d6093bd92d5948f64e58d84b3f9dfe16b7dac9c1ad5ecccda5458"
       drive_id: null
-      bytes: 55184
+      bytes: 171896
       asset_id: "env_earth_rock_a"
       role: "runtime"
       tripo_model_id: "01a2c2d8-6373-72b6-914c-42c6f604bc70"
@@ -1492,9 +1492,9 @@ game:
       source_path: ".game-models/env_earth_rock_a/source.glb"
     - path: "assets/game/models/env_earth_tree_broad_a.glb"
       storage: "git"
-      sha256: "96d7020dfe72d0002e82e2d60ce39dfc8428f7094535cac76fac83ef1759dea2"
+      sha256: "4df335899a209a2c7ef5c7992576dba87e43b2efc793cd20081570685417db64"
       drive_id: null
-      bytes: 51084
+      bytes: 126780
       asset_id: "env_earth_tree_broad_a"
       role: "runtime"
       tripo_model_id: "01a2c2d7-c726-76af-811c-f7b7e080898d"
@@ -1502,9 +1502,9 @@ game:
       source_path: ".game-models/env_earth_tree_broad_a/source.glb"
     - path: "assets/game/models/env_earth_tree_broad_b.glb"
       storage: "git"
-      sha256: "cedf236cdb30355974adf1e6fc4c8ecd0bce9cd65190dd0be5c5515de11a21ce"
+      sha256: "2f629207147442cc92c6e902628c84931daba21163bdf67a9bf349c4ae69c367"
       drive_id: null
-      bytes: 44648
+      bytes: 109200
       asset_id: "env_earth_tree_broad_b"
       role: "runtime"
       tripo_model_id: "01a2c2db-a7d6-7654-978b-856f3e5e87b5"
@@ -1512,9 +1512,9 @@ game:
       source_path: ".game-models/env_earth_tree_broad_b/source.glb"
     - path: "assets/game/models/env_earth_tree_pine_a.glb"
       storage: "git"
-      sha256: "0a8b5ed7abf157c8b84107832f0e44f0d59924df2e9f9c0e5e80439ed5fb92f1"
+      sha256: "0740ede9838176dc3de7d49796a060691a30fdf48ad5cdb35f6aad42fb493b48"
       drive_id: null
-      bytes: 46600
+      bytes: 131776
       asset_id: "env_earth_tree_pine_a"
       role: "runtime"
       tripo_model_id: "01a2c2d7-dc19-7752-90f3-0fae9314db5d"
@@ -1522,9 +1522,9 @@ game:
       source_path: ".game-models/env_earth_tree_pine_a/source.glb"
     - path: "assets/game/models/env_mars_ice_a.glb"
       storage: "git"
-      sha256: "e7ed2f8b5d7756e5849b02188e6fee339d93569656033e692cb97b50db5c394c"
+      sha256: "3167ac9a305e3143382b0d0666a53dd9cb850e13c1957bb704f6d7d3a927cc7f"
       drive_id: null
-      bytes: 57744
+      bytes: 167560
       asset_id: "env_mars_ice_a"
       role: "runtime"
       tripo_model_id: "01a2c2bb-e22f-7a42-9aae-b84fdb6985d3"
@@ -1532,9 +1532,9 @@ game:
       source_path: ".game-models/env_mars_ice_a/source.glb"
     - path: "assets/game/models/env_mars_ice_b.glb"
       storage: "git"
-      sha256: "4e526ba1e26386f152eac1e05b2358c47b08415c99a13c4179ab321e2b6a0b70"
+      sha256: "4765beca02f54d66167ede2b0113a953bae41ac24cbff4ba589eeba3af759945"
       drive_id: null
-      bytes: 56096
+      bytes: 176824
       asset_id: "env_mars_ice_b"
       role: "runtime"
       tripo_model_id: "01a2c2bb-8f86-71c1-8233-35489bcb0279"
@@ -1542,9 +1542,9 @@ game:
       source_path: ".game-models/env_mars_ice_b/source.glb"
     - path: "assets/game/models/env_mars_mineral_a.glb"
       storage: "git"
-      sha256: "1d45914f5ed15e93a8b9f073ac54163869e48dcd766dce6a9a06e2ebce810696"
+      sha256: "f4266e28a907cf5356ab2df04fddabb827a6d4d3cc34b672de818611727e2372"
       drive_id: null
-      bytes: 53516
+      bytes: 156236
       asset_id: "env_mars_mineral_a"
       role: "runtime"
       tripo_model_id: "01a2c2bc-ac3c-7991-9daf-2bfdfa698c26"
@@ -1552,9 +1552,9 @@ game:
       source_path: ".game-models/env_mars_mineral_a/source.glb"
     - path: "assets/game/models/env_mars_rock_a.glb"
       storage: "git"
-      sha256: "fc4dbb67142b28e53800b4a8a65801b0c94a7e5a212c72a296e2b3b5e007cd56"
+      sha256: "79e267ae9c8ce005c63eabcc534349c6fc99f79dc40a441f9d722d9a16b343dd"
       drive_id: null
-      bytes: 51140
+      bytes: 137692
       asset_id: "env_mars_rock_a"
       role: "runtime"
       tripo_model_id: "01a2c2bb-cda7-7498-ac68-7b40acd7d0e0"
@@ -1562,9 +1562,9 @@ game:
       source_path: ".game-models/env_mars_rock_a/source.glb"
     - path: "assets/game/models/env_mars_rock_b.glb"
       storage: "git"
-      sha256: "0da802323fb8c9ddb9a9c4451cc2a954e751432a78e625945f9d09facb8be608"
+      sha256: "9379102940c8a0683132d0f0d01d0da86bf3157ca836de77e5f0a07222c78c55"
       drive_id: null
-      bytes: 50592
+      bytes: 140468
       asset_id: "env_mars_rock_b"
       role: "runtime"
       tripo_model_id: "01a2c2bb-9dda-707e-9688-5f2d73101956"
@@ -1572,9 +1572,9 @@ game:
       source_path: ".game-models/env_mars_rock_b/source.glb"
     - path: "assets/game/models/env_mars_rock_c.glb"
       storage: "git"
-      sha256: "e8968f70a8ef79917e9e5d9f211f861410d4c2c972668c9de4fec58d4378a643"
+      sha256: "e8f5a39cb6f7b988420a39326e7f7cab5171cf0fd24c2e01c5c5fcd2229a0863"
       drive_id: null
-      bytes: 44968
+      bytes: 115300
       asset_id: "env_mars_rock_c"
       role: "runtime"
       tripo_model_id: "01a2c2bb-cc10-7738-b9a9-5621db125ac2"
@@ -1582,9 +1582,9 @@ game:
       source_path: ".game-models/env_mars_rock_c/source.glb"
     - path: "assets/game/models/env_moon_ice_a.glb"
       storage: "git"
-      sha256: "44ba7c17fde73c22865c5e7c52932de4cb9a3a9d745837fc94485f7f0ec95117"
+      sha256: "4f118e38ee25cc1cb7b33b6bfb442ba153550af0de1c763ef0a882850d4df7fd"
       drive_id: null
-      bytes: 54740
+      bytes: 162644
       asset_id: "env_moon_ice_a"
       role: "runtime"
       tripo_model_id: "01a2c2d8-987c-7c22-aea1-5097794f4c05"
@@ -1592,9 +1592,9 @@ game:
       source_path: ".game-models/env_moon_ice_a/source.glb"
     - path: "assets/game/models/env_moon_rock_a.glb"
       storage: "git"
-      sha256: "29d2815bbd17f4cdef508a205793011174189718d1f38c50db84c0780995bbb9"
+      sha256: "07127e979ebd1abf929887c692a8f5032ef0863265aba26895fd3806aa0b616d"
       drive_id: null
-      bytes: 51768
+      bytes: 139376
       asset_id: "env_moon_rock_a"
       role: "runtime"
       tripo_model_id: "01a2c2d7-f504-7736-87b6-017f4fb3e4be"
@@ -1724,9 +1724,9 @@ game:
       derived_path: "assets/game/models/prop_service_yard_v1.glb"
     - path: "assets/game/models/const_module_drop_v1.glb"
       storage: "git"
-      sha256: "9c63a42cc8a42340932c5a055dedc0f4a5e7f6ddc55ed23802176d8887cee06c"
+      sha256: "ecafecc2aa129374a85aa663bc37b78ed19b33fda1ae557dc698567e29655d0b"
       drive_id: null
-      bytes: 50984
+      bytes: 148772
       asset_id: "const_module_drop_v1"
       role: "runtime"
       tripo_model_id: "01a2c2ba-f281-7037-a1f1-8106cbed7c71"
@@ -1734,9 +1734,9 @@ game:
       source_path: ".game-models/const_module_drop_v1/source.glb"
     - path: "assets/game/models/const_scaffold_v1.glb"
       storage: "git"
-      sha256: "2f554a8c3db74ca2cc01f33e717e1f128e3967611c457300f990b371dab377bd"
+      sha256: "e009dceac28ccc35811f8008840d92b155da0bde2145247b6e5502359e61474c"
       drive_id: null
-      bytes: 46496
+      bytes: 136084
       asset_id: "const_scaffold_v1"
       role: "runtime"
       tripo_model_id: "01a2c2bf-321e-711b-a672-e68615313ab9"
@@ -1744,9 +1744,9 @@ game:
       source_path: ".game-models/const_scaffold_v1/source.glb"
     - path: "assets/game/models/const_site_marker_v1.glb"
       storage: "git"
-      sha256: "11307100dd8beb27f4ff94d011542dc877aa5a1b52c8967324dfd2988585f81d"
+      sha256: "1966b5592930e7fe07abef3339d5a91e05769f933e7bcc6054799d42201993d2"
       drive_id: null
-      bytes: 24848
+      bytes: 157584
       asset_id: "const_site_marker_v1"
       role: "runtime"
       tripo_model_id: "01a2c2b4-7693-7c8e-8a4c-590fb584219f"
@@ -1754,9 +1754,9 @@ game:
       source_path: ".game-models/const_site_marker_v1/source.glb"
     - path: "assets/game/models/prop_earth_park_v1.glb"
       storage: "git"
-      sha256: "1c6377ac2bd86413f9abb5f41a1055f9e895d64196d73584637f62ad0d43d9cf"
+      sha256: "7d1a2e674452875914bdc2e0a5d51411965043e3baafe20d83e670da7fb07d78"
       drive_id: null
-      bytes: 48668
+      bytes: 152412
       asset_id: "prop_earth_park_v1"
       role: "runtime"
       tripo_model_id: "01a2c2d9-7ddd-7d77-84ba-62cdae878f92"
@@ -1764,9 +1764,9 @@ game:
       source_path: ".game-models/prop_earth_park_v1/source.glb"
     - path: "assets/game/models/prop_mars_beacon_v1.glb"
       storage: "git"
-      sha256: "cd173ee670b16f04ae6011bc396f9ef0f192f38686999970996ea645e3064bb7"
+      sha256: "0cf06ed8bb9ed1cd8dcdab11314d67174ed0a5685520a0f1a20b919e87e03911"
       drive_id: null
-      bytes: 24796
+      bytes: 165972
       asset_id: "prop_mars_beacon_v1"
       role: "runtime"
       tripo_model_id: "01a2c2bc-249d-7bcb-b285-7c33065d0a7d"
@@ -1774,9 +1774,9 @@ game:
       source_path: ".game-models/prop_mars_beacon_v1/source.glb"
     - path: "assets/game/models/prop_mars_comm_dish_v1.glb"
       storage: "git"
-      sha256: "e2d93550ce5579cc49d2f51eaf9f678c2063b4f8d6829c8439fa4fc6e009bf8a"
+      sha256: "9c3febf8dd955d743e70fe5b3bdaa720a9564fc0b0c15bdff3d9613badbf224f"
       drive_id: null
-      bytes: 54188
+      bytes: 164572
       asset_id: "prop_mars_comm_dish_v1"
       role: "runtime"
       tripo_model_id: "01a2c2bf-8355-7182-93c7-2dfd4ee94f6a"
@@ -1784,9 +1784,9 @@ game:
       source_path: ".game-models/prop_mars_comm_dish_v1/source.glb"
     - path: "assets/game/models/prop_mars_crate_stack_v1.glb"
       storage: "git"
-      sha256: "0284bcae717f5edb819d5a3d420e6a54870659c196461cd512a07079b76f1331"
+      sha256: "8e77d727a3076e68349fe95f965eef3ea27baa44be5451fee89c321bd7492584"
       drive_id: null
-      bytes: 42468
+      bytes: 154404
       asset_id: "prop_mars_crate_stack_v1"
       role: "runtime"
       tripo_model_id: "01a2c2bb-c026-7024-93a5-e6e29cd6e188"
@@ -1794,9 +1794,9 @@ game:
       source_path: ".game-models/prop_mars_crate_stack_v1/source.glb"
     - path: "assets/game/models/prop_mars_solar_aux_v1.glb"
       storage: "git"
-      sha256: "40f99933fa313654c3d74f23841168c5fd4d15989b028be45c9f529e4ca49215"
+      sha256: "ddd498d57d760d827d492cdc7a529237eb7a4fa8e9fe59d3fb2260fa1861e023"
       drive_id: null
-      bytes: 47244
+      bytes: 133360
       asset_id: "prop_mars_solar_aux_v1"
       role: "runtime"
       tripo_model_id: "01a2c2bc-0bad-71e0-955f-fb71fc0e9aec"
@@ -1804,9 +1804,9 @@ game:
       source_path: ".game-models/prop_mars_solar_aux_v1/source.glb"
     - path: "assets/game/models/prop_mars_sphere_tank_v1.glb"
       storage: "git"
-      sha256: "9a6ed5eeab4fc9e673ee5f8ebb634ee54b842d067c4a88cc29b9ee093e973586"
+      sha256: "9c1d37ddfb26e98cad9dd9050139e62c690a30e3d1b65215ef97717b72fe1ab7"
       drive_id: null
-      bytes: 50656
+      bytes: 145984
       asset_id: "prop_mars_sphere_tank_v1"
       role: "runtime"
       tripo_model_id: "01a2c2bc-9f14-7df0-a896-97afd24efa92"
@@ -1814,9 +1814,9 @@ game:
       source_path: ".game-models/prop_mars_sphere_tank_v1/source.glb"
     - path: "assets/game/models/prop_mars_tank_v1.glb"
       storage: "git"
-      sha256: "2237eb7f67cd156c8da1b275cf3e6a5212e360afbbb19a0bbeacea60a0b6109f"
+      sha256: "1290dbcdd30a8d2b3734e2de37029511b95da995163e85b502a3ef0762e8fd7d"
       drive_id: null
-      bytes: 54396
+      bytes: 161864
       asset_id: "prop_mars_tank_v1"
       role: "runtime"
       tripo_model_id: "01a2c2bc-adcd-7542-a988-f3039e1ef6df"
@@ -1824,9 +1824,9 @@ game:
       source_path: ".game-models/prop_mars_tank_v1/source.glb"
     - path: "assets/game/models/prop_service_yard_v1.glb"
       storage: "git"
-      sha256: "0de7c0a137f09a78403af9456ce8ee2b3718af71b1824d28900b520170706b48"
+      sha256: "6178499a43d595c8ad6059f69f20f7b501515478466b1eec851003e0ab6d19cb"
       drive_id: null
-      bytes: 52608
+      bytes: 179252
       asset_id: "prop_service_yard_v1"
       role: "runtime"
       tripo_model_id: "01a2c2d8-90ee-7032-8d98-874926080a0e"
@@ -1857,9 +1857,9 @@ game:
       derived_path: "assets/game/models/sc_lunar_shuttle_v1.glb"
     - path: "assets/game/models/sc_cargo_rocket_v1.glb"
       storage: "git"
-      sha256: "4011582339a6551b5c8a47851803f18604acf4be05a26e2bda83454a956058f4"
+      sha256: "64e75e7d020b7dbff8af6777c654d4d71e3870ee074fa5c7bf183c6ee9b740ca"
       drive_id: null
-      bytes: 66872
+      bytes: 296700
       asset_id: "sc_cargo_rocket_v1"
       role: "runtime"
       tripo_model_id: "01a2c2d7-7b91-788e-b070-ca73ee4e282a"
@@ -1867,9 +1867,9 @@ game:
       source_path: ".game-models/sc_cargo_rocket_v1/source.glb"
     - path: "assets/game/models/sc_lunar_shuttle_v1.glb"
       storage: "git"
-      sha256: "292b6f7d72a355d791db4d50dc263fd73d0e17ce1119506651ffb58eb185ccf1"
+      sha256: "c1d5ce1f2882ba36b6863d63c2bbecdd64408dd40897809c6fd969368ca2f4a5"
       drive_id: null
-      bytes: 85092
+      bytes: 384320
       asset_id: "sc_lunar_shuttle_v1"
       role: "runtime"
       tripo_model_id: "01a2c2db-45bf-73a7-b44e-88b2bcdf84c0"
@@ -1999,9 +1999,9 @@ game:
       derived_path: "assets/game/models/veh_moon_rover_v1.glb"
     - path: "assets/game/models/veh_const_crane_v1.glb"
       storage: "git"
-      sha256: "0345fd54b4e8ceb7c60ec4d50bf7199c5a3e7c4f2774f03306dd65eba0db12ed"
+      sha256: "ad855f54c7b200da740960b52ebe0f3b95e86161613a366f6dad3e893420d99b"
       drive_id: null
-      bytes: 78580
+      bytes: 395380
       asset_id: "veh_const_crane_v1"
       role: "runtime"
       tripo_model_id: "01a2c286-e97a-7785-9519-dfeae9b9863b"
@@ -2009,9 +2009,9 @@ game:
       source_path: ".game-models/veh_const_crane_v1/source.glb"
     - path: "assets/game/models/veh_const_rover_v1.glb"
       storage: "git"
-      sha256: "836ea492b381ba0e97ba1d206d942072fb77e4e0478b66b2b195e264f49febf1"
+      sha256: "4731185a9b00bb0553e1d78aaaa100eeb8b6dfeb6b12c14db4f99c4ce4a23187"
       drive_id: null
-      bytes: 67512
+      bytes: 328216
       asset_id: "veh_const_rover_v1"
       role: "runtime"
       tripo_model_id: "01a2c288-8358-706d-9540-0d52be9af5af"
@@ -2019,9 +2019,9 @@ game:
       source_path: ".game-models/veh_const_rover_v1/source.glb"
     - path: "assets/game/models/veh_earth_car_v1.glb"
       storage: "git"
-      sha256: "933c8475d8b27f89df5c85c576b4f84bbe575c069a5eb635e4c083006a3935b5"
+      sha256: "8bf06696d64eab9b382bc05cc7060ebfa9dada7b91dff8f8cb3114fe403c7f9b"
       drive_id: null
-      bytes: 53760
+      bytes: 166584
       asset_id: "veh_earth_car_v1"
       role: "runtime"
       tripo_model_id: "01a2c2d7-b88a-71c9-9123-df2eaf01fd59"
@@ -2029,9 +2029,9 @@ game:
       source_path: ".game-models/veh_earth_car_v1/source.glb"
     - path: "assets/game/models/veh_earth_truck_v1.glb"
       storage: "git"
-      sha256: "13edcbe63c4881cbe7b6060e2d48eec86317bd1de12db29b8fe0a44c68a1d8ba"
+      sha256: "7d6f9945aba3b206f6cf4c76dabeabd56b4020b29375838edbe12dee8553f36b"
       drive_id: null
-      bytes: 72628
+      bytes: 223564
       asset_id: "veh_earth_truck_v1"
       role: "runtime"
       tripo_model_id: "01a2c2d7-bbb4-7b6a-a334-f4a7d143cd90"
@@ -2039,9 +2039,9 @@ game:
       source_path: ".game-models/veh_earth_truck_v1/source.glb"
     - path: "assets/game/models/veh_mars_dozer_v1.glb"
       storage: "git"
-      sha256: "26e48f6b7f1d7069b9f343c54b70db1fdb37bcb86690cb8769e4d9ab854a86f8"
+      sha256: "9478673288fd0dd8eac28208ce022f8e056d3487e4ad5a34035d3d33a2b47456"
       drive_id: null
-      bytes: 71636
+      bytes: 225640
       asset_id: "veh_mars_dozer_v1"
       role: "runtime"
       tripo_model_id: "01a2c2bb-d87f-7b33-9269-b7f9e90a6244"
@@ -2049,9 +2049,9 @@ game:
       source_path: ".game-models/veh_mars_dozer_v1/source.glb"
     - path: "assets/game/models/veh_mars_drone_v1.glb"
       storage: "git"
-      sha256: "adf048114d981bd7634269dc91602caebdedfc1aec70743be451c93d47c0a419"
+      sha256: "620c8dca92c1f38f4fa6db78a80afeb189831231c02520700f9380435a327d58"
       drive_id: null
-      bytes: 53960
+      bytes: 177624
       asset_id: "veh_mars_drone_v1"
       role: "runtime"
       tripo_model_id: "01a2c2bb-d6e1-7936-a014-30c0cdcb4f13"
@@ -2059,9 +2059,9 @@ game:
       source_path: ".game-models/veh_mars_drone_v1/source.glb"
     - path: "assets/game/models/veh_mars_excavator_v1.glb"
       storage: "git"
-      sha256: "077c0570cbfdc49ff2d3e413b6a111a91f0e5450608fea854f3cc5930b332d2b"
+      sha256: "ea1c5448f3d9c33943db27df94c37327430419123658e2a05b313ac5c80cdaa8"
       drive_id: null
-      bytes: 73444
+      bytes: 243292
       asset_id: "veh_mars_excavator_v1"
       role: "runtime"
       tripo_model_id: "01a2c2ba-ff89-76ba-90f4-6dc549942dbc"
@@ -2069,9 +2069,9 @@ game:
       source_path: ".game-models/veh_mars_excavator_v1/source.glb"
     - path: "assets/game/models/veh_mars_hauler_v1.glb"
       storage: "git"
-      sha256: "79fc14b480b345bba8fc7db12b254652bf84c596378953b50b253e877eccd530"
+      sha256: "d9851d7bb1f5e4d1c20b9200b03f939c4bf4ab2454e359eed942d51a0b2acf2a"
       drive_id: null
-      bytes: 71724
+      bytes: 239408
       asset_id: "veh_mars_hauler_v1"
       role: "runtime"
       tripo_model_id: "01a2c2bb-c7eb-72b6-820a-082f1467d6ee"
@@ -2079,9 +2079,9 @@ game:
       source_path: ".game-models/veh_mars_hauler_v1/source.glb"
     - path: "assets/game/models/veh_mars_mobile_crane_v1.glb"
       storage: "git"
-      sha256: "cf54ef534ed019d49b6ef36605d74c3fe7818bc7803ca5dea097040e65c4aae0"
+      sha256: "8a16374298a49958f22234797796db6039bb56797c9a37fe13ac1c17b74645a2"
       drive_id: null
-      bytes: 74496
+      bytes: 237428
       asset_id: "veh_mars_mobile_crane_v1"
       role: "runtime"
       tripo_model_id: "01a2c2bf-9745-78a8-9513-63e50a511fcf"
@@ -2089,9 +2089,9 @@ game:
       source_path: ".game-models/veh_mars_mobile_crane_v1/source.glb"
     - path: "assets/game/models/veh_mars_press_rover_v1.glb"
       storage: "git"
-      sha256: "954eb2a2b361eeb763786acfe50ce2ff6d8ff9fb55d971730f87c52332fc8b3c"
+      sha256: "1983d149fe551a9352afceb82b6fb3afbe91f74067cecf4030c57309cb322821"
       drive_id: null
-      bytes: 71864
+      bytes: 339256
       asset_id: "veh_mars_press_rover_v1"
       role: "runtime"
       tripo_model_id: "01a2c2bc-7686-7418-bf17-02d3e59c969f"
@@ -2099,9 +2099,9 @@ game:
       source_path: ".game-models/veh_mars_press_rover_v1/source.glb"
     - path: "assets/game/models/veh_moon_rover_v1.glb"
       storage: "git"
-      sha256: "a23ea0e52362b030aa87d88ab8dc22bb6ca4840b23f4f737c814e40744848e84"
+      sha256: "5bf936e4e4e7b28019ea42d28220545f48ac0ecf2d9836f2c28c76871c157ec5"
       drive_id: null
-      bytes: 74812
+      bytes: 367808
       asset_id: "veh_moon_rover_v1"
       role: "runtime"
       tripo_model_id: "01a2c2d7-eb72-7530-a301-c1b9de6713a8"

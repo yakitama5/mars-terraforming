@@ -1,8 +1,29 @@
 # ゲーム用 3D モデルの管理
 
-[ゲーム制作](../../game/README.md) ／ [モデル一覧](models.md) ／ [台帳](models.yaml) ／ [Tripo の制作記録](tripo.json) ／ [OP のモデルを探す](../op/models.md)
+[ゲーム制作](../../game/README.md) ／ [モデル一覧](models.md) ／ [HTML モデル一覧レポート](report/index.html) ／ [台帳](models.yaml) ／ [Tripo の制作記録](tripo.json) ／ [OP のモデルを探す](../op/models.md)
 
 タイトル用の既存3点は [NASA 由来の GLB と出典](../../game/title/title-spacecraft-assets.md) から照合する。ゲーム用の新しい Tripo モデルは [tripo.json](tripo.json) に登録する。アプリへの組み込みには、採用した軽量版の登録とゲーム側の実装が必要になる。
+
+## HTML で見比べる
+
+[HTML モデル一覧レポート](report/index.html)で、100モデルの正面と背面の画像、容量、使用場所、変更前後の差を見られる。検索、絞り込み、並べ替えもできる。通信もサーバーも使わないので、手元のファイルをブラウザで直接開く（`file://`）。macOS では次のコマンドで開ける。
+
+```bash
+open docs/assets/game/report/index.html
+```
+
+`index.html` は生成物なので直接編集しない。画面を変えるときは[ひな型](../../../tool/game_assets/model_report_template.html)を直し、[生成スクリプト](../../../tool/game_assets/generate_model_report.py)で更新する。
+
+```bash
+# GLB を変えたとき: Blender でサムネイルを描き直し、レポートを更新
+python3 -B tool/game_assets/generate_model_report.py
+# ひな型、台帳、計測値だけを変えたとき: 描画を省いて更新
+python3 -B tool/game_assets/generate_model_report.py --skip-render
+# 更新せず、GLB・台帳・画像との一致と、私的なパスの混入を検査
+python3 -B tool/game_assets/generate_model_report.py --check
+```
+
+`.fsceneb` の容量はビルドで変換した結果から読む。GLB を変えたら、先に Web プレビューなどをビルドする。Blender の場所は環境変数 `BLENDER` で変えられる。
 
 ## 保管先
 
@@ -63,10 +84,19 @@ python3 -B tool/game_assets/register_assets.py --asset <asset_id> --update-catal
 python3 -B tool/game_assets/check_budget.py
 ```
 
+全点を作り直すときは[一括処理](../../../tool/game_assets/optimize_all.py)を使う。複数の Blender を同時に動かし、失敗した制作 ID を最後に示す。
+
+```bash
+python3 -B tool/game_assets/optimize_all.py --fallback-source-dir <原本の置き場>
+```
+
+- 原本は `.game-models/<asset_id>/source.glb` を優先し、なければ `--fallback-source-dir` の同じ配置から読む。どちらも変更しない。
 - Tripo で生成したら、`.game-models/<asset_id>/` に `source.glb` と、`tripo_task_id`・`tripo_model_id` を書いた `tripo_meta.json` を置く。軽量化と登録は `--all-ready` で一括実行できる。
-- 軽量化では三角形を減らした後に UV を展開し直し、原本の色を1枚に焼き付ける。原本の UV を残す方法は、継ぎ目の色がにじみ、頂点の上限も使い切るため採用しない。
-- 接地面と水平幅の5%未満の独立部品は除く。128px のテクスチャは PNG、256px は JPEG で保存する。
-- 既定の条件で形が崩れるモデルは、計画の `speck_size`（省く小部品の大きさ）、`sharp_angle`、`uv_angle`、`ground_cut`（除く底面の高さ）で個別に調整する。小部品が頂点の上限を使い切ると、基礎のような大きな面が欠けることがある。
+- 軽量化では三角形を減らした後に UV を展開し直し、BaseColor、ORM（R=遮蔽、G=粗さ、B=金属度）、接空間の法線の3枚を焼き付ける。原本の UV を残す方法は、継ぎ目の色がにじみ、頂点の上限も使い切るため採用しない。
+- 原本に PBR の画像があれば転写する。BaseColor だけの原本では、色と高さから材質を推定し、濃淡から細かな凹凸を加える。推定なので、実際の材質と異なる場所が残る。
+- 接地面は除く。三角形の上限を超えるときだけ、水平幅の3%未満の独立部品も除く。画像はすべて PNG で埋め込み、ビルド時の KTX2 だけで圧縮する。容量を抑えるため、8bit 値を BaseColor は3、ORM は8、法線は4の幅に丸める。
+- 法線画像が表示の問題を起こしたときは `--no-normal-map` で省ける。
+- 既定の条件で形が崩れるモデルは、計画の `speck_size`（省く小部品の大きさ）、`sharp_angle`、`uv_angle`、`ground_cut`（除く底面の高さ）で個別に調整する。原本の地面に穴があれば `floor_patch` と `floor_inset` で内側に床板を足す。微小な貫通穴が多く面を減らせない原本は `voxel_size` で形状だけを作り直す。小部品が頂点の上限を使い切ると、基礎のような大きな面が欠けることがある。
 - 作り直した原本は `source.glb` として保管し、同じ Drive フォルダの旧版は `source_v01.glb` に改名して残す。台帳は採用中の原本だけを指す。
 - 登録では原本を Drive に保管し、取得し直した SHA-256 と、所有者以外に権限がないことを確認する。`--update-catalog` は採用した GLB を `git add` する。
 - `gdrive` は `/opt/homebrew/bin/gdrive` を使う。PATH に同名の別コマンドがある環境では、未ログインと表示されることがある。
@@ -122,7 +152,7 @@ Phase 0 と合わせて52点（#001〜#052）を採用した。原本と軽量�
 
 76点の実測は GLB 6.41 MB、`.fsceneb` 6.83 MB。100モデルの予測は GLB 8.21 MB（上限15 MB）、`.fsceneb` 8.69 MB（上限12 MB）。
 
-確認は単体の描画と Web ビルドまで。都市画面での向き、大きさ、建築の演出との重なりと、iOS での表示は未確認。`const_frame_ug_v1` の穴が都市画面で目立つかを見て、作り直しを判断する。
+この時点の確認は単体の描画と Web ビルドまで。都市画面と iOS では、100点の完了後に確認した。`const_frame_ug_v1` の穴が都市画面で目立つかを見て、作り直しを判断する。
 
 ### Phase 2 後半と100点の完了（2026-12-30）
 
@@ -137,6 +167,28 @@ Phase 0 と合わせて52点（#001〜#052）を採用した。原本と軽量�
 不採用の v01 は制作機だけにあり、Drive には保管していない。
 
 100点の実測は GLB 8.24 MB（上限15 MB）、`.fsceneb` 8.84 MB（上限12 MB）。上の各段階にある予測値は当時の記録で、この値が最終の実測になる。Tier 別と分類別の内訳、演出の仕様、残る検証は[都市の Tripo モデル](../../game/city/tripo-3d-assets.md)にまとめた。
+
+### Issue #87 の高品質化（2026-12-30）
+
+全100点を作り直した。変更前の値は [baseline_metrics.json](../../../tool/game_assets/baseline_metrics.json) に残した。
+
+| 項目 | 更新後の実測 |
+| --- | --- |
+| 三角形の合計 | 180,253（変更前 89,150） |
+| BaseColor | 512px 60点、256px 40点 |
+| PBR | 100点すべてが BaseColor・ORM・法線の3枚を持つ |
+| GLB 合計 | 33.15 MB（上限 38 MB） |
+| `.fsceneb` 合計 | 35.19 MB（上限 36 MB） |
+
+Tier 別の上限と平均は[都市の Tripo モデル](../../game/city/tripo-3d-assets.md#現行の品質と容量issue-87)にまとめた。
+
+- 火星の主役8点（`mars_hab_dome_v1`・`v3`、`mars_hab_ug_v1`、`mars_greenhouse_v1`、`mars_ice_mine_v1`、`mars_workshop_v1`、`mars_power_solar_v1`、`mars_power_rtg_v1`）は、Tripo の HD `v3.5-20261108`、上限15,000面、4Kテクスチャ、PBR ありで再生成した。旧原本は各 Drive フォルダに `source_v01.glb` として残した。
+- 残る92点は以前の原本から焼き直した。原本の三角形が予算より少ないモデルは増えない。
+- KTX2 の容量は、ほぼ画素数で決まる。すべての Tier A の ORM と法線を256pxにすると `.fsceneb` が上限を超えるため、256pxは再生成した8点と、地球を除く Tier S に絞った。512pxの車両・宇宙機は主力の6点だけとした。
+- `const_frame_ug_v1` の地面の穴と `fac_r05_ice_rig_v1` の縁の裂け目には、内側に床板を足した。裂け目の輪郭は残る。
+- Web では8点を並べて描画し、法線と ORM の表示に破綻がないことを確認した。都市画面でも火星 M1 の全景と接写を目視した。
+- 最終版（`_CityMesh.tube` 修正後）で、iOS `iPhone 18 Pro` シミュレーターの統合テスト3本、Web ビルド、全自動検査を再実行済み。すべて合格した。目視した版は[箱庭の記録](../../game/city/diorama-quality.md#検証)に示した。実機での描画負荷、発熱、GPU メモリは未確認。
+- `mars_hab_dome_v3` の広場には、生成文にない植え込みが付いた。放置型のドーム居住地区 Lv.3 の、発展した段階の姿として現版を採用する。将来の差し替え候補とする。
 
 ### 都市画面への組み込み
 

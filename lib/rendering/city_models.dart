@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart' show Color;
 import 'package:flutter_scene/scene.dart' as fs;
 import 'package:vector_math/vector_math.dart' as vm;
@@ -9,6 +10,7 @@ import 'city_construction_animator.dart';
 import 'city_game_models.dart';
 import 'city_geometry.dart';
 import 'city_model_catalog.dart';
+import 'city_scenery.dart';
 import 'city_snapshot.dart';
 import 'city_surface.dart';
 import 'planet_models.dart';
@@ -21,15 +23,26 @@ part 'city_construction_models.dart';
 /// tanks and rockets reuse the globe's primitive buffers.
 class CityModels {
   final p = PlanetModels();
-  final surface = CitySurface();
+
+  /// The ground of the body shown last, replaced when the map changes worlds.
+  CitySurface? surface;
   final glass = PlanetModels.material(.075, .27, .33, metallic: .32)
-    ..roughnessFactor = .28;
+    ..roughnessFactor = .16;
   final greenhouseGlass = PlanetModels.material(.12, .28, .18, metallic: .18)
-    ..roughnessFactor = .32;
-  final tank = PlanetModels.material(.43, .50, .45, metallic: .2);
+    ..roughnessFactor = .20;
+  final tank = PlanetModels.material(.50, .55, .53, metallic: .55)
+    ..roughnessFactor = .38;
+
+  /// Polished pipes and cable ducts, tinted by their vertex colors.
+  late final _conduit = PlanetModels.material(1, 1, 1, metallic: .80)
+    ..roughnessFactor = .30;
   late final _sand = PlanetModels.material(.56, .46, .31);
   late final _weldingLight = PlanetModels.material(1, .72, .30)
-    ..emissiveFactor = vm.Vector4(1, .55, .16, 1);
+    ..emissiveFactor = vm.Vector4(1, .55, .16, 1)
+    ..emissiveStrength = 2.4;
+
+  CityTerrain? _groundTerrain;
+  List<fs.Node> _ground = const [];
 
   /// Authored models for the tree being built. Null keeps every procedural
   /// mesh; so does any single model that has not loaded yet.
@@ -51,23 +64,17 @@ class CityModels {
   }) {
     _game = gameModels;
     final root = fs.Node(name: '円形に切り出した箱庭の地形');
-    root.add(fs.Node(mesh: fs.Mesh(terrain.mesh(), surface.ground)));
-    root.add(
-      fs.Node(
-        name: '土と岩が重なる地盤の断面',
-        mesh: fs.Mesh(terrain.sideMesh(), surface.soil),
-      ),
-    );
-    if (terrain.earth) {
-      root.add(
-        fs.Node(
-          name: '蛇行する川と入り江の水面',
-          mesh: fs.Mesh(surface.waterGeometry(terrain), surface.water),
-        )..shadowCastingMode = fs.ShadowCastingMode.off,
-      );
+    // Late models rebuild the scenery, but never the costly land below it.
+    if (!identical(terrain, _groundTerrain)) {
+      _ground = _groundNodes(terrain);
+      _groundTerrain = terrain;
+    }
+    for (final part in _ground) {
+      root.add(part..detach());
     }
     final surroundings = _CityMesh();
     _surroundings(
+      root,
       surroundings,
       terrain,
       hasHeadquarters: cityId == 'earth_delta',
@@ -77,6 +84,33 @@ class CityModels {
     surroundings.attach(root, '周辺景観と区画外の既存市街');
     _cacheShadows(root);
     return root;
+  }
+
+  List<fs.Node> _groundNodes(CityTerrain terrain) {
+    final surface = this.surface = CitySurface(
+      earth: terrain.earth,
+      moon: terrain.moon,
+    );
+    final ice = surface.iceOverlayGeometry(terrain);
+    final ore = surface.mineralOverlayGeometry(terrain);
+    return [
+      fs.Node(mesh: fs.Mesh(terrain.mesh(), surface.ground)),
+      fs.Node(
+        name: '土と岩が重なる地盤の断面',
+        mesh: fs.Mesh(terrain.sideMesh(), surface.soil),
+      ),
+      if (terrain.earth)
+        fs.Node(
+          name: '蛇行する川と入り江の水面',
+          mesh: fs.Mesh(surface.waterGeometry(terrain), surface.water),
+        )..shadowCastingMode = fs.ShadowCastingMode.off,
+      if (ice != null)
+        fs.Node(name: '氷層の光沢', mesh: fs.Mesh(ice, surface.iceSheet))
+          ..shadowCastingMode = fs.ShadowCastingMode.off,
+      if (ore != null)
+        fs.Node(name: '鉱床の鉱脈', mesh: fs.Mesh(ore, surface.oreVein))
+          ..shadowCastingMode = fs.ShadowCastingMode.off,
+    ];
   }
 
   fs.Node developments(
@@ -89,7 +123,7 @@ class CityModels {
   }) {
     _game = gameModels;
     final root = fs.Node(name: '地域の集落・植生・建設現場');
-    final mesh = _CityMesh();
+    final mesh = _CityMesh(), metal = _CityMesh();
     final developed = plots
         .where(
           (plot) =>
@@ -105,7 +139,15 @@ class CityModels {
           math.pow(a.x - b.x, 2) + math.pow(a.z - b.z, 2),
         );
         if (length < 1.8) {
-          _road(mesh, terrain, a.x, a.z, b.x, b.z, width: .085);
+          _connection(
+            mesh,
+            metal,
+            terrain,
+            a,
+            b,
+            developed[i].buildings.isEmpty ? .64 : .80,
+            developed[j].buildings.isEmpty ? .64 : .80,
+          );
         }
       }
     }
@@ -150,9 +192,14 @@ class CityModels {
     // Updating a completed/paid district also updates its ground cover. Trees
     // are retained on a reservation, and cleared only when construction starts.
     mesh.attach(root, '街区・道路・自然物の共通メッシュ');
+    metal.attach(root, '区画を結ぶ配管と電力線', material: _conduit);
     _cacheShadows(root);
     return root;
   }
+
+  /// Extent of a first-level district; every further level adds 6 %, which
+  /// keeps the largest one inside its hex of 1.73.
+  static const districtWidth = 1.24;
 
   /// Facilities outside the plots share a crowded strip.
   static double legacyBuildingScale(SceneBuilding building) =>
@@ -330,10 +377,15 @@ class CityModels {
       .40 * math.sin(x * 3.17 - z * 2.6);
 
   void _surroundings(
+    fs.Node root,
     _CityMesh mesh,
     CityTerrain terrain, {
     required bool hasHeadquarters,
   }) {
+    final plan = CitySceneryPlan.of(terrain, headquarters: hasHeadquarters);
+    for (final item in plan) {
+      _sceneryItem(root, mesh, terrain, item);
+    }
     var trees = 0, rocks = 0;
     // The countryside is bounded by the cutaway disc. Keep a clean water
     // channel and clear building pads; props share this single static batch.
@@ -354,13 +406,19 @@ class CityModels {
             (terrain.hasRiver && terrain.riverDistance(x, z) < .16)) {
           continue;
         }
+        if (plan.any((item) {
+          final dx = x - item.x, dz = z - item.z;
+          return dx * dx + dz * dz < math.pow(.16 + item.width / 2, 2);
+        })) {
+          continue;
+        }
         if (hasHeadquarters && z > 5.45 && z < 6.45 && x > -2.45 && x < 2.40) {
           continue;
         }
         final y = terrain.height(x, z);
         if (terrain.earth && y < .025) continue;
         final density = _forestDensity(x, z);
-        if (terrain.earth && density > .28 && trees < 100) {
+        if (terrain.earth && density > .28 && trees < 70) {
           _tree(
             mesh,
             terrain,
@@ -372,21 +430,71 @@ class CityModels {
                 : const Color(0xff5b7d3f),
           );
           trees++;
-        } else if (_noise(seed + 71) > .80 && rocks < 36) {
-          final size = .16 + _noise(seed + 23) * .19;
+        } else if (_noise(seed + 71) > .68 && rocks < 60) {
+          // Gravel between the authored rocks, half sunk into the ground.
+          final size = .05 + _noise(seed + 23) * .08;
           mesh.rock(
-            vm.Vector3(x, y + .055, z),
-            vm.Vector3(size, .12, size * .80),
+            vm.Vector3(x, y + size * .12, z),
+            vm.Vector3(size, size * .75, size * .82),
             terrain.moon
                 ? const Color(0xff878a94)
                 : terrain.earth
                 ? const Color(0xff7f836a)
-                : const Color(0xffa37250),
+                : const Color(0xff8a5540),
           );
           rocks++;
         }
       }
     }
+  }
+
+  /// Rests on the lowest ground below the object, so no side of it floats.
+  void _sceneryItem(
+    fs.Node root,
+    _CityMesh mesh,
+    CityTerrain terrain,
+    SceneryItem item,
+  ) {
+    var ground = terrain.height(item.x, item.z);
+    for (var i = 0; i < 6; i++) {
+      final angle = i * math.pi / 3;
+      ground = math.min(
+        ground,
+        terrain.height(
+          item.x + math.cos(angle) * item.width * .32,
+          item.z + math.sin(angle) * item.width * .32,
+        ),
+      );
+    }
+    final position = vm.Vector3(item.x, ground - item.sink, item.z);
+    if (_model(
+          root,
+          item.assetId,
+          position,
+          width: item.width,
+          yaw: item.yaw,
+        ) !=
+        null) {
+      return;
+    }
+    if (item.kind == SceneryKind.tree) {
+      _tree(mesh, terrain, item.x, item.z, scale: item.width * 2.4);
+      return;
+    }
+    final ice = item.kind == SceneryKind.ice;
+    mesh.rock(
+      position + vm.Vector3(0, item.width * .24, 0),
+      vm.Vector3(item.width, item.width * (ice ? .80 : .58), item.width * .84),
+      ice
+          ? const Color(0xffbfdbe4)
+          : item.kind == SceneryKind.mineral
+          ? const Color(0xff70453c)
+          : terrain.moon
+          ? const Color(0xff878a94)
+          : terrain.earth
+          ? const Color(0xff7f836a)
+          : const Color(0xff96593f),
+    );
   }
 
   /// Pebbles, reeds and a small timber footbridge explain the watercourse at
@@ -661,44 +769,199 @@ class CityModels {
     final dx = bx - ax, dz = bz - az;
     final length = math.sqrt(dx * dx + dz * dz);
     if (length < .001) return;
-    final steps = (length / .15).ceil();
-    void strip(double stripWidth, Color stripColor, double elevation) {
-      final sx = -dz / length * stripWidth / 2;
-      final sz = dx / length * stripWidth / 2;
-      for (var i = 0; i < steps; i++) {
-        final x0 = ax + dx * i / steps, z0 = az + dz * i / steps;
-        final x1 = ax + dx * (i + 1) / steps;
-        final z1 = az + dz * (i + 1) / steps;
-        mesh.quad(
-          terrain.surfacePoint(x0 - sx, z0 - sz, offset: elevation),
-          terrain.surfacePoint(x0 + sx, z0 + sz, offset: elevation),
-          terrain.surfacePoint(x1 + sx, z1 + sz, offset: elevation),
-          terrain.surfacePoint(x1 - sx, z1 - sz, offset: elevation),
-          stripColor,
-        );
-      }
-    }
+    void strip(
+      double width,
+      Color color,
+      double elevation, {
+      double side = 0,
+    }) => _strip(
+      mesh,
+      terrain,
+      vm.Vector2(ax, az),
+      vm.Vector2(bx, bz),
+      width,
+      color,
+      elevation,
+      side: side,
+    );
 
     if (color == asphalt && width >= .08) {
       strip(width + .056, const Color(0xffbcb49c), .025);
     }
     strip(width, color, .029);
     if (color == asphalt && width >= .105 && width < .30) {
-      // Fine broken center lines, with enough spacing to read at close range.
-      final sx = -dz / length * .005, sz = dx / length * .005;
-      for (var i = 0; i < steps; i += 2) {
-        final x0 = ax + dx * (i + .20) / steps;
-        final z0 = az + dz * (i + .20) / steps;
-        final x1 = ax + dx * (i + .85) / steps;
-        final z1 = az + dz * (i + .85) / steps;
-        mesh.quad(
-          terrain.surfacePoint(x0 - sx, z0 - sz, offset: .033),
-          terrain.surfacePoint(x0 + sx, z0 + sz, offset: .033),
-          terrain.surfacePoint(x1 + sx, z1 + sz, offset: .033),
-          terrain.surfacePoint(x1 - sx, z1 - sz, offset: .033),
-          stripe,
+      for (final side in [-1, 1]) {
+        strip(
+          .010,
+          const Color(0xffded8c4),
+          .034,
+          side: side * (width / 2 + .004),
         );
       }
+      // Fine broken center lines, with enough spacing to read at close range.
+      final steps = (length / .15).ceil();
+      for (var i = 0; i < steps; i += 2) {
+        final from = (i + .20) / steps, to = (i + .85) / steps;
+        _strip(
+          mesh,
+          terrain,
+          vm.Vector2(ax + dx * from, az + dz * from),
+          vm.Vector2(ax + dx * to, az + dz * to),
+          .010,
+          stripe,
+          .034,
+        );
+      }
+    }
+  }
+
+  /// A band that follows the ground, [side] units to the right of the line.
+  void _strip(
+    _CityMesh mesh,
+    CityTerrain terrain,
+    vm.Vector2 a,
+    vm.Vector2 b,
+    double width,
+    Color color,
+    double elevation, {
+    double side = 0,
+  }) {
+    final line = b - a, length = line.length;
+    if (length < .001) return;
+    final steps = (length / .12).ceil();
+    final across = vm.Vector2(-line.y, line.x) / length;
+    final left = across * (side - width / 2);
+    final right = across * (side + width / 2);
+    vm.Vector3 on(vm.Vector2 point) =>
+        terrain.surfacePoint(point.x, point.y, offset: elevation);
+    for (var i = 0; i < steps; i++) {
+      final from = a + line * (i / steps), to = a + line * ((i + 1) / steps);
+      mesh.quad(
+        on(from + left),
+        on(from + right),
+        on(to + right),
+        on(to + left),
+        color,
+      );
+    }
+  }
+
+  /// Joins two neighboring developments in the way of their world: a street on
+  /// Earth, a sintered rover track with a service line elsewhere. The reaches
+  /// are the distances from each center to the edge of its foundation.
+  void _connection(
+    _CityMesh mesh,
+    _CityMesh metal,
+    CityTerrain terrain,
+    vm.Vector3 a,
+    vm.Vector3 b,
+    double reachA,
+    double reachB,
+  ) {
+    if (terrain.earth) {
+      _road(mesh, terrain, a.x, a.z, b.x, b.z, width: .12);
+      return;
+    }
+    final moon = terrain.moon;
+    // The track ends where the foundations begin, never on their decks.
+    final centers = vm.Vector2(b.x - a.x, b.z - a.z).normalized();
+    final start = vm.Vector2(a.x, a.z) + centers * reachA;
+    final end = vm.Vector2(b.x, b.z) - centers * reachB;
+    void strip(
+      double width,
+      Color color,
+      double elevation, {
+      double side = 0,
+    }) =>
+        _strip(mesh, terrain, start, end, width, color, elevation, side: side);
+
+    strip(.27, moon ? const Color(0xff6e7078) : const Color(0xff7c4a37), .018);
+    strip(.20, moon ? const Color(0xff505259) : const Color(0xff5c372b), .025);
+    for (final side in const [-.048, .048]) {
+      strip(
+        .034,
+        moon ? const Color(0xff35373d) : const Color(0xff38231e),
+        .030,
+        side: side,
+      );
+    }
+    final line = end - start, length = line.length;
+    if (length < .001) return;
+    final along = line / length, across = vm.Vector2(-along.y, along.x);
+    // Joints of the sintered slabs.
+    for (var d = .07; d < length; d += .14) {
+      final middle = start + along * d;
+      _strip(
+        mesh,
+        terrain,
+        middle - along * .005,
+        middle + along * .005,
+        .20,
+        moon ? const Color(0xff7b7e87) : const Color(0xff8a5a44),
+        .0275,
+      );
+    }
+
+    const from = -.03;
+    final to = length + .03;
+    if (to - from < .20) return;
+    const supports = 4;
+    final joints = [
+      for (var i = 0; i < supports; i++)
+        () {
+          final point =
+              start +
+              along * (from + (to - from) * i / (supports - 1)) +
+              across * .185;
+          return terrain.surfacePoint(point.x, point.y);
+        }(),
+    ];
+    final lift = vm.Vector3(0, moon ? .050 : .092, 0);
+    final sideways = vm.Vector3(across.x, 0, across.y);
+    for (var i = 0; i < supports; i++) {
+      final foot = joints[i], top = foot + lift;
+      mesh.beam(foot - vm.Vector3(0, .03, 0), top, .016, steel);
+      mesh.box(
+        foot + vm.Vector3(0, .006, 0),
+        vm.Vector3(.055, .022, .055),
+        moon ? const Color(0xff6a6d75) : const Color(0xff7f6a5d),
+      );
+      final direction =
+          (joints[math.min(i + 1, supports - 1)] - joints[math.max(i - 1, 0)])
+              .normalized();
+      if (moon) {
+        metal.beam(
+          top - direction * .012,
+          top + direction * .012,
+          .046,
+          const Color(0xffdfe5ea),
+        );
+      } else {
+        mesh.tube(top - direction * .013, top + direction * .013, .032, orange);
+      }
+      if (i == 0) continue;
+      final before = joints[i - 1] + lift;
+      if (moon) {
+        metal.beam(before, top, .034, const Color(0xffbcc4cc));
+      } else {
+        // An insulated main and a thin pressure line beside it.
+        metal.tube(before, top, .023, const Color(0xffd5d9da));
+        final offset = sideways * .046 - vm.Vector3(0, .022, 0);
+        metal.tube(
+          before + offset,
+          top + offset,
+          .011,
+          const Color(0xffaeb6b9),
+        );
+      }
+    }
+    // Valve boxes take the lines into the foundations.
+    for (final joint in [joints.first, joints.last]) {
+      mesh.box(
+        joint + vm.Vector3(0, lift.y * .55, 0),
+        vm.Vector3(.085, lift.y * 1.25, .085),
+        moon ? const Color(0xffa9afb7) : const Color(0xffb9ada0),
+      );
     }
   }
 
@@ -2090,6 +2353,13 @@ class CityModels {
   }
 }
 
+/// Corner positions of one [_CityMesh.tube], nine values per triangle.
+@visibleForTesting
+Float32List cityTubePositions(vm.Vector3 a, vm.Vector3 b, double radius) {
+  final mesh = _CityMesh()..tube(a, b, radius, const Color(0xffffffff));
+  return Float32List.fromList(mesh._positions);
+}
+
 /// Static vertex-color geometry keeps hundreds of repeated small structures
 /// inexpensive. All colors arrive as sRGB and are converted for linear PBR.
 class _CityMesh {
@@ -2193,19 +2463,89 @@ class _CityMesh {
     }
   }
 
+  void tube(vm.Vector3 a, vm.Vector3 b, double radius, Color color) {
+    final axis = b - a;
+    if (axis.length < .0001) return;
+    final side = axis.cross(
+      axis.y.abs() > axis.length * .9
+          ? vm.Vector3(0, 0, 1)
+          : vm.Vector3(0, 1, 0),
+    )..normalize();
+    final front = side.cross(axis)..normalize();
+    const segments = 8;
+    vm.Vector3 rim(int i) {
+      final angle = i * math.pi * 2 / segments;
+      return side * (math.cos(angle) * radius) +
+          front * (math.sin(angle) * radius);
+    }
+
+    for (var i = 0; i < segments; i++) {
+      final from = rim(i), to = rim(i + 1);
+      quad(a + to, a + from, b + from, b + to, color);
+      triangle(a, a + from, a + to, color);
+      triangle(b, b + to, b + from, color);
+    }
+  }
+
+  /// A broken block: every corner moves on its own, so neither the outline nor
+  /// the facets repeat between two stones.
   void rock(vm.Vector3 center, vm.Vector3 size, Color color) {
-    final top = center + vm.Vector3(size.x * .10, size.y * .60, -size.z * .13);
-    final bottom = center - vm.Vector3(0, size.y * .45, 0);
-    for (var i = 0; i < 6; i++) {
-      final a = i * math.pi / 3, b = (i + 1) * math.pi / 3;
-      final va =
-          center +
-          vm.Vector3(math.cos(a) * size.x / 2, 0, math.sin(a) * size.z / 2);
-      final vb =
-          center +
-          vm.Vector3(math.cos(b) * size.x / 2, 0, math.sin(b) * size.z / 2);
-      triangle(vb, va, top, color);
-      triangle(va, vb, bottom, color);
+    const segments = 7;
+    final seed = (center.x * 911 + center.z * 577).round();
+    double random(int i) => CityTerrain.hash(seed, i);
+    final rings = [
+      for (final (row, height, radius) in const [
+        (0, -.40, .84),
+        (1, .02, 1.0),
+        (2, .40, .66),
+      ])
+        [
+          for (var i = 0; i < segments; i++)
+            () {
+              final angle =
+                  (i + .55 * (random(row * 20 + i) - .5) + row * .4) *
+                  math.pi *
+                  2 /
+                  segments;
+              final reach =
+                  .5 * radius * (.74 + .42 * random(row * 20 + i + 100));
+              return center +
+                  vm.Vector3(
+                    math.cos(angle) * size.x * reach,
+                    size.y * (height + .20 * (random(row * 20 + i + 200) - .5)),
+                    math.sin(angle) * size.z * reach,
+                  );
+            }(),
+        ],
+    ];
+    final top =
+        center +
+        vm.Vector3(
+          size.x * .22 * (random(301) - .5),
+          size.y * (.52 + .12 * random(302)),
+          size.z * .22 * (random(303) - .5),
+        );
+    final bottom = center - vm.Vector3(0, size.y * .5, 0);
+    for (var i = 0; i < segments; i++) {
+      final next = (i + 1) % segments;
+      Color facet(int row) => Color.lerp(
+        color,
+        random(row * 20 + i + 400) > .5
+            ? const Color(0xffd8c8b4)
+            : const Color(0xff33292a),
+        .04 + .16 * random(row * 20 + i + 500),
+      )!;
+      triangle(rings[0][i], rings[0][next], bottom, facet(0));
+      for (var row = 0; row < 2; row++) {
+        quad(
+          rings[row][next],
+          rings[row][i],
+          rings[row + 1][i],
+          rings[row + 1][next],
+          facet(row + 1),
+        );
+      }
+      triangle(rings[2][next], rings[2][i], top, facet(3));
     }
   }
 
@@ -2278,7 +2618,7 @@ class _CityMesh {
     );
   }
 
-  void attach(fs.Node root, String name) {
+  void attach(fs.Node root, String name, {fs.Material? material}) {
     if (_positions.isEmpty) return;
     root.add(
       fs.Node(
@@ -2289,7 +2629,7 @@ class _CityMesh {
             colors: Float32List.fromList(_colors),
             retainCpuData: false,
           ),
-          PlanetModels.material(1, 1, 1),
+          material ?? PlanetModels.material(1, 1, 1),
         ),
       ),
     );
