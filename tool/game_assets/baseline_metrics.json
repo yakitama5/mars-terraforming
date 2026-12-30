@@ -1,0 +1,2005 @@
+{
+ "version": 1,
+ "commit": "1db5920cac9976de306f068e279bd0454814416f",
+ "totals": {
+  "tris": 89150,
+  "verts": 145733,
+  "glb_bytes": 8640816,
+  "fsceneb_bytes": 9272816,
+  "models": 100,
+  "pbr": 0,
+  "fsceneb_measured": 100
+ },
+ "models": [
+  {
+   "asset_id": "mars_hab_dome_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1100,
+   "verts": 1705,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 102204,
+   "sha256": "cb9d6385434680f9f905fcaa9e43fc477d42affdd05ddad96a5fc6a0153a94f3",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 128320
+  },
+  {
+   "asset_id": "mars_hab_ug_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1100,
+   "verts": 1747,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 101656,
+   "sha256": "f66166a8742ba6f64e2aca998f702a53b4dbdaa3492c47198a0d0f8c8edebd25",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 125552
+  },
+  {
+   "asset_id": "mars_ice_mine_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1019,
+   "verts": 1932,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 109032,
+   "sha256": "18ee6ef1df5d440a76a3cacb6bd7fb52fa86f2e67b3c0227cd9e3334a5e96688",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 132992
+  },
+  {
+   "asset_id": "mars_greenhouse_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1100,
+   "verts": 1726,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 101604,
+   "sha256": "d0f72a5e86b03a7f424b82755ea7de2b96ba374433b15a7d2e453b982b6a16db",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 123912
+  },
+  {
+   "asset_id": "mars_workshop_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1100,
+   "verts": 1868,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 101752,
+   "sha256": "b3c2d7d7781f7a64cbfdff1b38d454fe991a340c21bf248906f2d8f9cf3fdfc0",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 125784
+  },
+  {
+   "asset_id": "mars_power_solar_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1099,
+   "verts": 1900,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 105372,
+   "sha256": "85a3cdcd3ae5f0785f4f5f9c13e926f8d7ebcef0df22f6572159e4b3862df11d",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 132128
+  },
+  {
+   "asset_id": "veh_const_rover_v1",
+   "category": "vehicles",
+   "tier": "B",
+   "tris": 568,
+   "verts": 1094,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 67512,
+   "sha256": "836ea492b381ba0e97ba1d206d942072fb77e4e0478b66b2b195e264f49febf1",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 109832
+  },
+  {
+   "asset_id": "veh_const_crane_v1",
+   "category": "vehicles",
+   "tier": "B",
+   "tris": 501,
+   "verts": 1077,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 78580,
+   "sha256": "0345fd54b4e8ceb7c60ec4d50bf7199c5a3e7c4f2774f03306dd65eba0db12ed",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 112880
+  },
+  {
+   "asset_id": "mars_hab_dome_v2",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1099,
+   "verts": 1382,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 83768,
+   "sha256": "57d64e62fd135655b0a3b2926d90fb18ea283b99126179a838c8d030809b5cd4",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 114480
+  },
+  {
+   "asset_id": "mars_hab_dome_v3",
+   "category": "buildings",
+   "tier": "S",
+   "tris": 1800,
+   "verts": 2337,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 128152,
+   "sha256": "d0b6b7f68b0805aae2ee5c15a2dca6a661686443979454fd39992e7c5d0cf276",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 142792
+  },
+  {
+   "asset_id": "mars_hab_ug_v2",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1100,
+   "verts": 1620,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 93188,
+   "sha256": "be4c53dc9eb8ce4fcc983a69a01fa6aed96465067f874b60e7b5b21fb44df189",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 124976
+  },
+  {
+   "asset_id": "mars_hab_ug_v3",
+   "category": "buildings",
+   "tier": "S",
+   "tris": 1800,
+   "verts": 2627,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 140548,
+   "sha256": "e1d69326413ac944d47db5c8dfdc7b9df92cf3fda53d874c8bd598f72b7f5916",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 150120
+  },
+  {
+   "asset_id": "mars_ice_mine_v2",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1099,
+   "verts": 1903,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 105364,
+   "sha256": "ea86f75955427c9287edc0c4de291e6dc048edc4bc43fdbe08cf686fc0c8f56b",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 130048
+  },
+  {
+   "asset_id": "mars_ice_mine_v3",
+   "category": "buildings",
+   "tier": "S",
+   "tris": 1707,
+   "verts": 2796,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 140192,
+   "sha256": "c479fa8251b16db6cf8eddf8f343ed022fc7c486adc6fa47810ca5936e1e787d",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 146256
+  },
+  {
+   "asset_id": "mars_greenhouse_v2",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1100,
+   "verts": 1647,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 94972,
+   "sha256": "329a3671826ceaaf79b77a9947e3cd77a84035c807ed96a8df862129e3f54150",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 124264
+  },
+  {
+   "asset_id": "mars_greenhouse_v3",
+   "category": "buildings",
+   "tier": "S",
+   "tris": 1436,
+   "verts": 2783,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 142312,
+   "sha256": "f8bdbfd831d3df8e51e765cda2030e963af1aff8bff185a20d87523322cc1770",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 139768
+  },
+  {
+   "asset_id": "mars_workshop_v2",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1045,
+   "verts": 1984,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 109044,
+   "sha256": "c71039372083f36e705475cfc9840ffa8de067a08af9aa1223d1dd2a7032a4b4",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 130392
+  },
+  {
+   "asset_id": "mars_workshop_v3",
+   "category": "buildings",
+   "tier": "S",
+   "tris": 1227,
+   "verts": 2031,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 104672,
+   "sha256": "cbf3509eabea087afc8402987fb37a003b90a49e6a8666fc4909e7dcd7c82b46",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 120688
+  },
+  {
+   "asset_id": "mars_power_solar_v2",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1099,
+   "verts": 1718,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 97100,
+   "sha256": "d3f846a5c75f78b781d6a4dffb2f2d78d1d3952aeb9e0420a401e2c47718ef90",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 129088
+  },
+  {
+   "asset_id": "mars_power_rtg_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1099,
+   "verts": 1698,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 95556,
+   "sha256": "75a1ce3d2d8961b4824796021fcb3348878d9e1f13a297012f831c451a06fae9",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 126832
+  },
+  {
+   "asset_id": "mars_lab_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1100,
+   "verts": 1618,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 96820,
+   "sha256": "8444576718a5cc052a1c3eb5c63ed02c66d5ba40353aead2b161d1e1a2bbc5ae",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 123008
+  },
+  {
+   "asset_id": "mars_lab_v2",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1100,
+   "verts": 1626,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 93796,
+   "sha256": "2e2083733e442a220903073c04dcf1afebd67048626dbe60af7a6fc29d70cdf2",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 122136
+  },
+  {
+   "asset_id": "const_site_marker_v1",
+   "category": "props",
+   "tier": "C",
+   "tris": 348,
+   "verts": 600,
+   "images": [],
+   "tex_size": 0,
+   "glb_bytes": 24848,
+   "sha256": "11307100dd8beb27f4ff94d011542dc877aa5a1b52c8967324dfd2988585f81d",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 13736
+  },
+  {
+   "asset_id": "const_pad_flat_v1",
+   "category": "buildings",
+   "tier": "B",
+   "tris": 756,
+   "verts": 1095,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 75208,
+   "sha256": "1a36e1d8f5c7c72a7b2d9a81a8175a34f708a313bd3946c1c0e39ca97ca692b5",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 47208
+  },
+  {
+   "asset_id": "const_pad_dome_v1",
+   "category": "buildings",
+   "tier": "B",
+   "tris": 720,
+   "verts": 1099,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 71480,
+   "sha256": "d990180c068cbbbbd53af8fe0ba3bfe12c3adb2d609bf4ceeaaa1d859440d1bd",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 49800
+  },
+  {
+   "asset_id": "const_pad_pit_v1",
+   "category": "buildings",
+   "tier": "B",
+   "tris": 473,
+   "verts": 1081,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 72576,
+   "sha256": "eb1b022516b9e7c401b7d8883266f6b421cf482e069228476bc1277a5a59bd4c",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 44328
+  },
+  {
+   "asset_id": "const_frame_dome_v1",
+   "category": "buildings",
+   "tier": "B",
+   "tris": 756,
+   "verts": 1074,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 70876,
+   "sha256": "49c12798120772e0daa7b78ec30792c6324824cfad91fceded286048807b5852",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 49096
+  },
+  {
+   "asset_id": "const_frame_ug_v1",
+   "category": "buildings",
+   "tier": "B",
+   "tris": 598,
+   "verts": 1083,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 73352,
+   "sha256": "82aaf5739a1b91d701b91cd7c267271b387c7ced0fec556845a86087fdd4ebe8",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 47608
+  },
+  {
+   "asset_id": "const_frame_ice_v1",
+   "category": "buildings",
+   "tier": "B",
+   "tris": 518,
+   "verts": 1085,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 72056,
+   "sha256": "a1b5d69f8c7356b6c23a7ed82f42e7b9b7227ca617b0144e7726bac6b884112a",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 44672
+  },
+  {
+   "asset_id": "const_frame_green_v1",
+   "category": "buildings",
+   "tier": "B",
+   "tris": 579,
+   "verts": 1091,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 72204,
+   "sha256": "841aeb621147f35bef762eab3bbee9f993ee8a02f2c9743e0960a09f5c8393a8",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 47632
+  },
+  {
+   "asset_id": "const_frame_work_v1",
+   "category": "buildings",
+   "tier": "B",
+   "tris": 567,
+   "verts": 1089,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 69836,
+   "sha256": "d9329699cbae823ed95aa40165579d1bf5c7b7548a019dd931daa3936020ab5c",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 46856
+  },
+  {
+   "asset_id": "const_frame_power_v1",
+   "category": "buildings",
+   "tier": "B",
+   "tris": 398,
+   "verts": 960,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 65000,
+   "sha256": "49b5b52b4dbcdb534359fe9dee556b69b912fd14c9543db076b5b366661eecaa",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 41928
+  },
+  {
+   "asset_id": "const_module_drop_v1",
+   "category": "props",
+   "tier": "C",
+   "tris": 399,
+   "verts": 595,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 50984,
+   "sha256": "9c63a42cc8a42340932c5a055dedc0f4a5e7f6ddc55ed23802176d8887cee06c",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 38512
+  },
+  {
+   "asset_id": "const_scaffold_v1",
+   "category": "props",
+   "tier": "C",
+   "tris": 330,
+   "verts": 594,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 46496,
+   "sha256": "2f554a8c3db74ca2cc01f33e717e1f128e3967611c457300f990b371dab377bd",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 34632
+  },
+  {
+   "asset_id": "veh_mars_dozer_v1",
+   "category": "vehicles",
+   "tier": "B",
+   "tris": 564,
+   "verts": 1098,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 71636,
+   "sha256": "26e48f6b7f1d7069b9f343c54b70db1fdb37bcb86690cb8769e4d9ab854a86f8",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 45520
+  },
+  {
+   "asset_id": "veh_mars_hauler_v1",
+   "category": "vehicles",
+   "tier": "B",
+   "tris": 558,
+   "verts": 1064,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 71724,
+   "sha256": "79fc14b480b345bba8fc7db12b254652bf84c596378953b50b253e877eccd530",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 46888
+  },
+  {
+   "asset_id": "veh_mars_mobile_crane_v1",
+   "category": "vehicles",
+   "tier": "B",
+   "tris": 601,
+   "verts": 1095,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 74496,
+   "sha256": "cf54ef534ed019d49b6ef36605d74c3fe7818bc7803ca5dea097040e65c4aae0",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 49168
+  },
+  {
+   "asset_id": "veh_mars_excavator_v1",
+   "category": "vehicles",
+   "tier": "B",
+   "tris": 552,
+   "verts": 1094,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 73444,
+   "sha256": "077c0570cbfdc49ff2d3e413b6a111a91f0e5450608fea854f3cc5930b332d2b",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 47688
+  },
+  {
+   "asset_id": "veh_mars_press_rover_v1",
+   "category": "vehicles",
+   "tier": "B",
+   "tris": 674,
+   "verts": 1087,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 71864,
+   "sha256": "954eb2a2b361eeb763786acfe50ce2ff6d8ff9fb55d971730f87c52332fc8b3c",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 112336
+  },
+  {
+   "asset_id": "veh_mars_drone_v1",
+   "category": "vehicles",
+   "tier": "C",
+   "tris": 306,
+   "verts": 600,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 53960,
+   "sha256": "adf048114d981bd7634269dc91602caebdedfc1aec70743be451c93d47c0a419",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 37792
+  },
+  {
+   "asset_id": "env_mars_rock_a",
+   "category": "environments",
+   "tier": "C",
+   "tris": 321,
+   "verts": 600,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 51140,
+   "sha256": "fc4dbb67142b28e53800b4a8a65801b0c94a7e5a212c72a296e2b3b5e007cd56",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 37800
+  },
+  {
+   "asset_id": "env_mars_rock_b",
+   "category": "environments",
+   "tier": "C",
+   "tris": 318,
+   "verts": 582,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 50592,
+   "sha256": "0da802323fb8c9ddb9a9c4451cc2a954e751432a78e625945f9d09facb8be608",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 37672
+  },
+  {
+   "asset_id": "env_mars_rock_c",
+   "category": "environments",
+   "tier": "C",
+   "tris": 399,
+   "verts": 597,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 44968,
+   "sha256": "e8968f70a8ef79917e9e5d9f211f861410d4c2c972668c9de4fec58d4378a643",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 37680
+  },
+  {
+   "asset_id": "env_mars_ice_a",
+   "category": "environments",
+   "tier": "C",
+   "tris": 377,
+   "verts": 593,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 57744,
+   "sha256": "e7ed2f8b5d7756e5849b02188e6fee339d93569656033e692cb97b50db5c394c",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 36704
+  },
+  {
+   "asset_id": "env_mars_ice_b",
+   "category": "environments",
+   "tier": "C",
+   "tris": 307,
+   "verts": 585,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 56096,
+   "sha256": "4e526ba1e26386f152eac1e05b2358c47b08415c99a13c4179ab321e2b6a0b70",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 35768
+  },
+  {
+   "asset_id": "env_mars_mineral_a",
+   "category": "environments",
+   "tier": "C",
+   "tris": 376,
+   "verts": 589,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 53516,
+   "sha256": "1d45914f5ed15e93a8b9f073ac54163869e48dcd766dce6a9a06e2ebce810696",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 36888
+  },
+  {
+   "asset_id": "prop_mars_tank_v1",
+   "category": "props",
+   "tier": "C",
+   "tris": 357,
+   "verts": 596,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 54396,
+   "sha256": "2237eb7f67cd156c8da1b275cf3e6a5212e360afbbb19a0bbeacea60a0b6109f",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 37936
+  },
+  {
+   "asset_id": "prop_mars_sphere_tank_v1",
+   "category": "props",
+   "tier": "C",
+   "tris": 399,
+   "verts": 569,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 50656,
+   "sha256": "9a6ed5eeab4fc9e673ee5f8ebb634ee54b842d067c4a88cc29b9ee093e973586",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 36320
+  },
+  {
+   "asset_id": "prop_mars_comm_dish_v1",
+   "category": "props",
+   "tier": "C",
+   "tris": 400,
+   "verts": 592,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 54188,
+   "sha256": "e2d93550ce5579cc49d2f51eaf9f678c2063b4f8d6829c8439fa4fc6e009bf8a",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 37296
+  },
+  {
+   "asset_id": "prop_mars_crate_stack_v1",
+   "category": "props",
+   "tier": "C",
+   "tris": 398,
+   "verts": 492,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 42468,
+   "sha256": "0284bcae717f5edb819d5a3d420e6a54870659c196461cd512a07079b76f1331",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 34336
+  },
+  {
+   "asset_id": "prop_mars_solar_aux_v1",
+   "category": "props",
+   "tier": "C",
+   "tris": 355,
+   "verts": 594,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 47244,
+   "sha256": "40f99933fa313654c3d74f23841168c5fd4d15989b028be45c9f529e4ca49215",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 36344
+  },
+  {
+   "asset_id": "prop_mars_beacon_v1",
+   "category": "props",
+   "tier": "C",
+   "tris": 358,
+   "verts": 596,
+   "images": [],
+   "tex_size": 0,
+   "glb_bytes": 24796,
+   "sha256": "cd173ee670b16f04ae6011bc396f9ef0f192f38686999970996ea645e3064bb7",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 15416
+  },
+  {
+   "asset_id": "earth_housing_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1081,
+   "verts": 1972,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 112724,
+   "sha256": "748060f18cb072343d6bcece2ec629766d93825c3b496990228eea80aa3848fa",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 131192
+  },
+  {
+   "asset_id": "earth_housing_v2",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1083,
+   "verts": 1956,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 111664,
+   "sha256": "5d227d5dcff1a914f40ac87fc86ddd1b691ce0ad4a89669ef5e9b25b15ace936",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 131024
+  },
+  {
+   "asset_id": "earth_housing_v3",
+   "category": "buildings",
+   "tier": "S",
+   "tris": 1620,
+   "verts": 2760,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 142524,
+   "sha256": "6b3fb09092e458df1a64db796f9ce97ddc7ddd0eb7716fffd2491854dce5c985",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 142344
+  },
+  {
+   "asset_id": "earth_campus_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1099,
+   "verts": 1770,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 99832,
+   "sha256": "07c1a913226257dc4473e19e9e7801b36dfac80f20e92e075e599be72f29705c",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 124144
+  },
+  {
+   "asset_id": "earth_campus_v2",
+   "category": "buildings",
+   "tier": "S",
+   "tris": 1657,
+   "verts": 2783,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 141056,
+   "sha256": "d1e4b1bd4b357bea17e595a0232d2d871627ad3c0c2bef11157be8e0905d675d",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 152232
+  },
+  {
+   "asset_id": "earth_industry_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1099,
+   "verts": 1866,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 100880,
+   "sha256": "b891a4793e2a61499d740deb9724936e5e3d48a489871a05f03cc61694243fde",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 126672
+  },
+  {
+   "asset_id": "earth_industry_v2",
+   "category": "buildings",
+   "tier": "S",
+   "tris": 1603,
+   "verts": 2770,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 137116,
+   "sha256": "53c536d9cc183c9e9064e7601f7155fcb40652526e68f8e51645bf4b532c54bb",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 141960
+  },
+  {
+   "asset_id": "earth_solar_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 817,
+   "verts": 1894,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 101976,
+   "sha256": "333bb8855c5396719f711fd146034eeb73b3499d9992d571e3d1c81463ac025b",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 124120
+  },
+  {
+   "asset_id": "earth_solar_v2",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1052,
+   "verts": 1986,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 99296,
+   "sha256": "bdab0111913f38ebf4ab127639934daf233de136d6593899e49d230091ed217e",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 119560
+  },
+  {
+   "asset_id": "earth_spaceport_v1",
+   "category": "buildings",
+   "tier": "S",
+   "tris": 1302,
+   "verts": 2797,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 135996,
+   "sha256": "7be175134baece8576456fbe4ba842ab0f2a4cfe6e7e5f6903fc32f0098682db",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 132248
+  },
+  {
+   "asset_id": "earth_spaceport_v2",
+   "category": "buildings",
+   "tier": "S",
+   "tris": 1787,
+   "verts": 2671,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 135748,
+   "sha256": "732a07dbd027122124e15e9b83828348bd4e3e6e95a29581f62fa42b6d29babe",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 138304
+  },
+  {
+   "asset_id": "earth_space_elevator_v1",
+   "category": "buildings",
+   "tier": "S",
+   "tris": 1799,
+   "verts": 2532,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 131608,
+   "sha256": "44e9bd7af39559265e11d3e348faf11e6b18ab7bdedb53e1c1eea4c9b9b995ad",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 144888
+  },
+  {
+   "asset_id": "earth_hq_tower_v1",
+   "category": "buildings",
+   "tier": "S",
+   "tris": 1799,
+   "verts": 2473,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 128652,
+   "sha256": "b51b2767256b688b681c7a00d70374ea618b85897f729246f7e86b5fe686c570",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 138176
+  },
+  {
+   "asset_id": "earth_river_bridge_v1",
+   "category": "environments",
+   "tier": "B",
+   "tris": 736,
+   "verts": 1003,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 67172,
+   "sha256": "83b262cfad765668bcc0e845ffc74b3dff24285dbb28855df2ea66123d02c83e",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 49584
+  },
+  {
+   "asset_id": "moon_outpost_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1099,
+   "verts": 1510,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 90864,
+   "sha256": "d44687224efb2e290824ae97de4787315139efd66eb936c7939dc6a42883185b",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 122792
+  },
+  {
+   "asset_id": "moon_outpost_v2",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1099,
+   "verts": 1492,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 87808,
+   "sha256": "dca77d8d48ad2a0905ee26057f3cc27ebe5de0396665cc4e6a979dbcd5d008ad",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 123176
+  },
+  {
+   "asset_id": "moon_solar_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1099,
+   "verts": 1611,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 92184,
+   "sha256": "b2aa622e6dba4eb96958465b51aa0d7394e8be7fd87e4f0b36b7d71cb8e789aa",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 123184
+  },
+  {
+   "asset_id": "moon_solar_v2",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1058,
+   "verts": 1969,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 108288,
+   "sha256": "f5d42f826c2da7fb99c1ac304305b261b46a0d6799c210958d4e70c3d0ea844b",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 128184
+  },
+  {
+   "asset_id": "moon_extractor_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1100,
+   "verts": 1902,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 105896,
+   "sha256": "e352008e64e29eb9ee9d97aa203b9f9507ed7cfe73f483b3225cd7058715dc3a",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 130792
+  },
+  {
+   "asset_id": "moon_extractor_v2",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1099,
+   "verts": 1813,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 105572,
+   "sha256": "5b985e5777f301c35af16b03869d31e6143e58a1715a2ea1f3d43dfc5469c6c1",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 131048
+  },
+  {
+   "asset_id": "moon_spaceport_v1",
+   "category": "buildings",
+   "tier": "S",
+   "tris": 1800,
+   "verts": 2264,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 115088,
+   "sha256": "bee26567e160bba52ae8b0f78d47ec8490d10b0018c71e63f97a3eab86642887",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 136392
+  },
+  {
+   "asset_id": "moon_spaceport_v2",
+   "category": "buildings",
+   "tier": "S",
+   "tris": 1798,
+   "verts": 2342,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 122572,
+   "sha256": "2000634f09ea4b97da9241971466ab06228a2711c4fbafb4d435587d86f43c8c",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 139712
+  },
+  {
+   "asset_id": "fac_base_lab_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1100,
+   "verts": 1587,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 88724,
+   "sha256": "57efbde830a90161ab9ceb0f7bab2c42c0da543ca49c6456f2c7ca6ad345e0fa",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 120536
+  },
+  {
+   "asset_id": "fac_b01_hydroponic_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1100,
+   "verts": 1646,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 99052,
+   "sha256": "ec1065262deb09c0fe288374066fe1c43c9412ac8157b86df6586e1fbacaff27",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 124192
+  },
+  {
+   "asset_id": "fac_b13_food_depot_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1100,
+   "verts": 1829,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 95616,
+   "sha256": "1bb9f4e82610218bdcc3e96bb6c5e75847ec42cc6295542d14a4318c768f46d6",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 117936
+  },
+  {
+   "asset_id": "fac_r01_analysis_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1099,
+   "verts": 1607,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 95048,
+   "sha256": "fe800d8ca3db98ffa7d45e623f5077ad7c59cab9e95a1720fae2d8e13cdc4edd",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 124632
+  },
+  {
+   "asset_id": "fac_r05_ice_rig_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1099,
+   "verts": 1990,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 109712,
+   "sha256": "44ed9b2d97eb2954d7f558e00232c9d7053d407ecd94b8490213ad6f65ee8a10",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 134840
+  },
+  {
+   "asset_id": "fac_r07_water_plant_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1100,
+   "verts": 1729,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 98768,
+   "sha256": "ce29d48b39ea8b236af6e662ce5d7ecd2077c7d69fa06825b495ed9a07f8c588",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 124448
+  },
+  {
+   "asset_id": "fac_r15_fab_lab_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1100,
+   "verts": 1775,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 92940,
+   "sha256": "f74a5d68c1f97ba2886a64761aae9f21481aff4c7e1e3b1455f9d19e0c9512b5",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 119032
+  },
+  {
+   "asset_id": "fac_e09_battery_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1018,
+   "verts": 1961,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 100180,
+   "sha256": "5b1dd9aeedac9fdbc855d34be766715aeda1468558c6e6e65d6d6ccad3844848",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 124880
+  },
+  {
+   "asset_id": "fac_e10_electrolysis_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1099,
+   "verts": 1898,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 109136,
+   "sha256": "88950b84759ca8b2da9382d99fe568d339a9866aba4627ff79ff7f5a2b0faecd",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 130560
+  },
+  {
+   "asset_id": "fac_e13_grid_hub_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 956,
+   "verts": 1960,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 104692,
+   "sha256": "a2f30818ffde5c749dcf980397a6a126351ca817eea7e7e9ba2bebdc22c6cb38",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 129424
+  },
+  {
+   "asset_id": "fac_m08_maint_bay_v1",
+   "category": "buildings",
+   "tier": "A",
+   "tris": 1100,
+   "verts": 1799,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 95232,
+   "sha256": "5657414ce87d83c8873de8103983b10ef206f06c5faafed6772077c40109156a",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 124152
+  },
+  {
+   "asset_id": "fac_m25_reusable_hangar_v1",
+   "category": "buildings",
+   "tier": "S",
+   "tris": 1799,
+   "verts": 2550,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 129344,
+   "sha256": "0c324b88503334b8b6d5fb8e647cde2783eda28e5731686c61e6bed3ba5be0cc",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 136800
+  },
+  {
+   "asset_id": "fac_m13_lunar_hangar_v1",
+   "category": "buildings",
+   "tier": "S",
+   "tris": 1800,
+   "verts": 2522,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 126352,
+   "sha256": "3a55269dc4a622721165b9a76379de993773e2b834d3eee2572fc6771302d46b",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 138600
+  },
+  {
+   "asset_id": "sc_cargo_rocket_v1",
+   "category": "spacecraft",
+   "tier": "B",
+   "tris": 658,
+   "verts": 1042,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 66872,
+   "sha256": "4011582339a6551b5c8a47851803f18604acf4be05a26e2bda83454a956058f4",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 109856
+  },
+  {
+   "asset_id": "sc_lunar_shuttle_v1",
+   "category": "spacecraft",
+   "tier": "B",
+   "tris": 579,
+   "verts": 1059,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 85092,
+   "sha256": "292b6f7d72a355d791db4d50dc263fd73d0e17ce1119506651ffb58eb185ccf1",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 110944
+  },
+  {
+   "asset_id": "veh_moon_rover_v1",
+   "category": "vehicles",
+   "tier": "B",
+   "tris": 606,
+   "verts": 1083,
+   "images": [
+    [
+     256,
+     256
+    ]
+   ],
+   "tex_size": 256,
+   "glb_bytes": 74812,
+   "sha256": "a23ea0e52362b030aa87d88ab8dc22bb6ca4840b23f4f737c814e40744848e84",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 113744
+  },
+  {
+   "asset_id": "veh_earth_truck_v1",
+   "category": "vehicles",
+   "tier": "B",
+   "tris": 596,
+   "verts": 1098,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 72628,
+   "sha256": "13edcbe63c4881cbe7b6060e2d48eec86317bd1de12db29b8fe0a44c68a1d8ba",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 46880
+  },
+  {
+   "asset_id": "veh_earth_car_v1",
+   "category": "vehicles",
+   "tier": "C",
+   "tris": 362,
+   "verts": 590,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 53760,
+   "sha256": "933c8475d8b27f89df5c85c576b4f84bbe575c069a5eb635e4c083006a3935b5",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 37352
+  },
+  {
+   "asset_id": "env_earth_tree_broad_a",
+   "category": "environments",
+   "tier": "C",
+   "tris": 400,
+   "verts": 575,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 51084,
+   "sha256": "96d7020dfe72d0002e82e2d60ce39dfc8428f7094535cac76fac83ef1759dea2",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 36792
+  },
+  {
+   "asset_id": "env_earth_tree_broad_b",
+   "category": "environments",
+   "tier": "C",
+   "tris": 399,
+   "verts": 472,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 44648,
+   "sha256": "cedf236cdb30355974adf1e6fc4c8ecd0bce9cd65190dd0be5c5515de11a21ce",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 33856
+  },
+  {
+   "asset_id": "env_earth_tree_pine_a",
+   "category": "environments",
+   "tier": "C",
+   "tris": 330,
+   "verts": 588,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 46600,
+   "sha256": "0a8b5ed7abf157c8b84107832f0e44f0d59924df2e9f9c0e5e80439ed5fb92f1",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 35104
+  },
+  {
+   "asset_id": "env_earth_rock_a",
+   "category": "environments",
+   "tier": "C",
+   "tris": 352,
+   "verts": 582,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 55184,
+   "sha256": "82022c1312c1134758b8ab93845bee279a315b8a243b2a2ba515933d23ecf894",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 36920
+  },
+  {
+   "asset_id": "env_moon_rock_a",
+   "category": "environments",
+   "tier": "C",
+   "tris": 369,
+   "verts": 599,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 51768,
+   "sha256": "29d2815bbd17f4cdef508a205793011174189718d1f38c50db84c0780995bbb9",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 37424
+  },
+  {
+   "asset_id": "env_moon_ice_a",
+   "category": "environments",
+   "tier": "C",
+   "tris": 306,
+   "verts": 592,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 54740,
+   "sha256": "44ba7c17fde73c22865c5e7c52932de4cb9a3a9d745837fc94485f7f0ec95117",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 37176
+  },
+  {
+   "asset_id": "prop_earth_park_v1",
+   "category": "props",
+   "tier": "C",
+   "tris": 293,
+   "verts": 583,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 48668,
+   "sha256": "1c6377ac2bd86413f9abb5f41a1055f9e895d64196d73584637f62ad0d43d9cf",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 36808
+  },
+  {
+   "asset_id": "prop_service_yard_v1",
+   "category": "props",
+   "tier": "C",
+   "tris": 284,
+   "verts": 593,
+   "images": [
+    [
+     128,
+     128
+    ]
+   ],
+   "tex_size": 128,
+   "glb_bytes": 52608,
+   "sha256": "0de7c0a137f09a78403af9456ce8ee2b3718af71b1824d28900b520170706b48",
+   "has_normal": false,
+   "has_orm": false,
+   "pbr": false,
+   "fsceneb_bytes": 36392
+  }
+ ]
+}

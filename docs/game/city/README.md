@@ -13,6 +13,7 @@
 
 ## 放置型の地図と景観
 
+- [箱庭の質感と光の作り直し](diorama-quality.md)（ターン制と共通）
 - [街を近くから眺める箱庭景観](city-diorama.md)
 - [六角地形から広がる街区と施設配置](district-landscape.md)
 - [研究施設を地図へ建てる実装](map-buildings.md)

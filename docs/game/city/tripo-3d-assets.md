@@ -1,13 +1,51 @@
 # 都市の Tripo モデルと建築アニメーション
 
-[都市と地図](README.md) ／ [ゲームの 3D モデル管理](../../assets/game/README.md) ／ [モデル一覧](../../assets/game/models.md)
+[都市と地図](README.md) ／ [ゲームの 3D モデル管理](../../assets/game/README.md) ／ [モデル一覧](../../assets/game/models.md) ／ [HTML モデル一覧レポート](../../assets/game/report/index.html)
 
-更新: 2026-12-30。Issue #73 で、都市画面の建物・車両・小物を Tripo 製の100モデルに替え、完成時に段階的な建築アニメーションを付けた。
+更新: 2026-12-31。Issue #73 で、都市画面の建物・車両・小物を Tripo 製の100モデルに替え、完成時に段階的な建築アニメーションを付けた。
 100点すべてを採用版として登録し、Web のリリースビルドで変換できることを確認した。iOS シミュレーターと Web の試遊で、表示と演出を確認した。iOS 実機での確認は[残っている](#残る検証)。
+Issue #87 で全点を高品質化した。現行の数値は次の節、Issue #73 時点の数値は[当時の記録](#issue-73-時点の容量記録)にある。
+各モデルの見た目と変更前後の比較は [HTML モデル一覧レポート](../../assets/game/report/index.html)で確認できる。
+
+## 現行の品質と容量（Issue #87）
+
+2026-12-31 に `check_budget.py` で計測した。MB は 1,048,576 bytes、KB は 1,024 bytes。
+
+| 項目 | Issue #73 | Issue #87（現行） | 現行の上限 |
+| --- | ---: | ---: | ---: |
+| GLB 合計 | 8.24 MB | 33.15 MB | 38 MB |
+| `.fsceneb` 合計 | 8.84 MB | 35.19 MB | 36 MB |
+| 三角形の合計 | 89,150 | 180,253 | Tier 別 |
+| 頂点の合計 | 145,733 | 269,310 | Tier 別 |
+| BaseColor | 256px 60点、128px 38点、なし2点 | 512px 60点、256px 40点 | 計画の寸法 |
+| PBR 画像がそろったモデル | 0点 | 100点 | |
+| 最大の GLB | 142,524 bytes（`earth_housing_v3`） | 701,556 bytes（`mars_hab_dome_v3`） | 下記 |
+
+- 全点が BaseColor、ORM（遮蔽・粗さ・金属度）、法線の3枚を持つ。ORM と法線は 256px が16点、128px が84点。
+- 1点あたりの GLB の上限は 650 KB、Tier S は 850 KB、BaseColor が 1024px のモデルは 1,200 KB。1024px は現在使っていない。
+- `.fsceneb` の余裕は約 0.81 MB しかない。画像を大きくする前に、別のモデルを減らすか上限を見直す必要がある。
+
+| Tier | 点数 | 三角形の上限 | 頂点の上限 | 平均三角形 | 平均頂点 | 平均 GLB (bytes) | 平均 `.fsceneb` (bytes) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| S | 16 | 3,600 | 6,000 | 2,586 | 3,965 | 528,207 | 552,118 |
+| A | 38 | 2,600 | 4,400 | 2,246 | 3,325 | 447,959 | 489,468 |
+| B | 21 | 1,600 | 2,800 | 1,492 | 2,324 | 262,100 | 258,843 |
+| C | 25 | 950 | 1,700 | 888 | 1,229 | 151,209 | 161,084 |
+
+火星 M1 の主役8点は、Tripo の HD `v3.5-20261108` で PBR 付きに再生成した。残る92点は以前の原本から焼き直した。対象の制作 ID と加工の条件は[モデル管理](../../assets/game/README.md#issue-87-の高品質化2026-12-30)にある。
+
+追加したスクリプト:
+
+| ファイル | 役割 |
+| --- | --- |
+| [`optimize_all.py`](../../../tool/game_assets/optimize_all.py) | 全点を複数の Blender で一括して加工 |
+| [`capture_baseline.py`](../../../tool/game_assets/capture_baseline.py) | 比較用に変更前の計測値を保存 |
+| [`generate_model_report.py`](../../../tool/game_assets/generate_model_report.py) | サムネイルの描画、HTML レポートの生成と検査 |
+| [`model_report_template.html`](../../../tool/game_assets/model_report_template.html) | レポートの画面のひな型 |
 
 ## 100モデルの構成
 
-制作 ID、分類、予算、生成文は[計画](../../../tool/game_assets/catalog_plan.json)で管理する。
+制作 ID、分類、予算、生成文は[計画](../../../tool/game_assets/catalog_plan.json)で管理する。点数は現在も同じで、下の容量と Tier の上限・平均は Issue #73 時点の値。
 
 | 段階 | 番号 | 点数 | 内容 | GLB (bytes) | `.fsceneb` (bytes) |
 | --- | --- | ---: | --- | ---: | ---: |
@@ -33,7 +71,7 @@ Tier は画面での大きさと重要度に応じた予算の区分。平均は
 | B | 21 | 800 | 1,100 | 598 | 1,074 | 72,306 | 65,450 |
 | C | 25 | 400 | 600 | 354 | 582 | 48,926 | 34,906 |
 
-## 確定した容量
+## Issue #73 時点の容量記録
 
 2026-12-30 の Web ビルドで、100点すべてを変換して計測した。MB は 1,048,576 bytes。
 
@@ -43,24 +81,26 @@ Tier は画面での大きさと重要度に応じた予算の区分。平均は
 | `.fsceneb` 合計 | 8.84 MB | 12 MB |
 | 最大の GLB（`earth_housing_v3`） | 142,524 bytes | 225,280 bytes |
 
+上限も当時の値。現行の値は[先頭の節](#現行の品質と容量issue-87)を参照する。
+
 - 三角形は100点の合計で89,150。画像は 256px が60点、128px が38点、画像なし（頂点色）が2点。
 - `compressTextures: true` は、ゲーム用モデルの画像を KTX2 に圧縮する。同じ100点を圧縮なしで変換すると 13.38 MB になり、上限を超える。圧縮で約34%減った。
 - タイトル用の NASA 3点（`nasa_mro`、`nasa_bennu`、`nasa_saturn_v`）は変更していない。4の倍数でない画像を含むため、[ビルドフック](../../../hook/build.dart)で変換を分け、無圧縮のまま維持する。上の合計には含まない。
 
 ## 量産パイプライン
 
-Blender 5.3.1 をヘッドレスで使い、[`tool/game_assets/`](../../../tool/game_assets/) の4ファイルで処理する。実行コマンドと個別調整の方法は[モデル管理の手順](../../assets/game/README.md#量産パイプライン)にまとめている。
+Blender 5.3.1 をヘッドレスで使い、[`tool/game_assets/`](../../../tool/game_assets/) の次の4ファイルを中心に処理する。Issue #87 で加えたものは[先頭の節](#現行の品質と容量issue-87)に示した。実行コマンドと個別調整の方法は[モデル管理の手順](../../assets/game/README.md#量産パイプライン)にまとめている。
 
 | ファイル | 役割 |
 | --- | --- |
 | [`catalog_plan.json`](../../../tool/game_assets/catalog_plan.json) | 100点の生成文、Tier、三角形・頂点・画像・水平幅の予算 |
-| [`optimize_glb.py`](../../../tool/game_assets/optimize_glb.py) | 小部品と底面の除去、三角形の削減、UV の再展開、色の焼き付け、検証後の書き出し |
+| [`optimize_glb.py`](../../../tool/game_assets/optimize_glb.py) | 小部品と底面の除去、三角形の削減、UV の再展開、BaseColor・ORM・法線の焼き付け、検証後の書き出し |
 | [`register_assets.py`](../../../tool/game_assets/register_assets.py) | 原本の Drive 保管、SHA-256 と非共有の確認、制作記録と台帳の更新 |
 | [`check_budget.py`](../../../tool/game_assets/check_budget.py) | 1点ごとの予算と、GLB・`.fsceneb` の合計を検査 |
 
 採用する GLB は、次の条件をすべて満たす。
 
-- 三角形と頂点が Tier の上限以内で、1点 220 KB 以下、マテリアル3つ以下、画像は計画どおりの寸法が1枚まで。
+- 三角形と頂点が Tier の上限以内で、GLB も[現行の上限](#現行の品質と容量issue-87)以内。マテリアルは3つ以下、画像は計画どおりの寸法の BaseColor・ORM・法線の3枚。
 - 底面が高さ0、水平方向の中心が原点、水平の最大幅が計画の `footprint_unit` と一致する。
 - アニメーション、スキン、未適用の変換、外部参照、制作機のパスを含まない。
 - 原本と軽量版を並べた描画と、軽量版の裏側の描画で、大きな欠けや浮いた部品がない。
@@ -97,7 +137,18 @@ Blender 5.3.1 をヘッドレスで使い、[`tool/game_assets/`](../../../tool/
 
 ## 実施した検証
 
-2026-12-30 時点。
+### Issue #87
+
+- `check.sh game`、`check_budget.py`、`model_catalog.py --scope game --check`、`generate_model_report.py --check` が合格（2026-12-31）。
+- 最終版（`_CityMesh.tube` 修正後）で、iOS `iPhone 18 Pro` シミュレーターの統合テスト3本（`turn_city_test.dart`、`city_progression_test.dart`、`city_3d_animation_test.dart`）、Web ビルド、全自動検査を再実行済み。すべて合格（2026-12-31）。
+- 最終版の iOS の画像で、火星 M1 の全景と接写を目視した。
+- 独立レビュー前の版の Web プレビューで、火星 M1 の全景と接写を目視した。HTML レポートは画面幅 1440・820・520px で表示を確認した。
+- 天体ごとに目視した版は[箱庭の記録](diorama-quality.md#検証)に示した。
+- 実機での描画負荷、発熱、GPU メモリは計測していない。
+
+### Issue #73
+
+2026-12-30 時点。以下は高品質化する前のモデルでの記録。
 
 - 100点の予算検査、台帳と原本の SHA-256 の照合。原本はすべて Drive に保管し、所有者以外に権限がないことを確認した。
 - Web のリリースビルドで100点を `.fsceneb` に変換。
@@ -148,6 +199,8 @@ Blender 5.3.1 をヘッドレスで使い、[`tool/game_assets/`](../../../tool/
 どちらも、ページの例外、WebGL とシェーダーのエラー、外部への通信はなかった。`main_turn.dart` ではコンソールのエラーもゼロ。`web_smoke.cjs` は描画に関するコンソールのエラーだけを検査する。`main.dart` の Web では、演出の各段階と視差効果の設定を個別には確認していない。
 
 ## 残る検証
+
+次の表は Issue #73 時点の確認範囲。Issue #87 では、上に示した目視と統合テストを高品質化後のモデルで行った。どちらも実機では未実施。
 
 | 項目 | Web 試遊 | iOS シミュレーター | iOS 実機 |
 | --- | --- | --- | --- |
