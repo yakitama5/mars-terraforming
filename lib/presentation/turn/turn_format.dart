@@ -105,6 +105,59 @@ String doctrineDemandText(TurnLedger without, TurnLedger adopted) =>
     '電力 ${formatTenths(without.powerDemand)} → '
     '${formatTenths(adopted.powerDemand)}';
 
+/// One figure of the city without and with a building. Both sides come from
+/// the domain as they are; only their order is compared here.
+class LedgerChange {
+  const LedgerChange._(this.label, this.from, this.to, this.before, this.after);
+  final String label, before, after;
+  final int from, to;
+
+  bool get isRise => to > from;
+
+  /// A shrinking stock or missing power, as in the status strip.
+  bool get isDeficit => to < 0;
+
+  String get text => '$label $before → $after';
+}
+
+/// What a building changes for the whole city, leaving out equal figures.
+List<LedgerChange> ledgerChanges(TurnLedger base, TurnLedger next) {
+  LedgerChange change(
+    String label,
+    int from,
+    int to, [
+    String Function(int) format = formatBalance,
+  ]) => LedgerChange._(label, from, to, format(from), format(to));
+  return [
+    change(
+      '定員',
+      base.capacity,
+      next.capacity,
+      (amount) => '${formatTenths(amount)}万',
+    ),
+    change('水', base.waterBalance, next.waterBalance),
+    change('食料', base.foodBalance, next.foodBalance),
+    change('機材', base.equipmentBalance, next.equipmentBalance),
+    change('電力', base.powerBalance, next.powerBalance),
+  ].where((change) => change.before != change.after).toList();
+}
+
+String shortageName(TurnShortageKind kind) => switch (kind) {
+  TurnShortageKind.workers => '働き手',
+  TurnShortageKind.power => '電力',
+  TurnShortageKind.water => '水',
+  TurnShortageKind.food => '食料',
+  TurnShortageKind.equipment => '機材',
+};
+
+/// Which supplies fall short; null when none does.
+String? shortagesText(TurnLedger ledger) {
+  final shortages = ledger.shortages;
+  if (shortages.isEmpty) return null;
+  return '${shortages.map((shortage) => shortageName(shortage.kind)).join('・')}'
+      'が不足';
+}
+
 /// The reason as written by the storage, which may tell how to solve it.
 String errorText(Object error) =>
     error is FormatException ? error.message : '$error';
