@@ -20,6 +20,7 @@ class TurnPopoutPanel extends StatelessWidget {
     required this.enabled,
     required this.onPlan,
     required this.onClose,
+    this.header,
     this.footer,
     this.blurred = true,
   });
@@ -34,6 +35,10 @@ class TurnPopoutPanel extends StatelessWidget {
   final ValueChanged<TurnPlan> onPlan;
 
   final VoidCallback onClose;
+
+  /// Luna's guide, where the screen has no room for her bubble. It scrolls with
+  /// the content below it.
+  final Widget? header;
 
   /// The plan summary, where the screen has no other room for it.
   final Widget? footer;
@@ -57,11 +62,14 @@ class TurnPopoutPanel extends StatelessWidget {
       scrollKey: ValueKey('turn-panel-${popout.name}'),
       footer: footer,
       blurred: blurred,
-      children: switch (popout) {
-        TurnHudPopout.doctrine => _doctrine(),
-        TurnHudPopout.balance => _balance(),
-        _ => _plot(),
-      },
+      children: [
+        ?header,
+        ...switch (popout) {
+          TurnHudPopout.doctrine => _doctrine(),
+          TurnHudPopout.balance => _balance(),
+          _ => _plot(),
+        },
+      ],
     );
   }
 

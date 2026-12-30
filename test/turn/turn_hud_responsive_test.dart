@@ -8,7 +8,9 @@ import 'package:mars_terraforming/application/turn/turn_game_controller.dart';
 import 'package:mars_terraforming/application/turn/turn_hud_preferences_controller.dart';
 import 'package:mars_terraforming/domain/game_content.dart';
 import 'package:mars_terraforming/domain/turn/turn_resolver.dart';
+import 'package:mars_terraforming/presentation/mission_adviser.dart';
 import 'package:mars_terraforming/presentation/turn/turn_app.dart';
+import 'package:mars_terraforming/presentation/turn/turn_coach_tutorial.dart';
 import 'package:mars_terraforming/presentation/turn/turn_confirm_dial.dart';
 import 'package:mars_terraforming/presentation/turn/turn_format.dart';
 import 'package:mars_terraforming/presentation/turn/turn_hud_slots.dart';
@@ -552,13 +554,6 @@ void main() {
                   );
                 }
               }
-              expect(
-                side == TurnHudSide.left
-                    ? layout.dock.left - layout.coachReserved.right
-                    : layout.coachReserved.left - layout.dock.right,
-                greaterThanOrEqualTo(15.99),
-                reason: reason,
-              );
               if (!layout.isSheet) {
                 expect(
                   layout.popout.width,
@@ -718,13 +713,19 @@ void main() {
       for (final size in TurnHudSize.values) 'turn-hud-size-${size.name}',
       for (final side in TurnHudSide.values) 'turn-hud-side-${side.name}',
       'turn-hud-radial-toggle',
+      'turn-hud-coach-toggle',
       'turn-hud-future-toggle',
       'turn-restart',
     ]);
     await tap(tester, 'turn-restart');
     expectUsable(tester, ['turn-restart-cancel', 'turn-restart-confirm']);
     await tap(tester, 'turn-restart-cancel');
-    await tap(tester, 'turn-hud-luna-badge');
+    // The center is still missing, so Luna guides first and advises on request.
+    await tap(tester, luna);
+    expect(key('turn-luna-coach-bubble'), findsOneWidget);
+    await tap(tester, 'turn-luna-coach-toggle-tips');
+    large(['turn-luna-coach-open-advisor']);
+    await tap(tester, 'turn-luna-coach-open-advisor');
     expectUsable(tester, ['turn-luna-advisor-close']);
   });
 
@@ -1303,5 +1304,221 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
       }
     }
+  });
+
+  group('ルナの案内とHUDの統合', () {
+    const bubble = 'turn-luna-coach-bubble';
+    final frame = find.byKey(TurnCoachKeys.coachStaticFrame);
+    final pointer = find.byKey(TurnCoachKeys.coachPointer);
+    final badge = find.byKey(TurnCoachKeys.confirmAttentionBadge);
+
+    /// Everything resident together with the guide, inside the safe area.
+    void expectCoexists(WidgetTester tester, String reason) {
+      expect(find.byType(MinaAvatar), findsOneWidget, reason: reason);
+      expect(
+        tester.getRect(find.byKey(TurnCoachKeys.avatar)),
+        tester.getRect(key(luna)),
+        reason: reason,
+      );
+      expectUsable(tester, [...controls, luna, ...dock]);
+      final shown = [
+        ...parts,
+        for (final name in [
+          bubble,
+          'turn-popout',
+          'turn-camera-zoom-in',
+          'turn-camera-zoom-out',
+          'turn-camera-menu',
+        ])
+          if (key(name).evaluate().isNotEmpty) name,
+      ];
+      final inline = find
+          .descendant(of: key('turn-popout'), matching: key(bubble))
+          .evaluate()
+          .isNotEmpty;
+      if (inline) shown.remove(bubble);
+      expectApart(tester, shown);
+      for (final name in shown) {
+        expectSafe(tester, key(name));
+      }
+      final pill = find.byType(TurnPlanSummary);
+      if (key('turn-popout').evaluate().isEmpty) {
+        expectSafe(tester, pill);
+        for (final name in shown) {
+          expect(
+            tester.getRect(pill).overlaps(tester.getRect(key(name))),
+            isFalse,
+            reason: '計画の要約と$name $reason',
+          );
+        }
+      }
+      for (final mark in [frame, pointer]) {
+        if (mark.evaluate().isNotEmpty) expectSafe(tester, mark);
+      }
+      if (pointer.evaluate().isNotEmpty) {
+        for (final name in shown) {
+          expect(
+            tester.getRect(pointer).overlaps(tester.getRect(key(name))),
+            isFalse,
+            reason: '矢印と$name $reason',
+          );
+        }
+      }
+      expect(tester.takeException(), isNull, reason: reason);
+    }
+
+    for (final MapEntry(key: device, value: (size, insets, _))
+        in devices.entries) {
+      testWidgets('$device: 吹き出し・「!」・右上の設定・予測が重ならず共存する', (tester) async {
+        for (final hudSize in TurnHudSize.values) {
+          for (final side in TurnHudSide.values) {
+            for (final scale in [1.0, 2.0]) {
+              final reason = '$device ${hudSize.name} ${side.name} x$scale';
+              final controller = await show(
+                tester,
+                size: size,
+                insets: insets,
+                scale: scale,
+                preferences: TurnHudPreferences(size: hudSize, side: side),
+                state: newWorld(),
+              );
+              Future<void> step(String name) async {
+                await tap(tester, name);
+                await tester.pump();
+                expectCoexists(tester, '$reason $name');
+              }
+
+              await step('turn-opening-finish');
+              expect(key(bubble), findsOneWidget, reason: reason);
+              expect(badge, findsOneWidget);
+              await step('turn-popout-close');
+              expect(key(bubble), findsOneWidget, reason: reason);
+              expect(frame, findsOneWidget, reason: reason);
+              expectSafe(tester, find.byType(TurnTopStatusStrip));
+
+              // The dial opens the panel instead of ending the turn.
+              await step('turn-confirm');
+              expect(controller.state!.turn, 25);
+              expect(key('turn-panel-doctrine'), findsOneWidget);
+              expect(find.byKey(TurnCoachKeys.tips), findsOneWidget);
+              await step('turn-popout-close');
+              expect(find.byKey(TurnCoachKeys.tips), findsOneWidget);
+
+              await controller.updatePlan(
+                expectedTurn: 25,
+                plan: TurnPlan(
+                  doctrineId: TurnResolver.doctrineCandidates(controller.state!)
+                      .firstWhere((id) => id != DoctrineId.compactCore),
+                ),
+              );
+              await tester.pump();
+              await step('turn-confirm');
+              expect(frame, findsOneWidget, reason: '$reason 空き区画');
+              await tap(tester, 'turn-luna-coach-skip-build');
+              await tester.pump();
+              expectCoexists(tester, '$reason 確定の案内');
+              expect(badge, findsNothing);
+              expect(
+                tester.getCenter(frame),
+                tester.getCenter(key('turn-confirm')),
+              );
+              await tester.pumpWidget(const SizedBox.shrink());
+            }
+          }
+        }
+      });
+    }
+
+    testWidgets('詳細と設定の表示中は、案内も幕の下に入り、強調表示も操作も止まる', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final coach = RegExp('^(操作ガイドのルナ|吹き出しを閉じる|Tipsを)');
+      for (final (button, panel, scrim) in [
+        (
+          'turn-status-expand-toggle',
+          'turn-status-detail',
+          'turn-status-scrim',
+        ),
+        (
+          'turn-hud-settings-button',
+          'turn-settings-popover',
+          'turn-settings-scrim',
+        ),
+      ]) {
+        await show(
+          tester,
+          size: pixel,
+          insets: devices.values.first.$2,
+          state: newWorld().copyWith(openingSeen: true),
+        );
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures();
+        await tester.pump();
+        await tap(tester, luna);
+        await tester.pumpAndSettle();
+        expect(find.byKey(TurnCoachKeys.coachFrame), findsOneWidget);
+        expect(find.semantics.byLabel(coach), findsNWidgets(3));
+
+        await tap(tester, button);
+        await tester.pumpAndSettle();
+        expect(key(panel), findsOneWidget);
+        expect(find.byType(BackdropFilter), findsOneWidget);
+        expect(find.byKey(TurnCoachKeys.coachOverlay), findsNothing);
+        expect(key(bubble).hitTestable(), findsNothing);
+        expect(key(luna).hitTestable(), findsNothing);
+        expect(find.semantics.byLabel(coach), findsNothing);
+        expect(
+          tester
+              .element(key(bubble))
+              .findAncestorWidgetOfExactType<ExcludeFocus>()!
+              .excluding,
+          isTrue,
+        );
+        // Between the two places where a panel opens.
+        expect(key(scrim), findsOneWidget);
+        await tester.tapAt(const Offset(550, 300));
+        await tester.pumpAndSettle();
+        expect(key(panel), findsNothing);
+        expect(key(bubble).hitTestable(), findsOneWidget);
+        expect(find.byKey(TurnCoachKeys.coachFrame), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+      semantics.dispose();
+    });
+
+    testWidgets('案内がないときのルナは助言を開き、そこから操作ガイドも開ける', (tester) async {
+      // Giving up a power plant leaves the districts without enough power.
+      final state = playRoute(9).copyWith(
+        openingSeen: true,
+        reportAcknowledged: true,
+        plan: build(19, residence),
+      );
+      await show(
+        tester,
+        size: pixel,
+        insets: devices.values.first.$2,
+        state: state,
+      );
+      expect(find.byKey(TurnCoachKeys.avatar), findsNothing);
+      await tap(tester, luna);
+      expectUsable(tester, [
+        'turn-luna-advisor-guide',
+        'turn-luna-advisor-close',
+      ]);
+      await tap(tester, 'turn-luna-advisor-guide');
+      await tester.pump();
+      expect(key('turn-luna-advisor-close'), findsNothing);
+      expectCoexists(tester, '不足の案内');
+      expect(key(bubble), findsOneWidget);
+      expect(
+        tester
+            .getRect(frame)
+            .contains(tester.getCenter(key('turn-tab-balance'))),
+        isTrue,
+      );
+      await tap(tester, luna);
+      expect(key(bubble), findsNothing);
+      expect(find.byKey(TurnCoachKeys.avatar), findsNothing);
+      expect(key(luna).hitTestable(), findsOneWidget);
+    });
   });
 }

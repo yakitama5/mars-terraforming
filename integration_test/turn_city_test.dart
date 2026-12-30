@@ -10,6 +10,7 @@ import 'package:mars_terraforming/application/turn/turn_hud_preferences_controll
 import 'package:mars_terraforming/domain/turn/turn_resolver.dart';
 import 'package:mars_terraforming/infrastructure/file_save_store.dart';
 import 'package:mars_terraforming/infrastructure/turn/turn_hud_preferences_storage_native.dart';
+import 'package:mars_terraforming/presentation/mission_adviser.dart';
 import 'package:mars_terraforming/presentation/turn/turn_app.dart';
 import 'package:mars_terraforming/rendering/city_scene.dart';
 
@@ -174,7 +175,16 @@ void main() {
     addTearDown(() => hud.dispose());
     await shot('01-opening');
     await tap('turn-opening-finish');
+    // Luna guides from her one place, and the dial asks for the doctrine.
+    expect(key('turn-luna-coach-bubble'), findsOneWidget);
+    expect(find.byType(MinaAvatar), findsOneWidget);
+    expect(key('turn-confirm-attention-badge'), findsOneWidget);
     await shot('02-doctrine');
+    await tap('turn-popout-close');
+    await shot('20-coach');
+    await tap('turn-confirm');
+    expect(controller.state!.turn, 25);
+    expect(key('turn-panel-doctrine'), findsOneWidget);
 
     for (final (index, plan) in recordedRoute.indexed) {
       final turn = 25 + index;
@@ -235,6 +245,7 @@ void main() {
         await openPopout('settings');
         await tap('turn-hud-size-large');
         await tap('turn-hud-side-right');
+        expect(key('turn-hud-coach-toggle'), findsOneWidget);
         await shot('14-large-right');
         expect(
           tester.getCenter(key('turn-edge-rail')).dx,

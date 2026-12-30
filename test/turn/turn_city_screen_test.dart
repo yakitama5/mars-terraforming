@@ -144,11 +144,15 @@ void main() {
     final doctrine = TurnResolver.doctrineCandidates(controller.state!)
         .firstWhere((id) => id.name != 'compactCore');
     expect(key('turn-doctrine-${doctrine.name}'), findsOneWidget);
-    expect(
-      tester.widget<FilledButton>(key('turn-confirm')).onPressed,
-      isNull,
-      reason: 'ドクトリンを選ぶまで確定できない',
-    );
+    // Until a doctrine is chosen, the dial explains this and ends no turn.
+    expect(key('turn-confirm-attention-badge'), findsOneWidget);
+    await press(tester, 'turn-luna-coach-close');
+    expect(key('turn-luna-coach-bubble'), findsNothing);
+    await press(tester, 'turn-confirm');
+    expect(controller.state!.turn, 25, reason: 'ドクトリンを選ぶまで確定できない');
+    expect(controller.state!.plan, TurnPlan.empty);
+    expect(key('turn-luna-coach-bubble'), findsOneWidget);
+    expect(key('turn-doctrine-${doctrine.name}'), findsOneWidget);
     await press(tester, 'turn-doctrine-${doctrine.name}');
     await press(tester, 'turn-tab-plot');
     await selectPlot(tester, 10);

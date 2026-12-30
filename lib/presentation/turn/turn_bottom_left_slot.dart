@@ -2,122 +2,141 @@ import 'package:flutter/material.dart';
 
 import '../../domain/turn/turn_resolver.dart';
 import '../mission_adviser.dart';
-import 'turn_format.dart';
 import 'turn_hud_slots.dart';
 import 'turn_hud_theme.dart';
 import 'turn_top_status_strip.dart' show HudBadge;
 
 /// Luna's corner below the rail: at the lower left, or mirrored with the rail.
-/// Her speech is going to open beside her, in the space the layout keeps as
-/// `coachReserved` (Issue #89).
+/// She is only here, never twice: while she has something to guide through,
+/// [coach] takes the place of her badge.
 class TurnBottomLeftSlot extends StatelessWidget {
   const TurnBottomLeftSlot({
     super.key,
     required this.state,
     required this.ledger,
-    required this.issue,
     required this.metrics,
     required this.onLuna,
+    this.coach,
   });
   final TurnGameState state;
   final TurnLedger ledger;
-  final TurnPlanIssue? issue;
   final TurnHudMetrics metrics;
   final VoidCallback onLuna;
 
+  /// Luna as a guide, whose tap opens and closes her speech bubble.
+  final Widget? coach;
+
   @override
-  Widget build(BuildContext context) => TurnLunaBadge(
+  Widget build(BuildContext context) => KeyedSubtree(
     key: const Key('turn-hud-luna-badge'),
-    state: state,
-    ledger: ledger,
-    issue: issue,
-    metrics: metrics,
-    onTap: onLuna,
+    child:
+        coach ??
+        TurnLunaBadge(
+          state: state,
+          ledger: ledger,
+          metrics: metrics,
+          onTap: onLuna,
+        ),
   );
 }
 
-/// Luna's face tells the city's condition; a tap opens her advice.
+/// Luna's face tells the city's condition; a tap opens her advice. Whatever
+/// the turn still needs is up to her guide instead.
 class TurnLunaBadge extends StatelessWidget {
   const TurnLunaBadge({
     super.key,
     required this.state,
     required this.ledger,
-    required this.issue,
     required this.metrics,
     required this.onTap,
   });
   final TurnGameState state;
   final TurnLedger ledger;
-  final TurnPlanIssue? issue;
   final TurnHudMetrics metrics;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final shortages = ledger.shortages.length;
-    final choosing = !state.isEnded && (issue?.isIncomplete ?? false);
-    final unread = state.report != null && !state.reportAcknowledged;
     final met = state.goalFirstMetTurn != null;
-    final notices = shortages + (choosing ? 1 : 0) + (unread ? 1 : 0);
-    final ring = shortages > 0
-        ? hudCoral
-        : notices > 0
-        ? hudAmberBright
-        : met
-        ? hudEmerald
-        : hudGlassBorderStrong;
     final summary = [
-      if (unread) '新しい報告があります',
       if (shortages > 0) '不足が$shortages件あります',
-      if (choosing) issueText(issue!),
       if (met) '試作目標を達成済みです',
-      if (notices == 0 && !met) '街は安定しています',
+      if (shortages == 0 && !met) '街は安定しています',
     ].join('、');
-    return HudTouchTarget(
+    return TurnLunaButton(
+      metrics: metrics,
       onTap: onTap,
-      minHitSize: metrics.lunaHit,
       tooltip: 'ルナの報告と助言',
       semanticLabel: '秘書ルナ、$summary。報告と助言を開く',
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: ring, width: 2),
-            ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(color: ring.withValues(alpha: .35), blurRadius: 8),
-                ],
-              ),
-              child: MinaAvatar(
-                size: metrics.lunaVisual,
-                // A shortage comes first, as in the ring and her advice.
-                expression: shortages > 0
-                    ? MinaExpression.sorrow
-                    : met
-                    ? MinaExpression.delight
-                    : choosing
-                    ? MinaExpression.joy
-                    : MinaExpression.normal,
-              ),
-            ),
-          ),
-          if (notices > 0)
-            Positioned(
-              top: -2,
-              right: -2,
-              child: HudBadge(
-                text: '$notices',
-                tone: shortages > 0 ? HudBadgeTone.coral : HudBadgeTone.amber,
-              ),
-            ),
-        ],
-      ),
+      ring: shortages > 0
+          ? hudCoral
+          : met
+          ? hudEmerald
+          : hudGlassBorderStrong,
+      // A shortage comes first, as in the ring and her advice.
+      expression: shortages > 0
+          ? MinaExpression.sorrow
+          : met
+          ? MinaExpression.delight
+          : MinaExpression.normal,
+      badge: shortages > 0
+          ? HudBadge(text: '$shortages', tone: HudBadgeTone.coral)
+          : null,
     );
   }
+}
+
+/// Luna's round face with a colored ring, the same in both of her roles.
+class TurnLunaButton extends StatelessWidget {
+  const TurnLunaButton({
+    super.key,
+    required this.metrics,
+    required this.onTap,
+    required this.tooltip,
+    required this.semanticLabel,
+    required this.ring,
+    required this.expression,
+    this.selected = false,
+    this.badge,
+  });
+  final TurnHudMetrics metrics;
+  final VoidCallback onTap;
+  final String tooltip, semanticLabel;
+  final Color ring;
+  final MinaExpression expression;
+  final bool selected;
+  final Widget? badge;
+
+  @override
+  Widget build(BuildContext context) => HudTouchTarget(
+    onTap: onTap,
+    minHitSize: metrics.lunaHit,
+    selected: selected,
+    tooltip: tooltip,
+    semanticLabel: semanticLabel,
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: ring, width: 2),
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(color: ring.withValues(alpha: .35), blurRadius: 8),
+              ],
+            ),
+            child: MinaAvatar(size: metrics.lunaVisual, expression: expression),
+          ),
+        ),
+        if (badge case final badge?)
+          Positioned(top: -2, right: -2, child: badge),
+      ],
+    ),
+  );
 }

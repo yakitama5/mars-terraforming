@@ -268,12 +268,6 @@ class TurnHudLayout {
         : Size.square(m.dialSize);
     final dock = opposite(dockSize.width, bottom - dockSize.height, bottom);
     final lunaSlot = atRail(edge, m.lunaHit, bottom - m.lunaHit, bottom);
-    final coachReserved = atRail(
-      edge,
-      math.max(0, math.min(360, safe.width - 2 * edge - dockSize.width - 16)),
-      bottom - math.max(m.lunaHit, 64),
-      bottom,
-    );
     final forecastWidth = math
         .max(m.forecastSize.width, 42 + 2 * textScaler.scale(14))
         .ceilToDouble();
@@ -325,7 +319,14 @@ class TurnHudLayout {
     } else {
       popout = atRail(
         inset,
-        math.min(m.popoutPreferredWidth, safe.width - inset - reserved),
+        // Gives way down to its least width, so that the map stays usable.
+        math.min(
+          m.popoutPreferredWidth,
+          math.max(
+            m.popoutMinWidth,
+            safe.width - inset - reserved - 2 * hudMinTouch,
+          ),
+        ),
         top,
         bottom,
       );
@@ -380,7 +381,6 @@ class TurnHudLayout {
       rail: rail,
       dock: dock,
       lunaSlot: lunaSlot,
-      coachReserved: coachReserved,
       forecast: forecast,
       popout: popout,
       isSheet: sheet,
@@ -417,7 +417,6 @@ class TurnHudLayout {
     required this.rail,
     required this.dock,
     required this.lunaSlot,
-    required this.coachReserved,
     required this.forecast,
     required this.popout,
     required this.isSheet,
@@ -470,9 +469,8 @@ class TurnHudLayout {
   /// The confirm dial alone, or the wider button to the result.
   final Rect dock;
 
-  /// Luna's corner below the rail, and the space her advice may take there
-  /// later (Issue #89). The plan summary shares that space.
-  final Rect lunaSlot, coachReserved;
+  /// Luna's corner below the rail. Her bubble opens in [free] beside her.
+  final Rect lunaSlot;
 
   /// Unused once the prototype has ended.
   final Rect forecast;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../application/turn/turn_hud_preferences_controller.dart';
+import 'turn_coach_tutorial.dart' show TurnCoachKeys;
 import 'turn_hud_theme.dart';
 
 /// How the city is shown: the flat map and the display settings. This corner
@@ -60,7 +61,7 @@ class TurnTopRightControls extends StatelessWidget {
   );
 }
 
-/// Size and place of the HUD, and the way to start over.
+/// Size and place of the HUD, Luna's guide, and the way to start over.
 class TurnSettingsPopover extends StatelessWidget {
   const TurnSettingsPopover({
     super.key,
@@ -109,14 +110,21 @@ class TurnSettingsPopover extends StatelessWidget {
       ]),
       const SizedBox(height: 8),
       _toggle(
-        'turn-hud-radial-toggle',
+        const Key('turn-hud-radial-toggle'),
         '箱庭タップでメニューを開く',
         'オフにすると、区画の詳細を開きます',
         preferences.radialMenuEnabled,
         preferences.setRadialMenuEnabled,
       ),
       _toggle(
-        'turn-hud-future-toggle',
+        TurnCoachKeys.settingsCoachToggle,
+        '操作ガイド（ルナ）を表示',
+        'ルナの吹き出しと強調表示で初回操作を案内します',
+        !preferences.coachTutorialDismissed,
+        (value) => preferences.setCoachTutorialDismissed(!value),
+      ),
+      _toggle(
+        const Key('turn-hud-future-toggle'),
         '将来の拡張枠を表示（開発予定）',
         null,
         preferences.showFutureSlots,
@@ -137,13 +145,13 @@ class TurnSettingsPopover extends StatelessWidget {
   );
 
   Widget _toggle(
-    String name,
+    Key key,
     String title,
     String? note,
     bool value,
     ValueChanged<bool> onChanged,
   ) => HudTouchTarget(
-    key: Key(name),
+    key: key,
     onTap: () => onChanged(!value),
     toggled: value,
     semanticLabel: [title, ?note].join('。'),
