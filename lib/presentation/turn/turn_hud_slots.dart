@@ -5,7 +5,7 @@ import '../../domain/turn/turn_resolver.dart';
 import 'turn_format.dart';
 import 'turn_hud_theme.dart';
 
-enum TurnHudPopout { none, plot, doctrine, balance, settings }
+enum TurnHudPopout { none, plot, doctrine, balance }
 
 /// Later features take a slot here instead of a new place on the screen.
 enum HudFeaturePhase { m1, m2Future }
@@ -14,8 +14,6 @@ enum HudNavSlotId {
   plot,
   doctrine,
   balance,
-  mapToggle,
-  settings,
   research,
   diplomacy,
   transport,
@@ -93,24 +91,6 @@ const _navSlots = [
     shortLabel: '収支',
     semanticLabel: '収支・備蓄・目標',
     keyName: 'turn-tab-balance',
-  ),
-  HudNavSlot(
-    id: HudNavSlotId.mapToggle,
-    icon: Icons.hexagon_outlined,
-    activeIcon: Icons.view_in_ar_outlined,
-    label: '配置図',
-    shortLabel: '配置図',
-    semanticLabel: '配置図に切り替え',
-    keyName: 'turn-toggle-map',
-  ),
-  HudNavSlot(
-    id: HudNavSlotId.settings,
-    icon: Icons.tune_outlined,
-    activeIcon: Icons.tune,
-    label: '画面の設定',
-    shortLabel: '設定',
-    semanticLabel: '画面の設定とやり直し',
-    keyName: 'turn-hud-settings-button',
   ),
 ];
 
@@ -210,24 +190,26 @@ class HudTopBadgeSlot {
     required this.icon,
     required this.label,
     required this.value,
+    required this.compactValue,
     this.deltaText,
     this.note,
     this.tone = HudMetricTone.neutral,
     this.phase = HudFeaturePhase.m1,
     this.semanticsLabel,
-    this.onTapPopout = TurnHudPopout.balance,
   });
 
   final HudTopBadgeSlotId id;
   final IconData icon;
   final String label, value;
+
+  /// The figure alone, for the folded status strip beside its icon.
+  final String compactValue;
   final String? deltaText, note;
 
-  /// Colors the change and the note; both also carry a sign or wording.
+  /// Colors the figure; the spoken label and the details also put it in words.
   final HudMetricTone tone;
   final HudFeaturePhase phase;
   final String? semanticsLabel;
-  final TurnHudPopout? onTapPopout;
 
   String get spokenLabel =>
       semanticsLabel ?? [label, value, ?deltaText, ?note].join('、');
@@ -239,36 +221,36 @@ const futureTopBadges = [
     icon: Icons.payments_outlined,
     label: '資金',
     value: '—',
+    compactValue: '—',
     phase: HudFeaturePhase.m2Future,
-    onTapPopout: null,
   ),
   HudTopBadgeSlot(
     id: HudTopBadgeSlotId.launchWindow,
     icon: Icons.event_outlined,
     label: '発射窓',
     value: '—',
+    compactValue: '—',
     phase: HudFeaturePhase.m2Future,
-    onTapPopout: null,
   ),
   HudTopBadgeSlot(
     id: HudTopBadgeSlotId.rivals,
     icon: Icons.flag_circle_outlined,
     label: 'ライバル',
     value: '—',
+    compactValue: '—',
     phase: HudFeaturePhase.m2Future,
-    onTapPopout: null,
   ),
   HudTopBadgeSlot(
     id: HudTopBadgeSlotId.atmosphere,
     icon: Icons.cloud_outlined,
     label: '大気',
     value: '—',
+    compactValue: '—',
     phase: HudFeaturePhase.m2Future,
-    onTapPopout: null,
   ),
 ];
 
-/// Turn and goal, which stay in place while the balances may scroll.
+/// Turn and goal, the first figures of the strip. They scroll with the rest.
 List<HudTopBadgeSlot> turnProgressBadges(TurnGameState state) {
   final scenario = state.scenario;
   final met = state.goalFirstMetTurn;
@@ -280,6 +262,9 @@ List<HudTopBadgeSlot> turnProgressBadges(TurnGameState state) {
       icon: Icons.schedule_outlined,
       label: state.isEnded ? '全${turns}T' : '残$left',
       value: state.isEnded ? '終了' : 'T${state.turn}',
+      compactValue: state.isEnded
+          ? '終了'
+          : 'T${state.turn}/${scenario.lastTurn}',
       semanticsLabel: state.isEnded
           ? '全$turnsターン終了'
           : '${state.turn}ターン目、残り$leftターン',
@@ -289,6 +274,7 @@ List<HudTopBadgeSlot> turnProgressBadges(TurnGameState state) {
       icon: met == null ? Icons.outlined_flag : Icons.flag_rounded,
       label: '目標',
       value: met == null ? _people(scenario.goalResidents) : '達成 ✓',
+      compactValue: met == null ? _people(scenario.goalResidents) : '✓',
       tone: met == null ? HudMetricTone.neutral : HudMetricTone.positive,
       semanticsLabel: '試作目標、$goalText、${met == null ? '未達' : '$metターン目に達成'}',
     ),
@@ -298,6 +284,9 @@ List<HudTopBadgeSlot> turnProgressBadges(TurnGameState state) {
 /// Residents, stocks and power exactly as the domain calculated them.
 List<HudTopBadgeSlot> turnStatusBadges(TurnGameState state, TurnLedger ledger) {
   final stocks = state.city.stocks;
+  final workersShort = ledger.shortages.any(
+    (shortage) => shortage.kind == TurnShortageKind.workers,
+  );
   HudTopBadgeSlot stock(
     HudTopBadgeSlotId id,
     IconData icon,
@@ -309,6 +298,7 @@ List<HudTopBadgeSlot> turnStatusBadges(TurnGameState state, TurnLedger ledger) {
     icon: icon,
     label: label,
     value: formatTenths(amount),
+    compactValue: formatTenths(amount),
     deltaText: formatBalance(balance),
     note: formatTurnsLeft(amount, balance),
     tone: _tone(balance),
@@ -325,6 +315,7 @@ List<HudTopBadgeSlot> turnStatusBadges(TurnGameState state, TurnLedger ledger) {
       icon: Icons.people_outline,
       label: '住民',
       value: _people(state.city.residents),
+      compactValue: _people(state.city.residents),
       note: '定員${_people(ledger.capacity)}',
       semanticsLabel:
           '住民、${formatPeople(state.city.residents)}、'
@@ -335,7 +326,11 @@ List<HudTopBadgeSlot> turnStatusBadges(TurnGameState state, TurnLedger ledger) {
       icon: Icons.engineering_outlined,
       label: '空住民',
       value: _people(ledger.idleResidents),
-      semanticsLabel: '手の空いた住民、${formatPeople(ledger.idleResidents)}',
+      compactValue: _people(ledger.idleResidents),
+      tone: workersShort ? HudMetricTone.warning : HudMetricTone.neutral,
+      semanticsLabel:
+          '手の空いた住民、${formatPeople(ledger.idleResidents)}'
+          '${workersShort ? '、働き手が不足' : ''}',
     ),
     stock(
       HudTopBadgeSlotId.water,
@@ -362,12 +357,15 @@ List<HudTopBadgeSlot> turnStatusBadges(TurnGameState state, TurnLedger ledger) {
       id: HudTopBadgeSlotId.power,
       icon: Icons.bolt_outlined,
       label: '電力',
-      value: '',
+      value: formatTenths(ledger.powerGenerated),
+      compactValue: formatTenths(ledger.powerGenerated),
       deltaText: formatBalance(ledger.powerBalance),
       note: ledger.powerBalance < 0 ? '不足' : null,
       tone: _tone(ledger.powerBalance),
       semanticsLabel:
-          '電力、収支${formatBalance(ledger.powerBalance)}'
+          '電力、発電${formatTenths(ledger.powerGenerated)}、'
+          '必要${formatTenths(ledger.powerDemand)}、'
+          '収支${formatBalance(ledger.powerBalance)}'
           '${ledger.powerBalance < 0 ? '、不足' : ''}',
     ),
   ];

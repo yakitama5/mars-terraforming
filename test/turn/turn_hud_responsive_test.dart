@@ -1,4 +1,7 @@
+import 'dart:ui' show SemanticsHitTestBehavior;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mars_terraforming/application/turn/turn_game_controller.dart';
@@ -6,19 +9,30 @@ import 'package:mars_terraforming/application/turn/turn_hud_preferences_controll
 import 'package:mars_terraforming/domain/game_content.dart';
 import 'package:mars_terraforming/domain/turn/turn_resolver.dart';
 import 'package:mars_terraforming/presentation/turn/turn_app.dart';
+import 'package:mars_terraforming/presentation/turn/turn_confirm_dial.dart';
+import 'package:mars_terraforming/presentation/turn/turn_format.dart';
+import 'package:mars_terraforming/presentation/turn/turn_hud_slots.dart';
 import 'package:mars_terraforming/presentation/turn/turn_hud_theme.dart';
+import 'package:mars_terraforming/presentation/turn/turn_top_status_strip.dart';
 import 'package:mars_terraforming/rendering/city_scene.dart';
 
 import 'turn_test_support.dart';
 
 Finder key(String value) => find.byKey(Key(value));
 
-const rail = [
-  'turn-tab-plot',
-  'turn-tab-doctrine',
-  'turn-tab-balance',
-  'turn-toggle-map',
-  'turn-hud-settings-button',
+const rail = ['turn-tab-plot', 'turn-tab-doctrine', 'turn-tab-balance'];
+const controls = ['turn-toggle-map', 'turn-hud-settings-button'];
+const luna = 'turn-hud-luna-badge';
+
+/// Every resident part, as a whole.
+const parts = [
+  'turn-edge-rail',
+  'turn-status-scroll',
+  'turn-status-expand-toggle',
+  'turn-top-right-controls',
+  luna,
+  'turn-forecast',
+  'turn-confirm',
 ];
 const dock = ['turn-forecast', 'turn-confirm'];
 const camera = [
@@ -46,6 +60,33 @@ const radialNodes = [
   'turn-radial-detail',
 ];
 
+/// What a device reports about its edges.
+class Insets {
+  const Insets({
+    this.padding = EdgeInsets.zero,
+    this.viewPadding = EdgeInsets.zero,
+    this.gestures = EdgeInsets.zero,
+  });
+  final EdgeInsets padding, viewPadding, gestures;
+}
+
+FakeViewPadding fake(EdgeInsets insets) => FakeViewPadding(
+  left: insets.left,
+  top: insets.top,
+  right: insets.right,
+  bottom: insets.bottom,
+);
+
+/// Where controls may be on the current screen.
+Rect safeRect(WidgetTester tester) =>
+    TurnHudLayout.resolveSafePadding(MediaQueryData.fromView(tester.view))
+        .deflateRect(Offset.zero & tester.view.physicalSize);
+
+void expectSafe(WidgetTester tester, Finder finder) {
+  final safe = safeRect(tester), rect = tester.getRect(finder);
+  expect(rect.intersect(safe), rect, reason: '$finder $rect / $safe');
+}
+
 /// The recorded route's third turn needs no doctrine and has no plan yet.
 Future<TurnGameController> show(
   WidgetTester tester, {
@@ -53,10 +94,14 @@ Future<TurnGameController> show(
   TurnHudPreferences preferences = TurnHudPreferences.defaults,
   double scale = 1,
   TurnGameState? state,
+  Insets insets = const Insets(),
 }) async {
   tester.view
     ..devicePixelRatio = 1
-    ..physicalSize = size;
+    ..physicalSize = size
+    ..padding = fake(insets.padding)
+    ..viewPadding = fake(insets.viewPadding)
+    ..systemGestureInsets = fake(insets.gestures);
   tester.platformDispatcher
     ..textScaleFactorTestValue = scale
     ..accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
@@ -85,8 +130,7 @@ Future<TurnGameController> show(
 
 /// At least 44 pixels each way, on the screen, reachable and never overlapping.
 void expectUsable(WidgetTester tester, Iterable<String> names) {
-  final screen =
-      Offset.zero & tester.view.physicalSize / tester.view.devicePixelRatio;
+  final screen = safeRect(tester);
   final rects = <String, Rect>{};
   for (final name in names) {
     expect(key(name).hitTestable(), findsOneWidget, reason: name);
@@ -155,57 +199,69 @@ Future<void> checkEverything(
   Size size,
   TurnHudSide side,
 ) async {
-  final resident = [...rail, ...dock, ...camera, 'turn-hud-luna-badge'];
+  final resident = [...rail, ...controls, ...dock, ...camera, luna];
   expect(tester.getRect(find.byType(CityScene)), Offset.zero & size);
   expect(key('turn-popout'), findsNothing);
   expectUsable(tester, resident);
   expectChips(tester);
-  expectApart(tester, [
-    'turn-edge-rail',
-    'turn-status-scroll',
-    'turn-hud-luna-badge',
-    'turn-forecast',
-    'turn-confirm',
-  ]);
+  expectApart(tester, parts);
+  for (final part in parts) {
+    expectSafe(tester, key(part));
+  }
+  expectSafe(tester, find.byType(TurnPlanSummary));
   final dial = tester.getCenter(key('turn-confirm'));
   final railCenter = tester.getCenter(key('turn-edge-rail'));
   expect(dial.dx > railCenter.dx, side == TurnHudSide.left);
 
-  for (final name in [
-    'turn-tab-plot',
-    'turn-tab-doctrine',
-    'turn-tab-balance',
-    'turn-hud-settings-button',
-  ]) {
+  for (final name in rail) {
     await tap(tester, name);
     expectUsable(tester, [
       ...rail,
+      ...controls,
       ...dock,
-      'turn-hud-luna-badge',
+      luna,
       'turn-popout-close',
     ]);
-    expectApart(tester, [
-      'turn-popout',
-      'turn-edge-rail',
-      'turn-forecast',
-      'turn-confirm',
-    ]);
+    expectApart(tester, ['turn-popout', ...parts]);
+    expectSafe(tester, key('turn-popout'));
     await tap(tester, name);
     expect(key('turn-popout'), findsNothing);
   }
+
+  // Both panels at the top leave the button that opened them in reach.
+  for (final (button, panel, close) in [
+    (
+      'turn-status-expand-toggle',
+      'turn-status-detail',
+      'turn-status-detail-close',
+    ),
+    ('turn-hud-settings-button', 'turn-settings-popover', 'turn-popout-close'),
+  ]) {
+    await tap(tester, button);
+    expectSafe(tester, key(panel));
+    expectUsable(tester, {button, ...controls, close});
+    expectApart(tester, [
+      panel,
+      'turn-top-right-controls',
+      'turn-status-scroll',
+    ]);
+    await tap(tester, button);
+    expect(key(panel), findsNothing);
+  }
+  await tap(tester, 'turn-forecast');
+  expectUsable(tester, ['turn-forecast-close', 'turn-forecast-confirm']);
+  expectSafe(tester, key('turn-dialog-scroll'));
+  await tap(tester, 'turn-forecast-close');
 
   // A tile's menu closes by tapping the background, by Escape and by moving
   // the city.
   Future<void> open() async {
     await tapFreeTile(tester);
     expectUsable(tester, radialNodes);
-    expectUsable(tester, [...rail, ...dock, 'turn-hud-luna-badge']);
-    expectApart(tester, [
-      'turn-radial-detail',
-      ...rail,
-      ...dock,
-      'turn-status-scroll',
-    ]);
+    expectUsable(tester, [...rail, ...controls, ...dock, luna]);
+    for (final node in radialNodes) {
+      expectApart(tester, [node, ...parts]);
+    }
   }
 
   await open();
@@ -326,17 +382,13 @@ void main() {
             const skip = 'city-construction-skip';
             expectUsable(tester, [
               ...rail,
+              ...controls,
               ...dock,
               ...camera,
-              'turn-hud-luna-badge',
+              luna,
               skip,
             ]);
-            expectApart(tester, [
-              skip,
-              'turn-scene-plan',
-              'turn-status-scroll',
-              'turn-edge-rail',
-            ]);
+            expectApart(tester, [skip, 'turn-scene-plan', ...parts]);
             await tap(tester, skip);
             expect(key(skip), findsNothing);
             expect(key('turn-radial-close'), findsNothing);
@@ -450,7 +502,7 @@ void main() {
     });
   });
 
-  test('ポップアウトは、どの幅でも確定ドックに重ならない', () {
+  test('どの幅でも、HUDの各部は重ならず安全領域に収まる', () {
     for (final size in TurnHudSize.values) {
       final metrics = TurnHudMetrics.of(size);
       for (final side in TurnHudSide.values) {
@@ -458,32 +510,62 @@ void main() {
           EdgeInsets.zero,
           EdgeInsets.fromLTRB(47, 0, 47, 21),
         ]) {
-          for (var width = 320.0; width <= 1400; width++) {
-            final layout = TurnHudLayout(
-              viewport: Size(width, 390),
-              padding: padding,
-              textScaler: TextScaler.noScaling,
-              size: size,
-              side: side,
-              popoutOpen: true,
-            );
-            final reason = '${size.name} ${side.name} $width $padding';
-            expect(
-              layout.popout.overlaps(layout.dock),
-              isFalse,
-              reason: reason,
-            );
-            expect(
-              layout.popout.overlaps(layout.rail),
-              isFalse,
-              reason: reason,
-            );
-            if (!layout.isSheet) {
+          for (final scaler in const [
+            TextScaler.noScaling,
+            TextScaler.linear(2),
+          ]) {
+            for (var width = 320.0; width <= 1400; width++) {
+              final layout = TurnHudLayout(
+                viewport: Size(width, 390),
+                padding: padding,
+                textScaler: scaler,
+                size: size,
+                side: side,
+                popoutOpen: true,
+                futureSlots: width.toInt().isEven,
+              );
+              final reason =
+                  '${size.name} ${side.name} $width $padding $scaler';
+              final areas = {
+                'topBar': layout.topBar,
+                'topRight': layout.topRightControls,
+                'rail': layout.rail,
+                'luna': layout.lunaSlot,
+                'dock': layout.dock,
+                'forecast': layout.forecast,
+                'popout': layout.popout,
+                if (!layout.planInPopout) 'pill': layout.pill,
+                if (layout.showsCamera) 'camera': layout.camera,
+                if (layout.free.width > 0) 'free': layout.free,
+              }.entries.toList();
+              for (final (index, area) in areas.indexed) {
+                expect(
+                  area.value.expandToInclude(layout.safeRect),
+                  layout.safeRect,
+                  reason: '${area.key} $reason',
+                );
+                for (final other in areas.skip(index + 1)) {
+                  expect(
+                    area.value.deflate(.01).overlaps(other.value),
+                    isFalse,
+                    reason: '${area.key} / ${other.key} $reason',
+                  );
+                }
+              }
               expect(
-                layout.popout.width,
-                greaterThanOrEqualTo(metrics.popoutMinWidth),
+                side == TurnHudSide.left
+                    ? layout.dock.left - layout.coachReserved.right
+                    : layout.coachReserved.left - layout.dock.right,
+                greaterThanOrEqualTo(15.99),
                 reason: reason,
               );
+              if (!layout.isSheet) {
+                expect(
+                  layout.popout.width,
+                  greaterThanOrEqualTo(metrics.popoutMinWidth),
+                  reason: reason,
+                );
+              }
             }
           }
         }
@@ -492,22 +574,17 @@ void main() {
   });
 
   for (final side in TurnHudSide.values) {
-    testWidgets('530×390の「大」${side.name}では、パネルを下に開いて確定ドックを空ける', (tester) async {
+    testWidgets('460×390の「大」${side.name}では、パネルを下に開いて確定ドックを空ける', (tester) async {
       await show(
         tester,
-        size: const Size(530, 390),
+        size: const Size(460, 390),
         preferences: TurnHudPreferences(size: TurnHudSize.large, side: side),
       );
       for (final name in ['plot', 'doctrine', 'balance']) {
         await tap(tester, 'turn-tab-$name');
         final panel = tester.getRect(key('turn-popout'));
-        expect(panel.width, 530 - 16, reason: 'シートは画面の幅を使う');
-        expectApart(tester, [
-          'turn-popout',
-          'turn-edge-rail',
-          'turn-forecast',
-          'turn-confirm',
-        ]);
+        expect(panel.width, 460 - 16, reason: 'シートは画面の幅を使う');
+        expectApart(tester, ['turn-popout', ...parts]);
         expectUsable(tester, [...dock, 'turn-popout-close']);
         await tap(tester, 'turn-popout-close');
       }
@@ -523,13 +600,6 @@ void main() {
           showFutureSlots: true,
         ),
       );
-      const parts = [
-        'turn-edge-rail',
-        'turn-status-scroll',
-        'turn-hud-luna-badge',
-        'turn-forecast',
-        'turn-confirm',
-      ];
       expectApart(tester, [...parts, ...camera]);
       expectUsable(tester, [...dock, ...camera, 'turn-hud-luna-badge']);
       for (final name in [
@@ -697,5 +767,541 @@ void main() {
     );
     expect(controller.state!.plan, TurnPlan.empty);
     semantics.dispose();
+  });
+
+  // Flutter Web lays out the label of a button without child nodes as text,
+  // which runs out below a small button and takes the clicks there.
+  testWidgets('Webではボタンに無言の子ノードを足し、名前と操作はボタンに残す', (tester) async {
+    final semantics = tester.ensureSemantics();
+    for (final childNode in [true, false]) {
+      var taps = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: OutlinedButton(
+              onPressed: () => taps++,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  HudSilentSemantics(
+                    childNode: childNode,
+                    child: const Icon(Icons.add, semanticLabel: '読まない'),
+                  ),
+                  const Text('予測'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      final button = tester.getSemantics(find.byType(OutlinedButton));
+      expect(button, isSemantics(isButton: true, hasTapAction: true));
+      expect(button.label, '予測');
+      final children = <SemanticsNode>[];
+      button.visitChildren((node) {
+        children.add(node);
+        return true;
+      });
+      expect(children, hasLength(childNode ? 1 : 0));
+      for (final child in children) {
+        final data = child.getSemanticsData();
+        expect(data.label, isEmpty);
+        expect(data.actions, 0);
+        expect(data.hitTestBehavior, SemanticsHitTestBehavior.transparent);
+      }
+      await tester.tap(find.byIcon(Icons.add));
+      expect(taps, 1);
+    }
+    semantics.dispose();
+  });
+
+  // Android reports a cutout in both `padding` and `viewPadding`, also in
+  // immersive mode. They differ only while something covers the edge.
+  const pixel = Size(915, 412), iphone = Size(844, 390);
+  const leftHole = EdgeInsets.only(left: 48);
+  const rightHole = EdgeInsets.only(right: 48);
+  const uneven = EdgeInsets.only(left: 48, right: 24);
+  const bars = EdgeInsets.fromLTRB(48, 24, 24, 24);
+  const notch = EdgeInsets.fromLTRB(47, 0, 47, 21);
+  const devices = <String, (Size, Insets, EdgeInsets)>{
+    'Pixel 8a 左カットアウト': (
+      pixel,
+      Insets(
+        padding: leftHole,
+        viewPadding: leftHole,
+        gestures: EdgeInsets.fromLTRB(48, 0, 24, 24),
+      ),
+      EdgeInsets.fromLTRB(48, 0, 12, 12),
+    ),
+    'Pixel 8a 右カットアウト': (
+      pixel,
+      Insets(
+        padding: rightHole,
+        viewPadding: rightHole,
+        gestures: EdgeInsets.fromLTRB(24, 0, 48, 24),
+      ),
+      EdgeInsets.fromLTRB(12, 0, 48, 12),
+    ),
+    'Pixel 8a 非対称 左48右24': (
+      pixel,
+      Insets(padding: uneven, viewPadding: uneven),
+      uneven,
+    ),
+    'Pixel 8a paddingだけ0（防御）': (pixel, Insets(viewPadding: leftHole), leftHole),
+    'Pixel 8a システムバー表示': (
+      pixel,
+      Insets(padding: bars, viewPadding: bars),
+      bars,
+    ),
+    'iPhone 横画面ノッチ': (
+      iphone,
+      Insets(padding: notch, viewPadding: notch),
+      notch,
+    ),
+  };
+  group('端末の安全領域', () {
+    for (final MapEntry(key: device, value: (size, insets, expected))
+        in devices.entries) {
+      for (final hudSize in TurnHudSize.values) {
+        for (final side in TurnHudSide.values) {
+          for (final scale in [1.0, 1.3, 2.0]) {
+            testWidgets('$device ${hudSize.name} ${side.name} 文字$scale倍', (
+              tester,
+            ) async {
+              final controller = await show(
+                tester,
+                size: size,
+                scale: scale,
+                insets: insets,
+                preferences: TurnHudPreferences(size: hudSize, side: side),
+              );
+              expect(
+                safeRect(tester),
+                expected.deflateRect(Offset.zero & size),
+              );
+              await checkEverything(tester, controller, size, side);
+              await tap(tester, 'turn-hud-luna-badge');
+              expectUsable(tester, ['turn-luna-advisor-close']);
+            });
+          }
+        }
+      }
+    }
+  });
+
+  group('数値バー', () {
+    const detail = 'turn-status-detail';
+    const size = Size(915, 412);
+
+    Iterable<String> visibleTexts(WidgetTester tester) => tester
+        .widgetList<RichText>(
+          find.descendant(
+            of: find.byType(TurnTopStatusStrip),
+            matching: find.byType(RichText),
+          ),
+        )
+        .map((text) => text.text.toPlainText());
+
+    // Short of power, with shrinking stocks, supplied, and ended.
+    final states = {
+      '計画中': playRoute(2),
+      '不足': withCity(newWorld(), districts: {7: residence, 11: workshop}),
+      '目標達成': playRoute(9),
+      '終了': playRoute(16),
+    };
+    for (final MapEntry(key: name, value: state) in states.entries) {
+      testWidgets('折りたたみはアイコンと現在値だけを見せ、読み上げは詳しいまま（$name）', (tester) async {
+        final semantics = tester.ensureSemantics();
+        final current = state.copyWith(
+          openingSeen: true,
+          reportAcknowledged: true,
+        );
+        await show(tester, size: size, state: current);
+        if (current.isEnded) await tap(tester, 'turn-result-city');
+        final ledger =
+            TurnResolver.forecast(current, current.plan).report?.ledger ??
+            TurnResolver.outlook(current.city);
+        final texts = visibleTexts(tester);
+        expect(texts, isNotEmpty);
+        for (final text in texts) {
+          expect(
+            text,
+            isNot(matches(RegExp('住民|水|食料|機材|電力|目標|残|定員|不足|[＋−±]'))),
+          );
+        }
+        final stocks = current.city.stocks;
+        expect(
+          texts,
+          containsAll([
+            formatTenths(stocks.water),
+            formatTenths(stocks.food),
+            formatTenths(stocks.equipment),
+            formatTenths(ledger.powerGenerated),
+          ]),
+        );
+        String label(String chip) =>
+            tester.getSemantics(key('turn-chip-$chip')).label;
+        for (final (chip, name, amount, balance) in [
+          ('water', '水', stocks.water, ledger.waterBalance),
+          ('food', '食料', stocks.food, ledger.foodBalance),
+          ('equipment', '機材', stocks.equipment, ledger.equipmentBalance),
+          ('power', '電力', ledger.powerGenerated, ledger.powerBalance),
+        ]) {
+          expect(
+            label(chip),
+            allOf(
+              startsWith(name),
+              contains(formatTenths(amount)),
+              contains('収支${formatBalance(balance)}'),
+              contains('ステータス詳細を開く'),
+            ),
+          );
+        }
+        expect(
+          label('power'),
+          contains('必要${formatTenths(ledger.powerDemand)}'),
+        );
+        expect(
+          label('residents'),
+          allOf(
+            contains('住民'),
+            contains(formatPeople(current.city.residents)),
+            contains('定員'),
+          ),
+        );
+        expect(label('idleResidents'), contains('手の空いた住民'));
+        expect(
+          label('goal'),
+          allOf(
+            contains(goalText),
+            contains(current.goalFirstMetTurn == null ? '未達' : 'に達成'),
+          ),
+        );
+        expect(label('turn'), contains(current.isEnded ? '終了' : '残り'));
+        final attention =
+            ledger.shortages.isNotEmpty || !ledger.isSelfSufficient;
+        if (name == '不足') expect(ledger.shortages, isNotEmpty);
+        expect(
+          tester.getSemantics(key('turn-status-expand-toggle')).label,
+          attention ? contains('不足か赤字') : isNot(contains('不足')),
+        );
+        expect(
+          find.descendant(
+            of: key('turn-status-expand-toggle'),
+            matching: find.byType(HudBadge),
+          ),
+          attention ? findsOneWidget : findsNothing,
+        );
+        // The dot, not only the color, tells which figure is in trouble.
+        for (final slot in turnStatusBadges(current, ledger)) {
+          final chip = key('turn-chip-${slot.id.name}');
+          Finder inChip(Finder matching) =>
+              find.descendant(of: chip, matching: matching);
+          final warning = slot.tone == HudMetricTone.warning;
+          expect(inChip(find.byIcon(slot.icon)), findsOneWidget);
+          expect(
+            inChip(find.byType(HudBadge)),
+            warning ? findsOneWidget : findsNothing,
+            reason: slot.id.name,
+          );
+          if (warning) {
+            final mark = tester.getRect(inChip(find.byType(HudBadge)));
+            expect(tester.getRect(chip).intersect(mark), mark);
+            expect(
+              mark.overlaps(tester.getRect(inChip(find.byType(Text)))),
+              isFalse,
+            );
+          }
+        }
+        if (name == '不足') {
+          expect(
+            find.descendant(
+              of: key('turn-status-scroll'),
+              matching: find.byType(HudBadge),
+            ),
+            findsWidgets,
+          );
+        }
+        semantics.dispose();
+      });
+    }
+
+    testWidgets('どの数値からも開き、再タップ・背景・閉じる・Escで閉じる', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final controller = await show(tester, size: size);
+      final before = controller.state!.toJson();
+      for (final chip in chips) {
+        await tap(tester, 'turn-chip-$chip');
+        expect(key(detail), findsOneWidget, reason: chip);
+        await tap(tester, 'turn-chip-$chip');
+        expect(key(detail), findsNothing, reason: chip);
+      }
+      final closing = <String, Future<void> Function()>{
+        '展開ボタン': () => tap(tester, 'turn-status-expand-toggle'),
+        '背景': () => tester.tapAt(const Offset(700, 300)),
+        '閉じる': () => tap(tester, 'turn-status-detail-close'),
+        'Esc': () => tester.sendKeyEvent(LogicalKeyboardKey.escape),
+      };
+      for (final MapEntry(key: name, value: close) in closing.entries) {
+        await tap(tester, 'turn-status-expand-toggle');
+        expect(key(detail), findsOneWidget);
+        expect(key('turn-status-scrim'), findsOneWidget);
+        expect(
+          tester.getSemantics(key('turn-status-expand-toggle')),
+          isSemantics(isButton: true, isToggled: true, hasTapAction: true),
+        );
+        expect(
+          tester.getSemantics(key('turn-chip-water')).label,
+          contains('ステータス詳細を閉じる'),
+        );
+        await close();
+        await tester.pump();
+        expect(key(detail), findsNothing, reason: name);
+        expect(key('turn-status-scrim'), findsNothing, reason: name);
+        expect(key('turn-radial-close'), findsNothing, reason: name);
+      }
+      expect(controller.state!.toJson(), before);
+      semantics.dispose();
+    });
+
+    testWidgets('詳細には項目名・備蓄・収支・不足を出し、収支と目標へ進める', (tester) async {
+      final state = withCity(
+        newWorld(),
+        districts: {7: residence, 11: workshop},
+      ).copyWith(openingSeen: true);
+      await show(
+        tester,
+        size: const Size(667, 375),
+        scale: 2,
+        state: state,
+        preferences: const TurnHudPreferences(size: TurnHudSize.large),
+      );
+      final ledger = TurnResolver.outlook(state.city);
+      await tap(tester, 'turn-chip-water');
+      Finder inside(String text) =>
+          find.descendant(of: key(detail), matching: find.textContaining(text));
+      for (final text in [
+        '残り',
+        goalText,
+        '住民',
+        '働き手',
+        '食料',
+        '機材',
+        '備蓄 ${formatTenths(state.city.stocks.water)}',
+        '収支 ${formatBalance(ledger.waterBalance)}',
+        '発電 ${formatTenths(ledger.powerGenerated)}',
+        '必要 ${formatTenths(ledger.powerDemand)}',
+        for (final shortage in ledger.shortages) shortageText(shortage),
+      ]) {
+        expect(inside(text), findsWidgets, reason: text);
+      }
+      await tap(tester, 'turn-status-open-balance');
+      expect(key(detail), findsNothing);
+      expect(key('turn-panel-balance'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('詳細・設定・ポップアウト・区画メニューは同時に開かない', (tester) async {
+      await show(tester, size: size);
+      const settings = 'turn-settings-popover', popout = 'turn-popout';
+      void only(String? open) {
+        for (final name in [detail, settings, popout, 'turn-radial-close']) {
+          expect(
+            key(name),
+            name == open ? findsOneWidget : findsNothing,
+            reason: '$name / $open',
+          );
+        }
+      }
+
+      await tap(tester, 'turn-tab-plot');
+      only(popout);
+      await tap(tester, 'turn-chip-water');
+      only(detail);
+      await tap(tester, 'turn-hud-settings-button');
+      only(settings);
+      await tap(tester, 'turn-chip-water');
+      only(detail);
+      await tap(tester, 'turn-chip-water');
+      only(null);
+      await tapFreeTile(tester);
+      only('turn-radial-close');
+      await tap(tester, 'turn-hud-settings-button');
+      only(settings);
+      await tester.tapAt(const Offset(300, 300));
+      await tester.pump();
+      only(null);
+      await tap(tester, 'turn-hud-settings-button');
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      only(null);
+      await tapFreeTile(tester);
+      await tap(tester, 'turn-chip-water');
+      only(detail);
+      // The flat map would be hidden behind an open panel.
+      await tap(tester, 'turn-toggle-map');
+      only(null);
+      await tap(tester, 'turn-hud-settings-button');
+      await tap(tester, 'turn-restart');
+      expect(key('turn-restart-cancel'), findsOneWidget);
+      await tap(tester, 'turn-restart-cancel');
+      only(null);
+    });
+  });
+
+  for (final (button, panel) in [
+    ('turn-status-expand-toggle', 'turn-status-detail'),
+    ('turn-hud-settings-button', 'turn-settings-popover'),
+  ]) {
+    testWidgets('$panelの表示中は、Tabでも背面の操作へ移らない', (tester) async {
+      // A plan is ready, so the dial would confirm at once.
+      final controller = await show(
+        tester,
+        size: pixel,
+        state: playRoute(2).copyWith(
+          openingSeen: true,
+          reportAcknowledged: true,
+          plan: recordedRoute[2],
+        ),
+      );
+      bool focusedIn(String name) {
+        final focused = FocusManager.instance.primaryFocus?.context;
+        final target = key(name).evaluate().single;
+        var found = identical(focused, target);
+        focused?.visitAncestorElements((element) {
+          found = found || identical(element, target);
+          return !found;
+        });
+        return found;
+      }
+
+      Future<Set<String>> visited(List<String> names) async {
+        final seen = <String>{};
+        for (var i = 0; i < 60; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+          seen.addAll(names.where(focusedIn));
+        }
+        return seen;
+      }
+
+      const behind = [...rail, ...dock, ...camera, luna, 'turn-clear-plan'];
+      expect(
+        await visited(behind),
+        containsAll(dock),
+        reason: 'パネルがなければ Tab で届く',
+      );
+
+      // The dial still holds the focus when the panel opens.
+      while (!focusedIn('turn-confirm')) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+      }
+      await tap(tester, button);
+      expect(key(panel), findsOneWidget);
+      final before = controller.state!.toJson();
+      expect(focusedIn('turn-confirm'), isFalse);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(controller.state!.toJson(), before);
+      expect(await visited([...behind, panel]), {panel});
+      expect(key(panel), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(key(panel), findsNothing);
+      expect(await visited(behind), containsAll(dock));
+    });
+  }
+
+  testWidgets('ダイアログの裏のパネルはぼかさず、スクロール位置も保つ', (tester) async {
+    await show(tester, size: const Size(667, 375));
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures();
+    await tester.pump();
+    final blurs = find.byType(BackdropFilter);
+    Finder blurIn(String name) =>
+        find.descendant(of: key(name), matching: blurs);
+    expect(blurs, findsNothing);
+
+    await tap(tester, 'turn-tab-balance');
+    await tester.pumpAndSettle();
+    expect(blurs, findsOneWidget);
+    expect(blurIn('turn-popout'), findsOneWidget);
+    double offset() => tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: key('turn-panel-balance'),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position
+        .pixels;
+    await tester.drag(key('turn-panel-balance'), const Offset(0, -80));
+    await tester.pumpAndSettle();
+    final scrolled = offset();
+    expect(scrolled, greaterThan(0));
+
+    await tap(tester, 'turn-forecast');
+    await tester.pumpAndSettle();
+    expect(key('turn-popout'), findsOneWidget);
+    expect(blurs, findsOneWidget);
+    expect(blurIn('turn-popout'), findsNothing);
+    await tap(tester, 'turn-forecast-close');
+    await tester.pumpAndSettle();
+    expect(blurIn('turn-popout'), findsOneWidget);
+    expect(offset(), scrolled);
+
+    for (final button in [
+      'turn-status-expand-toggle',
+      'turn-hud-settings-button',
+    ]) {
+      await tap(tester, button);
+      await tester.pumpAndSettle();
+      expect(blurs, findsOneWidget);
+    }
+  });
+
+  testWidgets('設定は常に右上、予測は確定から離し、ルナの隅を空けておく', (tester) async {
+    for (final hudSize in TurnHudSize.values) {
+      for (final side in TurnHudSide.values) {
+        final reason = '${hudSize.name} ${side.name}';
+        await show(
+          tester,
+          size: pixel,
+          insets: devices.values.first.$2,
+          preferences: TurnHudPreferences(size: hudSize, side: side),
+        );
+        final safe = safeRect(tester);
+        final metrics = TurnHudMetrics.of(hudSize);
+        Rect at(String name) => tester.getRect(key(name));
+        for (final name in controls) {
+          expect(at(name).left, greaterThan(safe.center.dx), reason: reason);
+          expect(at(name).bottom, lessThan(safe.center.dy), reason: reason);
+        }
+        final corner = at('turn-top-right-controls');
+        expect(corner.right, safe.right - metrics.edgeMargin, reason: reason);
+        expect(corner.top, safe.top + metrics.edgeMargin, reason: reason);
+
+        final dial = at('turn-confirm'), forecast = at('turn-forecast');
+        expect(dial.size, Size.square(metrics.dialSize), reason: reason);
+        expect(dial.top - forecast.bottom, greaterThan(44), reason: reason);
+        // On the rail's side, in the lower corner.
+        final badge = at(luna);
+        expect(badge.center.dy, greaterThan(at('turn-edge-rail').bottom));
+        expect(badge.bottom, safe.bottom - metrics.edgeMargin, reason: reason);
+        expect(
+          badge.center.dx < safe.center.dx,
+          side == TurnHudSide.left,
+          reason: reason,
+        );
+        expect(dial.center.dx > safe.center.dx, side == TurnHudSide.left);
+        final pill = tester.getRect(find.byType(TurnPlanSummary));
+        for (final name in parts) {
+          expect(pill.overlaps(at(name)), isFalse, reason: '$name $reason');
+        }
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    }
   });
 }

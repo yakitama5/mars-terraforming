@@ -210,17 +210,18 @@ void main() {
       ).projection!.nextState;
 
       if (turn == 25) {
-        // Real fonts only: all four balances fit without scrolling the bar,
-        // even while the widest warnings are shown.
-        final power = find.descendant(
-          of: key('turn-status-scroll'),
-          matching: find.textContaining('電力'),
-        );
+        // Real fonts only: every figure fits without scrolling the bar.
         expect(
-          tester.getRect(power).right,
+          tester.getRect(key('turn-chip-power')).right,
           lessThanOrEqualTo(tester.getRect(key('turn-status-scroll')).right),
         );
         await shot('03-planned');
+        await closePopout();
+        await tap('turn-chip-water');
+        expect(key('turn-status-detail'), findsOneWidget);
+        await shot('19-status-detail');
+        await tap('turn-chip-water');
+        expect(key('turn-status-detail'), findsNothing);
       }
       if (turn == 33) {
         await shot('05-planned-late');

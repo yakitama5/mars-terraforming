@@ -27,6 +27,7 @@ void main() {
     Size(844, 390),
     Size(1280, 800),
     Size(390, 844),
+    Size(915, 412),
   ]) {
     for (final size in TurnHudSize.values) {
       for (final side in TurnHudSide.values) {
@@ -34,6 +35,9 @@ void main() {
           for (final padding in const [
             EdgeInsets.zero,
             EdgeInsets.fromLTRB(47, 0, 47, 21),
+            // A Pixel 8a with its camera on the left, then with system bars.
+            EdgeInsets.fromLTRB(48, 0, 12, 12),
+            EdgeInsets.fromLTRB(48, 24, 24, 24),
           ]) {
             for (final count in [6, 7]) {
               for (final x in [0.0, .5, 1.0]) {
@@ -62,6 +66,48 @@ void main() {
       }
     }
   }
+
+  test('上と反対側の余白を渡すと、その内側だけを使う', () {
+    const viewport = Size(915, 412);
+    const padding = EdgeInsets.fromLTRB(48, 0, 12, 12);
+    for (final size in TurnHudSize.values) {
+      for (final side in TurnHudSide.values) {
+        final hud = TurnHudLayout(
+          viewport: viewport,
+          padding: padding,
+          textScaler: TextScaler.noScaling,
+          size: size,
+          side: side,
+        );
+        for (final anchor in [Offset.zero, viewport.bottomRight(Offset.zero)]) {
+          final layout = TurnRadialLayout.compute(
+            anchor: anchor,
+            viewport: viewport,
+            safePadding: padding,
+            metrics: hud.metrics,
+            side: side,
+            actionCount: 7,
+            topInset: hud.radialTopInset,
+            oppositeInset: hud.radialOppositeInset,
+            bottomDockHeight: hud.bottomReserve + hud.metrics.edgeMargin,
+          );
+          expect(layout.safeBounds.bottom, closeTo(hud.free.bottom, .001));
+          expectSound(layout);
+          expect(layout.mode, TurnRadialMode.fullCircle);
+          for (final part in [
+            hud.topBar,
+            hud.topRightControls,
+            hud.rail,
+            hud.forecast,
+            hud.dock,
+            hud.lunaSlot,
+          ]) {
+            expect(layout.safeBounds.overlaps(part), isFalse, reason: '$part');
+          }
+        }
+      }
+    }
+  });
 
   test('余裕のある場所では、タイルの真上に開く', () {
     const anchor = Offset(640, 400);
