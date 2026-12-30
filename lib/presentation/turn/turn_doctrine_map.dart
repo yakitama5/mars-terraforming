@@ -32,6 +32,24 @@ class TurnDoctrineMap extends StatelessWidget {
   /// Keeps every row at least 44 logical pixels apart.
   static const minCellWidth = 54.0;
 
+  static double _cellWidth(CityDefinition city, Size area) => math.max(
+    minCellWidth,
+    math.min(
+      (area.width - 16) / (city.width + .5),
+      (area.height - 40) / ((city.height - 1) * .75 + 1) * _ratio,
+    ),
+  );
+
+  /// The part of [area] whose cells must stay free of other controls.
+  static Rect boardIn(CityDefinition city, Rect area) => Rect.fromCenter(
+    center: area.center,
+    width: math.min(
+      area.width,
+      _cellWidth(city, area.size) * (city.width + .5),
+    ),
+    height: area.height,
+  );
+
   @override
   Widget build(BuildContext context) {
     final city = state.city.definition;
@@ -54,13 +72,7 @@ class TurnDoctrineMap extends StatelessWidget {
             final legend = _legend(doctrines);
             final columns = city.width + .5;
             final rows = (city.height - 1) * .75 + 1;
-            final width = math.max(
-              minCellWidth,
-              math.min(
-                (constraints.maxWidth - 16) / columns,
-                (constraints.maxHeight - 40) / rows * _ratio,
-              ),
-            );
+            final width = _cellWidth(city, constraints.biggest);
             final height = width / _ratio;
             return SingleChildScrollView(
               key: const Key('turn-doctrine-map-scroll'),

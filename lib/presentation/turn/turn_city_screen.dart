@@ -10,6 +10,7 @@ import '../../domain/turn/turn_resolver.dart';
 import '../../rendering/city_scene.dart';
 import '../mission_adviser.dart';
 import 'turn_city_scene_data.dart';
+import 'turn_coach_tutorial.dart';
 import 'turn_confirm_dial.dart';
 import 'turn_doctrine_map.dart';
 import 'turn_edge_rail.dart';
@@ -63,6 +64,30 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
   /// Repeats the command whose save failed, with its original arguments.
   VoidCallback? _retry;
 
+  /// Luna's guidance measures these places instead of changing their widgets.
+  final _cityStackKey = GlobalKey();
+  final _railKey = GlobalKey();
+  final _popoutKey = GlobalKey();
+  final _confirmDialKey = GlobalKey();
+  final _mapKey = GlobalKey();
+  final _inlineCoachKey = GlobalKey();
+
+  /// Moves only the highlight, without rebuilding the city.
+  final _coachRefresh = ValueNotifier(0);
+
+  /// Also decides about the highlight: a closed bubble keeps Luna quiet.
+  bool _coachBubbleExpanded = false;
+  bool _coachTipsExpanded = false;
+
+  /// Whether an empty plot could be marked when the map was last measured.
+  bool _plotInSight = true;
+
+  /// The player chose to pass the first turn without building.
+  bool _skipFirstBuildPrompt = false;
+  int _coachPulseToken = 0;
+  TurnTutorialStep? _lastTutorialStep;
+  bool? _lastDismissed;
+
   TurnGameState? _calculatedFor;
   late CityMultipliers _current;
   late TurnForecast _forecast;
@@ -71,6 +96,7 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
   @override
   void dispose() {
     _keyboard.dispose();
+    _coachRefresh.dispose();
     super.dispose();
   }
 
@@ -113,6 +139,10 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
       _modal = TurnHudModal.none;
       _popout = TurnHudPopout.none;
       _viewingEndedCity = false;
+      _skipFirstBuildPrompt = false;
+      _coachTipsExpanded = false;
+      final next = widget.controller.state!;
+      if (next.turn > next.scenario.firstTurn) _coachBubbleExpanded = false;
     },
   );
 
@@ -146,6 +176,111 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
         _radialPlot = null;
         _hint = null;
       });
+    }
+  }
+
+  void _onCameraInteraction() {
+    _closeRadial();
+    _coachRefresh.value++;
+  }
+
+  /// The scene reports only the start of a drag or pinch, not its course.
+  void _refreshCoachOnMap() {
+    if (_coachBubbleExpanded && !_showMap) _coachRefresh.value++;
+  }
+
+  /// Follows the game without a frame of its own: called while building, it
+  /// only sets what the same build shows.
+  TurnCoachGuide _guide(TurnGameState state) {
+    final dismissed = widget.hudPreferences.coachTutorialDismissed;
+    if (_lastDismissed != null && _lastDismissed != dismissed) {
+      // Turned off or on again, by her own buttons or in the settings.
+      _coachBubbleExpanded = !dismissed;
+      _coachTipsExpanded = false;
+      _skipFirstBuildPrompt = false;
+    }
+    _lastDismissed = dismissed;
+    final guide = buildTurnCoachGuide(
+      state: state,
+      issue: _forecast.issue,
+      ledger: _ledger,
+      popout: _popout,
+      radialMenuEnabled: widget.hudPreferences.radialMenuEnabled,
+      tutorialDismissed: dismissed,
+      skipFirstBuildPrompt: _skipFirstBuildPrompt,
+      plotInSight: _plotInSight,
+    );
+    if (_lastTutorialStep != null && _lastTutorialStep != guide.step) {
+      _coachTipsExpanded = false;
+      _coachPulseToken++;
+      if (guide.step == TurnTutorialStep.completed) {
+        _coachBubbleExpanded = false;
+      }
+    }
+    _lastTutorialStep = guide.step;
+    return guide;
+  }
+
+  void _closeCoach() => setState(() {
+    _coachBubbleExpanded = false;
+    _coachTipsExpanded = false;
+  });
+
+  /// Opens or closes the bubble. A panel that leaves no room for it gives way.
+  void _onLuna({required bool visible, required bool fits}) {
+    if (visible || (_coachBubbleExpanded && _popout == TurnHudPopout.none)) {
+      _closeCoach();
+      return;
+    }
+    setState(() {
+      _radialPlot = null;
+      _hint = null;
+      if (!fits) _popout = TurnHudPopout.none;
+      _coachBubbleExpanded = true;
+      _coachTipsExpanded = false;
+      _coachPulseToken++;
+    });
+  }
+
+  /// The dial's exclamation mark explains what is missing and opens the place
+  /// where it is done. It never ends the turn.
+  void _onAttentionTap(TurnAttentionAction action) {
+    _explain(action);
+    // Inside a panel that is scrolled down, the Tips would be out of sight.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final card = _inlineCoachKey.currentContext;
+      if (card != null) Scrollable.ensureVisible(card);
+    });
+  }
+
+  void _explain(TurnAttentionAction action) => setState(() {
+    _radialPlot = null;
+    _hint = null;
+    _coachBubbleExpanded = true;
+    _coachTipsExpanded = true;
+    _coachPulseToken++;
+    switch (action.kind) {
+      case TurnAttentionKind.unreadReport:
+        break; // The report itself already covers the city.
+      case TurnAttentionKind.doctrineRequired:
+      case TurnAttentionKind.compactCenterRequired:
+        _popout = TurnHudPopout.doctrine;
+      case TurnAttentionKind.tutorialFirstConstruction:
+        if (!widget.hudPreferences.radialMenuEnabled) {
+          _popout = TurnHudPopout.plot;
+        } else if (_popout != TurnHudPopout.plot) {
+          _popout = TurnHudPopout.none;
+        }
+    }
+  });
+
+  void _onCoachPrimary(TurnCoachGuide guide) {
+    if (guide.topAttention case final action?) {
+      _onAttentionTap(action);
+    } else if (guide.step == TurnTutorialStep.confirmFirstTurn) {
+      _openModal(TurnHudModal.forecast);
+    } else {
+      _open(TurnHudPopout.balance);
     }
   }
 
@@ -228,6 +363,8 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
       _closeRadial();
     } else if (_popout != TurnHudPopout.none) {
       _open(TurnHudPopout.none);
+    } else if (_coachBubbleExpanded) {
+      _closeCoach();
     }
   }
 
@@ -307,6 +444,42 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
       futureSlots: preferences.showFutureSlots,
     );
     _followTile(viewport);
+    final guide = _guide(state);
+    // Beside a panel, the flat map needs the whole band to stay tappable. The
+    // guide moves into the panel then, as wherever the bubble has no room.
+    final bubbleAllowed = !(_showMap && popoutOpen);
+    TurnLunaCoachLayout coachLayout({required bool expanded}) =>
+        TurnLunaCoachLayout(
+          layout: layout,
+          padding: MediaQuery.paddingOf(context),
+          popoutOpen: popoutOpen,
+          radialOpen: _radialPlot != null,
+          bubbleExpanded: expanded && bubbleAllowed,
+          tipsExpanded: _coachTipsExpanded,
+          choosingOnMap: guide.target == TurnCoachTarget.cityMapPlot,
+          keepClear: _showMap
+              ? TurnDoctrineMap.boardIn(state.city.definition, layout.free)
+              : null,
+        );
+    final coach = coachLayout(expanded: _coachBubbleExpanded);
+    final inlineCoach =
+        popoutOpen && _coachBubbleExpanded && coach.bubbleRect == null;
+    final firstTurn = state.turn == state.scenario.firstTurn;
+    final coachContent = TurnCoachContent(
+      guide: guide,
+      tipsExpanded: _coachTipsExpanded,
+      canDismiss: guide.step != TurnTutorialStep.completed,
+      canResume: firstTurn && widget.hudPreferences.coachTutorialDismissed,
+      enabled: !widget.controller.busy,
+      onClose: _closeCoach,
+      onToggleTips: () =>
+          setState(() => _coachTipsExpanded = !_coachTipsExpanded),
+      onPrimary: () => _onCoachPrimary(guide),
+      onSkipBuild: () => setState(() => _skipFirstBuildPrompt = true),
+      onDismiss: () => widget.hudPreferences.setCoachTutorialDismissed(true),
+      onResume: () => widget.hudPreferences.setCoachTutorialDismissed(false),
+      onAdvisor: () => _openModal(TurnHudModal.lunaAdvisor),
+    );
     void showFuture(String label) => setState(() {
       _radialPlot = null;
       _hint = '$labelは、今後の開発で追加予定です';
@@ -326,11 +499,25 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
       onClear: () => _plan(state, TurnPlan.empty),
       onIssue: () => _open(TurnHudPopout.doctrine),
     );
-    return Stack(
+    final city = Stack(
+      key: _cityStackKey,
       fit: StackFit.expand,
       children: [
         _maps(state, layout, covered: covered),
         if (_hint == null) _tag(state, layout),
+        TurnLunaCoachDock(
+          content: coachContent,
+          placement: coach,
+          viewport: viewport,
+          shortages: _ledger.shortages.length,
+          goalMet: state.goalFirstMetTurn != null,
+          open: coach.bubbleRect != null || inlineCoach,
+          covered: covered,
+          onAvatar: () => _onLuna(
+            visible: coach.bubbleRect != null || inlineCoach,
+            fits: coachLayout(expanded: true).bubbleRect != null,
+          ),
+        ),
         if (_radialPlot case final plot? when !_showMap)
           TurnRadialMenu(
             key: ValueKey('turn-radial-$plot'),
@@ -363,26 +550,33 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
         ),
         Positioned.fromRect(
           rect: layout.rail,
-          child: TurnEdgeRail(
-            key: const Key('turn-edge-rail'),
-            slots: turnNavSlots(state, _forecast.issue, _ledger),
-            preferences: preferences,
-            popout: _popout,
-            showMap: _showMap,
-            onSlot: _onSlot,
-            onFuture: showFuture,
+          child: KeyedSubtree(
+            key: _railKey,
+            child: TurnEdgeRail(
+              key: const Key('turn-edge-rail'),
+              slots: turnNavSlots(state, _forecast.issue, _ledger),
+              preferences: preferences,
+              popout: _popout,
+              showMap: _showMap,
+              onSlot: _onSlot,
+              onFuture: showFuture,
+            ),
           ),
         ),
         // The tile menu may need this place; any camera move closes it anyway.
         if (!_showMap && _radialPlot == null && layout.showsCamera)
           Positioned.fromRect(
             rect: layout.camera,
-            child: TurnCameraControls(camera: _camera, onUsed: _closeRadial),
+            child: TurnCameraControls(
+              camera: _camera,
+              onUsed: _onCameraInteraction,
+            ),
           ),
         if (popoutOpen)
           Positioned.fromRect(
             rect: layout.popout,
             child: Align(
+              key: _popoutKey,
               alignment: layout.isSheet
                   ? Alignment.bottomCenter
                   : Alignment.topCenter,
@@ -403,6 +597,12 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
                       ? null
                       : () => _openModal(TurnHudModal.restart),
                   onClose: () => _open(TurnHudPopout.none),
+                  header: inlineCoach
+                      ? KeyedSubtree(
+                          key: _inlineCoachKey,
+                          child: TurnCoachInlineCard(content: coachContent),
+                        )
+                      : null,
                   footer: layout.planInPopout ? plan : null,
                 ),
               ),
@@ -441,9 +641,52 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
                 ? () => _openModal(TurnHudModal.forecast)
                 : () => _confirm(state),
             onResult: () => setState(() => _viewingEndedCity = false),
+            dialKey: _confirmDialKey,
+            attention: switch (guide.topAttention) {
+              null => null,
+              final action => TurnConfirmAttention(
+                count: guide.attentions.length,
+                dialLabel: action.dialLabel,
+                semanticHint: action.title,
+                tooltip: action.tooltip,
+                onTap: () => _onAttentionTap(action),
+              ),
+            },
           ),
         ),
+        TurnCoachHighlightOverlay(
+          target: _coachBubbleExpanded ? guide.target : TurnCoachTarget.none,
+          suggestedPlots: guide.suggestedPlot == null
+              ? const []
+              : resolveSuggestedPlots(state),
+          bubble: coach.bubbleRect,
+          avatar: coach.avatarRect,
+          popoutOpen: popoutOpen,
+          layout: layout,
+          camera: _camera,
+          showMap: _showMap,
+          radialOpen: _radialPlot != null,
+          covered: covered,
+          pulseToken: _coachPulseToken,
+          refresh: _coachRefresh,
+          stackKey: _cityStackKey,
+          railKey: _railKey,
+          popoutKey: _popoutKey,
+          mapKey: _mapKey,
+          confirmDialKey: _confirmDialKey,
+          onPlotInSight: (value) {
+            if (value != _plotInSight) setState(() => _plotInSight = value);
+          },
+        ),
       ],
+    );
+    // A scrolled rail or panel takes the highlighted control along.
+    return NotificationListener<ScrollNotification>(
+      onNotification: (_) {
+        _coachRefresh.value++;
+        return false;
+      },
+      child: city,
     );
   }
 
@@ -505,37 +748,44 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
       index: _showMap ? 1 : 0,
       sizing: StackFit.expand,
       children: [
-        CityScene(
-          cityId: city.id,
-          cityName: city.name,
-          earth: false,
-          columns: city.width,
-          rows: city.height,
-          plots: scenePlotsForTurn(state, _current),
-          selectedPlot: _selectedPlot,
-          adjacentPlots: city.adjacentPlots(_selectedPlot).toSet(),
-          onPlotSelected: (_) {},
-          onPlotTapWithPosition: (plot, position, size) =>
-              _onPlot(state, plot, position, size),
-          onBackgroundTap: _closeRadial,
-          onCameraInteraction: _closeRadial,
-          cameraController: _camera,
-          showCameraControls: false,
-          showGestureHint: false,
-          // Notices of the scene go below the line of the planned building,
-          // which grows with the text.
-          overlayPadding: insets.copyWith(
-            top:
-                insets.top +
-                math.max(32, 8 + MediaQuery.textScalerOf(context).scale(18)),
-            bottom: 0,
+        Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerMove: (_) => _refreshCoachOnMap(),
+          onPointerUp: (_) => _refreshCoachOnMap(),
+          onPointerCancel: (_) => _refreshCoachOnMap(),
+          child: CityScene(
+            cityId: city.id,
+            cityName: city.name,
+            earth: false,
+            columns: city.width,
+            rows: city.height,
+            plots: scenePlotsForTurn(state, _current),
+            selectedPlot: _selectedPlot,
+            adjacentPlots: city.adjacentPlots(_selectedPlot).toSet(),
+            onPlotSelected: (_) {},
+            onPlotTapWithPosition: (plot, position, size) =>
+                _onPlot(state, plot, position, size),
+            onBackgroundTap: _closeRadial,
+            onCameraInteraction: _onCameraInteraction,
+            cameraController: _camera,
+            showCameraControls: false,
+            showGestureHint: false,
+            // Notices of the scene go below the line of the planned building,
+            // which grows with the text.
+            overlayPadding: insets.copyWith(
+              top:
+                  insets.top +
+                  math.max(32, 8 + MediaQuery.textScalerOf(context).scale(18)),
+              bottom: 0,
+            ),
+            renderScene: widget.renderScene,
+            // Confirmed work is built in sight, once the report is closed.
+            pauseConstructionAnimation: covered,
+            sceneResetKey: state.worldId,
           ),
-          renderScene: widget.renderScene,
-          // Confirmed work is built in sight, once the report is closed.
-          pauseConstructionAnimation: covered,
-          sceneResetKey: state.worldId,
         ),
         TurnDoctrineMap(
+          key: _mapKey,
           state: state,
           multipliers: _forecast.after ?? _current,
           previous: _current,
@@ -593,6 +843,9 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
                       _modal = TurnHudModal.none;
                       _viewingEndedCity = false;
                       _selectedPlot = 12;
+                      _coachBubbleExpanded = false;
+                      _coachTipsExpanded = false;
+                      _skipFirstBuildPrompt = false;
                       _openForTurn();
                     },
                   )
@@ -624,7 +877,17 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
           FilledButton(
             key: const Key('turn-opening-finish'),
             onPressed: free
-                ? () => _run(controller.finishOpening, onSaved: _openForTurn)
+                ? () => _run(
+                    controller.finishOpening,
+                    onSaved: () {
+                      _openForTurn();
+                      if (!widget.hudPreferences.coachTutorialDismissed) {
+                        _coachBubbleExpanded = true;
+                        _coachTipsExpanded = false;
+                        _coachPulseToken++;
+                      }
+                    },
+                  )
                 : null,
             child: const Text('街づくりを始める'),
           ),

@@ -11,6 +11,7 @@ const changed = TurnHudPreferences(
   side: TurnHudSide.right,
   radialMenuEnabled: false,
   showFutureSlots: true,
+  coachTutorialDismissed: true,
 );
 
 void main() {
@@ -26,6 +27,7 @@ void main() {
       changed.copyWith(side: TurnHudSide.left),
       changed.copyWith(radialMenuEnabled: true),
       changed.copyWith(showFutureSlots: false),
+      changed.copyWith(coachTutorialDismissed: false),
     ]) {
       expect(other, isNot(changed));
     }
@@ -40,9 +42,29 @@ void main() {
         'side': 'right',
         'radialMenuEnabled': 'no',
         'showFutureSlots': 1,
+        'coachTutorialDismissed': 'yes',
       }),
       const TurnHudPreferences(side: TurnHudSide.right),
     );
+  });
+
+  test('操作ガイドの項目がない以前の保存内容も読み、ほかの項目を保つ', () async {
+    final old = changed.toJson()..remove('coachTutorialDismissed');
+    expect(old['schemaVersion'], 1);
+    final loaded = TurnHudPreferences.fromJson(old);
+    expect(loaded, changed.copyWith(coachTutorialDismissed: false));
+
+    String? stored = jsonEncode(old);
+    final controller = TurnHudPreferencesController(
+      readRaw: () async => stored,
+      writeRaw: (value) async => stored = value,
+    );
+    addTearDown(controller.dispose);
+    await controller.initialize();
+    expect(controller.coachTutorialDismissed, isFalse);
+    await controller.setCoachTutorialDismissed(true);
+    expect(controller.coachTutorialDismissed, isTrue);
+    expect(jsonDecode(stored!), changed.toJson());
   });
 
   for (final raw in [null, '', '{', '[]', '"text"', 'null']) {
