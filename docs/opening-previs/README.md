@@ -21,6 +21,7 @@
 | 制作進捗 | [現在地と次の作業](TASKS.md) |
 | 方針・採用 | [決定事項と制作ルール](decisions.md) |
 | 絵コンテ | [v5 全31コマ（制作の基準）](storyboard-v5/README.md) ／ [v4 全編と各パート](storyboard-v4/README.md) |
+| 第3章の追加制作 | [航海と天体観測・A案採用](storyboard-v5/voyage/README.md) ／ [HTML レポート](storyboard-v5/voyage/index.html) ／ [制作開始用プロンプト](storyboard-v5/voyage/README.md#制作開始用プロンプト) |
 | 素材を探す | [Tripo の参照画とモデルの対応](tripo-refs/README.md) ／ [再利用ガイド](../assets/reuse.md) ／ [素材全体の案内](../assets/README.md) |
 | 素材を復元する | [OP の制作資産と復元手順](render-inputs.md) ／ [V8 試写版の照合値](render-outputs-v8.sha256) |
 | 外部 Skill の検討 | [常設を見送った経緯](nanolize-audit.md) ／ [v6 での nanolize の使用箇所と検証](../../tools/previs_onecut/retake_v6/design/nanolize.md) |

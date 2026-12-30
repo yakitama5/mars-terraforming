@@ -2,6 +2,10 @@
 
 [OP 資料トップ](README.md) ／ [V8 の7章と時刻](scenes/README.md) ／ [決定事項](decisions.md) ／ [過去の制作記録](history/README.md)
 
+## 2026-12-30 第3章の追加制作（A案採用）
+
+[Issue #91](https://github.com/yakitama5/mars-terraforming/issues/91) で [絵コンテとHTMLレポート](storyboard-v5/voyage/index.html) を作成し、監督が [A案を採用](decisions.md#第3章に航海と天体観測を追加)。次は [制作開始用プロンプト](storyboard-v5/voyage/README.md#制作開始用プロンプト) を使い、Codex 主担当・Claude Code Opus 5.6 クロスレビューで05〜08の無音仮撮影から始める。白点と山腹がつながる瞬間、満月からV8への復帰を先に試す。新規3D映像と音の検証は未実施。
+
 ## 2026-12-30 通し映像 v8
 
 [Issue #74](https://github.com/yakitama5/mars-terraforming/issues/74) ／ [制作機の試写室](../../tools/previs_onecut/assets/v8_retake_assets/master/index.html) ／ [章付き軽量版](../../tools/previs_onecut/assets/v8_retake_assets/master/Dear_Mars_v8_preview.mp4) ／ [別の端末で試写する](render-inputs.md#v8-試写版の復元)

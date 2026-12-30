@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dear Mars ｜ 海を渡り、月に山を見る。航海と天体観測の挿入案</title>
+<link rel="stylesheet" href="style.css">
+<script src="board.js" defer></script>
+</head>
+<body id="top">
+<nav><a class="brand" href="#top">DEAR MARS</a><div><a href="#plans">構成比較</a><a href="#board">絵コンテ</a><a href="#match">二度の満月</a><a href="#production">制作メモ</a></div></nav>
+<header class="hero">
+<img src="frames/02-crossing.jpg" alt="月明かりを横切る帆船">
+<div><span class="kicker">OPENING　/　03　　 2026.12.30</span>
+<h1>海を渡り、<br>月に山を見る。</h1>
+<p>航海士は星を頼りに海を渡る。天文学者は望遠鏡の先に山を見つける。窓辺の設計者が月を見上げる頃、観客はもう、そこに地面があることを知っている。</p>
+<small>絵コンテ v5　12 → 13　／　A案採用</small></div>
+</header>
+<main>
+<section id="plans">
+<div class="kicker">01　/　構成比較</div>
+<h2>44秒で、海図から月へ。</h2>
+<p><strong>採用は A。</strong> 海図に針を置く手つきが、月の素描を経て、後の設計者が鉛筆で線を引く動きに重なる。<br>B は火星の観測を加えた比較用の記録。今回の制作範囲は A の01〜08。</p>
+<div class="choices" role="group" aria-label="上映案を切り替え">
+<button id="short" aria-pressed="true"><b>A 採用　航海から月へ　約2分30秒</b><span>＋44秒・8カット。海図から月の素描へ直結。発射の前に、発見の喜びを一度だけ大きく見せる。</span></button>
+<button id="long" aria-pressed="false"><b>B 比較　火星の謎を挟む　約3分</b><span>＋74秒・12カット。04と05の間に港と火星観測の30秒を追加。天文学の厚みが増す分、窓辺に戻るまでが遠くなる。</span></button>
+</div>
+<div class="bar"><div>冒頭 41秒</div><div id="extra">新規 44秒</div><div>既存後半 約65秒</div></div>
+<p id="summary" aria-live="polite"></p>
+<p id="timeline" class="note"></p>
+<p class="note">V8 は30 fps、3,184コマ。全長の表記は分・秒・コマ。約2分30秒と約3分のどちらも末尾の4コマを残す。全編の再生速度は変えない。</p>
+<noscript>全12カットを表示中。A は M1〜M4 を省く。時刻の切り替えとコマ送りには JavaScript が必要。</noscript>
+</section>
+<section id="board">
+<div class="row"><div><div class="kicker">02　/　絵コンテ</div><h2 id="boardTitle">月の引きから、同じ引きへ。</h2></div>
+<button class="primary" id="play">▷　挿入部を無音で見る</button></div>
+<p class="note">時刻は挿入後の本編基準。各絵を押すと拡大し、前後に送れる。無音再生では各静止画を予定秒数ずつ表示する。絵は画像生成による構図案で、連続する撮影コマではない。</p>
+<div class="grid">
+<article data-duration="3">
+<button type="button" class="still" aria-label="帆が月をさらうを拡大"><img src="frames/01-sail.jpg" alt="帆が月をさらう" width="816" height="459" style="height:auto"><span>01</span></button>
+<div class="meta"><time>3 秒</time><span>16世紀・沖合</span></div>
+<h3>帆が月をさらう</h3><p>月が引き始めたところで、左下から一本の索が入る。索をたどって下を向くと、月を透かした帆布が画面を横切る。布目の中で水際のカメラへ渡す。</p>
+<div class="sound"><b>音</b>帆が見える少し前に、綱のきしみを一度。</div>
+</article>
+<article data-duration="6">
+<button type="button" class="still" aria-label="月光の筋を船が切るを拡大"><img src="frames/02-crossing.jpg" alt="月光の筋を船が切る" width="816" height="459" style="height:auto"><span>02</span></button>
+<div class="meta"><time>6 秒</time><span>水面すれすれ</span></div>
+<h3>月光の筋を船が切る</h3><p>波頭の陰から船体が現れ、銀の反射を左から右へ断ち切る。船尾灯が最後に通る。手前の索が流れる瞬間に、同じ角度の甲板の索へつなぐ。</p>
+<div class="sound"><b>音</b>帆が張り、次いで船首の水音が広がる。</div>
+</article>
+<article data-duration="4">
+<button type="button" class="still" aria-label="揺れが止まる、一瞬を拡大"><img src="frames/03-altitude.jpg" alt="揺れが止まる、一瞬" width="816" height="459" style="height:auto"><span>03</span></button>
+<div class="meta"><time>4 秒</time><span>甲板・星を測る</span></div>
+<h3>揺れが止まる、一瞬</h3><p>航海用アストロラーベの吊り輪を画外で支える。船が傾くたびに星が照準から外れる。揺れの折り返しで二つの穴と北極星がそろい、真鍮の目盛りに光が走る。</p>
+<div class="sound"><b>音</b>木のきしみが止む半拍で角度を読む。</div>
+</article>
+<article data-duration="4">
+<button type="button" class="still" aria-label="針を海図に置くを拡大"><img src="frames/04-chart.jpg" alt="針を海図に置く" width="816" height="459" style="height:auto"><span>04</span></button>
+<div class="meta"><time>4 秒</time><span>航海士の手元</span></div>
+<h3>針を海図に置く</h3><p>目盛りの斜線からディバイダーの脚へ。海図上で二点の間隔を取る。左の針先が紙に落ちるまで寄り、画面左寄りに固定。海図を横切る影で紙を替える。</p>
+<div class="sound"><b>音</b>波音を引き、針が紙を押す音だけを残す。</div>
+</article>
+<article data-duration="6" data-mars>
+<button type="button" class="still" aria-label="海図の点に灯がともるを拡大"><img src="frames/m1-harbor.jpg" alt="海図の点に灯がともる" width="816" height="459" style="height:auto"><span>M1</span></button>
+<div class="meta"><time>6 秒</time><span>陸へ・港の高台</span></div>
+<h3>海図の点に灯がともる</h3><p>海図の針穴に港の灯を重ねる。引くと船は小さくなり、手前に石の欄干が現れる。陸に視点を移し、遠い船のマストを追って暗い空へ振る。</p>
+<div class="sound"><b>音</b>港の鐘を遠くに一度。月は雲に隠す。</div>
+</article>
+<article data-duration="8" data-mars>
+<button type="button" class="still" aria-label="赤い星だけが動くを拡大"><img src="frames/m2-mars.jpg" alt="赤い星だけが動く" width="816" height="459" style="height:auto"><span>M2</span></button>
+<div class="meta"><time>8 秒</time><span>16世紀末・肉眼観測</span></div>
+<h3>赤い星だけが動く</h3><p>白い三つの星を同じ位置に保つ。屋根をかすめる薄雲を二度送り、夜をまたぐごとに橙色の一点だけが少しずつ位置を変える。</p>
+<div class="sound"><b>音</b>風が途切れ、別の夜の風が吹く。</div>
+</article>
+<article data-duration="7" data-mars>
+<button type="button" class="still" aria-label="夜ごとの位置を残すを拡大"><img src="frames/m3-stars.jpg" alt="夜ごとの位置を残す" width="816" height="459" style="height:auto"><span>M3</span></button>
+<div class="meta"><time>7 秒</time><span>星図・観測の蓄積</span></div>
+<h3>夜ごとの位置を残す</h3><p>三つの星を紙上の点に重ねる。観測した位置が赤い点で一つずつ残る。最後に綴じた紙の厚みを見せ、費やした年月を伝える。</p>
+<div class="sound"><b>音</b>ページの端が机に触れる音を刻む。</div>
+</article>
+<article data-duration="9" data-mars>
+<button type="button" class="still" aria-label="円から外れた火星を拡大"><img src="frames/m4-orbit.jpg" alt="円から外れた火星" width="816" height="459" style="height:auto"><span>M4</span></button>
+<div class="meta"><time>9 秒</time><span>1609年頃・軌道の推論</span></div>
+<h3>円から外れた火星</h3><p>頁がめくれて計算の跡を挟む。太陽を基準にした別の図で、円からずれる予測位置に、楕円を記した薄紙が合う。赤い点に寄り、次の頁の月の白点へ。</p>
+<div class="sound"><b>音</b>紙の摩擦だけ。軌道の発見は静かに見せる。</div>
+</article>
+<article data-duration="5">
+<button type="button" class="still" aria-label="月にも、離れた光があるを拡大"><img src="frames/05-sketch.jpg" alt="月にも、離れた光がある" width="816" height="459" style="height:auto"><span>05</span></button>
+<div class="meta"><time>5 秒</time><span>17世紀初頭・陸の観測机</span></div>
+<h3>月にも、離れた光がある</h3><p>同じ針先の下が、乾いた紙に描いた月に替わる。揺れが消える。何夜かの素描を横にたどると、明暗の境から離れた白い点が一つ、墨の中に残る。</p>
+<div class="sound"><b>音</b>船の気配が消え、乾いた紙が鳴る。</div>
+</article>
+<article data-duration="4">
+<button type="button" class="still" aria-label="その点を、もう一度見るを拡大"><img src="frames/06-scope.jpg" alt="その点を、もう一度見る" width="816" height="459" style="height:auto"><span>06</span></button>
+<div class="meta"><time>4 秒</time><span>窓辺・初期の望遠鏡</span></div>
+<h3>その点を、もう一度見る</h3><p>紙を斜めに横切る影に沿って持ち上がり、革張りの筒を見せる。手前の接眼部へ回り込み、ガラスの小さな光を素描の白点と同じ場所に置く。</p>
+<div class="sound"><b>音</b>筒を支える木が鳴り、光の直前で音を絞る。</div>
+</article>
+<article data-duration="9">
+<button type="button" class="still" aria-label="点が山になるを拡大"><img src="frames/07-summit.jpg" alt="点が山になる" width="816" height="459" style="height:auto"><span>07</span></button>
+<div class="meta"><time>9 秒</time><span>一番の山場・上弦の月</span></div>
+<h3>点が山になる</h3><p>レンズの縁が画外へ抜ける。孤立した光の下に斜面が現れ、右から届いた朝の光が山腹までつながる。周囲にも起伏が現れ、さっきの点が山頂だったとわかる。</p>
+<div class="sound"><b>音</b>光がつながる瞬間に音域を広げる。月面の風音は付けない。</div>
+</article>
+<article data-duration="9">
+<button type="button" class="still" aria-label="同じ月を、違う目で見るを拡大"><img src="frames/08-moon.jpg" alt="同じ月を、違う目で見る" width="816" height="459" style="height:auto"><span>08</span></button>
+<div class="meta"><time>9 秒</time><span>約一週間を一息に</span></div>
+<h3>同じ月を、違う目で見る</h3><p>山を目で追える速さで引く。月の明るい部分が左へ広がり、影が短くなる。薄雲が手前を横切る頃には満月。引き続けたまま、既存の海と窓辺へ渡す。</p>
+<div class="sound"><b>音</b>最後の雲で元の夜の環境音を先に戻す。</div>
+</article>
+</div>
+</section>
+<section id="peak">
+<div class="kicker">03　/　一番の山場　　 <span id="peakTime"></span></div>
+<h2>星に見えた点が、山頂だった。</h2>
+<p>06の最後、ガラスの光だけを残す。07の冒頭で画面いっぱいに月の地形が開く。観客が白点の正体を理解する瞬間を、最初のサビの強拍に置く。音楽が未定でも、この順番で間を試せる。</p>
+<div class="three">
+<div><span class="num">＋0–3 秒　孤立</span><h3>黒に一点</h3><p>白点は画面の左から約4割。右端には明るい地形を少し残す。レンズの黒い縁で全面を覆わない。</p></div>
+<div><span class="num">＋3–6 秒　発見</span><h3>光がつながる</h3><p>右から朝が来る。山の裾に光が届いたとき、白点と山腹が一つの形になる。ここで初めて画と音を一緒に開く。</p></div>
+<div><span class="num">＋6–9 秒　余韻</span><h3>山の連なりへ</h3><p>影が短くなり、隣の峰が見える。視点は地球側に保つ。砂の一粒や人の尺度は、後の旗竿の接地まで見せない。</p></div>
+</div>
+<p class="note">発想の手がかりは、月の暗い側に離れて見える光がやがて明部につながるという<a href="https://www.reed.edu/math-stats/wieting/mathematics537/SideriusNuncius.pdf#page=16">ガリレオ『星界の報告』英訳</a>の観察記録。望遠鏡を抜けた後は、当時の光学性能を超えて観客にだけ地形を見せる演出。</p>
+</section>
+<section id="match">
+<div class="kicker">04　/　接続設計</div><h2>一度目は帆に隠れ、二度目は窓に収まる。</h2>
+<div class="refs">
+<figure><img src="../frames/12_full_moon.jpg" alt="絵コンテv5の満月"><figcaption>v5　12　満月で分岐</figcaption></figure>
+<figure><img src="../frames/13_moonlit_ocean.jpg" alt="絵コンテv5の海面の光"><figcaption>v5　13　海へ戻る</figcaption></figure>
+<figure><img src="../frames/14_workshop_reveal.jpg" alt="絵コンテv5の窓辺"><figcaption>v5　14　設計者の視線</figcaption></figure>
+</div>
+<p class="note">上は採用済みの絵コンテ。接続の数値は下記の V8 本編から読んだ。</p>
+<div class="two">
+<div><h3>入口　音を先に、索を後に</h3><p>狩りのあと、見上げていた視線が下へ折れる。元の月の縮みを引き継ぎ、画面外から索を入れる。帆の縫い目が流れる間に焦点距離を切り替える。海は反射の筋を波が崩す低い移動ショット。全景を見せる前に船を出す。</p></div>
+<div><h3>出口　海の静けさを残す</h3><p>08の前半5秒は山を追い、上弦から満月へ約一週間を送る。次の3秒で山から月の中心へ視線を戻す。最後の1秒はV8の雲と引きに合わせる。二度目はカメラが後退し、水平線が静かに開く。次に月を遮るものは設計者の窓枠。</p></div>
+</div>
+<div class="callout"><b>推奨編集点　V8 の G1230 ｜ G1231（00:41:00）</b>
+<p>一か所だけ開いて挿入する。元の41〜42秒も使い、重複再生や欠落を避ける。G1231 はまだ空と月だけ。水面が見えてくるのは約43秒。第4章は元の 00:46:04 から。</p>
+<p id="positions"></p></div>
+<details open><summary>月と雲をつなぐための数値</summary>
+<p>1280 × 720 の V8 効果音入り本編で、明るい月面の横幅を概測。G1228 → 1230 → 1231 → 1233 は約467 → 463 → 460 → 456 px。中心は G1231 で左上から約 (638, 339) px。前後で直径が毎コマ約2〜3 px 縮み、中心はわずかに上がる。明るさのしきい値による概算なので、撮影時は元の輪郭を重ねて合わせる。</p>
+<p>入口は G1230 の次の動きを新規に延長。出口は G1231 のカメラと雲の時刻を30コマ分さかのぼって設計する。雲の手前で月の模様・向き・露出をV8の素材へ戻す。生成画01と08の月をそのまま貼らない。最後に前後各12コマで輪郭と雲の流れ、等速で引きの段差と音の切れを確認する。</p></details>
+<details><summary>別案　雲でつなげない場合</summary><p>望遠鏡の視野の縁を画面の四隅だけに残し、引きと同時に縁を画外へ広げる。月の縁に合わせてV8に替える。切り替え位置を制御しやすい分、後半のバイザーに似た「ガラスを抜ける」演出が増える。まずは雲で試す。</p></details>
+</section>
+<section id="production">
+<div class="kicker">05　/　BLENDER</div><h2>船影と月の朝に手をかける。</h2>
+<table><thead><tr><th>場面・負荷</th><th>画面で効かせるもの</th><th>省ける作業</th></tr></thead>
+<tbody>
+<tr><th>01・02　高</th><td>水面近くの広角。帆の張り、船体による月光の遮り、遅れて崩れる航跡。逆光で索を一本だけ立てる。</td><td>船は見える舷側を優先。船首周辺だけ泡を足し、遠い海は既存の波と空を流用。群衆と全面の流体計算は省く。</td></tr>
+<tr><th>03〜06　中</th><td>揺れる吊り輪、針が紙に触れる影、革と真鍮に流れる細い反射。船の暖色灯から陸の静かな灯火へ。</td><td>同じ卓を濡れた木と乾いた木で使い分ける。支える手は画外。人物の存在は袖の影と器具の重みで示す。</td></tr>
+<tr><th>07・08　高</th><td>起伏を付けた月の一部に低い太陽光を当てる。山頂から裾へ照らす範囲を広げ、引きで月球へ渡す。</td><td>精密な地形は一つの稜線だけ。遠景はV8の月と向きを共有。未照明の裾に二重の影を描かない。</td></tr>
+<tr><th>M1〜M4　追加</th><td>港は欄干と遠景の二層。星の配置と紙面を同じ座標から投影する。紙をめくると観測から計算へ進む。</td><td>港の船を小さく再利用。天球儀の接写と天文学者の芝居を省く。港の月は雲に隠し、満月の強調を二度に絞る。</td></tr>
+</tbody></table>
+<details open><summary>同じ点を見失わないための撮影指示</summary>
+<p>04の左針先を寄りで画面左から約4割、上から約半分へ運ぶ。05の紙の塗り残し、06の反射、07の山頂を同じ位置にそろえる。B では04の針先から港の灯へ移り、M4の赤点に寄って05の白点へ戻す。紙が替わるたびに照明と揺れを変え、人物や年代が変わったことを伝える。</p>
+<p>30 fps、シャッター0.5を出発点に、横切る索と帆だけに速い流れを作る。被写界深度は針と紙の接点が同時に読める深さまで。飛び出す製図線、ロケット形の影、爆発的な音は後半に残す。</p></details>
+<details><summary>時代考証と、絵から直す箇所</summary>
+<p>16世紀の海上では<a href="https://exploration.marinersmuseum.org/object/astrolabe/">航海用アストロラーベと北極星の高度</a>で緯度を知る。揺れの中で一瞬だけ照準が合うようにし、星一つで現在地のすべてが決まる描写を避ける。船は建造年代を絞って後檣の帆形を検証する。17世紀初頭の観測は<a href="https://resolver.caltech.edu/ark%3A77914/487tcd">1610年の月の図</a>を手がかりに、接眼側を細くする。月相の目安は<a href="https://science.nasa.gov/moon/moon-phases/">NASA の月相解説</a>を参照。</p>
+<p>B では天球上の赤点の列と、太陽を一焦点とする公転軌道を別の頁に描く。二つの図を直接変形させない。観測の積み重ねから別の研究者が計算を進めた時間を紙の束で省略する。<a href="https://science.nasa.gov/solar-system/orbits-and-keplers-laws/">NASA のケプラーと火星の解説</a>を参考にした。M4は位置関係のラフ。撮影用の楕円、焦点、投影は数値で作り直す。</p></details>
+<details open><summary>クロスレビューと次の試写</summary>
+<p>Claude Code Opus 5.6 で構成を検算。器具の接写が続くという指摘から03・06を各1秒短くし、08を7秒から9秒にした。星の測定には十字棹も候補に挙がった。北極星を測った記録があり、吊り輪の揺れが絵になるため、本案ではアストロラーベを残した。</p>
+<p>初回の画像確認では12枚中10枚で意図が伝わった。03の星を照準の延長方向へ、M4の太陽を図の中心から外して再生成し、2枚を再確認した。03の星は照準が合う直前で、縮小時は見えにくい。生成画の星の配置や輪郭は撮影前にそろえる。レビューは構成と静止画まで。監督はA案の構成を採用。Blenderの動き、音の同期、完成映像の採否は未確認。</p>
+</details>
+<div class="callout"><b>次の判断は、Aで「山だ」と気づけるか。</b><p>まず05〜08を仮の地形と単色の照明でつなぎ、無音で試す。点から山への変化を読み取れたら、V8の前後を付け、設計者が月を見る理由が伝わるか確かめる。Codex が制作・検証・統合を担当し、仮撮影、全8カット、通し版の各段階で Claude Code Opus 5.6 にクロスレビューを依頼する。</p></div>
+</section>
+</main>
+<footer>DEAR MARS　／　A案採用　・　<a href="README.md">制作記録</a>　・　<a href="../README.md">絵コンテ v5</a>　・　<a href="../../scenes/README.md">V8 上映時刻</a>　・　<a href="prompts.md">画像生成指示</a>　・　<a href="#top">先頭へ ↑</a></footer>
+<dialog aria-labelledby="activeTitle">
+<div class="controls"><span class="num" id="current"></span><button id="close">閉じる ×</button></div>
+<img id="screen" alt="">
+<progress max="1" value="0" aria-label="カットの経過"></progress>
+<div class="controls"><button id="prev">← 前</button><button id="toggle">再生</button><button id="next">次 →</button></div>
+<h3 id="activeTitle"></h3><p id="description"></p>
+</dialog>
+</body></html>
