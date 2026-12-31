@@ -1,8 +1,10 @@
 # 第2章　草原の原板切替　grass02
 
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 2026-12-27、Gate B 前の独立検査。**差し戻し**。[前回](grass01.md)の G730→731（F370→371）の反射と空の粒度は改善した。今度は G735〜738 で、画面下部の葉の細部が横一線に途切れ、その境界が上がる。手前から入ってくる穂の上に細線も巻きつく。
 
-[変更前 G731](../../assets/v6_retake_assets/B/01/grass02/before/0731.png) ／ [前回 G731](../../assets/v6_retake_assets/B/01/grass01/after/0731.png) ／ [今回 G731](../../assets/v6_retake_assets/B/01/grass02/after/0731.png) ／ [G736 変更前と今回](../../assets/v6_retake_assets/B/01/grass02/pairs/0376.png) ／ [G737 変更前と今回](../../assets/v6_retake_assets/B/01/grass02/pairs/0377.png)
+[変更前 G731](../../assets/v6_retake_assets/B/01/grass02/before/0731.png) ／ [前回 G731](../../assets/v6_retake_assets/B/01/grass01/after/0731.png) ／ [今回 G731](../../assets/v6_retake_assets/B/01/grass02/after/0731.png) ／ G736 変更前と今回（V6試写 `B/01/grass02/pairs/0376.png`） ／ G737 変更前と今回（V6試写 `B/01/grass02/pairs/0377.png`）
 
 ## 差し戻し箇所
 

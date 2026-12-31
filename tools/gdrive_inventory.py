@@ -19,6 +19,12 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT = REPO_ROOT / "tools/previs_onecut/assets/manifests/gdrive_dearmars_inventory.json"
 FOLDER_MIME = "application/vnd.google-apps.folder"
 
+# 本人専用書庫 Dear_Mars_models.zip から復元する。公開台帳に個別の格納先を取り込まない。
+OP_ARCHIVE = {
+    "voyage_carrack_hull_8k.fbx": 19_240_092,
+    "voyage_occhiale_sleeve_8k.fbx": 14_976_396,
+}
+
 DEFAULT_ROOTS = {
     "DearMarsPrevis": "1s2ocPM3m1q9NbyztIRWlIBo_p6dIHdpV",
     "3Dモデル": "1vBDg0GYUITXYmk4-QuDY7UjTYCHV5YG6",
@@ -62,6 +68,8 @@ def file_info(file_id: str) -> dict[str, str]:
 
 def walk(folder_id: str, rel: str, acc: list[dict]) -> None:
     for it in list_children(folder_id):
+        if it["name"] in OP_ARCHIVE:
+            continue
         path = f"{rel}/{it['name']}" if rel else it["name"]
         is_folder = it["type"] == "folder"
         acc.append({"id": it["id"], "name": it["name"], "rel_path": path,

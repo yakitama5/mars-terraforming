@@ -1,10 +1,61 @@
 # Dear Mars OP の制作進捗
 
-[OP 資料トップ](README.md) ／ [V8 の7章と時刻](scenes/README.md) ／ [決定事項](decisions.md) ／ [過去の制作記録](history/README.md)
+[OP 資料トップ](README.md) ／ [V9 の7章と時刻](scenes/README.md) ／ [決定事項](decisions.md) ／ [過去の制作記録](history/README.md)
+
+## 2026-12-31 V9 改訂1と全編再撮影の準備
+
+[Issue #94](https://github.com/yakitama5/mars-terraforming/issues/94) ／ [変更と再審査](../../tools/previs_onecut/retake_v9/revision1.md) ／ [原画の修正・全編の再撮影](../../tools/previs_onecut/current/README.md)
+
+**次に第3章のつなぎを直すときは、[パターン13の対応表](storyboard-pattern13/README.md)から再開する。** 監督から受け取った[画像付きの原稿](storyboard-pattern13/issue_71_comment.md)に、絵コンテ12枚と参照9枚を収録した。ファイル名の71は受領時の表記。担当は #94。全体構成は[絵コンテ v5](storyboard-v5/README.md)、現行の追加44秒は[A案8カット](storyboard-v5/voyage/README.md)。パターン13はそのうち36秒の改稿案で、映像には未反映。次の制作依頼まで画・音・尺を維持する。
+
+- 先に05〜08だけを仮撮影。針先、白点、接眼部の点が同じ位置を通り、山に光がつながり、上弦から満月を経て窓辺まで戻る。無音の2本を等速で検品。01〜04は白波の強さを修正して再試写した。8カットを現行の試写に統合し、全7章を検品した。監督の通し確認はこれから。
+
+**別の制作機から再開する**　本人用 Drive「OP制作 / 現行版」の「05 検品と手順」で `START_HERE.txt` と `timeline.html` を開く。[原本と展開手順](render-inputs.md#現行版からの編集と再撮影)を参照。上映は01、全章の原画と音は02、撮影コードとセットは03、モデルと共通素材は04。索引でG番号を引き、原画・撮影票・現像コード・音の位置・書庫を特定する。次の制作時は新しいテイクを作り、同じ時刻で比較する。比較用のV8を保持した。
+
+### 引き継ぎの検証範囲
+
+- **再編集**　同じMacで作業場所とPython環境を分けた。編集用一式から音付き本編・無音版・軽量版を再出力し、3本ともSHA-256が一致。別出力でG105の原画と点火の衝撃音・管制の1語を変更した。原画の差は指定の1枚、音の差はG3323〜3346内の36,000サンプル。
+- **全編の照合**　720pで空と海172枚、書斎549枚、草原852枚、宇宙と月面1,252枚、発射場236枚、蒸気の合成123枚を再現。これら3,184枚と現行の航海1,320枚を並べ、全4,504枚の原画、時刻と音の開始位置が一致。全コマの個別・一括の撮影計画も一致。主露光3,176、航海1,320、蒸気のみ8コマ。追加露光と接眼内の別撮りも確認した。海を見渡す窓はG2705〜2948の撮影票244件と前景のマスク415件を索引から引き、主・副露光を重ねる187枚で被覆率も照合した。
+- **撮り直し**　全7章と追加8カットから計28コマを選び、720p・8サンプルで撮影・現像・合成し、別の通し映像を書き出した。指定外の原画は変更0、音は圧縮前も本編の音声トラックも一致。15工程を再開し、完了分を照合。航海16枚は現像確定前の中断も想定し、再露光なしで同じ原画と現像記録を復元した。
+- **未実施**　別の実機での動作、ステレオの上映環境での確認、全編の高解像度撮影。画寸を変えるための先行試験は全7章から幅1920、追加8カットから幅3840で抜粋。監督の指示以降の試験は720pに限定し、通しの採用後に30 fpsのまま画寸を決める。
+- 検査専用の重複のうち、本人用の現行原本と同じ旧書斎の配置80件（1,099,321,340バイト）を整理。試写・制作で参照する原本は保全した。
+
+## 2026-12-31 旧版の保管
+
+[直近版を起点にする方針](decisions.md#直近版からの改訂と旧版の保管)に合わせて [V4〜V6](render-inputs.md#v4v6-の試写版の復元) を V8 と同じ各11点、計33点・28,813,753,694バイトにまとめ、本人限定の Drive に保管した。各ファイルについて、保存先、権限、容量、SHA-256 を照合した。監督試写室は試写 ZIP を展開して開く。V6 の[変更前後4,028組](../../tools/previs_onecut/retake_v6/reviews/README.md)は ZIP 内の場所を審査別にたどれる。
+
+[V7](render-inputs.md#v7-試写版の復元) と [V8](render-inputs.md#v8-試写版の復元) も保管を継続。現行の編集に必要な V8 の入力、比較用本編と参照先を残し、Drive にある書庫と未使用の複製を整理した。旧版の検査用 `decoded` は、台帳と復号画素が一致する不要な15,936枚を整理。制作資料や他の作業先が参照する画像と、画素の照合で差があった14枚は保持した。過去の全テイクの再撮影は検証範囲外。
+
+## 2026-12-30 通し映像 v9
+
+[Issue #94](https://github.com/yakitama5/mars-terraforming/issues/94) ／ [制作機の試写室](../../tools/previs_onecut/assets/v9_retake_assets/master/index.html) ／ [章付き軽量版](../../tools/previs_onecut/assets/v9_retake_assets/master/Dear_Mars_v9_preview.mp4) ／ [追加44秒](../../tools/previs_onecut/assets/v9_retake_assets/master/Dear_Mars_v9_voyage.mp4) ／ [見どころの一覧](../../tools/previs_onecut/assets/v9_retake_assets/master/Dear_Mars_v9_changes.jpg) ／ [復元手順](render-inputs.md#v9-試写版の復元)
+
+第3章の満月から、月光を切る帆船、測角器、海図、月の素描と望遠鏡へ進む。暗い側に離れていた白点が、光の広がりで山頂だと分かる。月面を離れ、元の満月の引きから夜の海と窓辺へ戻る。絵コンテ v5 の12と13の間にA案01〜08を入れた。M1〜M4は入れていない。V8の原画・録音と試写版は保全した。
+
+上映時計は [7章の時刻表](scenes/README.md#v9-の上映時刻と担当資料) を参照。以下は本編の分・秒・コマで、G は先頭を1とした上映順。1280 × 720、30 fps、全4,504コマ、2分30秒04コマ。制作機では時刻のリンクから該当コマで停止した試写室を開ける。
+
+| 見る区間 | 確認したいこと |
+| --- | --- |
+| [00:40:29](../../tools/previs_onecut/assets/v9_retake_assets/master/index.html#g1230)〜00:52:05 | 引き続ける満月を帆が隠し、月光の筋を船が切る。G1566の一瞬に照準と北極星がそろう |
+| [00:57:02](../../tools/previs_onecut/assets/v9_retake_assets/master/index.html#g1713)〜01:07:00 | G1713で針が海図に触れる。G1740と1741の針先から、紙の白点、接眼部の光へ視線を渡す |
+| [01:11:07](../../tools/previs_onecut/assets/v9_retake_assets/master/index.html#g2138) 前後 | G2138付近で白点と山腹がつながる。山と気づく間、余韻、引き始めの速さを見る |
+| [01:16:00](../../tools/previs_onecut/assets/v9_retake_assets/master/index.html#g2281)〜01:30:04 | 月相を送り、G2551（[01:25:00](../../tools/previs_onecut/assets/v9_retake_assets/master/index.html#g2551)）で元のG1231へ。雲が手前を通り、夜の海を経て窓辺へ移る |
+| [01:45:26](../../tools/previs_onecut/assets/v9_retake_assets/master/index.html#g3177)、[01:50:26](../../tools/previs_onecut/assets/v9_retake_assets/master/index.html#g3327)、[02:02:17](../../tools/previs_onecut/assets/v9_retake_assets/master/index.html#g3678) | 管制の five、ignition の強勢と点火、旗竿の接地を音付きで確認する |
+
+### V9 の検証と保管
+
+- Codex が制作と編集を担当した。先に05〜08を無音で3稿撮り、27秒の発見と、さらに海・窓辺までつないだ36秒を等速で確認した。全8カットの初稿で G1714 の針の反射が1コマ消えたため、04を撮り直した。月面の造形、照明、帆と海の質感も見直した。[撮影手順と各稿の審査結果](../../tools/previs_onecut/retake_v9/README.md#検品と再審査)
+- [通し版](../../tools/previs_onecut/assets/v9_retake_assets/master/Dear_Mars_720p30_mb_v9_sfx.mp4)を先頭から1倍で再生し、全4,504枚を等速復号して重複・欠落なし。復号した連続表と原寸、全編の音を15分割しモノラルでも確認した。制作担当とは別の独立検品は無音の第3稿4/4、全8カット第5稿8/8、通し版7/7。実際の上映機器での画と音の同時評価は監督試写に残す。
+- [クロスレビュー](../../tools/previs_onecut/retake_v9/README.md#検品と再審査)は Claude Code の実応答15回すべてで `claude-opus-5-6` を確認。最終判定は仮撮影4/4、追加分8/8、全章7/7、補足2/2、章付き軽量版の比較3/3。第2章の資料不足による保留は全46面と96枚の抜粋などを追加して再審査した。対象は画像・検査票。動きの体感と音の試聴を含まない。
+- [満月の接続](../../tools/previs_onecut/retake_v9/README.md#満月と夜の海への接続)は入りと戻りの各24コマで照合。本編の月の中心誤差は最大0.049画素未満、両方の境界で月は縮み続け、雲の流れも続く。[後半の同期](../../tools/previs_onecut/retake_v9/README.md#後半の同期)は旧G1231以降の画と音を1,320コマ送り、両版の復号音を管制・点火・旗の接地等11地点で比較して遅れ0標本。
+- [試写 ZIP](../../tools/previs_onecut/assets/v9_retake_assets/delivery/Dear_Mars_v9_review.zip) は94,337,572バイト。Chrome と macOS WebKit で試写室と展開後の軽量版を操作した。WebKit では旧圧縮設定の試験中に統計値と画面への通知にばらつきがあった。最終の軽量版では総数・通知とも4,504枚、全試行で報告されたコマ落ちは0。[各回の記録と制約](../../tools/previs_onecut/retake_v9/README.md#試写室の確認)を参照。
+- [本人用の保管先](../../tools/previs_onecut/assets/v9_retake_assets/delivery/) には[照合表](render-outputs-v9.sha256)を含め13件、計6,333,406,971バイト。船体 FBX は[本人用 Drive からの読み戻し済み](../assets/TASKS.md#2026-12-30-op-第3章のカラック)。2026-12-30に本人用 Drive「Dear Mars / OP制作 / V9」から13件すべてを読み戻し、保存名、親フォルダ、所有者のみの権限、サイズ、SHA-256 を照合した。公開用のコードと照合表に試写・録音・原本は含まない。
+- [復元の検査](../../tools/previs_onecut/retake_v9/README.md#保管と復元の検査)では4本の ZIP を別々に展開し、3,645件を再読込して照合。復元 ZIP の `--strict` で再出力した本編・無音・軽量版は圧縮後の SHA-256 まで一致。[追加44秒の単体版](../../tools/previs_onecut/retake_v9/README.md#追加44秒だけを復元する)は保存した無音原版からの再出力で2回とも一致。原画から並列圧縮し直すと、同じ制作機でも差が出ることがある。
+- `bash tools/check.sh op` を制作機と個人用原本を除いた Git 登録内容だけの一時環境で実施。`python3 -B tools/check_docs.py --local` で試写先も照合した。共通の検査項目を更新したため `bash tools/check.sh` でも検査し、V9 の13テスト、静的解析、Flutter の974テストを含めて通過。ゲーム本体の変更と iOS 実機検証は行っていない。
 
 ## 2026-12-30 第3章の追加制作（A案採用）
 
-[Issue #91](https://github.com/yakitama5/mars-terraforming/issues/91) で [絵コンテとHTMLレポート](storyboard-v5/voyage/index.html) を作成し、監督が [A案を採用](decisions.md#第3章に航海と天体観測を追加)。次は [制作開始用プロンプト](storyboard-v5/voyage/README.md#制作開始用プロンプト) を使い、Codex 主担当・Claude Code Opus 5.6 クロスレビューで05〜08の無音仮撮影から始める。白点と山腹がつながる瞬間、満月からV8への復帰を先に試す。新規3D映像と音の検証は未実施。
+[Issue #91](https://github.com/yakitama5/mars-terraforming/issues/91) で [絵コンテとHTMLレポート](storyboard-v5/voyage/index.html) を作成し、監督が [A案を採用](decisions.md#第3章に航海と天体観測を追加)。[制作開始用プロンプト](storyboard-v5/voyage/README.md#制作開始用プロンプト)を [Issue #94](https://github.com/yakitama5/mars-terraforming/issues/94) に引き継いだ。構成採用時点の絵コンテと、後の [V9 の制作・検証](#2026-12-30-通し映像-v9)を区別する。
 
 ## 2026-12-30 通し映像 v8
 
@@ -36,7 +87,7 @@ V7 を比較元に残し、全7章で近景の重なり、視差、材質、合�
 
 **V7 の監督試写版を完成。監督本人の最終採否は試写後。** 制作コードと記録は[コミット 8d57212](https://github.com/yakitama5/mars-terraforming/tree/8d57212a6189329162881cc12f9d76a03154f9de)、試写室と復元用のファイルは本人用の非共有 Drive「OP制作 / V7」に保管した。[別の端末で試写する手順](render-inputs.md#v7-試写版の復元)
 
-**制作機のファイル**　[V7 試写室](../../tools/previs_onecut/assets/v7_retake_assets/master/index.html) ／ [章付き軽量版](../../tools/previs_onecut/assets/v7_retake_assets/master/Dear_Mars_v7_preview.mp4) ／ [音声入り本編](../../tools/previs_onecut/assets/v7_retake_assets/master/Dear_Mars_720p30_mb_v7_sfx.mp4) ／ [新旧の比較シート](../../tools/previs_onecut/assets/v7_retake_assets/master/Dear_Mars_v7_changes.jpg) ／ [試写ZIP](../../tools/previs_onecut/assets/v7_retake_assets/master/Dear_Mars_v7_review.zip)
+**本人用 Drive の保管版**　[試写室、章付き軽量版、音声入り本編、新旧の比較シートの取り出し方](render-inputs.md#v7-試写版の復元) ／ [照合表](render-outputs-v7.sha256)
 
 [撮影計画と分担](../../tools/previs_onecut/retake_v7/design/README.md) ／ [7章の撮影と編集](../../tools/previs_onecut/retake_v7/README.md) ／ [監督指摘と審査](../../tools/previs_onecut/retake_v7/review/README.md) ／ [制作資産と復元](render-inputs.md)
 
@@ -70,11 +121,11 @@ G は1始まりの通し番号。時刻は分と秒で、小数部は秒の端�
 
 ## 次の判断
 
-まず監督が V8 の音声入り本編を通しで見て、気になる動きを[左右比較の対応表](../../tools/previs_onecut/retake_v8/review/README.md#見比べる位置)で照合する。採否と修正対象が決まったら、対象の G と判断を[決定事項](decisions.md#未決定)に記録する。
+[パターン13](storyboard-pattern13/README.md)の絵コンテ12枚、参照9枚と原稿をIssue #94向けに受領した。次の制作依頼まで帆船以降から月明かりの設計図までの追加修正を保留する。仮割りはG1291〜2370。月面から戻す位置とカメラ速度は未決定。修正箇所は [改訂1の G と時刻](scenes/README.md#v9-の上映時刻と担当資料) で記録する。絵コンテが変わるときは、追加範囲と前後の画・音、章の時計を合わせて見直す。確認中は720p・30 fps。解像度を上げる通し撮影は監督の通し確認後。映像の採否とゲームへの組み込みは[別途判断](decisions.md#未決定)。
 
 修正項目は OP の親 Issue に紐づくサブ Issue で管理する。撮り直すときは [OP 用台帳](../assets/op/models.yaml)で配置先を確認し、[撮影素材の準備と検査](render-inputs.md#撮影素材の準備と検査)に沿って必要な入力を揃える。
 
-**V7 時点の検討案**　指と皮膚の柔らかい接触、砂粒が地表に戻った後の小さな崩れも候補にあった。今回の範囲は [V8 の指示](decisions.md#通し映像-v8-の制作指示)に記載した。小型端末の屋外での暗部や小音量での聞こえ方は別途実機で判断する。
+**V7 時点の検討案**　指と皮膚の柔らかい接触、砂粒が地表に戻った後の小さな崩れも候補にあった。当時の対応範囲は [V8 の指示](decisions.md#通し映像-v8-の制作指示)に記載した。小型端末の屋外での暗部や小音量での聞こえ方は別途実機で判断する。
 
 ## 過去の版を調べる
 

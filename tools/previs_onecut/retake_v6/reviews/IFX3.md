@@ -1,10 +1,12 @@
 # IFX3　草原の接近音　独立再試聴　2026-12-27
 
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 **音単体は合格。** [IFX2](IFX2.md) で指摘した3歩目と4歩目の反復は聞こえなくなった。[2歩の聴き比べ](../../assets/v6_retake_assets/sound/trials/monitor03/pair_115.wav)は27.4〜29.3秒の115 Hz近似。1.9秒で旧版から新版へ切り替わる。旧版ではどちらも接地に続いて「パフ」と空気の抜ける音が残る。新版の3歩目は短く鈍く、4歩目で初めて手前に草の擦れる余韻が出る。3歩目が二度鳴ったり、途中で音が切れたりする感じもない。
 
 ## 等速試聴
 
-[v5本編](../../assets/v5_retake_assets/master/Dear_Mars_720p30_mb_v5_sfx.mp4)、[旧版](../../assets/v6_retake_assets/sound/trials/monitor02/preview.m4a)、[新版](../../assets/v6_retake_assets/sound/preview.m4a)を個別に復号し、25〜31秒を音量補正なしで比較した。新版は [monitor03](../../assets/v6_retake_assets/sound/trials/monitor03/preview.m4a) と SHA-256 が一致（`1dbe1cea38c1207ff5bd2bf926437b626dcb585cb36f6a024a0a6991c5a44637`）。[制作側](../audio/README.md)の24〜32秒も3条件で聴いた。monitor02 の変更後と monitor03 の変更前の WAV は3条件ともバイト単位で一致した。
+v5本編（V5 `Dear_Mars_720p30_mb_v5_sfx.mp4`）、[旧版](../../assets/v6_retake_assets/sound/trials/monitor02/preview.m4a)、[新版](../../assets/v6_retake_assets/sound/preview.m4a)を個別に復号し、25〜31秒を音量補正なしで比較した。新版は [monitor03](../../assets/v6_retake_assets/sound/trials/monitor03/preview.m4a) と SHA-256 が一致（`1dbe1cea38c1207ff5bd2bf926437b626dcb585cb36f6a024a0a6991c5a44637`）。[制作側](../audio/README.md)の24〜32秒も3条件で聴いた。monitor02 の変更後と monitor03 の変更前の WAV は3条件ともバイト単位で一致した。
 
 |版|全帯域・ステレオ|115 Hz 近似・モノラル|180 Hz 近似・モノラル|
 |---|---|---|---|

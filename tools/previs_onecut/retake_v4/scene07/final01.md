@@ -1,5 +1,7 @@
 # Scene 7 本番01　CUT26〜31
 
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 [本番映像](../../assets/v4_retake_assets/scene07/final01/scene07_720p30_final01.mp4) ／ [6→7の30枚](../../assets/v4_retake_assets/scene07/final01/qa/boundary.mp4) ／ [確認用の6＋7](../../assets/v4_retake_assets/scene07/final01/qa/codec/compatibility.mp4) ／ [末尾の記録](../../assets/v4_retake_assets/scene07/final01/handoff.json) ／ [証拠索引](../../assets/v4_retake_assets/scene07/final01/qa/validation.json)
 
 1280×720、SAR 1、30 fps、560枚、18.666667秒。本番はG2676〜3235、フレームは1始まり。原画 frames/0001.png〜0560.png に復号 decoded/0000.png〜0559.png が対応。f0はG2675で本番収録外。末尾の黒を含む。MP4のSHA-256は `a7ed86ac14958e3f4aee8edff2527f9de212bd09fe3556fd79dee7a30a117201`。以下の資料名は特記しない限り本番01のqa配下。
@@ -7,7 +9,7 @@
 ## 見返す箇所
 
 - [同時刻](../../assets/v4_retake_assets/scene07/final01/qa/same_time_crop.png) ／ [動く接続](../../assets/v4_retake_assets/scene07/final01/qa/seam_motion.png) ／ [速度・角速度・加速度](../../assets/v4_retake_assets/scene07/final01/qa/67_velocity.png) ／ [光学](../../assets/v4_retake_assets/scene07/final01/qa/67_optics.png) ／ [実撮影の整数時刻](../../assets/v4_retake_assets/scene07/final01/qa/joint_actual.png)
-- [煙と月面](../../assets/v4_retake_assets/scene07/final01/qa/film_entry.png) ／ [月面と金面](../../assets/v4_retake_assets/scene07/final01/qa/film_exit.png) ／ [第1枚の粒子](../../assets/v4_retake_assets/scene07/final01/qa/sensitivity_joint.png) ／ [通常への復帰](../../assets/v4_retake_assets/scene07/final01/qa/grain_exit_3.png)
+- 煙と月面（V4試写 `Dear_Mars_review_v4/media/scene07/final01/qa/film_entry.png`） ／ 月面と金面（V4試写 `Dear_Mars_review_v4/media/scene07/final01/qa/film_exit.png`） ／ [第1枚の粒子](../../assets/v4_retake_assets/scene07/final01/qa/sensitivity_joint.png) ／ 通常への復帰（V4試写 `Dear_Mars_review_v4/media/scene07/final01/qa/grain_exit_3.png`）
 - [金面の開口](../../assets/v4_retake_assets/scene07/final01/qa/visor_native.png) ／ [窓と後壁](../../assets/v4_retake_assets/scene07/final01/qa/window_native.png) ／ [計器の消灯差](../../assets/v4_retake_assets/scene07/final01/qa/proof_lights.png) ／ [手と固定環](../../assets/v4_retake_assets/scene07/final01/qa/pilot_01.png) ／ [銘板](../../assets/v4_retake_assets/scene07/final01/qa/name_01.png)
 - [灯の通過](../../assets/v4_retake_assets/scene07/final01/qa/lamp_01.png) ／ [3本の噴流](../../assets/v4_retake_assets/scene07/final01/qa/jets_01.png) ／ [星の追跡10倍](../../assets/v4_retake_assets/scene07/final01/qa/star_native.png) ／ [IDRの比較](../../assets/v4_retake_assets/scene07/final01/qa/key_change.png) ／ [題字と暗転](../../assets/v4_retake_assets/scene07/final01/qa/all_28.png)
 - [試写との比較](../../assets/v4_retake_assets/scene07/final01/qa/proxy_patches.png) ／ [実画の変化](../../assets/v4_retake_assets/scene07/final01/qa/screen.png) ／ [機体と視線の時刻](../../assets/v4_retake_assets/scene07/final01/qa/clocks.png) ／ [全560枚の先頭](../../assets/v4_retake_assets/scene07/final01/qa/all_01.png)。all_01〜28 は表示順、xcheck は試写復号・本番原画・本番復号。old はv3との対応時刻。視覚確認の対象はこれらの抜粋。全枚はプログラムで調べた。

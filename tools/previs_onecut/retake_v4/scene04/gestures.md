@@ -1,5 +1,7 @@
 # Scene 4　左右の手と筆記の検査
 
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 2026-12-23。静止01の運動検査。CUT14〜16。手の運動源、較正、実測、画像を分けて記録する。[動作設計](design.md) ／ [審査用手順](still01.md) ／ [評価結果](../../assets/v4_retake_assets/scene04/hand02/result.json) ／ [接触点追跡](../../assets/v4_retake_assets/scene04/hand02/skin.json)。
 
 ## 原型と解法
@@ -14,7 +16,7 @@
 
 ## 両手首と指の範囲
 
-[左手首](../../assets/v4_retake_assets/scene04/hand02/wrist_L.png) ／ [右手首](../../assets/v4_retake_assets/scene04/hand02/wrist_R.png) ／ [左15節](../../assets/v4_retake_assets/scene04/hand02/pads_L.png) ／ [右15節](../../assets/v4_retake_assets/scene04/hand02/pads_R.png)。各骨3成分、時間、可動域余裕、速度、加速度は rates.npz と result.json の angles。1,786時刻に姿勢をベイク。F0〜494を1/8f、130〜205・265〜271・306〜314・374〜387を1/32fとして、合計6,401時刻で制約超過0。制限と最も近い右中指基節もF376.40625に0.71671°の余裕。実評価角と指令の最大差0.0000382°。
+左手首（V4試写 `Dear_Mars_review_v4/media/scene04/final01/qa/wrist_L.png`） ／ 右手首（V4試写 `Dear_Mars_review_v4/media/scene04/final01/qa/wrist_R.png`） ／ 左15節（V4試写 `Dear_Mars_review_v4/media/scene04/final01/qa/pads_L.png`） ／ 右15節（V4試写 `Dear_Mars_review_v4/media/scene04/final01/qa/pads_R.png`）。各骨3成分、時間、可動域余裕、速度、加速度は rates.npz と result.json の angles。1,786時刻に姿勢をベイク。F0〜494を1/8f、130〜205・265〜271・306〜314・374〜387を1/32fとして、合計6,401時刻で制約超過0。制限と最も近い右中指基節もF376.40625に0.71671°の余裕。実評価角と指令の最大差0.0000382°。
 
 | 実測 | 左 | 右 |
 |---|---:|---:|

@@ -1,6 +1,6 @@
 # Dear Mars v4 のローカル試写
 
-[試写室](../../assets/v4_retake_assets/Dear_Mars_review_v4.html) ／ [本編](../../assets/v4_retake_assets/Dear_Mars_720p30_mb_v4.mp4) ／ [添付用クレジット](../../assets/v4_retake_assets/Dear_Mars_credits_v4.txt) ／ [結合と検査](final01.md) ／ [重点資料](focus.md)
+[保存した試写室の取り出し方](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元) ／ [本編](../../assets/v4_retake_assets/Dear_Mars_720p30_mb_v4.mp4) ／ [添付用クレジット](../../assets/v4_retake_assets/Dear_Mars_credits_v4.txt) ／ [結合と検査](final01.md) ／ [重点資料](focus.md)
 
 ## 操作
 

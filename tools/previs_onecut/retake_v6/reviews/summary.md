@@ -1,28 +1,30 @@
 # 改善履歴の早見表
 
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 [全試行・適用したnanolizeと比較画像](README.md) ／ [担当](../design/team.md) ／ [実写資料](../design/README.md) ／ [音の再審査](IFX3.md)
 
 映像17テーマ、独立審査143回、比較2,326組。差し戻し126回を含む。同じ原画で別々の課題を調べた場合も各審査の比較に含めた。比較の組数は固有のコマ数とは異なる。合否は各テーマの最終審査を示す。
 
 | テーマ | 審査回数 | 差し戻し | 比較組数 | 最新 | 実画 |
 |---|---:|---:|---:|---|---|
-| I01 穂と接近振動 | 13 | 12 | 214 | [I01m PASS](I01m.md) | [左右比較](../../assets/v6_retake_assets/iterations/I01m/14.png) |
-| I02 毛皮・革・自然光 | 11 | 10 | 116 | [I02k PASS](I02k.md) | [左右比較](../../assets/v6_retake_assets/iterations/I02k/08.png) |
-| I03 握りと指腹 | 22 | 21 | 374 | [I03v PASS](I03v.md) | [左右比較](../../assets/v6_retake_assets/iterations/I03v/12.png) |
-| I04 投擲と振り抜き | 10 | 9 | 244 | [I04j PASS](I04j.md) | [左右比較](../../assets/v6_retake_assets/iterations/I04j/13.png) |
-| I05 机と小道具 | 12 | 11 | 54 | [I05l PASS](I05l.md) | [左右比較](../../assets/v6_retake_assets/iterations/I05l/04.png) |
-| I06 月光と緑のランプ | 11 | 10 | 84 | [I06k PASS](I06k.md) | [左右比較](../../assets/v6_retake_assets/iterations/I06k/04.png) |
-| I07 顎と作図 | 14 | 13 | 400 | [I07n PASS](I07n.md) | [左右比較](../../assets/v6_retake_assets/iterations/I07n/15.png) |
-| I08 打ち上げと噴煙 | 14 | 13 | 188 | [I08n PASS](I08n.md) | [左右比較](../../assets/v6_retake_assets/iterations/I08n/04.png) |
-| I09 粉体・布・着陸船 | 7 | 6 | 49 | [I09g PASS](I09g.md) | [左右比較](../../assets/v6_retake_assets/iterations/I09g/03.png) |
-| I10 全編の現像 | 1 | 0 | 84 | [I10 PASS](I10.md) | [左右比較](../../assets/v6_retake_assets/iterations/I10/43.png) |
-| I11 バイザーと船、火星 | 13 | 12 | 263 | [I11m PASS](I11m.md) | [左右比較](../../assets/v6_retake_assets/iterations/I11m/02.png) |
-| I12 空と月、雲の透過 | 8 | 7 | 204 | [I12h PASS](I12h.md) | [左右比較](../../assets/v6_retake_assets/iterations/I12h/20.png) |
-| I13 引きの毛艶と革、月への接続 | 1 | 0 | 16 | [I13 PASS](I13.md) | [左右比較](../../assets/v6_retake_assets/iterations/I13/09.png) |
-| I14 草原の青空の暗線 | 1 | 0 | 5 | [I14 PASS](I14.md) | [左右比較](../../assets/v6_retake_assets/iterations/I14/03.png) |
-| I15 草の移植と根の地上高 | 1 | 0 | 12 | [I15 PASS](I15.md) | [左右比較](../../assets/v6_retake_assets/iterations/I15/07.png) |
-| I16 靴底の実寸と月面の足跡 | 3 | 2 | 15 | [I16c PASS](I16c.md) | [左右比較](../../assets/v6_retake_assets/iterations/I16c/03.png) |
-| I17 機体図の全長表記 | 1 | 0 | 4 | [I17 PASS](I17.md) | [左右比較](../../assets/v6_retake_assets/iterations/I17/03.png) |
+| I01 穂と接近振動 | 13 | 12 | 214 | [I01m PASS](I01m.md) | 左右比較（V6試写 `iterations/I01m/14.png`） |
+| I02 毛皮・革・自然光 | 11 | 10 | 116 | [I02k PASS](I02k.md) | 左右比較（V6試写 `iterations/I02k/08.png`） |
+| I03 握りと指腹 | 22 | 21 | 374 | [I03v PASS](I03v.md) | 左右比較（V6試写 `iterations/I03v/12.png`） |
+| I04 投擲と振り抜き | 10 | 9 | 244 | [I04j PASS](I04j.md) | 左右比較（V6試写 `iterations/I04j/13.png`） |
+| I05 机と小道具 | 12 | 11 | 54 | [I05l PASS](I05l.md) | 左右比較（V6試写 `iterations/I05l/04.png`） |
+| I06 月光と緑のランプ | 11 | 10 | 84 | [I06k PASS](I06k.md) | 左右比較（V6試写 `iterations/I06k/04.png`） |
+| I07 顎と作図 | 14 | 13 | 400 | [I07n PASS](I07n.md) | 左右比較（V6試写 `iterations/I07n/15.png`） |
+| I08 打ち上げと噴煙 | 14 | 13 | 188 | [I08n PASS](I08n.md) | 左右比較（V6試写 `iterations/I08n/04.png`） |
+| I09 粉体・布・着陸船 | 7 | 6 | 49 | [I09g PASS](I09g.md) | 左右比較（V6試写 `iterations/I09g/03.png`） |
+| I10 全編の現像 | 1 | 0 | 84 | [I10 PASS](I10.md) | 左右比較（V6試写 `iterations/I10/43.png`） |
+| I11 バイザーと船、火星 | 13 | 12 | 263 | [I11m PASS](I11m.md) | 左右比較（V6試写 `iterations/I11m/02.png`） |
+| I12 空と月、雲の透過 | 8 | 7 | 204 | [I12h PASS](I12h.md) | 左右比較（V6試写 `iterations/I12c/20.png`） |
+| I13 引きの毛艶と革、月への接続 | 1 | 0 | 16 | [I13 PASS](I13.md) | 左右比較（V6試写 `iterations/I13/09.png`） |
+| I14 草原の青空の暗線 | 1 | 0 | 5 | [I14 PASS](I14.md) | 左右比較（V6試写 `iterations/I14/03.png`） |
+| I15 草の移植と根の地上高 | 1 | 0 | 12 | [I15 PASS](I15.md) | 左右比較（V6試写 `iterations/I15/07.png`） |
+| I16 靴底の実寸と月面の足跡 | 3 | 2 | 15 | [I16c PASS](I16c.md) | 左右比較（V6試写 `iterations/I16c/03.png`） |
+| I17 機体図の全長表記 | 1 | 0 | 4 | [I17 PASS](I17.md) | 左右比較（V6試写 `iterations/I17/03.png`） |
 
 ## I01　穂と接近振動
 

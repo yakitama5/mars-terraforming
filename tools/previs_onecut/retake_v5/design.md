@@ -1,6 +1,8 @@
 # Dear Mars 通し映像 v5　撮影設計と比較の基準
 
-2026-12-26。主題は「槍を投げ、設計図を引き、月に旗を立てた手が、火星へ船を送り出す」。[絵コンテ v5](../../../docs/opening-previs/storyboard-v5/README.md) の31画を、[v4本編](../assets/v4_retake_assets/master/02/Dear_Mars_720p30_mb_v4.mp4) に対する今回の指示で更新する。[前作の記録](../../../docs/opening-previs/TASKS.md) ／ [接続規約](../retake_v4/contract.md)。以下は原板を確認した時点での設計値。採用値・独立審査・監督の採否は別に記録する。
+[V4〜V6 の保管先と閲覧手順](../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
+2026-12-26。主題は「槍を投げ、設計図を引き、月に旗を立てた手が、火星へ船を送り出す」。[絵コンテ v5](../../../docs/opening-previs/storyboard-v5/README.md) の31画を、v4本編（V4 `Dear_Mars_720p30_mb_v4.mp4`） に対する今回の指示で更新する。[前作の記録](../../../docs/opening-previs/TASKS.md) ／ [接続規約](../retake_v4/contract.md)。以下は原板を確認した時点での設計値。採用値・独立審査・監督の採否は別に記録する。
 
 ## 先に調べた手法
 

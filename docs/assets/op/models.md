@@ -204,6 +204,13 @@
 | [p2_14_alsep_station.fbx](https://drive.google.com/file/d/1o-ipz73dKAxorttp9G9e_uC_s-phxX0g/view) | Drive | — |
 | [p2_15_laser_reflector.fbx](https://drive.google.com/file/d/1Hzm1u-1Z7_mdnRFW5hIRTICAOdYa5fOC/view) | Drive | — |
 
+### 航海と天体観測（2件）
+
+| ファイル | 保管先 | 加工後 |
+| --- | --- | --- |
+| [voyage_carrack_hull_8k.fbx](../../opening-previs/render-inputs.md#現行版からの編集と再撮影) | ZIP（復元手順） | — |
+| [voyage_occhiale_sleeve_8k.fbx](../../opening-previs/render-inputs.md#現行版からの編集と再撮影) | ZIP（復元手順） | — |
+
 ### 工房（30件）
 
 | ファイル | 保管先 | 加工後 |

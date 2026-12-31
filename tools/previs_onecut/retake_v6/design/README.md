@@ -1,8 +1,10 @@
 # Dear Mars OP v6　実写から決める動きと撮影の比較
 
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 2026-12-26。主題は、力を伝える手、線を引く手、月面に残す手応え。ここにある試案は制作時に検証する。実装の採用値、独立判定、監督の採否は各記録で確認する。[原典の適用と比較計画](nanolize.md) ／ [絵コンテ v5](../../../../docs/opening-previs/storyboard-v5/README.md) ／ [v5 設計](../../retake_v5/design.md)
 
-[効果音入り v5](../../assets/v5_retake_assets/master/Dear_Mars_720p30_mb_v5_sfx.mp4) を ffprobe で照合。1280×720、30fps、映像3,116枚、映像・音声とも103.866667秒。[幅240pxの観察用一覧](../../assets/v6_retake_assets/reference/v5.jpg) は左から右、上から下へ次の通し原画 G（1始まり、復号番号 G−1）。v6 の時計へは離手・接紙・初動・接砂のイベントで写す。
+効果音入り v5（V5 `Dear_Mars_720p30_mb_v5_sfx.mp4`） を ffprobe で照合。1280×720、30fps、映像3,116枚、映像・音声とも103.866667秒。[幅240pxの観察用一覧](../../assets/v6_retake_assets/reference/v5.jpg) は左から右、上から下へ次の通し原画 G（1始まり、復号番号 G−1）。v6 の時計へは離手・接紙・初動・接砂のイベントで写す。
 
 ~~~text
 811   895   901   957   993  1020

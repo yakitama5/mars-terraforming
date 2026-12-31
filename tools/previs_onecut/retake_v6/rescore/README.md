@@ -1,8 +1,10 @@
 # 監督再試写　115.2秒の効果音
 
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 [PCM](../../assets/v6_retake_assets/rescore/master.wav) ／ [試聴AAC](../../assets/v6_retake_assets/rescore/preview.m4a) ／ [キューと原音](cues.md) ／ [配置](audio_cues_v6.json) ／ [監査](../../assets/v6_retake_assets/rescore/audit.json)
 
-2026-12-29（日本時間）。[映像と合成した完成音声](../../assets/v6_retake_assets/master/Dear_Mars_720p30_mb_v6_sfx.mp4)。[D01の独立審査](../reviews/D01.md) と [E01の通し判定](../reviews/E01.md) は合格。旧120秒版の試聴結果と撮影素材は変更していない。音楽・外部生成なし。
+2026-12-29（日本時間）。映像と合成した完成音声（V6 `Dear_Mars_720p30_mb_v6_sfx.mp4`）。[D01の独立審査](../reviews/D01.md) と [E01の通し判定](../reviews/E01.md) は合格。旧120秒版の試聴結果と撮影素材は変更していない。音楽・外部生成なし。
 
 ## どこを聴くか
 

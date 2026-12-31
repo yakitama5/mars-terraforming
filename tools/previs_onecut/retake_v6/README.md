@@ -1,10 +1,12 @@
 # Dear Mars　v6 撮影・試写記録
 
+[V4〜V6 の保管先と閲覧手順](../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 [各版の制作手順](../README.md) ／ [V7 の監督試写](../retake_v7/README.md) ／ [作品の現在地](../../../docs/opening-previs/TASKS.md) ／ [v5](../retake_v5/README.md) ／ [実写と物理量の確認](design/README.md) ／ [nanolizeの採用箇所](design/nanolize.md) ／ [審査記録](reviews)
 
 ## v6 完成版　2026-12-29（日本時間）
 
-[音声入り](../assets/v6_retake_assets/master/Dear_Mars_720p30_mb_v6_sfx.mp4) ／ [無音マスター](../assets/v6_retake_assets/master/Dear_Mars_720p30_mb_v6.mp4) ／ [監督試写室](../assets/v6_retake_assets/master/index.html) ／ [別の場所で開くためのZIP](../assets/v6_retake_assets/master/Dear_Mars_v6_review.zip)
+音声入り（V6 `Dear_Mars_720p30_mb_v6_sfx.mp4`） ／ 無音マスター（V6試写 `Dear_Mars_720p30_mb_v6.mp4`） ／ [監督試写室の取り出し方](../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元) ／ 別の場所で開くためのZIP（V6 `Dear_Mars_v6_review.zip`）
 
 全7章、1280×720、30fps、中央露光0.5。音声はAAC、48kHzステレオ。独立審査は [A](reviews/A02.md) 10/10、[B](reviews/B02.md) 10/10、[C](reviews/C01.md) 11/11、[D](reviews/D01.md) 9/9、[E](reviews/E01.md) 5/5。[35項目の変更前後](reviews/highlights.md) から章ごとの3列比較と独立審査205回の記録へ進める。
 

@@ -1,8 +1,10 @@
 # Dear Mars v5　Gate D 02 の効果音
 
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 映像は30 fps、音声は48 kHz。章内 F と通し G はどちらも1始まり。音の先頭サンプルは `(G-1)*1600`。画面上の衝撃を単発音の立ち上がりに合わせるため、収録ファイル内の無音やスレートを先に切り出す。台帳には加工前の素材も残す。
 
-[効果音版MP4](../../assets/v5_retake_assets/master/Dear_Mars_720p30_mb_v5_sfx.mp4) ／ [176件の一覧・調達元](cues.md) ／ [イベントJSON](audio_cues_v5.json) ／ [非圧縮PCM](../../assets/v5_retake_assets/D/02/studio/master.wav)
+効果音版MP4（V5 `Dear_Mars_720p30_mb_v5_sfx.mp4`） ／ [176件の一覧・調達元](cues.md) ／ [イベントJSON](audio_cues_v5.json) ／ 非圧縮PCM（V5復元 `sound/master.wav`）
 
 原音25件中23件を使用。鳥声のある `shore` と `breath` は不使用。加工音146件中108件を使用し、38件は比較用にのみ保存。台帳の `source_cues` が原音を示す。採用した加工音はイベントJSONの `cue_id` で識別する。音楽、発話、独自合成音の使用なし。
 

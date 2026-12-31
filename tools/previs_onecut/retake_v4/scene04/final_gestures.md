@@ -1,5 +1,7 @@
 # Scene 4 本番01　両手と道具の重点報告
 
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 [本番の角度と接触](../../assets/v4_retake_assets/scene04/final01/qa/angles.json) ／ [持替え](../../assets/v4_retake_assets/scene04/final01/qa/hands.json) ／ [全6401時刻](../../assets/v4_retake_assets/scene04/hand02/complete.jsonl) ／ [支持面と手の設計](gestures.md) ／ [時刻と測定の照合処理](release04.py)
 
 ## 原板との照合
@@ -8,9 +10,9 @@
 
 ## 手首と各節
 
-手首の掌背屈は左−16.31〜20.02°、右−20.60〜10.83°。軸ねじれ左−0.57〜1.62°、右−1.72〜0.21°。左右偏位は左−11.30〜8.52°、右−9.58〜8.60°。前腕と掌の軸角は左0.82〜20.12°、右1.62〜22.82°。手首の制限までの最小余裕は左1.977°、右3.402°。 [左](../../assets/v4_retake_assets/scene04/final01/qa/wrist_L.png) ・ [右](../../assets/v4_retake_assets/scene04/final01/qa/wrist_R.png) に評価後の角度・軸・速度がある。
+手首の掌背屈は左−16.31〜20.02°、右−20.60〜10.83°。軸ねじれ左−0.57〜1.62°、右−1.72〜0.21°。左右偏位は左−11.30〜8.52°、右−9.58〜8.60°。前腕と掌の軸角は左0.82〜20.12°、右1.62〜22.82°。手首の制限までの最小余裕は左1.977°、右3.402°。 左（V4試写 `Dear_Mars_review_v4/media/scene04/final01/qa/wrist_L.png`） ・ 右（V4試写 `Dear_Mars_review_v4/media/scene04/final01/qa/wrist_R.png`） に評価後の角度・軸・速度がある。
 
-以下はローカルX軸の実測範囲。左と右で曲げる方向の符号が異なる。最後の列はその指の全節・全3軸の制限までの最小余裕。単位は度。 [左各節](../../assets/v4_retake_assets/scene04/final01/qa/pads_L.png) ・ [右各節](../../assets/v4_retake_assets/scene04/final01/qa/pads_R.png)
+以下はローカルX軸の実測範囲。左と右で曲げる方向の符号が異なる。最後の列はその指の全節・全3軸の制限までの最小余裕。単位は度。 左各節（V4試写 `Dear_Mars_review_v4/media/scene04/final01/qa/pads_L.png`） ・ 右各節（V4試写 `Dear_Mars_review_v4/media/scene04/final01/qa/pads_R.png`）
 
 |指|1|2|3|最小余裕|
 |---|---:|---:|---:|---:|
@@ -30,5 +32,5 @@
 [連続画の一覧](../../assets/v4_retake_assets/scene04/final01/qa/sheets/) は原画・復号の順。追跡は画面上の切り出しだけに適用し、同じカメラの固定窓も残した。下の動画は30fps。画像の中間生成なし。
 
 - [顎と休む手](../../assets/v4_retake_assets/scene04/final01/qa/expression.mp4) のF87〜130。右手の紙との最短距離は0.355〜0.361mm。鉛筆は机上にあり、親指と示指の間に柄が通っていない。左の指先は横から重なるが、指の隙間と顎に当たる輪郭が見える。F131以後に視線と頭が下がり、左がほどける。jaw、desk、eye、left、rightの各連続画を参照。
-- [支持交代](../../assets/v4_retake_assets/scene04/final01/qa/pencil.mp4) では右示指がF174.75、母指が177.21875で先に0.5mm以内に入る。F182から上げ、F196で示指・母指・中指の軸面への間隔が0.194・0.348・1.568mm。F196.78125で中指が0.5mm以内に入る。F196→197は母指末節Xが9.068→2.400°と速い。F196の右手首角加速度は338.08rad/s²、中央露光中の積分回転1.88°、母指末節の画面中心は次のコマで右1.07・上2.54px。柄の角度が連続して変わり、伸び・跳び・指の離脱は確認しなかった。F191〜381の左手と定規の間隔は0.386〜0.414mm。[速度](../../assets/v4_retake_assets/scene04/final01/qa/regrip.png)、[F193〜196](../../assets/v4_retake_assets/scene04/final01/qa/sheets/contact_0193-0196.png)、[F197〜200](../../assets/v4_retake_assets/scene04/final01/qa/sheets/contact_0197-0200.png) を参照。
+- [支持交代](../../assets/v4_retake_assets/scene04/final01/qa/pencil.mp4) では右示指がF174.75、母指が177.21875で先に0.5mm以内に入る。F182から上げ、F196で示指・母指・中指の軸面への間隔が0.194・0.348・1.568mm。F196.78125で中指が0.5mm以内に入る。F196→197は母指末節Xが9.068→2.400°と速い。F196の右手首角加速度は338.08rad/s²、中央露光中の積分回転1.88°、母指末節の画面中心は次のコマで右1.07・上2.54px。柄の角度が連続して変わり、伸び・跳び・指の離脱は確認しなかった。F191〜381の左手と定規の間隔は0.386〜0.414mm。[速度](../../assets/v4_retake_assets/scene04/final01/qa/regrip.png)、F193〜196（V4試写 `Dear_Mars_review_v4/media/scene04/final01/qa/sheets/contact_0193-0196.png`）、F197〜200（V4試写 `Dear_Mars_review_v4/media/scene04/final01/qa/sheets/contact_0197-0200.png`） を参照。
 - [作図と離紙](../../assets/v4_retake_assets/scene04/final01/qa/drawing.mp4)。F270〜307.5は158.204mm、横ずれ最大0.00324mm、定規の移動0。画面で左85.17・上67.00px、変位108.37px。F292から末端までは指で芯上の4.31〜24mm部分が隠れる。先端の2帯では各85頂点以上が見え、芯の中心を定規・指が遮らない。白い先端は小さく指の輪郭と近い。F307.5は測定時刻。映像の [F301〜310](../../assets/v4_retake_assets/scene04/final01/qa/sheets/graphite_0301-0310.png) と [F311〜316](../../assets/v4_retake_assets/scene04/final01/qa/sheets/graphite_0311-0316.png) で芯が紙から浮き、間が開く。F312.5に約65mm。右の退避、左の押し出しから真俯瞰は [退避](../../assets/v4_retake_assets/scene04/final01/qa/retreat.mp4) とleave、ruleの連続画を参照。

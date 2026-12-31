@@ -1,10 +1,12 @@
 # IFX2　草原を近づく足音の再試聴　2026-12-27
 
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 **差し戻し。** [前回](IFX.md)の弱点だった最初の3歩は、低域を抑えても追えるようになった。残る問題は3歩目と4歩目。27.633秒と28.567秒で短く空気が抜けるような「パフ」という音が続き、同じ擦れを再生した感じが残る。[この2歩の比較](../../assets/v6_retake_assets/reviews/IFX2/pair_115.wav)は27.4〜29.3秒を旧版、新版の順に等速で収録。1.9秒で切り替わる。
 
 ## 聴き比べ
 
-[本編 v5](../../assets/v5_retake_assets/master/Dear_Mars_720p30_mb_v5_sfx.mp4)、[旧版 monitor01](../../assets/v6_retake_assets/sound/trials/monitor01/preview.m4a)、[新版](../../assets/v6_retake_assets/sound/preview.m4a)を個別に復号。新版の SHA-256 は `a61c88410c798cfd899a630fd381e7920cefa27bbc638003ed37520a22e2cf17` で [monitor02](../../assets/v6_retake_assets/sound/trials/monitor02/preview.m4a) と一致。下表は25〜31秒、48 kHz、等速、音量補正なし。115 Hz 近似では左右を平均し、ffmpeg の2次ハイパスを2回通した。[制作側](../audio/README.md)の24〜32秒の比較も両条件で再生した。
+本編 v5（V5 `Dear_Mars_720p30_mb_v5_sfx.mp4`）、[旧版 monitor01](../../assets/v6_retake_assets/sound/trials/monitor01/preview.m4a)、[新版](../../assets/v6_retake_assets/sound/preview.m4a)を個別に復号。新版の SHA-256 は `a61c88410c798cfd899a630fd381e7920cefa27bbc638003ed37520a22e2cf17` で [monitor02](../../assets/v6_retake_assets/sound/trials/monitor02/preview.m4a) と一致。下表は25〜31秒、48 kHz、等速、音量補正なし。115 Hz 近似では左右を平均し、ffmpeg の2次ハイパスを2回通した。[制作側](../audio/README.md)の24〜32秒の比較も両条件で再生した。
 
 |版|全帯域・ステレオ|115 Hz 近似・モノラル|
 |---|---|---|

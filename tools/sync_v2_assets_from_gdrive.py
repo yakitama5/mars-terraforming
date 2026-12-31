@@ -24,6 +24,10 @@ def restore(dest: Path, record: dict, dry: bool) -> str:
         if dest.is_file() and file_digest(dest) == record["sha256"]:
             return "照合済み"
         raise ValueError("手元の内容が異なるため保持")
+    if record.get("storage") == "archive":
+        if dry:
+            return "未取得"
+        raise ValueError("現行版の04にある Dear_Mars_models.zip を current/kit.py で展開してください")
     if record.get("storage") not in {"drive", "drive_source"} or not record.get("drive_id"):
         raise ValueError("Drive の取得情報がないため、Git の配置先を確認してください")
     if dry:

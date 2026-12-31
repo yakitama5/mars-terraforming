@@ -34,6 +34,21 @@ class DocsTest(Fixture):
         with contextlib.redirect_stdout(io.StringIO()):
             return check_docs.check(self.root, tracked, local)
 
+    def test_private_model_archives(self):
+        entries = {Path(row["path"]).name: row for row in assets.parse_models_yaml() if "path" in row}
+        guide_rows = {Path(r["path"]).name: r for r in guide.entries()}
+        for name, size in catalog.OP_ARCHIVE.items():
+            row = entries[name]
+            self.assertEqual(row["storage"], "archive")
+            self.assertEqual(guide_rows[name]["archive"], guide.CURRENT_GUIDE)
+            self.assertEqual(sync.restore(self.root/name, row, True), "未取得")
+            with self.assertRaisesRegex(ValueError, "Dear_Mars_models"):
+                sync.restore(self.root/name, row, False)
+            self.assertEqual(int(row["bytes"]), size)
+            self.assertEqual(len(row["sha256"]), 64)
+            for key in ("drive_id", "drive_folder_id", "tripo_model_id", "tripo_task_id"):
+                self.assertFalse(row.get(key))
+
     def test_fragments_and_legacy_aliases(self):
         self.write("docs/README.md", "[章](a.md#次の-作業-1) [旧](a.md#旧版) [行](a.md#L1-L2)")
         self.write("docs/a.md", '## 次の 作業\n## 次の 作業\n<a name="旧版"></a>\n```\n[例](missing)\n```')

@@ -2,6 +2,16 @@
 
 [素材トップ](README.md) ／ [再利用ガイド](reuse.md) ／ [OP の進捗](../opening-previs/TASKS.md) ／ [次の確認](#次の確認)
 
+## 2026-12-31 OP 第3章の革張り望遠鏡
+
+- [x] [V9 改訂1の外筒](../opening-previs/render-inputs.md#改訂1の革張り望遠鏡)を Tripo Studio で制作。制作機の FBX 原本を照合した。Blender で8Kの色画像、4Kの法線・金属度・粗さ、光軸の開通を確認し、同じモデルを05の机と06の接眼部に使った。
+- [x] 本人用 Drive の「OP制作 / 現行版 / 04 モデルと共通素材」にFBXを保管。14,976,396 バイトを読み戻し、SHA-256・外筒名・親フォルダ・非共有を確認した。[OP台帳](op/models.md)は200モデル。制作機で[照合表](../opening-previs/tripo_blender.sha256)の109件が一致した。船体と外筒の両方を同じフォルダの `Dear_Mars_models.zip` に収録。公開台帳からは展開手順を案内する。
+
+## 2026-12-30 OP 第3章のカラック
+
+- [x] [航海と天体観測の02](../opening-previs/storyboard-v5/voyage/README.md#a案の撮影順と接続)で使う船体を Tripo Studio で制作。本人用 Drive から読み戻した FBX は 19,240,092 バイトで、配置先・取得 ID・非共有・SHA-256 を照合した。撮影用に加えた帆・綱・灯火・海面は別管理。[生成記録と撮影素材](../opening-previs/render-inputs.md#v9-航海と天体観測の素材)
+- [x] [OP 台帳](op/models.md)は199モデル。[照合表](../opening-previs/tripo_blender.sha256)の108件、制作表の再生成、Blender で船体の面と4種のテクスチャを確認した。ゲーム側の台帳、V7・V8 の納品物、前日の検索用 ZIP はその時点の記録として維持した。ゲーム向けの軽量化と配布条件の確認は対象外。
+
 ## 2026-12-29 用途別の台帳と検索用 ZIP
 
 - [x] [初回統合](https://github.com/yakitama5/mars-terraforming/pull/68)で V7 の制作履歴を残した。[PR #69](https://github.com/yakitama5/mars-terraforming/pull/69) で[ゲーム](game/models.yaml)と [OP](op/models.yaml) の2台帳に分けた。旧台帳と新しい2台帳で全321項目（モデル201件・画像120パス）の記録が一致し、OP 198モデル、ゲーム3モデルで配置先の重複なし。制作機でモデル・画像・付属資料512件を照合した。

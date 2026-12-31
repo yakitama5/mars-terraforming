@@ -18,10 +18,10 @@ from urllib.parse import urljoin, urlsplit
 
 if __package__:
     from .existing_assets import GAME_MODELS_YAML, MODELS_YAML, REPO_ROOT, parse_models_yaml
-    from .model_catalog import LABELS, MATERIALS, apollo_path, outputs_for
+    from .model_catalog import LABELS, MATERIALS, OP_ARCHIVE, apollo_path, outputs_for
 else:
     from existing_assets import GAME_MODELS_YAML, MODELS_YAML, REPO_ROOT, parse_models_yaml
-    from model_catalog import LABELS, MATERIALS, apollo_path, outputs_for
+    from model_catalog import LABELS, MATERIALS, OP_ARCHIVE, apollo_path, outputs_for
 
 OP = Path("docs/opening-previs")
 TRIPO = OP / "tripo-refs"
@@ -32,6 +32,8 @@ TOP = "Dear_Mars_assets"
 ROOTS = {"op": TOP, "game": "Dear_Mars_game_assets"}
 CATALOGS = {"op": MODELS_YAML, "game": GAME_MODELS_YAML}
 GITHUB = "https://github.com/yakitama5/mars-terraforming/blob/main/"
+CURRENT_GUIDE = ("https://github.com/yakitama5/mars-terraforming/blob/develop-op/"
+                 "docs/opening-previs/render-inputs.md#現行版からの編集と再撮影")
 ARCHIVE_GUIDE = GITHUB + "docs/opening-previs/render-inputs.md#動画とモデルの保管先"
 CATEGORIES = {
     "storyboard_v5": "絵コンテ v5", "forma": "Forma 原設計", "cosmos": "星空",
@@ -109,8 +111,9 @@ def index_rows(scope, records):
                       "sha": item["sha256"], "drive": drive, "preview": "", "source": source,
                       "asset_id": item.get("asset_id", ""), "role": item.get("role", ""), "links": {}}
         if storage == "archive":
-            rows[path]["archive"] = ARCHIVE_GUIDE
-            rows[path]["label"] += " / 旧ZIP（要復元）"
+            current = filename in OP_ARCHIVE
+            rows[path]["archive"] = CURRENT_GUIDE if current else ARCHIVE_GUIDE
+            rows[path]["label"] += " / 現行版のモデル書庫" if current else " / 旧ZIP（要復元）"
 
     def bind(image, model, reuse=False):
         picture, target = rows[image], rows[model]

@@ -2,7 +2,7 @@
 
 [各版の制作手順](../README.md) ／ [設計時の担当と方針](design/README.md) ／ [指摘と検査](review/README.md) ／ [監督の指示](../../../docs/opening-previs/decisions.md#通し映像-v7-の制作指示) ／ [制作進捗](../../../docs/opening-previs/TASKS.md)
 
-監督試写の採用版は **RunA**。[制作機の試写室](../assets/v7_retake_assets/master/index.html) ／ [別の環境での試写と復元](../../../docs/opening-previs/render-inputs.md#v7-試写版の復元) ／ [再撮影の前提](#撮影と現像)
+監督試写の採用版は **RunA**。[本人用 Drive からの試写と復元](../../../docs/opening-previs/render-inputs.md#v7-試写版の復元) ／ [再撮影の前提](#撮影と現像)
 
 比較元は [V6 監督修正版](../retake_v6/director/README.md)。115.200秒から256コマを詰め、30 fps、1280 × 720、全3,200コマ、106.667秒に編集した。通し番号 G と章内番号 F は1始まり。上映時刻は (G − 1) ÷ 30 秒。音は 48 kHz ステレオ。ここでの時刻は分・秒・コマの順。
 
@@ -96,6 +96,6 @@ bash retake_v6/py.sh retake_v7/room/recovery.py "$take"
 bash retake_v6/py.sh retake_v7/room/recovery.py "$take" --originals
 ```
 
-改訂5点の[比較シート](../assets/v7_retake_assets/master/Dear_Mars_v7_changes.jpg)は、両方の上映ファイルから取り出した13枚と実際の無線音声の波形を使う。試写室の「修正箇所」では14箇所・24組の静止画を見比べられる。左手は顎を支える、離す、下ろすの3つの姿勢。氷片は同じ上映時刻に加えて、V6を45コマ戻した同じ画角を選べる。画像横の両版の時刻を押すと個別に開く。「本編のこのコマへ」で、選択中の瞬間に移って停止する。左右比較は各版の時刻と通し番号を並べ、操作と音をV7に合わせる。V6の点火までの75コマは120コマに延ばし、離床後のG2236〜2536の301コマを省いて月面の冒頭を合わせた。V6を単独で再生すると元の音と尺に戻る。
+試写 ZIP の改訂5点の比較シート `Dear_Mars_v7_changes.jpg` は、両方の上映ファイルから取り出した13枚と実際の無線音声の波形を使う。試写室の「修正箇所」では14箇所・24組の静止画を見比べられる。左手は顎を支える、離す、下ろすの3つの姿勢。氷片は同じ上映時刻に加えて、V6を45コマ戻した同じ画角を選べる。画像横の両版の時刻を押すと個別に開く。「本編のこのコマへ」で、選択中の瞬間に移って停止する。左右比較は各版の時刻と通し番号を並べ、操作と音をV7に合わせる。V6の点火までの75コマは120コマに延ばし、離床後のG2236〜2536の301コマを省いて月面の冒頭を合わせた。V6を単独で再生すると元の音と尺に戻る。
 
 [試写室の操作検査](room/check.cjs) と [WebKit 検査](room/webkit.js) は画面の操作、再生位置、比較、音声、参照先を扱う。採用した版だけを `room/package.py` の `--release` で `assets/v7_retake_assets/master` に配置する。公開用のコードと個人用の原画を分け、確定版について `bash retake_v6/py.sh retake_v7/room/archive.py "$take"` で Drive 用の案内と SHA-256 一覧を作成する。映像、音声、ZIP、ローカルのアップロード一覧には公開設定を付けない。[復元](room/restore.py) では上映用動画、連番原画、音声と付属資料の版を照合する。復元に必要な素材は [入力と保管先](../../../docs/opening-previs/render-inputs.md) を参照。

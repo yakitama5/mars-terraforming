@@ -1,5 +1,7 @@
 CUT plume07: PASS | 旋回中に水の奥で火花が走り、暗い噴口から橙の筋が下りて白い芯に合流する。塔を抜けた後も機体と噴流が一緒に煙へ入る。
 
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 I27f 独立動作審査。主題は点火から塔頂を越えるまでの連続した上昇。[音入り完成合成](../../assets/v6_retake_assets/director/plume07/after_480p30_sfx.mp4) の全583コマを幅240pxの連番で追い、要所を1280×720の原寸で比較した。G は通しの上映番号、F は物理コマ。F195〜740 は G1984〜2529、PNG ファイル番号は F＋1933。座標は左上原点。比較は各組左が同時刻の合成前、右が完成合成。
 
 ## 着火と離床
@@ -9,7 +11,7 @@ I27f 独立動作審査。主題は点火から塔頂を越えるまでの連続
 
 ## 噴流と金属
 
-- [噴口の原寸](../../assets/v6_retake_assets/reviews/plume07/heat.png)。F481 の手前の噴口下 x533〜574 で y330〜345、383〜399、554〜594 の平均 RGB は (108,63,33) → (226,150,84) → (240,221,181)。暗い層から不揃いな橙の筋が伸びる。ベルの縁や機体下面の継ぎ目に細い反射がある。[塔](../../assets/v6_retake_assets/reviews/plume07/tower.png) では噴流側の斜材が暖かく、奥側は暗い。[左の煙](../../assets/v6_retake_assets/reviews/plume07/left.png) は塔の前と後ろで別々に巻き、[右の煙塊](../../assets/v6_retake_assets/director/plume07/after/2414.png) は厚い灰色の内部と逆光の白い縁が分かれる。
+- [噴口の原寸](../../assets/v6_retake_assets/reviews/plume07/heat.png)。F481 の手前の噴口下 x533〜574 で y330〜345、383〜399、554〜594 の平均 RGB は (108,63,33) → (226,150,84) → (240,221,181)。暗い層から不揃いな橙の筋が伸びる。ベルの縁や機体下面の継ぎ目に細い反射がある。[塔](../../assets/v6_retake_assets/reviews/plume07/tower.png) では噴流側の斜材が暖かく、奥側は暗い。[左の煙](../../assets/v6_retake_assets/reviews/plume07/left.png) は塔の前と後ろで別々に巻き、右の煙塊（V6原画 `plates/2270.png`） は厚い灰色の内部と逆光の白い縁が分かれる。
 - [上昇中の明るさ](../../assets/v6_retake_assets/reviews/plume07/shift.png)。F602→614→626 で裾 x553〜697、y520〜680 の平均灰度は原板214→195→163、合成後244→237→215。最も白く見える F602 でも RGB 全成分が248以上の割合は1.68%。裾が橙に戻る間も筋が続く。[追跡](../../assets/v6_retake_assets/reviews/plume07/motion.py) は灰度から幅σ8pxのぼかしを引き、前コマの x541〜683、y483〜618 と最も相関が高い位置を次コマで探した。[F445→701 の256区間](../../assets/v6_retake_assets/reviews/plume07/shift.csv) 全てで模様が下に2〜8px動く。中央値5px、相関中央値0.861。画面上の模様の移動で、ガスの速度を示す値ではない。
 
 ## 遮蔽と確認範囲

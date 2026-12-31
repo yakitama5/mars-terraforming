@@ -5,7 +5,7 @@
 | 分野 | 仕様・採用判断 | 現在地 |
 | --- | --- | --- |
 | [ゲーム開発](game/README.md) | [企画](game/game-design.md) ／ [決定と保留](game/decisions.md) ／ [起動と検証](game/development.md) | [ターン制 M1 と旧体験版](game/TASKS.md) |
-| [OP 制作](opening-previs/README.md) | [演出の決定](opening-previs/decisions.md) ／ [絵コンテ v5](opening-previs/storyboard-v5/README.md) ／ [V8 の7章と上映時刻](opening-previs/scenes/README.md) | [監督試写と次の検品](opening-previs/TASKS.md) |
+| [OP 制作](opening-previs/README.md) | [演出の決定](opening-previs/decisions.md) ／ [全体の絵コンテ v5](opening-previs/storyboard-v5/README.md) ／ [第3章の新コンテ・パターン13](opening-previs/storyboard-pattern13/README.md) ／ [V9 の7章と上映時刻](opening-previs/scenes/README.md) | [現行試写の修正と再撮影](opening-previs/TASKS.md) ／ [試写・案内の照合値](opening-previs/render-outputs-current.sha256) |
 | [制作素材](assets/README.md) | [再利用ガイド](assets/reuse.md) ／ [モデル一覧](assets/models.md) ／ [ゲーム](assets/game/models.yaml)・[OP](assets/op/models.yaml)の各台帳 ／ [Tripo の参照画像](opening-previs/tripo-refs/README.md) | [保管と復元の確認](assets/TASKS.md) |
 
 ## 比較と履歴

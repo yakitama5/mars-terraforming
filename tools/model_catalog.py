@@ -12,8 +12,10 @@ from collections import defaultdict
 from pathlib import Path
 
 if __package__:
+    from .gdrive_inventory import OP_ARCHIVE
     from .existing_assets import GAME_MODELS_YAML, INVENTORY_JSON, MODELS_YAML, gallery_sources, parse_models_yaml
 else:
+    from gdrive_inventory import OP_ARCHIVE
     from existing_assets import GAME_MODELS_YAML, INVENTORY_JSON, MODELS_YAML, gallery_sources, parse_models_yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,7 +27,7 @@ LABELS = {
     "buildings": "建築・施設", "vehicles": "車両", "props": "小物",
     "cockpit": "船内", "environments": "地形・植生", "launch": "発射場",
     "prehistoric": "狩猟・古代", "spacecraft": "宇宙機・ロケット",
-    "workshop": "工房", "celestial_bodies": "天体", "other": "その他", "models": "モデル",
+    "workshop": "工房", "voyage": "航海と天体観測", "celestial_bodies": "天体", "other": "その他", "models": "モデル",
 }
 TRIPO = Path("tools/previs_onecut/assets/tripo_blender")
 TRIPO_V2_STATE = ROOT / "tools/previs_onecut/assets/manifests/tripo_state.json"
@@ -51,6 +53,8 @@ REFERENCES = DOCS / "tripo-refs/references.tsv"
 
 def group(path):
     name = path.stem
+    if path.parent == TRIPO and name.startswith("voyage_"):
+        return "opening", "voyage"
     if "tripo_v2" in path.parts:
         subdir = "/".join(path.parts[path.parts.index("tripo_v2") + 1:-1])
         if subdir == "apollo/launch_v2":
@@ -328,7 +332,11 @@ def op_models(git_files, drive_ids):
         elif path not in hashes:
             record["storage"] = "archive"
         if path in hashes:
-            if path.parent in DRIVE_FOLDERS:
+            if path.parent == TRIPO and path.name in OP_ARCHIVE:
+                if path in tracked or ((ROOT / path).exists() and (ROOT / path).stat().st_size != OP_ARCHIVE[path.name]):
+                    raise ValueError(f"本人用のモデル書庫の内容を確認してください: {path}")
+                record.update(storage="archive", bytes=OP_ARCHIVE[path.name])
+            elif path.parent in DRIVE_FOLDERS:
                 record["drive_folder_id"] = DRIVE_FOLDERS[path.parent]
                 record["drive_id"] = drive_ids.get(path.name)
                 if path.name in converted:
@@ -478,7 +486,8 @@ def render(scope, groups, images, pending=()):
             if record["storage"] == "git":
                 url = f"../../../{path}"
             elif record["storage"] == "archive":
-                url = "../../opening-previs/render-inputs.md#動画とモデルの保管先"
+                anchor = "現行版からの編集と再撮影" if path.name in OP_ARCHIVE else "動画とモデルの保管先"
+                url = f"../../opening-previs/render-inputs.md#{anchor}"
             elif record["drive_id"]:
                 url = f"https://drive.google.com/file/d/{record['drive_id']}/view"
             else:

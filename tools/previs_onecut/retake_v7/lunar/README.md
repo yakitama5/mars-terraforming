@@ -20,7 +20,7 @@
 
 ## 採用版の検査結果
 
-[採用版の原画試写](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat02_Slide01_Traverse01/qc/lunar.mp4) ／ [統合検査票](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat02_Slide01_Traverse01/qc/qc.json) ／ [RunA の音声付き抜粋](../../assets/v7_retake_assets/master/clips/Dear_Mars_v7_Moon.mp4)
+[採用版の原画試写](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat02_Slide01_Traverse01/qc/lunar.mp4) ／ [統合検査票](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat02_Slide01_Traverse01/qc/qc.json) ／ [試写 ZIP](../../../../docs/opening-previs/render-inputs.md#v7-試写版の復元) 内の音声付き抜粋 `clips/Dear_Mars_v7_Moon.mp4`
 
 - 12秒の原画試写は全360枚が異なり、PTSの誤差は0。原画から復号後までのRGB平均絶対差の最大は2.08階調。[接続画像](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat02_Slide01_Traverse01/qc/joins.jpg) と[復号結果](../../assets/v7_retake_assets/lunar/scene06/Review_Retreat02_Slide01_Traverse01/qc/preview.json)
 - 露光の変更後も竿の先端はF90に入り、F94で接地、F114で人影が入る。最大速度3.359 m/s。金の刺繍の面積変動は95パーセンタイル0.966%、最大4.462%。F360の余白は8.73 pxで、次の章へ続く寄りの中で旗が右端へ抜ける。第7章との原画のRGB平均絶対差は前10.68、境界10.80、後10.88階調だった。
@@ -183,7 +183,7 @@ bash retake_v6/py.sh -B retake_v7/lunar/traverse_check.py Traverse01
 
 幅240 pxで試写すると、旗が刺さった直後の砂が背景と同化した。[Retreat02 の露光曲線](pulse.py)は、F97〜110の14コマに限ってシャッターが開いている時間の中央に感度を寄せた。露光の両端、カメラ、ポールの圧入、月面重力での飛翔はそのまま。F99〜102が最も短く、感度の分布の標準偏差を矩形シャッターに換算すると約66.8度相当。F111で通常の180度の均一な感度に戻る。
 
-[対照撮影](pulse_reference.py)と[飛砂の比較](pulse_audit.py)では、F98、100、102、105、108の5枚で、均一な感度と中央に寄せた感度のそれぞれについて、砂粒だけを隠した原画も撮った。幅240 pxに縮めて輝度差が12階調を超えた面積は平均2,269から2,707画素へ増加。F100に空中にある粒はどちらも22,980個。陰影やノイズ除去による差も含むため、面積から粒数を求めることはできない。[比較表](../../assets/v7_retake_assets/lunar/scene06/Retreat02/qc/sensitivity.png)の右端だけは確認用に差を3倍にした。
+[対照撮影](pulse_reference.py)と[飛砂の比較](pulse_audit.py)では、F98、100、102、105、108の5枚で、均一な感度と中央に寄せた感度のそれぞれについて、砂粒だけを隠した原画も撮った。幅240 pxに縮めて輝度差が12階調を超えた面積は平均2,269から2,707画素へ増加。F100に空中にある粒はどちらも22,980個。陰影やノイズ除去による差も含むため、面積から粒数を求めることはできない。[復元 ZIP](../../../../docs/opening-previs/render-inputs.md#v7-試写版の復元) にある比較表 `review/Sensitivity.png` の右端だけは確認用に差を3倍にした。
 
 [比較検査](pulse_audit.py)は `Retreat01/frames/` の5枚を参照する。比較用の撮影名は `RetreatControl01`。変更した露光の試料を検査後、`changed` で F97〜178 を揃える。
 

@@ -1,8 +1,10 @@
 # 第2章　草原の原板切替　grass03
 
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 2026-12-27、Gate B 前の独立検査。**合格**。草原から手前の穂へ寄る途中、G730→731（F370→371）の反射と空の粒度がつながる。[前回](grass02.md)の G735〜738 で下辺を上がっていた横線と穂への細線の巻き込みは消えた。480pの指定区間に限った判定。
 
-[変更前 G731](../../assets/v6_retake_assets/B/01/grass03/before/0731.png) ／ [前回 G731](../../assets/v6_retake_assets/B/01/grass02/after/0731.png) ／ [今回 G731](../../assets/v6_retake_assets/B/01/grass03/after/0731.png) ／ [G736 変更前後](../../assets/v6_retake_assets/B/01/grass03/pairs/0376.png) ／ [G738 変更前後](../../assets/v6_retake_assets/B/01/grass03/pairs/0378.png) ／ [等速比較](../../assets/v6_retake_assets/reviews/grass03/triple.mp4) ／ [幅240pxの全24組](../../assets/v6_retake_assets/reviews/grass03/overview.png)
+[変更前 G731](../../assets/v6_retake_assets/B/01/grass03/before/0731.png) ／ [前回 G731](../../assets/v6_retake_assets/B/01/grass02/after/0731.png) ／ [今回 G731](../../assets/v6_retake_assets/B/01/grass03/after/0731.png) ／ G736 変更前後（V6試写 `B/01/grass03/pairs/0376.png`） ／ G738 変更前後（V6試写 `B/01/grass03/pairs/0378.png`） ／ [等速比較](../../assets/v6_retake_assets/reviews/grass03/triple.mp4) ／ [幅240pxの全24組](../../assets/v6_retake_assets/reviews/grass03/overview.png)
 
 ## 原寸と細部
 

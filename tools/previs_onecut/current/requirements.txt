@@ -1,0 +1,4 @@
+# 撮影・現像の実測環境　macOS arm64、CPython 3.14.10
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+pillow==13.0.0

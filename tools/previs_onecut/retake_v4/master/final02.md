@@ -1,6 +1,8 @@
 # Dear Mars v4　閲覧02
 
-[本編](../../assets/v4_retake_assets/master/02/Dear_Mars_720p30_mb_v4.mp4) ／ [試写室](../../assets/v4_retake_assets/master/02/Dear_Mars_review_v4.html) ／ [クレジット](../../assets/v4_retake_assets/master/02/Dear_Mars_credits_v4.txt) ／ [ローカル試写用ZIP](../../assets/v4_retake_assets/Dear_Mars_review_v4.zip) ／ [全検査の索引](../../assets/v4_retake_assets/master/screening02/proof.json)
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
+本編（V4 `Dear_Mars_720p30_mb_v4.mp4`） ／ 試写室（V4試写 `Dear_Mars_review_v4/Dear_Mars_review_v4.html`） ／ [クレジット](../../assets/v4_retake_assets/master/02/Dear_Mars_credits_v4.txt) ／ ローカル試写用ZIP（V4 `Dear_Mars_v4_review.zip`） ／ [全検査の索引](../../assets/v4_retake_assets/master/screening02/proof.json)
 
 映像のみ、1280×720、30fps、3,235コマ、107.833333秒。ZIPを展開し、Dear_Mars_review_v4 フォルダ内でHTMLを開く。media フォルダは同じ場所に保つ。通信は不要。可逆境界動画に非対応の環境でも、本編から同じ30コマを再生できる。全編と7章、重点3区間、6境界、31カットの[操作方法](screening01.md)は直結版と同じ。配布・アップロードは未実施。
 

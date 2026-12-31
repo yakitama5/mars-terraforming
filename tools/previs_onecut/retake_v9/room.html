@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>Dear Mars　航海と天体観測 ｜ V9 改訂1 監督試写室</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--ink:#f3ecde;--gold:#e2bd7b;--muted:#adb8c0;--line:#28333e;--sky:#0a1017;--sea:#111c27;--blue:#a4d8ec}
+body{margin:0;background:var(--sky);color:var(--ink);font:15px/1.55 'Hiragino Sans','Yu Gothic',sans-serif}
+main{max-width:1660px;margin:auto;padding:0 clamp(14px,3.8vw,64px) 32px}header,nav,.info,.buttons,footer,.row{display:flex;align-items:center;gap:10px}
+header,footer,.info,.row{justify-content:space-between}header{height:78px;border-bottom:1px solid var(--line);margin-bottom:22px}
+h1{font:italic 32px/1.05 Georgia,serif;margin:0;display:flex;gap:14px;align-items:center}h1 svg{height:33px;width:33px}
+header b,.tag,small,.num,time,output,footer span{font:12px/1.45 'SFMono-Regular',Menlo,monospace;letter-spacing:.045em}
+header b,.tag,.num{color:var(--gold)}header b{padding:2px 8px;border:1px solid #936d43;border-radius:2px}
+nav a,a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}nav{gap:24px;font-size:13px}
+h2,h3,p{margin:0}h2{font:500 clamp(17px,1.72vw,24px)/1.5 'Hiragino Mincho ProN','Yu Mincho',serif;letter-spacing:.09em}
+h3{font-size:14px;font-weight:500}p,small,footer,time{color:var(--muted)}
+button,a,select,input{touch-action:manipulation}button,select,input{font:inherit;color:inherit;border:1px solid transparent;background:transparent;cursor:pointer}
+button,select{border-radius:4px;padding:7px 12px}button:hover,select:hover{background:#243747;color:white}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+button[aria-pressed=true],button[aria-current=true]{color:var(--gold);background:#352d21;border-color:#7d6340}
+button:disabled{opacity:.36;pointer-events:none}#modes{display:flex;gap:3px;font-size:13px}
+section.cinema{display:grid;grid-template-columns:minmax(0,1fr) clamp(284px,24vw,352px);gap:clamp(18px,2.2vw,35px);align-items:start}
+.info{margin-bottom:13px;flex-wrap:wrap}.screen{position:relative;display:grid;background:#000;aspect-ratio:16/9;overflow:hidden}
+video{width:100%;height:100%;display:block;object-fit:contain;grid-area:1/1;cursor:pointer;min-height:0}
+#start{grid-area:1/1;place-self:center;width:72px;height:72px;background:#060b13b8;border:1px solid #fff9;border-radius:50%;backdrop-filter:blur(6px);z-index:1;padding:20px 16px 20px 21px}
+#start:hover{background:#3a2b1ebf}svg{display:block;width:20px;height:20px;fill:currentColor}#start svg{width:100%;height:100%}
+#err{position:absolute;inset:auto 12px 12px;padding:10px;color:#ffead5;background:#451e15}
+#strip{height:46px;margin:7px 0;position:relative}#strip>*{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#strip input{appearance:none;cursor:ew-resize;background:transparent}#strip input::-webkit-slider-thumb{appearance:none;width:3px;height:43px;background:var(--ink)}
+#strip input::-moz-range-thumb{width:3px;height:43px;background:var(--ink);border:0}#strip canvas{pointer-events:none}
+.buttons{gap:4px;font-size:14px;flex-wrap:wrap}.buttons button,.buttons select{padding:8px 10px;font-size:13px;min-height:36px}
+#clock{font-size:16px;color:var(--blue);margin:0 7px}.right{margin-left:auto;display:flex;gap:4px}
+#go{display:flex;align-items:center;gap:5px;font-size:13px}#frame{font:14px Menlo,monospace;width:64px;padding:6px;background:var(--sea);color:var(--ink);cursor:text}
+#rail{display:grid;gap:5px}.shot{display:grid;grid-template-columns:28% minmax(0,1fr);gap:12px;border-radius:4px;align-items:center;text-align:left;border-color:var(--line);padding:5px;background:#101923}
+.shot img{width:100%;aspect-ratio:16/9;object-fit:cover}.shot time{display:block;font-size:11px;letter-spacing:.08em;margin-bottom:2px}
+.shot strong{display:block;font-size:clamp(11px,1.02vw,15px);font-weight:500;line-height:1.4}.shot .num{font-size:11px;margin-right:8px}
+aside .row{min-height:36px;margin-bottom:12px}.guide{display:flex;flex-wrap:wrap;gap:15px;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+#where{color:var(--gold);font-size:13px}#context{font-size:12px}#chapters{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0}
+#chapters button{padding:4px 6px;font-size:12px;color:var(--muted)}#chapters button[aria-current=true]{color:var(--gold)}
+#checks{border-top:1px solid var(--line);margin-top:26px;padding:24px 0}.events{margin-top:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.events button{border-left:2px solid #344657;border-radius:0;text-align:left;font-size:13px;line-height:1.8;padding:8px 11px;background:#0e1822}
+.events button:hover{background:#223444}.events time{display:block;color:var(--blue)}.events small{margin-left:10px;font-size:11px}
+#checks p,footer{font-size:12px}footer{border-top:1px solid var(--line);padding:22px 0;flex-wrap:wrap}.keys{line-height:2}
+@media(max-width:1070px){section.cinema{grid-template-columns:1fr}#rail,.events{grid-template-columns:repeat(2,minmax(0,1fr))}.shot strong{font-size:14px}.shot img{max-width:128px}}
+@media(max-width:650px){header{height:63px;margin-bottom:16px}h1{font-size:25px;gap:9px}h1 svg{width:26px;height:26px}nav{gap:12px;font-size:12px}nav a:first-child{display:none}
+.info{gap:8px}.info h2{width:100%}#modes button{padding:5px 9px}#strip{height:36px}#strip input::-webkit-slider-thumb{height:35px}
+#clock{font-size:14px;margin:0 3px}.buttons{gap:1px}.buttons button,.buttons select{padding:8px}.right{width:100%;justify-content:flex-end;border-top:1px solid var(--line);margin-top:6px;padding-top:4px}
+.guide{margin-top:8px;gap:4px;padding-top:10px}#rail{gap:7px}.shot{display:flex;gap:6px;align-items:flex-start;flex-direction:column;padding:8px}
+.shot img{max-width:none}.shot strong{font-size:12px}.shot time,.shot .num{font-size:10px}.events button{padding:7px;font-size:12px}
+.events time,.events small{font-size:10px;letter-spacing:0}.events small{margin-left:6px}#checks .row{align-items:start;flex-direction:column}.keys{display:none}}
+@media(max-width:380px){
+  h1{font-size:21px;gap:5px}nav{gap:7px}nav a{font-size:11px}
+  #modes button{padding:6px}#frame{width:54px}.buttons button{padding:7px}#clock{font-size:13px}
+  .guide span{font-size:11px}.events button{font-size:11px}.events small{margin-left:2px}
+  footer{font-size:11px}.shot{padding:6px}.shot strong{font-size:11px}
+}
+</style>
+<main>
+<svg hidden style="display:none" aria-hidden="true"><symbol id="triangle" viewBox="0 0 24 24"><path d="M5 2L22 12 5 22Z"/></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><path d="M5 3H10V21H5ZM14 3H19V21H14Z"/></symbol></svg>
+<header><h1><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="#e2bd7b"/><path fill="#e2bd7b" d="M22 6a14 14 0 0 0 0 28 15 15 0 0 1 0-28Z"/><ellipse cx="20" cy="20" rx="21" ry="5" transform="rotate(-29 20 20)" fill="none" stroke="#e2bd7b"/><circle cx="30" cy="10" r="2" fill="#e2bd7b"/></svg>Dear Mars <b>V9 R1</b></h1>
+<nav><a href="#shots">追加の8カット</a><a href="#checks">試写の目印</a><a href="credits.txt">音の出典</a></nav></header>
+<section class="cinema" aria-label="試写">
+<div id="show">
+<div class="info"><h2>航海と天体観測</h2><div id="modes" role="group" aria-label="上映する版"></div></div>
+<div class="screen">
+<video playsinline preload="metadata" controls id="movie" src="__FILE__" poster="__POSTER__">MP4を直接開いてください。</video>
+<button id="start" aria-label="上映を始める"><svg><use href="#triangle"/></svg></button>
+<p id="err" role="alert" hidden>動画が読み込めません。ZIPを展開して、MP4をこのHTMLと同じ場所に置いてください。</p>
+</div>
+<div id="strip"><canvas aria-hidden="true"></canvas><input id="seek" aria-label="再生位置" type="range" min="1" max="4504" step="1" value="1"></div>
+<div class="buttons">
+<button id="toggle" title="再生と一時停止（K）" aria-label="再生"><svg><use id="icon" href="#triangle"/></svg></button>
+<button id="prev" title="1コマ戻る" aria-label="1コマ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2v14H3zM20 5L7 12l13 7z"/></svg></button><button id="next" title="1コマ送る" aria-label="1コマ送る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5h2v14h-2zM4 5l13 7-13 7z"/></svg></button>
+<output id="clock">00:00:00</output>
+<form id="go"><label for="frame">G </label><input id="frame" aria-label="通しコマ番号" type="text" inputmode="numeric" value="1" maxlength="4" pattern="[0-9]{1,4}" required></form>
+<div class="right">
+<select id="rate" aria-label="再生速度"><option>0.25</option><option>0.5</option><option selected value="1">1×</option><option>1.5</option><option>2</option></select>
+<button id="sound" aria-pressed="false">消音</button><button id="expand">全画面</button><button id="home">先頭へ</button>
+</div></div>
+<div class="guide"><span id="where"></span><span id="context"></span></div>
+<div id="chapters" aria-label="7章"></div>
+</div>
+<aside id="shots"><div class="row"><h3>追加の8カット</h3><span class="tag">A　/　00:44:00</span></div><div id="rail"></div></aside>
+</section>
+<section id="checks"><div class="row"><h2>試写の目印</h2><p>押すと該当コマで停止します。時刻は本編の分・秒・コマです。</p></div>
+<div class="events" id="events"></div></section>
+<footer><div><span>1280 × 720　/　30 fps　/　02:30:04</span><p>金色が追加の44秒です。波形は本編の音量です。</p></div>
+<div class="keys">K　再生と一時停止　　← →　1コマ　　Shift ＋ ← →　1秒</div>
+<a id="direct" href="__FILE__">動画を直接開く ↗</a></footer>
+</main>
+<script>
+const film=__DATA__;
+</script><script>__SCRIPT__</script>
+</html>

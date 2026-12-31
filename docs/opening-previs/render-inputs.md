@@ -2,20 +2,84 @@
 
 [OP 資料トップ](README.md) ／ [制作素材の保管先](../assets/README.md) ／ [章別の再利用ガイド](../assets/reuse.md)
 
-現行の試写版は [V8 の7章](scenes/README.md)。[絵コンテ v5](storyboard-v5/README.md)、制作コード、[OP 用モデル一覧](../assets/op/models.md)、軽量なモデルと動作、テクスチャ、雲の VDB、検品記録を Git に残す。原画・録音・大容量モデルは[本人用 Drive の保管先](../assets/README.md)から必要な分を取得する。
+現行の試写版は [V9 改訂1の7章](scenes/README.md)。[絵コンテ v5](storyboard-v5/README.md)、次の改稿用の[パターン13](storyboard-pattern13/README.md)、制作コード、[OP 用モデル一覧](../assets/op/models.md)、軽量なモデルと動作、テクスチャ、雲の VDB、検品記録を Git に残す。改訂1の原画と撮影素材は下の「現行版」から取得する。[初回試写の復元](#v9-試写版の復元)と[以前の素材の保管先](../assets/README.md)は比較用。
+
+## 現行版からの編集と再撮影
+
+監督本人の Drive「OP制作 / 現行版」 で、上映用MP4、編集用の全章の原画と音、各セットの撮影に必要な原本を分けて管理する。編集・撮影を再開するときは [使う書庫と手順](../../tools/previs_onecut/current/README.md) を参照。V8 の原画や V4 のセットを含む既存の相対パスは撮影コードが参照する。旧版の試写書庫を別々に戻す作業は不要。30 fps を固定し、現行の確認用画寸を 1280 × 720 とする。
+
+別の制作機では「05 検品と手順」の `START_HERE.txt` から始める。対応する Git コミットの `docs/opening-previs/render-outputs-current.sha256` に、試写10点と案内5点の照合値を記録した。`timeline.html` を手元で開き、時刻から原板・撮影票・現像処理・録音と収録書庫を特定する。通しのMP4を開く場合は「01 試写」の映像を指定する。初回試写も同じファイル名を使うため、フォルダを分けて扱う。試写室だけなら01の `Dear_Mars_v9_review.zip` を展開して `index.html` を開く。
+
+新コンテは05の `Dear_Mars_pattern_13.zip` と [Gitの画像付き原稿](storyboard-pattern13/issue_71_comment.md) にある。`timeline.html` の「パターン13」で、新01〜12の絵と現在の同じ時刻を並べられる。G1291〜2370は仮の割り当て。
+
+- `kit.py` と `catalog.json` で、編集だけなら `edit`、撮影も行うなら `reshoot` の一覧を出す。書庫名と展開先は `inventory.json` からも引ける。保存したままの原板と編集用コピーは別のファイル。旧章の一部のセットには画像を埋め込んだコピーを用意した。
+- 再撮影に使う旧章のライブラリは macOS 26.0 以上の Apple シリコン向け。[環境と撮影手順](../../tools/previs_onecut/current/README.md)を確認し、`doctor.py` を実行する。全7章の再撮影と映像の再編集で必要な環境は異なる。旧章には同名のPythonモジュールがある。独自の検品を足すときも、編集索引と各章の現像は手順どおり別々のプロセスで起動する。
 
 ## 撮影素材の準備と検査
 
 1. [各章の入力](#素材を復元するときの参照先)から使う素材と版を特定し、[OP 用台帳](../assets/op/models.yaml)の `path` で配置先を確認する。
 2. `tools/previs_onecut/assets/` には Git 管理の素材もある。未復元のファイルだけを追加し、配置後に対象の SHA-256 を照合する。既存のファイルと照合値が異なる場合は両方の版を保全する。
-3. 同じ GPU を使う撮影ではロックファイルを共有する。[V6〜V8 の排他処理](../../tools/previs_onecut/retake_v6/serial.py)は `tools/previs_onecut/assets/` 配下の `v5_retake_assets/cycles.lock` を先に開き、続いて `v6_retake_assets/cycles.lock` を使う。複製したロックファイルでは同時使用を防げない。
+3. 同じ GPU を使う撮影ではロックファイルを共有する。[V6〜V9 の排他処理](../../tools/previs_onecut/retake_v6/serial.py)は `tools/previs_onecut/assets/` 配下の `v5_retake_assets/cycles.lock` を先に開き、続いて `v6_retake_assets/cycles.lock` を使う。複製したロックファイルでは同時使用を防げない。
 4. 素材を追加したら[台帳の更新](../assets/README.md#台帳の更新)に従い、出典、取得 ID、配置先を記録する。タイトルやゲーム内で使うモデルは[ゲーム用台帳](../assets/game/README.md)で扱う。
 
 リポジトリのルートで[検査](../../tools/check.sh)を実行する。OP だけの変更は `bash tools/check.sh op`、ゲームや共通設定にも変更がある場合は `bash tools/check.sh` を使う。制作機では `python3 -B tools/check_docs.py --local` で Git 管理外の試写・検品メディアも照合できる。
 
+## v9 試写版の復元
+
+以下は初回試写の記録。改訂1の作業には[現行版](#現行版からの編集と再撮影)を使う。
+
+制作機の [V9 試写室](../../tools/previs_onecut/assets/v9_retake_assets/master/index.html) は本編・軽量版・追加44秒・無音の4版を切り替えられる。制作機では `tools/previs_onecut/assets/v9_retake_assets/delivery/` に本人用の13件をまとめた。別端末で試写だけするには、本人用の非共有 Drive「Dear Mars / OP制作 / V9」から **`Dear_Mars_v9_review.zip` を取得し、展開して `index.html` を開く**。軽量版の7章、8カット、20か所の目印とコマ送りが使える。HTML を使わずに `Dear_Mars_v9_preview.mp4` を直接再生することもできる。
+
+| 目的 | `delivery/` のファイル | 内容 |
+| --- | --- | --- |
+| 見どころを拾う | `Dear_Mars_v9_changes.jpg` | 本編の8カット、白点から山頂へ光が広がる4コマ、満月の接続と後半の同期位置。試写 ZIP にも同梱 |
+| 全編を見る | `Dear_Mars_720p30_mb_v9_sfx.mp4` | 音付き本編。1280 × 720、30 fps、4,504コマ。音は 48 kHz、2 ch |
+| 追加の8カットを見る | `Dear_Mars_v9_voyage.mp4` | 音付き44秒。単体の00:00:00が本編00:41:00、G1231。[追加分だけの復元](../../tools/previs_onecut/retake_v9/README.md#追加44秒だけを復元する)も可能 |
+| 音を外して確認する | `Dear_Mars_720p30_mb_v9.mp4` | 音付き本編と同じ圧縮映像 |
+| 4版で見比べる | 上記の3本、軽量版、`index.html`、`credits.txt` | 6件を同じフォルダへ。試写 ZIP の HTML は軽量版専用 |
+| 上映原版を再出力する | `Dear_Mars_v9_originals.zip`、`Dear_Mars_v9_recovery.zip` | 追加1,320枚の現像済み原画、通し順、音、復元コード、検査票。既存3,184枚は [V8 の原画 ZIP](#v8-試写版の復元)を使う |
+| 立体を修正する | `Dear_Mars_v9_blender.zip` | テクスチャ同梱の7セット、撮影コードと計算済みの地形。カメラと水面の毎コマの更新、別撮りの空・月、現像は[制作手順](../../tools/previs_onecut/retake_v9/README.md)を併用する |
+| 出典と照合 | `V9_guide.txt`、`V9_SHA256SUMS.txt` | 見どころと使い方。SHA-256 一覧は[公開用照合表](render-outputs-v9.sha256)と同じ。撮影時の OP 台帳は復元 ZIP の `models/` に固定 |
+
+2026-12-30 に、この版（制作コミット `51c31ae`）の13件、計6,333,406,971バイトを本人用 Drive から読み戻した。全件で非共有、保存名、親、バイト数、SHA-256 が一致した。`V9_SHA256SUMS.txt` は残り12件を検査する。照合表自体の SHA-256 は `bcffeaba0a7df311731e79d1b5fa0957bfd6a547d4d94550bd6f411590fbb3a2`。
+
+V9 一式を同じフォルダに置いた場合は1行目で照合する。再出力だけなら V9 の原画・復元 ZIP と `Dear_Mars_v8_originals.zip` の計3本を揃え、各版の照合表で確認する。Python 3.9 以降の標準ライブラリと ffmpeg / ffprobe が必要。復元 ZIP だけを先に展開し、次を実行する。出力先 `rebuilt` は既存のものと重ならない名前にする。
+
+```sh
+shasum -a 256 -c V9_SHA256SUMS.txt
+python3 Dear_Mars_v9_recovery/restore.py --verify Dear_Mars_v9_recovery.zip Dear_Mars_v9_originals.zip
+python3 Dear_Mars_v9_recovery/restore.py \
+  --prior Dear_Mars_v8_originals.zip --originals Dear_Mars_v9_originals.zip \
+  --recovery Dear_Mars_v9_recovery.zip --encode rebuilt
+```
+
+`--verify` は ZIP 内を展開しながら全ファイルを照合する。新規の場所へ書き出して読み戻す場合は `--unpack 展開先` を加える。`--encode` は圧縮前の原画順・全バイトと PCM を照合する。復元するのは無音・音付き本編と章付き軽量版。`--strict` を付けると3本の圧縮後のバイト差もエラーにする。同じ制作機でも並列圧縮で差が出る場合がある。差が出た場合は再度、復号と試写で確認する。
+
+制作機の Python 3.9.6 と FFmpeg 9.0.2 で末尾に `--strict` を加えて再出力し、3本とも [V9 の照合表](render-outputs-v9.sha256)と一致した。[追加44秒だけの再出力と ZIP の展開検査](../../tools/previs_onecut/retake_v9/README.md#保管と復元の検査)も同じ制作機で行った。
+
+## V9 航海と天体観測の素材
+
+『Dear Mars』[A案](storyboard-v5/voyage/README.md)の02の船体と05〜06の望遠鏡は、現行版の「04 モデルと共通素材」の `Dear_Mars_models.zip` にある。[展開手順](../../tools/previs_onecut/current/README.md)で `tools/previs_onecut/assets/tripo_blender/` に置き、[照合表](tripo_blender.sha256)と [OP 台帳](../assets/op/models.yaml)で照合する。生成・書き出しの識別子は本人用の「05 検品と手順」の Tripo 制作記録に残す。
+
+`voyage_carrack_hull_8k.fbx` は 19,240,092 バイト。船体のみを Tripo Studio でテキストから生成した。HD 3.5、Texture 3.5、PBR を経て Blender 5.3.1 で246,496面、色8192²、法線・粗さ・金属度各4096²、埋め込み4枚を確認。船首・船尾楼、板の継ぎ目と窓、反射を照合した。ゲーム配布時の利用条件は別途確認する。
+
+船は1550年頃を想定した架空のカラック。前檣と主檣に横帆、後檣に三角のラティーンセイルを張る。[Mariners’ Museum の船型資料](https://exploration.marinersmuseum.org/watercraft/carrack-nao/) と [Gresham College の帆装解説](https://www.gresham.ac.uk/watch-now/elizabethan-merchant-ships-and-shipbuilding) を参照した。生成絵は構図の基準とし、帆装は撮影用に組む。
+
+03は [Mariners’ Museum のアストロラーベ](https://exploration.marinersmuseum.org/object/astrolabe/) を参考に、吊り輪、目盛りの刻線、二つの照準孔を持つ回転定規を作った。観測者の横から、孔を結んだ直線の先に星が来る瞬間を撮る。
+
+月面の広域は [NASA Scientific Visualization Studio の CGI Moon Kit](https://science.nasa.gov/svs/cgi-moon-kit/)（Ernie Wright、LRO、LROC・LOLA）を使用。高度は [ldem_64_uint.tif](https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/ldem_64_uint.tif)、濃淡は [lroc_color_16bit_srgb_16k.tif](https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_16bit_srgb_16k.tif)、位置合わせは [lroc_color_2k.jpg](https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_2k.jpg)。既存の [Apollo 11 の月面写真 AS11-44-6665](https://esrs.jsc.nasa.gov/SearchPhotos/photo.pl?frame=6665&mission=AS11&roll=44) に合わせて向きと投影を調整した。
+
+07の山頂と小衝突孔は演出用の造形。右下、上、左の大きな孔には [Copernicus](https://planetarynames.wr.usgs.gov/Feature/1296)、[Tycho](https://science.nasa.gov/photojournal/ejecta-in-tycho-crater/)、[Eratosthenes](https://planetarynames.wr.usgs.gov/Feature/1820) 付近の標高を使い、縮尺・向きと崩れ方を変えた。影は同じ立体に光を当てて撮った。実際の天体上の配置、特定の夜に地球から見える月や月相の経過時間とは異なる。
+
+### 改訂1の革張り望遠鏡
+
+05と06の外筒原本は `tools/previs_onecut/assets/tripo_blender/voyage_occhiale_sleeve_8k.fbx`。14,976,396 バイト、SHA-256 は `a88449e63db319e7ec0996bae27d27f7a3d793d8d634b89e0cb4e7110adce5b2`。本人限定の保存先から読み戻して照合済み。書き出しを再実行しても同一ファイルになる保証はないため、同名の別モデルで上書きしない。
+
+Tripo Studio の HD 3.5（詳細、25万面）、Texture 3.5（extreme、delight）で生成し、PBR 初回は理由表示なしで失敗。再試行後に FBX を取得した。Blender 5.3.1 で123,549頂点、247,202面、色8192²、法線・金属度・粗さ各4096²を確認。[外筒](../../tools/previs_onecut/retake_v9/sleeve.py)は原本の頂点と UV を使い、光軸、外径と受け台の接触部を撮影用に調整した。真鍮の金具、革の継ぎと型押し、木の台、石窓は撮影セットで追加した。[接触検査](../../tools/previs_onecut/retake_v9/benchcheck.py)では、筒内を通る33本の光線、木の受け各1,547点、革の継ぎと糸、台と紙の接地を確認できる。初回試写版の復元にはこの FBX は要らない。
+
 ## v8 試写版の復元
 
-制作機では [V8 の試写室](../../tools/previs_onecut/assets/v8_retake_assets/master/index.html) を開く。`master` には試写 ZIP を展開したものと同じ一式を置き、試写・復元・原画の ZIP は `master` の一つ上にまとめる。別の環境では、本人用の非共有 Drive「Dear Mars / OP制作 / V8」から目的に応じて次のファイルを取得する。元の V7 は別フォルダに残す。
+制作機では [V8 の試写室](../../tools/previs_onecut/assets/v8_retake_assets/master/index.html) を開く。`master` には試写 ZIP を展開したものと同じ一式を置き、撮影時の配置に戻すときは試写・復元・原画の ZIP を `master` の一つ上に置く。必要なときは本人用の非共有 Drive「Dear Mars / OP制作 / V8」から目的に応じて次のファイルを取得する。元の V7 は別フォルダに残す。
 
 | 目的 | 取得するファイル | 内容 |
 | --- | --- | --- |
@@ -50,7 +114,7 @@ python3 -B tools/previs_onecut/retake_v8/review/checkroom.py \
 
 ## v7 試写版の復元
 
-制作機では V7 の原画と試写データを `tools/previs_onecut/assets/v7_retake_assets` に保管する。撮影コードと検査手順は [retake_v7](../../tools/previs_onecut/retake_v7/README.md) にある。個人用 Drive の「OP制作 / V7」は非共有で保管する。閲覧、音の修正、映像の再出力で必要なファイルが異なる。
+V7 の試写室や採用原画は必要時に取得する。上映は試写 ZIP 内の `Dear_Mars_v7_review/index.html` を開く。撮影時の配置に戻すには、`tools/previs_onecut/assets/v7_retake_assets/` の下で試写フォルダの中身を `master/`、原画 ZIP の `Dear_Mars_v7_originals/plates/` を `prints/RunA/plates/` に置く。撮影コードと検査手順は [retake_v7](../../tools/previs_onecut/retake_v7/README.md) にある。個人用 Drive の「OP制作 / V7」は非共有で保管する。閲覧、音の修正、映像の再出力で必要なファイルが異なる。
 
 復元 ZIP の `catalog/` と Drive の V7 台帳は、[納品時のコミット 8d57212](https://github.com/yakitama5/mars-terraforming/tree/8d57212a6189329162881cc12f9d76a03154f9de)に対応する。ZIP の `README.txt` が案内する `develop` は当時のブランチ名。撮影時の制作コードはこのコミットで参照できる。
 
@@ -79,6 +143,31 @@ python3 Dear_Mars_v7_recovery/restore.py \
 python3 Dear_Mars_v7_recovery/restore.py \
   --originals Dear_Mars_v7_originals --encode Dear_Mars_v7_rebuilt.mp4
 ```
+
+## V4〜V6 の試写版の復元
+
+2026-12-31。本人用 Drive の「Dear Mars / OP制作」で、見たい版のフォルダを開く。各版とも V8 と同じ11点。本編、軽量版、見どころの一覧、試写・原画・復元の ZIP、案内、モデル台帳3点、SHA-256 の照合表を収める。V4 は無音、V5 と V6 は効果音入り。軽量版と一覧は今回の保管用に追加した。試写 ZIP は当時の内容をそのまま使うため、開くファイル名が版ごとに違う。試写用の空フォルダで展開する。
+
+| フォルダと照合表 | 採用映像（30 fps） | 試写 ZIP を展開して開くファイル | 再出力の内訳 |
+| --- | ---: | --- | --- |
+| [V4](render-outputs-v4.sha256) | 3,235コマ | `Dear_Mars_review_v4/Dear_Mars_review_v4.html` | 7章を個別に圧縮して結合。FFmpeg 9.0 |
+| [V5](render-outputs-v5.sha256) | 3,116コマ | `Dear_Mars_review_v5/Dear_Mars_review_v5.html` | 2,075コマを再圧縮し、同梱のV4から1,041コマを継承。音は試写 ZIP の採用 AAC。FFmpeg 9.0.2 |
+| [V6](render-outputs-v6.sha256) | 3,456コマ | `index.html` | [監督修正版](history/v6.md#2026-12-28-通し映像-v6-の監督修正)の原画と復元 ZIP の `sound/preview.m4a`。FFmpeg 9.0.2 |
+
+当時の制作記録で「試写」「原画」「復元」と付けたパスは、同じ版の `Dear_Mars_vN_review.zip`、`Dear_Mars_vN_originals.zip`、`Dear_Mars_vN_recovery.zip` の順に対応する。`N` を版番号に置き換える。試写は ZIP の直下から、原画と復元は展開した同名フォルダの中からたどる。「V4記録」などは復元 ZIP 内の `records/tools/previs_onecut/assets/vN_retake_assets/` 以下を示す。
+
+本編を取り出すには MP4 を直接取得するか、試写 ZIP から取り出して照合表と比べる。撮影をやり直す場合は、別保管の大型モデルや他の版の撮影データも必要になる。復元 ZIP の `catalog/` と `code/` は3版の制作後にまとめた [9fae1f9](https://github.com/yakitama5/mars-terraforming/tree/9fae1f9aacfaa2d3439096748942b86a0178053a) の統合台帳とコード。現行の OP 台帳とは収録範囲が異なる。
+
+再出力する場合は3本の ZIP を同じフォルダに置く。例は V4。他の版では数字を置き換える。1行目は11件そろえた場合の照合。3本だけなら照合表の `.zip` の行だけを照合する。Python 3.9 以降、libx264 対応の FFmpeg、作業用の空き10 GB以上を推奨する。復元先には新しいファイル名を使う。
+
+```sh
+shasum -a 256 -c V4_SHA256SUMS.txt
+python3 -m zipfile -e Dear_Mars_v4_recovery.zip .
+python3 Dear_Mars_v4_recovery/restore.py
+python3 Dear_Mars_v4_recovery/restore.py --output rebuilt_v4.mp4 --strict
+```
+
+制作機で3版とも復元 ZIP を展開し、全原画の照合と本編の再出力で採用 MP4 との全バイト一致を確認した。V6 は同じ環境でも1回目は再圧縮した映像105コマに微差があり、2回目で一致した。原画と音声は両方で一致。採用版の完全な複製が必要なら、保存した本編を使う。
 
 ## v6 発射台の油圧配管
 
@@ -110,7 +199,7 @@ Tripo の直近4件と制作機の `assets/v6_retake_assets/tripo26` の撮影�
 
 [撮影手順と原画の範囲](../../tools/previs_onecut/retake_v5/README.md) ／ [独立審査の項目](../../tools/previs_onecut/retake_v5/reviews/README.md) ／ [効果音の取得](../../tools/previs_onecut/retake_v5/audio/README.md)
 
-2026-12-26。基準は [v4 通し完成版](../../tools/previs_onecut/assets/v4_retake_assets/master/02/Dear_Mars_720p30_mb_v4.mp4)（SHA-256 `c9c28de843094a201fbfd63b26c7ab87af62233629882a4865b814898576f89f`）とその各章原画、カメラ記録、制作時のシーン。下記 v4 のモデル・走行データ・星図・照明を引き継ぐ。今回の撮影は新規モデルを必要としない。制作機の v4 原画や作業用 blend がない環境では、配布 MP4 だけから同じ踏み込みやカメラの検査を復元できない。
+2026-12-26。基準は v4 通し完成版（V4 `Dear_Mars_720p30_mb_v4.mp4`）（SHA-256 `c9c28de843094a201fbfd63b26c7ab87af62233629882a4865b814898576f89f`）とその各章原画、カメラ記録、制作時のシーン。下記 v4 のモデル・走行データ・星図・照明を引き継ぐ。今回の撮影は新規モデルを必要としない。制作機の v4 原画や作業用 blend がない環境では、配布 MP4 だけから同じ踏み込みやカメラの検査を復元できない。
 
 新規の動画・原画・シミュレーション・審査用画像は `tools/previs_onecut/assets/v5_retake_assets/`。効果音は [sfx-pipeline](../../.agents/skills/sfx-pipeline/SKILL.md) を使い、音源と加工履歴は [台帳](../../tools/previs_onecut/retake_v5/audio/sfx_cache/sfx_manifest.json) で識別する。WAV は同じディレクトリのローカルキャッシュ。復元時に取得元とハッシュを照合し、取得できない素材は識別子と失敗理由を記録する。制作物と音声バイナリは Git の管理外。
 
@@ -238,7 +327,7 @@ Scene 5 用の女性・男性・F-1 4K GLB は、検索で旧個体を列挙で�
 
 ## 動画とモデルの保管先
 
-この表は絵コンテ v4 の制作時に保存した個別映像とモデル。現行版は[V8 試写版の復元](#v8-試写版の復元)を参照する。
+この表は絵コンテ v4 の制作時に保存した個別映像とモデル。現行の試写の修正は[現行版からの編集と再撮影](#現行版からの編集と再撮影)を参照する。
 
 | 内容 | 保管状況と用途 |
 | --- | --- |

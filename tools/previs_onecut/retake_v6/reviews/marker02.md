@@ -1,6 +1,8 @@
 # 第20項目　第5章の塔頂灯 marker02 独立審査
 
-**B 試写用の原画は差し戻し。** F644・645・657 の急消灯は解消した。F667 と F672 で、鉄骨の隙間に見える細い橙白色の芯が一瞬くすみ、次のコマでまた鋭く光る。特に [F671](../../assets/v6_retake_assets/B/01/marker02/pairs/0671.png) → [F672](../../assets/v6_retake_assets/B/01/marker02/pairs/0672.png) → [F673](../../assets/v6_retake_assets/B/01/marker02/pairs/0673.png) は塔の縁が動き続ける中で光の鮮明さだけが跳ねる。
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
+**B 試写用の原画は差し戻し。** F644・645・657 の急消灯は解消した。F667 と F672 で、鉄骨の隙間に見える細い橙白色の芯が一瞬くすみ、次のコマでまた鋭く光る。特に F671（V6試写 `B/01/marker02/pairs/0671.png`） → F672（V6試写 `B/01/marker02/pairs/0672.png`） → F673（V6試写 `B/01/marker02/pairs/0673.png`） は塔の縁が動き続ける中で光の鮮明さだけが跳ねる。
 
 ## 画と時系列
 

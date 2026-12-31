@@ -1,5 +1,7 @@
 # 原画から試写室まで
 
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 [全体](../README.md) ／ [改善台帳](../reviews/README.md) ／ [実写と物理量](../design/README.md) ／ [審査項目](gates.py)
 
 ## 監督再試写で採用する上映時計
@@ -156,9 +158,9 @@ bash retake_v6/py.sh retake_v6/master/sky_film.py C 1
 
 | 審査と判定 | 主な変更と所見 | 原寸の左右比較 |
 |---|---|---|
-| [I18　FAIL](../reviews/grass01.md) | 露光差を線形光で追跡。草の明度の段差は縮んだが、葉の反射が消えた。 | [F371](../../assets/v6_retake_assets/B/01/grass01/pairs/0371.png) |
-| [I18b　FAIL](../reviews/grass02.md) | 旧原画の同じ時刻から反射を取り出し空の粒を整えた。画面の下に解像度の境が残った。 | [F376](../../assets/v6_retake_assets/B/01/grass02/pairs/0376.png) |
-| [I18c　PASS](../reviews/grass03.md) | 近い穂と遠い草を区別し、光の模様を二つの大きさに分け、動きが速く対応の崩れやすい場所で早めに引き継いだ。 | [F371](../../assets/v6_retake_assets/B/01/grass03/pairs/0371.png) ／ [F376](../../assets/v6_retake_assets/B/01/grass03/pairs/0376.png) |
+| [I18　FAIL](../reviews/grass01.md) | 露光差を線形光で追跡。草の明度の段差は縮んだが、葉の反射が消えた。 | F371（V6試写 `B/01/grass01/pairs/0371.png`） |
+| [I18b　FAIL](../reviews/grass02.md) | 旧原画の同じ時刻から反射を取り出し空の粒を整えた。画面の下に解像度の境が残った。 | F376（V6試写 `B/01/grass02/pairs/0376.png`） |
+| [I18c　PASS](../reviews/grass03.md) | 近い穂と遠い草を区別し、光の模様を二つの大きさに分け、動きが速く対応の崩れやすい場所で早めに引き継いだ。 | F371（V6試写 `B/01/grass03/pairs/0371.png`） ／ F376（V6試写 `B/01/grass03/pairs/0376.png`） |
 
 [比較と測定](entry_test.py) は nanolize の lensfilm.compare と動き補償による明度差を併用。撮影時刻が異なる画素は合成しない。[現像記録](grass_entry.py) と [ピントの扱い](leaf_dof.py) は露光ごとの画素と参照原画のハッシュを保存する。480pの補正値は720pへ持ち込まず、各解像度で再計算する。
 
@@ -168,7 +170,7 @@ bash retake_v6/py.sh retake_v6/master/sky_film.py C 1
 
 ### 第19項目　発射塔の赤い設備室
 
-G1950（第5章F17）は、v5の原画から新規撮影に切り替わる最初のコマ。[同一時刻の高密度露光](../reviews/signal01.md)でも設備室だけ暗く沈んだ。F17で塔の角の面取り幅が0になり、面法線の重み付けが後続と異なっていた。[面取りの下限をF18と同じにした結果](../reviews/signal02.md)、前後の平均との明度差は44%から1%になった。[F16](../../assets/v6_retake_assets/B/01/signal02/pairs/0016.png)、[F17](../../assets/v6_retake_assets/B/01/signal02/pairs/0017.png)、[F18](../../assets/v6_retake_assets/B/01/signal02/pairs/0018.png)。F18〜20の再露光は検査用に留め、480pはF17の全画面だけを新しい原画で現像。720pは修正後の原画を使う。
+G1950（第5章F17）は、v5の原画から新規撮影に切り替わる最初のコマ。[同一時刻の高密度露光](../reviews/signal01.md)でも設備室だけ暗く沈んだ。F17で塔の角の面取り幅が0になり、面法線の重み付けが後続と異なっていた。[面取りの下限をF18と同じにした結果](../reviews/signal02.md)、前後の平均との明度差は44%から1%になった。F16（V6試写 `B/01/signal01/pairs/0016.png`）、F17（V6試写 `B/01/signal02/pairs/0017.png`）、F18（V6試写 `B/01/signal01/pairs/0018.png`）。F18〜20の再露光は検査用に留め、480pはF17の全画面だけを新しい原画で現像。720pは修正後の原画を使う。
 
 ```sh
 bash retake_v6/py.sh retake_v6/master/gantry_patch.py prepare 1 previewSignal02 signal02

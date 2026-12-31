@@ -1,10 +1,12 @@
 # Dear Mars v6　監督指摘と測定記録
 
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 [制作記録](../README.md) ／ [35項目の変更前後](highlights.md) ／ [試行ごとの比較画像](README.md) ／ [初期17項目の一覧](summary.md) ／ [連続再生で見つかった箇所](../master/README.md) ／ [実写資料と出典](../design/README.md) ／ [担当表](../design/team.md)
 
 ## 最終確認　2026-12-29（日本時間）
 
-[音声入り完成版](../../assets/v6_retake_assets/master/Dear_Mars_720p30_mb_v6_sfx.mp4) ／ [無音マスター](../../assets/v6_retake_assets/master/Dear_Mars_720p30_mb_v6.mp4) ／ [監督試写室](../../assets/v6_retake_assets/master/index.html) ／ [持ち運び用ZIP](../../assets/v6_retake_assets/master/Dear_Mars_v6_review.zip) ／ [納品ファイルのSHA-256](../../assets/v6_retake_assets/master/SHA256SUMS.txt)
+音声入り完成版（V6 `Dear_Mars_720p30_mb_v6_sfx.mp4`） ／ 無音マスター（V6試写 `Dear_Mars_720p30_mb_v6.mp4`） ／ [監督試写室の取り出し方](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元) ／ 持ち運び用ZIP（V6 `Dear_Mars_v6_review.zip`） ／ [納品ファイルのSHA-256](../../assets/v6_retake_assets/master/SHA256SUMS.txt)
 
 | 独立判定 | 結果 | 検証した範囲 |
 | --- | --- | --- |
@@ -66,7 +68,7 @@
 
 ## 720pの全長と原寸の検査
 
-[無音マスター](../../assets/v6_retake_assets/master/Dear_Mars_720p30_mb_v6.mp4) ／ [480pの独立判定](B02.md) ／ [720pの独立判定](C01.md)
+無音マスター（V6試写 `Dear_Mars_720p30_mb_v6.mp4`） ／ [480pの独立判定](B02.md) ／ [720pの独立判定](C01.md)
 
 - [再生試験](../../assets/v6_retake_assets/master_tests/webkit/C01/tested.json)では非表示・消音のWebKitで開始から末尾まで115.204秒。全3,456コマ、コマ落ち0。再生通知は複数コマがまとまる場合があり、通知数と表示コマ数は区別した。[全復号結果](../../assets/v6_retake_assets/C/01/show/readout.json)は画像重複0、警告0。最小PSNRはG2742の44.13dB。境界の前後180枚は本編の復号と一致。[検査した6境界](../../assets/v6_retake_assets/C/01/show/continuity.json)で接線差と停止を認めなかった。
 - [素材の細部32箇所](../../assets/v6_retake_assets/C/01/show/materials/result.json)では、輝度勾配の向きの一致が最低0.9948、8ビット輝度の平均絶対差は最大約1.47。各段は左が原画、右が圧縮後の復号画像。どちらも原寸。[船の箔](../../assets/v6_retake_assets/C/01/show/materials/plate_01.png) ／ [翼](../../assets/v6_retake_assets/C/01/show/materials/plate_02.png) ／ [草と毛、逆手と衣装](../../assets/v6_retake_assets/C/01/show/materials/plate_03.png) ／ [雲と月、書斎](../../assets/v6_retake_assets/C/01/show/materials/plate_04.png) ／ [顎・机・作図](../../assets/v6_retake_assets/C/01/show/materials/plate_05.png) ／ [金属・配管・散水と床](../../assets/v6_retake_assets/C/01/show/materials/plate_06.png) ／ [排気・砂・箔と宇宙服](../../assets/v6_retake_assets/C/01/show/materials/plate_07.png) ／ [金面から船と火星へ](../../assets/v6_retake_assets/C/01/show/materials/plate_08.png)

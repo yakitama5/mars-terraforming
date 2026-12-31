@@ -1,5 +1,7 @@
 # S1 → S2　天の川と朝の空
 
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 **撮影範囲の更新**　[第2回の審査](../reviews/A02.md) では F217 まで原寸の星図を用いる。F186〜217 は同一時刻・同一カメラの旧原画を五次曲線で徐々に増やし、F218 から旧原画。下の F194 で切り替える案は初回の調査結果。実装は [星野の撮影](stars.py) と [重みの計算](../master/clockwork.py)、計測は [星像の照合](../master/starquality.py) にある。
 
 ## 初回の見積もり
@@ -37,7 +39,7 @@
 
 ## 復帰時刻の選択
 
-[sky_transition](../../v4/s02_skies.py) ではカメラ光線に対する昼の混合率が World の `Value`、元の宇宙の重みは 1−Value。西側の明るさの変化は環境照明に残り、太陽の光輪と薄明の星は別に足される。下表の重みは v4 S2 原板でリタイム済みの FCurve を評価した値。F194 の [青い空と点光](../../assets/v5_retake_assets/scene01/stars01/frames/0194.png) は [v4 F195](../../assets/v4_retake_assets/scene02/final02/frames/0195.png) でも続く。
+[sky_transition](../../v4/s02_skies.py) ではカメラ光線に対する昼の混合率が World の `Value`、元の宇宙の重みは 1−Value。西側の明るさの変化は環境照明に残り、太陽の光輪と薄明の星は別に足される。下表の重みは v4 S2 原板でリタイム済みの FCurve を評価した値。F194 の [青い空と点光](../../assets/v5_retake_assets/scene01/stars01/frames/0194.png) は v4 F195（V4原画 `plates/0555.png`） でも続く。
 
 | S2 F | 元の宇宙の重み | stars01 左の原寸ρ | 同時刻の v4 に対する左の平均絶対誤差 | 次画を v4 に戻したときの左の平均絶対差（旧版同士 → 今回） |
 |---|---:|---:|---:|---:|

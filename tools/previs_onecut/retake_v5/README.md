@@ -1,10 +1,12 @@
 # Dear Mars　v5 の撮影と検査
 
+[V4〜V6 の保管先と閲覧手順](../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 [各版の制作手順](../README.md) ／ [V7 の監督試写](../retake_v7/README.md) ／ [OP の現在地](../../../docs/opening-previs/TASKS.md) ／ [制作設計と手法](design.md) ／ [独立検品](reviews/README.md) ／ [効果音](audio/README.md)
 
-2026-12-26、最終審査 [E01](reviews/E01.md) 合格。[効果音入り](../assets/v5_retake_assets/master/Dear_Mars_720p30_mb_v5_sfx.mp4) ／ [無音](../assets/v5_retake_assets/master/Dear_Mars_720p30_mb_v5.mp4) ／ [試写室](../assets/v5_retake_assets/master/Dear_Mars_review_v5.html) ／ [ZIP](../assets/v5_retake_assets/Dear_Mars_review_v5.zip) ／ [同梱8ファイルのサイズとSHA-256](../assets/v5_retake_assets/E/01/archive.json)。
+2026-12-26、最終審査 [E01](reviews/E01.md) 合格。効果音入り（V5 `Dear_Mars_720p30_mb_v5_sfx.mp4`） ／ 無音（V5試写 `Dear_Mars_review_v5/Dear_Mars_720p30_mb_v5.mp4`） ／ 試写室（V5試写 `Dear_Mars_review_v5/Dear_Mars_review_v5.html`） ／ ZIP（V5 `Dear_Mars_v5_review.zip`） ／ [同梱8ファイルのサイズとSHA-256](../assets/v5_retake_assets/E/01/archive.json)。
 
-[旧通し](../assets/v4_retake_assets/master/02/Dear_Mars_720p30_mb_v4.mp4) を起点に、変更した画と採用済みの原画を組み合わせる。[作業領域](../assets/v5_retake_assets) は Git の対象外。モデル、原画、速度グラフ、試写、検査用の音声もここに保管する。新しい通しは旧通しを上書きしない。
+旧通し（V4 `Dear_Mars_720p30_mb_v4.mp4`） を起点に、変更した画と採用済みの原画を組み合わせる。[作業領域](../assets/v5_retake_assets) は Git の対象外。モデル、原画、速度グラフ、試写、検査用の音声もここに保管する。新しい通しは旧通しを上書きしない。
 
 ## 時刻と露光
 

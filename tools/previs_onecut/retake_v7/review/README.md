@@ -1,6 +1,6 @@
 # Dear Mars V7　監督指摘と検査記録
 
-[制作と再現](../README.md) ／ [設計時の分担](../design/README.md) ／ [試写室](../../assets/v7_retake_assets/master/index.html)
+[制作と再現](../README.md) ／ [設計時の分担](../design/README.md) ／ [試写室の復元](../../../../docs/opening-previs/render-inputs.md#v7-試写版の復元)
 
 V6は監督修正版の3,456コマを基準とした。原画の照合と上映用動画の復号は別に行う。試写室の左右比較は点火や接地を合わせ、V6を単独で再生すると元の尺になる。時刻は分・秒・コマで、Gは各版の冒頭を1とする。
 

@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob: 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Dear Mars　編集索引</title>
+<style>
+:root{color-scheme:dark;--ink:#f3eee7;--ash:#b5b6b8;--rule:#373838;--red:#ff9e79;--green:#a3d8cb;--shade:#1d2227}
+*{box-sizing:border-box}
+body{margin:0;background:#12171b;color:var(--ink);font:15px/1.65 -apple-system,"Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:1390px;padding:22px clamp(16px,4vw,56px) 40px;margin:auto}
+header,nav,.row,.jump,footer,.words{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+header,footer,.row{justify-content:space-between}
+h1{margin:0;font:normal 1.9rem Georgia,serif;letter-spacing:.04em}h1 span{font:600 .98rem system-ui;letter-spacing:.1em;padding-left:1em}
+h2{font-size:1.15rem;margin:0}h3{font-size:.96rem;margin:0 0 .3em}
+p{margin:.35em 0}small,summary,footer,.label{color:var(--ash);font-size:.84rem}
+button,input,select,.film{font:inherit;color:inherit;border:1px solid #494e52;background:#242a2e;border-radius:5px;padding:.32rem .7rem;min-height:40px;max-width:100%}
+button,.film,summary,select{cursor:pointer}
+button:hover,.film:hover,[aria-current="true"]{background:#363233;border-color:var(--red);color:var(--red)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}
+.film:focus-within{outline:2px solid var(--green)}
+input[type=range]{min-height:20px;padding:0;margin:5px 0;width:100%;accent-color:var(--red);cursor:pointer}
+#chapters{margin:17px 0 8px;border-top:1px solid var(--rule);padding-top:14px}
+nav button{flex:auto;font-size:.88rem;background:transparent}
+#position,.mono,code,input,#number,footer b{font:normal .88rem/1.5 ui-monospace,"SFMono-Regular",Consolas,monospace;font-variant-numeric:tabular-nums}
+#number{font-size:1.1rem;color:var(--red);min-width:4.6em}
+#position{font-size:1.13rem;font-weight:600;letter-spacing:.04em}
+#prompt{width:8.7rem;text-align:center}
+#seekbox{font-size:.81rem}
+#quick{width:17rem}
+button.strong{background:var(--red);border-color:var(--red);color:#181b1f;font-weight:600}
+button.strong:hover{background:#ffc5a8}
+#clock{border-bottom:1px solid var(--rule);padding:10px 0 15px}
+#video{display:block;max-width:100%;max-height:52vh;margin:12px auto 4px}
+[hidden]{display:none!important}
+#failure{color:#ffb6ab}
+#alert{margin:10px 0 0;padding:8px 12px;border-left:2px solid var(--red);background:#302722;font-size:.88rem}
+.columns{display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(18px,3.3vw,45px);margin-top:15px}
+section,aside{min-width:0}
+.title{border-bottom:1px solid var(--rule);padding-bottom:.55rem;color:var(--green)}
+.title small{font-variant-numeric:tabular-nums}
+#title{font-size:clamp(1.25rem,3.5vw,1.65rem);font-weight:600;margin:.35em 0 0}
+dl{margin:0}
+.field{display:grid;grid-template-columns:7.4rem 1fr;gap:.3rem;padding:.62rem 0;border-bottom:1px solid #2b3136}
+dt{font-size:.84rem;color:var(--ash)}dd{margin:0;min-width:0}
+code{display:block;overflow-wrap:anywhere;color:#e4e4e4}
+code+code{margin-top:5px}
+details{border-bottom:1px solid var(--rule);padding:.59rem 0}
+summary span{font-weight:600;font-size:.97rem;color:var(--ink);margin-right:.6rem}
+.words{margin:.35rem 0}
+.words button{min-height:30px;padding:1px 9px;color:var(--green);font-size:.86rem}
+details code{font-size:.81rem;margin:.3em 0}
+#steps{margin-top:18px;background:var(--shade);padding:14px 15px;border-radius:6px}
+#steps code{color:#bee7dc;margin:.45em 0;user-select:all}
+#info{font-size:.87rem;overflow-wrap:anywhere}
+#models,#details{margin-top:20px}
+#memo{white-space:pre-wrap;user-select:all;line-height:1.7;color:var(--green);padding:.65rem 0}
+#more dt{overflow-wrap:anywhere}
+#matches{max-height:22rem;overflow:auto;padding:0 .8rem 0 0}
+#matches li{list-style:none;margin:.5rem 0;border-bottom:1px solid var(--rule)}
+#matches code{font-size:.86rem;user-select:all}
+#modelFilter{width:17rem}
+.location{display:block;color:var(--green);overflow-wrap:anywhere;font:normal .76rem/1.6 ui-monospace,monospace}
+.location+code{margin-top:.44rem}
+#details{margin-top:20px}#details .field{grid-template-columns:9rem 1fr}
+footer{margin-top:22px}
+@media(max-width:820px){.columns{grid-template-columns:1fr}header small{display:none}.row,.jump{gap:.4rem}#quick{width:100%}.field,#details .field{grid-template-columns:5.2rem 1fr}code{font-size:.78rem}nav{gap:4px}nav button{font-size:.8rem;padding:.23rem .48rem}#chapters{margin-top:10px}h1{font-size:1.45rem}}
+#proposal{padding:.6rem 0;border-bottom:1px solid var(--rule)}
+#proposal summary{min-height:38px;color:var(--green);font-size:.95rem;line-height:2.1}
+#proposal summary span,#extent,#motion{color:var(--red)}
+#cuts{margin:.75rem 0;display:grid;grid-template-columns:repeat(12,1fr)}
+#comparison{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:1rem;margin-bottom:1rem}
+#enlarge,#materials button{padding:0;overflow:hidden;align-self:start}
+#panel,#materials img{display:block;width:100%;height:auto}
+#materials button{width:6.5rem;font-size:.78rem}
+#materials img{height:4rem;object-fit:contain;background:#111619}
+#materials{margin:.75rem 0}
+#present{color:var(--green)}
+#artwork{background:var(--shade);color:var(--ink);border:1px solid var(--rule);max-width:96vw;padding:.75rem}
+#artwork::backdrop{background:#090a0ce0}
+#full{display:block;max-width:88vw;max-height:73vh;object-fit:contain;margin:.6rem auto}
+#source{overflow-wrap:anywhere}
+@media(max-width:870px){#comparison{grid-template-columns:1fr}#cuts{grid-template-columns:repeat(6,1fr)}}
+@media(min-width:1024px){
+ #viewer:has(#proposal[open]):has(#video:not([hidden])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}
+ #viewer:has(#proposal[open]) #clock:has(#video:not([hidden]))>.row:first-child{min-height:94px}
+ #viewer:has(#video:not([hidden])) #comparison{grid-template-columns:1fr;margin-bottom:.6rem}
+ #viewer:has(#video:not([hidden])) #cuts{gap:.27rem;margin:9px 0 14px}
+ #viewer:has(#video:not([hidden])) #cuts button{padding:4px}
+ #viewer:has(#video:not([hidden])) #proposed{display:none}
+ #viewer:has(#proposal[open]) #video{width:100%;max-height:none;aspect-ratio:16/9}
+ #viewer:has(#proposal[open]) #quick{flex:1 0 100%}
+ #viewer:has(#video:not([hidden])) #proposal .jump{margin:.4rem 0}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Dear Mars<span>編集索引</span></h1>
+<small>試写　1280 × 720　／　30 fps　／　48 kHz</small>
+<label class="film">通し映像を開く<input type="file" id="file" accept="video/mp4"></label>
+</header>
+<nav id="chapters" aria-label="章の先頭へ"></nav>
+<div id="viewer">
+<div id="clock">
+<div class="row">
+<form id="search" class="jump">
+<button id="prev" type="button" aria-label="1コマ戻る">−1</button>
+<label for="prompt" hidden>上映Gまたは時刻</label><input id="prompt" value="00:00:00" autocomplete="off" maxlength="12" required>
+<button type="submit" class="strong">移動</button>
+<button id="next" type="button" aria-label="1コマ進む">＋1</button>
+<small id="seekbox">G2138 または 01:11:07</small>
+</form>
+<select id="quick" aria-label="見たい位置を選ぶ"></select>
+</div>
+<video id="video" playsinline controls hidden></video>
+<p id="failure" role="alert" hidden></p>
+<small id="verification" role="status"></small>
+<input id="seek" type="range" min="1" max="4504" value="1" aria-label="上映コマ">
+<div class="row"><div class="jump"><b id="number"></b><span id="position"></span></div><small id="timing"></small></div>
+<p id="title"></p>
+<p id="info"></p>
+<p id="alert" hidden></p>
+</div>
+<details id="proposal" hidden>
+<summary>次の改稿　<b>パターン13</b>　絵コンテと現行を見比べる <span id="proposed"></span></summary>
+<nav id="cuts" aria-label="新しい絵コンテの開始位置へ"></nav>
+<div id="comparison" hidden>
+<button type="button" id="enlarge" aria-label="絵コンテを拡大"><img id="panel" alt=""></button>
+<section>
+<div class="title row"><h2 id="panelTitle"></h2><small id="extent"></small></div>
+<p id="motion"></p><p id="action"></p><p id="present"></p>
+<div id="materials" class="words"></div>
+<small>画像を押すと拡大します。参照画像の原本は 05 / Dear_Mars_pattern_13.zip に収録。</small>
+</section>
+</div>
+<p id="outside">仮割りの範囲外です。上の番号から比較したいカットを選んでください。</p>
+<div class="row"><small>制作前の12カット。00:43:00から36秒間の仮割り。映像と撮影票は現行のA案です。</small>
+<div class="jump"><button type="button" id="priorFrame">直前 G1290</button><button type="button" id="afterFrame">直後 G2371</button></div></div>
+<small>出口は要検討。01:18:00（G2341）では現行画は引きの途中です。12の末尾は接続位置の候補です。</small>
+</details>
+</div>
+<dialog id="artwork"><form method="dialog" class="row"><b id="artTitle"></b><button>閉じる</button></form><img id="full" alt=""><small id="source"></small></dialog>
+<div class="columns">
+<section>
+<div class="title row"><h2>画と撮影</h2><small>tools/previs_onecut からの相対パス</small></div>
+<dl id="image"></dl>
+<details><summary>別撮りの原板・追加の層と照合値</summary><dl id="more"></dl></details>
+</section>
+<aside>
+<div class="title row"><h2>このコマの音</h2><small id="samples"></small></div>
+<div id="sounds"></div>
+<p><small>音の配置区間を表示します。フェード・無音・残響を含み、実際に聴こえる長さとは異なります。</small></p>
+<div id="steps">
+<h3>次の修正</h3>
+<p><small>05 の kit.py と catalog.json で reshoot を展開し、tools/previs_onecut で実行します。パスの下の番号は保存フォルダ。分割されたZIPは全巻を取得してください。</small></p>
+<code id="query"></code><code id="plan"></code>
+<p><small>上は原本の照合、下は720p撮影計画の表示です。実行には新しいテイク名を使い、末尾に --run を付けてください。16 は手順確認用の標本数です。</small></p>
+</div>
+<details id="handoff">
+<summary>修正を依頼する位置を控える</summary>
+<p><small>下のメモを選択してコピーし、直したい被写体や音を書き添えます。同じ試写の編集索引に G を入力すると、その位置を開けます。</small></p>
+<code id="memo"></code>
+</details>
+</aside>
+</div>
+<details id="models" hidden><summary>モデルをファイル名・用途で探す</summary>
+<p><small>04 モデルと共通素材に収録した FBX、GLB、Blender ファイルです。候補や元の造形も含みます。実際に開くセットと採用テイクは上の「画と撮影」で確認してください。</small></p>
+<div class="row"><input id="modelFilter" type="search" aria-label="モデル名の一部" placeholder="例　voyage、旗、.blend"><small id="matchesCount" role="status"></small></div>
+<div id="categories" class="words"></div><ul id="matches"></ul>
+</details>
+<details id="details"><summary>索引と映像の対応</summary><dl id="proof"></dl>
+<p>01 試写の通し本編・無音版・軽量版を選ぶと、全区間を照合してから上映Gと再生位置が連動します。ファイルはこの端末から送信されません。再生中は表示の更新が追いつかない場合があります。1コマの確認は一時停止して原画・撮影票を使ってください。</p>
+<p>G1231〜2550 は絵コンテ再検討中。旧G1231以降は上映Gに1,320を加えています。大きな画寸への全編出力は通しの確認後に行います。</p></details>
+<footer><span>本人用　OP制作 / 現行版</span><span>7章　4,504コマ　02:30:04</span></footer>
+</main>
+<script id="data" type="application/json"><!-- DATA --></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), data=JSON.parse($("data").textContent);
+const film=$("video"), end=data.frames.length, words=data.audio;
+let g=1, currentFile, ready=false;
+function add(parent,kind,text){
+  const el=document.createElement(kind);
+  if(text!==undefined) el.textContent=text;
+  parent.append(el);
+  return el;
+}
+function asset(parent,value,path=value){
+  add(parent,"code",value);
+  const location=data.archive?.[path];
+  if(Array.isArray(location)){
+    const [folder,key]=location;
+    add(parent,"small","0"+folder+"　Dear_Mars_"+key+".zip").className="location";
+  }
+}
+function field(target,key,val){
+  if(!val||!val.length) return;
+  const group=add($(target),"div");
+  group.className="field";
+  add(group,"dt",key);
+  const dd=add(group,"dd");
+  (Array.isArray(val)?val:val.split(" + ")).forEach(value=>asset(dd,value));
+}
+function showError(note){
+  $("failure").hidden=!note;
+  $("failure").textContent=note;
+}
+function jump(n){
+  if(!Number.isInteger(n)||n<1||n>end){showError("G1〜4504 または 分:秒:コマで入力してください。");return}
+  showError("");
+  if(ready){film.pause();film.currentTime=(n-.5)/30}
+  update(n);
+}
+function track(){
+  if(ready&&!film.seeking){
+    const n=Math.min(end,Math.max(1,Math.floor(film.currentTime*30+.0001)+1));
+    if(n!==g)update(n);
+  }
+}
+function step(){
+  track();
+  if(!film.paused&&!film.ended)requestAnimationFrame(step);
+}
+let serial=0;
+async function verify(file,version){
+  let candidates=(data.movies||[]).filter(item=>item.bytes===file.size);
+  if(!candidates.length)throw Error("現行版とファイル容量が異なります。01 試写の通し映像を選んでください。");
+  if(!window.crypto?.subtle)throw Error("この表示環境では映像を照合できません。コマ番号で索引を利用できます。");
+  const block=candidates[0].block;
+  for(let offset=0,i=0;offset<file.size;offset+=block,i++){
+    if(version!==serial)return;
+    $("verification").textContent="映像の照合中　"+Math.floor(100*offset/file.size)+" %";
+    const bytes=await file.slice(offset,offset+block).arrayBuffer();
+    const buffer=await crypto.subtle.digest("SHA-256",bytes);
+    const hash=Array.from(new Uint8Array(buffer),v=>v.toString(16).padStart(2,"0")).join("");
+    candidates=candidates.filter(item=>item.parts[i]===hash);
+    if(!candidates.length)throw Error("現行版と内容が異なるため、動画との同期を中止しました。");
+  }
+  return candidates[0];
+}
+async function openFile(file){
+  if(!file)return;
+  const version=++serial;
+  ready=false;film.pause();film.hidden=true;film.removeAttribute("src");film.load();
+  if(currentFile)URL.revokeObjectURL(currentFile);
+  showError("");
+  try{
+    const match=await verify(file,version);
+    if(version!==serial)return;
+    $("verification").textContent="照合済み　"+match.name;
+    currentFile=URL.createObjectURL(file);
+    film.src=currentFile;film.hidden=false;
+  }catch(error){
+    if(version===serial){$("verification").textContent="";showError(error.message)}
+  }
+}
+if(!data.movies){
+  $("file").parentElement.hidden=true;
+  $("verification").textContent="原画の索引のみ。動画の照合には --movies を付けて作成してください。";
+}
+$("file").onchange=e=>openFile(e.target.files[0]);
+film.onloadedmetadata=()=>{
+  if(!Number.isFinite(film.duration)||Math.abs(film.duration-end/30)>.033||film.videoWidth!==1280||film.videoHeight!==720){
+    film.hidden=true;film.pause();
+    showError("01 試写の720pの通し本編を選んでください。選択した動画は長さか画寸が異なります。");
+    return;
+  }
+  ready=true;jump(g);
+};
+film.onerror=()=>{film.hidden=true;ready=false;showError("この端末で動画を読み込めませんでした。コマ番号から検索できます。")};
+film.onplay=step;film.onpause=track;film.onseeked=track;film.onended=track;
+$("prev").onclick=()=>jump(g-1);$("next").onclick=()=>jump(g+1);
+$("seek").oninput=e=>jump(+e.target.value);
+$("search").onsubmit=e=>{
+  e.preventDefault();
+  const value=$("prompt").value.trim().normalize("NFKC");
+  const tc=/^(\d+):([0-5]\d):([0-2]\d)$/.exec(value);
+  jump(tc?(+tc[1]*60+Number(tc[2]))*30+Number(tc[3])+1:/^G?\d+$/i.test(value)?Number(value.replace(/^G/i,"")):NaN);
+};
+const buttons=data.chapters.map(([f,t],i)=>{
+  const b=add($("chapters"),"button",(i+1)+"　"+t);b.onclick=()=>jump(f);return b;
+});
+const marks=[[1230,"満月と帆の境"],[1231,"01　帆"],[1321,"02　船体"],[1501,"03　測角"],[1621,"04　海図"],
+ [1741,"05　素描"],[1891,"06　望遠鏡"],[2000,"接眼内の別撮り"],[2011,"07　月面"],[2138,"山頂の開示"],
+ [2281,"08　満月へ"],[2551,"元の月に復帰"],[2705,"窓辺"],[3177,"管制開始"],[3220,"夜明け"],
+ [3327,"点火"],[3453,"離床"],[3582,"蒸気のみ"],[3590,"月面に重なる蒸気"],[3678,"旗の接地"],[3945,"バイザー"],[4504,"最後の原画"]];
+add($("quick"),"option","接続・効果音・目印へ").value="";
+for(const [f,t] of marks)add($("quick"),"option",data.frames[f-1].time+"　"+t).value=f;
+$("quick").onchange=e=>{if(e.target.value)jump(Number(e.target.value));e.target.value=""};
+function details(g){
+  const list=$("sounds"),old=new Set(Array.from(list.querySelectorAll("[open]"),d=>d.dataset.event));
+  list.replaceChildren();
+  for(const event of words){
+    if(g<event.first||g>event.last)continue;
+    const el=add(list,"details"), title=add(el,"summary");
+    el.dataset.event=event.entry+event.part;el.open=old.has(el.dataset.event);
+    add(title,"span",event.label);add(title,"small",event.part);
+    const range=add(el,"div");range.className="words";
+    for(const [s,n] of [["頭",event.first],["末尾",event.last],["同期",event.mark]]){
+      if(n)add(range,"button",s+" G"+n).onclick=()=>jump(n);
+    }
+    add(el,"small","標本 "+event.start.toLocaleString()+" 〜 "+(event.stop-1).toLocaleString()+"　設定 "+event.gain_db+" dB");
+    asset(el,event.entry,event.entry.split(" → ")[0]);asset(el,event.code+"　"+event.id,event.code);
+    for(const p of event.files)asset(el,p);
+  }
+  if(!list.childNodes.length)add(list,"p","このコマに重なる効果音・管制の登録はありません。");
+}
+function resumeFromMark(){
+  const label=location.hash.slice(1);
+  if(/^g\d+$/i.test(label))jump(Number(label.slice(1)));
+}
+// 絵コンテの仮割りは現行の撮影情報と分け、入力した上映Gだけを共有する。
+const board=data.board;
+const proposedAt=n=>board?.cuts.find(c=>c.first<=n&&n<=c.last);
+const art=row=>"data:image/jpeg;base64,"+row.image;
+function enlarge(row){
+  $("artTitle").textContent=row.title;
+  $("full").alt=row.title;
+  $("full").src=art(row);
+  $("source").textContent=row.path;
+  $("artwork").showModal();
+}
+let shown=null;
+function compare(n){
+  if(!board)return;
+  const shot=proposedAt(n);
+  $("proposed").textContent=shot?"／ 新"+shot.n+"　"+shot.title:"";
+  if(!$("proposal").open||shown===shot)return;
+  shown=shot;
+  $("outside").hidden=Boolean(shot);
+  $("comparison").hidden=!shot;
+  Array.from($("cuts").children).forEach((b,i)=>b.setAttribute("aria-current",String(board.cuts[i]===shot)));
+  if(!shot)return;
+  $("panel").alt=shot.title;
+  $("panel").src=art(shot);
+  $("enlarge").onclick=()=>enlarge(shot);
+  $("extent").textContent="G"+shot.first+"〜"+shot.last+"　"+(shot.last-shot.first+1)+"コマ";
+  $("panelTitle").textContent="新"+shot.n+"　"+shot.title;
+  $("motion").textContent=shot.move;
+  $("action").textContent=shot.action;
+  $("present").textContent="同時刻の現行画　"+shot.before;
+  $("materials").replaceChildren();
+  for(const i of shot.refs){
+    const ref=board.assets[i],b=add($("materials"),"button");
+    const pic=add(b,"img");
+    pic.alt="";pic.src=art(ref);
+    add(b,"span",ref.title);
+    b.onclick=()=>enlarge(ref);
+  }
+}
+if(board){
+  $("proposal").hidden=false;
+  for(const s of board.cuts){
+    const b=add($("cuts"),"button",s.n);
+    b.title=s.title;b.setAttribute("aria-label","新"+s.n+"　"+s.title);
+    b.onclick=()=>jump(s.first);
+  }
+  $("priorFrame").onclick=()=>jump(board.cuts[0].first-1);
+  $("afterFrame").onclick=()=>jump(board.cuts[board.cuts.length-1].last+1);
+  $("proposal").ontoggle=()=>compare(g);
+}
+function note(r){
+  const active=words.filter(s=>s.first<=r.G&&r.G<=s.last);
+  const names=active.map(s=>s.label+" "+s.entry.split(" → ").pop());
+  const reference=["Dear Mars　G"+r.G+"　"+r.time+"（30 fps）",
+    "第"+r.scene+"章　"+r.take+"　撮影"+r.take_F,
+    "通し本編 "+data.video.slice(0,16)+"　timeline.html#g"+r.G,
+    "原画 "+r.image,
+    "撮影票 "+r.camera];
+  const planned=proposedAt(r.G);
+  if(planned)reference.push("パターン13（仮） 新"+planned.n+"　"+planned.title+"　"+planned.path);
+  if(names.length)reference.push("音　"+names.join(" ／ "));
+  $("memo").textContent=reference.join("\n");
+}
+function update(n){
+  g=n;
+  const r=data.frames[g-1];
+  $("prev").disabled=g===1;$("next").disabled=g===end;
+  if(document.activeElement!==$("prompt"))$("prompt").value=r.time;
+  $("number").textContent="G"+g;
+  $("position").textContent=r.time;
+  $("seek").value=g;
+  $("timing").textContent="第"+r.scene+"章　F"+r.chapter_F+(r.v8?"　旧G"+r.v8:"　追加区間");
+  $("samples").textContent=r.sample.toLocaleString()+" 〜 "+(r.sample+1599).toLocaleString()+" 標本";
+  $("title").textContent=r.take;
+  $("info").textContent=(r.v8?"元の章内 F":"カット内 F")+r.source_F+"　／　撮影番号 "+r.take_F+(r.physical!=null?"　／　物理時刻 "+r.physical:"");
+  buttons.forEach((b,i)=>b.setAttribute("aria-current",String(i+1===r.scene)));
+  const notes=[];
+  if(!r.v8)notes.push("追加部の演出は保留中です。原画と音は現行の試写に対応します。");
+  if(g>=1999&&g<=2026)notes.push("G2000〜2010は接眼内の月、G2011〜2026はガラスの縁を重ねます。");
+  if(g>=2270&&g<=2300)notes.push("07と08は連続撮影。G2281はセットの271コマ目で、カメラは直前から引き始めます。");
+  if(g>=3582&&g<=3589)notes.push("蒸気を計算する区間です。独立した主露光とBlenderセットはありません。");
+  $("alert").textContent=notes.join(" ");$("alert").hidden=!notes.length;
+  $("image").replaceChildren();$("more").replaceChildren();
+  [["上映原画",r.image],["原撮",r.raw],["撮影票",r.camera],[r.worksets?.includes(r.set)?"原板・別名保存":"編集用セット",r.worksets],["モデル",r.models],["再撮影",r.reshoot],
+   ["撮影の設定",r.adapter],["現像・合成",r.post],["追加の露光",r.additional],["空の旧G",r.sky_v8]].forEach(([k,v])=>field("image",k,v));
+  [["照合用セット",r.set],["元の撮影",r.start],["処理の原典",r.recipe],["その他の処理",r.also],["入力",r.inputs],["合成層",r.layers],
+   ["線形出力",r.linear],["追加原本",r.extra],["原画 SHA-256",r.sha256],["原撮 SHA-256",r.raw_sha256]].forEach(([k,v])=>field("more",k,v));
+  for(const layer of r.exposures||[])field("more",layer.label,layer.files);
+  if($("handoff").open)note(r);
+  const args="python3 -B current/";
+  $("query").textContent=args+"timeline.py --at "+g+" --verify";
+  $("plan").textContent=args+"reshoot.py Fix"+g+" "+g+" --width 1280 --samples 16";
+  details(g);
+  compare(g);
+}
+if(data.library?.length){
+  $("models").hidden=false;
+  const search=$("modelFilter");
+  const tokens={"探査船":"aurora","狩り":"hunter","マンモス":"mammoth","帆船":"carrack","望遠鏡":"occhiale",
+    "書斎":"s04","発射":"launch","月面":"lunar","旗":"flag","船内":"interior","宇宙飛行士":"astronaut"};
+  function showModels(){
+    const query=search.value.trim().toLowerCase(), key=tokens[query]||query;
+    const rows=data.library.filter(p=>p.toLowerCase().includes(key));
+    $("matchesCount").textContent=rows.length+" / "+data.library.length+" 点";
+    $("matches").replaceChildren();
+    for(const p of rows)asset(add($("matches"),"li"),p);
+    $("matches").scrollTop=0;
+  }
+  for(const [label,key] of [["すべて",""],...Object.entries(tokens)]){
+    if(data.library.some(p=>p.toLowerCase().includes(key))){
+      add($("categories"),"button",label).onclick=()=>{search.value=key;showModels()};
+    }
+  }
+  search.oninput=showModels;
+  showModels();
+}
+field("proof","本編 SHA-256",data.video);field("proof","音声 SHA-256",data.pcm);
+field("proof","参照ファイル数",String(data.references));
+$("handoff").ontoggle=()=>{if($("handoff").open)note(data.frames[g-1])};
+window.addEventListener("hashchange",resumeFromMark);
+update(1);
+resumeFromMark();
+</script>
+</body>
+</html>

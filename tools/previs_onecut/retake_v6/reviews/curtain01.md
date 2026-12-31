@@ -1,12 +1,14 @@
 # I28　塔を越えた噴流が手前の蒸気に隠れるまで
 
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 CUT curtain01: FAIL | 煙が一旦薄くなる間に白い噴流が消え、旧原板の橙の点に戻る。左上の光が同時に強まり、光源の交替が見える。
 
 F は物理コマ、括弧内は上映コマ。座標は左上原点の1280×720、数値は8ビット表示値。対象は [原寸44組](../../assets/v6_retake_assets/director/curtain01/pairs/) と [音入り試写](../../assets/v6_retake_assets/director/curtain01/after_480p30_sfx.mp4)。[幅240の流れ](../../assets/v6_retake_assets/reviews/curtain01/small.png) ／ [F724〜735の試写連続コマ](../../assets/v6_retake_assets/reviews/curtain01/tracking.png) は左から右、上から下。各コマの左が煙中の逆光、右が噴口。
 
 ## 画と原因
 
-- [F688](../../assets/v6_retake_assets/director/curtain01/pairs/0688.png) → F689（544→545）で下端121.645→122.416 m。塔頂121.70 mを越え、塔と噴口の相対移動は続く。噴口と白熱部がつながる一方、下流の x553〜697、y520〜680 は灰度の標準偏差がF688で原板22.3→8.0、F698で22.5→6.5。周辺の橙も白い筋に溶け、裾が均質に広がって見える。[塔頂](../../assets/v6_retake_assets/reviews/curtain01/p0.png) ／ [蒸気の入り](../../assets/v6_retake_assets/reviews/curtain01/p1.png)
+- F688（V6試写 `director/curtain01/pairs/0688.png`） → F689（544→545）で下端121.645→122.416 m。塔頂121.70 mを越え、塔と噴口の相対移動は続く。噴口と白熱部がつながる一方、下流の x553〜697、y520〜680 は灰度の標準偏差がF688で原板22.3→8.0、F698で22.5→6.5。周辺の橙も白い筋に溶け、裾が均質に広がって見える。[塔頂](../../assets/v6_retake_assets/reviews/curtain01/p0.png) ／ [蒸気の入り](../../assets/v6_retake_assets/reviews/curtain01/p1.png)
 - F698〜721（554〜577）の [light.json](../../assets/v6_retake_assets/director/curtain01/light.json) の光源強度で重み付けした透過率は0.9999→0.1197。[右側から煙が横切る](../../assets/v6_retake_assets/reviews/curtain01/p2.png) につれ機体と噴射光が異なる濃度で隠れる。遮蔽を開始するF698には段差を認めない。
 - **差し戻し箇所**は [F724〜730](../../assets/v6_retake_assets/reviews/curtain01/p3.png)（580〜586）。噴口の x580〜677、y615〜695 で [前景透過率](../opacity36/README.md) と原板からの画素差を測った。F724→728で煙の隙間が広がり、機体が再び見える一方、流れの白い部分だけ消え、橙色の点が残る。F730で原板と完全一致しても、それまでの数コマに違和感がある。[launch.py](../director/launch.py) で透過率に重ねたF722〜730の一律減衰が、[screen_radiance](../plume27/screen_radiance.py) の発光と散乱の双方に掛かるため。
 
@@ -18,7 +20,7 @@ F は物理コマ、括弧内は上映コマ。座標は左上原点の1280×720
 | 729 | .203 | .016 | .69 |
 | 730 | .169 | 0 | 0 |
 
-- [F729](../../assets/v6_retake_assets/director/curtain01/pairs/0729.png) の左上 (240,255) の丸い光と横筋は旧原板にもある。前景の排気を想定した別の逆光で、投影中心の32×32平均灰度はF725の187からF730の243まで約0.17秒で増す。噴口がまだ右下に見える間に明るい中心が移る。[逆光の処理](../../v3/backlight.py) でレンズの光を時刻から求めた後、[reflux.py](../scene05/reflux.py) が実灯の強さを別に調整する。フレアの計算に光源までの遮蔽は入らない。背景までの2層透過率をこの近い光源の遮蔽値と見なすこともできない。
+- F729（V6試写 `director/curtain01/pairs/0729.png`） の左上 (240,255) の丸い光と横筋は旧原板にもある。前景の排気を想定した別の逆光で、投影中心の32×32平均灰度はF725の187からF730の243まで約0.17秒で増す。噴口がまだ右下に見える間に明るい中心が移る。[逆光の処理](../../v3/backlight.py) でレンズの光を時刻から求めた後、[reflux.py](../scene05/reflux.py) が実灯の強さを別に調整する。フレアの計算に光源までの遮蔽は入らない。背景までの2層透過率をこの近い光源の遮蔽値と見なすこともできない。
 
 ## 次の比較
 

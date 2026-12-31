@@ -1,8 +1,10 @@
 # I-FX　草原と打ち上げの独立試聴　2026-12-26
 
+[V4〜V6 の保管先と閲覧手順](../../../../docs/opening-previs/render-inputs.md#v4v6-の試写版の復元)
+
 **試聴 2/2 合格。** 本番映像は未審査。Gate D での画との同期、最終合成、実機と外部スピーカーの再生、監督の採否は別途確認する。
 
-[v5 本編](../../assets/v5_retake_assets/master/Dear_Mars_720p30_mb_v5_sfx.mp4) と [v6 試聴版](../../assets/v6_retake_assets/sound/preview.m4a)（SHA-256 `78354e43e90b889d601531f02a364fed58ae8480a369d697680eaf5d9d699a78`）を ffmpeg で復号。23.5〜37秒、62秒から月面の通信後まで（v5 は82.2秒、v6 は100秒）を等速・同一ゲインで区間試聴。草原はステレオでも再確認。以下の実効値は元の48 kHzステレオを独立集計し、[計測表](../../assets/v6_retake_assets/sound/audio.json)、[章時計](../../assets/v6_retake_assets/sound/clock.json)、[配置](../../assets/v6_retake_assets/sound/placements.json) と照合した。206件で同じ G と同じ音源 ID の二重配置は0件、開始サンプルのずれも0件。
+v5 本編（V5 `Dear_Mars_720p30_mb_v5_sfx.mp4`） と [v6 試聴版](../../assets/v6_retake_assets/sound/preview.m4a)（SHA-256 `78354e43e90b889d601531f02a364fed58ae8480a369d697680eaf5d9d699a78`）を ffmpeg で復号。23.5〜37秒、62秒から月面の通信後まで（v5 は82.2秒、v6 は100秒）を等速・同一ゲインで区間試聴。草原はステレオでも再確認。以下の実効値は元の48 kHzステレオを独立集計し、[計測表](../../assets/v6_retake_assets/sound/audio.json)、[章時計](../../assets/v6_retake_assets/sound/clock.json)、[配置](../../assets/v6_retake_assets/sound/placements.json) と照合した。206件で同じ G と同じ音源 ID の二重配置は0件、開始サンプルのずれも0件。
 
 ## CUT 01　接近と踏み込み　PASS
 

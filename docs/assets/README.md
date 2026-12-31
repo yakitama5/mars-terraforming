@@ -13,7 +13,7 @@
 | ゲーム | `ゲーム制作/制作資料/Dear_Mars_game_assets.zip` | `Dear_Mars_game_assets/index.html` |
 | OP | `OP制作/制作資料/Dear_Mars_assets.zip` | `Dear_Mars_assets/index.html` |
 
-検索に通信は不要。重い原本は「Drive で開く」で個別に取得する。[V8 の試写・復元](../opening-previs/render-inputs.md#v8-試写版の復元)と [V7 固定版の試写・復元](../opening-previs/render-inputs.md#v7-試写版の復元)は別フォルダで管理している。
+検索に通信は不要。重い原本は「Drive で開く」で個別に取得する。[V9 の試写・復元](../opening-previs/render-inputs.md#v9-試写版の復元)、[V8 の試写・復元](../opening-previs/render-inputs.md#v8-試写版の復元)、[V7 固定版の試写・復元](../opening-previs/render-inputs.md#v7-試写版の復元)は別フォルダで管理している。
 
 - 名前、用途、パス、SHA-256 を検索できる。モデルのサムネイルから参照画像、右のリンクから実ファイルを開く。
 - 展開した各フォルダの直下で `shasum -a 256 -c SHA256SUMS.txt` を実行すると、同梱ファイルを照合できる。

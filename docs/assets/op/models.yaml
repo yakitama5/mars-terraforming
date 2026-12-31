@@ -1286,6 +1286,17 @@ opening:
       tripo_model_id: "01a28cbd-7d75-7e9b-844f-a4129de65516"
       tripo_task_id: "01a28cbe-1c23-793c-8732-44fc332a43c4"
       reference_images: ["docs/opening-previs/tripo-refs/v2/p2_15_laser_reflector_ref.jpg"]
+  voyage:
+    - path: "tools/previs_onecut/assets/tripo_blender/voyage_carrack_hull_8k.fbx"
+      storage: "archive"
+      sha256: "cdab8660c828fb15eb91fec1ec4fbd45b94c9917aa680d19f7626204de968a02"
+      drive_id: null
+      bytes: 19240092
+    - path: "tools/previs_onecut/assets/tripo_blender/voyage_occhiale_sleeve_8k.fbx"
+      storage: "archive"
+      sha256: "a88449e63db319e7ec0996bae27d27f7a3d793d8d634b89e0cb4e7110adce5b2"
+      drive_id: null
+      bytes: 14976396
   workshop:
     - path: "tools/previs_onecut/assets/forma_s04/s04_brass_compass_case.glb"
       storage: "git"
