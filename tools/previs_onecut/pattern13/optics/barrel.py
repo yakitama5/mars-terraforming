@@ -1,0 +1,275 @@
+"""新10−11。ガリレオ式の光軸はローカル+Z、接眼口が原点。寸法はm。"""
+from math import sin, cos, tau, pi, radians
+from mathutils import Vector, Matrix, Quaternion
+import bpy
+import craft as c
+import stage as s
+import tube
+from clock9 import smooth, ease, blend, check
+from optics.path import transit, EXIT, APERTURE
+
+START, END = 2246, 2314
+# 眼から対物に向かって広がる内径。径の異なる絞りが順に画面外へ出る。
+STOPS = ((.042,.0130,.0107),(.084,.0170,.0117),(.157,.0178,.0125),
+         (.268,.0195,.0138),(.414,.0212,.0159),(.574,.0227,.0181),
+         (.692,.0243,.0201),(.755,.0253,.0215),(.803,.0261,.0224),
+         (.836,.0268,.0236),(.861,.0287,.0249))
+
+
+def gunmetal():
+    m,bs,p=s.pigment("Lampblack • hand turned",metal=.76)
+    pitted=s.noise(m,p,412.,5.,.59,.184)
+    smut=s.noise(m,p,91.,4.,.63,.216)
+    ring=s.channel(m,"VectorMath",s.vec(m,"MULTIPLY",p,(1.,1.,0.)),operation="LENGTH",port=1)
+    cut=s.mathnode(m,"SINE",s.mathnode(m,"MULTIPLY_ADD",ring,21190.,pitted))
+    worn=s.mathnode(m,"MULTIPLY_ADD",smut,.612,s.mathnode(m,"MULTIPLY",pitted,.39))
+    iron=s.ramp(m,worn,[(.16,(.027,.021,.016)),(.38,(.059,.053,.041)),
+                        (.49,(.112,.104,.083)),(.63,(.179,.161,.142)),(.81,(.265,.244,.211))])
+    s.feed(m,bs,"Base Color",s.vec(m,"MULTIPLY",iron,s.mathnode(m,"MULTIPLY_ADD",cut,.065,.96)))
+    s.feed(m,bs,"Roughness",s.mathnode(m,"MULTIPLY_ADD",worn,-.33,.527))
+    # 細い穴のため、開いた瞳の環境反射を手前側だけ積分済みの色として補う。
+    unit=s.vec(m,'NORMALIZE',s.vec(m,'MULTIPLY',p,(1.,1.,0.)))
+    axis=s.channel(m,'VectorMath',unit,(-.671,.741,0.),operation='DOT_PRODUCT',port=1)
+    t=s.mathnode(m,'MULTIPLY_ADD',axis,.5,.5)
+    t=s.mathnode(m,'MULTIPLY_ADD',worn,.092,s.mathnode(m,'MULTIPLY',t,.93))
+    bounced=s.ramp(m,t,[(.0,(.285,.231,.158)),(.14,(.124,.1,.083)),(.42,(.036,.032,.023)),
+                        (.72,(.097,.1,.108)),(.94,(.365,.416,.49)),(1.,(.33,.35,.37))])
+    fleck=s.mathnode(m,'MULTIPLY_ADD',cut,.141,.95)
+    s.feed(m,bs,'Emission Color',s.vec(m,'MULTIPLY',s.vec(m,'MULTIPLY',iron,bounced),fleck))
+    s.feed(m,bs,'Emission Strength',1.36)
+    s.bump(m,bs,s.mathnode(m,"MULTIPLY_ADD",cut,.108,pitted),.000034,.41)
+    return m
+
+
+def crown(root, name, z, r, sag):
+    # 物理的な曲面の反射と透過窓を別露光する。月の像は同時刻の別カメラから取得。
+    glass,bs,p=s.pigment(name+" • flint",(.003,.005,.009),.075,.117)
+    s.feed(glass,bs,"IOR",1.52)
+    s.feed(glass,bs,"Coat Weight",.37)
+    s.feed(glass,bs,"Coat Roughness",.086)
+    v=s.vec(glass,"MULTIPLY",p,(1./r,1./r,0.))
+    radius=s.channel(glass,"VectorMath",v,operation="LENGTH",port=1)
+    fresnel=s.ramp(glass,radius,[(.0,(.024,)*3),(.58,(.052,)*3),(.85,(.133,)*3),
+                                  (.966,(.34,)*3),(1.,(.945,)*3)])
+    if name=="Eye glass":
+        # 眼が退くと浮き上がる冷たい窓の照りと、手元の小さな蝋燭の照り。
+        # 接眼レンズを通り過ぎると自然に画から出る。ガラス曲面への入射角で像を動かす。
+        incoming=s.node(glass,"NewGeometry").outputs["Incoming"]
+        local=s.channel(glass,"VectorTransform",incoming,convert_from='WORLD',convert_to='OBJECT',vector_type='VECTOR')
+        q=s.vec(glass,'ADD',v,s.vec(glass,'MULTIPLY',local,(1.13,1.13,0.)))
+        def shine(center,scale,color):
+            u=s.vec(glass,'MULTIPLY',s.vec(glass,'SUBTRACT',q,center),scale)
+            radial=s.channel(glass,"VectorMath",u,operation="LENGTH",port=1)
+            l=s.ramp(glass,radial,[(.0,(1.,)*3),(.458,(.812,)*3),(.658,(.28,)*3),(.993,(.0,)*3)])
+            return s.vec(glass,'MULTIPLY',l,color)
+        arch=shine((.316,.441,0.),(1.86,3.11,.0),(.285,.488,.813))
+        lamp=shine((-.593,-.372,0.),(7.46,4.14,.0),(.571,.241,.087))
+        edge=shine((.17,.589,.0),(5.41,6.36,.0),(.934,.928,1.03))
+        s.feed(glass,bs,'Emission Color',s.vec(glass,'ADD',arch,s.vec(glass,'ADD',lamp,edge)))
+        s.feed(glass,bs,'Emission Strength',.872)
+        fresnel=s.mathnode(glass,"MULTIPLY_ADD",fresnel,.936,.058)
+    reflection=s.channel(glass,"MixShader",fresnel,s.channel(glass,"BsdfTransparent"),bs.outputs[0])
+    s.feed(glass,glass.node_tree.nodes.get("Material Output"),0,reflection)
+    profile=[(z+sag*(i/54.)**2,.00000001+(i/54.)*r) for i in range(55)]
+    return c.lathe(name,profile,glass,root,256,False)
+
+
+def pin(root, z, radius, angle, size, gold, dark, slotted=False):
+    x,y=radius*cos(angle),radius*sin(angle)
+    cap=c.lathe("Hand set rivet",[(z-size*.386,size*.001),(z-size*.333,size*.66),
+               (z-size*.182,size*.963),(z,size),(z+size*.187,size)],gold,root,40,False)
+    cap.location.x,cap.location.y=x,y
+    if slotted:
+        c.box("Slot",(x,y,z-size*.378),(1.76*size,.194*size,.128*size),
+              dark,root,.03*size,roll=angle*3.83)
+
+
+def interior(root):
+    iron=gunmetal()
+    gold=c.aging("Brass • edge",.54,.305)
+    dark=s.pigment("Soot • velvet",(.0081,.0068,.0053),.235,.508)[0]
+    # 浅い頭に一筋の筋を切った押さえ鋲。激しい視差の出る区間ほど穴に見えないよう返りを残す。
+    caps,cap_shader,cap_p=s.pigment("Rivets • old brass",(.416,.266,.128),.812,.32)
+    s.feed(caps,cap_shader,'Emission Color',(.048,.029,.014,1.))
+    s.feed(caps,cap_shader,'Emission Strength',.37)
+    wall,lining,p=s.pigment('Worn lining',(.023,.019,.017),.384,.563)
+    face=s.vec(wall,'NORMALIZE',s.vec(wall,'MULTIPLY',p,(1.,1.,0.)))
+    angle=s.channel(wall,'VectorMath',face,(-.711,.704,0.),operation='DOT_PRODUCT',port=1)
+    patina=s.noise(wall,p,322.,4.,.647,.528)
+    ring=s.channel(wall,'SeparateXYZ',p,port=2)
+    tool=s.mathnode(wall,'SINE',s.mathnode(wall,'MULTIPLY_ADD',ring,3867.,patina))
+    patina=s.mathnode(wall,'MULTIPLY_ADD',tool,.094,patina)
+    halves=s.ramp(wall,s.mathnode(wall,'MULTIPLY_ADD',angle,.5,.5),[
+       (.0,(.0091,.00576,.0024)),(.31,(.00247,.00198,.00182)),(.66,(.0042,.0041,.0043)),
+       (.946,(.0212,.0241,.02832)),(1.,(.0146,.0151,.0169))])
+    s.feed(wall,lining,'Emission Color',s.vec(wall,'MULTIPLY',halves,patina))
+    s.feed(wall,lining,'Emission Strength',2.55)
+    # 手前の真鍮の留めと奥の遮光板の内側で、縁の明暗を交互に拾う。
+    for j,(z,r,bore) in enumerate(STOPS):
+        a=STOPS[j-1][0] if j else .031
+        b=STOPS[j-1][1] if j else .0129
+        c.lathe("Sleeve • ebonised",[(a,b+.0008),(z+.00012,r+.0008),(z+.00012,r-.00045),
+                                      (a,b-.00045)],wall,root,192)
+        # 黒染めした内筒に螺旋工具の段と縦の継ぎ目。高速区間は低い段を増す。
+        for frac in ((.302,.574,.798) if z-a>.086 else (.472,)):
+            h=blend(a,z,frac)
+            q=blend(b,r,frac)-.00041
+            c.lathe('Thread • return',[(h-.0008,q+.00018),(h-.000384,q-.00024),
+                    (h-.000281,q-.00061),(h+.000316,q-.00057),(h+.000751,q+.000139)],
+                    iron,root,208)
+        for k in range(3):
+            angle=1.614+tau*k/3.
+            pts=[Vector(((v-.00054)*cos(angle),(v-.00054)*sin(angle),h))
+                 for v,h in ((b,a),(r,z))]
+            c.rod("Joint • seam",pts[0],pts[1],.000142,iron,root,sides=8)
+        lip=.00039+min(.00031,(r-bore)*.048)
+        c.lathe("Flare stop",[(z,bore+.00036),(z,r-.00057),(z+.00028,r-.00013),
+                        (z+.00043,r),(z+.0032,r),(z+.0032,bore+.00011),
+                        (z+.00058,bore),(z+.00018,bore+.000086)],iron,root,224)
+        tube.rim("Rubbed return",root,gold if j in (0,4,8,10) else iron,
+                 z-.00023,lip,bore+.000618,bore+.000208)
+        tube.rim("Groove",root,dark,z-.000037,.000165,bore+.001,bore+.000778)
+        if j in (1,2,4,6,8,9,10):
+            for k in range(12):
+                a=(k+j*.163)*tau/12.
+                pin(root,z,(bore+r)*.5+.000178,a,.000622,caps,dark,True)
+        if j in (3,5,7,10):
+            for k in range(4):
+                a=pi*.5*k+.062*j
+                t=(bore+r)*.5
+                c.box("Joint",(t*cos(a),t*sin(a),z-.000096),
+                      (r-bore-.00066,.00184,.00023),iron,root,.000062,roll=a)
+    tube.rim("Objective • seat",root,iron,.862,.0122,.029,.0254)
+    tube.rim("Objective • retaining ring",root,gold,.869,.0025,.028,.02506)
+    crown(root,"Eye glass",.012,.01297,-.0027)
+    crown(root,"Field glass",EXIT,.0257,-.0036)
+
+    # 接眼口のスリ割りねじ、掴みのローレットと縁の摩耗。
+    tube.rim("Eye • mount",root,iron,-.00058,.012,.0236,.02091)
+    tube.rim("Eye • tangent",root,gold,-.00082,.0012,.02383,.02278)
+    tube.rim("Eye • seat",root,iron,.0025,.0045,.0179,.0127)
+    for i in range(3):
+        pin(root,-.00027,.01775,tau*i/3.+pi*.5,.000855,gold,dark,True)
+    for i in range(139):
+        a=tau*i/139.
+        x,y=.02354*cos(a),.02354*sin(a)
+        c.rod("Knurl",(x,y,.0004),(x,y,.0109),.000368,gold,root,sides=7)
+    tube.rim("Eye • rim",root,gold,.0106,.0015,.02394,.0184)
+
+
+def support(root):
+    """接眼部と窓からの照り返し。光の筋は固定し、カメラだけがその間を移る。"""
+    allowed=bpy.data.collections.new("Inside return")
+    for obj in root.children:
+        if obj.name.startswith(("Sleeve • ebonised","Flare stop","Rubbed return",
+                "Groove","Thread • return","Hand set rivet","Joint","Eye glass","Field glass","Objective")):
+            allowed.objects.link(obj)
+    for i,(a,bore,_) in enumerate(STOPS):
+        if i == 0:continue
+        prev=STOPS[i-1][0]
+        for j,col in enumerate(((.58,.753,1.),(1.,.663,.362))):
+            q=2.1+pi*j+.113*sin(i*.826)
+            x,y=bore*cos(q)*.706,bore*sin(q)*.706
+            d=(a-prev)*.602
+            light=s.light("Wall bounce","AREA",col,d*d*(.448 if j==0 else .113),
+                (x,y,a-d),(.0,.0,a),(bore*.39,bore*1.28))
+            light.parent=root
+            light.light_linking.receiver_collection=allowed
+            light.data.shape='ELLIPSE'
+        # 暗い内側にも、斜めから幅のある回り込みを入れる。
+        angle=2.14+.24*sin(.38*i)
+        far=bore*.21
+        white=s.light('Silver • bounce','AREA',(.96,.84,.717),d*d*.365,
+                      (far*cos(angle),far*sin(angle),a-d*.611),(.0,.0,a),(bore*.53,bore*.74))
+        white.parent=root
+        white.light_linking.receiver_collection=allowed
+    for name,col,energy,pos,aim,size in [
+          ("Key • lute",(1.,.682,.429),.026,(.043,.062,-.065),(0.,0.,.006),(.019,.102)),
+          ("Window • cold",(.49,.69,1.),.033,(-.101,.071,-.102),(0.,0.,.014),(.081,.025)),
+          ("Window • bar",(.735,.831,1.),.013,(-.02,-.072,-.039),(0.,0.,.014),(.054,.011)),
+          ("Moon • objective",(.728,.822,1.),.0036,(-.014,.013,.955),(0.,0.,.806),(.024,.041))]:
+        light=s.light(name,"AREA",col,energy,pos,aim,size)
+        light.parent=root
+        light.data.shape='ELLIPSE'
+        light.data.spread=radians(116.)
+        light.visible_diffuse=False
+
+
+def instrument(sc):
+    names = set(ob.name for ob in sc.objects if ob.type=="LIGHT")
+    record=tube.drawtube()
+    root=sc.objects["Occhiale • 1610"]
+    for ob in list(sc.objects):
+        if ob.name in ("Field stop","Ocular • crown") or (ob.type=="LIGHT" and ob.name not in names):
+            bpy.data.objects.remove(ob,do_unlink=True)
+    sc.render.fps,sc.render.fps_base=30,1.
+    root.location=(0.,0.,0.)
+    root.rotation_mode='QUATERNION'
+    root.rotation_quaternion=Quaternion()
+    interior(root)
+    support(root)
+    return root,record
+
+
+def movement(g):
+    z,f=transit(g)
+    phase=ease(2246.,2268.,g)
+    x=blend(-.027,.00049,phase)*smooth(2304.,2276.,g)
+    y=blend(.0067,.00027,phase)*smooth(2306.,2276.,g)
+    eye=Vector((x,y,z))
+    target=Vector((0.,0.,blend(.004,EXIT+.1,ease(2260.,2281.,g))))
+    forward=(target-eye).normalized()
+    side=forward.cross(Vector((0.,1.,0.))).normalized()
+    q=Matrix((side,side.cross(forward),-forward)).transposed().to_quaternion()
+    focus=max(.025,blend(.004-z,min(.187,max(.023,(EXIT-z)*.692)),ease(2261.,2285.,g)))
+    stop=blend(8.5,521.,ease(2258.,2290.,g))
+    return eye,q,f,focus,stop
+
+
+def shutter(g):
+    return .5-.294*smooth(2242.,2263.,g)+.042*smooth(2276.,2287.,g)*smooth(2303.,2296.,g)
+
+
+def expose(sc,frame,transform=None):
+    eye,q,f,focus,stop=movement(frame)
+    cam=sc.camera
+    if transform is not None:
+        eye=transform@eye
+        q=transform.to_quaternion()@q
+    cam.location=eye
+    cam.rotation_mode="QUATERNION"
+    cam.rotation_quaternion=q
+    cam.data.lens=f
+    cam.data.dof.focus_distance=focus
+    cam.data.dof.aperture_fstop=stop
+    s.camera_key(cam,frame)
+
+
+def aperture(sc,root):
+    a=root.matrix_world
+    center=s.follow(sc,a@Vector((0.,0.,EXIT)))
+    up=s.follow(sc,a@Vector((0.,APERTURE,EXIT)))
+    left=s.follow(sc,a@Vector((APERTURE,0.,EXIT)))
+    eye=s.follow(sc,a@Vector((0.,0.,0.)))
+    glass=s.follow(sc,a@Vector((.0239,0.,0.)))
+    return dict(objective=center,objective_edge=[up,left],pupil=eye,collar=glass)
+
+
+def build(sc,draft,picks):
+    root,record=instrument(sc)
+    s.world((.114,.151,.219),.21)
+    cam=sc.camera
+    cam.data.dof.use_dof=True
+    cam.data.clip_start=.000091
+    cam.data.clip_end=120.
+    sc.render.motion_blur_shutter=.44
+    sc.cycles.use_light_tree=True
+    sc.cycles.max_bounces=4
+    sc.frame_start,sc.frame_end=START,END
+    for g in range(START-2,END+3):
+        sc.render.motion_blur_shutter=shutter(g)
+        s.key(sc,g,"render.motion_blur_shutter")
+        expose(sc,g)
+    def card(sc,g):
+        return dict(**aperture(sc,root),sleeve=record)
+    return lambda g:None,card

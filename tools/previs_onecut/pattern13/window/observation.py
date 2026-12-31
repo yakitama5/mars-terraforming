@@ -1,0 +1,152 @@
+"""新08〜11。観測者、右眼の位置、雲台と二つの握りを同一の尺度で解く。"""
+from math import radians, pi, sin, cos
+from mathutils import Matrix, Quaternion, Vector
+import numpy as np
+import stage as s
+from people.actor import Actor, swing, X, Y, Z
+from bench.contacts import vertices
+from bench.cuff import Sleeves
+from people.elder import Elder
+from clock9 import smooth,ease,blend
+from window import lookout, detail
+from window.mount import aim,AZIMUTH,angles,SHIFT
+from window.grasp import Grip, survey as grip_survey
+
+HEIGHT=1.73
+T=Matrix.Translation
+Q=Quaternion
+TURN=Q(Z,pi-AZIMUTH)
+VIEW=Q(Z,-AZIMUTH)
+AIR=.024
+
+
+def effort(g):
+    """最初は金具を確かめてから空を見る。片眼を閉じるのは覗き込む直前。"""
+    near=ease(2068.,2139.,g)
+    recoil=ease(2207.,2242.,g)
+    align=near*(1.-recoil)
+    lift=ease(2046.,2098.,g)
+    breath=sin(.0583*(g-2113.))*(1.-align)
+    focus=smooth(2141.,2163.,g)-.266*smooth(2192.,2215.,g)
+    return near,recoil,align,lift,breath,focus
+
+
+def performance(g,optic):
+    near,away,align,lift,breath,focus=effort(g)
+    az,el=angles(g)
+    axis=optic.to_3x3()@Z
+    # 手と天体を交互に見て、鏡筒の延長線上へ入る。視点を離す時も筒を見続ける。
+    aim_late=ease(2099.,2125.,g)
+    look=optic@Vector((0.,0.,.213))
+    sky=optic.translation+lookout.DIRECTION*74.
+    gaze=look.lerp(sky,ease(2049.,2063.,g)*(1.-ease(2096.,2108.,g)))
+    gaze=gaze.lerp(optic.translation+axis*8.,aim_late)
+    gaze=gaze.lerp(optic.translation+axis*.13,ease(2211.,2234.,g))
+    lower=.0215*(1.-lift)+.019*near
+    first=SHIFT+Vector((1.628,-.041,1.552-lower+.0038*breath))
+    first+=VIEW@Vector((-.013*lift,.019*lift,.006*lift))
+    eye=first.lerp(optic.translation-AIR*axis,near)
+    eye+=VIEW@Vector((-.083*away,-.081*away,.022*away))
+    # 膝と腰にも荷重を分担させ、頭だけを窓側へ突き出さない。
+    dip=.133+.299*near-.181*away+.0081*breath
+    turn=.924-.693*lift+.032*align
+    chest=Q(Z,-turn)@Q(X,dip)@Q(Y,.015+.042*align)
+    up=radians(-9.1+21.95*lift-10.11*near+1.71*focus-2.1*away)
+    neck=Q(Z,AZIMUTH-az-1.152*(1.-lift)-.224*away-.041*align)@Q(X,-up)@Q(Y,.119*align)
+    head=chest.inverted()@neck
+    def bat(t):
+        return smooth(t-2.8,t,g)*smooth(t+4.6,t+.9,g)
+    both=max(bat(2059),bat(2102),bat(2230))
+    blink={'R':max(both,( .025+.593*ease(2111.,2138.,g)*(1.-focus))*(1.-away)),
+           'L':max(both,ease(2111.,2134.,g)*(1.-ease(2210.,2227.,g)))}
+    wonder=focus*(1.-away)+.358*lift*(1.-near)
+    return eye,chest,head,gaze,blink,wonder
+
+
+def spine(actor,chest,head):
+    r=actor.initial
+    m=Matrix.Identity(4)
+    for bone,q,f in [('Spine',chest,.24),('Spine1',chest,.43),('Spine2',chest,.33),
+                     ('Neck',head,.46),('Head',head,.54)]:
+        m=m@swing(r[bone],Q().slerp(q,f))
+    return m@actor.sides["R"]
+
+
+def points(matrix,v):
+    return v@np.asarray(matrix.to_3x3(),dtype="f").T+np.asarray(matrix.translation,dtype="f")
+
+
+def camera_distance(sc,body,optic):
+    """カメラ〜人体、接眼金具〜人体の各距離を評価後のメッシュで調べる。"""
+    v=vertices(body)
+    local=optic.inverted()@body.matrix_world
+    p=points(local,v)
+    w=sc.camera.matrix_world.translation
+    xyz=(optic.inverted()@w)
+    d=p-np.asarray(xyz,dtype='f')
+    camera=float(np.sqrt((d*d).sum(axis=1).min()))
+    eye=np.maximum(np.hypot(p[:,0],p[:,1])-.02395,np.maximum(-p[:,2]-.00082,p[:,2]-.067))
+    lip=np.maximum(.0262,.02524+.0128*(p[:,2]-.069))
+    scope=np.maximum(np.hypot(p[:,0],p[:,1])-lip,np.maximum(.067-p[:,2],p[:,2]-.883))
+    nearest=np.argmin(np.minimum(eye,scope))
+    return dict(camera_mm=round(camera*1000.,3),closest=list(map(float,p[nearest])),
+                tube_mm=round(float(np.minimum(eye,scope).min())*1000.,3))
+
+
+class Observation:
+    def __init__(self,room,scope,draft):
+        self.actor=a=Actor('astronomer',HEIGHT,room.root,trim=('L','R'))
+        self.scope=scope
+        detail.crease_robe(a)
+        self.cuffs=Sleeves(a)
+        self.elder=Elder(a)
+        self.glints=detail.Glints(a)
+        self.right=Grip('R',room.root,draft,None)
+        self.left=Grip('L',room.root,draft,None)
+        eye,chest,head,*_=performance(2164,aim(2164)[0])
+        a.root.rotation_mode='QUATERNION'
+        a.root.rotation_quaternion=TURN
+        self.base=eye-TURN@spine(a,chest,head)
+        self.base.z=.0
+        self.base+=TURN@Vector((.264,-.116,.0))
+        a.root.location=self.base
+        self.transform=T(self.base)@TURN.to_matrix().to_4x4()
+        self.inv=self.transform.inverted()
+        self.contact=None
+
+    def pose(self,g):
+        a=self.actor
+        optic,pivot=aim(g)
+        eye,chest,head,gaze,blink,wonder=performance(g,optic)
+        shift=self.inv@eye-spine(a,chest,head)
+        wr=self.inv@self.right.pose(g,pivot,optic)
+        wl=self.inv@self.left.pose(g,pivot,optic)
+        stats=a.pose(g,shift=shift,chest=chest,head=head,
+            right=(wr,None,(-.418,-.273,.923)),left=(wl,None,(.522,-.335,1.03)),
+            gaze=self.inv@gaze,blink=blink,wonder=wonder)
+        self.cuffs.pose(g)
+        self.glints.key(g,blink,wonder)
+        self.elder.play(g,(.33+.67*ease(2091.,2139.,g))*(1.-wonder),wonder)
+        markers={k:list(self.transform@a.landmark(k))
+                 for k in ['eye.R','eye.L','elbow.R','elbow.L','wrist.R','wrist.L','head','chest']}
+        vec=optic.inverted()@Vector(markers['eye.R'])
+        stats.update(world=markers,eye_mm=[round(x*1000.,4) for x in vec],shift=list(shift),
+                     blink=blink,wonder=wonder,focus=list(gaze))
+        return stats
+
+    def measure(self,sc,g):
+        if not self.contact:self.contact=grip_survey('L',self.left.hand)
+        contact=dict(drawtube=grip_survey('R',self.right.hand),lever=self.contact)
+        optic=self.scope.glass.matrix_world
+        d=camera_distance(sc,self.actor.body,optic)
+        for side,cuff in self.cuffs.cuffs.items():
+            obj=next(o for o in cuff.children if o.name.startswith('Sleeve • pleated inset'))
+            d[side+'_cuff_mm']=camera_distance(sc,obj,optic)['tube_mm']
+        d.update(grip=contact,eye_piece=s.follow(sc,optic.translation),
+                 right=s.follow(sc,self.right.root.matrix_world.translation),
+                 left=s.follow(sc,self.left.root.matrix_world.translation))
+        return d
+
+
+def build(sc,draft,picks):
+    return lookout.stage(sc,draft,picks,Observation)

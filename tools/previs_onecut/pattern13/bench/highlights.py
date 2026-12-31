@@ -1,0 +1,176 @@
+"""手磨き面の小さな光源反射を安定させる。反射方向、気流、距離は全て3D空間で扱う。"""
+from mathutils import Vector
+
+import stage as s
+from clock9 import ease
+from bench.candle import CANDLE, HEIGHT, LIGHT
+from bench.catchlight import transom
+
+
+class Spark:
+    """数pxになる炎について、鏡面反射した光線と芯上の発光域との距離を解析的にも解く。"""
+    def __init__(self,lens,candle):
+        self.candle=candle
+        self.edge=bevel(lens)
+        m=lens.data.materials[0]
+        geom=s.node(m,"NewGeometry").outputs
+        # 閉じたレンズ。光線の反射は球面の実法線、裏面では拡散補助を発生させない。
+        P=geom["Position"]
+        N=geom["Normal"]
+        def vec(op,a,b):
+            return s.vec(m,op,a,b)
+        def dot(a,b):
+            return s.channel(m,'VectorMath',a,b,operation='DOT_PRODUCT',port=1)
+        def f(op,*arg):
+            return s.mathnode(m,op,*arg)
+        def ramp(value,table):
+            return s.ramp(m,value,[(k,(v,v,v)) for k,v in table])
+        def component(q,i):
+            return s.channel(m,'SeparateXYZ',q,port=i)
+        def flat(q):
+            return vec('MULTIPLY',q,(1.,1.,0.))
+        incoming=vec('MULTIPLY',geom['Incoming'],(-1.,-1.,-1.))
+        ray=vec('REFLECT',incoming,N)
+        origin=tuple(CANDLE+Vector((0.,0.,HEIGHT)))
+        horizontal=flat(ray)
+        denom=f('MAXIMUM',.00001,dot(horizontal,horizontal))
+        depth=f('DIVIDE',dot(vec('SUBTRACT',origin,P),horizontal),denom)
+        hit=vec('SUBTRACT',vec('ADD',P,vec('MULTIPLY',ray,depth)),origin)
+        self.rise=s.node(m,"Value").outputs[0]
+        self.tilt=s.node(m,"CombineXYZ")
+        self.heat=s.node(m,"Value").outputs[0]
+        z=component(hit,2)
+        h=f("DIVIDE",z,self.rise)
+        delta=vec('SUBTRACT',flat(hit),vec('MULTIPLY',self.tilt.outputs[0],z))
+        radius=s.channel(m,'VectorMath',delta,operation='LENGTH',port=1)
+        width=ramp(h,[(0.,.00056),(.063,.0077),(.25,.0104),(.53,.0081),
+                      (.812,.0042),(.967,.0008),(1.,.0001)])
+        off_axis=f('DIVIDE',radius,width)
+        profile=ramp(off_axis,[(0.,.96),(.47,1.),(.77,.779),(.973,.369),(1.,.0)])
+        hot=ramp(h,[(.0,.0),(.059,.771),(.141,.956),(.61,.963),(.93,.679),(1.,.0)])
+        fire=s.ramp(m,h,[(.009,(.038,.112,.682)),(.081,(.069,.226,.768)),
+                          (.152,(.661,.159,.015)),(.215,(1.,.47,.098)),
+                          (.43,(1.,.638,.171)),(.752,(1.,.434,.014)),(1.,(.951,.162,.006))])
+        fringe=s.ramp(m,off_axis,[(.0,(1.,1.,1.)),(.658,(1.,.947,.811)),(1.,(.917,.321,.164))])
+        wick=ramp(f('MULTIPLY',radius,529.),[(.07,.038),(.67,.133),(1.,1.)])
+        core=f('MAXIMUM',wick,ramp(h,[(.0,.0),(.163,.091),(.209,1.)]))
+        gas=vec('MULTIPLY',vec('MULTIPLY',fire,fringe),
+                f('MULTIPLY',core,f('MULTIPLY',profile,hot)))
+        # 同じ反射光線のうち炎より下の部分には、溶けかけの蝋の円柱が映る。
+        rho2=dot(flat(hit),flat(hit))
+        side=f('MAXIMUM',.0,f('SUBTRACT',.01417**2,rho2))
+        side=f('SQRT',f('DIVIDE',side,denom))
+        point=f('SUBTRACT',z,f('MULTIPLY',component(ray,2),side))
+        size=f('DIVIDE',f('SQRT',rho2),.01417)
+        wax=ramp(size,[(.0,.81),(.68,1.),(.931,.752),(1.,.0)])
+        hem=f('MULTIPLY_ADD',point,-21.,.037)
+        shade=ramp(hem,[(.0,.0),(.022,.342),(.064,.215),(.177,.046),(.338,.0),(1.,.0)])
+        body=vec('MULTIPLY',(.841,.512,.255),f('MULTIPLY',wax,shade))
+        signal=f('MULTIPLY',f('GREATER_THAN',depth,.0),f('SUBTRACT',1.,geom['Backfacing']))
+        signal=f('MULTIPLY',signal,s.node(m,'LightPath').outputs['Is Camera Ray'])
+        shine=s.channel(m,"Emission",vec('ADD',gas,body),f('MULTIPLY',self.heat,signal))
+
+        # 研磨中の薄い水と砂。縁の背後に布が通る様子を残し、不透明な円板にはしない。
+        self.damp=s.node(m,"Value").outputs[0]
+        uv=s.node(m,"TexCoord").outputs["Object"]
+        grit=s.noise(m,uv,117.,3.,.527,.149)
+        film=s.ramp(m,grit,[(.117,(.237,.19,.116)),(.411,(.469,.419,.288)),
+                            (.661,(.647,.624,.446)),(.883,(.768,.749,.621))])
+        haze=s.channel(m,'BsdfDiffuse',film,.479)
+        out=next(n for n in m.node_tree.nodes if n.type=='OUTPUT_MATERIAL')
+        clear=out.inputs['Surface'].links[0].from_socket
+        glass=s.channel(m,'MixShader',self.damp,clear,haze)
+        s.feed(m,out,'Surface',s.channel(m,'AddShader',glass,shine))
+
+        # 反対側の明かり取り。ガラス越しに室内が残るよう反射光線にだけ見せる。
+        panel=transom()
+        panel.name="Glazing • western return"
+        panel.location=(-1.517,-1.614,1.248)
+        panel.rotation_euler.z=-.48
+        panel.scale=(1.07,1.,1.36)
+        for part in panel.children:
+            if part.name.startswith("High arched"):
+                m2=part.data.materials[0]
+                bulb=next(n for n in m2.node_tree.nodes if n.type=='EMISSION')
+                bulb.inputs['Strength'].default_value=.881
+            elif part.name.startswith("Window • bar") and abs(part.location.x)>.12:
+                part.hide_render=True
+        self.pose(1711)
+
+    def pose(self,g):
+        flame=self.candle
+        self.rise.default_value=flame.base.scale.z
+        r=flame.base.rotation_euler
+        self.tilt.inputs[0].default_value=r.y
+        self.tilt.inputs[1].default_value=-r.x
+        visible=ease(1788.,1798.,g)-ease(1857.,1872.,g)
+        self.heat.default_value=1.973*visible*flame.light.data.energy/.239
+        self.edge.default_value=.122+.477*visible+.641*(ease(1948.,1972.,g)-ease(1992.,2001.,g))
+        self.damp.default_value=.152*(ease(1885.,1901.,g)-ease(1958.,1979.,g))
+
+
+
+def bevel(lens):
+    """研削面の法線が明かり取りを向く瞬間、半透明の縁に細い照りが走る。"""
+    m=lens.data.materials[1]
+    geom=s.node(m,'NewGeometry').outputs
+    normal=geom['Normal']
+    bright=s.node(m,'Value').outputs[0]
+    def angular(beacon):
+        k=s.channel(m,'VectorMath',normal,beacon,operation='DOT_PRODUCT',port=1)
+        return s.mathnode(m,'POWER',s.mathnode(m,'MAXIMUM',.0,k),3.82)
+    warm=angular((-.64,-.558,.529))
+    cool=angular((.547,-.581,.602))
+    strength=s.mathnode(m,'MULTIPLY_ADD',cool,.547,s.mathnode(m,'MULTIPLY_ADD',warm,.947,.071))
+    strength=s.mathnode(m,'MULTIPLY',strength,s.node(m,'LightPath').outputs['Is Camera Ray'])
+    strength=s.mathnode(m,'MULTIPLY',strength,bright)
+    tint=s.ramp(m,cool,[(.073,(1.,.764,.497)),(.529,(.567,.818,.984))])
+    glow=s.channel(m,'Emission',tint,strength)
+    out=next(n for n in m.node_tree.nodes if n.type=='OUTPUT_MATERIAL')
+    base=out.inputs['Surface'].links[0].from_socket
+    s.feed(m,out,'Surface',s.channel(m,'AddShader',base,glow))
+    return bright
+
+
+class Eyes:
+    """蝋燭と撮影機の中間に法線の向いた角膜だけに反射を返す。"""
+    def __init__(self,player):
+        self.player=player
+        self.slots={}
+        root=player.actor.face.root
+        for eye in player.actor.face.eyes:
+            for part in root.children:
+                if not part.name.startswith('Sclera'):
+                    continue
+                mat=part.data.materials[0]
+                if any(n.bl_idname=='ShaderNodeTexCoord' and n.object==eye.pupil for n in mat.node_tree.nodes):
+                    self.slots[eye.side]=self.catchlight(mat,eye)
+                    break
+        if len(self.slots)!=2:
+            raise ValueError("角膜の取付先")
+
+    def catchlight(self,m,eye):
+        geom=s.node(m,'NewGeometry').outputs
+        centre=s.channel(m,'VectorTransform',tuple(eye.origin+Vector((.0,.0,.00119))),
+                         vector_type='POINT',convert_from='OBJECT',convert_to='WORLD')
+        point=geom['Position']
+        normal=s.vec(m,'NORMALIZE',s.vec(m,'SUBTRACT',point,centre))
+        source=s.vec(m,'NORMALIZE',s.vec(m,'SUBTRACT',tuple(LIGHT),point))
+        midway=s.vec(m,'NORMALIZE',s.vec(m,'ADD',source,geom['Incoming']))
+        angle=s.channel(m,'VectorMath',normal,midway,operation='DISTANCE',port=1)
+        glint=s.ramp(m,angle,[(.0,(1.,)*3),(.061,(.874,)*3),(.097,(.247,)*3),
+                              (.134,(.027,)*3),(.193,(.0,)*3)])
+        knob=s.node(m,'Value').outputs[0]
+        bs=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+        color=bs.inputs['Base Color'].links[0].from_socket
+        s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',color,(1.381,1.339,1.288)))
+        s.feed(m,bs,'Emission Color',(1.,.594,.206,1.))
+        s.feed(m,bs,'Emission Strength',s.mathnode(m,'MULTIPLY',glint,knob))
+        return knob
+
+    def pose(self,g,candle):
+        glow=candle.light.data.energy/.239
+        blink=self.player.notes(g)['blink']
+        for side,socket in self.slots.items():
+            dial=1.514 if side=='R' else .417
+            socket.default_value=dial*glow*(1.-blink[side])*(ease(1753.,1778.,g)-ease(1852.,1875.,g))

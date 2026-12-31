@@ -1,0 +1,51 @@
+"""新03の終わりから新04の鉄枠の内側まで。眼と灯を同じ船の座標に置く。"""
+import math
+
+from mathutils import Quaternion, Vector
+import stage as s
+from sea.deck import LAMP
+from bench.lantern import lantern_camera
+
+
+def lamp_view(g):
+    at,aim,mm,stop = lantern_camera(g)
+    q = Quaternion((0.,0.,1.),math.pi*.5)
+    eye = LAMP + q @ Vector(at)
+    target = LAMP + q @ Vector(aim)
+    return eye,target,mm,(eye-target).length,stop,.5
+
+
+def key_camera(cam,root,params,bank=1.):
+    # 画面のロールは甲板へ着く間に船に同期。灯の前では取付面に対して平行。
+    rotation = root.rotation_euler.to_quaternion()
+    eye,target,lens,focus,stop,shutter = params
+    position = root.location + rotation @ eye
+    toward = (target-eye).normalized()
+    level = (rotation@toward).to_track_quat('-Z','Y')
+    rolled = rotation @ toward.to_track_quat('-Z','Y')
+    cam.location = position
+    cam.rotation_mode = 'QUATERNION'
+    cam.rotation_quaternion = level.slerp(rolled,bank)
+    cam.data.lens = lens
+    cam.data.dof.focus_distance = focus
+    cam.data.dof.aperture_fstop = stop
+    return shutter
+
+
+def flame(sc,lamp,close):
+    if close:
+        from bench.combustion import halation, set_flame
+        glow = halation(sc)
+    sc.cycles.volume_step_rate = .35
+    sc.cycles.volume_bounces = 2
+    sc.cycles.max_bounces = 9
+    sc.cycles.transmission_bounces = 8
+    sc.cycles.sample_clamp_indirect = 32.
+    def setup(g):
+        if close:
+            set_flame(g,lamp,glow)
+        else:
+            lamp.pose(g)
+        lamp.shine.location = lamp.light.location
+        lamp.shine.data.energy = 2.73*lamp.light.data.energy
+    return setup

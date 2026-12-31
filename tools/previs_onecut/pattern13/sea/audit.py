@@ -1,0 +1,335 @@
+"""甲板、照準器、手首、靴、キャメラと索の間隔を上映Gの撮影票で検査する。"""
+import argparse
+import math
+from pathlib import Path
+import sys
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parent),str(HERE.parent.parent/'retake_v9')]
+
+import stage as s
+import ship
+import brass
+from clock9 import OUT, check, frames, load, save, sha
+from sea import deck, rig, watch, hold
+from sea.orbit import ride, orbit
+from sea import helm, stern
+
+
+def coords(mesh):
+    points = np.empty((len(mesh.vertices),3),dtype="f")
+    mesh.vertices.foreach_get("co",points.ravel())
+    return points
+
+
+def shift(points,basis):
+    m = np.asarray(basis,dtype="f")
+    return points@m[:3,:3].T + m[:3,3]
+
+
+def faces(mesh):
+    mesh.calc_loop_triangles()
+    tri = np.empty((len(mesh.loop_triangles),3),dtype='i')
+    mesh.loop_triangles.foreach_get('vertices',tri.ravel())
+    return tri
+
+
+def nearest(values,points):
+    j = int(np.argmin(values))
+    return dict(distance_mm=round(float(values[j])*1000.,3),at_mm=np.round(1000.*points[j],2).tolist())
+
+
+class Shape:
+    """複数物体の三角形を同じ座標で評価し、原物名を保持して最近傍を求める。"""
+    def __init__(self,objects,space,vertical=None):
+        world = bpy.context.evaluated_depsgraph_get()
+        all_faces = []
+        names = []
+        v = []
+        nf = nv = 0
+        for obj in objects:
+            if obj.type not in ('MESH','CURVE','FONT'):
+                continue
+            test = obj.evaluated_get(world)
+            mesh = test.to_mesh()
+            vertices = shift(coords(mesh),space@test.matrix_world)
+            tris = faces(mesh)
+            test.to_mesh_clear()
+            if vertical is not None:
+                low,high = vertical
+                allowed = (vertices[:,2]>=low)&(vertices[:,2]<=high)
+                tris = tris[allowed[tris].any(axis=1)]
+            if len(tris)==0:
+                continue
+            v.append(vertices)
+            all_faces.append(nv+tris)
+            nf += len(tris)
+            nv += len(vertices)
+            names.append((nf,obj.name))
+        self.tree = BVHTree.FromPolygons(np.concatenate(v).tolist(),np.concatenate(all_faces).tolist(),
+                                         all_triangles=True)
+        self.names = names
+        self.faces = nf
+        self.vertices = nv
+
+    def label(self,j):
+        return next(name for n,name in self.names if j<n)
+
+    def distance(self,q):
+        point,_,j,d = self.tree.find_nearest(q)
+        return dict(distance_mm=round(d*1000.,3),object=self.label(j),at=list(point))
+
+    def interval(self,p,q):
+        ray = Vector(q)-Vector(p)
+        if ray.length<.00001:
+            return None
+        point,_,j,d = self.tree.ray_cast(p,ray.normalized(),ray.length)
+        if point is not None:
+            return dict(distance_mm=round(d*1000.,3),object=self.label(j),at=list(point))
+        return None
+
+    def overlap(self,verts,indices):
+        if not len(indices):
+            return {}
+        local,remap = np.unique(indices.ravel(),return_inverse=True)
+        other = BVHTree.FromPolygons(verts[local].tolist(),remap.reshape(-1,3).tolist(),all_triangles=True)
+        hit = {}
+        for idx,_ in self.tree.overlap(other):
+            name = self.label(idx)
+            hit[name] = hit.get(name,0)+1
+        return hit
+
+
+def hand_test(grip,upper,lower):
+    values={}
+    for name,cloud,pose in (("R",upper,grip.upper),("L",lower,grip.lower)):
+        pts = shift(cloud,pose.matrix_local)
+        x,y,z = pts.T
+        h = np.hypot(x,y-hold.RING)
+        ring = np.hypot(h-hold.INNER-hold.WIRE,z)-hold.WIRE
+        r = np.abs(np.hypot(x,y)-.0876)-.0084
+        d = np.abs(z-.00018)-.00421
+        rim = np.hypot(np.maximum(r,0.),np.maximum(d,0.))+np.minimum(np.maximum(r,d),0.)
+        values[name] = dict(ring=nearest(ring,pts),rim=nearest(rim,pts),
+                            back=nearest(rim[z<0.],pts[z<0.]),front=nearest(rim[z>0.],pts[z>0.]))
+    return values
+
+
+def eye_line(sc,deps,g,actor,root,grip):
+    # 顔リグの表面ランドマークからではなく、虹彩を回す眼球の中心からも測る。
+    data={}
+    for eye in actor.face.eyes:
+        ball=eye.pupil.matrix_world
+        origin=ball.translation
+        seen=ball.to_quaternion()@Vector((0.,1.,0.))
+        if 1477<=g<=1498:
+            if eye.side!='R':
+                continue
+            direction=watch.STAR
+            dist=64.
+            key="sight"
+            points=[grip.aperture(v) for v in (brass.NEAR,brass.FAR)]
+        elif 1534<=g<=1554:
+            key="read"
+            tip=grip.rule.matrix_world@Vector((-.140,0.,-.01573))
+            direction=(tip-origin).normalized()
+            dist=(tip-origin).length-.002
+            points=[tip]
+        elif 1559<=g<=1570:
+            key="light"
+            lamp=root.matrix_world@(deck.LAMP+Vector((0.,0.,.155)))
+            direction=(lamp-origin).normalized()
+            dist=(lamp-origin).length-.119
+            points=[lamp]
+        else:
+            continue
+        contact=sc.ray_cast(deps,origin+seen*.028,seen,distance=dist-.028)
+        delta=[round(1000.*((p-origin).cross(seen)).length,4) for p in points]
+        theta=math.degrees(math.atan2(seen.cross(direction).length,seen.dot(direction)))
+        data[eye.side]=dict(action=key,offset_mm=delta,error_deg=round(theta,6),
+                            block=contact[4].name if contact[0] else None)
+    return data
+
+
+def stance(receipt,body,dial,indices,grip,root,feet):
+    cam = receipt["deck_local"]
+    marks = receipt["navigator"]["deck"]
+    units = np.asarray(cam)
+    foot = {}
+    level = body[:,2]-deck.floor(body[:,0])
+    for side in ('R','L'):
+        ankle = np.array(marks['ankle.'+side])
+        dx = np.linalg.norm(body-ankle,axis=1)
+        mask = dx<.235
+        foot[side] = nearest(level[mask],body[mask])
+        foot[side]['planned_mm'] = round(feet[side]*1000.,3)
+    local = shift(body,grip.root.matrix_world.inverted()@root.matrix_world)
+    mask = ((np.abs(local[:,0])<.121)&(np.abs(local[:,1]-.02)<.144)&(np.abs(local[:,2])<.06))
+    cast = dial.overlap(local,indices[mask[indices].any(axis=1)])
+    return dict(shoes=foot,body_bronze=cast,camera_to_costume=nearest(
+        np.linalg.norm(body-units,axis=1),body))
+
+
+def snapshot(sc,folder,first,last,draft,rehearse):
+    root,_,_ = ship.vessel()
+    sc.frame_end = 3
+    loft = rig.ShortSail(root,sc)
+    loft.rig()
+    deck.build(root)
+    bpy.context.view_layer.update()
+    hull = next(x.instance_collection.objects[0] for x in root.children if x.instance_collection)
+    static = Shape([*root.children_recursive,hull],Matrix.Identity(4),(2.44,11.7))
+    sc.frame_end = 1710
+    sailor = watch.Watch(root,draft)
+    initial_stance = {}
+    for g in range(first-12,last+13):
+        root.location,root.rotation_euler = ride(g)
+        s.key(root,g,'location','rotation_euler')
+        sailor.pose(g)
+        motion = watch.attitude(g,root.rotation_euler.to_quaternion())[0]
+        initial_stance[g]={}
+        for side in ('R','L'):
+            p = motion['feet'][side][0]
+            floor = watch.ORIGIN+watch.INITIAL@p
+            initial_stance[g][side]=floor.z-deck.floor(floor.x)
+    grip = sailor.grip
+    sc.frame_set(first)
+    bpy.context.view_layer.update()
+    deps = bpy.context.evaluated_depsgraph_get()
+    hard = [o for o in grip.root.children_recursive if o.parent not in (grip.upper,grip.lower)]
+    bronze = Shape(hard,grip.root.matrix_world.inverted())
+    upper = coords(grip.right.evaluated_get(deps).data)
+    lower = coords(grip.left.evaluated_get(deps).data)
+    topology = faces(sailor.actor.body.evaluated_get(deps).data)
+    rows = {}
+    prev=None
+    for g in range(first,last+1):
+        card = load(folder/f'camera/{g}.json')["camera"]
+        sc.frame_set(g)
+        if rehearse and g>=1416:
+            stern.key_camera(sc.camera,root,helm.camera(g,sailor,root,orbit))
+        bpy.context.view_layer.update()
+        deps = bpy.context.evaluated_depsgraph_get()
+        original = card['navigator']['deck']
+        if rehearse:
+            if g>=1416:
+                card['deck_local']=list(root.matrix_world.inverted()@sc.camera.matrix_world.translation)
+            points,pose=sailor.states[g]
+            card['navigator']['deck']=points
+        costume = sailor.actor.body.evaluated_get(deps)
+        body = shift(coords(costume.data),root.matrix_world.inverted()@costume.matrix_world)
+        row = stance(card,body,bronze,topology,grip,root,initial_stance[g])
+        pos = card['deck_local']
+        row.update(hand_test=hand_test(grip,upper,lower),
+                   scenery=static.distance(pos),segment=static.interval(prev,pos) if prev is not None else None)
+        row['check_mm'] = {name:round(1000.*(Vector(original[name])-q).length,4)
+                           for name,q in sailor.states[g][0].items()}
+        # 手根から中手の中心に向かうベクトルが前腕となす角。
+        row['wrist_angle']={}
+        for side,hand,palm in (('R',grip.upper,(-4.,55.,56.)),('L',grip.lower,(-37.,28.,-51.))):
+            orientation=(root.matrix_world.inverted()@hand.matrix_world).to_quaternion()
+            direction=orientation@Vector(palm)
+            positions=sailor.states[g][0]
+            forearm=positions['wrist.'+side]-positions['elbow.'+side]
+            row['wrist_angle'][side]=round(math.degrees(direction.angle(forearm)),3)
+        if 1450<=g<=1501:
+            row['beacon_block']=static.interval(pos,(-15.339,.0,9.525))
+        if rehearse:
+            row['scale']={k:v['scale'] for k,v in pose.items() if k!='G'}
+            if g>=1416:
+                cam = sc.camera.matrix_world.translation
+                row['xy']={name:s.follow(sc,root.matrix_world@pt) for name,pt in points.items()}
+                row['lamp']=s.follow(sc,root.matrix_world@(deck.LAMP+Vector((.0,.0,.155))))
+        if 1416<=g<1592:
+            # 一部が頭や手の陰に入る瞬間も拾う。中心だけでなく目盛りの全周を採る。
+            # 終点は盤の手前30mm。真鍮の厚みや指針自体は遮蔽物へ数えない。
+            cam = root.matrix_world@Vector(pos)
+            def first_hit(pt,extra=.03):
+                heading=pt-cam
+                if heading.length<=extra:
+                    return None
+                hit=sc.ray_cast(deps,cam,heading.normalized(),distance=heading.length-extra)
+                return hit[4].name if hit[0] else None
+            wheel=grip.root.matrix_world
+            row['occlusion']=first_hit(wheel.translation)
+            hits=[first_hit(wheel@Vector((.088*math.sin(t),.088*math.cos(t),0.)))
+                  for t in np.arange(24)*(math.tau/24.)]
+            row['rim_visible']=hits.count(None)
+            row['rim_blocks']={name:hits.count(name) for name in sorted(set(hits)-{None})}
+            # 船尾灯前面のほやを除き、カメラから灯への線に人・索が入る間も記録する。
+            lamp=root.matrix_world@(deck.LAMP+Vector((0.,0.,.155)))
+            row['light_block']=first_hit(lamp,.119)
+        if 1477<=g<=1498:
+            # 天体方向の視線を、両孔の外側の船体と索具に対して再検査。
+            eye = sailor.states[g][0]['eye.R']
+            sky = root.matrix_world.to_quaternion().inverted()@watch.STAR
+            row['sight'] = static.interval(eye,eye+sky*64.)
+        if 1477<=g<=1570:
+            row['iris']=eye_line(sc,deps,g,sailor.actor,root,grip)
+        rows[g] = row
+        prev=pos
+        if g%30==0:
+            print(g,row['shoes'],row['body_bronze'],flush=True)
+    return dict(first=first,last=last,triangles=dict(bronze=bronze.faces,standing=static.faces),rows=rows)
+
+
+def report(rows):
+    def extreme(f,high=False):
+        fn = max if high else min
+        g=fn(rows,key=lambda k:f(rows[k]))
+        return dict(mm=f(rows[g]),G=g)
+    result = dict(camera_to_body=extreme(lambda r:r['camera_to_costume']['distance_mm']),
+                  camera_to_ship=extreme(lambda r:r['scenery']['distance_mm']),
+                  crossings=[g for g,r in rows.items() if r['segment']],
+                  touch=[g for g,r in rows.items() if r['body_bronze']],
+                  obstruction=[g for g,r in rows.items() if r.get('sight')],
+                  dial_obscured=[g for g,r in rows.items() if r.get('occlusion') and 1430<=g<=1569],
+                  dial_rim_minimum=min(((r['rim_visible'],g) for g,r in rows.items()
+                                        if 1535<=g<=1557),default=None),
+                  lamp_hidden=[g for g,r in rows.items() if 1540<=g<=1591 and r.get('light_block')],
+                  reproduction=extreme(lambda r:max(r['check_mm'].values()),True))
+    for side in ('R','L'):
+        result['sole_'+side] = extreme(lambda r:r['shoes'][side]['distance_mm'])
+        result['max_wrist_'+side]=max((r['wrist_angle'][side],g) for g,r in rows.items())
+        for key in ('ring','rim','back','front'):
+            result[side+'_'+key] = extreme(lambda r:r['hand_test'][side][key]['distance_mm'])
+        for action in ('sight','read','light'):
+            evidence=[(g,r['iris'][side]) for g,r in rows.items() if side in r.get('iris',{})
+                      and r['iris'][side]['action']==action]
+            if evidence:
+                result['iris_'+side+'_'+action]=dict(
+                    largest_mm=max((max(v['offset_mm']),g) for g,v in evidence),
+                    largest_deg=max((v['error_deg'],g) for g,v in evidence),
+                    blocked=[g for g,v in evidence if v['block']])
+    return result
+
+
+if __name__=='__main__':
+    cli=argparse.ArgumentParser()
+    cli.add_argument('take')
+    cli.add_argument('--first',type=int,default=1400)
+    cli.add_argument('--last',type=int,default=1589)
+    cli.add_argument('--tag',default='audit')
+    cli.add_argument('--full-mesh',action='store_true')
+    cli.add_argument('--rehearse',action='store_true')
+    args=cli.parse_args(sys.argv[sys.argv.index('--')+1:])
+    home=OUT/"Pattern13"/"Sea"
+    folder=home/args.take
+    output=folder/(args.tag+'.json')
+    check(output.resolve().is_relative_to(home) and not output.exists(),"船上の検証先")
+    check(1288<=args.first<=args.last<1592,"人物の撮影票")
+    sc=s.reset(320,2)
+    result=snapshot(sc,folder,args.first,args.last,not args.full_mesh,args.rehearse)
+    result['rehearse']=args.rehearse
+    result['full_mesh']=args.full_mesh
+    result['sources']={str(Path(m.__file__).name):sha(Path(m.__file__)) for m in (deck,rig,watch,hold)}
+    result['summary']=report(result['rows'])
+    result['sha256']=sha(Path(__file__))
+    result['exposure']=sha(folder/'take.json')
+    save(output,result)
+    print(result['summary'])

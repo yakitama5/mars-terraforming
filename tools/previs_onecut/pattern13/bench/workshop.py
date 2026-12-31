@@ -1,0 +1,132 @@
+"""05〜07。工房の全景と近接ショットを同じセットの連続した軌道で撮影。"""
+import bpy
+import numpy as np
+from mathutils import Vector
+import stage as s
+from clock9 import smooth, check
+
+from bench.room import build_room
+from bench.glass import build_lens, paraxial_length, RADIUS, BEVEL, CURVE, RIM, IOR
+from bench.combustion import halation
+from bench.hand import build_hand, PINCH
+from bench.polish import animate_pads, build_rubbing, RUB
+from bench.action import holding, polishing, knuckles
+from bench.reflection import Exposure
+from bench.contacts import grip, approach, vertices, clearance, cover
+from bench.look import framing, reflected, facial_light
+from bench.complexion import weather
+from bench.fitting import dress_cuffs, tint_barrel, pinch, wax
+from bench.highlights import Spark, Eyes
+from bench.scratches import Scratch
+from bench import detail
+
+
+def build_action(sc,draft,picks,scholar=None):
+    check(1711 <= min(picks) and max(picks) <= 2010,"05〜07 は G1711〜2010")
+    sc.render.film_transparent = False
+    sc.cycles.volume_step_rate = .48
+    sc.cycles.use_light_tree = True
+    sc.cycles.volume_bounces = 2
+    sc.cycles.max_bounces = 9
+    sc.cycles.transmission_bounces = 8
+    sc.cycles.sample_clamp_indirect = 32.
+    room = build_room(draft)
+    reflected(sc,room)
+    detail.dioptrics(room)
+    detail.abrasive(room)
+    tint_barrel(room.barrel)
+    candle = room.candle
+    veil = Exposure(candle)
+    wax(candle.root)
+    wax(veil.copy.root)
+    halo = halation(sc)
+    mount = s.obj("Inspection • optical centre",parent=room.root)
+    lens = build_lens(mount, draft)
+    shine = Spark(lens,candle)
+    flaw = Scratch(mount)
+    flex = s.obj("Inspection • leveled knuckles",parent=mount)
+    flex.rotation_mode = 'QUATERNION'
+    hand = build_hand(flex, draft)
+    pinch(hand)
+    cloth = s.obj("Tripoli • working surface",parent=room.root)
+    cloth.rotation_mode = 'QUATERNION'
+    right = build_rubbing(cloth,draft)
+    weather(hand)
+    weather(right)
+    detail.fingers(hand,PINCH)
+    detail.fingers(right,RUB)
+    bpy.context.view_layer.update()
+    skin = vertices(hand)
+    fit = grip(skin)
+    cam = sc.camera
+    cam.data.dof.use_dof = True
+    player = scholar(room,draft) if scholar else None
+    if player:
+        catch=Eyes(player)
+        dress_cuffs(player)
+        player.cuffs.fit(hand,right)
+    for g in range(1709,2013):
+        mount.location, mount.rotation_euler = holding(g)
+        s.key(mount,g,'location','rotation_euler')
+        flex.location,flex.rotation_quaternion = knuckles(g)
+        s.key(flex,g,'location','rotation_quaternion')
+        cloth.location,cloth.rotation_quaternion = polishing(g)
+        animate_pads(cloth,g)
+        s.key(cloth,g,'location','rotation_quaternion')
+        eye,target,mm,stop,focus=framing(g)
+        s.place(cam, eye, target)
+        cam.data.lens = mm
+        cam.data.dof.focus_distance = focus
+        cam.data.dof.aperture_fstop = stop
+        s.camera_key(cam,g)
+        if player:
+            player.pose(g)
+
+    def setup(g):
+        room.pose(g)
+        facial_light(room,g)
+        halo.default_value = .118 + .261*(1.-smooth(1711.,1719.,g))
+        candle.heat.default_value *= .924 + .076*smooth(1711.,1719.,g)
+        veil.pose(g)
+        shine.pose(g)
+        flaw.pose(g)
+        if player:
+            catch.pose(g,candle)
+
+    def card(sc,g):
+        a,b = mount.matrix_world,cloth.matrix_world
+        handspace = flex.matrix_world
+        skin = vertices(hand)
+        fingertips = vertices(right)
+        fingers = fit
+        if g > 1864:
+            local = flex.matrix_local
+            v = skin@np.array(local.to_3x3(),dtype='f').T + np.array(local.translation,dtype='f')
+            fingers = grip(v,skin)
+        data=dict(stria=flaw.flare.default_value,power=candle.light.data.energy, halation=halo.default_value,
+                  plume=s.follow(sc,candle.light.matrix_world.translation),
+                  source=list(candle.light.matrix_world.translation),
+                  surface=dict(curve=CURVE,polished=RADIUS-BEVEL,edge=RIM+2.*BEVEL,ior=IOR),
+                  glass=s.follow(sc,a.translation), pad=s.follow(sc,b.translation),
+                  bowl=s.follow(sc,room.dish.matrix_world.translation),
+                  objective=s.follow(sc,room.barrel.matrix_world@Vector((0.,0.,.935))),
+                  aperture=s.follow(sc,(.056,-.326,.786)),
+                  contact_mm=fingers, clearance=approach(skin,handspace),
+                  rest=clearance(skin,handspace), rub=clearance(fingertips,b),
+                  hand_to_glass_mm=cover(fingertips,b,a),
+                  lens=[list(v) for v in a], cloth=[list(v) for v in b],
+                  focal=paraxial_length(), second=veil.active,
+                  plate_scale=round(veil.copy.root.scale.x,6) if veil.active else None,
+                  glare=round(shine.heat.default_value,6),
+                  emery=round(shine.edge.default_value,6),
+                  moisture=round(shine.damp.default_value,6))
+        if player:
+            data["performer"]=player.notes(g)
+        return data
+
+    return setup,card
+
+
+def build(sc,draft,picks):
+    from bench.player import Scholar
+    return build_action(sc,draft,picks,Scholar)

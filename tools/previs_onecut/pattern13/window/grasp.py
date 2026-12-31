@@ -1,0 +1,150 @@
+"""雲台の調整棒と接眼筒を握る、異なる二つの握り方。形状設計はmm、配置はm。"""
+from math import radians
+from mathutils import Vector, Quaternion
+import numpy as np
+import stage as s
+from bench.hand import build_hand
+from bench.contacts import vertices
+from window.mount import HANDLE, Y
+from clock9 import ease
+
+# 親指が近位の下面、示指と中指の腹が接眼筒上面をなぞる。革の巻き終わりを少し越える。
+CENTER=.126
+RIGHT={
+    "index":((-9.8,-40.13,31.8,7.68),(5.49,-40.6,44.96,8.09),(28.18,-34.8,41.43,9.04),(39.8,-28.,7.6,10.1)),
+    "middle":((-21.2,-16.9,25.69,8.28),(-7.3,-15.6,37.03,8.45),(16.53,-13.6,35.88,9.26),(39.8,-9.,7.2,10.4)),
+    "ring":((-7.84,4.91,31.44,7.76),(9.4,5.09,39.16,8.03),(27.46,8.3,34.07,8.84),(39.,10.8,8.8,9.93)),
+    "little":((10.06,25.4,30.41,6.43),(21.68,26.8,38.21,6.74),(37.1,28.64,32.7,7.59),(38.4,27.8,4.68,8.61)),
+    "thumb":((-13.89,-40.16,-31.34,9.34),(9.12,-42.8,-35.86,10.46),(31.,-50.,-35.,11.17),(50.,-40.,-42.,16.4))
+}
+R_PALM=(
+   ((39.,-27.,8.,10.1),(43.2,-29.,-25.,14.),(51.,-45.,-58.,17.67)),
+   ((39.,-9.,6.,10.8),(44.,-12.,-26.,15.),(51.,-33.,-64.,18.51)),
+   ((39.,11.,7.,10.2),(43.,5.,-24.,14.3),(51.,-21.,-64.,17.94)),
+   ((39.,28.,5.,8.6),(42.4,19.,-21.,13.),(52.,-9.,-64.,14.)),
+   ((25.,-46.,-36.,10.),(41.,-41.,-33.,14.3),(50.,-39.,-46.,18.)),
+   ((41.,-30.,-4.,11.),(39.,-36.,-20.,12.9),(41.,-41.,-31.,13.)),
+   ((48.,-41.,-53.,17.),(56.,-51.,-79.,17.),(65.,-69.,-107.,18.)),
+   ((49.,-24.,-57.,19.),(59.,-36.,-81.,20.),(68.,-51.,-109.,20.)),
+   ((50.,-9.,-56.,15.),(57.,-22.,-82.,15.),(67.,-30.,-112.,16.))
+)
+R_NAILS={k:(-.55,-.165,1.) for k in RIGHT}
+R_NAILS['thumb']=(-.2,-.71,-.97)
+R_WRIST=Vector((.058,-.031,-.081))
+
+# 左手の指先は垂直な棒のカメラ側まで回り、親指と向き合う。
+LEFT={
+    "index":((21.,-6.,29.,7.7),(23.,10.,30.7,7.97),(3.,26.6,31.,8.92),(-27.6,14.5,30.1,10.4)),
+    "middle":((19.4,-11.6,9.,8.),(25.46,6.3,10.,8.33),(5.3,26.5,11.6,9.7),(-28.15,15.8,10.8,10.86)),
+    "ring":((18.8,-11.4,-10.5,7.62),(24.1,5.2,-10.,7.89),(5.,25.6,-8.,8.66),(-27.9,13.8,-8.7,10.31)),
+    "little":((20.38,1.8,-26.1,6.66),(15.9,15.37,-25.4,6.93),(-1.19,23.,-24.8,7.44),(-26.9,10.4,-26.6,9.157)),
+    "thumb":((9.48,-21.37,21.,9.38),(-11.9,-23.46,28.2,10.1),(-29.,-40.32,22.,11.24),(-37.,-54.4,12.,15.92))
+}
+L_PALM=(
+   ((-29.,15.,30.,10.),(-32.,-18.,27.,13.),(-44.,-56.,13.,18.)),
+   ((-27.,16.,11.,10.),(-32.,-19.,9.,16.),(-43.,-63.,3.,18.)),
+   ((-27.,14.,-9.,10.),(-32.,-18.,-9.,16.),(-43.,-59.,-13.,18.)),
+   ((-27.,12.,-27.,9.),(-34.,-18.,-25.,14.1),(-43.,-56.,-25.2,13.)),
+   ((-18.,-31.,27.,11.3),(-33.,-47.,20.,15.),(-41.,-54.,6.,18.)),
+   ((-24.,-18.,22.,10.),(-28.,-21.,31.,9.9),(-28.,1.,30.,9.7)),
+   ((-42.,-50.,12.,17.),(-49.,-73.,9.,17.3),(-60.,-96.,-6.,17.)),
+   ((-42.,-57.,-6.,19.),(-48.,-78.,-6.,20.),(-62.,-101.,-20.,19.)),
+   ((-43.,-52.,-22.,15.),(-51.,-75.,-22.,15.),(-64.,-99.,-34.,16.5))
+)
+L_NAILS={k:(1.,.166,.0) for k in LEFT}
+L_NAILS['thumb']=(.2,-.87,.58)
+L_WRIST=Vector((-.047,-.07,-.007))
+
+
+def clearance(side,xyz):
+    """手の各頂点から革巻き・留め金・調整棒の実効断面までの符号付き距離。"""
+    x,y,z=xyz.T
+    if side=='R':
+        h=y+CENTER
+        r=np.hypot(x,z)
+        w=.0239+.0128*(h-.069)
+        leather=np.maximum(w*.0+.0189,np.where(h<.067,.0189,w))
+        profile=np.maximum.reduce([leather,
+            np.where((.067<h)&(h<.09),.0261,.0),
+            np.where((.085<h)&(h<.145),w+.00118,.0)])
+    else:
+        r=np.hypot(x,y)
+        profile=np.where((z<-.051)|(z>.045),.0154,.014)
+    return r,profile
+
+
+def press(side,mesh):
+    """使い込んだ木と革の硬さに合わせて指腹の接触部だけを平らにする。"""
+    xyz=np.empty((len(mesh.vertices),3),dtype='f')
+    mesh.vertices.foreach_get("co",xyz.ravel())
+    r,b=clearance(side,xyz)
+    h=r-b
+    amount=.00048*np.logaddexp(h/.00048,-.34)-h
+    for axis in ((0,2) if side=="R" else (0,1)):
+        xyz[:,axis]*=1.+amount/np.maximum(r,.001)
+    mesh.vertices.foreach_set("co",xyz.ravel())
+    mesh.update()
+
+
+def survey(side,hand):
+    v=vertices(hand)
+    r,b=clearance(side,v)
+    h=1000.*(r-b)
+    return dict(min_mm=round(float(h.min()),4),under_1mm=int((h<1.).sum()),sample=len(h))
+
+
+def touch_mesh(mesh):
+    """親指と中指を支え、示指と側二指を異なる間で起こす。爪床も同じ変位場に置く。"""
+    from people.elder import smooth_vec
+    xyz=np.empty((len(mesh.data.vertices),3),'f')
+    mesh.data.vertices.foreach_get("co",xyz.ravel())
+    x,y,z=xyz.T
+    mesh.shape_key_add(name="Pressure")
+    result=[]
+    for tag,w,q,r in [
+        ("Explore",smooth_vec(-.023,-.033,y),.00426,-.108),
+        ("Uncurl",smooth_vec(-.005,.029,y),.00717,-.233)]:
+        strength=w*smooth_vec(.014,.032,z)*smooth_vec(.045,.009,x)
+        # 指腹に触れているところは周方向へ滑らせてから離す。
+        a=r*strength
+        vertices=xyz.copy()
+        vertices[:,0]=x*np.cos(a)-z*np.sin(a)
+        vertices[:,2]=x*np.sin(a)+z*np.cos(a)+strength*q
+        vertices[:,1]+=strength*(.0027 if r<-.15 else -.00121)
+        key=mesh.shape_key_add(name=tag)
+        key.data.foreach_set("co",vertices.ravel())
+        result.append(key)
+    return result
+
+
+class Grip:
+    def __init__(self,side,parent,draft,shade):
+        from bench.complexion import weather
+        self.side=side
+        self.root=s.obj("Hand • drawtube" if side=='R' else "Hand • slow motion",parent=parent)
+        self.root.rotation_mode='QUATERNION'
+        fingers,palm,nails=(RIGHT,R_PALM,R_NAILS) if side=='R' else (LEFT,L_PALM,L_NAILS)
+        self.hand=build_hand(self.root,draft,fingers,palm,nails,skin=shade)
+        press(side,self.hand.data)
+        weather(self.hand)
+        if side=='R':self.keys=[touch_mesh(m) for m in self.root.children if m.type=='MESH']
+        self.wrist=R_WRIST if side=='R' else L_WRIST
+
+    def pose(self,g,pivot,optic):
+        if self.side=='R':
+            self.root.location=optic@Vector((0.,0.,CENTER))
+            f=ease(2106.,2145.,g)-.31*ease(2146.,2167.,g)
+            self.root.rotation_quaternion=pivot.to_quaternion()@Quaternion(Y,radians(-19.4+27.4*f))
+            probe=.13+.73*ease(2079.,2099.,g)-.86*ease(2099.,2122.,g)
+            probe+=.497*ease(2136.,2148.,g)-.497*ease(2149.,2159.,g)+.62*ease(2168.,2211.,g)
+            loose=.43+.41*ease(2033.,2082.,g)-.812*ease(2101.,2127.,g)+.94*ease(2151.,2184.,g)
+            for fore,last in self.keys:
+                fore.value=probe
+                last.value=loose
+                s.key(fore,g,'value')
+                s.key(last,g,'value')
+        else:
+            self.root.location=pivot@HANDLE
+            self.root.rotation_quaternion=pivot.to_quaternion()
+        s.key(self.root,g,"location","rotation_quaternion")
+        return self.root.location+self.root.rotation_quaternion@self.wrist

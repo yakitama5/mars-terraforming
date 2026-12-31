@@ -1,0 +1,71 @@
+"""接眼の光路と、月面を一度かすめてから既存の引きへ移る撮影軌道。"""
+from math import exp, log, radians, sin, cos, hypot
+from clock9 import ease, smooth, blend
+
+R = 1737.
+FIRST, LAST = 2256, 2370
+# 革張り外筒の端と対物レンズの座標。単位m。
+EXIT = .876
+APERTURE = .0275
+
+
+def curve(g, knots):
+    """両端の微分を指定した区分的な Hermite 曲線。速度は1コマ当たり。"""
+    if g <= knots[0][0]:
+        return knots[0][1]
+    for (a,x,u),(b,y,v) in zip(knots,knots[1:]):
+        if g <= b:
+            f = (g-a)/(b-a)
+            return blend(x,y,f*f*(3.-2.*f)) + (b-a)*f*(1.-f)*((1.-f)*u-f*v)
+    return knots[-1][1]
+
+
+def route(g, old):
+    """斜視の飛行中は地形と光源を固定した座標系でカメラだけを周回。単位km。"""
+    x, y, radius, angle, power = old(g-2011)
+    # 接眼部の暗い瞳から見え始め、対物の縁が視野の外に抜けた後に地表へ傾く。
+    r = exp(curve(g, (
+        (2255,log(5.),.0), (2281,log(23.),.055), (2295,log(69.),.094),
+        (2303,log(190.),.156), (2313,log(1560.),.263), (2322,log(13210.),.147),
+        (2328,log(21500.),.027), (2332,log(22800.),.0), (2339,log(16200.),-.108),
+        (2354,log(1820.),-.158), (2363,log(714.),-.038), (2370,log(570.),-.029))))
+    retreat = ease(2354.,2368.,g)
+    r = exp(blend(log(r),log(radius),retreat))
+    lift = smooth(2309.,2328.,g)
+    leave = smooth(2335.,2356.,g)
+    tilt = radians(64.5*lift*(1.-leave))
+    # 飛行中の注視点はクレーターの上。姿勢を戻してから月心まで送り直す。
+    travel = smooth(2313.,2356.,g)
+    away = ease(2345.,2365.,g)
+    aim_x = (87.+43.*travel)*(1.-away)
+    aim_y = (-75.+66.*travel)*(1.-away)
+    aim_z = 1733.5*(1.-ease(2355.,2367.,g))
+    cx = blend(640.,x,away)
+    cy = blend(360.+19.*lift*(1.-leave),y,away)
+    # 焦点距離と画角から被写体距離を解く。直上に戻ると同時に遠方視点に移る。
+    focal = exp(curve(g, (
+        (2256,log(45.),0.),(2297,log(71.),.034),(2308,log(90.),-.017),
+        (2326,log(28.),-.007),(2336,log(28.),.007),(2355,log(83.),.106),
+        (2365,log(4200.),.264),(2372,log(9450.),.0))))
+    d = 1280.*R/r*focal/36.
+    loc = (aim_x,aim_y-d*sin(tilt),aim_z+d*cos(tilt))
+    # 球の正面にあった光を右奥からの斜光に、上昇につれ既存の照明に合わせる。
+    light = curve(g, ((2256,78.,0.),(2296,71.,-.14),(2306,66.,-1.4),
+                      (2316,22.,-2.4),(2326,11.3,-.085),(2339,11.,0.)))
+    energy = 4.83/(.382+.618*sin(radians(light)))
+    if g >= 2338:
+        blend_out = smooth(2338.,2365.,g)
+        light, energy = blend(light,angle,blend_out),blend(energy,power,blend_out)
+    return dict(location=loc,pitch=tilt,roll=radians(-23.*(1.-lift)-5.5*lift*(1.-leave)),focal=focal,
+                shift=((640.-cx)/1280.,(cy-360.)/1280.), disk=(cx,cy,r), sun=light,
+                power=energy, center=(aim_x,aim_y,aim_z), distance=d)
+
+
+def transit(g):
+    # 鏡筒内で前進が速すぎないよう、接眼を通ってから加速する。
+    z = curve(g, ((2246,-.203,.009),(2256,-.102,.0085),(2268,-.028,.004),
+                  (2279,.011,.005),(2289,.133,.026),(2300,.567,.042),
+                  (2307,.798,.022),(2314,.91,.012)))
+    focal = curve(g, ((2246,54.,0.),(2268,32.,0.),(2279,35.,.95),
+                      (2292,57.,2.1),(2306,88.,1.4),(2315,96.,0.)))
+    return z, focal

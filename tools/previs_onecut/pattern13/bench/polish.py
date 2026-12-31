@@ -1,0 +1,98 @@
+"""磨き布と右手。布芯をつまむ親指と、表面を押す二指の接触を作る。"""
+from math import sin,cos
+
+import numpy as np
+
+from clock9 import ease
+import stage as s
+from bench.hand import build_hand
+
+
+RUB = {
+    "index": ((3.9,8.1,11.68,8.16),(0.,14.4,26.4,7.86),(-9.6,19.2,46.6,9.07),(-42.1,33.8,60.8,10.93)),
+    "middle": ((.1,-8.94,11.76,8.33),(-.88,-6.16,29.1,8.34),(-17.3,-2.9,50.2,9.61),(-52.6,17.5,61.6,10.79)),
+    "ring": ((-27.3,-14.3,14.9,7.56),(-19.4,-22.1,26.17,7.43),(-28.1,-18.9,47.6,8.69),(-62.1,2.03,56.9,10.13)),
+    "little": ((-43.7,-21.2,19.6,6.43),(-36.1,-29.3,28.5,6.59),(-45.1,-31.,43.4,7.73),(-73.,-11.1,50.8,9.27)),
+    "thumb": ((-19.7,24.8,18.21,9.47),(-37.1,37.3,21.2,9.68),(-55.9,58.9,30.6,11.26),(-86.1,72.7,47.6,15.26)),
+}
+CUTICLES = {
+    "index": (1.,-.37,.085), "middle": (1.,-.447,.18), "ring": (.747,-.739,.12),
+    "little": (.554,-.823,.0), "thumb": (.411,.584,-.714),
+}
+BASE = (
+    ((-41.6,33.8,60.8,11.),(-64.,53.1,63.2,14.),(-104.,104.,76.,17.4)),
+    ((-53.,17.5,61.6,11.),(-72.,38.,64.,14.),(-101.,86.6,77.,18.3),(-125.,109.,86.,16.7)),
+    ((-62.1,2.,56.9,10.),(-83.3,23.9,60.9,14.),(-118.,82.,81.,19.),(-132.,108.,85.,18.4)),
+    ((-73.,-11.,50.8,9.),(-94.,22.,53.,13.),(-128.,72.,76.,15.),(-141.,97.,80.,16.)),
+    ((-55.,58.9,30.6,11.),(-73.,63.1,41.,14.),(-96.,91.,63.,18.5)),
+    ((-61.,55.1,36.,11.),(-59.,52.,51.,11.),(-49.,38.,58.,10.)),
+    ((-76.,23.5,44.,11.),(-95.,53.,53.,13.),(-122.,92.,68.,14.5)),
+    ((-72.,39.,49.,12.),(-91.,66.,54.,15.),(-112.,92.,71.,19.)),
+)
+
+
+def linen():
+    m,bs,p = s.pigment("Linen • burl, flax and polishing grit",rough=.81)
+    a = s.noise(m,s.vec(m,'MULTIPLY',p,(1.,.11,.71)),1486.,2.3,.52,.0)
+    b = s.noise(m,s.vec(m,'MULTIPLY',p,(.13,1.,.93)),1746.,2.4,.591,.0)
+    weave = s.mathnode(m,'MULTIPLY_ADD',a,.567,s.mathnode(m,'MULTIPLY',b,.451))
+    age = s.noise(m,p,48.,4.,.631,.291)
+    tint = s.ramp(m,s.mathnode(m,'MULTIPLY_ADD',weave,.465,s.mathnode(m,'MULTIPLY',age,.536)),
+                  [(.259,(.184,.129,.078)),(.396,(.388,.288,.17)),(.55,(.626,.496,.313)),
+                   (.639,(.759,.655,.452)),(.834,(.836,.763,.632))])
+    s.feed(m,bs,'Base Color',tint)
+    s.feed(m,bs,'Sheen Weight',.46)
+    s.feed(m,bs,'Sheen Roughness',.586)
+    s.bump(m,bs,weave,.000694,.473)
+    return m
+
+
+def pad(root,mat):
+    # 厚くなった指の下で圧縮し、遊びのある端は下へ折れて凸面に沿う。
+    u,v=np.meshgrid(np.linspace(-1.,1.,58),np.linspace(-1.,1.,49))
+    edge=np.maximum(abs(u),abs(v))**4
+    flap=np.maximum(-v,0.)**2
+    corner=np.exp(-((u+.689)/.353)**2-((v-.857)/.427)**2)
+    for k in range(4):
+        phase=.324*k
+        x=.0251*u+.00057*k-.0021-.0031*np.sin(3.96*v+phase)*u**4
+        x+=edge*(.000613*np.sin(24.*v+5.46*u)+.00043*np.cos(35.*u+17.*v))
+        y=.0236*v+.00052*k-.0053*flap*np.exp(-((u+.169)/.47)**2)
+        y+=edge*(.00231*np.cos(4.12*u+.707*v+phase)+.000529*np.sin(29.*u+3.*v))
+        y+=.00372*corner
+        ripple=.5+.5*np.cos(7.11*u+2.13*np.sin(3.1*u+1.7*v)+v*4.151+phase)
+        z=.00031+.001027*k+.000181*k*edge+.00493*corner
+        z+=edge*(.000757+.00186*ripple+.000586*np.cos(6.*v-7.*u+phase))
+        rest=np.stack((x,y,z),axis=-1)
+        ply=s.grid("Rag • loose hem",rest,mat,parent=root)
+        hem=ply.modifiers.new("Soft hem",'SOLIDIFY')
+        hem.thickness=.000916
+        hem.offset=.0
+        ply.shape_key_add(name="Rest")
+        def block(name,dx,dy,dz):
+            a=ply.shape_key_add(name=name,from_mix=False)
+            a.slider_min=-1.
+            q=np.stack((x+dx,y+dy,z+dz),axis=-1)
+            a.data.foreach_set('co',np.ascontiguousarray(q,dtype='f').ravel())
+        block('Drape',.0014*corner,-.001*flap,-(x*x+y*y)/.389-.00013*k*edge)
+        block('Tug',.00214*flap+.00083*corner,.000947*u*edge,.000594*edge*np.sin(3.4*u+2.8*v))
+        block('Loose',.00184*flap,-.00128*corner,-.00787*flap*(.84-.29*u)-.00358*edge)
+
+
+def animate_pads(base,g):
+    pressing=ease(1887.,1901.,g)-ease(1949.,1961.,g)
+    lift=(ease(1866.,1877.,g)-ease(1883.,1900.,g)+
+          ease(1949.,1964.,g)-ease(1973.,1986.,g))
+    drag=pressing*(.668*sin(.311*(g-1902.))+.139*cos(.471*g))+.411*lift*sin(.331*g)
+    for item in base.children:
+        if not item.name.startswith("Rag • loose"):
+            continue
+        for name,value in (('Drape',pressing),('Tug',drag),('Loose',lift)):
+            shape=item.data.shape_keys.key_blocks[name]
+            shape.value=value
+            s.key(shape,g,'value')
+
+
+def build_rubbing(base,draft):
+    pad(base, linen())
+    return build_hand(base,draft,RUB,BASE,CUTICLES)

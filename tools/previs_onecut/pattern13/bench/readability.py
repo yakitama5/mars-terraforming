@@ -1,0 +1,139 @@
+"""ガラスの外縁を撮影票から復元し、炎が内外に分かれる区間と縁の可視性を計測。"""
+import argparse
+import json
+import re
+
+import cv2 as cv
+import numpy as np
+from proof import HOME,inspect,check,save
+from review import extremes,spans
+
+
+def projection(card,width):
+    exposure=card['exposure']
+    optic=np.asarray(card['lens'])
+    camera=np.asarray(exposure['matrix'])
+    axis=optic[:3,:3]
+    p=optic[:3,3]-camera[:3,3]
+    length=exposure['focal']/exposure['sensor']*width
+    centre=np.array(card['glass'][:2])*width/1280.
+    anchor=p@camera[:3,:3]
+    anchor=anchor[:2]/-anchor[2]
+
+    def project(u,v,w):
+        local=np.column_stack((u,v,w))
+        q=(p+local@axis.T)@camera[:3,:3]
+        norm=q[:,:2]/-q[:,2:3]-anchor
+        return centre+norm*np.array((length,-length))
+
+    n=192
+    a=np.linspace(0.,np.pi*2.,n,endpoint=False)
+    u=.0392*np.cos(a)
+    w=.0392*np.sin(a)
+    v=np.ones_like(a)*.002375
+    # 丸めた縁は外接する短い円筒で近似。主面からの厚みも残す。
+    rings=np.vstack([project(u,v,w),project(u,-v,w)]).astype('f')
+    outline=cv.convexHull(rings)[:,0,:]
+    r=card['glass'][2]
+    focus=exposure['focus']*1000.
+    f=exposure['focal']
+    blur=f*f/(exposure['stop']*(focus-f))*abs(1000.*r-focus)/(r*1000.)
+    return centre,outline,float(blur*width/exposure['sensor'])
+
+
+def rim(shade,centre,outline):
+    # 透明な面と暗い背景が近い明るさでも、周縁の面取りのハイライトを拾う。
+    h,w=shade.shape
+    side=(np.abs(outline[:,1]-centre[1])<.38*np.ptp(outline[:,1]))
+    right=np.roll(outline,-1,axis=0)-np.roll(outline,1,axis=0)
+    normals=np.column_stack((right[:,1],-right[:,0]))
+    normals/=np.maximum(np.linalg.norm(normals,axis=1,keepdims=True),.00001)
+    offsets=np.linspace(-4.8,2.7,17)
+    sample=outline[:,None,:]+normals[:,None,:]*offsets[None,:,None]*(w/640.)
+    xy=sample.astype('f')
+    valid=np.all((xy>1.)&(xy<np.array((w-2.,h-2.))),axis=(1,2))
+    if not np.any(valid&side):
+        return None
+    y=cv.remap(shade,xy[:,:,0],xy[:,:,1],cv.INTER_LINEAR)
+    contrast=np.ptp(y[valid&side],axis=1)
+    return dict(median=round(float(np.median(contrast)),3),
+                bright=round(float(np.mean(contrast>14)),4))
+
+
+def flame(im,outline,card):
+    h,w=im.shape[:2]
+    x,y=np.array(card['plume'][:2])*w/1280.
+    radius=max(1.,np.ptp(outline[:,0])*.5)
+    b,g,r=cv.split(im)
+    warm=((r>231)&(g>136)&(b>61)&(r>b*1.07)).astype('uint8')
+    mask=np.zeros_like(warm)
+    cv.fillConvexPoly(mask,np.rint(outline).astype('int32'),1)
+    iy,ix=np.ogrid[:h,:w]
+    near=(abs(ix-x)<radius*.284)&(abs(iy-y)<radius*.481)
+    kernel=cv.getStructuringElement(cv.MORPH_ELLIPSE,(5,5))
+    direct=warm*near*(1-cv.dilate(mask,kernel))
+    within=warm*cv.erode(mask,kernel)
+    def major(a):
+        n,_,stats,centres=cv.connectedComponentsWithStats(a,8)
+        if n<2:
+            return None
+        i=1+np.argmax(stats[1:,cv.CC_STAT_AREA])
+        left,top,width,height,pixels=[int(v) for v in stats[i]]
+        return dict(centre=np.round(centres[i],2).tolist(),width=width,height=height,
+                    area=pixels,left=left,top=top)
+    real,candle=major(direct),major(within)
+    gap=None
+    if real and candle and min(real['area'],candle['area'])>=7*w/640.:
+        gap=candle['left']-(real['left']+real['width'])
+    return dict(direct=real,lens=candle,gap_px=gap)
+
+
+def measure(im,card,g):
+    h,w=im.shape[:2]
+    c,outline,blur=projection(card,w)
+    area=cv.contourArea(outline)
+    bounds=np.asarray([[0.,0.],[w,0.],[w,h],[0.,h]],dtype='f')
+    visible,_=cv.intersectConvexConvex(outline,bounds)
+    result=dict(projected_px=round(area,1),in_frame=round(visible/max(area,.001),4),
+                centre=np.round(c,2).tolist(),blur_px=round(blur,3),
+                contrast=rim(cv.cvtColor(im,cv.COLOR_BGR2GRAY),c,outline))
+    if 1752<=g<=1855:
+        result.update(flame(im,outline,card))
+        result['secondary_active']=card.get('second',False)
+        result['reflection_possible']=g>1788
+    return result
+
+
+def inspect_take(folder):
+    ids=[int(p.stem) for p in sorted((folder/'camera').glob('[0-9][0-9][0-9][0-9].json'))]
+    rows={}
+    for g in ids:
+        if 1731<=g<=2001:
+            im,m=inspect(folder,g)
+            check('lens' in m['camera'],f'ガラスの行列はbench.workshopの撮影票が必要 G{g}')
+            rows[g]=measure(im,m['camera'],g)
+    readable=[g for g,r in rows.items() if (r.get("gap_px") or 0)>0]
+    parts={}
+    for start,end in ((1758,1785),(1786,1854),(1896,1948),(1977,1992)):
+        keys=[g for g in rows if start<=g<=end]
+        if not keys:
+            continue
+        parts[f'G{start}-{end}']=dict(
+            count=len(keys), coverage=extremes((g,rows[g]['in_frame']) for g in keys),
+            blur_px=extremes((g,rows[g]['blur_px']) for g in keys),
+            edge=extremes((g,(rows[g]['contrast'] or {}).get('median')) for g in keys))
+    return dict(count=len(rows),spans=spans(rows),separated=spans(readable),
+                secondary_active=spans(g for g in readable if rows[g]['secondary_active']),
+                before_reflection=spans(g for g in readable if not rows[g]['reflection_possible']),
+                parts=parts,rows=rows)
+
+
+if __name__=='__main__':
+    cli=argparse.ArgumentParser()
+    cli.add_argument('take',nargs='+')
+    args=cli.parse_args()
+    for name in args.take:
+        check(bool(re.fullmatch('[a-zA-Z][a-zA-Z0-9_-]*',name)),"テイク名")
+        report=inspect_take(HOME/name)
+        save(HOME/name/'glass.json',report)
+        print(name,json.dumps({k:v for k,v in report.items() if k!='rows'},ensure_ascii=False))

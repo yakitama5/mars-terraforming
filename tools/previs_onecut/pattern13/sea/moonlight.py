@@ -1,0 +1,53 @@
+"""雲の切れ目の反射、月側の輪郭と波の照り返し。"""
+import bpy
+from mathutils import Vector
+import stage as s
+
+
+def receiver(name,items):
+    collection = bpy.data.collections.new(name)
+    for part in items:
+        if part.type in ('MESH','FONT','CURVE'):
+            collection.objects.link(part)
+    return collection
+
+
+def bounce(root,watch):
+    dial = receiver("Sky • astrolabe",[k for k in watch.grip.root.children_recursive
+                         if k not in (watch.grip.lower,watch.grip.upper)
+                         and k.parent not in (watch.grip.upper,watch.grip.lower)])
+    coat = receiver("Watch • moon",[watch.actor.body, *watch.grip.upper.children_recursive,
+                                  *watch.grip.lower.children_recursive])
+    wet = receiver("Wake • timber",[k for k in root.children if k.name.startswith(
+             ("Quarterdeck","Stern stair","Lantern rail","Baluster","Mooring","Hatch","Pinrail"))])
+    for group,name,power,pos,span,color in [
+        (dial,"Brass • reflected horizon",76.,(-4.41,-.11,5.14),(2.84,1.48),(.857,.91,1.)),
+        (dial,"Brass • silver line",62.,(-6.019,.69,5.02),(.41,1.8),(.693,.834,1.)),
+        (dial,"Brass • sky",118.,(-5.25,1.33,6.252),(1.83,2.33),(.635,.77,1.)),
+        (dial,"Brass • glancing",23.,(-4.749,-.902,5.432),(.95,1.24),(.883,.94,1.)),
+        (dial,"Brass • crest",94.,(-4.36,-3.,6.64),(2.94,1.62),(.775,.907,1.)),
+        (coat,"Moonlight • rim",112.,(-6.966,-2.04,5.89),(.48,1.17),(.621,.812,1.)),
+        (coat,"Moonlight • key",43.,(-4.712,-2.563,5.856),(.93,1.23),(.773,.884,1.)),
+        (coat,"Moonlight • far sleeve",16.,(-5.82,-2.39,4.85),(.17,1.82),(.63,.772,1.)),
+        (coat,"Moonlight • sea",17.,(-4.976,.671,5.168),(1.47,2.71),(.491,.64,1.)),
+        (wet,"Planks • sea",379.,(-7.58,-2.99,5.74),(1.36,3.448),(.547,.748,1.)),
+        (wet,"Planks • rivulets",417.,(-8.328,.548,5.612),(2.852,.799),(.615,.784,1.))]:
+        at = (-5.94,-1.214,4.83) if group!=wet else (-6.21,-.428,3.67)
+        power *= .158 if group==dial else .054 if group==wet else .705
+        lamp = s.light(name,"AREA",color,power,pos,at,span)
+        lamp.parent = root
+        lamp.light_linking.receiver_collection = group
+        if group!=coat:
+            lamp.data.diffuse_factor = .17
+    # 同じ低い船尾灯が照らす狭い領域。頬、濡れた板と真鍮に返る方向を分ける。
+    for group,name,power,pos,span,col in [
+        (coat,"Lantern • skin",39.,(-7.94,-.694,4.871),(.46,.64),(1.,.441,.179)),
+        (coat,"Lantern • rail bounce",5.53,(-6.59,.14,4.916),(.57,.78),(1.,.517,.276)),
+        (dial,"Lantern • brass",5.247,(-5.81,.413,5.09),(.294,.917),(1.,.577,.209)),
+        (dial,"Lantern • brass on turn",3.114,(-6.81,-.847,4.93),(.42,.393),(1.,.454,.12)),
+        (wet,"Lantern • planks",21.,(-7.903,-.64,4.907),(.18,.34),(1.,.492,.184))]:
+        at=(-5.977,-1.14,4.799) if group!=wet else (-6.04,-.411,3.49)
+        lamp=s.light(name,"AREA",col,power,pos,at,span)
+        lamp.parent=root
+        lamp.light_linking.receiver_collection=group
+        lamp.visible_transmission=False

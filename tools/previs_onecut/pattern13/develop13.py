@@ -1,0 +1,189 @@
+"""パターン13の露光、光学合成、撮影票に記した原画の照合。"""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import re
+from film import OUT, ROOT
+from clock9 import sha, load, save, check, frames, ease, smooth
+from develop import open_air, observe, blur, mix, fade, pixels, mat, read
+import cv2 as cv
+import numpy as np
+
+DISSOLVE=2266
+OBJECTIVE=2313
+START=(1291,1381,1501,1621,1711,1771,1891,2011,2131,2221,2281,2326)
+NEXT=2371
+
+
+def get_frame(take,g):
+    path=take/f"raw/{g:04}.png"
+    card=load(take/f"camera/{g:04}.json")
+    check(card['G']==g and card['raw']==sha(path),f"{take.name}: 撮影票 G{g}")
+    img=read(path)
+    h,w,c=img.shape
+    check(img.dtype==np.uint8 and c==4 and h*16==w*9 and card['stamp']['width']==w,path.name)
+    return img.astype("f"),card
+
+
+def lunar(take,g,rgba,info):
+    h,w=rgba.shape[:2]
+    s=w/1280.
+    a=rgba[:,:,3:]/255.
+    if g>=2352:
+        return observe(take,g,rgba,info)
+    # 地平線より上に月面色を延ばさない。終端だけ既存の月面現像と一致させる。
+    rgb=rgba[:,:,:3]
+    v=smooth(2340.,2352.,g)
+    if v:
+        rgb=mix(rgb,observe(take,g,rgba,info),v)
+    rgb=rgb*mat([1.+.018*(1.-v),1.-.004*(1.-v),1.-.037*(1.-v)])
+    contrast=smooth(2310.,2325.,g)*smooth(2350.,2337.,g)
+    if contrast:
+        rgb+=(rgb-blur(rgb,1.43*s))*(.36*contrast)
+        rgb+=(rgb-blur(rgb,7.23*s))*(.14*contrast)
+    # 接眼ガラスの中の地球照と青い金属の反射をほんの僅かに残す。
+    sky=mat([14.6,10.3,8.7])*smooth(2313.,2297.,g)+mat([2.5,1.4,1.1])
+    return rgb*a+(1.-a)*sky
+
+
+def glass(g,rgba,field,info):
+    """レンズ縁での分散は対物面の投影位置と半径に追従させる。"""
+    h,w=rgba.shape[:2]
+    s=w/1280.
+    u,v,d=info["objective"]
+    x,y=pixels(w)
+    edge=info['objective_edge'][0]
+    radius=max(1.,abs(edge[1]-v)*.91)
+    t=smooth(2266.,2283.,g)*smooth(2308.,2305.,g)
+    alpha=rgba[:,:,3:]/255.
+    # 中に見える対物ガラスだけに、同時刻の月のもう一つの露光を通す。
+    focus=smooth(DISSOLVE,2285.,g)
+    f=blur(field,(1.-focus)*s*7.15)
+    vig=np.hypot(x-u,y-v)/radius
+    amount=fade(1.21,.915,vig)*smooth(2266.,2281.,g)
+    back=f*amount[...,None]
+    image=rgba[:,:,:3]*alpha+back*(1.-alpha)
+    if t>0. and d>0.:
+        optical=fade(.486,.89,vig)*fade(1.35,1.12,vig)
+        xn,yn=(x-u)/radius,(y-v)/radius
+        # ガラスの両側の冷色と燭光の反射。対物の円弧の内側でだけ溶かす。
+        bend=(xn-yn)*.70710678
+        strip=fade(.59,.93,abs(bend))*np.exp(-np.square((vig-.865)/.081))
+        line=fade(.905,.985,abs(bend))*np.exp(-np.square((vig-.965)/.015))
+        image+=((strip*34.7+line*55.9)*t)[...,None]*mat([1.31,1.06,.863])
+        # 研磨したガラスに映る窓枠の像。縁に近い側の小さな青い弧と、その内側の鈍い反射。
+        dot=(.812*xn-.584*yn)
+        gleam=np.exp(-np.square((vig-.771)/.133))*fade(.45,.779,dot)*fade(.941,.83,vig)
+        tint=np.exp(-np.square((vig-.892)/.031))*fade(.683,.884,dot)
+        edge_light=(gleam*.65+tint)*t*smooth(2290.,2299.,g)
+        image+=edge_light[...,None]*mat([38.7,23.4,14.7])
+        # 斜めに楕円へ延びた燭光の二重の映り込み。鏡面の中央を覆い隠さない。
+        slant=.805*xn+.593*yn
+        across=.593*xn-.805*yn
+        edge=np.hypot(slant*.847+.36,across*.812-.086)
+        sheen=np.exp(-np.square((edge-.923)/.043))*fade(.37,-.362,across)*fade(.49,.77,vig)
+        sheen+=.44*np.exp(-np.square((edge-.896)/.017))*fade(.05,-.536,across)
+        image+=(sheen*fade(1.025,.948,vig)*t*fade(2281.,2300.,g))[...,None]*mat([36.,34.,32.])
+        fall=fade(54.,271.,radius)*t*optical
+        for i,k in ((0,.74),(2,-.65)):
+            j=x+fall*k*xn
+            l=y+fall*k*yn
+            image[:,:,i]=cv.remap(image[:,:,i],mat(j*s-.5),mat(l*s-.5),cv.INTER_CUBIC,borderMode=cv.BORDER_REPLICATE)
+    # 薄いガラス面をカメラが抜ける前に、最後の映り込みを消す。
+    return mix(image,field,ease(2305.,2312.,g))
+
+
+def finish(g,image):
+    h,w=image.shape[:2]
+    s=w/1280.
+    x,y=pixels(w)
+    if 1620<=g<2280:
+        stop=np.square((x-640.)/846.)+np.square((y-360.)/602.)
+        vig=smooth(1620.,1680.,g)*smooth(2280.,2256.,g)
+        image=image*(1.-.188*vig*stop)[...,None]
+    heat=smooth(1651.,1707.,g)*smooth(1734.,1712.,g)
+    if heat:
+        a=blur(fade(153.,254.,image[:,:,1]),min(40.*s,31.))
+        image=mix(image,mat([227.,243.,255.]),(a*.145*heat)[...,None])
+    if g>=1621:
+        hot=np.maximum(.85*image[:,:,1]+.15*image[:,:,2]-142.,0.)
+        image+=(.069*smooth(2440.,2350.,g)*blur(hot,6.*s))[...,None]
+        if g<2310:
+            image+=(.084*smooth(1621.,1650.,g)*smooth(2310.,2296.,g)*blur(hot,21.*s))[...,None]
+    rng=np.random.default_rng(900000+g)
+    seed=rng.standard_normal((h,w),dtype="f")
+    grain=(.39+.74*fade(2.,55.,image[:,:,1]))*(seed-blur(seed,.91))
+    image+=grain[...,None]*(.65 if w<1280 else 1.)
+    return np.clip(np.rint(image),0.,255.).astype('uint8')
+
+
+def develop(dest,g,takes):
+    refs={}
+    cards={}
+    def source(key):
+        folder=takes[key]
+        rgba,card=get_frame(folder,g)
+        refs[key]=dict(take=str(folder.relative_to(OUT)),raw=card['raw'],
+                       camera=sha(folder/f"camera/{g:04}.json"))
+        cards[key]=card["camera"]
+        return rgba,card['camera']
+    if g<=1710:
+        from sea.sky import develop as sea
+        img,info=source("sea")
+        image=sea(g,img,info)
+    elif g<DISSOLVE:
+        key="bench" if g<2011 else "window"
+        img,info=source(key)
+        if 'moon' in info and key=='window':
+            from window.firmament import frame
+            image=frame(g,img,info)
+        else:
+            image=img[:,:,:3]*img[:,:,3:]/255.
+    else:
+        moon,info=source('moon')
+        image=lunar(takes['moon'],g,moon,info)
+        if g<=OBJECTIVE:
+            scope,lens=source('window')
+            check(scope.shape==moon.shape,'対物と月面カメラの画寸')
+            image=glass(g,scope,image,lens)
+    final=finish(g,image)
+    path=dest/f'plates/{g:04}.png'
+    ticket=dest/f'camera/{g:04}.json'
+    if path.exists() or ticket.exists():
+        check(load(ticket)["sources"]==refs and np.array_equal(final,read(path)),
+              f'内容が異なる G{g} は新テイクで現像してください')
+        return
+    path.parent.mkdir(parents=True,exist_ok=True)
+    tmp=path.with_suffix(".writing.png")
+    check(cv.imwrite(str(tmp),final,[cv.IMWRITE_PNG_COMPRESSION,3]),path)
+    tmp.replace(path)
+    cut=sum(g>=n for n in START)
+    save(ticket,dict(G=g,cut=cut,F=g-START[cut-1]+1,sources=refs,sha256=sha(path),
+                     mean=round(float(final[:,:,1].mean()),4),camera=cards))
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output')
+    parser.add_argument('frames')
+    for key in ('sea','bench','window','moon'):
+        parser.add_argument('--'+key)
+    parser.add_argument('--jobs',type=int,default=3)
+    args=parser.parse_args()
+    picks=frames(args.frames,START[0],NEXT-1)
+    check(re.fullmatch(r'[A-Za-z][\w-]*',args.output),'現像先')
+    dest=OUT/'Print'/args.output
+    takes={key:OUT/val for key,val in vars(args).items()
+           if key in ("sea","bench","window","moon") and val}
+    for folder in takes.values():
+        check(folder.resolve().is_relative_to(OUT),folder)
+    if any(g>=2352 for g in picks):
+        # 雲の再積分中は既存の撮影器の寸法が一時的に変わる。開始前に1度だけ生成。
+        open_air(max(1280,load(takes['moon']/'take.json')['width']))
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        list(pool.map(lambda g:develop(dest,g,takes),picks))
+    print(dest,len(picks))
+
+
+if __name__=='__main__':
+    main()
