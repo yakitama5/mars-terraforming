@@ -177,7 +177,8 @@ def references(tracked_names):
         ["git", "ls-files", "-z"], cwd=ROOT
     ).decode().split("\0"))
     # 現行の制作表と、保管場所を維持した v4 の機体・ヘルメット原画を照合する。
-    folders = (REFERENCES.parent, DOCS / "v4-qa/s06_step_a/tripo_ref_v01",
+    folders = (REFERENCES.parent, DOCS / "storyboard-pattern13/assets",
+               DOCS / "v4-qa/s06_step_a/tripo_ref_v01",
                DOCS / "v4-qa/s07_step_a/tripo_ref_v01")
     prefixes = tuple(p.relative_to(ROOT).as_posix() + "/" for p in folders)
     inputs = {p for p in tracked if p.startswith(prefixes)
@@ -486,6 +487,8 @@ def render(scope, groups, images, pending=()):
             if record["storage"] == "git":
                 url = f"../../../{path}"
             elif record["storage"] == "archive":
+                if path.name in OP_ARCHIVE and path.name.startswith("voyage_p13_"):
+                    location = "本人用の原本（復元手順）"
                 anchor = "現行版からの編集と再撮影" if path.name in OP_ARCHIVE else "動画とモデルの保管先"
                 url = f"../../opening-previs/render-inputs.md#{anchor}"
             elif record["drive_id"]:

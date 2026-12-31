@@ -71,6 +71,17 @@ python3 Dear_Mars_v9_recovery/restore.py \
 
 07の山頂と小衝突孔は演出用の造形。右下、上、左の大きな孔には [Copernicus](https://planetarynames.wr.usgs.gov/Feature/1296)、[Tycho](https://science.nasa.gov/photojournal/ejecta-in-tycho-crater/)、[Eratosthenes](https://planetarynames.wr.usgs.gov/Feature/1820) 付近の標高を使い、縮尺・向きと崩れ方を変えた。影は同じ立体に光を当てて撮った。実際の天体上の配置、特定の夜に地球から見える月や月相の経過時間とは異なる。
 
+### パターン13の人物
+
+[4面図](storyboard-pattern13/assets/)から Tripo Studio で作った2人。本人用の「04 モデルと共通素材」から以下の FBX 4点を `tools/previs_onecut/assets/tripo_blender/` に置く。ファイル名の共通部分は `voyage_p13_`。改訂1の書庫だけでは人物が揃わない。[照合表](tripo_blender.sha256)と [OP 台帳](../assets/op/models.md)で確認する。
+
+| 人物 | 造形用の接尾部 | バイト数 | リグ付きの接尾部 | バイト数 |
+| --- | --- | ---: | --- | ---: |
+| 航海士 | `navigator_8k.fbx` | 15,590,076 | `navigator_8k_rigged.fbx` | 3,951,548 |
+| 天文学者 | `astronomer_8k.fbx` | 16,080,444 | `astronomer_8k_rigged.fbx` | 3,967,868 |
+
+造形用は航海士249,800三角形、天文学者245,414三角形。各モデルに色8192²、法線・金属度・粗さ各4096²を内蔵。各65本の骨を持つリグで動きを付け、撮影用の顔や手、衣装は Blender で仕上げる。OP 用の素材で、ゲーム配布用の検証は含まない。
+
 ### 改訂1の革張り望遠鏡
 
 05と06の外筒原本は `tools/previs_onecut/assets/tripo_blender/voyage_occhiale_sleeve_8k.fbx`。14,976,396 バイト、SHA-256 は `a88449e63db319e7ec0996bae27d27f7a3d793d8d634b89e0cb4e7110adce5b2`。本人限定の保存先から読み戻して照合済み。書き出しを再実行しても同一ファイルになる保証はないため、同名の別モデルで上書きしない。

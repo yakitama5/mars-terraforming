@@ -212,6 +212,8 @@ def build_catalog() -> dict:
         for f in g["forms"]:
             if f["drive_exists"]:
                 f["drive_state"] = "drive"
+            elif f["storage"] == "archive":
+                f["drive_state"] = "archive"
             elif f["storage"] in ("drive", "drive_source"):
                 f["drive_state"] = "missing"   # 台帳は Drive 保管だが棚卸しに実体なし
             else:

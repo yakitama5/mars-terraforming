@@ -91,6 +91,8 @@ def form_rows_html(forms: list[dict]) -> str:
         chips = []
         if f["drive_state"] == "drive":
             chips.append('<span class="chip c-drive">Drive確認済み</span>')
+        elif f["drive_state"] == "archive":
+            chips.append('<span class="chip c-drive">本人用の原本</span>')
         elif f["drive_state"] == "git":
             chips.append('<span class="chip c-git">Git管理</span>')
         else:
@@ -261,6 +263,8 @@ def build_existing_card(ctx: Ctx, cat: dict, g: dict, rev: dict[str, list[tuple[
         tags.append("drive")
     if g["drive_only"]:
         tags.append("driveonly")
+    if any(f["drive_state"] == "archive" for f in g["forms"]):
+        tags.append("archive")
     if any(f["drive_state"] == "git" for f in g["forms"]):
         tags.append("git")
     if any(f["drive_state"] == "missing" for f in g["forms"]):
@@ -275,6 +279,8 @@ def build_existing_card(ctx: Ctx, cat: dict, g: dict, rev: dict[str, list[tuple[
     badges = []
     if g["drive_actual"]:
         badges.append('<span class="chip c-drive">Drive確認済み</span>')
+    if "archive" in tags:
+        badges.append('<span class="chip c-drive">本人用の原本</span>')
     if any(f["drive_state"] == "git" for f in g["forms"]):
         badges.append('<span class="chip c-git">Git管理</span>')
     if any(f["drive_state"] == "missing" for f in g["forms"]):
@@ -349,6 +355,7 @@ def build_html(rows: list[dict[str, str]], refs_dir: Path, ctx: Ctx, cat: dict, 
     ex_counts = {
         "all": len(groups),
         "drive": sum(1 for g in groups if g["drive_actual"]),
+        "archive": sum(1 for g in groups if any(f["drive_state"] == "archive" for f in g["forms"])),
         "git": sum(1 for g in groups if any(f["drive_state"] == "git" for f in g["forms"])),
         "driveonly": sum(1 for g in groups if g["drive_only"]),
         "dup": sum(1 for g in groups if g["dup_on_drive"]),
@@ -377,6 +384,7 @@ def build_html(rows: list[dict[str, str]], refs_dir: Path, ctx: Ctx, cat: dict, 
         "__STATE_SUMMARY__": state_summary,
         "__STATES_JSON__": "[" + ",".join('"' + s + '"' for s in REVIEW_STATES) + "]",
         "__EX_ALL__": str(ex_counts["all"]), "__EX_DRIVE__": str(ex_counts["drive"]),
+        "__EX_ARCHIVE__": str(ex_counts["archive"]),
         "__EX_GIT__": str(ex_counts["git"]), "__EX_DRIVEONLY__": str(ex_counts["driveonly"]),
         "__EX_DUP__": str(ex_counts["dup"]), "__EX_IMG__": str(ex_counts["img"]),
         "__EX_LINKED__": str(ex_counts["linked"]),
@@ -571,6 +579,7 @@ __SECTIONS__
       <div class="filter-group" role="group" aria-label="既存アセットフィルタ">
         <button type="button" class="filter-btn ex-filter active" data-ex="all">すべて (__EX_ALL__)</button>
         <button type="button" class="filter-btn ex-filter" data-ex="drive">Drive確認済み (__EX_DRIVE__)</button>
+        <button type="button" class="filter-btn ex-filter" data-ex="archive">本人用の原本 (__EX_ARCHIVE__)</button>
         <button type="button" class="filter-btn ex-filter" data-ex="git">Git管理 (__EX_GIT__)</button>
         <button type="button" class="filter-btn ex-filter" data-ex="driveonly">Driveのみ・台帳なし (__EX_DRIVEONLY__)</button>
         <button type="button" class="filter-btn ex-filter" data-ex="dup">Drive同名重複 (__EX_DUP__)</button>

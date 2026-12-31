@@ -1297,6 +1297,30 @@ opening:
       sha256: "a88449e63db319e7ec0996bae27d27f7a3d793d8d634b89e0cb4e7110adce5b2"
       drive_id: null
       bytes: 14976396
+    - path: "tools/previs_onecut/assets/tripo_blender/voyage_p13_astronomer_8k.fbx"
+      storage: "archive"
+      sha256: "d13a5d51129460bff34253eb846ff85b55df4113414400128d53dbf92647a1ed"
+      drive_id: null
+      bytes: 16080444
+      reference_images: ["docs/opening-previs/storyboard-pattern13/assets/char_02_astronomer_4view.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_blender/voyage_p13_astronomer_8k_rigged.fbx"
+      storage: "archive"
+      sha256: "fd152b1f32394a4bd9864de27e88d885f196efe099c2ece2961dceaab1fd5c80"
+      drive_id: null
+      bytes: 3967868
+      reference_images: ["docs/opening-previs/storyboard-pattern13/assets/char_02_astronomer_4view.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_blender/voyage_p13_navigator_8k.fbx"
+      storage: "archive"
+      sha256: "71f716d93a8a2c8b485bee84be3bdd4630c39bef04feda50d9b4193cb651994c"
+      drive_id: null
+      bytes: 15590076
+      reference_images: ["docs/opening-previs/storyboard-pattern13/assets/char_01_navigator_4view.jpg"]
+    - path: "tools/previs_onecut/assets/tripo_blender/voyage_p13_navigator_8k_rigged.fbx"
+      storage: "archive"
+      sha256: "59c46b16e0248f0703673541327e74771d7e00d004f37b92d8ca63a026bafd25"
+      drive_id: null
+      bytes: 3951548
+      reference_images: ["docs/opening-previs/storyboard-pattern13/assets/char_01_navigator_4view.jpg"]
   workshop:
     - path: "tools/previs_onecut/assets/forma_s04/s04_brass_compass_case.glb"
       storage: "git"
@@ -2207,3 +2231,48 @@ reference_images:
     models: ["p4_12_tall_grass_cluster.fbx"]
     note: "v5 Phase 4 黄金の丈の高い草クラスタ（軽量）（Tripo v2 1K PBR）"
     storyboard_v5: ["08", "09", "10", "11"]
+  - image: "docs/opening-previs/storyboard-pattern13/assets/char_01_navigator_4view.jpg"
+    sha256: "a5e62f16048893ded89820a2c4e456aa561fda4cdd524f507c01c6f312dc0d56"
+    bytes: 522649
+    models: ["voyage_p13_navigator_8k.fbx", "voyage_p13_navigator_8k_rigged.fbx"]
+    note: "パターン13。航海士の4面図。Tripoで作った原型と、骨・ウェイト用に軽量化した派生"
+  - image: "docs/opening-previs/storyboard-pattern13/assets/char_02_astronomer_4view.jpg"
+    sha256: "936b5f0b4bd30bcc9b6e69fbff1da3023562aaa54e5c3790fc9fa9df77a2627e"
+    bytes: 515333
+    models: ["voyage_p13_astronomer_8k.fbx", "voyage_p13_astronomer_8k_rigged.fbx"]
+    note: "パターン13。天文学者の4面図。Tripoで作った原型と、骨・ウェイト用に軽量化した派生"
+  - image: "docs/opening-previs/storyboard-pattern13/assets/env_01_renaissance_workshop.jpg"
+    sha256: "ac6e84fc4d72f8906f1703a246a7f7e671431077c6498cb5bc3d870c72016294"
+    bytes: 867586
+    models: []
+    note: "パターン13。工房と石窓。Blenderでの造形・仕上げ用"
+  - image: "docs/opening-previs/storyboard-pattern13/assets/prop_01_mariners_astrolabe.jpg"
+    sha256: "4242e0e8ce6e935d7dfbfaac2ad07078cdae4ec00a3c5abd16813c95436b4e1e"
+    bytes: 534664
+    models: []
+    note: "パターン13。測角器。Blenderでの造形・仕上げ用"
+  - image: "docs/opening-previs/storyboard-pattern13/assets/prop_02_ship_stern_lantern.jpg"
+    sha256: "99895cd039288823ecb4652f7e15346c0cd3bcc79be5f54e03926cb7f7c26198"
+    bytes: 507201
+    models: []
+    note: "パターン13。船尾灯。Blenderでの造形・仕上げ用"
+  - image: "docs/opening-previs/storyboard-pattern13/assets/prop_03_convex_glass_lens.jpg"
+    sha256: "948f11b7cda8ce73d85bc0cdd4435cf421f9ab2378ceb1ba486f4ab0b5c63cbc"
+    bytes: 472788
+    models: []
+    note: "パターン13。凸レンズ。Blenderでの造形・仕上げ用"
+  - image: "docs/opening-previs/storyboard-pattern13/assets/prop_04_lens_grinding_tools.jpg"
+    sha256: "7b3fb8fd9231537a803b6b378e7dc4b8c9cf86844ca891b4134c250094535b22"
+    bytes: 596121
+    models: []
+    note: "パターン13。レンズ研磨具。Blenderでの造形・仕上げ用"
+  - image: "docs/opening-previs/storyboard-pattern13/assets/prop_05_brass_candlestick.jpg"
+    sha256: "b7af7b94e96b6ba10a3ccad3f86d893a8b201e6f4e509170189c38fbc9d29698"
+    bytes: 404061
+    models: []
+    note: "パターン13。真鍮の燭台。Blenderでの造形・仕上げ用"
+  - image: "docs/opening-previs/storyboard-pattern13/assets/prop_06_galilean_telescope_tripod.jpg"
+    sha256: "772507634f07df9eee16513d0314c6400c6fbee6e9767e820352d5a380ac4be5"
+    bytes: 452038
+    models: []
+    note: "パターン13。三脚と望遠鏡。Blenderでの造形・仕上げ用"

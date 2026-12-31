@@ -119,3 +119,12 @@ docs/opening-previs/tripo-refs/v2/p4_09_savanna_rock_a_ref.jpg	p4_09_savanna_roc
 docs/opening-previs/tripo-refs/v2/p4_10_savanna_rock_b_ref.jpg	p4_10_savanna_rock_b.fbx	v5 Phase 4 草原の中型岩塊B（Tripo v2 2K PBR）
 docs/opening-previs/tripo-refs/v2/p4_11_dead_log_ref.jpg	p4_11_dead_log.fbx	v5 Phase 4 サバンナの枯れ倒木（Tripo v2 2K PBR）
 docs/opening-previs/tripo-refs/v2/p4_12_tall_grass_cluster_ref.jpg	p4_12_tall_grass_cluster.fbx	v5 Phase 4 黄金の丈の高い草クラスタ（軽量）（Tripo v2 1K PBR）
+docs/opening-previs/storyboard-pattern13/assets/char_01_navigator_4view.jpg	voyage_p13_navigator_8k.fbx,voyage_p13_navigator_8k_rigged.fbx	パターン13。航海士の4面図。Tripoで作った原型と、骨・ウェイト用に軽量化した派生
+docs/opening-previs/storyboard-pattern13/assets/char_02_astronomer_4view.jpg	voyage_p13_astronomer_8k.fbx,voyage_p13_astronomer_8k_rigged.fbx	パターン13。天文学者の4面図。Tripoで作った原型と、骨・ウェイト用に軽量化した派生
+docs/opening-previs/storyboard-pattern13/assets/env_01_renaissance_workshop.jpg		パターン13。工房と石窓。Blenderでの造形・仕上げ用
+docs/opening-previs/storyboard-pattern13/assets/prop_01_mariners_astrolabe.jpg		パターン13。測角器。Blenderでの造形・仕上げ用
+docs/opening-previs/storyboard-pattern13/assets/prop_02_ship_stern_lantern.jpg		パターン13。船尾灯。Blenderでの造形・仕上げ用
+docs/opening-previs/storyboard-pattern13/assets/prop_03_convex_glass_lens.jpg		パターン13。凸レンズ。Blenderでの造形・仕上げ用
+docs/opening-previs/storyboard-pattern13/assets/prop_04_lens_grinding_tools.jpg		パターン13。レンズ研磨具。Blenderでの造形・仕上げ用
+docs/opening-previs/storyboard-pattern13/assets/prop_05_brass_candlestick.jpg		パターン13。真鍮の燭台。Blenderでの造形・仕上げ用
+docs/opening-previs/storyboard-pattern13/assets/prop_06_galilean_telescope_tripod.jpg		パターン13。三脚と望遠鏡。Blenderでの造形・仕上げ用

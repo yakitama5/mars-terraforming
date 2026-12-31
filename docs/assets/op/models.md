@@ -204,12 +204,16 @@
 | [p2_14_alsep_station.fbx](https://drive.google.com/file/d/1o-ipz73dKAxorttp9G9e_uC_s-phxX0g/view) | Drive | — |
 | [p2_15_laser_reflector.fbx](https://drive.google.com/file/d/1Hzm1u-1Z7_mdnRFW5hIRTICAOdYa5fOC/view) | Drive | — |
 
-### 航海と天体観測（2件）
+### 航海と天体観測（6件）
 
 | ファイル | 保管先 | 加工後 |
 | --- | --- | --- |
 | [voyage_carrack_hull_8k.fbx](../../opening-previs/render-inputs.md#現行版からの編集と再撮影) | ZIP（復元手順） | — |
 | [voyage_occhiale_sleeve_8k.fbx](../../opening-previs/render-inputs.md#現行版からの編集と再撮影) | ZIP（復元手順） | — |
+| [voyage_p13_astronomer_8k.fbx](../../opening-previs/render-inputs.md#現行版からの編集と再撮影) | 本人用の原本（復元手順） | — |
+| [voyage_p13_astronomer_8k_rigged.fbx](../../opening-previs/render-inputs.md#現行版からの編集と再撮影) | 本人用の原本（復元手順） | — |
+| [voyage_p13_navigator_8k.fbx](../../opening-previs/render-inputs.md#現行版からの編集と再撮影) | 本人用の原本（復元手順） | — |
+| [voyage_p13_navigator_8k_rigged.fbx](../../opening-previs/render-inputs.md#現行版からの編集と再撮影) | 本人用の原本（復元手順） | — |
 
 ### 工房（30件）
 
@@ -248,7 +252,7 @@
 
 ## 参照画像
 
-生成・比較用の画像は120パス、SHA-256 で区別すると118種類。[画像の使い分け](../../opening-previs/tripo-refs/README.md)を参照。コマは絵コンテ v5 の制作計画。流用は画像から新規生成していない。
+生成・比較用の画像は129パス、SHA-256 で区別すると127種類。[画像の使い分け](../../opening-previs/tripo-refs/README.md)を参照。コマは絵コンテ v5 の制作計画。流用は画像から新規生成していない。
 
 | 画像 | コマ | 内容 | 生成先・流用先 |
 | --- | --- | --- | --- |
@@ -372,3 +376,12 @@
 | [p4_10_savanna_rock_b_ref.jpg](../../../docs/opening-previs/tripo-refs/v2/p4_10_savanna_rock_b_ref.jpg) | 08・09・10・11 | v5 Phase 4 草原の中型岩塊B（Tripo v2 2K PBR） | [p4_10_savanna_rock_b.fbx](https://drive.google.com/file/d/1gYJ2FlAV4a_972OwIx8nMfxZx7gLT0Ba/view) |
 | [p4_11_dead_log_ref.jpg](../../../docs/opening-previs/tripo-refs/v2/p4_11_dead_log_ref.jpg) | 08・09・10・11 | v5 Phase 4 サバンナの枯れ倒木（Tripo v2 2K PBR） | [p4_11_dead_log.fbx](https://drive.google.com/file/d/1buIBUcdCgGtdcKx1UJWnNKi-K_GXI2cB/view) |
 | [p4_12_tall_grass_cluster_ref.jpg](../../../docs/opening-previs/tripo-refs/v2/p4_12_tall_grass_cluster_ref.jpg) | 08・09・10・11 | v5 Phase 4 黄金の丈の高い草クラスタ（軽量）（Tripo v2 1K PBR） | [p4_12_tall_grass_cluster.fbx](https://drive.google.com/file/d/1tjSabteiFLdSQ0tU4m4cPYYKDZm8b94W/view) |
+| [char_01_navigator_4view.jpg](../../../docs/opening-previs/storyboard-pattern13/assets/char_01_navigator_4view.jpg) | — | パターン13。航海士の4面図。Tripoで作った原型と、骨・ウェイト用に軽量化した派生 | [voyage_p13_navigator_8k.fbx](../../opening-previs/render-inputs.md#現行版からの編集と再撮影)、[voyage_p13_navigator_8k_rigged.fbx](../../opening-previs/render-inputs.md#現行版からの編集と再撮影) |
+| [char_02_astronomer_4view.jpg](../../../docs/opening-previs/storyboard-pattern13/assets/char_02_astronomer_4view.jpg) | — | パターン13。天文学者の4面図。Tripoで作った原型と、骨・ウェイト用に軽量化した派生 | [voyage_p13_astronomer_8k.fbx](../../opening-previs/render-inputs.md#現行版からの編集と再撮影)、[voyage_p13_astronomer_8k_rigged.fbx](../../opening-previs/render-inputs.md#現行版からの編集と再撮影) |
+| [env_01_renaissance_workshop.jpg](../../../docs/opening-previs/storyboard-pattern13/assets/env_01_renaissance_workshop.jpg) | — | パターン13。工房と石窓。Blenderでの造形・仕上げ用 | — |
+| [prop_01_mariners_astrolabe.jpg](../../../docs/opening-previs/storyboard-pattern13/assets/prop_01_mariners_astrolabe.jpg) | — | パターン13。測角器。Blenderでの造形・仕上げ用 | — |
+| [prop_02_ship_stern_lantern.jpg](../../../docs/opening-previs/storyboard-pattern13/assets/prop_02_ship_stern_lantern.jpg) | — | パターン13。船尾灯。Blenderでの造形・仕上げ用 | — |
+| [prop_03_convex_glass_lens.jpg](../../../docs/opening-previs/storyboard-pattern13/assets/prop_03_convex_glass_lens.jpg) | — | パターン13。凸レンズ。Blenderでの造形・仕上げ用 | — |
+| [prop_04_lens_grinding_tools.jpg](../../../docs/opening-previs/storyboard-pattern13/assets/prop_04_lens_grinding_tools.jpg) | — | パターン13。レンズ研磨具。Blenderでの造形・仕上げ用 | — |
+| [prop_05_brass_candlestick.jpg](../../../docs/opening-previs/storyboard-pattern13/assets/prop_05_brass_candlestick.jpg) | — | パターン13。真鍮の燭台。Blenderでの造形・仕上げ用 | — |
+| [prop_06_galilean_telescope_tripod.jpg](../../../docs/opening-previs/storyboard-pattern13/assets/prop_06_galilean_telescope_tripod.jpg) | — | パターン13。三脚と望遠鏡。Blenderでの造形・仕上げ用 | — |

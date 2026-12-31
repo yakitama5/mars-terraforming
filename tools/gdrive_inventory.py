@@ -19,10 +19,14 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT = REPO_ROOT / "tools/previs_onecut/assets/manifests/gdrive_dearmars_inventory.json"
 FOLDER_MIME = "application/vnd.google-apps.folder"
 
-# 本人専用書庫 Dear_Mars_models.zip から復元する。公開台帳に個別の格納先を取り込まない。
+# 本人用の書庫と現行版の04に置く追加原本。公開台帳に個別の格納先を取り込まない。
 OP_ARCHIVE = {
     "voyage_carrack_hull_8k.fbx": 19_240_092,
     "voyage_occhiale_sleeve_8k.fbx": 14_976_396,
+    "voyage_p13_astronomer_8k.fbx": 16_080_444,
+    "voyage_p13_astronomer_8k_rigged.fbx": 3_967_868,
+    "voyage_p13_navigator_8k.fbx": 15_590_076,
+    "voyage_p13_navigator_8k_rigged.fbx": 3_951_548,
 }
 
 DEFAULT_ROOTS = {
