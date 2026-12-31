@@ -26,3 +26,22 @@ G2266〜2313は二重露光。G2266から対物レンズの投影位置に合わ
 - `measure13.py` に `--room` を付けると、窓の実セットを組み、月の中心と外周8点、対物の中心と円周16点、天文学者の指と鏡筒、身体と記録台の距離を実測する。省略時は演者と撮影機の動きだけを検査する。
 - `develop13.py` で現像し、`sound13.py` で効果音と音の編集票を作る。音は48 kHzステレオ。1コマ当たり1,600標本。圧縮前の対象外の区間は改訂1の波形と比較する。月面では音を引き、既存の夜の音へ渡す。
 - `rehearsal.py` で前後を含む試写を作り、実時間の全コマ復号、静止画比較、音付き試写を併用する。全編統合は `current/edit.py` の上映順を引き継ぐ。V8 と改訂1の原画・撮影票・音は保持する。
+
+## 修正と再撮影
+
+`tools/previs_onecut` で次の順に使う。テイク名は例。すでに登録された出力先は変えない。制作機の設定は[改訂1の手順](../current/README.md)と共通。撮影の実行には Blender を使う。Mac以外での実行は、Blender の実行ファイルを環境変数 `PREVIS_BLENDER` で指定し、Metal がない場合は `--cpu` を付ける。
+
+```sh
+bash retake_v6/py.sh pattern13/produce.py GlassTest 2300
+bash retake_v6/py.sh pattern13/produce.py GlassTest 2300 --run
+bash retake_v6/py.sh pattern13/produce.py NewPrint all --check-code --run
+bash retake_v6/py.sh pattern13/sound13.py NewSound
+bash retake_v6/py.sh pattern13/concert.py NewScreen NewPrint NewSound
+bash retake_v6/py.sh pattern13/concert.py NewScreen NewPrint NewSound --run
+```
+
+- 初めの2行は細部の確認用。G2300は鏡筒と月面の2枚を撮る。最初の行で計画を表示し、2行目で撮影し、現像・照合して上映表を作る。Gの範囲を指定する場合は `1709..1712,2010..2012` のように書く。
+- 3行目は新たに36秒すべてを撮る場合。完了済みの露光は `--reuse sea=SeaTake --reuse bench=BenchTake --reuse window=WindowTake --reuse moon=MoonTake` のように担当別に指定できる。撮影条件と内蔵画像付きセット、上映G、露光・現像原画の照合値を検査する。`--check-code` は撮影後にコードが変わっていないことも検査する。
+- 4行目は全編の音声を新調する場合のみ。原音の位置、摩擦の計算、パンと音量は [sound13.py](sound13.py) と [acoustics.py](acoustics.py) から辿る。
+- 最後の2行は全章の照合と書き出し。V8と改訂1の原画、第3章の現像済み1,080枚、全編の音声を直接読む。`Show` に音付き本編、無音本編、章付き軽量版と上映表を作る。パターン13内だけをさらに修正する場合は両行に `--replace assets/v9_retake_assets/Pattern13/Print/GlassTest/index.json` を加える。範囲外の修正は従来どおり `current/reshoot.py` で撮り、同じ2行に `--other assets/current/テイク名_order.json` を加える。複数の上映表を渡す場合、同じGを二度修正する指定は拒否する。
+- 監督の通し確認前は720pを維持する。承認後の画寸変更は全4,504枚の同一画寸の登録が必要。

@@ -1,0 +1,172 @@
+"""本人用原本なしで、上映番号、接続、露光の再開と改訂1の保護を検査。"""
+import math
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import schedule
+import produce
+import concert
+import proposal
+import current_link
+import index13
+from clock9 import N, SPF, sample, sha, load, save
+from optics.path import transit, route, EXIT
+
+
+class Clock(unittest.TestCase):
+    def test_director_schedule(self):
+        board=proposal.read(schedule.ROOT.parents[1],schedule.BASELINE,include_images=False)
+        self.assertEqual(len(board['cuts']),12)
+        self.assertEqual(len(board['assets']),9)
+        for cut in board['cuts']:
+            first,last,n=cut['first'],cut['last'],int(cut['n'])
+            self.assertEqual(schedule.scene_number(first),(n,1))
+            self.assertEqual(schedule.scene_number(last),(n,last-first+1))
+        self.assertEqual(sample(1291),43*48000)
+        self.assertEqual(sample(2371),79*48000)
+        self.assertEqual(N*SPF,7206400)
+
+    def test_revised_index(self):
+        board=proposal.read(schedule.ROOT.parents[1],schedule.BASELINE,include_images=False)
+        text=current_link.template(board)
+        for old in ('G2000〜2010','次の改稿','仮割り','現行のA案','G1231〜2550 は絵コンテ再検討中'):
+            self.assertNotIn(old,text)
+        self.assertEqual(text.count('<!-- DATA -->'),1)
+        for token in ('改訂2','G2266〜2313','index13.py','produce.py','current/reshoot.py'):
+            self.assertIn(token,text)
+        for g in [1290,*schedule.START,2266,2313,2370,2371,4504]:
+            item=dict(frames=[dict(G=g)],audio=[],video='example',pcm='example',
+                      board=board,show='Test')
+            result=current_link.short(item)
+            if schedule.FIRST<=g<schedule.NEXT:
+                self.assertEqual(result['pattern13']['n'],f'{schedule.scene_number(g)[0]:02}')
+            else:
+                self.assertNotIn('pattern13',result)
+
+    def test_inputs(self):
+        for g,models,lunar in [(1291,3,False),(1711,3,False),(2011,3,False),
+                               (2266,3,True),(2313,3,True),(2314,0,True),(2370,0,True)]:
+            files,inputs=index13.scene_files(schedule.scope(g),g)
+            self.assertEqual(models,len(files))
+            self.assertTrue(all(f.startswith('assets/tripo_blender/') for f in files))
+            self.assertEqual(lunar,any(f.endswith('/selenography.npy') for f in inputs))
+            self.assertEqual(g>=2352,any(f.endswith('/sky_sources.py') for f in inputs))
+
+    def test_exposure(self):
+        selection=schedule.picks('all')
+        self.assertEqual(len(selection),1080)
+        self.assertEqual([sum(u.includes(g) for g in selection) for u in schedule.UNITS],
+                         [420,300,303,105])
+        two=[g for g in selection if len(schedule.scope(g))==2]
+        self.assertEqual(two,list(range(2266,2314)))
+        self.assertEqual(1080+len(two),1128)
+        self.assertTrue(all(schedule.scope(g) for g in selection))
+
+    def test_boundaries(self):
+        for bad in ('1290','1291..2371','-1','2370..1360','2011,2011','2290..2301,2300',
+                    '1291..1292..1293','A','1291,','../'):
+            with self.assertRaises(ValueError):
+                schedule.picks(bad)
+        for bad in ('','../test','Take/1','Take 3','123','--force'):
+            with self.assertRaises(ValueError):
+                schedule.name(bad)
+        for g in (1290,2371):
+            self.assertRaises(ValueError,schedule.scene_number,g)
+
+    def test_simultaneous(self):
+        g=schedule.picks("2300,2010..2012,1710..1711,2370")
+        self.assertEqual(schedule.intervals(g),'1710..1711,2010..2012,2300,2370')
+        jobs=produce.commands('Fix',g,['bench=PlateB'])
+        self.assertEqual(len(jobs),4)
+        self.assertEqual(jobs[-1][-8:],['--sea','Sea/Fix','--bench','Bench/PlateB',
+                                         '--window','Window/Fix','--moon','Camera/Fix'])
+        self.assertTrue(all('--blend' in job for job in jobs[:-1]))
+        self.assertIn('2011..2012,2300',jobs[1])
+        self.assertIn('2300,2370',jobs[2])
+        for bad in (['moon=../test'],['flower=B'],['window=A','window=B'],['--width']):
+            self.assertRaises(ValueError,produce.commands,'Fix',g,bad)
+        self.assertRaises(ValueError,produce.commands,'Fix',[2011],['sea=Old'])
+        self.assertRaises(ValueError,produce.commands,'Fix',[2011],width=640)
+        self.assertRaises(ValueError,produce.commands,'Fix',[2300,2010])
+
+    def test_motion(self):
+        self.assertTrue(all(transit(g)[0]<transit(g+1)[0] for g in range(2246,2314)))
+        self.assertLess(transit(2309)[0],EXIT)
+        self.assertGreater(transit(2314)[0],EXIT)
+        def old(n):
+            return 538.,354.,570.-(n-359)*15.,15.,4.1
+        positions=[route(g,old) for g in range(2266,2371)]
+        r=[p['disk'][2] for p in positions]
+        top=r.index(max(r))
+        self.assertEqual(top+2266,2332)
+        self.assertTrue(all(a<b for a,b in zip(r[:top],r[1:])))
+        self.assertTrue(all(a>b for a,b in zip(r[top:],r[top+1:])))
+        x,y,r=positions[-1]['disk']
+        self.assertAlmostEqual(r,570.)
+        self.assertEqual((x,y,positions[-1]['pitch'],positions[-1]['roll']),(538.,354.,0.,0.))
+        self.assertTrue(all(math.isfinite(p['distance']) and p['distance']>0 for p in positions))
+
+
+class Ledger(unittest.TestCase):
+    def test_safe(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve()
+            path=schedule.inside(root,'Trial/index.json')
+            schedule.once(path,{'G':2011})
+            schedule.once(path,{'G':2011})
+            self.assertRaises(ValueError,schedule.once,path,{'G':2010})
+            self.assertEqual(load(path),{'G':2011})
+            (root/'alias').symlink_to(path)
+            for bad in ('','..','/tmp/example','alias','x/../../foo'):
+                self.assertRaises(ValueError,schedule.inside,root,bad)
+
+    def test_register(self):
+        with tempfile.TemporaryDirectory() as directory:
+            dest=Path(directory).resolve()
+            with patch.object(schedule,'OUT',dest),patch.object(produce,'OUT',dest):
+                home=schedule.folder('Print','Reel')
+                rgba=b'a'
+                refs,views={},{}
+                for u in schedule.scope(2300):
+                    src=schedule.folder(u.folder,'Example')
+                    stamp=dict(scene=u.scene,width=1280,engine='CYCLES',draft=False,
+                               recipe={'pattern13/film.py':'a','pattern13/'+u.scene.replace('.','/')+'.py':'b'})
+                    save(src/'take.json',stamp)
+                    (src/'set.blend').write_bytes(b'abc')
+                    save(src/'set.json',dict(objects=1,G=2300,sha256=sha(src/'set.blend')))
+                    f=src/'raw/2300.png'
+                    f.parent.mkdir()
+                    f.write_bytes(rgba)
+                    card=src/'camera/2300.json'
+                    save(card,dict(G=2300,F=2300,camera={},stamp=stamp,raw=sha(f)))
+                    refs[u.key]=dict(take=src.relative_to(dest).as_posix(),camera=sha(card),raw=sha(f))
+                    views[u.key]={}
+                p=home/'plates/2300.png'
+                p.parent.mkdir(parents=True)
+                p.write_bytes(b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x05\x00\x00\x00\x02\xd0\x08\x02')
+                ticket=home/'camera/2300.json'
+                save(ticket,dict(G=2300,cut=11,F=20,sources=refs,camera=views,sha256=sha(p)))
+                with patch.object(produce,'ASSETS',dest):
+                    receipt=produce.record(home,2300,1280,{})
+                    self.assertEqual(receipt['sample'],2299*1600)
+                    self.assertEqual(receipt['source'],'Print/Reel/plates/2300.png')
+                    self.assertRaises(ValueError,produce.record,home,2300,1920,{})
+                    f.write_bytes(b'other')
+                    self.assertRaises(ValueError,produce.record,home,2300,1280,{})
+                    f.write_bytes(rgba)
+                    altered=load(ticket)
+                    del altered['sources']['moon']
+                    save(ticket,altered)
+                    self.assertRaises(ValueError,produce.record,home,2300,1280,{})
+
+    def test_truncated(self):
+        with tempfile.TemporaryDirectory() as directory:
+            index=Path(directory)/'index.json'
+            save(index,dict(frames=[dict(G=1291),dict(G=2370)]))
+            self.assertRaises(ValueError,concert.allocation,index,[],[],'base')
+
+
+if __name__=='__main__':
+    unittest.main()

@@ -17,7 +17,7 @@ def sample(sc,actor,card,g):
             'tip':(1.228,-.551,.894)}
     here=card(sc,g)
     for role,pt in probes.items():here[role]=s.follow(sc,pt)
-    if g<2110:
+    if g<2125:
         # 満月中心と輪郭上の8点が、本物の窓を通る範囲。
         d=lookout.DIRECTION
         side=d.cross(Vector((0,0,1))).normalized()
@@ -33,6 +33,8 @@ def sample(sc,actor,card,g):
         p=points(body.matrix_world,vertices(body))
         # 体・服から記録台の外縁と炎まで。机の脚も含めて箱で保守的に検査。
         desk=np.abs(p-np.array([1.228,-.29,.447]))-np.array([.273,.261,.447])
+        slide=np.abs(p-np.array([1.569,-.391,.891]))-np.array([.071,.151,.031])
+        here["leaf_mm"]=float(np.min(np.max(slide,axis=1))*1000.)
         here["table_mm"]=float(np.min(np.max(desk,axis=1))*1000.)
         here["fire_mm"]=float(np.sqrt(np.min(((p-np.array(probes['record']))**2).sum(axis=1)))*1000.)
     return here

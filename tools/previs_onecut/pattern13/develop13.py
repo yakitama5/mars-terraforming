@@ -9,10 +9,7 @@ from develop import open_air, observe, blur, mix, fade, pixels, mat, read
 import cv2 as cv
 import numpy as np
 
-DISSOLVE=2266
-OBJECTIVE=2313
-START=(1291,1381,1501,1621,1711,1771,1891,2011,2131,2221,2281,2326)
-NEXT=2371
+from schedule import DISSOLVE, OBJECTIVE, START, NEXT, scene_number
 
 
 def get_frame(take,g):
@@ -37,10 +34,19 @@ def lunar(take,g,rgba,info):
     if v:
         rgb=mix(rgb,observe(take,g,rgba,info),v)
     rgb=rgb*mat([1.+.018*(1.-v),1.-.004*(1.-v),1.-.037*(1.-v)])
+    if g<2317:
+        # 逆光のガラスで明部を薄く拡散させつつ、月の海と高地を分離する。
+        contrast=smooth(2270.,2294.,g)*smooth(2317.,2310.,g)
+        shaded=fade(43.,123.,rgb[:,:,1])*fade(202.,117.,rgb[:,:,1])
+        rgb-=mat([10.2,11.1,12.6])*(contrast*shaded)[...,None]
     contrast=smooth(2310.,2325.,g)*smooth(2350.,2337.,g)
     if contrast:
-        rgb+=(rgb-blur(rgb,1.43*s))*(.36*contrast)
-        rgb+=(rgb-blur(rgb,7.23*s))*(.14*contrast)
+        # 晴れた内壁の凹凸を残し、影の中の標本ノイズを輪郭強調から外す。
+        shadow=fade(85.,32.,blur(rgb[:,:,1],1.34*s))
+        rgb=mix(rgb,blur(rgb,.695*s),(.817*contrast*shadow)[...,None])
+        rgb+=(rgb-blur(rgb,1.24*s))*(.233*contrast*(1.-shadow))[...,None]
+        rgb+=(rgb-blur(rgb,7.23*s))*(.161*contrast)
+        rgb*=mat([1.-.042*contrast,1.-.011*contrast,1.+.032*contrast])
     # 接眼ガラスの中の地球照と青い金属の反射をほんの僅かに残す。
     sky=mat([14.6,10.3,8.7])*smooth(2313.,2297.,g)+mat([2.5,1.4,1.1])
     return rgb*a+(1.-a)*sky
@@ -58,7 +64,7 @@ def glass(g,rgba,field,info):
     alpha=rgba[:,:,3:]/255.
     # 中に見える対物ガラスだけに、同時刻の月のもう一つの露光を通す。
     focus=smooth(DISSOLVE,2285.,g)
-    f=blur(field,(1.-focus)*s*7.15)
+    f=blur(field,s*((1.-focus)*7.15+.627*smooth(2309.,2301.,g)))
     vig=np.hypot(x-u,y-v)/radius
     amount=fade(1.21,.915,vig)*smooth(2266.,2281.,g)
     back=f*amount[...,None]
@@ -76,14 +82,14 @@ def glass(g,rgba,field,info):
         gleam=np.exp(-np.square((vig-.771)/.133))*fade(.45,.779,dot)*fade(.941,.83,vig)
         tint=np.exp(-np.square((vig-.892)/.031))*fade(.683,.884,dot)
         edge_light=(gleam*.65+tint)*t*smooth(2290.,2299.,g)
-        image+=edge_light[...,None]*mat([38.7,23.4,14.7])
+        image+=edge_light[...,None]*mat([42.7,25.4,15.7])
         # 斜めに楕円へ延びた燭光の二重の映り込み。鏡面の中央を覆い隠さない。
         slant=.805*xn+.593*yn
         across=.593*xn-.805*yn
         edge=np.hypot(slant*.847+.36,across*.812-.086)
-        sheen=np.exp(-np.square((edge-.923)/.043))*fade(.37,-.362,across)*fade(.49,.77,vig)
+        sheen=np.exp(-np.square((edge-.923)/.037))*fade(.37,-.362,across)*fade(.49,.77,vig)
         sheen+=.44*np.exp(-np.square((edge-.896)/.017))*fade(.05,-.536,across)
-        image+=(sheen*fade(1.025,.948,vig)*t*fade(2281.,2300.,g))[...,None]*mat([36.,34.,32.])
+        image+=(sheen*fade(1.025,.948,vig)*t*fade(2281.,2300.,g))[...,None]*mat([46.,42.,37.])
         fall=fade(54.,271.,radius)*t*optical
         for i,k in ((0,.74),(2,-.65)):
             j=x+fall*k*xn
@@ -91,6 +97,28 @@ def glass(g,rgba,field,info):
             image[:,:,i]=cv.remap(image[:,:,i],mat(j*s-.5),mat(l*s-.5),cv.INTER_CUBIC,borderMode=cv.BORDER_REPLICATE)
     # 薄いガラス面をカメラが抜ける前に、最後の映り込みを消す。
     return mix(image,field,ease(2305.,2312.,g))
+
+
+def lantern(g,image):
+    """ガラスの中の煤けた部分に、隣の炎の散乱光を少量返す。"""
+    amount=smooth(1610.,1640.,g)*smooth(1716.,1700.,g)
+    if not amount:
+        return image
+    scale=image.shape[1]/1280.
+    b,v,r=cv.split(image)
+    # 透過の薄い箇所だけ。芯の青い根元、桟、真鍮は飽和させない。
+    haze=blur(fade(175.,238.,v)*fade(211.,252.,r),(22.+29.*smooth(1648.,1694.,g))*scale)
+    warm=haze*fade(246.,118.,v)*fade(6.,71.,v)*fade(-4.,42.,v-b)
+    flame=fade(.33,.649,haze)*fade(203.,119.,v)
+    fill=warm[...,None]*mat([24.,19.,41.])+flame[...,None]*mat([15.,7.,26.])
+    # 熱い縁を抜けた光が同じ硝子の内面で返る。隙間にも橙の長波長が残る。
+    far=blur(fade(157.,219.,v)*fade(201.,248.,r),scale*(58.+69.*smooth(1644.,1690.,g)))
+    holes=fade(.047,.39,far)*fade(209.,96.,v)*fade(25.,74.,v)*fade(15.,64.,v-b)
+    fill+=holes[...,None]*mat([29.4,27.7,66.3])
+    # 光源の広さに対して明るく潰れた部分の、白い芯と橙の外縁を分ける。
+    band=fade(78.,183.,v)*fade(252.,193.,v)*fade(163.,251.,r)
+    fill-=band[...,None]*mat([17.2,8.3,1.1])
+    return image+fill*amount
 
 
 def finish(g,image):
@@ -114,6 +142,9 @@ def finish(g,image):
     seed=rng.standard_normal((h,w),dtype="f")
     grain=(.39+.74*fade(2.,55.,image[:,:,1]))*(seed-blur(seed,.91))
     image+=grain[...,None]*(.65 if w<1280 else 1.)
+    if g>=2352:
+        # 改訂1の引きに向けて、月の高地の最小解像幅を同じ輪郭の勾配に戻す。
+        image=mix(image,blur(image,.449*s),smooth(2352.,2367.,g))
     return np.clip(np.rint(image),0.,255.).astype('uint8')
 
 
@@ -130,7 +161,7 @@ def develop(dest,g,takes):
     if g<=1710:
         from sea.sky import develop as sea
         img,info=source("sea")
-        image=sea(g,img,info)
+        image=lantern(g,sea(g,img,info))
     elif g<DISSOLVE:
         key="bench" if g<2011 else "window"
         img,info=source(key)
@@ -157,8 +188,8 @@ def develop(dest,g,takes):
     tmp=path.with_suffix(".writing.png")
     check(cv.imwrite(str(tmp),final,[cv.IMWRITE_PNG_COMPRESSION,3]),path)
     tmp.replace(path)
-    cut=sum(g>=n for n in START)
-    save(ticket,dict(G=g,cut=cut,F=g-START[cut-1]+1,sources=refs,sha256=sha(path),
+    cut,local=scene_number(g)
+    save(ticket,dict(G=g,cut=cut,F=local,sources=refs,sha256=sha(path),
                      mean=round(float(final[:,:,1].mean()),4),camera=cards))
 
 

@@ -11,10 +11,10 @@ from clock9 import ease
 # 親指が近位の下面、示指と中指の腹が接眼筒上面をなぞる。革の巻き終わりを少し越える。
 CENTER=.126
 RIGHT={
-    "index":((-9.8,-40.13,31.8,7.68),(5.49,-40.6,44.96,8.09),(28.18,-34.8,41.43,9.04),(39.8,-28.,7.6,10.1)),
+    "index":((-9.8,-40.13,31.8,7.68),(5.49,-40.6,44.96,8.09),(27.69,-34.8,40.12,9.64),(39.8,-28.,7.6,10.1)),
     "middle":((-21.2,-16.9,25.69,8.28),(-7.3,-15.6,37.03,8.45),(16.53,-13.6,35.88,9.26),(39.8,-9.,7.2,10.4)),
     "ring":((-7.84,4.91,31.44,7.76),(9.4,5.09,39.16,8.03),(27.46,8.3,34.07,8.84),(39.,10.8,8.8,9.93)),
-    "little":((10.06,25.4,30.41,6.43),(21.68,26.8,38.21,6.74),(37.1,28.64,32.7,7.59),(38.4,27.8,4.68,8.61)),
+    "little":((10.06,25.4,30.41,6.43),(21.68,26.8,38.21,6.74),(35.7,28.64,31.7,7.84),(38.4,27.8,4.68,8.61)),
     "thumb":((-13.89,-40.16,-31.34,9.34),(9.12,-42.8,-35.86,10.46),(31.,-50.,-35.,11.17),(50.,-40.,-42.,16.4))
 }
 R_PALM=(
@@ -86,8 +86,14 @@ def press(side,mesh):
     mesh.update()
 
 
-def survey(side,hand):
+def survey(side,hand,optic=None):
     v=vertices(hand)
+    if optic is not None:
+        # 右手を離す間も、指腹から筒の固定座標への距離を保つ。
+        local=optic.inverted()@hand.matrix_world
+        v=v@np.asarray(local.to_3x3(),dtype='f').T+np.asarray(local.translation,dtype='f')
+        v=v[:,(0,2,1)].copy()
+        v[:,1]-=CENTER
     r,b=clearance(side,v)
     h=1000.*(r-b)
     return dict(min_mm=round(float(h.min()),4),under_1mm=int((h<1.).sum()),sample=len(h))
@@ -114,6 +120,28 @@ def touch_mesh(mesh):
         key=mesh.shape_key_add(name=tag)
         key.data.foreach_set("co",vertices.ravel())
         result.append(key)
+    # 親指を下げ、次に小指と薬指、最後に支えていた中指を上げて嵌合を外す。
+    gate=smooth_vec(-.007,.021,z)
+    along=smooth_vec(-.01,-.0021,y)
+    for tag,w,q,x0,z0 in [
+        ('Lift thumb',smooth_vec(.001,-.019,z)*smooth_vec(-.094,-.058,z)*smooth_vec(.046,.021,x),-.235,.039,-.033),
+        ('Lift last',gate*along,.361,.043,.009),
+        ('Lift first',gate*(1.-along),.364,.042,.009)]:
+        a=q*w
+        xx,zz=x,z
+        if q>0.:
+            # 離すと同時に基節を起こし、遅れて中節と末節を開く。各関節より先を一体で回す。
+            px=.0258-.0083*np.exp(-np.square((y+.016)/.011))
+            pz=.0365+.0026*smooth_vec(-.017,-.033,y)
+            b=.339*w*smooth_vec(px+.009,px-.011,x)
+            xx=px+(x-px)*np.cos(b)+(z-pz)*np.sin(b)
+            zz=pz-(x-px)*np.sin(b)+(z-pz)*np.cos(b)
+        data=xyz.copy()
+        data[:,0]=x0+(xx-x0)*np.cos(a)+(zz-z0)*np.sin(a)
+        data[:,2]=z0-(xx-x0)*np.sin(a)+(zz-z0)*np.cos(a)
+        key=mesh.shape_key_add(name=tag)
+        key.data.foreach_set("co",data.ravel())
+        result.append(key)
     return result
 
 
@@ -126,7 +154,10 @@ class Grip:
         fingers,palm,nails=(RIGHT,R_PALM,R_NAILS) if side=='R' else (LEFT,L_PALM,L_NAILS)
         self.hand=build_hand(self.root,draft,fingers,palm,nails,skin=shade)
         press(side,self.hand.data)
+        self.hand.modifiers[0].iterations=5
         weather(self.hand)
+        from bench.detail import fingers as creases
+        creases(self.hand,fingers)
         if side=='R':self.keys=[touch_mesh(m) for m in self.root.children if m.type=='MESH']
         self.wrist=R_WRIST if side=='R' else L_WRIST
 
@@ -136,13 +167,20 @@ class Grip:
             f=ease(2106.,2145.,g)-.31*ease(2146.,2167.,g)
             self.root.rotation_quaternion=pivot.to_quaternion()@Quaternion(Y,radians(-19.4+27.4*f))
             probe=.13+.73*ease(2079.,2099.,g)-.86*ease(2099.,2122.,g)
-            probe+=.497*ease(2136.,2148.,g)-.497*ease(2149.,2159.,g)+.62*ease(2168.,2211.,g)
-            loose=.43+.41*ease(2033.,2082.,g)-.812*ease(2101.,2127.,g)+.94*ease(2151.,2184.,g)
-            for fore,last in self.keys:
-                fore.value=probe
-                last.value=loose
-                s.key(fore,g,'value')
-                s.key(last,g,'value')
+            probe+=.289*ease(2136.,2148.,g)-.289*ease(2149.,2159.,g)+.194*ease(2186.,2211.,g)
+            loose=.43+.41*ease(2033.,2082.,g)-.812*ease(2101.,2127.,g)+.176*ease(2151.,2184.,g)
+            release=ease(2222.,2236.,g)
+            drop=ease(2236.,2266.,g)
+            slide=ease(2229.,2257.,g)
+            self.root.location+=self.root.rotation_quaternion@Vector((.088*slide,-.047*slide,-.103*drop))
+            fan=ease(2243.,2268.,g)
+            self.root.rotation_quaternion=self.root.rotation_quaternion@Quaternion(Y,-.24*fan)
+            values=[probe*(1.-release),loose*(1.-release),ease(2219.,2231.,g)*(1.-.78*fan),
+                    ease(2220.,2233.,g)*(1.-.82*fan),ease(2224.,2238.,g)*(1.-.866*fan)]
+            for keys in self.keys:
+                for key,value in zip(keys,values):
+                    key.value=value
+                    s.key(key,g,'value')
         else:
             self.root.location=pivot@HANDLE
             self.root.rotation_quaternion=pivot.to_quaternion()

@@ -49,6 +49,21 @@ def contact(n,g,material):
         taps=excitation(rng,n,hits)
         return reflection(x+.319*taps,.26,.51)
 
+    if material in ('finger','lift'):
+        # 指腹とガラスの短い摩擦。革から離れるときは、親指とほかの指の時差を残す。
+        contact_points=((.051,.36,.039),(.115,.69,.049),(.171,.27,.021))
+        if material=='lift':
+            contact_points=((.093,.21,.042),(.163,.54,.064),(.214,.29,.053),
+                            (.267,.612,.051),(.322,.33,.039),(.43,.137,.063))
+        env=sum(w*np.exp(-((t-c)/s)**2) for c,w,s in contact_points)
+        press=static(n,16,83)
+        noise=static(n,240,1193)+.26*static(n,1763,5610)
+        gliss=env*(1.+.285*press/rms(press))*noise
+        if material=='finger':
+            taps=excitation(rng,n,[(.071,.098,.0063),(.130,.036,.0051)])
+            gliss+=tone(taps[:,None],560,5300)[:,0]
+        return reflection(gliss,.43,.674)
+
     if material in ('wool','leather'):
         # 毛織物は擦れ始めの薄い裏地、接眼筒は低速で革がひっかかる粒を使い分ける。
         u=t/t[-1]

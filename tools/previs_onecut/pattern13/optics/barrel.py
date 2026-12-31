@@ -26,7 +26,7 @@ def gunmetal():
     iron=s.ramp(m,worn,[(.16,(.027,.021,.016)),(.38,(.059,.053,.041)),
                         (.49,(.112,.104,.083)),(.63,(.179,.161,.142)),(.81,(.265,.244,.211))])
     s.feed(m,bs,"Base Color",s.vec(m,"MULTIPLY",iron,s.mathnode(m,"MULTIPLY_ADD",cut,.065,.96)))
-    s.feed(m,bs,"Roughness",s.mathnode(m,"MULTIPLY_ADD",worn,-.33,.527))
+    s.feed(m,bs,"Roughness",s.mathnode(m,"MULTIPLY_ADD",worn,-.306,.559))
     # 細い穴のため、開いた瞳の環境反射を手前側だけ積分済みの色として補う。
     unit=s.vec(m,'NORMALIZE',s.vec(m,'MULTIPLY',p,(1.,1.,0.)))
     axis=s.channel(m,'VectorMath',unit,(-.671,.741,0.),operation='DOT_PRODUCT',port=1)
@@ -110,18 +110,13 @@ def interior(root):
         b=STOPS[j-1][1] if j else .0129
         c.lathe("Sleeve • ebonised",[(a,b+.0008),(z+.00012,r+.0008),(z+.00012,r-.00045),
                                       (a,b-.00045)],wall,root,192)
-        # 黒染めした内筒に螺旋工具の段と縦の継ぎ目。高速区間は低い段を増す。
+        # 黒染めした内筒に螺旋工具の段。高速区間は低い段を増す。
         for frac in ((.302,.574,.798) if z-a>.086 else (.472,)):
             h=blend(a,z,frac)
             q=blend(b,r,frac)-.00041
             c.lathe('Thread • return',[(h-.0008,q+.00018),(h-.000384,q-.00024),
                     (h-.000281,q-.00061),(h+.000316,q-.00057),(h+.000751,q+.000139)],
                     iron,root,208)
-        for k in range(3):
-            angle=1.614+tau*k/3.
-            pts=[Vector(((v-.00054)*cos(angle),(v-.00054)*sin(angle),h))
-                 for v,h in ((b,a),(r,z))]
-            c.rod("Joint • seam",pts[0],pts[1],.000142,iron,root,sides=8)
         lip=.00039+min(.00031,(r-bore)*.048)
         c.lathe("Flare stop",[(z,bore+.00036),(z,r-.00057),(z+.00028,r-.00013),
                         (z+.00043,r),(z+.0032,r),(z+.0032,bore+.00011),
@@ -132,13 +127,16 @@ def interior(root):
         if j in (1,2,4,6,8,9,10):
             for k in range(12):
                 a=(k+j*.163)*tau/12.
-                pin(root,z,(bore+r)*.5+.000178,a,.000622,caps,dark,True)
-        if j in (3,5,7,10):
+                pin(root,z,(bore+r)*.5+.000178,a,.000854 if j>=8 else .000622,caps,dark,True)
+        if j in (3,5,7,8,9,10):
             for k in range(4):
-                a=pi*.5*k+.062*j
+                a=pi*.5*k+(.062*j if j<8 else .009+j*.163*tau/12.+pi/12.)
                 t=(bore+r)*.5
                 c.box("Joint",(t*cos(a),t*sin(a),z-.000096),
-                      (r-bore-.00066,.00184,.00023),iron,root,.000062,roll=a)
+                      (r-bore-.00066,.00252,.00033),iron,root,.000062,roll=a)
+                if j>=8:
+                    c.box('Joint • slot',(t*cos(a),t*sin(a),z-.000268),
+                          (r-bore-.00089,.00027,.000056),dark,root,.000014,roll=a)
     tube.rim("Objective • seat",root,iron,.862,.0122,.029,.0254)
     tube.rim("Objective • retaining ring",root,gold,.869,.0025,.028,.02506)
     crown(root,"Eye glass",.012,.01297,-.0027)
@@ -187,7 +185,7 @@ def support(root):
           ("Key • lute",(1.,.682,.429),.026,(.043,.062,-.065),(0.,0.,.006),(.019,.102)),
           ("Window • cold",(.49,.69,1.),.033,(-.101,.071,-.102),(0.,0.,.014),(.081,.025)),
           ("Window • bar",(.735,.831,1.),.013,(-.02,-.072,-.039),(0.,0.,.014),(.054,.011)),
-          ("Moon • objective",(.728,.822,1.),.0036,(-.014,.013,.955),(0.,0.,.806),(.024,.041))]:
+          ("Moon • objective",(.782,.883,1.),.00126,(-.023,.016,.935),(0.,0.,.821),(.011,.047))]:
         light=s.light(name,"AREA",col,energy,pos,aim,size)
         light.parent=root
         light.data.shape='ELLIPSE'
@@ -213,21 +211,23 @@ def instrument(sc):
 
 def movement(g):
     z,f=transit(g)
-    phase=ease(2246.,2268.,g)
-    x=blend(-.027,.00049,phase)*smooth(2304.,2276.,g)
-    y=blend(.0067,.00027,phase)*smooth(2306.,2276.,g)
+    phase=ease(2246.,2260.,g)
+    x=blend(-.027,.000041,phase)*smooth(2304.,2276.,g)
+    y=blend(.0067,.000027,phase)*smooth(2306.,2276.,g)
     eye=Vector((x,y,z))
     target=Vector((0.,0.,blend(.004,EXIT+.1,ease(2260.,2281.,g))))
     forward=(target-eye).normalized()
     side=forward.cross(Vector((0.,1.,0.))).normalized()
     q=Matrix((side,side.cross(forward),-forward)).transposed().to_quaternion()
     focus=max(.025,blend(.004-z,min(.187,max(.023,(EXIT-z)*.692)),ease(2261.,2285.,g)))
-    stop=blend(8.5,521.,ease(2258.,2290.,g))
+    depth=smooth(2285.,2297.,g)
+    focus=blend(focus,max(.024,min(.226,EXIT-.047-z)),depth)
+    stop=blend(8.5,521.,ease(2258.,2290.,g))+depth*367.
     return eye,q,f,focus,stop
 
 
 def shutter(g):
-    return .5-.294*smooth(2242.,2263.,g)+.042*smooth(2276.,2287.,g)*smooth(2303.,2296.,g)
+    return .5-.294*smooth(2242.,2263.,g)-.061*smooth(2276.,2287.,g)*smooth(2307.,2302.,g)
 
 
 def expose(sc,frame,transform=None):

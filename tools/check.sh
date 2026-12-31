@@ -26,6 +26,7 @@ if [[ "$scope" != game ]]; then
   python3 -B -m unittest discover -s tools/previs_onecut/retake_v8/review -p test_delivery.py
   python3 -B -m unittest discover -s tools/previs_onecut/retake_v9 -p test_delivery.py
   python3 -B -m unittest discover -s tools/previs_onecut/current -p test_current.py
+  python3 -B -m unittest discover -s tools/previs_onecut/pattern13 -p test_pattern13.py
 fi
 
 if [[ "$scope" != op ]]; then

@@ -2,6 +2,7 @@
 import numpy as np
 from math import cos, sin, pi
 from optics.path import R
+from optics.plateau import pitted
 
 BASINS = ((90.,-54.,14.1,.956,2.58), (131.,-17.,20.9,.58,-.6),
           (67.,-38.,5.3,.91,.23), (71.,-71.,3.6,.69,4.4),
@@ -18,6 +19,7 @@ def erode(obj):
     verts=obj.data.vertices
     points=np.empty((len(verts),3),'f')
     verts.foreach_get('co',points.ravel())
+    pitted(points)
     # 改訂1で日の出を受けた中央峰は斜面の根を保ち、極端に高い頂部だけを丸める。
     crown=np.flatnonzero((np.abs(points[:,0])<29.)&(np.abs(points[:,1])<29.))
     tx,ty,tz=points[crown].T
@@ -45,7 +47,14 @@ def erode(obj):
     gravel=ridges(x,y,.112)
     wings=ridges(.863*x-.5*y,(.5*x+.863*y)*.467,.36)
     fault=np.abs(wings+.31*broken)
-    rock+=.00291*shingle+.00142*gravel+.0171*ridges(x,y,1.04)
+    rock+=.00331*shingle+.00172*gravel+.0187*ridges(x,y,1.04)
+    # 沿面へ走るスパッタの帯。薄い尾の向きだけを主衝突点にそろえる。
+    dx,dy=x-90.,y+54.
+    r=np.hypot(dx,dy)/14.1
+    theta=np.arctan2(dy,dx)
+    ray=np.sin(31.*theta+.24*broken+.36*r)+np.cos(21.*theta+.15*shingle)
+    rays=fade(.8,1.23,r)*fade(3.71,1.47,r)*fade(.21,1.81,ray+.171*wings)
+    rock+=rays*(.058+.0314*broken+.009*wings+.0051*shingle)
     rock-=.0088*np.exp(-np.square(fault/.201))*fade(-.13,.75,broken)
     # 落ち着いた床の反射と、外に延びる二次衝突の列。
     scars=np.zeros_like(x)
@@ -62,7 +71,7 @@ def erode(obj):
         fan=np.cos(bearing*21.+phase-radial*1.4+1.3*broken)+.47*np.sin(43.*bearing-radial*3.+broken)
         flutes=fan+.26*np.cos(108.*bearing+3.4*broken)
         # 斜面の崩落を3つの高さに分け、頂から平原へ非対称に拡げる。
-        dip=.022*np.sin(6.*bearing+phase)+.0135*sheet
+        dip=.0166*np.sin(6.*bearing+phase)+.00954*sheet
         slump=fade(.26,1.4,shear+.59*split)*.042
         t=d+.011*np.sin(13.*bearing)+.0029*fan+.0037*broken
         below=t+dip+slump
@@ -75,19 +84,21 @@ def erode(obj):
         # 上縁の一部から内壁へ落ちた土砂。流れ始めの窪みと末端の舌状堆積。
         gully=1.51*np.sin(9.*bearing+phase+.84*t)+.46*np.sin(17.*bearing+t)+.36*sheet
         debris=fade(.21,1.84,gully+.16*flutes)
-        pit+=debris*(.029*np.exp(-np.square((d-.632)/.119))
+        pit+=debris*(.023*np.exp(-np.square((d-.632)/.132))
                     -.0137*np.exp(-np.square((d-.973)/.114)))
-        pit+=.0022*flutes*wall
+        trough=np.sin(bearing*53.+.683*broken+1.2*sheet+.16*shingle)
+        striae=.46*flutes+.276*trough+.21*np.sin(113.*bearing+1.6*broken+.74*shear)
+        pit+=.00317*striae*wall
         crown=np.exp(-np.square((t-.995)/.074))
         apron=np.exp(-np.square((t-1.015)/.319))*fade(.89,1.,t)
-        rim=.0213*crown+.0217*apron
-        rim*=1.+.229*np.cos(4.*bearing)+.115*broken+.0391*flutes+.057*wings+.143*sheet
+        rim=.0287*crown+.0246*apron
+        rim*=1.+.229*np.cos(4.*bearing)+.094*broken+.0331*flutes+.018*wings+.115*sheet
         peak=np.exp(-((u+.133)**2/.023+(v-.01)**2/.057))
         peak+=.68*np.exp(-((u-.054)**2/.036+(v+.089)**2/.016))
-        peak*=.061+.012*broken+.0023*shingle
+        peak*=.069+.0098*broken+.0019*shingle
         peak-=.014*fade(-.24,.74,shear)*np.exp(-np.square((v+.07+.42*u)/.037)-np.square(u/.24))
         w=fade(.3,.92,d)
-        grit=(.0061*shingle+.0217*broken+.002*gravel)*(.21+.82*w)
+        grit=(.00512*shingle+.0192*broken+.00193*gravel)*(.273+.84*w)
         grit+=.0118*(np.abs(sheet+.341*shear)-.51)*w
         flake=fade(.09,1.4,np.abs(flutes))*(.008*broken-.00213*gravel)
         grit+=flake*fade(.71,.9,d)*fade(1.59,1.03,d)
@@ -126,7 +137,7 @@ def erode(obj):
         rock[active]+=relief[active]*band*(1.-.71*slopes[active])
     pocks(2.94,.214+.151*scars,.728)
     pocks(1.32,.127+.143*scars,.533)
-    pocks(.684,.106+.166*scars,.369)
+    pocks(.684,.15+.218*scars+.096*rays,.479)
     extent=fade(34.,61.,x)*fade(174.,152.,x)*fade(-102.,-78.,y)*fade(43.,14.,y)
     points[idx,2]+=extent*(rock-background)
     verts.foreach_set('co',points.ravel())

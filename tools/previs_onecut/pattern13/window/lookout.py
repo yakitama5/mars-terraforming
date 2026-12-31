@@ -5,7 +5,7 @@ import bpy
 import stage as s
 from clock9 import smooth
 from bench.room import build_room
-from window import desk
+from window import desk,raking
 from window.mount import Mount,aim,AZIMUTH,ELEVATION,PIVOT,SHIFT
 from window.tracking import key
 from optics.barrel import aperture,shutter
@@ -15,8 +15,16 @@ DIRECTION=Vector((sin(AZIMUTH)*cos(ELEVATION),cos(AZIMUTH)*cos(ELEVATION),sin(EL
 
 def illumination(scene,point):
     # 手前の机から右頬と指に蝋燭の色を返し、窓は白髪と肩だけを冷たく縁取る。
-    s.light("Folio • amber return","AREA",(1.,.644,.378),10.16,
+    folio=s.light("Folio • amber return","AREA",(1.,.644,.378),10.16,
             (1.066,-.907,1.284),point,(.641,.472))
+    # 柱は机と窓で共有する実物。右頬への返しが手前の木目と鉄帯を直射しないよう遮る。
+    flag=bpy.data.collections.new("Folio • post flag")
+    for ob in scene.objects:
+        if ob.name.startswith(("Foreground post","Post • tie","Rose nail")):
+            flag.objects.link(ob)
+    for link in flag.collection_objects:
+        link.light_linking.link_state='EXCLUDE'
+    folio.light_linking.receiver_collection=flag
     s.light("Lamp • warm fill","AREA",(1.,.848,.652),10.81,
             (3.021,-1.205,2.031),point,(.641,.851))
     s.light("Casement • hair","AREA",(.496,.718,1.),19.2,
@@ -28,7 +36,9 @@ def stage(sc,draft,picks,player=None):
     table_light=desk.build(room)
     for lamp in room.root.children:
         for tag,multiplier in (('Cold sky • arch',.506),('Moon • lintel',.521)):
-            if lamp.name.startswith(tag):lamp.data.energy*=multiplier
+            if lamp.name.startswith(tag):
+                lamp.data.energy*=multiplier
+                lamp.visible_glossy=False
     # 斜めの外壁から外へ突き出た天井梁の先端を、壁の厚みの中で止める。
     for timber in room.root.children:
         if timber.name.startswith('Joist') and timber.location.x>2.2:
@@ -39,6 +49,15 @@ def stage(sc,draft,picks,player=None):
     illumination(sc,SHIFT+Vector((1.745,-.173,1.458)))
     s.light("Moon • cheekbone","AREA",(.597,.781,1.),2.713,
             (2.819,.637,1.931),SHIFT+Vector((1.817,-.119,1.46)),(.279,.54))
+    # 白い壁からの二次入射は残し、巨大な矩形の映り込みは小さな縁光に分ける。
+    for lamp in sc.objects:
+        if lamp.name.startswith(('Casement • hair','Moon • cheekbone')):
+            lamp.visible_glossy=False
+        if lamp.name.startswith('Catchlight • high casement'):
+            lamp.data.energy=.036
+    streak=s.light("Arch • ribbon","AREA",(.76,.85,1.),1.21,
+                   (2.718,1.419,2.36),(2.515,.676,1.618),(.174,.393))
+    streak.visible_diffuse=False
     sc.cycles.use_light_tree=True
     sc.cycles.max_bounces=5
     sc.cycles.diffuse_bounces=2
@@ -51,6 +70,7 @@ def stage(sc,draft,picks,player=None):
     cam.rotation_mode="QUATERNION"
     sc.frame_start,sc.frame_end=2011,2313
     action=player(room,scope,draft) if player else None
+    raking.rake(sc,action,room)
     cards={}
     for g in range(2008,2317):
         scope.pose(g)
@@ -69,7 +89,7 @@ def stage(sc,draft,picks,player=None):
         p.update(moon=list(DIRECTION),moon_pixel=s.follow(sc,origin+1000.*DIRECTION),
                  pivot=s.follow(sc,PIVOT),barrel=scope.record,
                  axis=list(scope.glass.matrix_world.to_3x3()@Vector((0.,0.,1.))))
-        if g>=2131:
+        if g>=2110:
             p["optical_path"]=transmission(sc,scope.glass)
         if action:
             p["player"]=cards[g]

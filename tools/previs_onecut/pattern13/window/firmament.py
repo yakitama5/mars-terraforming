@@ -1,13 +1,16 @@
 """アーチを通して見える星空。海と同じ月面投影と星野を使う。"""
 from math import sin
 import numpy as np
-from sea.sky import points,lunar_surface
+from sea.sky import points,lunar_surface,clouds
 from develop import pixels,mat,mix,blur,fade
 from register import project
+from optics.path import ROLL
 
 
 def frame(g,rgba,camera):
     h,w=rgba.shape[:2]
+    if rgba[:,:,3].min()>=255.:
+        return rgba[:,:,:3].copy()
     x,y=pixels(w)
     exposed=camera["exposure"]
     rot=mat(exposed["matrix"])[:3,:3]
@@ -22,19 +25,35 @@ def frame(g,rgba,camera):
     inverse=1./np.sqrt(1.+u*u+v*v)
     xd,forward,zd=[(r[0]*u+r[1]*v-r[2])*inverse for r in basis]
     zenith=forward*moon[2]+zd*top[2]
-    bg=mat([28.,15.,8.])+np.exp(-np.maximum(0.,zenith)*3.9)[...,None]*mat([43.,35.,26.])
-    view=dict(view=dict(rotation=rot.tolist(),focal=focal,center=(.5,.5)))
+    # 窓の外も海で使った天球。月の高度と厚い石のアーチの見切れを共有する。
+    bg=mat([21.,11.,7.])+np.exp(-np.maximum(0.,zenith)*4.9)[...,None]*mat([33.,26.,19.])
+    eye=[exposed['matrix'][k][3] for k in range(3)]
+    view=dict(view=dict(rotation=rot.tolist(),focal=focal,center=(.5,.5),eye=eye),
+              moon=moon.tolist(),ship_x=706.)
     stars=points(view,w)
-    bg+=(stars*fade(.01,.128,zenith)*1.78)[...,None]*mat([1.,.91,.87])
+    bg+=(stars*fade(.0,.142,zenith)*2.19)[...,None]*mat([1.,.93,.89])
     radius=sin(.055)
-    k=np.hypot(xd,zd)/radius+2.*(forward<0.)
-    air=np.exp(-k*.424)+.57*np.exp(-np.square((k-1.02)/.51))
-    bg+=air[...,None]*mat([59.,53.,46.])
+    # 広角で端に寄った月の半径を、実際の光軸から接平面へ戻す。
+    along=np.clip(-basis[1,2],.48,1.)
+    ux,uz=-basis[0,2],-basis[2,2]
+    off=(ux*xd+uz*zd)*(.94/(along*(1.+along)))
+    a,b=(xd+ux*off)/radius,(zd+uz*off)/radius
+    k=np.hypot(a,b)+2.*(forward<0.)
+    # 遠くの薄雲を月の下と外側に置く。月面形状は覆い隠さない。
+    if g<2154 or 2231<=g<=2265:
+        (cover,sun,cirrus,altitude),(bank,scatter)=clouds(g,view,w)
+        opening=fade(.0,.28,zenith)*.36+.64
+        side=fade(1.11,3.17,k)*fade(.47,.11,zenith)
+        dust=fade(.01,.178,zenith)*cover*(.149+.219*side)
+        low=np.maximum(.0,bank)*fade(.0,.62,forward)*(.18+.471*side)
+        bg+=((.287*cirrus+.53*sun+dust+.43*low+.724*scatter*low)*opening)[...,None]*mat([30.,25.,19.])
+    air=np.exp(-k*.453)+.424*np.exp(-np.square((k-1.02)/.41))
+    bg+=air[...,None]*mat([53.,46.,37.])
     if k.min()<1.06:
-        sample=project(lunar_surface(),(xd/radius,zd/radius),(61.5,5.75,63.75,.31875,.982))
-        disk=np.clip(207.+.89*(sample.astype("f")-149.),147.,255.)-11.*k**6
+        sample=project(lunar_surface(),(a,b),(61.5,5.75,63.75+ROLL,.31875,.982))
+        disk=np.clip(201.+1.083*(sample.astype("f")-149.),122.,253.)-12.*k**6
         moonlight=disk[...,None]*mat([1.014,1.007,.982])
-        bg=mix(bg,moonlight,fade(1.015,.986,k)[...,None])
+        bg=mix(bg,moonlight,fade(1.023,.976,k)[...,None])
     coc=mm*mm*w/(exposed["sensor"]*exposed["stop"]*max(50.,1000.*exposed["focus"]-mm))
     bg=blur(bg,min(10.,max(.71*w/1280.,coc*.221)))
     if 2226<=g<=2265:

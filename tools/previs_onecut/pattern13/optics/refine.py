@@ -64,7 +64,8 @@ def construction(summit,sc,draft):
     def precise(surfaces):
         mesh=original(surfaces)
         mesh=detail(*mesh,53.,164.,-92.,23.)
-        return detail(*mesh,131.,157.,-47.,17.)
+        mesh=detail(*mesh,131.,157.,-47.,17.)
+        return detail(*mesh,69.,111.,-74.,-33.)
     try:
         summit.indexed=precise
         return summit.build(sc,False)

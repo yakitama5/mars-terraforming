@@ -1,0 +1,142 @@
+"""窓の迫石、器具の置き場所、後頭部の毛流と額の影。"""
+from math import sin,cos,pi
+from random import Random
+from mathutils import Vector
+import numpy as np
+
+import craft as c
+import stage as s
+from bench.instruments import armillary,caliper
+from bench.masonry import through
+from bench.study import bottle,scroll
+from people.elder import fibres
+
+
+def records(room):
+    # 本の小口より少し先、指を休めて書き込むための右側の引出板。
+    shelf=room.root
+    c.box("Ledger • sliding leaf",(1.569,-.391,.887),(.142,.301,.014),
+          room.timbers[1],shelf,.0024)
+    c.box("Ledger • guide",(1.539,-.39,.865),(.139,.073,.032),
+          room.timbers[2],shelf,.0016)
+    caliper(room,(1.566,-.279,.894),-.066)
+    brass=room.brass
+    c.rod("Folio • pin",(1.618,-.484,.894),(1.618,-.484,.911),.01177,
+          room.iron,shelf,.01215)
+    c.rod("Folio • grip",(1.618,-.484,.91),(1.618,-.484,.916),.0143,brass,shelf,.01378)
+    # 書架の隙間に、月を観測し記録するための球と小瓶を置く。
+    armillary(room,(1.146,1.834,2.123),1.091)
+    for k,x in enumerate((.744,.846)):
+        bottle(room,(x,1.81,2.123),.037-.005*k,.164+.058*k,k)
+    scroll(shelf,room.paper,(1.631,1.803,1.672),.317,.047,.057)
+    scroll(shelf,room.paper,(1.663,1.801,1.766),.209,.036,-.043)
+    c.box("Quire • rough oak",(1.632,1.77,1.668),(.396,.169,.007),
+          room.timbers[1],shelf,.0012)
+    power=s.light("Armillary • return","AREA",(1.,.679,.38),1.37,
+                  (1.601,1.368,2.465),(1.167,1.791,2.275),(.264,.311))
+    power.visible_glossy=False
+
+
+def broken_edge(room):
+    """細く欠けた縁を1つずつ削る。奥の目地が透けないよう芯の石の上に厚みを残す。"""
+    rng=Random(9268)
+    wall=room.arch
+    for block in list(wall.children):
+        if not block.name.startswith(('Jamb • limestone','Corner wall • block')):
+            continue
+        vs=[v.co.copy() for v in block.data.vertices]
+        n=len(vs)//2
+        if n!=4:
+            continue
+        face=vs[:n]
+        mx=sum(p.x for p in face)*.25
+        mz=sum(p.z for p in face)*.25
+        mt=block.data.materials[0]
+        shape=[]
+        for a,b in zip(face,face[1:]+face[:1]):
+            edge=b-a
+            length=edge.length
+            offset=Vector((-edge.z,0.,edge.x)).normalized()
+            if length<.033:
+                shape=[]
+                break
+            start=rng.uniform(.004,.019)
+            count=max(6,int(length/.029))
+            dent=rng.randrange(1,count)
+            for k in range(count):
+                part=start/length+(1.-start*2./length)*k/(count-1)
+                chip=rng.uniform(.0,.00287)
+                if k==dent:chip+=rng.uniform(.003,.011)
+                w=a+part*edge+offset*chip
+                shape.append((mx+(w.x-mx)*.987,mz+(w.z-mz)*.987))
+        if shape:
+            lo=min(p.y for p in face)+block.location.y
+            stone=through("Spalled limestone",wall,shape,lo-rng.uniform(.0031,.012),
+                          lo+.009,mt,.0018)
+            # 一枚ごとに加工面をわずかに傾け、側光の明暗をずらす。
+            k1,k2=rng.uniform(-.023,.023),rng.uniform(-.018,.018)
+            for v in stone.data.vertices[:len(shape)]:
+                x,y,z=v.co
+                v.co.y+=min(.004,(x-mx)*k1+(z-mz)*k2+rng.uniform(-.002,.002))
+            stone.data.update()
+
+
+def silvering(actor,tree,mats,draft):
+    """後頭部の弧に沿い自然に襟へ落ちる白髪。外側に浮く細毛を少数混ぜる。"""
+    data=actor.body.data.vertices
+    coords=np.empty((len(data),3),'f')
+    data.foreach_get('co',coords.ravel())
+    x,y,z=coords.T
+    allowed=(z>1.569)&(y>.031)&(z<1.718)
+    candidates=np.flatnonzero(allowed)
+    if not len(candidates):
+        return
+    rng=Random(6791)
+    paths=[]
+    for i in rng.choices(candidates,k=2573 if draft else 8932):
+        seed=Vector(coords[i]) + Vector((rng.gauss(0.,.0024),rng.gauss(0.,.0024),rng.gauss(0.,.003)))
+        start=tree.find_nearest(seed)[0]
+        x,y,z=start
+        down=Vector((-.091+sin(z*189.+x*57.)*.182+rng.gauss(0.,.084),
+                .41 if z>1.679 else .076,-.98))
+        length=rng.uniform(.013,.048)
+        arc=rng.uniform(.0006,.0032)
+        shade=rng.choices(range(5),weights=(.164,.27,.253,.242,.071))[0]
+        direction=rng.uniform(.0,2.*pi)
+        thread=[]
+        for step in range(9):
+            k=step/8.
+            p=start+length*k*down
+            p.x+=.000667*sin(7.*k+direction)
+            h,n,_,d=tree.find_nearest(p)
+            if not h or h.z<1.533 or h.y<.012 or d>.023:
+                break
+            lift=arc*sin(pi*k)-.000437*(1.-k)**4+.00121*k+.000216*sin(11.*k+direction)
+            thread.append(tuple(h+lift*n))
+        if len(thread)==9 and (h-start).length>=.005:
+            paths.append((rng.uniform(.000082,.000163),shade,thread))
+    fibres("Hair • silver whorl",paths,actor.face.root,mats)
+
+
+def cloth(actor):
+    """油を含んだ革と混同しないよう、毛織物と露出した肌で粗さを分ける。"""
+    m=actor.body.data.materials[0]
+    bs=m.node_tree.nodes.get('Principled BSDF')
+    p=s.channel(m,'Attribute',attribute_name='skin_local',port=1)
+    z=s.channel(m,'SeparateXYZ',p,port=2)
+    top=s.ramp(m,s.mathnode(m,'MULTIPLY_ADD',z,3.,-3.32),
+               [(.0,(1.,)*3),(.662,(.927,)*3),(1.,(.0,)*3)])
+    grain=s.noise(m,p,1291.,3.3,.694,.328)
+    for key,value in [('Roughness',.826),('Specular IOR Level',.148),
+                      ('Metallic',.006)]:
+        inlet=bs.inputs[key]
+        before=inlet.links[0].from_socket
+        weighted=s.mathnode(m,'MULTIPLY_ADD',top,s.mathnode(m,'SUBTRACT',value,before),before)
+        s.feed(m,bs,key,weighted)
+    matte=bs.inputs['Normal'].links[0].from_socket
+    nap=s.node(m,'Bump')
+    s.feed(m,nap,'Normal',matte)
+    s.feed(m,nap,'Strength',s.mathnode(m,'MULTIPLY',top,.448))
+    s.feed(m,nap,'Distance',.000671)
+    s.feed(m,nap,'Height',grain)
+    s.feed(m,bs,'Normal',nap.outputs[0])

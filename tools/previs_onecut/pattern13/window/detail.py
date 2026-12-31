@@ -42,18 +42,38 @@ def open_lids(eye):
             v,u=divmod(i,73)
             t=max(0.,1.-((u-36.)/36.)**2)
             if k==0:
-                dz=(-.00035+.00148*v/18.)
-                vertex.co.y-=.00071*t
+                dz=(-.000873+.003941*v/18.)
+                vertex.co.y-=.00163*t
             else:
                 q=v if k==1 else 13-v
-                dz=(.00113 if k==1 else -.00035)*exp(-.033*q*q)
-                vertex.co.y-=.00076*t*exp(-.058*q*q)
+                dz=(.003068 if k==1 else -.000873)*exp(-.033*q*q)
+                vertex.co.y-=.001832*t*exp(-.058*q*q)
             vertex.co.z+=dz*t**.752
+
+
+def soften_ear(actor):
+    """耳珠に焼き込まれた黒線と強い反射だけを抑え、耳輪の明暗は残す。"""
+    m=actor.body.data.materials[0]
+    bs=m.node_tree.nodes.get("Principled BSDF")
+    pos=s.channel(m,'Attribute',attribute_name='skin_local',port=1)
+    offset=s.vec(m,'SUBTRACT',pos,(-.0856,-.030,1.568))
+    delta=s.vec(m,'MULTIPLY',offset,(87.,92.,62.))
+    rad=s.channel(m,'VectorMath',delta,operation='LENGTH',port=1)
+    mask=s.ramp(m,rad,[(0.,(.90,)*3),(.61,(.813,)*3),(1.,(.0,)*3)])
+    local=s.noise(m,pos,381.,4.,.52,.21)
+    tint=s.ramp(m,local,[(.13,(.168,.059,.031)),(.86,(.291,.123,.054))])
+    for name,alt in [('Base Color',tint),('Normal',s.node(m,'NewGeometry').outputs['Normal'])]:
+        current=bs.inputs[name].links[0].from_socket
+        mix=s.node(m,'MixRGB')
+        for k,source in enumerate((mask,current,alt)):
+            s.feed(m,mix,k,source)
+        s.feed(m,bs,name,mix.outputs[0])
 
 
 class Glints:
     """角膜に写る小さな窓の光と眉下の返り。瞬きで受光面が隠れる。"""
     def __init__(self,actor):
+        soften_ear(actor)
         self.lines=[]
         objs=[o for o in actor.face.root.children if o.name.startswith('Sclera')]
         for eye in actor.face.eyes:
@@ -70,12 +90,12 @@ class Glints:
                 rr=s.channel(m,'VectorMath',q,q,operation='DOT_PRODUCT',port=1)
                 return s.mathnode(m,'EXPONENT',s.mathnode(m,'MULTIPLY',rr,-1.))
             # 瞳孔から外側へずらした縦長の窓と、角膜周縁の柔らかなにじみ。
-            a=point(-.00335,.000692,.00078,.00107)
-            b=point(-.00366,.00088,.00213,.00184)
-            arc=s.mathnode(m,'MULTIPLY_ADD',a,1.617,s.mathnode(m,'MULTIPLY',b,.132))
+            a=point(-.00296,.00056,.00109,.00127)
+            b=point(-.00309,.00069,.00226,.00201)
+            arc=s.mathnode(m,'MULTIPLY_ADD',a,2.342,s.mathnode(m,'MULTIPLY',b,.243))
             value=s.mathnode(m,'MULTIPLY',arc,margin)
             reflected=s.vec(m,'MULTIPLY',(.601,.81,1.),value)
-            rgb=s.vec(m,'ADD',reflected,s.vec(m,'MULTIPLY',pigment,(.29,)*3))
+            rgb=s.vec(m,'ADD',reflected,s.vec(m,'MULTIPLY',pigment,(.497,)*3))
             s.feed(m,bs,'Emission Color',rgb)
             energy=bs.inputs['Emission Strength']
             self.lines.append((eye.side,energy))
@@ -89,5 +109,5 @@ class Glints:
 
     def key(self,g,blink,wonder):
         for side,energy in self.lines:
-            energy.default_value=(.203+.684*wonder)*smooth(.598,.04,blink[side])
+            energy.default_value=(.318+1.145*wonder)*smooth(.598,.04,blink[side])
             s.key(energy,g,"default_value")
