@@ -28,12 +28,14 @@ class TurnHudPreferences {
     this.side = TurnHudSide.left,
     this.radialMenuEnabled = true,
     this.showFutureSlots = false,
+    this.coachTutorialDismissed = false,
   });
 
   /// Unknown, missing or mistyped values fall back to their defaults.
   factory TurnHudPreferences.fromJson(Map<String, dynamic> json) {
     final radial = json['radialMenuEnabled'];
     final future = json['showFutureSlots'];
+    final dismissed = json['coachTutorialDismissed'];
     return TurnHudPreferences(
       size:
           TurnHudSize.values
@@ -47,6 +49,9 @@ class TurnHudPreferences {
           defaults.side,
       radialMenuEnabled: radial is bool ? radial : defaults.radialMenuEnabled,
       showFutureSlots: future is bool ? future : defaults.showFutureSlots,
+      coachTutorialDismissed: dismissed is bool
+          ? dismissed
+          : defaults.coachTutorialDismissed,
     );
   }
 
@@ -60,16 +65,23 @@ class TurnHudPreferences {
   /// Previews the places kept for later features.
   final bool showFutureSlots;
 
+  /// Turns off Luna's guidance for the first turn. What a turn still needs is
+  /// shown on the confirm dial either way.
+  final bool coachTutorialDismissed;
+
   TurnHudPreferences copyWith({
     TurnHudSize? size,
     TurnHudSide? side,
     bool? radialMenuEnabled,
     bool? showFutureSlots,
+    bool? coachTutorialDismissed,
   }) => TurnHudPreferences(
     size: size ?? this.size,
     side: side ?? this.side,
     radialMenuEnabled: radialMenuEnabled ?? this.radialMenuEnabled,
     showFutureSlots: showFutureSlots ?? this.showFutureSlots,
+    coachTutorialDismissed:
+        coachTutorialDismissed ?? this.coachTutorialDismissed,
   );
 
   Map<String, dynamic> toJson() => {
@@ -78,6 +90,7 @@ class TurnHudPreferences {
     'side': side.name,
     'radialMenuEnabled': radialMenuEnabled,
     'showFutureSlots': showFutureSlots,
+    'coachTutorialDismissed': coachTutorialDismissed,
   };
 
   @override
@@ -86,10 +99,16 @@ class TurnHudPreferences {
       other.size == size &&
       other.side == side &&
       other.radialMenuEnabled == radialMenuEnabled &&
-      other.showFutureSlots == showFutureSlots;
+      other.showFutureSlots == showFutureSlots &&
+      other.coachTutorialDismissed == coachTutorialDismissed;
   @override
-  int get hashCode =>
-      Object.hash(size, side, radialMenuEnabled, showFutureSlots);
+  int get hashCode => Object.hash(
+    size,
+    side,
+    radialMenuEnabled,
+    showFutureSlots,
+    coachTutorialDismissed,
+  );
 }
 
 typedef TurnHudPreferencesReader = Future<String?> Function();
@@ -121,6 +140,7 @@ class TurnHudPreferencesController extends ChangeNotifier {
   TurnHudSide get side => _preferences.side;
   bool get radialMenuEnabled => _preferences.radialMenuEnabled;
   bool get showFutureSlots => _preferences.showFutureSlots;
+  bool get coachTutorialDismissed => _preferences.coachTutorialDismissed;
 
   Future<void> initialize() async {
     try {
@@ -163,6 +183,8 @@ class TurnHudPreferencesController extends ChangeNotifier {
       update(_preferences.copyWith(radialMenuEnabled: enabled));
   Future<void> setShowFutureSlots(bool show) =>
       update(_preferences.copyWith(showFutureSlots: show));
+  Future<void> setCoachTutorialDismissed(bool dismissed) =>
+      update(_preferences.copyWith(coachTutorialDismissed: dismissed));
 
   @override
   void dispose() {

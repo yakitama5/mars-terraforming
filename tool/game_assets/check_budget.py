@@ -12,7 +12,8 @@ PLAN = ROOT / "tool/game_assets/catalog_plan.json"
 RUNTIME = ROOT / "assets/game/models"
 GENERATED = ROOT / "flutter_scene_generated"
 KB, MB = 1024, 1024 * 1024
-GLB_MAX, GLB_TOTAL_MAX, SCENE_TOTAL_MAX = 220 * KB, 15 * MB, 12 * MB
+GLB_MAX, GLB_MAX_TIER_S, GLB_MAX_1024 = 650 * KB, 850 * KB, 1200 * KB
+GLB_TOTAL_MAX, SCENE_TOTAL_MAX = 38 * MB, 36 * MB
 MAX_MATERIALS = 3
 
 
@@ -56,6 +57,20 @@ def image_size(blob):
     raise ValueError("対応していない画像形式です")
 
 
+def texture_images(document):
+    """画像の役割から番号を引く。遮蔽・粗さ・金属度は1枚（orm）を共用する。"""
+    roles = {}
+    for material in document.get("materials", []):
+        pbr = material.get("pbrMetallicRoughness", {})
+        for role, info in (("albedo", pbr.get("baseColorTexture")), ("orm", pbr.get("metallicRoughnessTexture")),
+                           ("orm", material.get("occlusionTexture")), ("normal", material.get("normalTexture"))):
+            if info:
+                image = document["textures"][info["index"]]["source"]
+                if roles.setdefault(role, image) != image:
+                    raise ValueError(f"{role} の画像が複数あります")
+    return roles
+
+
 def inspect_glb(data):
     """描画に渡る頂点・三角形・画像・外形を、書き出し後の実データから数える。"""
     doc, binary = split_glb(data)
@@ -71,13 +86,17 @@ def inspect_glb(data):
             tris += count // 3
             lows.append(position["min"])
             highs.append(position["max"])
-    images = []
+    images, png = [], True
     for image in doc.get("images", []):
         view = doc["bufferViews"][image["bufferView"]]
         start = view.get("byteOffset", 0)
-        images.append(list(image_size(binary[start:start + view["byteLength"]])))
+        blob = binary[start:start + view["byteLength"]]
+        png &= blob[:8] == b"\x89PNG\r\n\x1a\n"
+        images.append(list(image_size(blob)))
     return {
-        "tris": tris, "verts": verts, "images": images, "bytes": len(data),
+        "tris": tris, "verts": verts, "images": images, "png": png, "bytes": len(data),
+        "textures": {role: images[index] for role, index in texture_images(doc).items()},
+        "tangents": all("TANGENT" in p["attributes"] for m in doc.get("meshes", []) for p in m["primitives"]),
         "materials": len(doc.get("materials", [])),
         "min": [round(min(v), 5) for v in zip(*lows)], "max": [round(max(v), 5) for v in zip(*highs)],
         "nodes_transformed": any(k in n for n in doc.get("nodes", [])
@@ -97,11 +116,17 @@ def violations(info, spec):
 
     require(0 < info["tris"] <= spec["target_tris"], f"三角形 {info['tris']} > {spec['target_tris']}")
     require(0 < info["verts"] <= spec["max_verts"], f"頂点 {info['verts']} > {spec['max_verts']}")
-    require(info["bytes"] <= GLB_MAX, f"GLB {info['bytes']} bytes > {GLB_MAX}")
+    limit = GLB_MAX_1024 if spec["tex_size"] >= 1024 else GLB_MAX_TIER_S if spec["tier"] == "S" else GLB_MAX
+    require(info["bytes"] <= limit, f"GLB {info['bytes']} bytes > {limit}")
     require(info["materials"] <= MAX_MATERIALS, f"マテリアル {info['materials']} > {MAX_MATERIALS}")
-    size = spec["tex_size"]
-    require(info["images"] == ([[size, size]] if size else []),
-            f"テクスチャ {info['images']}（計画は {size}px を {1 if size else 0} 枚）")
+    size, small, textures = spec["tex_size"], spec["pbr_tex_size"], info["textures"]
+    # 法線は --no-normal-map で省ける。あるときは接線も必要になる。
+    require(textures.get("albedo") == [size, size], f"BaseColor {textures.get('albedo')}（計画は {size}px）")
+    require(textures.get("orm") == [small, small], f"ORM {textures.get('orm')}（計画は {small}px）")
+    require(textures.get("normal", [small, small]) == [small, small], f"法線 {textures.get('normal')}（計画は {small}px）")
+    require("normal" not in textures or info["tangents"], "法線画像に対する接線がありません")
+    require(len(info["images"]) == len(textures) <= 3, f"使わない画像があります: {info['images']}")
+    require(info["png"], "PNG 以外の画像があります（KTX2 化で二重に劣化します）")
     require(all(w % 4 == 0 and h % 4 == 0 for w, h in info["images"]), "テクスチャ寸法が4の倍数ではありません")
     require(not info["animated"], "アニメーションまたはスキンが残っています")
     require(not info["nodes_transformed"], "ノードに未適用の変換が残っています")
@@ -120,6 +145,16 @@ def converted_scenes():
         return {}
     entries = json.loads(manifest.read_text(encoding="utf-8")).get("entries", [])
     return {e["source"]: GENERATED / e["file"] for e in entries if e.get("family") == "scene" and "source" in e}
+
+
+def scene_bytes(path, scenes):
+    """変換結果の (容量, GLB より古いか)。古い結果は計測に使わない。"""
+    scene = scenes.get(path.relative_to(ROOT).as_posix())
+    if not scene or not scene.is_file():
+        return None, False
+    if scene.stat().st_mtime < path.stat().st_mtime:
+        return None, True
+    return scene.stat().st_size, False
 
 
 def forecast(rows, plan, key):
@@ -155,12 +190,11 @@ def main():
             errors.append(f"{key}: GLB を解析できません ({error})")
             continue
         errors.extend(f"{key}: {e}" for e in violations(info, plan[key]))
-        scene = scenes.get(path.relative_to(ROOT).as_posix())
-        if scene and scene.is_file() and scene.stat().st_mtime < path.stat().st_mtime:
+        size, outdated = scene_bytes(path, scenes)
+        if outdated:
             stale.append(key)
-            scene = None
         rows.append({"asset_id": key, "tier": plan[key]["tier"], **info,
-                     "fsceneb_bytes": scene.stat().st_size if scene and scene.is_file() else None})
+                     "fsceneb_bytes": size})
     totals = {}
     for key, limit, label in (("bytes", GLB_TOTAL_MAX, "GLB"), ("fsceneb_bytes", SCENE_TOTAL_MAX, ".fsceneb")):
         total = sum(r[key] or 0 for r in rows)
@@ -176,10 +210,10 @@ def main():
     if args.json:
         print(json.dumps({"models": rows, "totals": totals, "stale": stale, "errors": errors}, ensure_ascii=False, indent=2))
     else:
-        print(f"{'asset_id':<30}{'tier':>5}{'tris':>7}{'verts':>7}{'tex':>9}{'glb':>9}{'fsceneb':>9}")
+        print(f"{'asset_id':<30}{'tier':>5}{'tris':>7}{'verts':>7}{'tex':>13}{'glb':>9}{'fsceneb':>9}")
         for r in rows:
-            tex = "x".join(map(str, r["images"][0])) if r["images"] else "-"
-            print(f"{r['asset_id']:<30}{r['tier']:>5}{r['tris']:>7}{r['verts']:>7}{tex:>9}"
+            tex = "+".join(str(r["textures"][k][0]) for k in ("albedo", "orm", "normal") if k in r["textures"])
+            print(f"{r['asset_id']:<30}{r['tier']:>5}{r['tris']:>7}{r['verts']:>7}{tex:>13}"
                   f"{r['bytes']:>9}{r['fsceneb_bytes'] or '-':>9}")
         for label, t in totals.items():
             predicted = f"{t['forecast_100'] / MB:.2f} MB" if t["forecast_100"] else "未計測"

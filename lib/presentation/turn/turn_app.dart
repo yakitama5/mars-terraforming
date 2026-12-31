@@ -88,7 +88,8 @@ class _LoadingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
+    body: Padding(
+      padding: TurnHudLayout.resolveSafePadding(MediaQuery.of(context)),
       child: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),

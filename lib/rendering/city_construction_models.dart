@@ -7,7 +7,8 @@ class CityConstructionTrackNode {
     this.trackId,
     this._terrain,
     this._base,
-    this._s, {
+    this._s,
+    this._reach, {
     required this.sharesPlot,
   }) : root = fs.Node(name: '建築中の用地'),
        _site = fs.Node(name: '工事の重機と資材') {
@@ -29,6 +30,10 @@ class CityConstructionTrackNode {
 
   /// World size of one site unit: smaller pads get smaller machines.
   final double _s;
+
+  /// Half width of the finished building relative to a facility's. Machines
+  /// and dust keep this much further away from the middle of the site.
+  final double _reach;
   final fs.Node _site;
   fs.Node? _old;
   late final fs.Node _completed, _foundation, _frame, _marker, _scaffold;
@@ -84,11 +89,11 @@ class CityConstructionTrackNode {
       preparing && pose.trigger != ConstructionTrigger.rebuild,
     )) {
       // The grader crosses the plot parallel to its front edge.
-      _drive(_grader, -.72 + 1.44 * p, .12, math.pi / 2);
+      _drive(_grader, (-.72 + 1.44 * p) * _reach, .12, math.pi / 2);
     }
     if (_show(_rover, pose.roverScale > .01)) {
       // Machines stay outside the building's half width, on the open corner.
-      final radius = .88 - .22 * pose.roverProgress;
+      final radius = (.88 - .22 * pose.roverProgress) * _reach;
       const side = math.pi * .30;
       _rover.scale = vm.Vector3.all(pose.roverScale);
       _drive(
@@ -123,7 +128,7 @@ class CityConstructionTrackNode {
         (pose.phase == ConstructionPhase.sitePrep &&
             pose.trigger == ConstructionTrigger.rebuild);
     if (_show(_ring, wide && strength > .03)) {
-      final diameter = .9 + .9 * p;
+      final diameter = (.9 + .9 * p) * _reach;
       _ring.scale = vm.Vector3(diameter, .4 + 2 * strength, diameter);
     }
     final visible = (particleCount * pose.particleDensity).round();
@@ -133,7 +138,7 @@ class CityConstructionTrackNode {
       // Thrown outward in a low arc; the spread differs between particles.
       final angle = i * math.pi * 2 / visible + trackId * .7;
       final flight = (p + i * .13).clamp(0.0, 1.0);
-      final distance = .30 + .48 * flight;
+      final distance = (.30 + .48 * flight) * _reach;
       node
         ..position = vm.Vector3(
           math.sin(angle) * distance,
@@ -207,11 +212,13 @@ extension CityConstructionModels on CityModels {
       foundation = CityModelCatalog.resolvePlotFoundationAsset(plot);
       frame = CityModelCatalog.resolvePlotFrameAsset(plot);
     }
+    final reach = building != null ? 1.0 : CityModels.districtWidth / 1.04;
     final track = CityConstructionTrackNode._(
       pose.trackId,
       terrain,
       base,
       unit,
+      reach,
       sharesPlot: plot?.buildings.isNotEmpty ?? false,
     );
 
@@ -300,18 +307,22 @@ extension CityConstructionModels on CityModels {
     }
 
     track
-      .._foundation = part(foundation, 1.12, _foundationMesh)
+      .._foundation = part(foundation, 1.12 * reach, _foundationMesh)
       .._frame = part(
         frame,
-        1.05,
+        1.05 * reach,
         (mesh) => _frameMesh(mesh, dome: frame == 'const_frame_dome_v1'),
       )
-      .._marker = part(CityModelCatalog.siteMarker, 1.2, _buildingReservation)
+      .._marker = part(
+        CityModelCatalog.siteMarker,
+        1.2 * reach,
+        _buildingReservation,
+      )
       .._scaffold = part(
         CityModelCatalog.scaffold,
         .34,
         _scaffoldMesh,
-        position: vm.Vector3(-.62, 0, -.30),
+        position: vm.Vector3(-.62 * reach, 0, -.30),
       )
       .._grader = part(
         CityModelCatalog.resolveGraderAsset(earth: earth, moon: moon),
@@ -323,7 +334,7 @@ extension CityConstructionModels on CityModels {
         vehicles.crane,
         .84,
         _craneMesh,
-        position: _onGround(terrain, base, unit, .56, -.50),
+        position: _onGround(terrain, base, unit, .56 * reach, -.50 * reach),
       )
       .._module = part(CityModelCatalog.dropModule, .32, _moduleMesh);
 
@@ -446,14 +457,15 @@ extension CityConstructionModels on CityModels {
     final compact = plot.buildings.isNotEmpty;
     final base = _districtBase(terrain, plot);
     final level = plot.level.clamp(1, 3);
-    final width = (compact ? .52 : 1.04) * (1 + .05 * (level - 1));
+    final width =
+        CityModels.districtWidth * (compact ? .5 : 1) * (1 + .06 * (level - 1));
     final assetId = CityModelCatalog.resolvePlotCompletedAsset(
       earth: terrain.earth,
       moon: terrain.moon,
       plot: plot,
     );
     // A crater rim may rise inside the footprint; lift the model part way.
-    final (lowest, highest) = _groundRange(terrain, base, width / 2);
+    final highest = _highestGround(terrain, base, width / 2);
     final floor = base.y + ((highest - base.y) * .5).clamp(.01, .06);
     final model = _model(
       root,
@@ -462,25 +474,28 @@ extension CityConstructionModels on CityModels {
       width: width,
     );
     if (model == null) return false;
-    final ground = terrain.moon
-        ? const Color(0xff7d828b)
-        : terrain.earth
-        ? CityModels.paving
-        : const Color(0xffa98563);
+    // The foundation follows the outline of the model, not its longest side.
+    final bounds = model.children.first.combinedLocalBounds;
+    final scale = model.scale.x;
     _groundPlinth(
       mesh,
-      vm.Vector3(base.x, floor + .004, base.z),
-      width * .43,
-      lowest - .03,
-      ground,
+      terrain,
+      vm.Vector3(base.x, floor, base.z),
+      bounds == null ? width / 2 : (bounds.max.x - bounds.min.x) / 2 * scale,
+      bounds == null ? width / 2 : (bounds.max.z - bounds.min.z) / 2 * scale,
+      compact ? .5 : 1,
     );
     if (compact) return true;
-    _spacecraft(
+    // The roads leave through the flat sides of the hex. Its two points stay
+    // free for a launcher, equipment and visitors, varied from plot to plot.
+    double vary(int salt) => CityTerrain.hash(plot.index, salt) - .5;
+    final launches = _spacecraft(
       root,
       plot.districtId!,
-      terrain.surfacePoint(base.x + .58, base.z + .44, offset: .01),
+      terrain.surfacePoint(base.x, base.z + .80, offset: -.005),
       .55,
     );
+    final front = launches || plot.index.isEven ? -1.0 : 1.0;
     final accents = CityModelCatalog.resolveAccents(
       earth: terrain.earth,
       moon: terrain.moon,
@@ -489,66 +504,164 @@ extension CityConstructionModels on CityModels {
     _model(
       root,
       accents.prop,
-      terrain.surfacePoint(base.x - .66, base.z - .30),
-      width: .18,
+      terrain.surfacePoint(
+        base.x - .15 + vary(3) * .06,
+        base.z + front * (.80 + vary(5) * .05),
+        offset: -.012,
+      ),
+      width: .22 + vary(7) * .05,
+      yaw: vary(9) * 1.4 + (front > 0 ? 0 : math.pi),
     );
     _model(
       root,
       accents.visitor,
-      terrain.surfacePoint(base.x - .60, base.z + .52),
-      width: .20,
-      yaw: math.pi / 2,
+      terrain.surfacePoint(
+        base.x + .17 + vary(11) * .06,
+        base.z + front * (.78 + vary(13) * .05),
+        offset: -.004,
+      ),
+      width: .22,
+      yaw: math.pi / 2 + vary(15) * 1.8,
     );
     return true;
   }
 
-  (double, double) _groundRange(
-    CityTerrain terrain,
-    vm.Vector3 base,
-    double radius,
-  ) {
-    var lowest = base.y, highest = base.y;
+  double _highestGround(CityTerrain terrain, vm.Vector3 base, double radius) {
+    var highest = base.y;
     for (var i = 0; i < 16; i++) {
       final angle = i * math.pi / 8;
-      final height = terrain.height(
-        base.x + math.cos(angle) * radius,
-        base.z + math.sin(angle) * radius,
+      highest = math.max(
+        highest,
+        terrain.height(
+          base.x + math.cos(angle) * radius,
+          base.z + math.sin(angle) * radius,
+        ),
       );
-      lowest = math.min(lowest, height);
-      highest = math.max(highest, height);
     }
-    return (lowest, highest);
+    return highest;
   }
 
-  /// Closes the gap below a flat model where the ground falls away. It stays
-  /// round and inside the model, so no slab corner shows on a slope.
+  /// An engineered base below a model of the given half extents: a paneled deck
+  /// on a lower step, whose sloped skirt is buried all around. Each point of the
+  /// skirt meets the ground on its own, so no gap opens on a slope.
   void _groundPlinth(
     _CityMesh mesh,
-    vm.Vector3 top,
-    double radius,
-    double bottom,
-    Color color,
+    CityTerrain terrain,
+    vm.Vector3 center,
+    double halfX,
+    double halfZ,
+    double detail,
   ) {
-    const segments = 20;
-    vm.Vector3 rim(int i, double y, double r) {
-      final angle = i * math.pi * 2 / segments;
-      return vm.Vector3(
-        top.x + math.cos(angle) * r,
-        y,
-        top.z + math.sin(angle) * r,
-      );
+    final (deck, seam, step, skirt) = terrain.moon
+        ? const (
+            Color(0xff9196a0),
+            Color(0xff5d616a),
+            Color(0xff7b7f88),
+            Color(0xff63666e),
+          )
+        : terrain.earth
+        ? const (
+            CityModels.paving,
+            Color(0xff858069),
+            Color(0xff9b947d),
+            Color(0xff7f785f),
+          )
+        : const (
+            Color(0xff8c7565),
+            Color(0xff644e44),
+            Color(0xff866453),
+            Color(0xff6f4333),
+          );
+    // Chamfered corners, with points along every side to follow the ground.
+    List<vm.Vector2> outline(double margin) {
+      final x = halfX + margin, z = halfZ + margin;
+      final cut = math.min(halfX, halfZ) * .30;
+      final corners = [
+        vm.Vector2(x, z - cut),
+        vm.Vector2(x - cut, z),
+        vm.Vector2(cut - x, z),
+        vm.Vector2(-x, z - cut),
+        vm.Vector2(-x, cut - z),
+        vm.Vector2(cut - x, -z),
+        vm.Vector2(x - cut, -z),
+        vm.Vector2(x, cut - z),
+      ];
+      return [
+        for (var i = 0; i < corners.length; i++)
+          for (var part = 0; part < 4; part++)
+            corners[i] +
+                (corners[(i + 1) % corners.length] - corners[i]) * (part / 4),
+      ];
     }
 
-    for (var i = 0; i < segments; i++) {
-      final a = rim(i, top.y, radius), b = rim(i + 1, top.y, radius);
-      mesh.triangle(top, b, a, color);
+    vm.Vector3 at(vm.Vector2 p, double y) =>
+        vm.Vector3(center.x + p.x, y, center.z + p.y);
+    final deckY = center.y + .004, stepY = center.y - .016 * detail;
+    final upper = outline(.030 * detail), lower = outline(.068 * detail);
+    final foot = outline(.125 * detail);
+    double buried(vm.Vector2 p) =>
+        math.min(stepY, terrain.height(center.x + p.x, center.z + p.y)) - .035;
+    final middle = vm.Vector3(center.x, deckY, center.z);
+    for (var i = 0; i < upper.length; i++) {
+      final next = (i + 1) % upper.length;
+      mesh.triangle(middle, at(upper[next], deckY), at(upper[i], deckY), deck);
       mesh.quad(
-        a,
-        b,
-        rim(i + 1, bottom, radius * 1.12),
-        rim(i, bottom, radius * 1.12),
-        color,
+        at(upper[i], deckY),
+        at(upper[next], deckY),
+        at(upper[next], stepY),
+        at(upper[i], stepY),
+        seam,
       );
+      mesh.quad(
+        at(upper[i], stepY),
+        at(upper[next], stepY),
+        at(lower[next], stepY),
+        at(lower[i], stepY),
+        step,
+      );
+      mesh.quad(
+        at(lower[i], stepY),
+        at(lower[next], stepY),
+        at(foot[next], buried(foot[next])),
+        at(foot[i], buried(foot[i])),
+        skirt,
+      );
+    }
+    // Joints between the deck panels.
+    for (final share in const [-.62, -.22, .22, .62]) {
+      final width = .009 * detail;
+      mesh.box(
+        middle + vm.Vector3(halfX * share, 0, 0),
+        vm.Vector3(width, .003, halfZ * 1.96),
+        seam,
+      );
+      mesh.box(
+        middle + vm.Vector3(0, 0, halfZ * share),
+        vm.Vector3(halfX * 1.96, .003, width),
+        seam,
+      );
+    }
+    // Marker posts stand on the step at the chamfered corners.
+    final reachX = halfX + .048 * detail, reachZ = halfZ + .048 * detail;
+    final cut = math.min(halfX, halfZ) * .15;
+    for (final x in const [-1, 1]) {
+      for (final z in const [-1, 1]) {
+        final foot = vm.Vector3(
+          center.x + x * (reachX - cut),
+          stepY,
+          center.z + z * (reachZ - cut),
+        );
+        mesh.box(
+          foot + vm.Vector3(0, .026 * detail, 0),
+          vm.Vector3(.020, .056, .020) * detail,
+          CityModels.steel,
+        );
+        mesh.box(
+          foot + vm.Vector3(0, .060 * detail, 0),
+          vm.Vector3(.026, .014, .026) * detail,
+          CityModels.orange,
+        );
+      }
     }
   }
 
@@ -562,7 +675,7 @@ extension CityConstructionModels on CityModels {
     vm.Vector3 c,
   ) {
     if (plot.workState == SceneWorkState.queued) {
-      if (_model(root, CityModelCatalog.siteMarker, c, width: 1.25) == null) {
+      if (_model(root, CityModelCatalog.siteMarker, c, width: 1.45) == null) {
         _reservation(mesh, terrain, c);
       }
       return;
@@ -578,7 +691,7 @@ extension CityConstructionModels on CityModels {
         ? _model(
             root,
             CityModelCatalog.scaffold,
-            terrain.surfacePoint(c.x - .62, c.z - .30),
+            terrain.surfacePoint(c.x - .74, c.z - .30),
             width: .30,
           )
         : _model(
@@ -587,12 +700,12 @@ extension CityConstructionModels on CityModels {
                 ? CityModelCatalog.resolvePlotFrameAsset(plot)
                 : CityModelCatalog.resolvePlotFoundationAsset(plot),
             c + vm.Vector3(0, .01, 0),
-            width: 1.08,
+            width: 1.28,
           );
     final crane = _model(
       root,
       vehicles.crane,
-      terrain.surfacePoint(c.x + .56, c.z - .50),
+      terrain.surfacePoint(c.x + .67, c.z - .60),
       width: .84,
       yaw: .6,
     );
@@ -607,7 +720,7 @@ extension CityConstructionModels on CityModels {
       _model(
         root,
         vehicles.rover,
-        terrain.surfacePoint(c.x + .52, c.z + .50),
+        terrain.surfacePoint(c.x + .62, c.z + .52),
         width: .30,
         yaw: math.pi * .8,
       );

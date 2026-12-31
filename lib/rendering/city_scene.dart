@@ -11,7 +11,9 @@ import 'city_construction_animator.dart';
 import 'city_game_models.dart';
 import 'city_geometry.dart';
 import 'city_model_catalog.dart';
+import 'city_look.dart';
 import 'city_models.dart';
+import 'city_scenery.dart';
 import 'city_snapshot.dart';
 
 export 'city_geometry.dart' show CityTerrain, CityMapProjection;
@@ -128,7 +130,7 @@ class _CitySceneState extends State<CityScene>
   late CityTerrain _terrain;
   fs.Scene? _scene;
   CityModels? _models;
-  fs.Node? _landscape, _developments, _animationRoot;
+  fs.Node? _landscape, _developments, _animationRoot, _accentLights;
   CityGameModels? _gameModels;
   Set<String> _landscapeModels = const {};
   final _animator = CityConstructionAnimator();
@@ -206,31 +208,8 @@ class _CitySceneState extends State<CityScene>
       if (!mounted || generation != _initialization || !widget.renderScene) {
         return;
       }
-      pending = fs.Scene()
-        ..environmentIntensity = .55
-        ..directionalLight = fs.DirectionalLight(
-          direction: vm.Vector3(-.6, -.78, -.42),
-          color: vm.Vector3(1, .965, .90),
-          intensity: 2.0,
-          castsShadow: true,
-          cacheStaticShadows: true,
-          shadowCasterFaces: fs.ShadowCasterFaces.both,
-          shadowAmbientStrength: .25,
-          shadowCascadeCount: 1,
-          shadowMaxDistance: 40,
-          shadowMapResolution: 1024,
-          shadowSoftness: .04,
-          shadowDepthBias: .004,
-          shadowNormalBias: .012,
-        );
-      // Tight contact shading grounds roofs, vegetation and walls. A half-size
-      // buffer keeps the extra passes bounded on mobile and in the Web build.
-      pending.ambientOcclusion
-        ..enabled = true
-        ..radius = .16
-        ..intensity = .65
-        ..power = 1.2
-        ..halfResolution = true;
+      pending = fs.Scene()..antiAliasingMode = fs.AntiAliasingMode.smaa;
+      _applyLook(pending);
       _models = CityModels();
       _scene = pending;
       _attachGameModels();
@@ -250,6 +229,7 @@ class _CitySceneState extends State<CityScene>
           _landscape = null;
           _developments = null;
           _animationRoot = null;
+          _accentLights = null;
           _tracks.clear();
           _detachGameModels();
           _loading = false;
@@ -258,6 +238,20 @@ class _CitySceneState extends State<CityScene>
         _updateTicker();
       }
     }
+  }
+
+  /// Lights and grades [scene] for the current world. Everything set for the
+  /// previous one is replaced, so no light remains or shines twice.
+  void _applyLook(fs.Scene scene) {
+    final look = CityLook.of(earth: widget.earth, moon: widget.moon);
+    if (_accentLights != null) scene.remove(_accentLights!);
+    scene
+      ..environmentSettings = look.environment(
+        // The studio reflections suit every world; only their strength varies.
+        scene.environment ?? fs.EnvironmentMap.studio(),
+      )
+      ..directionalLight = look.sun()
+      ..add(_accentLights = look.accentLights());
   }
 
   void _attachGameModels() {
@@ -274,7 +268,7 @@ class _CitySceneState extends State<CityScene>
 
   void _onGameModelsLoaded() {
     if (!mounted || _scene == null) return;
-    // The terrain mesh is costly, so it is rebuilt only for its own models.
+    // The scenery holds many nodes, so it is rebuilt only for its own models.
     final landscape = !setEquals(_readyLandscapeModels(), _landscapeModels);
     setState(() {
       _tracks.clear();
@@ -285,6 +279,7 @@ class _CitySceneState extends State<CityScene>
   Set<String> _readyLandscapeModels() => {
     if (widget.cityId == 'earth_delta') CityModelCatalog.headquarters,
     if (widget.earth) CityModelCatalog.riverBridge,
+    ...CitySceneryPlan.assetIds(earth: widget.earth, moon: widget.moon),
   }.where((id) => _gameModels?.isReady(id) ?? false).toSet();
 
   Set<String> _requiredAssets() {
@@ -569,6 +564,10 @@ class _CitySceneState extends State<CityScene>
     if (changedTerrain) {
       _terrain = _makeTerrain();
       _resetView();
+      if (_scene != null &&
+          (oldWidget.earth != widget.earth || oldWidget.moon != widget.moon)) {
+        _applyLook(_scene!);
+      }
     }
     _animator.setPaused(widget.pauseConstructionAnimation);
     // Dependencies are reported only after this method, so read the setting
@@ -680,6 +679,7 @@ class _CitySceneState extends State<CityScene>
     _landscape = null;
     _developments = null;
     _animationRoot = null;
+    _accentLights = null;
     _tracks.clear();
     _detachGameModels();
   }
@@ -697,15 +697,10 @@ class _CitySceneState extends State<CityScene>
   Widget build(BuildContext context) => ClipRect(
     child: DecoratedBox(
       decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: const Alignment(0, -.2),
-          radius: .85,
-          colors: widget.moon
-              ? const [Color(0xff292e3a), Color(0xff080c14)]
-              : widget.earth
-              ? const [Color(0xff385654), Color(0xff122528)]
-              : const [Color(0xff645047), Color(0xff241f24)],
-        ),
+        gradient: CityLook.of(
+          earth: widget.earth,
+          moon: widget.moon,
+        ).background,
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -1268,6 +1263,10 @@ class _PlotBoundaryPainter extends CustomPainter {
     // ownership rule. Interior shared edges are omitted from the outer line.
     final perimeter = Path();
     final camera = view.camera;
+    final look = CityLook.of(
+      earth: view.terrain.earth,
+      moon: view.terrain.moon,
+    );
     for (final (a, b) in view.terrain.boundaryEdges(
       plots.map((plot) => plot.index).toSet(),
     )) {
@@ -1306,12 +1305,12 @@ class _PlotBoundaryPainter extends CustomPainter {
           : isAdjacent
           ? const Color(0x99c6b878)
           : constructionMode
-          ? const Color(0x406b7770)
-          : const Color(0x182d452f);
+          ? look.grid.withValues(alpha: .28)
+          : look.grid;
       border
         ..color = color
         ..strokeWidth = isSelected
-            ? 2.4
+            ? 2.0
             : canBuild || isAdjacent
             ? 1.2
             : .65;
@@ -1321,9 +1320,26 @@ class _PlotBoundaryPainter extends CustomPainter {
           polygon,
           Paint()
             ..color = isSelected
-                ? const Color(0x20ffdd7c)
+                ? const Color(0x1affdd7c)
                 : const Color(0x1232ba7a),
         );
+      }
+      if (isSelected) {
+        // A dark casing keeps the line crisp on ice, a soft halo on dark rock.
+        for (final (width, color) in const [
+          (9.0, Color(0x24ffcf70)),
+          (4.4, Color(0x8a2a1a14)),
+        ]) {
+          canvas.drawPath(
+            polygon,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeJoin = StrokeJoin.round
+              ..strokeWidth = width
+              ..color = color,
+          );
+        }
+        border.strokeJoin = StrokeJoin.round;
       }
       canvas.drawPath(polygon, border);
       final bounds = polygon.getBounds();

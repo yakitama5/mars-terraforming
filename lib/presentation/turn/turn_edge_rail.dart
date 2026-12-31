@@ -12,14 +12,12 @@ class TurnEdgeRail extends StatelessWidget {
     required this.slots,
     required this.preferences,
     required this.popout,
-    required this.showMap,
     required this.onSlot,
     required this.onFuture,
   });
   final List<HudNavSlot> slots;
   final TurnHudPreferences preferences;
   final TurnHudPopout popout;
-  final bool showMap;
   final ValueChanged<HudNavSlotId> onSlot;
   final ValueChanged<String> onFuture;
 
@@ -56,9 +54,7 @@ class TurnEdgeRail extends StatelessWidget {
 
   Widget _button(HudNavSlot slot, TurnHudMetrics metrics) {
     final future = slot.phase == HudFeaturePhase.m2Future;
-    final isMap = slot.id == HudNavSlotId.mapToggle;
-    final selected = isMap ? showMap : !future && slot.id.name == popout.name;
-    final label = isMap && showMap ? '3D表示に切り替え' : slot.semanticLabel;
+    final selected = !future && slot.id.name == popout.name;
     final color = selected ? hudAmberBright : hudTitaniumSub;
     return HudTouchTarget(
       key: slot.keyName == null ? null : Key(slot.keyName!),
@@ -66,9 +62,9 @@ class TurnEdgeRail extends StatelessWidget {
       minHitSize: metrics.railHit.height,
       minHitWidth: metrics.railHit.width,
       selected: selected,
-      tooltip: isMap && showMap ? '3D表示' : slot.label,
+      tooltip: slot.label,
       semanticLabel: [
-        label,
+        slot.semanticLabel,
         ?slot.badgeDescription,
         if (future) '今後の開発で追加予定',
       ].join('、'),
@@ -98,7 +94,7 @@ class TurnEdgeRail extends StatelessWidget {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              isMap && showMap ? '3D' : slot.shortLabel,
+                              slot.shortLabel,
                               style: TextStyle(
                                 fontSize: 8.5,
                                 height: 1.2,

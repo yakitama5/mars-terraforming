@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ゲーム用 3D モデル一覧 | Dear Mars</title>
+<!-- tool/game_assets/generate_model_report.py が生成。直接編集しない。 -->
+<style>
+:root {
+  --page: #0e1014; --surface: #14171c; --raised: #1c2026; --line: #2c323b;
+  --ink: #f1f3f5; --ink2: #b9c0ca; --ink3: #8e97a4;
+  --accent: #e08a5a; --track: #2c323b;
+  --mars: #d0713f; --earth: #5fa878; --moon: #a4abb7; --common: #6ec8d4;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.6 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+main, header { max-width: 1520px; margin: 0 auto; padding: 0 24px; }
+header { padding-top: 28px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+p { margin: 0; }
+.lead { color: var(--ink2); margin-bottom: 20px; }
+button, select, input { font: inherit; color: var(--ink); background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+button { cursor: pointer; }
+button:hover { border-color: var(--ink3); }
+button[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font: 12px/1.5 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.stat .name { color: var(--ink2); font-size: 13px; }
+.stat .value { font-size: 26px; font-weight: 650; line-height: 1.35; }
+.stat .note { color: var(--ink3); font-size: 12px; }
+.meter { height: 6px; background: var(--track); border-radius: 3px; margin: 6px 0; overflow: hidden; }
+.meter > i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.featured { margin: 12px 0 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.featured h2 { font-size: 15px; margin: 0 0 10px; }
+.strip { display: grid; grid-template-columns: repeat(8, minmax(110px, 1fr)); gap: 10px; overflow-x: auto; padding: 3px; }
+.strip button { padding: 0; overflow: hidden; text-align: left; background: var(--raised); }
+.strip img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.strip span { display: block; padding: 6px 8px; font-size: 12px; line-height: 1.4; }
+
+.bar { position: sticky; top: 0; z-index: 5; background: var(--page); border-bottom: 1px solid var(--line); }
+.bar > div { max-width: 1520px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar input[type="search"] { flex: 1 1 260px; min-width: 0; }
+.bar label { color: var(--ink2); font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+.bar input[type="checkbox"] { accent-color: var(--accent); }
+.count { margin-left: auto; color: var(--ink2); font-variant-numeric: tabular-nums; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 14px; padding: 18px 0 48px; }
+.card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.card:hover { border-color: var(--ink3); }
+.card .open { display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; text-align: left; }
+.card .open:focus-visible { outline-offset: -2px; }
+.card img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: var(--surface); }
+.card .body { display: block; padding: 10px 12px 12px; }
+.card .title { display: block; font-weight: 650; line-height: 1.4; }
+.card code, .muted { color: var(--ink3); }
+.card .use { display: block; color: var(--ink2); font-size: 12px; margin: 4px 0 8px; }
+.card .flip { position: absolute; top: 8px; right: 8px; font-size: 12px; padding: 3px 8px; background: #14171ce0; }
+.specs { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.specs span span { display: block; color: var(--ink3); }
+.badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.badge { font-size: 11px; line-height: 1.5; padding: 0 6px; border: 1px solid var(--line); border-radius: 4px; color: var(--ink2); }
+.badge.strong { border-color: var(--accent); color: var(--ink); }
+.badge i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+
+.scroll { overflow-x: auto; padding: 18px 0 48px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+th { color: var(--ink2); font-weight: 600; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.list tbody tr:hover { background: var(--surface); }
+.list img { display: block; width: 48px; height: 48px; border-radius: 4px; }
+.link { background: none; border: 0; padding: 0; text-align: left; }
+.link:hover { text-decoration: underline; }
+.empty { padding: 60px 0; text-align: center; color: var(--ink2); }
+
+dialog { width: min(1120px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; overflow: auto; }
+dialog::backdrop { background: #000b; }
+.top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.top h2 { font-size: 18px; margin: 0; line-height: 1.4; }
+.top div { flex: 1; min-width: 0; }
+.detail { padding: 18px 20px 28px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.pair figure { margin: 0; }
+.pair img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; border: 1px solid var(--line); border-radius: 6px; }
+figcaption { color: var(--ink3); font-size: 12px; margin-top: 4px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; }
+.cols > section { min-width: 0; }
+.detail h3 { font-size: 14px; margin: 18px 0 6px; }
+.detail td, .detail th { padding: 5px 8px 5px 0; }
+.detail td.wrap { white-space: normal; }
+.prompt { background: var(--raised); border-radius: 6px; padding: 10px 12px; margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .stats { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  main, header, .bar > div { padding-left: 14px; padding-right: 14px; }
+  .bar { position: static; }
+  .cols, .pair { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>ゲーム用 3D モデル一覧</h1>
+  <p class="lead">都市画面で使う100モデルの見た目、容量、使用場所。変更前は Issue #73 の採用版、変更後は現在の GLB。</p>
+  <div class="stats" id="stats"></div>
+  <section class="featured"><h2 id="featured-title"></h2><div class="strip" id="featured"></div></section>
+</header>
+<div class="bar"><div id="controls"></div></div>
+<main id="results"></main>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<noscript>一覧の表示には JavaScript が必要です。</noscript>
+<script type="application/json" id="report-data">__REPORT_DATA__</script>
+<script>
+'use strict';
+const { models, limits } = JSON.parse(document.getElementById('report-data').textContent);
+const PLANETS = { mars: '火星', earth: '地球', moon: '月', common: '共通' };
+const CATEGORIES = { buildings: '建物・施設', vehicles: '車両', environments: '地形・植生', props: '小物', spacecraft: '宇宙機' };
+const PHASES = { 0: 'Phase 0', 1: 'Phase 1', 2: 'Phase 2' };
+const SLOTS = { albedo: 'BaseColor', orm: 'ORM（遮蔽・粗さ・金属度）', normal: '法線' };
+const MB = 1048576;
+
+const number = n => n == null ? '未計測' : n.toLocaleString('ja-JP');
+const size = n => n == null ? '未計測' : n >= MB ? (n / MB).toFixed(2) + ' MB' : Math.round(n / 1024) + ' KB';
+const sum = key => models.reduce((total, m) => total + (m[key] || 0), 0);
+const hasPbr = m => m.has_normal && m.has_orm;
+const change = (before, after) => {
+  if (!before || after == null) return '';
+  const percent = Math.round((after / before - 1) * 100);
+  return (percent > 0 ? '+' : percent < 0 ? '−' : '±') + Math.abs(percent).toLocaleString('ja-JP') + '%';
+};
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key === 'text') node.textContent = value;
+    else if (key === 'on') for (const [name, run] of Object.entries(value)) node.addEventListener(name, run);
+    else if (key in node) node[key] = value;
+    else node.setAttribute(key, value);
+  }
+  node.append(...children);
+  return node;
+}
+
+function badges(m) {
+  const planet = el('span', { className: 'badge' });
+  const dot = el('i');
+  dot.style.background = `var(--${m.planet})`;
+  planet.append(dot, PLANETS[m.planet]);
+  const list = [planet, ...[`Tier ${m.tier}`, `${m.tex_size}px`].map(text => el('span', { className: 'badge', text }))];
+  if (hasPbr(m)) list.push(el('span', { className: 'badge', text: 'PBR' }));
+  if (m.used_in_m1) list.push(el('span', { className: 'badge', text: 'M1' }));
+  if (m.regenerated_issue87) list.push(el('span', { className: 'badge strong', text: 'HD 再生成' }));
+  return el('span', { className: 'badges' }, ...list);
+}
+
+/* 概要 */
+function stat(name, value, note, ratio) {
+  const box = el('div', { className: 'stat' }, el('div', { className: 'name', text: name }), el('div', { className: 'value', text: value }));
+  if (ratio != null) {
+    const fill = el('i');
+    fill.style.width = Math.min(100, ratio * 100) + '%';
+    box.append(el('div', { className: 'meter', role: 'meter', 'aria-label': name, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(ratio * 100) }, fill));
+  }
+  box.append(el('div', { className: 'note', text: note }));
+  return box;
+}
+{
+  const resolutions = {};
+  for (const m of models) resolutions[m.tex_size] = (resolutions[m.tex_size] || 0) + 1;
+  const planets = Object.keys(PLANETS).map(key => `${PLANETS[key]} ${models.filter(m => m.planet === key).length}`).join('、');
+  const percent = count => Math.round(count / models.length * 100) + '%';
+  const capacity = (name, key, limit) => {
+    const total = sum(key), before = sum('before_' + key);
+    const missing = models.filter(m => m[key] == null).length;
+    return stat(name, size(total), missing ? `${missing} 点が未計測` : `上限 ${size(limit)} の ${(total / limit * 100).toFixed(1)}%。変更前 ${size(before)}`, total / limit);
+  };
+  document.getElementById('stats').append(
+    stat('モデル数', models.length + ' 点', planets),
+    stat('三角形の合計', number(sum('tris')), `変更前 ${number(sum('before_tris'))}（${change(sum('before_tris'), sum('tris'))}）`),
+    stat('PBR 画像がそろったモデル', percent(models.filter(hasPbr).length), `変更前 ${percent(models.filter(m => m.before_has_pbr).length)}。法線と ORM の両方があるもの`),
+    stat('BaseColor の解像度', Object.entries(resolutions).sort((a, b) => b[0] - a[0]).map(([k, n]) => `${k}px ${n}点`).join(' / '), '変更前は 256px 以下'),
+    capacity('GLB の合計', 'glb_bytes', limits.glb),
+    capacity('.fsceneb の合計', 'fsceneb_bytes', limits.fsceneb),
+  );
+  document.querySelector('#stats .stat:nth-child(4) .value').style.fontSize = '20px';
+  const featured = models.filter(m => m.regenerated_issue87);
+  document.getElementById('featured-title').textContent = `Tripo HD で作り直した火星の主役 ${featured.length} 点`;
+  document.getElementById('featured').append(...featured.map(m => el('button', { type: 'button', on: { click: () => openDetail(m, featured) } },
+    el('img', { src: m.thumb, alt: '', width: 480, height: 480 }), el('span', { text: m.label_ja }))));
+}
+
+/* 検索・絞り込み・並べ替え */
+const state = { q: '', planet: '', category: '', tier: '', phase: '', regenerated: false, sort: 'index', view: 'cards', back: false };
+const SORTS = {
+  index: ['カタログ順', (a, b) => a.index - b.index],
+  tris: ['ポリゴン数が多い順', (a, b) => b.tris - a.tris],
+  glb: ['GLB が大きい順', (a, b) => b.glb_bytes - a.glb_bytes],
+  scene: ['.fsceneb が大きい順', (a, b) => (b.fsceneb_bytes || 0) - (a.fsceneb_bytes || 0)],
+  tex: ['解像度が高い順', (a, b) => b.tex_size - a.tex_size || b.pbr_tex_size - a.pbr_tex_size || a.index - b.index],
+  id: ['ID 順', (a, b) => a.asset_id < b.asset_id ? -1 : 1],
+};
+const haystack = new Map(models.map(m => [m, [m.asset_id, m.label_ja, m.usage_ja, m.prompt, m.tripo_task_id, m.tripo_model_id].join('\n').normalize('NFKC').toLowerCase()]));
+let shown = [];
+
+function select(name, all, options, run) {
+  return el('select', { 'aria-label': name, on: { change: event => { run(event.target.value); update(); } } },
+    ...(all ? [el('option', { value: '', text: all })] : []),
+    ...options.map(([value, text]) => el('option', { value, text })));
+}
+const count = el('span', { className: 'count', role: 'status' });
+const viewButtons = [['cards', 'カード'], ['table', '一覧表']].map(([view, text]) =>
+  el('button', { type: 'button', text, 'data-view': view, on: { click: () => { state.view = view; update(); } } }));
+const backButton = el('button', { type: 'button', text: 'すべて背面', on: { click: () => { state.back = !state.back; update(); } } });
+document.getElementById('controls').append(
+  el('input', { type: 'search', placeholder: 'ID、名前、用途、生成文、Tripo ID で検索', 'aria-label': '検索', on: { input: event => { state.q = event.target.value; update(); } } }),
+  select('天体', '天体: すべて', [...Object.entries(PLANETS), ['m1', 'M1（ターン制）で使用']], v => { state.planet = v; }),
+  select('カテゴリ', '分類: すべて', Object.entries(CATEGORIES), v => { state.category = v; }),
+  select('Tier', 'Tier: すべて', ['S', 'A', 'B', 'C'].map(t => [t, 'Tier ' + t]), v => { state.tier = v; }),
+  select('Phase', 'Phase: すべて', Object.entries(PHASES), v => { state.phase = v; }),
+  el('label', {}, el('input', { type: 'checkbox', on: { change: event => { state.regenerated = event.target.checked; update(); } } }), 'HD 再生成のみ'),
+  select('並べ替え', '', Object.entries(SORTS).map(([key, [text]]) => [key, text]), v => { state.sort = v; }),
+  ...viewButtons, backButton, count,
+);
+
+function card(m) {
+  let back = state.back;
+  const image = el('img', { loading: 'lazy', width: 480, height: 480 });
+  const flip = el('button', { type: 'button', className: 'flip', on: { click: () => { back = !back; paint(); } } });
+  const paint = () => {
+    image.src = back ? m.thumb_back : m.thumb;
+    image.alt = `${m.label_ja}（${back ? '背面' : '正面'}）`;
+    flip.textContent = back ? '正面を見る' : '背面を見る';
+  };
+  paint();
+  const spec = (name, value) => el('span', {}, el('span', { text: name }), value);
+  return el('article', { className: 'card' },
+    el('button', { type: 'button', className: 'open', on: { click: () => openDetail(m, shown) } }, image,
+      el('span', { className: 'body' },
+        el('span', { className: 'title', text: m.label_ja }), el('code', { text: m.asset_id }),
+        el('span', { className: 'use', text: m.usage_ja }), badges(m),
+        el('span', { className: 'specs' }, spec('三角形', number(m.tris)), spec('GLB', size(m.glb_bytes)), spec('.fsceneb', size(m.fsceneb_bytes))))),
+    flip);
+}
+
+function table(rows) {
+  const heads = ['', '名前', '制作 ID', '天体', '分類', 'Tier', '三角形', '頂点', '画像', 'GLB', '.fsceneb', '用途'];
+  return el('div', { className: 'scroll' }, el('table', { className: 'list' },
+    el('thead', {}, el('tr', {}, ...heads.map((text, i) => el('th', { text, className: i > 5 && i < 11 ? 'num' : '' })))),
+    el('tbody', {}, ...rows.map(m => el('tr', {},
+      el('td', {}, el('img', { src: state.back ? m.thumb_back : m.thumb, alt: '', loading: 'lazy' })),
+      el('td', {}, el('button', { type: 'button', className: 'link', text: m.label_ja, on: { click: () => openDetail(m, shown) } })),
+      el('td', {}, el('code', { text: m.asset_id })),
+      ...[PLANETS[m.planet], CATEGORIES[m.category], m.tier].map(text => el('td', { text })),
+      ...[number(m.tris), number(m.verts), m.textures.map(t => t.size[0]).join(' + '), size(m.glb_bytes), size(m.fsceneb_bytes)].map(text => el('td', { text, className: 'num' })),
+      el('td', { text: m.usage_ja }))))));
+}
+
+function update() {
+  const words = state.q.normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
+  shown = models.filter(m =>
+    (!state.planet || (state.planet === 'm1' ? m.used_in_m1 : m.planet === state.planet)) &&
+    (!state.category || m.category === state.category) && (!state.tier || m.tier === state.tier) &&
+    (!state.phase || String(m.phase) === state.phase) && (!state.regenerated || m.regenerated_issue87) &&
+    words.every(word => haystack.get(m).includes(word))).sort(SORTS[state.sort][1]);
+  count.textContent = `${shown.length} / ${models.length} 点`;
+  for (const button of viewButtons) button.setAttribute('aria-pressed', button.dataset.view === state.view);
+  backButton.setAttribute('aria-pressed', state.back);
+  document.getElementById('results').replaceChildren(
+    !shown.length ? el('p', { className: 'empty', text: '条件に合うモデルはありません。検索語か絞り込みを減らしてください。' })
+      : state.view === 'table' ? table(shown) : el('div', { className: 'grid' }, ...shown.map(card)));
+}
+
+/* 詳細 */
+const dialog = document.getElementById('dialog');
+let queue = [], current = null;
+
+function copyButton(text, label) {
+  const button = el('button', { type: 'button', text: label });
+  button.addEventListener('click', async () => {
+    let copied = false;
+    try { await navigator.clipboard.writeText(text); copied = true; } catch {
+      const area = el('textarea', { value: text });
+      dialog.append(area); area.select();
+      copied = document.execCommand('copy');
+      area.remove(); button.focus();
+    }
+    button.textContent = copied ? 'コピーしました' : 'コピーできませんでした';
+    setTimeout(() => { button.textContent = label; }, 1600);
+  });
+  return button;
+}
+function facts(rows) {
+  return el('table', {}, el('tbody', {}, ...rows.map(([name, value]) => el('tr', {}, el('th', { text: name, scope: 'row' }),
+    el('td', { className: 'wrap' }, value instanceof Node ? value : String(value))))));
+}
+function openDetail(m, list) {
+  queue = list; current = m;
+  const compare = [
+    ['三角形', m.before_tris, m.tris, number], ['頂点', m.before_verts, m.verts, number],
+    ['BaseColor', m.before_tex_size, m.tex_size, n => n ? n + 'px' : 'なし'],
+    ['GLB', m.before_glb_bytes, m.glb_bytes, size], ['.fsceneb', m.before_fsceneb_bytes, m.fsceneb_bytes, size],
+  ].map(([name, before, after, format]) => el('tr', {}, el('th', { text: name, scope: 'row' }),
+    ...[format(before), format(after)].map(text => el('td', { text, className: 'num' })),
+    el('td', { className: 'num' }, el('span', { className: 'badge', text: change(before, after) || '新規' }))));
+  compare.push(el('tr', {}, el('th', { text: 'PBR 画像', scope: 'row' }), ...[m.before_has_pbr, hasPbr(m)].map(on => el('td', { className: 'num', text: on ? 'あり' : 'なし' })),
+    el('td', { className: 'num' }, el('span', { className: 'badge', text: m.before_has_pbr === hasPbr(m) ? '変更なし' : '追加' }))));
+  const head = names => el('thead', {}, el('tr', {}, ...names.map((text, i) => el('th', { text, className: i ? 'num' : '' }))));
+  const code = text => el('code', { text });
+  const position = queue.indexOf(m);
+  const step = (offset, text, label) => el('button', { type: 'button', text, 'aria-label': label, disabled: !queue[position + offset], on: { click: () => move(offset) } });
+  dialog.replaceChildren(
+    el('div', { className: 'top' }, el('div', {}, el('h2', { id: 'dialog-title', text: m.label_ja }), el('code', { className: 'muted', text: `#${String(m.index).padStart(3, '0')} ${m.asset_id}` })),
+      step(-1, '←', '前のモデル'), step(1, '→', '次のモデル'), el('button', { type: 'button', text: '閉じる', on: { click: () => dialog.close() } })),
+    el('div', { className: 'detail' },
+      el('div', { className: 'pair' }, ...[[m.thumb, '正面 3/4'], [m.thumb_back, '背面 俯瞰']].map(([src, text]) =>
+        el('figure', {}, el('img', { src, alt: `${m.label_ja}（${text}）`, width: 480, height: 480 }), el('figcaption', { text })))),
+      badges(m),
+      el('div', { className: 'cols' },
+        el('section', {},
+          el('h3', { text: '変更前と変更後' }), el('table', {}, head(['項目', '変更前', '変更後', '増減']), el('tbody', {}, ...compare)),
+          el('h3', { text: '画像' }), el('table', {}, head(['役割', '寸法', '形式', '容量']), el('tbody', {}, ...m.textures.map(t => el('tr', {}, el('td', { text: SLOTS[t.slot] || t.slot }),
+            ...[t.size.join('×'), t.mime, size(t.bytes)].map(text => el('td', { text, className: 'num' }))))))),
+        el('section', {},
+          el('h3', { text: '使用場所' }), facts([
+            ['用途', m.usage_ja], ['ターン制 M1', m.used_in_m1 ? '使用する' : '使用しない'], ['分類', `${CATEGORIES[m.category]}、${PHASES[m.phase]}、Tier ${m.tier}`]]),
+          el('h3', { text: '形状' }), facts([
+            ['外形（幅×高さ×奥行）', `${m.bbox.width} × ${m.bbox.height} × ${m.bbox.depth} u`], ['底面の高さ', m.bbox.min_y + ' u'], ['計画の水平幅', m.footprint_unit + ' u'],
+            ['マテリアル', m.materials], ['接線', m.has_tangents ? 'あり' : 'なし'], ['三角形／頂点の上限', `${number(m.target_tris)} / ${number(m.max_verts)}`]]))),
+      el('h3', { text: '生成文' }), el('p', { className: 'prompt', text: m.prompt }), copyButton(m.prompt, '生成文をコピー'),
+      el('h3', { text: '制作記録とファイル' }), facts([
+        ['状態', m.status === 'adopted' ? '採用' : m.status], ['Tripo タスク ID', code(m.tripo_task_id)], ['Tripo モデル ID', code(m.tripo_model_id)],
+        ['原本の Drive ID', code(m.drive_id)], ['原本の容量', size(m.source_bytes)], ['書き出し', m.generator || '記録なし'],
+        ['GLB', el('a', { href: m.glb, style: 'color: inherit' }, code('assets/game/models/' + m.asset_id + '.glb'))], ['SHA-256', code(m.sha256)]])));
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+  try { history.replaceState(null, '', '#' + m.asset_id); } catch { /* ローカルファイル経由で拒否する環境では URL を変えない */ }
+}
+function move(offset) {
+  const next = queue[queue.indexOf(current) + offset];
+  if (next) openDetail(next, queue);
+}
+dialog.addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); move(event.key === 'ArrowLeft' ? -1 : 1); }
+});
+dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+dialog.addEventListener('close', () => { try { history.replaceState(null, '', location.pathname); } catch { /* 同上 */ } });
+
+update();
+const linked = models.find(m => m.asset_id === location.hash.slice(1));
+if (linked) openDetail(linked, shown);
+</script>
+</body>
+</html>

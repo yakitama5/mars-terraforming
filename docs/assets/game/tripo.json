@@ -770,14 +770,14 @@
       "asset_id": "mars_greenhouse_v1",
       "category": "buildings",
       "status": "adopted",
-      "tripo_task_id": "01a2c285-6a3f-7804-a880-4e47861e2218",
-      "tripo_model_id": "01a2c286-b854-7307-8e5c-0c95f79a3b84",
+      "tripo_task_id": "01a2c4e2-f1e9-7610-8234-91219ccbb716",
+      "tripo_model_id": "01a2c4e4-83ee-7253-9eae-2906549d4e29",
       "drive_folder_id": "1I_zHjAilUWQJXo72L7reY80vp7IoxdLH",
       "source": {
         "file": "source.glb",
-        "drive_id": "1VugE9s2fb53gmDMpATogFFD39y9JtUqL",
-        "bytes": 910400,
-        "sha256": "fb5c403a0c330499ff780274ab5bab5eab34e9924c01a6bea72f807302854d0d"
+        "drive_id": "1r5HpC1-_oKqlq-eFUe03wq6qUZaL18Sf",
+        "bytes": 14734368,
+        "sha256": "c7aabd1dee4f69f1d1a1d55c640f997aa504e7c2fe7f1e460385cd2de4879087"
       },
       "runtime": "assets/game/models/mars_greenhouse_v1.glb"
     },
@@ -815,14 +815,14 @@
       "asset_id": "mars_hab_dome_v1",
       "category": "buildings",
       "status": "adopted",
-      "tripo_task_id": "01a2c285-3f54-795a-8a79-7a504f74b973",
-      "tripo_model_id": "01a2c287-634d-7933-8317-13c3f0367a49",
+      "tripo_task_id": "01a2c4dc-63f1-7997-a043-fbc5aae61ddb",
+      "tripo_model_id": "01a2c4de-0325-74b9-b5f7-14354fd9bd77",
       "drive_folder_id": "1yORS2-2hb7mowpCcPlVCJi8Zc0UuxnZF",
       "source": {
         "file": "source.glb",
-        "drive_id": "1SAGWV6glX8eN30pPqq6d8PIAkl8FxM55",
-        "bytes": 755164,
-        "sha256": "df44d8fc67fe1161d5ce86f30dec630d269bc289f2230f50cc30d59ade01c645"
+        "drive_id": "1aK41lKfJOni7ryZSFJmpx9tDp6VJ7Ufo",
+        "bytes": 18810712,
+        "sha256": "b4e195e1f56327579642c7aab12ebf8c4948a3049db59a16851e2b3e2e987766"
       },
       "runtime": "assets/game/models/mars_hab_dome_v1.glb"
     },
@@ -845,14 +845,14 @@
       "asset_id": "mars_hab_dome_v3",
       "category": "buildings",
       "status": "adopted",
-      "tripo_task_id": "01a2c2b2-3e18-7c20-8978-a89390c72cce",
-      "tripo_model_id": "01a2c2b3-ef50-7c34-9ad1-6b5d87af0d0c",
+      "tripo_task_id": "01a2c4e1-2aeb-7e04-b4c7-5bf2c560b458",
+      "tripo_model_id": "01a2c4e2-a0c6-7ea7-aedf-8b2a8a3d1f2c",
       "drive_folder_id": "1CFx0m67bBQXFIgEHa7YBe4r5CRxNAD-1",
       "source": {
         "file": "source.glb",
-        "drive_id": "1VB7mQ47huWVoTm9SKhh-ggLsm1BpX1Wd",
-        "bytes": 917456,
-        "sha256": "8360af0140db7bb67e3d6c4753b04c152100ba24b549bdffe61945e17ce199cb"
+        "drive_id": "1F-ZiNIIgJVcLqxOLXUekKaz5YU6ddlsn",
+        "bytes": 17857080,
+        "sha256": "4d73fbe60afbf62bc419129e82773bcb6551cfd3715fbe4db89c9209c730b8bc"
       },
       "runtime": "assets/game/models/mars_hab_dome_v3.glb"
     },
@@ -860,14 +860,14 @@
       "asset_id": "mars_hab_ug_v1",
       "category": "buildings",
       "status": "adopted",
-      "tripo_task_id": "01a2c285-5344-705d-a6c1-5043e6ef0c3e",
-      "tripo_model_id": "01a2c287-8c5a-7ea1-88ad-ef07f3f33bb7",
+      "tripo_task_id": "01a2c4e1-f696-721a-b8a7-bded4af2875a",
+      "tripo_model_id": "01a2c4e3-a7e5-74e1-b12b-02163540be3f",
       "drive_folder_id": "13Fgc8vjY5RL9PlSjT5AFKnVpXT4GLA13",
       "source": {
         "file": "source.glb",
-        "drive_id": "1ckoB-WLqXv4UrXuckjYHG6oRNGzmmaf4",
-        "bytes": 615620,
-        "sha256": "3c22f437f555884a386d10f9f1a3d61f424da45bc09de75a95e1e2520a639032"
+        "drive_id": "1ayB84-YTqxyu2NBH-OXDj_p83B9qwDLk",
+        "bytes": 17369884,
+        "sha256": "2aec42429a7266ee5cc8c5d34b3039be8ce47114de254de956a4649ef1bebef1"
       },
       "runtime": "assets/game/models/mars_hab_ug_v1.glb"
     },
@@ -905,14 +905,14 @@
       "asset_id": "mars_ice_mine_v1",
       "category": "buildings",
       "status": "adopted",
-      "tripo_task_id": "01a2c285-5ecf-70aa-8858-c972e24aa41d",
-      "tripo_model_id": "01a2c286-f00b-74c6-90ff-d47dd5149144",
+      "tripo_task_id": "01a2c4e3-f558-7eb5-b8a6-4ec523278e35",
+      "tripo_model_id": "01a2c4e6-38b7-729d-a06a-2145992f9a4e",
       "drive_folder_id": "11YYHufkYZzztCnKkrWKYJkThHjjubJWj",
       "source": {
         "file": "source.glb",
-        "drive_id": "1xAgUWgfUdVnFhXvTGWEEgH7okgZGeJPW",
-        "bytes": 797836,
-        "sha256": "8bef1a10eca712ab6649b476207375ea8a5f964f98c15172f60d777f65f1ebdf"
+        "drive_id": "11gvzLSvuIQa5FzTKKM-Q0a-YrTjQGUwk",
+        "bytes": 19458948,
+        "sha256": "98e4fbdd8c4fb74ebb2359923c77fe2c4e6102862ab91eeca2abc3e69f3f0b33"
       },
       "runtime": "assets/game/models/mars_ice_mine_v1.glb"
     },
@@ -980,14 +980,14 @@
       "asset_id": "mars_power_rtg_v1",
       "category": "buildings",
       "status": "adopted",
-      "tripo_task_id": "01a2c2b2-bcf6-791c-b42a-f4394ac21562",
-      "tripo_model_id": "01a2c2b4-7364-7764-bf31-172d5bac0550",
+      "tripo_task_id": "01a2c4e4-f93a-7dcf-add4-0af5646dce88",
+      "tripo_model_id": "01a2c4e6-d528-7104-9f8e-4648bf799684",
       "drive_folder_id": "1EiVnriSfBHkt1SVChHh_mKWdREA8cbdT",
       "source": {
         "file": "source.glb",
-        "drive_id": "1bq5nEc3YLvWmL8CPAVeMHFkz9NRwRVjw",
-        "bytes": 723148,
-        "sha256": "14e4810ec628eef508618d674075769101aa8c27344d6c5f25839ff0212e92b5"
+        "drive_id": "1bHzUY-SsT8j589DNYvyS3Dn2G5MmIVJS",
+        "bytes": 15738932,
+        "sha256": "d408419092f3eb80a1d5f5122c991bb62859f2b4070862a3ce86bf985bc0156a"
       },
       "runtime": "assets/game/models/mars_power_rtg_v1.glb"
     },
@@ -995,14 +995,14 @@
       "asset_id": "mars_power_solar_v1",
       "category": "buildings",
       "status": "adopted",
-      "tripo_task_id": "01a2c285-80ab-7c85-84f0-76817d4a80d9",
-      "tripo_model_id": "01a2c286-f20e-7c1a-a0a4-87610748985e",
+      "tripo_task_id": "01a2c4e4-d2b7-7d54-afc7-89c3529fe04c",
+      "tripo_model_id": "01a2c4e6-6097-7b2e-bc8b-c6531f1c6c46",
       "drive_folder_id": "1jYXSEgD3SVkCev3u0MEDXmIrG3_Mjkox",
       "source": {
         "file": "source.glb",
-        "drive_id": "1T3FoCCNTBNVQYdIj8Y0kmUczHSo-GKac",
-        "bytes": 681040,
-        "sha256": "89d03a0dabd7a871ad9e6900e14c3acfda9be3dda0ff0b0159aa773e914ad129"
+        "drive_id": "1rdUKWV4vCQWPh3JM9tSI45iwHb7VFj9z",
+        "bytes": 17744236,
+        "sha256": "0f91714dc08537484b4270dc16f02d419019917866569c2fc7455d40219b2dd1"
       },
       "runtime": "assets/game/models/mars_power_solar_v1.glb"
     },
@@ -1025,14 +1025,14 @@
       "asset_id": "mars_workshop_v1",
       "category": "buildings",
       "status": "adopted",
-      "tripo_task_id": "01a2c285-75a7-75b6-915a-9d649dde9359",
-      "tripo_model_id": "01a2c288-075e-7dbf-900b-e27b18e1b9a8",
+      "tripo_task_id": "01a2c4e4-1326-7a0a-a3bb-3971ff87a4f0",
+      "tripo_model_id": "01a2c4e5-d012-7b6a-965b-1d2d6d9f4f14",
       "drive_folder_id": "1C08nhKVYkka5iqLemSp8wtYx5EqENVXB",
       "source": {
         "file": "source.glb",
-        "drive_id": "1YA1dWuyfYAV37uDfK_deNdlJcWEusv-w",
-        "bytes": 697600,
-        "sha256": "ba9a57e9b64b054207b9940d356626e83b66d29d87d257f8fdd65a6496a3eaed"
+        "drive_id": "1sBc0CrjRzvBeTyhVdOAchVDMza7L1j37",
+        "bytes": 17109848,
+        "sha256": "de512d7ec0fe899167797d52390aca89a0405779930a342febc31e149fb27cf5"
       },
       "runtime": "assets/game/models/mars_workshop_v1.glb"
     },

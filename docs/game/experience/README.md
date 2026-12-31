@@ -16,3 +16,4 @@
 - [ルナの表情とRiveの立ち絵、確認画面](mina-expressions.md)
 - [製品としての操作性レビュー](product-usability.md)
 - [物語・命名・最初の1時間の導入](story-onboarding-notes.md)
+- [左下のルナの操作ガイドと「!」ボタン（ターン制の試作）](turn-coach-tutorial.md)

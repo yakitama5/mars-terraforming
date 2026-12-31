@@ -144,11 +144,15 @@ void main() {
     final doctrine = TurnResolver.doctrineCandidates(controller.state!)
         .firstWhere((id) => id.name != 'compactCore');
     expect(key('turn-doctrine-${doctrine.name}'), findsOneWidget);
-    expect(
-      tester.widget<FilledButton>(key('turn-confirm')).onPressed,
-      isNull,
-      reason: 'ドクトリンを選ぶまで確定できない',
-    );
+    // Until a doctrine is chosen, the dial explains this and ends no turn.
+    expect(key('turn-confirm-attention-badge'), findsOneWidget);
+    await press(tester, 'turn-luna-coach-close');
+    expect(key('turn-luna-coach-bubble'), findsNothing);
+    await press(tester, 'turn-confirm');
+    expect(controller.state!.turn, 25, reason: 'ドクトリンを選ぶまで確定できない');
+    expect(controller.state!.plan, TurnPlan.empty);
+    expect(key('turn-luna-coach-bubble'), findsOneWidget);
+    expect(key('turn-doctrine-${doctrine.name}'), findsOneWidget);
     await press(tester, 'turn-doctrine-${doctrine.name}');
     await press(tester, 'turn-tab-plot');
     await selectPlot(tester, 10);
@@ -226,6 +230,32 @@ void main() {
     expect(controller.state!.turn, 26);
     expect(repository.saves, 1);
     expect(find.text('保存中'), findsNothing);
+  });
+
+  testWidgets('確定の保存中に開いた詳細や設定は、確定後に残らない', (tester) async {
+    for (final (button, panel) in [
+      ('turn-status-expand-toggle', 'turn-status-detail'),
+      ('turn-hud-settings-button', 'turn-settings-popover'),
+    ]) {
+      final state = playRoute(2).copyWith(
+        openingSeen: true,
+        reportAcknowledged: true,
+        plan: recordedRoute[2],
+      );
+      final (controller, repository) = await show(tester, state);
+      final gate = repository.gate = Completer<void>();
+      await press(tester, 'turn-confirm');
+      expect(controller.busy, isTrue);
+      await press(tester, button);
+      expect(key(panel), findsOneWidget);
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(controller.state!.turn, state.turn + 1);
+      expect(key(panel), findsNothing);
+      await press(tester, 'turn-report-acknowledge');
+      expect(key(panel), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
   });
 
   testWidgets('保存に失敗したら前の状態を保ち、再試行で同じ確定をやり直す', (tester) async {
@@ -459,9 +489,12 @@ void main() {
     await press(tester, 'turn-hud-settings-button');
     expect(key('turn-restart'), findsOneWidget);
     await press(tester, 'turn-popout-close');
-    expect(key('turn-popout'), findsNothing);
-    // Every status chip leads to the balances.
+    expect(key('turn-settings-popover'), findsNothing);
+    // Every status chip leads to the details, and those to the balances.
     await press(tester, 'turn-chip-water');
+    expect(key('turn-status-detail'), findsOneWidget);
+    await press(tester, 'turn-status-open-balance');
+    expect(key('turn-status-detail'), findsNothing);
     expect(key('turn-panel-balance'), findsOneWidget);
     await press(tester, 'turn-popout-close');
     // The missing choice is one tap away.
@@ -814,10 +847,13 @@ void main() {
         expect(find.semantics.byLabel(label), findsNothing, reason: label);
       }
       final rail = tester.element(key('turn-edge-rail'));
-      expect(
-        rail.findAncestorWidgetOfExactType<ExcludeFocus>()!.excluding,
-        isTrue,
-      );
+      var excluded = false;
+      rail.visitAncestorElements((element) {
+        final widget = element.widget;
+        excluded = widget is ExcludeFocus && widget.excluding;
+        return !excluded;
+      });
+      expect(excluded, isTrue);
     }
 
     testWidgets('導入・報告・復旧の間は、街へフォーカスも読み上げも届かない', (tester) async {
@@ -950,6 +986,7 @@ void main() {
     expect(key('turn-future-research'), findsNothing);
     await press(tester, 'turn-hud-settings-button');
     await press(tester, 'turn-hud-future-toggle');
+    await press(tester, 'turn-popout-close');
     await press(tester, 'turn-future-research');
     expect(find.text('研究ツリーは、今後の開発で追加予定です'), findsOneWidget);
   });
@@ -1055,7 +1092,10 @@ Future<void> _playThrough(WidgetTester tester, Size size, double scale) async {
   usable(['turn-report-acknowledge']);
   await press(tester, 'turn-report-acknowledge');
 
-  await press(tester, 'turn-tab-balance');
+  await press(tester, 'turn-status-expand-toggle');
+  usable(['turn-status-expand-toggle', 'turn-status-detail-close']);
+  await press(tester, 'turn-status-detail-close');
+  await press(tester, 'turn-hud-settings-button');
   await press(tester, 'turn-restart');
   usable(['turn-restart-cancel', 'turn-restart-confirm']);
   await press(tester, 'turn-restart-cancel');
@@ -1079,5 +1119,11 @@ Future<void> _playThrough(WidgetTester tester, Size size, double scale) async {
   await press(tester, 'turn-report-acknowledge');
   usable(['turn-result-city', 'turn-result-restart']);
   await press(tester, 'turn-result-city');
-  usable(['turn-show-result', 'turn-toggle-map', 'turn-tab-balance']);
+  expect(key('turn-forecast'), findsNothing);
+  usable([
+    'turn-show-result',
+    'turn-toggle-map',
+    'turn-tab-balance',
+    'turn-hud-luna-badge',
+  ]);
 }

@@ -105,13 +105,14 @@ class CityTerrain {
 
   vm.Vector3 legacyBuildingCenter(int index, {bool baseLab = false}) {
     if (baseLab) return surfacePoint(1.05, 5.72, offset: .04);
+    final point = _legacyPosition(index);
+    return surfacePoint(point.x, point.y, offset: .04);
+  }
+
+  vm.Vector2 _legacyPosition(int index) {
     final angle = -.94 + (index % 12) * .171;
     final radius = landRadius - .70 - (index ~/ 12) * .85;
-    return surfacePoint(
-      math.sin(angle) * radius,
-      -math.cos(angle) * radius,
-      offset: .04,
-    );
+    return vm.Vector2(math.sin(angle) * radius, -math.cos(angle) * radius);
   }
 
   List<vm.Vector3> boundary(int index) {
@@ -162,7 +163,80 @@ class CityTerrain {
     _ => .22,
   };
 
+  /// Weights of all plots at a point, and how much of them is [kind]. The share
+  /// fades out beyond the city, so no deposit ends at the edge of a hex.
+  double depositShare(String kind, double x, double z) {
+    var weights = 0.0, matching = 0.0;
+    for (var i = 0; i < centers.length; i++) {
+      final dx = x - centers[i].x, dz = z - centers[i].z;
+      final weight = math.exp(-(dx * dx + dz * dz) * 1.1);
+      weights += weight;
+      if (plots[i].terrain == kind) matching += weight;
+    }
+    return weights > 1e-10
+        ? matching / weights * _smooth(.03, .50, weights)
+        : 0;
+  }
+
+  /// Opacity of the glossy layer over an ice field. Its edge is ragged, and
+  /// continuous, so that frost thins out into dust.
+  double iceCoverage(double x, double z) => earth
+      ? 0
+      : .92 *
+            _smooth(
+              .44,
+              .76,
+              depositShare('ice', x, z) +
+                  .24 * (noise(x * 1.9 + 3, z * 1.9) - .5) +
+                  .08 * (noise(x * 4.7, z * 4.7 + 9) - .5),
+            );
+
+  /// Opacity of the metallic layer over an ore field, strongest on its veins.
+  double mineralCoverage(double x, double z) => earth
+      ? 0
+      : .88 *
+            _smooth(
+              .52,
+              .92,
+              depositShare('mineral', x, z) * (.62 + .50 * _vein(x, z)),
+            );
+
+  /// Winding bands, 1 along the middle of a vein.
+  static double _vein(double x, double z) {
+    final bend = noise(x * 1.7 - 4, z * 1.7 + 6);
+    return _smooth(
+      .62,
+      .96,
+      1 - (2 * noise(x * 1.5 + bend, z * 2.2) - 1).abs(),
+    );
+  }
+
+  /// Level ground for the facilities outside the plots, beyond the Earth's
+  /// river landscape. The pads exist whether or not anything stands on them.
+  late final List<vm.Vector3> _outskirtPads = [
+    if (!earth)
+      for (var index = 0; index < 12; index++) _outskirtPad(index),
+  ];
+
+  vm.Vector3 _outskirtPad(int index) {
+    final point = _legacyPosition(index);
+    return vm.Vector3(point.x, _landHeight(point.x, point.y), point.y);
+  }
+
   double height(double x, double z) {
+    var elevation = _landHeight(x, z);
+    for (final pad in _outskirtPads) {
+      final dx = x - pad.x, dz = z - pad.z;
+      final distance = dx * dx + dz * dz;
+      if (distance >= .52 * .52) continue;
+      final level = 1 - _smooth(.32, .52, math.sqrt(distance));
+      elevation += (pad.y - elevation) * level;
+    }
+    return elevation;
+  }
+
+  double _landHeight(double x, double z) {
+    final mars = !earth && !moon;
     var sum = 0.0;
     var weights = 0.0;
     var closestDistance = double.infinity;
@@ -170,8 +244,8 @@ class CityTerrain {
     var craterRim = 0.0;
     for (var i = 0; i < centers.length; i++) {
       final point = centers[i];
-      final distance =
-          (x - point.x) * (x - point.x) + (z - point.z) * (z - point.z);
+      final dx = x - point.x, dz = z - point.z;
+      final distance = dx * dx + dz * dz;
       final weight = math.exp(-distance * .9);
       if (!earth && plots[i].terrain == 'crater') {
         // Each crater contributes continuously on both sides of a plot edge.
@@ -179,7 +253,7 @@ class CityTerrain {
         // neighboring cell. Max keeps overlapping rims bounded and continuous.
         craterRim = math.max(
           craterRim,
-          .34 * math.exp(-math.pow((math.sqrt(distance) - .80) / .17, 2)),
+          _craterProfile(math.sqrt(distance), math.atan2(dz, dx) + i),
         );
       }
       weights += weight;
@@ -194,22 +268,26 @@ class CityTerrain {
     var elevation = (sum + .18 * .04) / (weights + .04);
     final distance = math.sqrt(closestDistance);
     // Flatten only the building footprint, while slopes connect the plots.
-    final footprint = ((.80 - distance) / .36).clamp(0.0, 1.0);
+    final footprint = 1 - _smooth(.44, .80, distance);
+    final open = 1 - footprint;
+    if (mars) {
+      // Broad uplands break into ledges, as layered sediment does.
+      final ledges = _smooth(.42, .62, elevation);
+      elevation += (_terrace(elevation, .26) - elevation) * ledges * .75;
+    }
     elevation =
-        elevation * (1 - footprint) +
-        _terrainHeight(plots[closest].terrain) * footprint;
+        elevation * open + _terrainHeight(plots[closest].terrain) * footprint;
     elevation +=
-        (1 - footprint) *
+        open *
         (.16 * math.sin(x * .84 + z * .22) +
             .10 * math.cos(z * .9 - x * .30) +
             .04 * math.sin(x * 2.4 + z * 1.2));
-    elevation += craterRim * (1 - footprint);
-    // A northern ridge frames the tiny world without raising facility pads.
-    final ridge =
-        1.55 *
-        math.exp(-math.pow((z + (rows - 1) * .75 + 1.8) / .72, 2)) *
-        (.45 + .55 * math.pow(math.cos(x * .69 + .30), 2));
-    elevation += ridge * (1 - footprint);
+    if (!earth) elevation += open * _regolith(x, z);
+    elevation += craterRim * open;
+    // A northern range frames the tiny world without raising facility pads.
+    // Its flanks sink before the round cut, which would otherwise end in a cliff.
+    final flank = 1 - _smooth(.40, .80, x.abs() / landRadius);
+    elevation += open * flank * (mars ? _mesa(x, z) : _ridge(x, z));
     if (hasCoast) {
       // Match the water mesh's bank exactly. Applying this after the ridge
       // also prevents a raised, blue-colored mountain underneath the sea.
@@ -227,15 +305,80 @@ class CityTerrain {
     }
     final channelDistance = riverDistance(x, z);
     if (!moon && channelDistance < .38) {
-      final bed = earth ? waterLevel - .24 : -.12;
-      final edge = earth ? waterLevel : .07;
-      final channelHeight = channelDistance < 0
-          ? bed + (edge - bed) * _smooth(-.34, 0, channelDistance)
-          : edge + (elevation - edge) * _smooth(0, .38, channelDistance);
+      final double channelHeight;
+      if (earth) {
+        channelHeight = channelDistance < 0
+            ? waterLevel - .24 + .24 * _smooth(-.34, 0, channelDistance)
+            : waterLevel +
+                  (elevation - waterLevel) * _smooth(0, .38, channelDistance);
+      } else {
+        // A dry valley: sand bars on its floor and steep, undercut walls.
+        final bars =
+            .030 * math.sin(x * 2.9 + 1.6 * math.sin(z * 2.3)) +
+            .022 * (noise(x * 3.3, z * 5.1) - .5);
+        channelHeight = channelDistance < 0
+            ? -.17 + bars + .21 * _smooth(-.20, 0, channelDistance)
+            : .04 +
+                  bars +
+                  (elevation - .04 - bars) * _smooth(0, .26, channelDistance);
+      }
       // Protect the complete flat footprint, including small custom test maps.
-      elevation += (channelHeight - elevation) * (1 - footprint);
+      elevation += (channelHeight - elevation) * open;
     }
     return elevation;
+  }
+
+  /// A steep inner wall, a rim of uneven height and a long apron of ejecta.
+  static double _craterProfile(double distance, double angle) {
+    if (distance > 1.9) return 0;
+    final rim =
+        .34 *
+        (1 + .16 * math.sin(angle * 2 + .7) + .09 * math.sin(angle * 5 - 1));
+    if (distance < .82) return rim * _smooth(.50, .82, distance);
+    final apron = distance - .82;
+    return rim *
+        (.62 * math.exp(-math.pow(apron / .16, 2)) +
+            .38 * math.exp(-apron * 4)) *
+        (1 - _smooth(1.45, 1.9, distance));
+  }
+
+  /// Wind ripples over low swells of loose rock.
+  double _regolith(double x, double z) {
+    final swell = .055 * (noise(x * 1.6 + 11, z * 1.6 - 7) - .5);
+    if (moon) return swell + .035 * (noise(x * 3.6, z * 3.6) - .5);
+    return swell +
+        .030 * (noise(x * 3.7 - 5, z * 3.7 + 2) - .5) +
+        .013 * math.sin(x * 5.2 + z * 3.1 + 1.5 * math.sin(z * 1.4 + x * .5));
+  }
+
+  double _ridge(double x, double z) =>
+      1.55 *
+      math.exp(-math.pow((z + (rows - 1) * .75 + 1.8) / .72, 2)) *
+      (.45 + .55 * math.pow(math.cos(x * .69 + .30), 2));
+
+  /// Three steps of a sedimentary table, notched by old gullies.
+  double _mesa(double x, double z) {
+    final inland = -(rows - 1) * .75 - .98 - z;
+    if (inland < -.6) return 0;
+    final rise =
+        _smooth(
+          0,
+          1.55,
+          inland +
+              .20 * math.sin(x * 1.45 + .6) +
+              .36 * (noise(x * 1.25 + 2, z * 1.25) - .5),
+        ) *
+        (.40 + .60 * math.pow(math.cos(x * .50 + .24), 2));
+    return .50 * _smooth(.13, .33, rise) +
+        .48 * _smooth(.42, .62, rise) +
+        .40 * _smooth(.70, .90, rise) +
+        .12 * rise;
+  }
+
+  static double _terrace(double value, double step) {
+    final level = value / step;
+    final base = level.floorToDouble();
+    return (base + _smooth(.18, .82, level - base)) * step;
   }
 
   /// Curved shoreline outside the coastal building pads. The terrain remains
@@ -250,6 +393,24 @@ class CityTerrain {
   static double _smooth(double start, double end, double value) {
     final t = ((value - start) / (end - start)).clamp(0.0, 1.0);
     return t * t * (3 - 2 * t);
+  }
+
+  /// Integer arithmetic stays exactly reproducible in native Dart and JS.
+  static double hash(int x, int y) {
+    var n = (x * 374761393 + y * 668265263 + 9517) & 0x7fffffff;
+    n = ((n ^ (n >> 13)) * 127412) & 0x7fffffff;
+    n ^= n >> 16;
+    return (n & 65535) / 65535;
+  }
+
+  /// Smooth value noise from 0 to 1, with one cell per unit.
+  static double noise(double x, double z) {
+    final ix = x.floor(), iz = z.floor();
+    final tx = x - ix, tz = z - iz;
+    final sx = tx * tx * (3 - 2 * tx), sz = tz * tz * (3 - 2 * tz);
+    final a = hash(ix, iz), b = hash(ix + 1, iz);
+    final c = hash(ix, iz + 1), d = hash(ix + 1, iz + 1);
+    return (a + (b - a) * sx) * (1 - sz) + (c + (d - c) * sx) * sz;
   }
 
   Color colorAt(double x, double z) {
@@ -273,13 +434,14 @@ class CityTerrain {
             }
           : switch (plots[i].terrain) {
               'coast' => const Color(0xffb1a36a),
-              'ice' => const Color(0xffb6cdd2),
+              'ice' =>
+                earth ? const Color(0xffb6cdd2) : const Color(0xffa9c6d2),
               'mineral' =>
-                earth ? const Color(0xff989270) : const Color(0xff75422f),
+                earth ? const Color(0xff989270) : const Color(0xff6b382c),
               'ridge' =>
-                earth ? const Color(0xff84926e) : const Color(0xff9b553b),
-              'crater' => const Color(0xff714131),
-              _ => earth ? const Color(0xff91a55b) : const Color(0xffb05a32),
+                earth ? const Color(0xff84926e) : const Color(0xffa45c40),
+              'crater' => const Color(0xff704538),
+              _ => earth ? const Color(0xff91a55b) : const Color(0xffb1643f),
             };
       weights += weight;
       red += color.r * weight;
@@ -290,7 +452,7 @@ class CityTerrain {
         ? const Color(0xff8d8f96)
         : earth
         ? const Color(0xff829c52)
-        : const Color(0xffac5834);
+        : const Color(0xffaf623e);
     var base = weights > 1e-10
         ? Color.lerp(
             wilderness,
@@ -316,6 +478,7 @@ class CityTerrain {
           : const Color(0xff713925),
       .12 * patch,
     )!;
+    if (!earth) base = _depositColor(base, x, z);
     if (hasCoast) {
       final distance = coastDistance(x, z) + .20;
       final beach = 1 - _smooth(.10, .65, distance);
@@ -337,15 +500,15 @@ class CityTerrain {
     if (!moon) {
       base = Color.lerp(
         base,
-        earth ? const Color(0xffbcb789) : const Color(0xffce9864),
-        bank * .82,
+        earth ? const Color(0xffbcb789) : const Color(0xffc48d63),
+        bank * (earth ? .82 : .40),
       )!;
     }
     if (!moon && river < 0) {
       base = Color.lerp(
         base,
-        earth ? const Color(0xff348d8b) : const Color(0xff875235),
-        _smooth(0, .16, -river),
+        earth ? const Color(0xff348d8b) : const Color(0xff6d4232),
+        _smooth(0, .16, -river) * (earth ? 1 : .80),
       )!;
     }
     final ridge = _smooth(.8, 1.6, height(x, z));
@@ -355,10 +518,58 @@ class CityTerrain {
           ? const Color(0xffb8b9bf)
           : earth
           ? const Color(0xff9b9b83)
-          : const Color(0xffb67853),
-      ridge * .70,
+          : const Color(0xffc08a64),
+      ridge * (earth || moon ? .70 : .55),
     )!;
     return base;
+  }
+
+  /// Bright dust, dark sand, frost and ore veins between the broad fields.
+  /// Each is a continuous function of the position, never of the nearest plot.
+  Color _depositColor(Color base, double x, double z) {
+    final ice = depositShare('ice', x, z);
+    final bare = 1 - .85 * ice;
+    final drift = _smooth(.48, .82, noise(x * .62 + 7, z * .62 - 3));
+    final sand = _smooth(.52, .86, noise(x * 1.05 - 11, z * 1.35 + 5));
+    var color = Color.lerp(
+      base,
+      moon ? const Color(0xffb4b5bb) : const Color(0xffd0986b),
+      drift * bare * (moon ? .26 : .44),
+    )!;
+    color = Color.lerp(
+      color,
+      moon ? const Color(0xff595b63) : const Color(0xff57362c),
+      sand * bare * (moon ? .30 : .38),
+    )!;
+    // Dust settles in the thin frost around an ice field.
+    color = Color.lerp(
+      color,
+      moon ? const Color(0xffc6cbd2) : const Color(0xffd9c4b8),
+      4 * ice * (1 - ice) * .30,
+    )!;
+    final ore = depositShare('mineral', x, z);
+    return Color.lerp(
+      color,
+      moon ? const Color(0xff555962) : const Color(0xff6c6f79),
+      ore * _vein(x, z) * .62,
+    )!;
+  }
+
+  /// Bedding planes show where loose material cannot rest on a slope.
+  Color _slopeColor(Color base, double x, double y, double z, double up) {
+    final steep = _smooth(.12, .40, 1 - up);
+    if (steep == 0) return base;
+    if (earth) {
+      return Color.lerp(base, const Color(0xff857c66), steep * .45)!;
+    }
+    final bed = .5 + .5 * math.sin(y * 24 + 2.4 * noise(x * .8, z * .8));
+    return Color.lerp(
+      base,
+      moon
+          ? Color.lerp(const Color(0xff63656d), const Color(0xffa3a4aa), bed)!
+          : Color.lerp(const Color(0xff74402f), const Color(0xffc68d64), bed)!,
+      steep * (moon ? .45 : .66),
+    )!;
   }
 
   // FlutterScene's PBR shader multiplies vertex RGB directly into linear
@@ -378,27 +589,35 @@ class CityTerrain {
     ).normalized();
   }
 
-  /// Polar rings end exactly at the round cut, with no rectangular apron.
-  fs.MeshGeometry mesh() {
-    final positions = <double>[];
-    final normals = <double>[];
-    final colors = <double>[];
-    final uvs = <double>[];
+  static const meshSegments = 240;
+  static const meshRingSpacing = .13;
+
+  /// Polar rings end exactly at the round cut, with no rectangular apron. The
+  /// deposits reuse these vertices, so they can never cut through the land.
+  late final fs.MeshData surfaceData = _surfaceData();
+
+  fs.MeshData _surfaceData() {
+    const segments = meshSegments;
+    final rings = (landRadius / meshRingSpacing).ceil();
+    final count = 1 + rings * segments;
+    final positions = Float32List(count * 3), normals = Float32List(count * 3);
+    final colors = Float32List(count * 4), uvs = Float32List(count * 2);
     final indices = <int>[];
-    const segments = 192;
-    final rings = (landRadius / .20).ceil();
+    var next = 0;
     void vertex(double x, double z) {
+      final y = height(x, z);
       final normal = normalAt(x, z);
-      final color = colorAt(x, z);
-      positions.addAll([x, height(x, z), z]);
-      normals.addAll([normal.x, normal.y, normal.z]);
-      uvs.addAll([x / 4, z / 4]);
-      colors.addAll([
+      final color = _slopeColor(colorAt(x, z), x, y, z, normal.y);
+      positions.setAll(next * 3, [x, y, z]);
+      normals.setAll(next * 3, [normal.x, normal.y, normal.z]);
+      uvs.setAll(next * 2, [x / 3.2, z / 3.2]);
+      colors.setAll(next * 4, [
         linearChannel(color.r),
         linearChannel(color.g),
         linearChannel(color.b),
         1,
       ]);
+      next++;
     }
 
     vertex(0, 0);
@@ -410,8 +629,7 @@ class CityTerrain {
       }
     }
     for (var i = 0; i < segments; i++) {
-      final next = (i + 1) % segments;
-      indices.addAll([0, 1 + next, 1 + i]);
+      indices.addAll([0, 1 + (i + 1) % segments, 1 + i]);
     }
     for (var ring = 1; ring < rings; ring++) {
       final inner = 1 + (ring - 1) * segments;
@@ -428,88 +646,199 @@ class CityTerrain {
         ]);
       }
     }
-    return fs.MeshGeometry.fromArrays(
-      positions: Float32List.fromList(positions),
-      normals: Float32List.fromList(normals),
-      texCoords: Float32List.fromList(uvs),
-      colors: Float32List.fromList(colors),
-      indices: indices,
-      retainCpuData: false,
+    return fs.MeshData(
+      positions: positions,
+      vertexCount: count,
+      normals: normals,
+      texCoords: uvs,
+      colors: colors,
+      indices: Uint32List.fromList(indices),
     );
   }
 
-  /// Visible soil strata make the land read as a thick terrarium slice.
-  /// Adjacent bands duplicate vertices to retain their distinct soil colors.
-  fs.MeshGeometry sideMesh() {
-    final positions = <double>[];
-    final normals = <double>[];
-    final colors = <double>[];
-    final uvs = <double>[];
-    final indices = <int>[];
-    const segments = 192;
-    final palette = moon
-        ? const [
-            Color(0xff7d7e84),
-            Color(0xff95969b),
-            Color(0xff666872),
-            Color(0xff41454f),
-          ]
-        : earth
-        ? const [
-            Color(0xff515a35),
-            Color(0xff8d7050),
-            Color(0xffbd9a6b),
-            Color(0xff62503d),
-          ]
-        : const [
-            Color(0xff894a31),
-            Color(0xffbe8051),
-            Color(0xff754433),
-            Color(0xff4d3530),
-          ];
-    double level(double top, int band) => switch (band) {
-      0 => top,
-      1 => top - .14,
-      2 => baseY + .58,
-      3 => baseY + .18,
-      _ => baseY,
-    };
-    for (var band = 0; band < 4; band++) {
-      final color = palette[band];
-      for (var i = 0; i <= segments; i++) {
-        final angle = i / segments * math.pi * 2;
-        final x = math.cos(angle) * landRadius;
-        final z = math.sin(angle) * landRadius;
-        final top = height(x, z);
-        for (var edge = 0; edge < 2; edge++) {
-          final y = level(top, band + edge);
-          final taper = 1 - .02 * ((top - y) / (top - baseY));
-          positions.addAll([x * taper, y, z * taper]);
-          normals.addAll([math.cos(angle), 0, math.sin(angle)]);
-          uvs.addAll([angle * landRadius / 2, y]);
-          final variation = .94 + .06 * math.sin(angle * 17 + band);
-          colors.addAll([
-            linearChannel(color.r) * variation,
-            linearChannel(color.g) * variation,
-            linearChannel(color.b) * variation,
-            1,
-          ]);
-        }
-        if (i < segments) {
-          final a = (band * (segments + 1) + i) * 2;
-          indices.addAll([a, a + 2, a + 3, a, a + 3, a + 1]);
-        }
-      }
+  fs.MeshGeometry mesh() =>
+      fs.MeshGeometry.fromMeshData(surfaceData, retainCpuData: false);
+
+  /// Ice and ore meet at plot borders, so each lies at its own height.
+  static const overlayOffset = .007;
+  static const mineralOverlayOffset = .008;
+
+  /// The part of the land that a deposit covers, raised by a hair and faded by
+  /// vertex alpha. Null when nothing is covered.
+  fs.MeshData? overlayData(
+    double Function(double x, double z) coverage, {
+    double textureSize = 1.6,
+    double offset = overlayOffset,
+  }) {
+    final land = surfaceData;
+    final p = land.positions, n = land.normals!, triangles = land.indices!;
+    final alpha = Float32List(land.vertexCount);
+    for (var i = 0; i < land.vertexCount; i++) {
+      alpha[i] = coverage(p[i * 3], p[i * 3 + 2]);
     }
-    return fs.MeshGeometry.fromArrays(
+    final remap = <int, int>{};
+    final positions = <double>[], normals = <double>[];
+    final colors = <double>[], uvs = <double>[];
+    final indices = <int>[];
+    int vertex(int i) => remap.putIfAbsent(i, () {
+      final x = p[i * 3], z = p[i * 3 + 2];
+      positions.addAll([x, p[i * 3 + 1] + offset, z]);
+      normals.addAll([n[i * 3], n[i * 3 + 1], n[i * 3 + 2]]);
+      uvs.addAll([x / textureSize, z / textureSize]);
+      colors.addAll([1, 1, 1, alpha[i]]);
+      return remap.length;
+    });
+    for (var i = 0; i < triangles.length; i += 3) {
+      final a = triangles[i], b = triangles[i + 1], c = triangles[i + 2];
+      if (math.max(alpha[a], math.max(alpha[b], alpha[c])) < .004) continue;
+      indices.addAll([vertex(a), vertex(b), vertex(c)]);
+    }
+    if (indices.isEmpty) return null;
+    return fs.MeshData(
       positions: Float32List.fromList(positions),
+      vertexCount: positions.length ~/ 3,
       normals: Float32List.fromList(normals),
       texCoords: Float32List.fromList(uvs),
       colors: Float32List.fromList(colors),
-      indices: indices,
-      retainCpuData: false,
+      indices: Uint32List.fromList(indices),
     );
   }
+
+  static const strataCount = 6;
+  static const _strataRows = 4;
+
+  /// From the loose top soil down to the bedrock. Hard beds stand out of the
+  /// cut, soft ones are eroded back between them.
+  List<(Color, double)> get _strata => moon
+      ? const [
+          (Color(0xff83858c), .20),
+          (Color(0xff9c9da3), .85),
+          (Color(0xff6c6e77), .15),
+          (Color(0xff888a92), .90),
+          (Color(0xff6b6e78), .30),
+          (Color(0xff595c66), .70),
+        ]
+      : earth
+      ? const [
+          (Color(0xff4f5733), .20),
+          (Color(0xff7d6044), .10),
+          (Color(0xffb8956a), .85),
+          (Color(0xff8b6d4e), .25),
+          (Color(0xffa38c6d), .95),
+          (Color(0xff75614e), .50),
+        ]
+      : const [
+          (Color(0xff9a5638), .20),
+          (Color(0xffc98d60), .90),
+          (Color(0xff81462f), .10),
+          (Color(0xffb0714b), .85),
+          (Color(0xff7d4937), .20),
+          (Color(0xff694539), .75),
+        ];
+
+  /// Undulating rock strata make the land read as a thick terrarium slice.
+  /// Adjacent beds duplicate vertices to retain their distinct soil colors, yet
+  /// share the normals of one continuous wall.
+  late final fs.MeshData sideData = _sideData();
+
+  fs.MeshData _sideData() {
+    const segments = meshSegments;
+    const rows = strataCount * _strataRows;
+    final strata = _strata;
+    // Shares of the wall above each bed, before the beds undulate.
+    const depths = [0.0, .09, .27, .40, .62, .77, 1.0];
+    final wall = <List<vm.Vector3>>[];
+    for (var i = 0; i < segments; i++) {
+      final angle = i / segments * math.pi * 2;
+      final cx = math.cos(angle), cz = math.sin(angle);
+      final top = height(cx * landRadius, cz * landRadius);
+      double boundary(int k) {
+        if (k == 0) return top;
+        if (k == strataCount) return baseY;
+        final wave =
+            .022 * math.sin(angle * 3 + k * 1.9) +
+            .014 * math.sin(angle * 7 - k * 2.3) +
+            .020 * (noise(cx * 4 + k * 7, cz * 4) - .5);
+        return top + (baseY - top) * (depths[k] + wave);
+      }
+
+      wall.add([
+        for (var row = 0; row <= rows; row++)
+          () {
+            final bed = math.min(row ~/ _strataRows, strataCount - 1);
+            final t = (row - bed * _strataRows) / _strataRows;
+            final y = boundary(bed) + (boundary(bed + 1) - boundary(bed)) * t;
+            final depth = (top - y) / (top - baseY);
+            // Broken blocks, only inward: the outline stays the round cut.
+            final blocks =
+                .075 * noise(cx * 9 + 20, cz * 9 + y * 3) +
+                .045 * noise(cx * 21, cz * 21 + y * 7);
+            final erosion =
+                .085 * (1 - strata[bed].$2) * math.sin(math.pi * t).abs();
+            final inset =
+                .02 * landRadius * depth +
+                (blocks + erosion) * _smooth(0, .07, depth);
+            return vm.Vector3(
+              cx * (landRadius - inset),
+              y,
+              cz * (landRadius - inset),
+            );
+          }(),
+      ]);
+    }
+    vm.Vector3 normal(int i, int row) {
+      final along =
+          wall[(i + 1) % segments][row] - wall[(i - 1) % segments][row];
+      final down =
+          wall[i % segments][math.min(row + 1, rows)] -
+          wall[i % segments][math.max(row - 1, 0)];
+      return along.cross(down).normalized();
+    }
+
+    final positions = <double>[], normals = <double>[];
+    final colors = <double>[], uvs = <double>[];
+    final indices = <int>[];
+    // A whole number of tiles keeps the texture closed around the wall.
+    final tiles = (landRadius * math.pi * 2 / 2.4).round();
+    for (var bed = 0; bed < strataCount; bed++) {
+      final color = strata[bed].$1;
+      final first = positions.length ~/ 3;
+      for (var i = 0; i <= segments; i++) {
+        for (var step = 0; step <= _strataRows; step++) {
+          final row = bed * _strataRows + step;
+          final point = wall[i % segments][row];
+          final n = normal(i, row);
+          positions.addAll([point.x, point.y, point.z]);
+          normals.addAll([n.x, n.y, n.z]);
+          uvs.addAll([i / segments * tiles, point.y / 1.2]);
+          final shade =
+              .84 +
+              .26 * noise(point.x * 2.6 + bed * 5, point.z * 2.6 + point.y * 6);
+          colors.addAll([
+            linearChannel(color.r) * shade,
+            linearChannel(color.g) * shade,
+            linearChannel(color.b) * shade,
+            1,
+          ]);
+          if (i == segments || step == _strataRows) continue;
+          final a = first + i * (_strataRows + 1) + step;
+          final b = a + _strataRows + 1;
+          indices.addAll([a, b, b + 1, a, b + 1, a + 1]);
+        }
+      }
+    }
+    return fs.MeshData(
+      positions: Float32List.fromList(positions),
+      vertexCount: positions.length ~/ 3,
+      normals: Float32List.fromList(normals),
+      texCoords: Float32List.fromList(uvs),
+      colors: Float32List.fromList(colors),
+      indices: Uint32List.fromList(indices),
+    );
+  }
+
+  fs.MeshGeometry sideMesh() =>
+      fs.MeshGeometry.fromMeshData(sideData, retainCpuData: false);
 }
 
 /// Camera and polygon projection have no GPU dependency and can be tested with
@@ -538,11 +867,17 @@ class CityMapProjection {
   final CityTerrain terrain;
   final double azimuth, elevation, zoom, panX, panZ;
 
+  /// A parallel projection looks the same from any distance. Shadows do not:
+  /// their range starts at the camera, so it stands as close as the panned land
+  /// allows. See [shadowDistance].
+  static const cameraDistance = 12.0;
+  static const shadowDistance = 22.0;
+
   fs.OrthographicCamera get camera => fs.OrthographicCamera(
     position: vm.Vector3(
-      panX + math.sin(azimuth) * math.cos(elevation) * 24,
-      math.sin(elevation) * 24,
-      panZ + math.cos(azimuth) * math.cos(elevation) * 24,
+      panX + math.sin(azimuth) * math.cos(elevation) * cameraDistance,
+      math.sin(elevation) * cameraDistance,
+      panZ + math.cos(azimuth) * math.cos(elevation) * cameraDistance,
     ),
     target: vm.Vector3(panX, .2, panZ),
     projection: fs.OrthographicProjection(

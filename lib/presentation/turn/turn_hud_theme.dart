@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
+import 'dart:ui' show ImageFilter, SemanticsHitTestBehavior;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -80,7 +80,6 @@ class TurnHudMetrics {
     required this.chipVisualHeight,
     required this.chipHitHeight,
     required this.chipFont,
-    required this.chipSubFont,
     required this.lunaVisual,
     required this.lunaHit,
     required this.railWidth,
@@ -91,8 +90,6 @@ class TurnHudMetrics {
     required this.railPadding,
     required this.railLabels,
     required this.dialSize,
-    required this.dialGap,
-    required this.dialDockWidth,
     required this.bottomDockHeight,
     required this.popoutPreferredWidth,
     required this.popoutMinWidth,
@@ -100,14 +97,16 @@ class TurnHudMetrics {
     required this.radialNodeVisual,
     required this.radialNodeHit,
     required this.edgeMargin,
+    required this.topRightControlsWidth,
+    required this.forecastSize,
+    required this.endedDockWidth,
   });
 
   static const compact = TurnHudMetrics._(
     topBarHeight: 44,
-    chipVisualHeight: 32,
+    chipVisualHeight: 28,
     chipHitHeight: 44,
-    chipFont: 11,
-    chipSubFont: 9.5,
+    chipFont: 11.5,
     lunaVisual: 36,
     lunaHit: 44,
     railWidth: 46,
@@ -118,22 +117,22 @@ class TurnHudMetrics {
     railPadding: 4,
     railLabels: false,
     dialSize: 52,
-    dialGap: 6,
-    dialDockWidth: 148,
-    bottomDockHeight: 56,
+    bottomDockHeight: 52,
     popoutPreferredWidth: 272,
     popoutMinWidth: 240,
     radialRadius: 64,
     radialNodeVisual: 42,
     radialNodeHit: 44,
     edgeMargin: 6,
+    topRightControlsWidth: 96,
+    forecastSize: Size(76, 44),
+    endedDockWidth: 96,
   );
   static const standard = TurnHudMetrics._(
-    topBarHeight: 48,
-    chipVisualHeight: 36,
+    topBarHeight: 44,
+    chipVisualHeight: 32,
     chipHitHeight: 44,
     chipFont: 12.5,
-    chipSubFont: 10,
     lunaVisual: 40,
     lunaHit: 44,
     railWidth: 54,
@@ -144,22 +143,22 @@ class TurnHudMetrics {
     railPadding: 5,
     railLabels: false,
     dialSize: 60,
-    dialGap: 8,
-    dialDockWidth: 164,
-    bottomDockHeight: 64,
+    bottomDockHeight: 60,
     popoutPreferredWidth: 320,
     popoutMinWidth: 264,
     radialRadius: 72,
     radialNodeVisual: 44,
     radialNodeHit: 46,
     edgeMargin: 8,
+    topRightControlsWidth: 100,
+    forecastSize: Size(84, 44),
+    endedDockWidth: 104,
   );
   static const large = TurnHudMetrics._(
-    topBarHeight: 52,
-    chipVisualHeight: 42,
+    topBarHeight: 48,
+    chipVisualHeight: 36,
     chipHitHeight: 48,
     chipFont: 14,
-    chipSubFont: 11,
     lunaVisual: 46,
     lunaHit: 48,
     railWidth: 64,
@@ -170,15 +169,16 @@ class TurnHudMetrics {
     railPadding: 6,
     railLabels: true,
     dialSize: 68,
-    dialGap: 8,
-    dialDockWidth: 180,
-    bottomDockHeight: 72,
+    bottomDockHeight: 68,
     popoutPreferredWidth: 364,
     popoutMinWidth: 280,
     radialRadius: 78,
     radialNodeVisual: 48,
     radialNodeHit: 50,
     edgeMargin: 8,
+    topRightControlsWidth: 108,
+    forecastSize: Size(94, 48),
+    endedDockWidth: 112,
   );
 
   static TurnHudMetrics of(TurnHudSize size) => switch (size) {
@@ -188,13 +188,15 @@ class TurnHudMetrics {
   };
 
   final double topBarHeight, chipVisualHeight, chipHitHeight;
-  final double chipFont, chipSubFont, lunaVisual, lunaHit;
+  final double chipFont, lunaVisual, lunaHit;
   final double railWidth, railIcon, railGap, railPadding;
   final Size railVisual, railHit;
 
   /// Whether rail icons carry a short label.
   final bool railLabels;
-  final double dialSize, dialGap, dialDockWidth, bottomDockHeight;
+  final double dialSize, bottomDockHeight, topRightControlsWidth;
+  final double endedDockWidth;
+  final Size forecastSize;
   final double popoutPreferredWidth, popoutMinWidth;
   final double radialRadius, radialNodeVisual, radialNodeHit, edgeMargin;
 
@@ -207,7 +209,8 @@ class TurnHudMetrics {
 }
 
 /// The one place that decides where resident HUD parts go. Parts that can be
-/// open together never overlap; the right side is a mirror of the left.
+/// open together never overlap. The right side mirrors the left, except for
+/// the status bar and the settings, which keep the upper corners.
 class TurnHudLayout {
   factory TurnHudLayout({
     required Size viewport,
@@ -217,23 +220,33 @@ class TurnHudLayout {
     required TurnHudSide side,
     bool popoutOpen = false,
     bool futureSlots = false,
+    bool isEnded = false,
   }) {
     final m = TurnHudMetrics.of(size);
     final safe = padding.deflateRect(Offset.zero & viewport);
     final railLeft = side == TurnHudSide.left;
     final edge = m.edgeMargin;
+    final topY = safe.top + edge;
     final topHeight = math
         .max(
           m.topBarHeight,
-          14 +
-              textScaler.scale(m.chipSubFont) * 1.2 +
+          // One line of a chip, inside a surface slimmer than its targets.
+          m.topBarHeight -
+              m.chipVisualHeight +
+              6 +
               textScaler.scale(m.chipFont) * 1.3,
         )
         .ceilToDouble();
+    final topRightControls = Rect.fromLTWH(
+      safe.right - edge - m.topRightControlsWidth,
+      topY,
+      m.topRightControlsWidth,
+      topHeight,
+    );
     final topBar = Rect.fromLTWH(
       safe.left + edge,
-      safe.top,
-      math.max(0, safe.width - 2 * edge),
+      topY,
+      math.max(0, topRightControls.left - 8 - safe.left - edge),
       topHeight,
     );
     final top = topBar.bottom + 6;
@@ -250,25 +263,51 @@ class TurnHudLayout {
     Rect opposite(double width, double from, double to) =>
         atRail(safe.width - edge - width, width, from, to);
 
-    final dock = opposite(m.dialDockWidth, bottom - m.bottomDockHeight, bottom);
+    final dockSize = isEnded
+        ? Size(m.endedDockWidth, math.max(hudMinTouch, m.bottomDockHeight * .8))
+        : Size.square(m.dialSize);
+    final dock = opposite(dockSize.width, bottom - dockSize.height, bottom);
+    final lunaSlot = atRail(edge, m.lunaHit, bottom - m.lunaHit, bottom);
+    final forecastWidth = math
+        .max(m.forecastSize.width, 42 + 2 * textScaler.scale(14))
+        .ceilToDouble();
+    final forecast = opposite(
+      forecastWidth,
+      top,
+      top + math.max(m.forecastSize.height, textScaler.scale(14) * 1.5),
+    );
+    // Once the prototype has ended there is nothing left to forecast.
+    final oppositeWidth = math.max(
+      dockSize.width,
+      isEnded ? 0.0 : forecastWidth,
+    );
+    final oppositeTop = isEnded ? top : forecast.bottom + 6;
+
     // Beside the rail, a popout needs its least width and must leave out the
-    // confirm dock. Otherwise it becomes a sheet above the dock.
+    // column with the forecast and the dial. Otherwise it becomes a sheet
+    // between them.
     final inset = edge + m.railWidth + 8;
-    final reserved = m.dialDockWidth + (safe.width < 700 ? edge + 8 : 24);
+    final reserved = oppositeWidth + (safe.width < 700 ? edge + 8 : 24);
     final sheet = safe.width < inset + reserved + m.popoutMinWidth;
     final railContent =
         m.railHeight(hudNavSlots(includeFuture: futureSlots).length) +
         (futureSlots ? 9 : 0);
-    var railBottom = sheet ? dock.top - 8 : bottom;
-    var popout = Rect.zero;
+    var railBottom = lunaSlot.top - 8;
+    final Rect popout;
     if (sheet) {
-      final sheetBottom = dock.top - 8;
+      final sheetBottom = math.min(dock.top, lunaSlot.top) - 8;
       final sheetTop = math.min(
+        sheetBottom,
         math.max(
-          sheetBottom - (viewport.height * .48).floorToDouble(),
-          top + m.railHeight(hudNavSlots(includeFuture: false).length) + 8,
+          oppositeTop + 2,
+          math.min(
+            math.max(
+              sheetBottom - (viewport.height * .48).floorToDouble(),
+              top + m.railHeight(hudNavSlots(includeFuture: false).length) + 8,
+            ),
+            sheetBottom - 160,
+          ),
         ),
-        sheetBottom - 160,
       );
       popout = Rect.fromLTRB(
         safe.left + 8,
@@ -276,11 +315,18 @@ class TurnHudLayout {
         safe.right - 8,
         sheetBottom,
       );
-      if (popoutOpen) railBottom = sheetTop - 8;
+      if (popoutOpen) railBottom = math.min(railBottom, sheetTop - 8);
     } else {
       popout = atRail(
         inset,
-        math.min(m.popoutPreferredWidth, safe.width - inset - reserved),
+        // Gives way down to its least width, so that the map stays usable.
+        math.min(
+          m.popoutPreferredWidth,
+          math.max(
+            m.popoutMinWidth,
+            safe.width - inset - reserved - 2 * hudMinTouch,
+          ),
+        ),
         top,
         bottom,
       );
@@ -291,20 +337,27 @@ class TurnHudLayout {
       top,
       math.min(top + railContent, railBottom),
     );
-    // The free band between the rail (or popout) and the opposite edge.
-    final beside = popoutOpen && !sheet ? popout : rail;
-    final free = Rect.fromLTRB(
-      railLeft ? beside.right + 8 : safe.left + edge,
-      top,
-      railLeft ? safe.right - edge : beside.left - 8,
-      popoutOpen && sheet ? popout.top - 8 : dock.top - 8,
+    // Two lines of the plan may need more than the dock itself.
+    final bottomReserve = math
+        .max(m.bottomDockHeight, 10 + 2 * textScaler.scale(13) * 1.25)
+        .ceilToDouble();
+    // What stays between the rail (or popout) and the opposite column.
+    final beside = popoutOpen && !sheet ? inset + popout.width + 8 : inset;
+    final freeWidth = math.max(
+      0.0,
+      safe.width - beside - edge - oppositeWidth - 8,
     );
-    final pillFrom = sheet ? safe.left + edge : free.left;
-    final pillTo = sheet ? safe.right - edge : free.right;
-    final pill = Rect.fromLTRB(
-      railLeft ? pillFrom : dock.right + 8,
+    final free = atRail(
+      beside,
+      freeWidth,
+      top,
+      popoutOpen && sheet ? popout.top - 8 : bottom - bottomReserve - 8,
+    );
+    // The rail is at least as wide as Luna, so this keeps clear of both.
+    final pill = atRail(
+      beside,
+      math.max(0, safe.width - beside - edge - dockSize.width - 8),
       dock.top,
-      railLeft ? dock.left - 8 : pillTo,
       dock.bottom,
     );
     final camera = opposite(
@@ -312,24 +365,45 @@ class TurnHudLayout {
       dock.top - 6 - 3 * hudMinTouch,
       dock.top - 6,
     );
+    final panelHeight = math.max(0.0, bottom - top);
+    final panelWidth = math.max(0.0, safe.width - 2 * edge);
+    final settingsWidth = math.min(panelWidth, 300.0);
+    // Upright screens have no width to spare beside the forecast, but plenty
+    // of height below it.
+    final upright = safe.width < safe.height;
     return TurnHudLayout._(
       metrics: m,
       viewport: viewport,
       side: side,
+      safeRect: safe,
       topBar: topBar,
+      topRightControls: topRightControls,
       rail: rail,
       dock: dock,
+      lunaSlot: lunaSlot,
+      forecast: forecast,
       popout: popout,
       isSheet: sheet,
       pill: pill,
-      planInPopout: popoutOpen && (sheet || pill.width < 240),
+      planInPopout: popoutOpen && (sheet || pill.width < 220),
       camera: camera,
-      showsCamera: !(popoutOpen && sheet) && camera.top >= topBar.bottom,
+      showsCamera: !(popoutOpen && sheet) && camera.top >= oppositeTop,
+      statusDetail: Rect.fromLTWH(
+        safe.left + edge,
+        top,
+        math.min(panelWidth, 440),
+        panelHeight,
+      ),
+      settingsPopover: Rect.fromLTWH(
+        safe.right - edge - settingsWidth,
+        top,
+        settingsWidth,
+        panelHeight,
+      ),
       free: free,
-      // Two lines of the plan may need more than the dock itself.
-      bottomReserve: math
-          .max(m.bottomDockHeight, 10 + 2 * textScaler.scale(13) * 1.25)
-          .ceilToDouble(),
+      bottomReserve: bottomReserve,
+      radialTopInset: (upright ? oppositeTop : top) + 2 - safe.top,
+      radialOppositeInset: upright ? edge + 8 : edge + oppositeWidth + 8,
     );
   }
 
@@ -337,23 +411,69 @@ class TurnHudLayout {
     required this.metrics,
     required this.viewport,
     required this.side,
+    required this.safeRect,
     required this.topBar,
+    required this.topRightControls,
     required this.rail,
     required this.dock,
+    required this.lunaSlot,
+    required this.forecast,
     required this.popout,
     required this.isSheet,
     required this.pill,
     required this.planInPopout,
     required this.camera,
     required this.showsCamera,
+    required this.statusDetail,
+    required this.settingsPopover,
     required this.free,
     required this.bottomReserve,
+    required this.radialTopInset,
+    required this.radialOppositeInset,
   });
+
+  /// The most of a system gesture area that controls keep clear of. A swipe
+  /// starts at the very edge, so more would only waste the screen.
+  static const gestureEdgeFloor = 12.0;
+
+  /// What system bars, camera holes and gesture edges take from the screen.
+  ///
+  /// `padding` normally equals `viewPadding`, also for a cutout in immersive
+  /// mode, but shrinks where something like the keyboard covers that edge.
+  /// The larger of both keeps controls in place through such changes and
+  /// while system bars come and go. Gesture areas count up to
+  /// [gestureEdgeFloor], except at the top. The layout then adds
+  /// [TurnHudMetrics.edgeMargin] on all four sides, which is what keeps the
+  /// top clear of rounded corners when no inset is reported there.
+  static EdgeInsets resolveSafePadding(MediaQueryData data) {
+    final p = data.padding, vp = data.viewPadding;
+    final gi = data.systemGestureInsets;
+    double side(double padding, double view, double gesture) =>
+        math.max(padding, math.max(view, math.min(gesture, gestureEdgeFloor)));
+    return EdgeInsets.fromLTRB(
+      side(p.left, vp.left, gi.left),
+      math.max(p.top, vp.top),
+      side(p.right, vp.right, gi.right),
+      side(p.bottom, vp.bottom, gi.bottom),
+    );
+  }
 
   final TurnHudMetrics metrics;
   final Size viewport;
   final TurnHudSide side;
-  final Rect topBar, rail, dock, camera;
+
+  /// The screen without the padding; every other part stays inside.
+  final Rect safeRect;
+  final Rect topBar, topRightControls, rail, camera;
+
+  /// The confirm dial alone, or the wider button to the result.
+  final Rect dock;
+
+  /// Luna's corner below the rail. Her bubble opens in [free] beside her.
+  final Rect lunaSlot;
+
+  /// Unused once the prototype has ended.
+  final Rect forecast;
 
   /// The largest area a popout may take. On narrow screens it is a sheet.
   final Rect popout;
@@ -363,9 +483,16 @@ class TurnHudLayout {
   final Rect pill;
   final bool planInPopout, showsCamera;
 
+  /// The largest areas of the two panels that open above the other parts.
+  final Rect statusDetail, settingsPopover;
+
   /// The part of the city no HUD part covers.
   final Rect free;
   final double bottomReserve;
+
+  /// Where the tile menu starts, from the top of [safeRect] and from the side
+  /// opposite the rail.
+  final double radialTopInset, radialOppositeInset;
 
   EdgeInsets get freeInsets => EdgeInsets.fromLTRB(
     math.max(0, free.left),
@@ -502,8 +629,39 @@ class HudTouchTarget extends StatelessWidget {
       label: semanticLabel,
       // The ink below is excluded, so its action has to be repeated here.
       onTap: onTap,
-      excludeSemantics: true,
-      child: body,
+      child: HudSilentSemantics(child: body),
+    );
+  }
+}
+
+/// Leaves [child] out of the semantics of the button around it, and on the
+/// web keeps that button's label out of the page's layout.
+///
+/// Flutter Web writes the label of a button without child nodes as DOM text.
+/// Such text wraps inside a 44-pixel button, runs out below it and takes the
+/// clicks meant for whatever is there. No clip helps: the engine never passes
+/// one on to the DOM. A button with a child node gets an `aria-label`
+/// instead, which has no size, so the web adds a node that says nothing and
+/// lets clicks through to the button.
+class HudSilentSemantics extends StatelessWidget {
+  const HudSilentSemantics({
+    super.key,
+    required this.child,
+    this.childNode = kIsWeb,
+  });
+  final Widget child;
+
+  /// Whether to add the node. Other platforms have no use for it.
+  final bool childNode;
+
+  @override
+  Widget build(BuildContext context) {
+    final silent = ExcludeSemantics(child: child);
+    if (!childNode) return silent;
+    return Semantics(
+      container: true,
+      hitTestBehavior: SemanticsHitTestBehavior.transparent,
+      child: silent,
     );
   }
 }
@@ -535,6 +693,110 @@ class HudEntrance extends StatelessWidget {
       ),
     ),
     child: child,
+  );
+}
+
+/// The frame of every open panel: a title, a way to close it and content that
+/// scrolls, so that small screens and large text never overflow.
+class HudPanelFrame extends StatefulWidget {
+  const HudPanelFrame({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.closeLabel,
+    required this.closeKey,
+    required this.onClose,
+    required this.scrollKey,
+    required this.children,
+    this.footer,
+    this.blurred = true,
+  });
+  final IconData icon;
+  final String title, closeLabel;
+  final Key closeKey, scrollKey;
+  final VoidCallback onClose;
+  final List<Widget> children;
+
+  /// Stays visible below the scrolling content.
+  final Widget? footer;
+
+  /// Off while a dialog covers the panel: only the front surface may blur.
+  final bool blurred;
+
+  @override
+  State<HudPanelFrame> createState() => _HudPanelFrameState();
+}
+
+class _HudPanelFrameState extends State<HudPanelFrame> {
+  /// Keeps the scroll position when the blur around the content changes.
+  final _content = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) => HudGlassSurface(
+    panel: true,
+    blurred: widget.blurred,
+    child: Material(
+      key: _content,
+      type: MaterialType.transparency,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: hudMinTouch,
+            child: Row(
+              children: [
+                const SizedBox(width: 12),
+                Icon(widget.icon, size: 18, color: hudAmberBright),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        widget.title,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: hudTitanium,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                HudTouchTarget(
+                  key: widget.closeKey,
+                  onTap: widget.onClose,
+                  semanticLabel: widget.closeLabel,
+                  child: const Icon(
+                    Icons.close,
+                    size: 20,
+                    color: hudTitaniumSub,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, color: hudGlassBorder),
+          Flexible(
+            child: SingleChildScrollView(
+              key: widget.scrollKey,
+              padding: const EdgeInsets.all(10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: widget.children,
+              ),
+            ),
+          ),
+          if (widget.footer case final footer?) ...[
+            const Divider(height: 1, color: hudGlassBorder),
+            footer,
+          ],
+        ],
+      ),
+    ),
   );
 }
 
