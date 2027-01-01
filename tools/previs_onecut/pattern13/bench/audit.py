@@ -260,6 +260,10 @@ def run(args):
     wiping=build_rubbing(cloth,draft)
     rig.cuffs.fit(skin,wiping)
     bpy.context.view_layer.update()
+    from bench.saddle import install
+    from bench.aperture import inspect as inspect_opening
+    install(Survey,TUBE_MOUTH,TUBE_AXIS)
+    cell=inspect_opening(bpy.data.objects["Objective • trial cell"])
     disc_points=points(vertices(glass),glass.matrix_local)
     portrait=[v.index for v in rig.actor.body.data.vertices
               if any(rig.actor.body.vertex_groups[w.group].name.endswith("Head") and
@@ -269,13 +273,17 @@ def run(args):
     right_tree=BVHTree.FromObject(wiping,bpy.context.evaluated_depsgraph_get())
     # 炎の前を通るG1711〜1743の手は同じ形状。中指が動き始める前の表面を使う。
     hand_tree=BVHTree.FromObject(skin,bpy.context.evaluated_depsgraph_get())
-    for g in frames(args.picks,1711,2010):
+    # 袖は前コマの向きから連続回転させる。採寸範囲にかかわらず撮影と同じ助走を使う。
+    picks=set(frames(args.picks,1711,2010))
+    for g in range(1709,max(picks)+1):
+        rig.pose(g)
+        animate_pads(cloth,g)
+        if g not in picks:
+            continue
         disc=transform(*holding(g))
         flex=transform(*knuckles(g))
         glove=disc@flex
         linen=transform(*polishing(g))
-        rig.pose(g)
-        animate_pads(cloth,g)
         sc.frame_set(g)
         bpy.context.view_layer.update()
         state=rig.actor.stats
@@ -316,7 +324,7 @@ def run(args):
         palm=glove.to_3x3()@Vector((.058,.029,-.043))
         bend=round(float(np.degrees(forearm.angle(palm))),3)
         hems=dict(L=hem(skin,rig.cuffs.cuffs['L'],glove),R=hem(wiping,rig.cuffs.cuffs['R'],linen))
-        rows[g]=dict(hems=hems,posture=state,palm_angle_deg=bend,tube=near,shield=shade,face=facial,robe=fit,cuffs=robe(cuffs),eyes=profile['eyes'],
+        rows[g]=dict(hem_trace_mm=rig.cuffs.trace(),hems=hems,posture=state,palm_angle_deg=bend,tube=near,shield=shade,face=facial,robe=fit,cuffs=robe(cuffs),eyes=profile['eyes'],
                      blink=profile['blink'],pupils={side:profile['points']['eye.'+side] for side in 'RL'},
                      flame_screen=flame_screen(g,hand_tree,glove) if g<=1743 else None,
                      lens=[list(row) for row in disc],source=list(LIGHT),
@@ -331,10 +339,10 @@ def run(args):
                      hands=spacing(points(right,glove.inverted()@linen)) if g>=1880 else None)
         if (g-1710)%30==0:
             print(g,rows[g]['robe'],rows[g]['hands'],flush=True)
-    code={base:sha(HERE/base) for base in ['hand.py','lens_grip.py','support.py','contacts.py','action.py','saddle.py','polish.py','player.py','audit.py',
+    code={base:sha(HERE/base) for base in ['hand.py','lens_grip.py','support.py','contacts.py','action.py','saddle.py','aperture.py','polish.py','player.py','audit.py',
                           'cuff.py','fitting.py','glass.py','linen.py','instruments.py','candle.py','detail.py',
                           'tracking.py','lantern.py','look.py','scratches.py','pursuit.py','reflection.py','../people/actor.py','../people/elder.py']}
-    save(path,dict(draft=draft,code=code,rows=rows))
+    save(path,dict(draft=draft,code=code,rows=rows,cell=cell))
     print("DONE",len(rows),path)
 
 

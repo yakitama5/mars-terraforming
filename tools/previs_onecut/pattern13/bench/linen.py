@@ -195,6 +195,19 @@ class Cotton(Sleeves):
                 else:
                     bpy.data.objects.remove(piece,do_unlink=True)
 
+    def trace(self):
+        """袖口の折り返し4段を16方位で採寸。原画と接触検査の双方で呼ぶ。"""
+        from bench.contacts import vertices
+        trace={}
+        for side,root in self.cuffs.items():
+            obj,=[o for o in root.children if o.name.startswith('Sleeve • pleated')]
+            mesh=vertices(obj).reshape(27,128,3)
+            world=np.asarray(obj.matrix_world)
+            sample=mesh[[4,7,14,22],:,:][:,::8].reshape(-1,3)
+            position=sample@world[:3,:3].T+world[:3,3]
+            trace[side]=np.round(1000.*position,4).tolist()
+        return trace
+
     def fit(self,left,right):
         self.wrists['L']=Wrist(left,LEFT_WRIST,(.038,.014,-.092))
         self.wrists['R']=Wrist(right,RIGHT_WRIST,(-.059,.082,.023))

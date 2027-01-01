@@ -71,6 +71,6 @@ class Scratch:
         check=ease(1805.,1817.,g)-ease(1833.,1844.,g)
         if check>0.:
             angle=self.source.angle(reflected(g))
-            self.flare.default_value=check*(.579+5.418*math.exp(-((angle/.114)**2)))
+            self.flare.default_value=check*(.541+4.324*math.exp(-((angle/.114)**2)))
         else:
             self.flare.default_value=.848*(ease(1855.,1859.,g)-ease(1859.,1864.,g))

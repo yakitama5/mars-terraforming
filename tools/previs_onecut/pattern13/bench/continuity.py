@@ -4,6 +4,22 @@ import math
 from clock9 import FPS, check
 
 
+def verify_cell(a,b):
+    """同じ受けの面数・保証半径。親の座標変換に伴う丸めだけを許す。"""
+    for obj in (a,b):
+        check(obj['triangles']==sum(part['triangles'] for part in obj['parts'])>0 and
+              obj['radius_mm']==min(part['radius_mm'] for part in obj['parts'])>32.,
+              '開口の記録')
+    # 他の小物と同じ名前を持つ留めねじには、撮影セット固有の連番が付く。
+    def sort(obj):
+        return sorted((part['name'].split('.')[0],part['triangles'],part['radius_mm'])
+                      for part in obj['parts'])
+    aa,bb=sort(a),sort(b)
+    check(len(aa)==len(bb)>=16 and all(
+        left[:2]==right[:2] and abs(left[2]-right[2])<.005
+        for left,right in zip(aa,bb)), '撮影票と仮組み用の受けが一致しない')
+
+
 def inspection_acceleration(contact):
     """掌と玉を一緒に上げる区間。等間隔の中央差分で手首の飛びを見つける。"""
     def wrist(g):
@@ -25,6 +41,10 @@ def verify(g,frame,measured):
     notes=frame["performer"]
     for hand in ("LeftHand","RightHand"):
         hem=measured['hems'][hand[0]]
+        samples=frame['hem_trace_mm'][hand[0]]
+        truth=measured['hem_trace_mm'][hand[0]]
+        check(len(samples)==len(truth)==64 and max(math.dist(p,q) for p,q in zip(samples,truth))<.01,
+              f"工房 G{g} {hand} 撮影と採寸の袖口")
         check(hem['min_mm']>=0. and hem['inside']==0 and hem['overlap']==0,
               f"工房 G{g} {hand} 手首とシャツのひだ")
         take=notes["state"][hand]

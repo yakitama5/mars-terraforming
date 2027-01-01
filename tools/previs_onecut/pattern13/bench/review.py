@@ -144,9 +144,11 @@ def assembly(folder,take):
             continue
         path=posixpath.normpath('pattern13/bench/'+key)
         check(record['recipe'].get(path)==digest,f'採寸と原画のコードが異なる {path}')
-    from continuity import verify, inspection_acceleration
+    from continuity import verify, inspection_acceleration, verify_cell
     stages=range(1711,2011)
     plate={g:inspect(folder,g)[1]['camera'] for g in stages}
+    for g in stages:
+        verify_cell(survey['cell'],plate[g]['barrel']['cell'])
     contact={g:survey['rows'][str(g)] for g in stages}
     for g in stages:
         verify(g,plate[g],contact[g])
@@ -181,6 +183,7 @@ def assembly(folder,take):
     reach=dict(lift_mm=round(float(np.ptp(points[:,2])),3),toward_mm=round(float(points[0,1]-points[-1,1]),3),
                speed_mm_s=spread(np.linalg.norm(np.diff(points,axis=0),axis=1)*30.),
                nearest_mm=extremes(close.items()),skin_mm=extremes(hand.items()))
+    reach['cell']=survey['cell']
     reach['mouth']={g:contact[g]['tube']['offer'] for g in [1984,1988,1992,1996,2000]}
     return dict(survey=take,checked=len(stages),draft_survey=survey['draft'],draft_shot=record['draft'],polish=polish,reach=reach)
 

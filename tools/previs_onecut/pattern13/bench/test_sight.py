@@ -41,5 +41,30 @@ class Field(unittest.TestCase):
         self.assertLess(focus*10.,min(near,far))
 
 
+class Aperture(unittest.TestCase):
+    def test_bright_line(self):
+        from aperture import radius
+        # 頂点が3点とも口の外にありながら三角形が光軸を横切る故障。
+        xyz=np.array([[[.038,-.001,.0],[.038,.002,.0],[-.038,-.001,.0001]]])
+        self.assertLess(radius(xyz),.0)
+        xyz[0,2,0]=.037
+        self.assertGreater(radius(xyz),.036)
+
+    def test_record(self):
+        from continuity import verify_cell
+        parts=[dict(name=f"Screw.{k:03d}",triangles=16,radius_mm=34.+k*.005)
+               for k in range(16)]
+        data=dict(parts=parts,triangles=256,radius_mm=34.)
+        second=dict(data,parts=[dict(part) for part in reversed(parts)])
+        verify_cell(data,second)
+        second['parts'][0]['radius_mm']+=.008
+        with self.assertRaises(ValueError):
+            verify_cell(data,second)
+        with self.assertRaises(ValueError):
+            verify_cell(data,dict(data,triangles=255))
+        with self.assertRaises(ValueError):
+            verify_cell(data,dict(data,radius_mm=31.))
+
+
 if __name__=='__main__':
     unittest.main()

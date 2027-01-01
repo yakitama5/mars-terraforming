@@ -148,6 +148,12 @@ def inspect(take):
         rows['shrouds']=shrouds(sc,home)
     if group in ('Bench','Window'):
         rows.update(person(sc,'astronomer','Scholar'))
+    if group=='Bench':
+        from bench.aperture import inspect as inspect_opening
+        rows['cell']=inspect_opening(sc.objects['Objective • trial cell'])
+        from bench.continuity import verify_cell
+        card=load(inside(home,f"camera/{header['G']}.json"))['camera']
+        verify_cell(rows['cell'],card['barrel']['cell'])
     print('VERIFIED',take,rows.get('person',''),rows.get('vertices',0),len(rows['images']),flush=True)
     return rows
 

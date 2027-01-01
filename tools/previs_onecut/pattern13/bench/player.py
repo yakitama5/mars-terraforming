@@ -19,9 +19,9 @@ BASE = Vector((.067,.526,.0))
 def squint(g):
     def close(a,b,c):
         return smooth(a,b,g)-smooth(b,c,g)
-    shut=close(1779.,1782.,1786.)+.897*close(1863.,1866.,1870.)+close(1933.,1936.,1941.)
+    shut=close(1772.,1775.,1779.)+.897*close(1863.,1866.,1870.)+close(1933.,1936.,1941.)
     # 光の筋を追う側は開けておく。手前を調べ、次に遠くへ合わせて眉を上げる。
-    strain=.652*(ease(1792.,1803.,g)-.51*ease(1825.,1833.,g)-.49*ease(1849.,1856.,g))
+    strain=.985*(ease(1792.,1803.,g)-.66*ease(1825.,1833.,g)-.34*ease(1849.,1856.,g))
     narrow=.143*(ease(1802.,1818.,g)-ease(1821.,1828.,g))+.183*close(1820.,1823.,1827.)
     return dict(L=shut+(.021+narrow)*(1.-shut),R=shut+strain*(1.-shut))
 
@@ -38,6 +38,40 @@ def sightline(eye,point,normal):
                 through=0.<t<1. and lateral<RADIUS)
 
 
+def shut_lid(actor):
+    """瞑る側は上瞼の丸みを残し、睫毛の根元を下瞼に寄せる。"""
+    import stage as s
+    from math import exp
+    for eye in actor.face.eyes:
+        blink=eye.keys[1][0]
+        for i,point in enumerate(blink.data):
+            v,u=divmod(i,73)
+            along=(u-36.)/36.
+            arch=max(.0,1.-along**2)**.67
+            t=v/13.
+            # 瞼を閉じても眉下の皮膚は下げない。開眼時の付け根まで覆って黒い眼窩の縁を隠す。
+            catch=smooth(.234,.934,t)
+            resting=blink.relative_key.data[i].co
+            point.co=point.co.lerp(resting,catch)
+            # 目尻の皮膚につなぎ、閉じた瞼にだけ浅い横皺を寄せる。
+            vein=exp(-((t-.618-.043*along)/.078)**2)
+            point.co.y+=arch*(.000218*vein-.00197*sin(3.14159*t)**1.33)
+            point.co.z+=arch*(.00075*t-.00049)*sin(3.14159*t)
+    for part in actor.face.root.children:
+        if not part.name.startswith("Upper lid"):
+            continue
+        m=part.data.materials[0]
+        blend=next(n for n in m.node_tree.nodes if n.type=='MIX_SHADER')
+        shade=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+        alpha=s.channel(m,'Attribute',attribute_name='margin',port=2)
+        cover=s.ramp(m,alpha,[(.0,(1.,)*3),(.501,(1.,)*3),(.763,(.959,)*3),(.973,(.074,)*3)])
+        s.feed(m,blend,0,cover)
+        skin=shade.inputs['Base Color'].links[0].from_socket
+        fold=s.ramp(m,alpha,[(.01,(.84,)*3),(.118,(.974,)*3),(.28,(1.23,)*3),
+                              (.445,(1.19,)*3),(.619,(.968,)*3),(.74,(1.26,)*3)])
+        s.feed(m,shade,'Base Color',s.vec(m,'MULTIPLY',skin,fold))
+
+
 def lashes(actor):
     """上瞼の縁に沿わせた睫毛。瞬きと目を見開くときの根元を瞼から取る。"""
     import stage as s
@@ -52,9 +86,9 @@ def lashes(actor):
         for j in range(74):
             u=(j+.5+rng.uniform(-.38,.38))/74.
             k=6+u*61
-            length=rng.uniform(.0032,.00658)*(.423+.577*sin(pi*u))
+            length=rng.uniform(.00356,.00677)*(.423+.577*sin(pi*u))
             sweep=(u-.5)*.873+rng.gauss(.0,.16)
-            flutter.append((k,length,sweep,rng.uniform(.000042,.000087),rng.choices(range(3),(.528,.355,.117))[0]))
+            flutter.append((k,length,sweep,rng.uniform(.000088,.000149),rng.choices(range(3),(.528,.355,.117))[0]))
         close,wide=eye.keys[1]
         def paths(shape,drop):
             result=[]
@@ -64,8 +98,8 @@ def lashes(actor):
                 line=[]
                 for j in range(6):
                     t=j/5.
-                    v=Vector((sweep*t,-t*(.881-.173*drop),(.372*t-.23-.67*drop)*t))
-                    line.append(tuple(root+Vector((0.,.00021,.00011))+length*v))
+                    v=Vector((sweep*t,-t*(.881-.173*drop),(.351*t-.263-.695*drop)*t))
+                    line.append(tuple(root+Vector((0.,-.000071,.000017))+length*v))
                 result.append((width,shade,line))
             return result
         surface=fibres("Upper lashes • "+eye.side,paths(close.relative_key,.0),actor.face.root,pigments)
@@ -116,6 +150,7 @@ class Scholar:
         tailor(self.actor)
         self.elder=Elder(self.actor)
         fade_temples(self.actor)
+        shut_lid(self.actor)
         lashes(self.actor)
         if not draft and not measure:
             from random import Random

@@ -12,14 +12,14 @@ from bench.glass import RADIUS
 EXTENSION=.032
 ARCS=((-135.7,-74.22),(-74.22,-.44))
 # 後ろで口金に嵌る割り筒。左手の中指と薬指の通り道を上部に切り欠く。
-BACK=(-153.,124.)
+BACK=(-153.,151.)
 BARREL=((-.001,.0343),(-.001,.03943),(.002,.03991),(.004,.04068),
         (.0051,.04091),(.0061,.04104),(.007,.04073),(.014,.04064),
         (.0154,.04054),(.01599,.04098),(.01666,.04122),(.0181,.04113),
         (.0185,.04081),(.0197,.04094),(.0203,.04131),(.02097,.04138),
         (.02153,.04053),(.02163,.03633),(.02098,.0344),(.0201,.03387),
         (.01789,.03371),(.01712,.03311),(.005,.03304),(.003,.0343))
-LAND=(-116.,31.)
+LAND=(-137.,24.)
 SHOULDER=((.019,.03455),(.019,.04057),(.0221,.04074),(.0233,.04017),
           (.0267,.04007),(.02708,.03896),(.02708,.03667),(.02629,.03488),(.02598,.03455))
 # 管口を基準にした出寸法と半径。単位m。後ろの溝、革の内張り、手前のかえし。
@@ -59,13 +59,30 @@ def install(room,mouth,axis):
         vertices=[]
         faces=[tuple(reversed(range(n)))]
         for k in range(steps+1):
-            angle=radians(start+(end-start)*k/steps)
+            azimuth=start+(end-start)*k/steps
             for i,(z,r) in enumerate(surface):
+                # 上向きの切り口は親指側と背に丸い面を削り込む。受けの座面と内径は維持。
+                arc=.0
+                if title in ("Objective • shoe","Objective • bright line"):
+                    t=max(.0,min(1.,(z-.0357)/.00372))
+                    arc=5.01*(1.-(1.-t*t)**.5)
+                elif title=="Objective • rear shoulder":
+                    t=max(.0,min(1.,(z-.0241)/.00308))
+                    arc=3.58*(1.-(1.-t*t)**.5)
+                shoulder=max(0.,1.-min(azimuth-start,end-azimuth)/13.)**2
+                angle=radians(azimuth+(1. if k*2<steps else -1.)*shoulder*arc)
                 vertices.append((r*cos(angle),r*sin(angle),z))
                 if k:
                     a,b=k*n+i,k*n+(i+1)%n
                     faces.append((a-n,b-n,b,a))
         faces.append(tuple(range(steps*n,steps*n+n)))
+        # 各面の全頂点を含む最も狭い扇形を検査。キャップの三角形も開口部を横切らない。
+        for face in faces:
+            u,v,_=vertices[face[0]]
+            for i in face[1:]:
+                x,y,_=vertices[i]
+                if x*u+y*v<.996*(x*x+y*y)**.5*(u*u+v*v)**.5:
+                    raise ValueError(f"鏡筒の開口を横切る面 {title} {i}")
         ob=c.mesh(title,vertices,faces,mat,root,smooth=False)
         plates.objects.link(ob)
         bevel=ob.modifiers.new("Soft edge",'BEVEL')
@@ -77,6 +94,13 @@ def install(room,mouth,axis):
     copper=c.aging("Seat • turned brass",1.136,.267)
     sector("Objective • split collar",BARREL,*BACK,copper)
     sector("Objective • rear shoulder",SHOULDER,*LAND,brass)
+    # 奥の返しはガラスが上を通るので、肩より低く作る。
+    flange=((.0189,.03479),(.0195,.04076),(.0219,.04103),(.02371,.04033),
+            (.02419,.03989),(.02416,.03572),(.02384,.03522),(.02298,.03479))
+    sector("Objective • seat return",flange,24.,145.,brass)
+    # 筒の端に磨き筋。緩く丸めた隅から受けの左後ろを見せる。
+    sector("Objective • seat polish",((.02397,.03817),(.02428,.03814),(.02432,.03833),
+           (.02427,.03865),(.02409,.03877)),24.41,144.47,copper)
     # 鏡筒の内側にある二筋の切削痕。手前の硝子を通して奥の丸い開口が見える。
     ground,cut,_=s.pigment("Rebate • lathe cut",(.487,.237,.064),metal=.843,rough=.293)
     s.feed(ground,cut,'Emission Color',(.262,.124,.034,1.))
@@ -114,6 +138,7 @@ def gaps(vertices,mouth,axis):
     sectors=[(arc,[(0.,.0264,.03951),(.0264,.02817,.03694),
                    (.02817,.03585,RADIUS),(.03585,.03647,.03694),(.03647,.03706,.03494),(.03706,.03941,.03446)]) for arc in [(ARCS[0][0],ARCS[-1][1])]]
     sectors.extend([(BACK,[(-.001,.02163,.03304)]),(LAND,[(.019,.02708,.03455)])])
+    sectors.append(((24.,145.),[(.0189,.02432,.03479)]))
     for (start,end),profile in sectors:
         a,b=radians(start),radians(end)
         # 半周より広い後ろの筒は、二半平面の和で内側を取る。

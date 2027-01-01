@@ -43,21 +43,25 @@ def linen():
     # 折り返した布の端を湿った色に落とし、白い砥粉に重なっても層を残す。
     seam=s.channel(m,'Attribute',attribute_name='wet_hem',port=2)
     stain=s.mathnode(m,'MULTIPLY_ADD',age,.47,.541)
-    shadow=s.vec(m,'MULTIPLY',(.473,.581,.693),s.mathnode(m,'MULTIPLY',seam,stain))
+    shadow=s.vec(m,'MULTIPLY',(.315,.336,.383),s.mathnode(m,'MULTIPLY',seam,stain))
     # 指の腹が布に埋まる箇所の傍に、麻の繊維に噛み込んだ白い砥粉が残る。
     wet=s.vec(m,'MULTIPLY',tint,s.vec(m,'SUBTRACT',(1.,1.,1.),shadow))
     powder=s.noise(m,s.vec(m,'MULTIPLY',p,(1.,2.53,.96)),102.,4.96,.587,.416)
-    grit=s.ramp(m,powder,[(.41,(.0,)*3),(.509,(.03,)*3),(.576,(.585,)*3),(.732,(.812,)*3)])
+    grit=s.ramp(m,powder,[(.41,(.0,)*3),(.509,(.03,)*3),(.576,(.315,)*3),(.732,(.476,)*3)])
     ivory=s.vec(m,'MULTIPLY',(.911,.859,.711),s.mathnode(m,'MULTIPLY_ADD',weave,.56,.57))
     flecks=s.vec(m,'MULTIPLY',s.vec(m,'SUBTRACT',ivory,wet),grit)
     # 麻布を折り返した端の細い織り筋は、光沢を抑えて乾いた砥と分ける。
     dye=s.channel(m,'Attribute',attribute_name='selvage',port=2)
-    stripe=s.vec(m,'SUBTRACT',(1.,1.,1.),s.vec(m,'MULTIPLY',(.738,.572,.381),dye))
+    stripe=s.vec(m,'SUBTRACT',(1.,1.,1.),s.vec(m,'MULTIPLY',(.531,.443,.293),dye))
     s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',s.vec(m,'ADD',wet,flecks),stripe))
-    s.feed(m,bs,'Specular IOR Level',.221)
-    s.feed(m,bs,'Sheen Weight',.192)
-    s.feed(m,bs,'Sheen Roughness',.833)
-    s.bump(m,bs,weave,.000193,.354)
+    s.feed(m,bs,'Specular IOR Level',.108)
+    s.feed(m,bs,'Sheen Weight',.398)
+    # くぼみに反射する粉色の回り込み。積層の奥だけが黒く切れないようにする。
+    s.feed(m,bs,'Subsurface Weight',.142)
+    s.feed(m,bs,'Subsurface Scale',.00064)
+    s.feed(m,bs,'Subsurface Radius',(1.,.866,.664))
+    s.feed(m,bs,'Sheen Roughness',.962)
+    s.bump(m,bs,weave,.000203,.462)
     return m
 
 
@@ -163,7 +167,7 @@ def pad(root,mat):
         weight=.5-.5*np.cos(angle)
         for name,layer in layers[j].items():
             a,b=layer[row],layers[j+1][name][row]
-            reach=.00081+.54*np.abs(b-a)[:,1]+.00037*np.sin(a[:,0]*463.)
+            reach=.000958+.583*np.abs(b-a)[:,1]+.000317*np.sin(a[:,0]*463.)
             arc=a+(b-a)*weight
             arc[:,:,1]+=turn*np.sin(angle[:,:,0])*reach
             arc[:,:,2]+=.00021*np.sin(angle[:,:,0])*np.sin(612.*a[:,0]+j)

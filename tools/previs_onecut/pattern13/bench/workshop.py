@@ -39,6 +39,8 @@ def build_action(sc,draft,picks,scholar=None):
     room.barrel.location=TUBE_BASE
     from bench.saddle import install
     install(room,TUBE_MOUTH,TUBE_AXIS)
+    from bench.aperture import inspect as inspect_opening
+    cell=inspect_opening(bpy.data.objects["Objective • trial cell"])
     tint_barrel(room.barrel)
     candle = room.candle
     windbreak(candle)
@@ -125,7 +127,7 @@ def build_action(sc,draft,picks,scholar=None):
                   bowl=s.follow(sc,room.dish.matrix_world.translation),
                   objective=s.follow(sc,room.barrel.matrix_world@Vector((0.,0.,.935))),
                   aperture=s.follow(sc,(.056,-.326,.786)),
-                  barrel=dict(base=list(TUBE_BASE),axis=list(TUBE_AXIS),mouth=list(TUBE_MOUTH)),
+                  barrel=dict(cell=cell,base=list(TUBE_BASE),axis=list(TUBE_AXIS),mouth=list(TUBE_MOUTH)),
                   contact_mm=fingers, clearance=approach(skin,handspace),
                   rest=clearance(skin,handspace), rub=clearance(fingertips,b),
                   hand_to_glass_mm=cover(fingertips,b,a),
@@ -136,6 +138,7 @@ def build_action(sc,draft,picks,scholar=None):
                   moisture=round(shine.damp.default_value,6))
         if player:
             data["performer"]=player.notes(g)
+            data['hem_trace_mm']=player.cuffs.trace()
         return data
 
     return setup,card

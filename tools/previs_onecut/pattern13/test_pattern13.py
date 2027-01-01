@@ -262,7 +262,8 @@ class Observation(unittest.TestCase):
         tube=dict(offer=offer,skin=dict(mm=3.),bearing_hand=2.,bearing_glass=.0)
         seam=dict(min_mm=.45,inside=0,overlap=0)
         hems=dict(L=seam,R=seam)
-        sample=dict(hems=hems,lens=lens,face=face,posture=state,pupils=pupils,rag_to_glass_mm=-.2,
+        trace={side:[origin]*64 for side in ('L','R')}
+        sample=dict(hem_trace_mm=trace,hems=hems,lens=lens,face=face,posture=state,pupils=pupils,rag_to_glass_mm=-.2,
                     robe=dict(roll=dict(mm=11.2)),
                     rag=dict(rim_mm=6.7,table_mm=.6,sand_mm=6.74),pad_to_hold=dict(mm=1.),tube=tube)
         still={g:sample for g in range(1764,1804)}
@@ -271,7 +272,7 @@ class Observation(unittest.TestCase):
         still[1780]=dict(sample,posture=jump)
         self.assertRaises(ValueError,inspection_acceleration,still)
         eyes={"eye."+side:p for side,p in pupils.items()}
-        shot=dict(lens=lens,performer=dict(state=state,points=eyes))
+        shot=dict(hem_trace_mm=trace,lens=lens,performer=dict(state=state,points=eyes))
 
         def pose(g,**values):
             pressure=-.2 if g<=1985 else 3.
@@ -282,6 +283,8 @@ class Observation(unittest.TestCase):
         for g,change,pressed in (
             (1750,dict(posture=dict(state,RightHand=dict(hand,wrist=[.001,0.,0.]))),{}),
             (1781,dict(hems=dict(hems,L=dict(seam,min_mm=-.1,inside=1))),{}),
+            (1782,dict(hem_trace_mm=dict(trace,L=[origin]*63)),{}),
+            (1783,dict(hem_trace_mm=dict(trace,R=[origin]*63+[[.0,.02,.0]])),{}),
             (1816,dict(face=dict(line=dict(visible=False))),{}),
             (1978,dict(hems=dict(hems,R=dict(seam,overlap=2))),{}),
             (1876,dict(robe=dict(roll=dict(mm=-1.14))),{}),

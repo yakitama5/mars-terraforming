@@ -9,6 +9,20 @@ from bench.candle import CANDLE, HEIGHT, LIGHT
 from bench.catchlight import transom
 
 
+def skylight(mat,power):
+    """欄間の不均一な厚みと上空の冷たい明かり。室内側の格子を透かす。"""
+    bulb=next(n for n in mat.node_tree.nodes if n.type=='EMISSION')
+    uv=s.node(mat,'TexCoord').outputs['Generated']
+    h=s.channel(mat,'SeparateXYZ',uv,port=2)
+    sky=s.ramp(mat,h,[(.0,(.193,.169,.117)),(.14,(.412,.411,.351)),
+                       (.391,(.661,.732,.911)),(.793,(.893,1.133,1.496)),(1.,(.553,.688,.959))])
+    haze=s.noise(mat,s.vec(mat,'MULTIPLY',uv,(1.38,1.,.74)),2.72,4.2,.632,.31)
+    weather=s.ramp(mat,haze,[(.284,(.341,)*3),(.414,(.644,)*3),
+                          (.548,(.866,)*3),(.67,(1.088,)*3),(.791,(1.183,)*3)])
+    s.feed(mat,bulb,'Color',s.vec(mat,'MULTIPLY',sky,weather))
+    bulb.inputs['Strength'].default_value=power
+
+
 def under_glass(dish):
     """ガラス越しの砥粉。二面を抜ける屈折像に、粒で散った集光を近似して足す。"""
     grit=next(o for o in dish.children if o.name.startswith('Stirred pumice'))
@@ -192,8 +206,7 @@ class Spark:
         for part in panel.children:
             if part.name.startswith("High arched"):
                 m2=part.data.materials[0]
-                bulb=next(n for n in m2.node_tree.nodes if n.type=='EMISSION')
-                bulb.inputs['Strength'].default_value=1.86
+                skylight(m2,1.86)
             elif part.name.startswith("Window • honeyed wood") or (
                     part.name.startswith("Window • bar") and abs(part.location.x)>.12):
                 part.hide_render=True
@@ -206,8 +219,7 @@ class Spark:
         for part in light.children:
             if part.name.startswith("High arched"):
                 mat=part.data.materials[0]
-                bulb=next(n for n in mat.node_tree.nodes if n.type=='EMISSION')
-                bulb.inputs['Strength'].default_value=.203
+                skylight(mat,.203)
             elif part.name.startswith("Window • honeyed wood"):
                 part.hide_render=True
         # 側窓の開いた鎧戸と横桟。頬を横切るときに白い返りの間から
@@ -223,6 +235,14 @@ class Spark:
         for x,y,w,h,t in ((-.079,.069,.019,.145,.247),(-.157,.014,.012,.197,-.516),
                           (.129,.123,.134,.009,.19)):
             _reflection(c.box("Desk • bright return",(x,y,.806), (w,h,.001),brass,bevel=.00023,roll=t))
+        # 光沢のある胡桃の皿の縁。ガラスを寝かせると、濡れた木の返りが弧を描く。
+        from math import cos, sin
+        from bench.instruments import DISH
+        gleam=_luminous("Grinding dish • lip",(1.,.673,.317),3.93)
+        for a,b in ((-2.52,-1.84),(-1.77,-.92),(-.73,.38),(.48,1.25)):
+            azimuth=[a+(b-a)*j/33. for j in range(34)]
+            pts=[DISH+Vector((.103*cos(t),.103*sin(t),.0383)) for t in azimuth]
+            _reflection(c.thread("Grinding dish • wet return",pts,.00174,gleam,None,2))
         # 作業台の奥の欄間。持ち上げたガラスの表面を細い桟の影が横切る。
         panel=transom()
         panel.name="High light • east"
@@ -257,8 +277,8 @@ class Spark:
         self.shadow_edge.default_value=min(1.,on_dish+.803*contact)
         # 炎の傍で磨いた小口に一条の照りを返す。真鍮の受けに載った後は紙の反射に負けないよう残す。
         alongside=ease(1717.,1729.,g)-ease(1771.,1793.,g)
-        self.edge.default_value=.103+.391*alongside+.629*(ease(1778.,1787.,g)-ease(1791.,1799.,g))+.297*visible+.021*descending+.251*(ease(1833.,1846.,g)-ease(1856.,1865.,g))+.418*offering+.141*on_dish+.069*(ease(1946.,1958.,g)-ease(1963.,1973.,g))
-        self.damp.default_value=.103*(ease(1885.,1901.,g)-ease(1952.,1966.,g))
+        self.edge.default_value=.103+.391*alongside+.629*(ease(1778.,1787.,g)-ease(1791.,1799.,g))+.297*visible+.379*descending+.251*(ease(1833.,1846.,g)-ease(1856.,1865.,g))+.418*offering-.318*(ease(1975.,1985.,g)-ease(1993.,1999.,g))+.267*on_dish+.118*(ease(1946.,1958.,g)-ease(1963.,1973.,g))
+        self.damp.default_value=.064*(ease(1885.,1901.,g)-ease(1952.,1966.,g))
 
 
 

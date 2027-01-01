@@ -9,7 +9,8 @@ from bench.instruments import strokes
 
 
 def _ease(a,b,x):
-    t=min(1.,max(.0,(x-a)/(b-a)))
+    t=(x-a)/(b-a)
+    t=np.clip(t,0.,1.) if isinstance(t,np.ndarray) else min(1.,max(.0,t))
     return t*t*(3.-2.*t)
 
 
@@ -118,6 +119,30 @@ def _field(mesh,name,values):
     attr.data.foreach_set('value',np.ascontiguousarray(values,dtype='f').ravel())
 
 
+def palm(xyz):
+    """母指球を回る弧、指のつけ根の屈曲線、手根の折れ目。左手の掌面にだけ彫る。"""
+    from bench.lens_grip import PINCH,WRIST
+    knuckles=np.array([PINCH[k][-1][:3] for k in ('index','middle','ring','little')])
+    reach=knuckles.mean(axis=0)-WRIST
+    reach/=np.linalg.norm(reach)
+    span=knuckles[-1]-knuckles[0]
+    span-=np.dot(reach,span)*reach
+    span/=np.linalg.norm(span)
+    x,y,z=((xyz-WRIST)@np.stack((span,reach,np.cross(reach,span)),axis=1)).T
+    def line(d,u,start,stop,width=1.):
+        grain=.309*np.sin(.74*u+.65*d)+.17*np.cos(.339*u-2.1*d)
+        groove=d+grain
+        cut=np.exp(-np.square(groove/(.637*width)))
+        cut+=.481*np.exp(-np.square((groove+1.37)/(.47*width)))
+        return cut*_ease(start,start+10.,u)*_ease(stop,stop-12.,u)
+    creases=line(y-72.8+.147*x-.0086*x*x-.96*np.sin(x*.085),x,-24.,42.)
+    creases+=line(y-54.4+.387*x-.0031*x*x,x,-41.,26.)
+    creases+=line(x+7.+.0119*(y-37.)**2+.047*(y-37.),y,5.,82.,1.24)
+    creases+=.5*line(y-11.-.005*x*x,x,-27.,31.,1.42)
+    creases+=.47*line(y-31.-.76*x,x,-16.,28.,.948)
+    return _ease(-4.9,-12.3,z)*_ease(-49.,-31.,z)*creases
+
+
 def fingers(hand,chains):
     """節の細い溝に溜まった粉と爪床の差。皺は曲げた関節の座標に合わせる。"""
     mesh=hand.data
@@ -141,6 +166,9 @@ def fingers(hand,chains):
             value=np.exp(-((t+3.12)/.463)**2)+.619*np.exp(-((t-1.19)/.56)**2)
             value+=.713*np.exp(-((t-3.56)/.297)**2)+.48*np.exp(-((t+5.19)/.44)**2)
             lines[pick]+=weight*value
+    from bench.lens_grip import PINCH
+    if chains is PINCH:
+        lines+=.821*palm(xyz)
     _field(mesh,'Pressed',np.minimum(1.,lines))
     m=mesh.materials[0]
     bs=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
@@ -151,12 +179,12 @@ def fingers(hand,chains):
     spot=s.noise(m,p,321.,3.,.619,.02)
     pigment=s.ramp(m,spot,[(.081,(.314,.198,.126)),(.281,(.748,.582,.444)),
                             (.421,(.976,.928,.911)),(.812,(1.,1.,1.))])
-    shade=s.mathnode(m,'MULTIPLY_ADD',crease,-.323,1.038)
+    shade=s.mathnode(m,'MULTIPLY_ADD',crease,-.439,1.036)
     s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',s.vec(m,'MULTIPLY',skin,pigment),shade))
     bump=s.node(m,'Bump')
     s.feed(m,bump,'Normal',normal)
     s.feed(m,bump,'Strength',.461)
-    s.feed(m,bump,'Distance',.000356)
+    s.feed(m,bump,'Distance',.000486)
     s.feed(m,bump,'Height',s.mathnode(m,'MULTIPLY_ADD',crease,-.611,spot))
     s.feed(m,bs,'Normal',bump.outputs[0])
     # 元の爪床メッシュの縦横に沿う。先端の白い自由縁、爪半月、甘皮と微細な縦筋。
