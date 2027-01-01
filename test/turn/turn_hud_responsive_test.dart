@@ -1,7 +1,7 @@
 import 'dart:ui' show SemanticsHitTestBehavior;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mars_terraforming/application/turn/turn_game_controller.dart';
@@ -15,6 +15,8 @@ import 'package:mars_terraforming/presentation/turn/turn_confirm_dial.dart';
 import 'package:mars_terraforming/presentation/turn/turn_format.dart';
 import 'package:mars_terraforming/presentation/turn/turn_hud_slots.dart';
 import 'package:mars_terraforming/presentation/turn/turn_hud_theme.dart';
+import 'package:mars_terraforming/presentation/turn/turn_iconic_widgets.dart';
+import 'package:mars_terraforming/presentation/turn/turn_panels.dart';
 import 'package:mars_terraforming/presentation/turn/turn_top_status_strip.dart';
 import 'package:mars_terraforming/rendering/city_scene.dart';
 
@@ -890,6 +892,220 @@ void main() {
     }
   });
 
+  group('アイコン中心の画面と「?」', () {
+    const speech = 'mission-dialogue-scroll', toggle = 'turn-info-toggle-';
+    const sizes = <(Size, Insets)>[
+      (
+        pixel,
+        Insets(
+          padding: leftHole,
+          viewPadding: leftHole,
+          gestures: EdgeInsets.fromLTRB(48, 0, 24, 24),
+        ),
+      ),
+      (Size(667, 375), Insets()),
+      (Size(844, 390), Insets()),
+      (Size(1280, 800), Insets()),
+    ];
+
+    /// No chip or diagram sticks out of the panel beside its scroll direction.
+    void expectInside(WidgetTester tester, String reason) {
+      expect(tester.takeException(), isNull, reason: reason);
+      expectSafe(tester, key('turn-popout'));
+      final panel = tester.getRect(key('turn-popout'));
+      for (final type in [
+        DoctrineHexDiagram,
+        TurnResourceDeltaChip,
+        TurnResourceChip,
+        TurnTagChip,
+        TurnInfoToggleButton,
+        TurnExpandableDetail,
+      ]) {
+        final parts = find.descendant(
+          of: key('turn-popout'),
+          matching: find.byType(type),
+        );
+        for (final element in parts.evaluate()) {
+          final box = element.renderObject! as RenderBox;
+          final rect = box.localToGlobal(Offset.zero) & box.size;
+          expect(
+            rect.left >= panel.left && rect.right <= panel.right,
+            isTrue,
+            reason: '$reason $type $rect / $panel',
+          );
+        }
+      }
+    }
+
+    /// Opens and closes every `?`, which stays a full target.
+    Future<void> expectToggles(
+      WidgetTester tester,
+      Iterable<String> ids,
+      String reason,
+    ) async {
+      for (final expanded in [true, false]) {
+        for (final id in ids) {
+          await tester.ensureVisible(key('$toggle$id'));
+          await tester.pump();
+          expectUsable(tester, ['$toggle$id']);
+          await tap(tester, '$toggle$id');
+          expect(
+            key('turn-info-detail-$id'),
+            expanded ? findsOneWidget : findsNothing,
+            reason: '$reason $id',
+          );
+        }
+        expectInside(tester, '$reason 展開:$expanded');
+      }
+    }
+
+    testWidgets('667×375の文字2倍でも、「?」を開けば詳細の1行目がすぐ見える', (tester) async {
+      for (final (state, button) in [
+        (newWorld(), null),
+        (playRoute(1).copyWith(openingSeen: true), null),
+        (
+          playRoute(16).copyWith(openingSeen: true, reportAcknowledged: true),
+          null,
+        ),
+        (
+          playRoute(1).copyWith(openingSeen: true, reportAcknowledged: true),
+          luna,
+        ),
+      ]) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await show(tester, size: const Size(667, 375), scale: 2, state: state);
+        if (button != null) await tap(tester, button);
+        final overlay = tester.widget<TurnLunaOverlay>(
+          find.byType(TurnLunaOverlay),
+        );
+        await tap(tester, '${toggle}overlay');
+        final text = find.byKey(const Key('mission-dialogue-text'));
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(of: text, matching: find.byType(RichText)),
+        );
+        final shown = paragraph.text.toPlainText();
+        expect(shown, overlay.detailText, reason: '掛け声は繰り返さない');
+        final line = paragraph
+            .getBoxesForSelection(
+              const TextSelection(baseOffset: 0, extentOffset: 1),
+            )
+            .first
+            .toRect()
+            .shift(paragraph.localToGlobal(Offset.zero));
+        final view = tester.getRect(key(speech));
+        expect(
+          line.top >= view.top && line.bottom <= view.bottom,
+          isTrue,
+          reason: '${overlay.title} $line / $view',
+        );
+        expect(tester.takeException(), isNull);
+      }
+    });
+
+    for (final (size, insets) in sizes) {
+      for (final hudSize in TurnHudSize.values) {
+        for (final scale in [1.0, 1.3, 2.0]) {
+          final name =
+              '${size.width.toInt()}×${size.height.toInt()} '
+              '${hudSize.name} 文字$scale倍';
+          Future<TurnGameController> open(
+            WidgetTester tester,
+            TurnGameState state,
+          ) async {
+            await tester.pumpWidget(const SizedBox.shrink());
+            return show(
+              tester,
+              size: size,
+              insets: insets,
+              scale: scale,
+              preferences: TurnHudPreferences(size: hudSize),
+              state: state,
+            );
+          }
+
+          testWidgets('$name: パネルは「?」の開閉でもあふれず、選択も変えない', (tester) async {
+            // Three candidates with the compact core, and an owned doctrine.
+            final choosing = playRoute(4)
+                .copyWith(openingSeen: true, reportAcknowledged: true);
+            var controller = await open(tester, choosing);
+            await tap(tester, 'turn-tab-doctrine');
+            final candidates = TurnResolver.doctrineCandidates(choosing);
+            expect(
+              find.byType(DoctrineHexDiagram),
+              findsNWidgets(candidates.length + 1),
+            );
+            expectInside(tester, name);
+            await expectToggles(tester, [
+              'doctrine-rule',
+              for (final id in candidates) 'doctrine-${id.name}',
+              for (final owned in choosing.city.doctrines)
+                'owned-${owned.id.name}',
+            ], name);
+            expect(controller.state!.plan, TurnPlan.empty);
+
+            // A planned building, five candidates and shortages.
+            final plan = build(10, residence, doctrine: DoctrineId.greenBelt);
+            controller = await open(
+              tester,
+              newWorld().copyWith(openingSeen: true, plan: plan),
+            );
+            await tap(tester, 'turn-tab-plot');
+            expect(
+              find.byType(TurnResourceDeltaChip),
+              findsAtLeast(TurnDistrictType.values.length),
+            );
+            expectInside(tester, name);
+            await expectToggles(tester, [
+              'plot-detail',
+              'plan',
+              'build-legend',
+              for (final type in TurnDistrictType.values) 'build-${type.name}',
+            ], name);
+            expect(controller.state!.plan, plan);
+          });
+
+          testWidgets('$name: 導入と報告は、「?」を開いても本文の場所を残す', (tester) async {
+            for (final (state, button) in [
+              (newWorld(), 'turn-opening-finish'),
+              (
+                playRoute(1).copyWith(openingSeen: true),
+                'turn-report-acknowledge',
+              ),
+            ]) {
+              await open(tester, state);
+              for (final expanded in [false, true, false]) {
+                final reason = '$name $button 展開:$expanded';
+                expect(
+                  tester.widget(find.byType(TurnInfoToggleButton)),
+                  isA<TurnInfoToggleButton>().having(
+                    (toggle) => toggle.expanded,
+                    'expanded',
+                    expanded,
+                  ),
+                  reason: reason,
+                );
+                expect(
+                  tester.getSize(key(speech)).height,
+                  greaterThanOrEqualTo(40),
+                  reason: reason,
+                );
+                expectUsable(tester, ['${toggle}overlay', button]);
+                expectSafe(tester, key('turn-overlay-summary'));
+                expect(
+                  tester.getSize(key('turn-overlay-summary')).height,
+                  greaterThan(20),
+                  reason: reason,
+                );
+                expect(tester.takeException(), isNull, reason: reason);
+                await tap(tester, '${toggle}overlay');
+              }
+            }
+          });
+        }
+      }
+    }
+  });
+
   group('数値バー', () {
     const detail = 'turn-status-detail';
     const size = Size(915, 412);
@@ -1066,6 +1282,7 @@ void main() {
     });
 
     testWidgets('詳細には項目名・備蓄・収支・不足を出し、収支と目標へ進める', (tester) async {
+      final semantics = tester.ensureSemantics();
       final state = withCity(
         newWorld(),
         districts: {7: residence, 11: workshop},
@@ -1081,6 +1298,52 @@ void main() {
       await tap(tester, 'turn-chip-water');
       Finder inside(String text) =>
           find.descendant(of: key(detail), matching: find.textContaining(text));
+      // Icons and figures at first, named for a screen reader.
+      expect(inside('T25 残16T'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: key(detail),
+          matching: find.byType(TurnGoalGaugeChip),
+        ),
+        findsOneWidget,
+      );
+      for (final kind in TurnResourceKind.values) {
+        if (kind == TurnResourceKind.capacity) continue;
+        expect(
+          find.descendant(
+            of: key(detail),
+            matching: find.byWidgetPredicate(
+              (widget) => widget is TurnResourceChip && widget.kind == kind,
+            ),
+          ),
+          findsWidgets,
+          reason: kind.name,
+        );
+      }
+      for (final label in [
+        goalText,
+        '住民 ${formatPeople(state.city.residents)}',
+        '働き手 必要',
+        '水 備蓄 ${formatTenths(state.city.stocks.water)}、'
+            '収支 ${formatBalance(ledger.waterBalance)}',
+        '食料 備蓄',
+        '機材 備蓄',
+        '電力 発電 ${formatTenths(ledger.powerGenerated)}、'
+            '必要 ${formatTenths(ledger.powerDemand)}',
+      ]) {
+        expect(inside(label), findsNothing, reason: label);
+        expect(
+          find.semantics.byLabel(RegExp(RegExp.escape(label))),
+          findsAtLeast(1),
+          reason: label,
+        );
+      }
+      expect(ledger.shortages, isNotEmpty);
+      for (final shortage in ledger.shortages) {
+        expect(inside(shortShortageTag(shortage)), findsOneWidget);
+        expect(find.semantics.byLabel(shortageText(shortage)), findsOne);
+      }
+      await tap(tester, 'turn-info-toggle-status-detail');
       for (final text in [
         '残り',
         goalText,
@@ -1100,6 +1363,7 @@ void main() {
       expect(key(detail), findsNothing);
       expect(key('turn-panel-balance'), findsOneWidget);
       expect(tester.takeException(), isNull);
+      semantics.dispose();
     });
 
     testWidgets('詳細・設定・ポップアウト・区画メニューは同時に開かない', (tester) async {

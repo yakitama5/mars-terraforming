@@ -997,8 +997,10 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
     if (!state.openingSeen) {
       final scenario = state.scenario;
       return TurnLunaOverlay(
-        title: '${state.city.definition.name}の街づくり',
-        text:
+        title: '${state.city.definition.name}開発',
+        text: '秘書のルナです！街を育てよう！',
+        summary: TurnOpeningSummary(state: state),
+        detailText:
             'はじめまして、指揮官。秘書のルナです。\n'
             'この街を${scenario.firstTurn}ターン目から${scenario.lastTurn}ターン目まで育てます。'
             '1ターンに建てられる地区は1つです。地図で区画を選び、建てる地区を決めてください。\n'
@@ -1020,7 +1022,7 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
                     },
                   )
                 : null,
-            child: const Text('街づくりを始める'),
+            child: const Text('始める'),
           ),
         ],
       );
@@ -1030,7 +1032,9 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
       final first = state.goalFirstMetTurn == report.turn;
       return TurnLunaOverlay(
         title: '${report.turn}ターン目の報告',
-        text: reportText(report, goalFirstMet: first),
+        text: reportHeadline(report, goalFirstMet: first),
+        summary: TurnReportSummary(report: report, goalFirstMet: first),
+        detailText: reportText(report, goalFirstMet: first),
         expression: first
             ? MinaExpression.delight
             : report.ledger.shortages.isEmpty
@@ -1046,7 +1050,7 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
                     onSaved: _openForTurn,
                   )
                 : null,
-            child: Text(state.isEnded ? '結果を見る' : '次の計画へ'),
+            child: Text(state.isEnded ? '結果へ' : '次へ'),
           ),
         ],
       );
@@ -1058,8 +1062,10 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
         outlook: TurnResolver.outlook(state.city),
       );
       return TurnLunaOverlay(
-        title: '${state.scenario.lastTurn}ターン目までの結果',
-        text: resultText(state, gaps),
+        title: '${state.scenario.lastTurn}ターン目の結果',
+        text: resultHeadline(state),
+        summary: TurnResultSummary(state: state),
+        detailText: resultText(state, gaps),
         expression: state.goalFirstMetTurn == null
             ? MinaExpression.normal
             : MinaExpression.delight,
@@ -1075,7 +1081,7 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
             onPressed: free
                 ? () => setState(() => _modal = TurnHudModal.restart)
                 : null,
-            child: const Text('はじめからやり直す'),
+            child: const Text('やり直す'),
           ),
         ],
       );
@@ -1092,8 +1098,14 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
     }
     if (_modal == TurnHudModal.lunaAdvisor) {
       return TurnLunaOverlay(
-        title: 'ルナの報告と助言',
-        text: advisorText(state, _forecast, _ledger),
+        title: 'ルナの助言',
+        text: advisorHeadline(state, _forecast, _ledger),
+        summary: TurnAdvisorSummary(
+          state: state,
+          forecast: _forecast,
+          ledger: _ledger,
+        ),
+        detailText: advisorText(state, _forecast, _ledger),
         expression: _ledger.shortages.isEmpty
             ? MinaExpression.joy
             : MinaExpression.sorrow,
@@ -1108,12 +1120,12 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
                 _modal = TurnHudModal.none;
                 _openCoach();
               }),
-              child: const Text('操作ガイドを開く'),
+              child: const Text('ガイドを開く'),
             ),
           FilledButton(
             key: const Key('turn-luna-advisor-close'),
             onPressed: _closeModal,
-            child: const Text('街に戻る'),
+            child: const Text('戻る'),
           ),
         ],
       );

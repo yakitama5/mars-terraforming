@@ -48,6 +48,10 @@ String formatPercent(int ppm) => '${ppm ~/ 10000}%';
 String? formatTurnsLeft(int stock, int balance) =>
     balance >= 0 ? null : 'あと${stock ~/ -balance}ターン分';
 
+/// The same beside an icon, e.g. 残4T.
+String? formatTurnsLeftShort(int stock, int balance) =>
+    balance >= 0 ? null : '残${stock ~/ -balance}T';
+
 String plotName(int index) => '区画${index + 1}';
 String terrainName(CityDefinition city, int index) =>
     GameContent.terrainNames[city.terrainAt(index)]!;
@@ -97,6 +101,53 @@ String doctrineBonusText(DoctrineId id) {
             '増産分の${formatPercent(share)}に抑えられます';
 }
 
+/// The condition for the full bonus, as written beside its diagram.
+String doctrineShortCondition(DoctrineId id) {
+  final full = TurnGameContent.doctrines[id]!.fullAt;
+  return switch (id) {
+    DoctrineId.zoning => '同種×$full',
+    DoctrineId.mixedUse => '異種×$full',
+    DoctrineId.greenBelt => '空地×$full',
+    DoctrineId.pipeline => '前工程×$full',
+    DoctrineId.geoFit => '同地形×$full',
+    DoctrineId.compactCore => '★中心+周囲',
+    DoctrineId.corridor => '直線×$full',
+  };
+}
+
+/// Null for a doctrine that is either met or not.
+String? doctrinePartialTag(DoctrineId id) {
+  final partial = TurnGameContent.doctrines[id]!.partialAt;
+  return partial == null ? null : '途×$partial';
+}
+
+String doctrineBonusBadge(DoctrineId id) =>
+    formatBonus(TurnGameContent.doctrines[id]!.fullBonusPpm);
+
+/// Only for a doctrine whose consumption grows less than its output. The share
+/// itself needs the whole sentence of [doctrineBonusText] to be understood.
+String? doctrineCostTag(DoctrineId id) =>
+    DoctrineEvaluator.consumptionSharePpm(id) == TurnGameContent.ppmScale
+    ? null
+    : '消費控えめ';
+
+String doctrineCountBadge(CityMultipliers multipliers, DoctrineId id) => [
+  '◎${multipliers.fullCounts[id]}',
+  if (TurnGameContent.doctrines[id]!.partialAt != null)
+    '△${multipliers.partialCounts[id]}',
+].join(' ');
+
+/// What the choice means for the rest of the game.
+String get doctrineRuleText {
+  final growth = [
+    for (final MapEntry(key: count, value: ppm)
+        in TurnGameContent.growthPpmByFullDistricts.entries)
+      if (count > 0) '$count地区で${formatMultiplier(ppm)}',
+  ].join('、');
+  return '一度選ぶと最後まで変えられません。'
+      '満額の地区が増えると効果が育ちます（$growth）。途中の地区は数えません。';
+}
+
 /// How the plan's needs change once a doctrine is added to it.
 String doctrineDemandText(TurnLedger without, TurnLedger adopted) =>
     '必要量：働き手 ${formatTenths(without.workersRequired)} → '
@@ -105,10 +156,21 @@ String doctrineDemandText(TurnLedger without, TurnLedger adopted) =>
     '電力 ${formatTenths(without.powerDemand)} → '
     '${formatTenths(adopted.powerDemand)}';
 
+/// The figure of a [LedgerChange], so that widgets can give it an icon.
+enum TurnLedgerField { capacity, water, food, equipment, power }
+
 /// One figure of the city without and with a building. Both sides come from
 /// the domain as they are; only their order is compared here.
 class LedgerChange {
-  const LedgerChange._(this.label, this.from, this.to, this.before, this.after);
+  const LedgerChange._(
+    this.field,
+    this.label,
+    this.from,
+    this.to,
+    this.before,
+    this.after,
+  );
+  final TurnLedgerField field;
   final String label, before, after;
   final int from, to;
 
@@ -118,27 +180,37 @@ class LedgerChange {
   bool get isDeficit => to < 0;
 
   String get text => '$label $before → $after';
+
+  /// Without the name, for a place where an icon tells it.
+  String get compactText => '$before→$after';
 }
 
 /// What a building changes for the whole city, leaving out equal figures.
 List<LedgerChange> ledgerChanges(TurnLedger base, TurnLedger next) {
   LedgerChange change(
+    TurnLedgerField field,
     String label,
     int from,
     int to, [
     String Function(int) format = formatBalance,
-  ]) => LedgerChange._(label, from, to, format(from), format(to));
+  ]) => LedgerChange._(field, label, from, to, format(from), format(to));
   return [
     change(
+      TurnLedgerField.capacity,
       '定員',
       base.capacity,
       next.capacity,
       (amount) => '${formatTenths(amount)}万',
     ),
-    change('水', base.waterBalance, next.waterBalance),
-    change('食料', base.foodBalance, next.foodBalance),
-    change('機材', base.equipmentBalance, next.equipmentBalance),
-    change('電力', base.powerBalance, next.powerBalance),
+    change(TurnLedgerField.water, '水', base.waterBalance, next.waterBalance),
+    change(TurnLedgerField.food, '食料', base.foodBalance, next.foodBalance),
+    change(
+      TurnLedgerField.equipment,
+      '機材',
+      base.equipmentBalance,
+      next.equipmentBalance,
+    ),
+    change(TurnLedgerField.power, '電力', base.powerBalance, next.powerBalance),
   ].where((change) => change.before != change.after).toList();
 }
 
@@ -181,6 +253,30 @@ String? missingText(DoctrineEffect effect, TurnDistrictType type) {
   };
 }
 
+String? shortMissingTag(DoctrineEffect effect, TurnDistrictType type) {
+  final missing = effect.missingForFull;
+  if (missing == 0) return null;
+  return switch (effect.id) {
+    DoctrineId.pipeline
+        when TurnGameContent.districts[type]!.upstream.isEmpty =>
+      '対象外',
+    DoctrineId.compactCore => '範囲外',
+    // Ground cannot be added by building, unlike what the others lack.
+    DoctrineId.geoFit => '地形−$missing',
+    _ => '残$missing',
+  };
+}
+
+String shortSpecializationTag(PlotMultiplier multiplier) {
+  final count = multiplier.specializationCount;
+  if (!multiplier.isSpecialized) {
+    return '特化 $count/${TurnGameContent.specializationStartsAt}';
+  }
+  final bonus = DoctrineEvaluator.specializationFor(count);
+  return '特化 $count ＋${formatPercent(bonus.outputBonusPpm)} '
+      '−${formatPercent(bonus.upkeepReductionPpm)}';
+}
+
 String specializationText(PlotMultiplier multiplier) {
   final count = multiplier.specializationCount;
   const start = TurnGameContent.specializationStartsAt;
@@ -205,6 +301,38 @@ String issueText(TurnPlanIssue issue) => switch (issue) {
   TurnPlanIssue.compactCenterRequired => 'コンパクトの中心にする区画を選んでください',
 };
 
+String shortIssueText(TurnPlanIssue issue) => switch (issue) {
+  TurnPlanIssue.gameEnded => '終了',
+  TurnPlanIssue.plotOutOfRange => '範囲外',
+  TurnPlanIssue.terrainNotAllowed => '氷・鉱床のみ',
+  TurnPlanIssue.districtLimitReached =>
+    '上限${TurnGameContent.scenario.districtLimit}',
+  TurnPlanIssue.sameDistrictType => '建設済み',
+  TurnPlanIssue.doctrineNotOffered => '対象外',
+  TurnPlanIssue.compactCenterInvalid => '中心再選択',
+  TurnPlanIssue.doctrineRequired => '方針未選択',
+  TurnPlanIssue.compactCenterRequired => '★中心未定',
+};
+
+/// The missing amount and its effect, beside the icon of the supply.
+String shortShortageTag(TurnShortage shortage) {
+  final amount = formatShortage(shortage.amount);
+  final rate = formatPercent(shortage.ratePpm);
+  return switch (shortage.kind) {
+    TurnShortageKind.workers => '−$amount万 $rate',
+    TurnShortageKind.power => '−$amount $rate',
+    TurnShortageKind.water =>
+      shortage.ratePpm < TurnGameContent.ppmScale
+          ? '−$amount $rate'
+          : '−$amount',
+    TurnShortageKind.food => '−$amount 入居停止',
+    TurnShortageKind.equipment => '−$amount 維持不足',
+  };
+}
+
+String shortShortageHeadline(TurnShortageKind kind) =>
+    '${shortageName(kind)}が不足中！';
+
 /// Cause and effect in one sentence.
 String shortageText(TurnShortage shortage) {
   final amount = formatShortage(shortage.amount);
@@ -221,17 +349,21 @@ String shortageText(TurnShortage shortage) {
   };
 }
 
-String goalGapText(TurnGoalGap gap) => switch (gap) {
-  TurnGoalGap.residents =>
-    '住民が${formatPeople(TurnGameContent.scenario.goalResidents)}に届いていません',
+String goalGapText(
+  TurnGoalGap gap, [
+  ScenarioDefinition scenario = TurnGameContent.scenario,
+]) => switch (gap) {
+  TurnGoalGap.residents => '住民が${formatPeople(scenario.goalResidents)}に届いていません',
   TurnGoalGap.water => '水の収支が赤字です',
   TurnGoalGap.food => '食料の収支が赤字です',
   TurnGoalGap.equipment => '機材の収支が赤字です',
   TurnGoalGap.power => '電力の収支が赤字です',
 };
 
-String get goalText =>
-    '住民${formatPeople(TurnGameContent.scenario.goalResidents)}以上で、'
+String get goalText => goalTextFor(TurnGameContent.scenario);
+
+String goalTextFor(ScenarioDefinition scenario) =>
+    '住民${formatPeople(scenario.goalResidents)}以上で、'
     '水・食料・機材・電力の収支がすべて0以上';
 
 /// Building nothing is stated explicitly rather than left blank.
@@ -245,6 +377,20 @@ String constructionText(
   return replaced == null
       ? '$placeに$nameを新設'
       : '$placeの${districtName(replaced)}を$nameへ建て替え';
+}
+
+String shortConstructionTag(
+  TurnConstruction? construction, {
+  required TurnDistrictType? replaced,
+}) {
+  if (construction == null) return '無建設';
+  String short(TurnDistrictType type) =>
+      districtName(type).replaceAll('地区', '');
+  final place = '#${construction.plotIndex + 1}';
+  final name = short(construction.type);
+  return replaced == null
+      ? '$place $name 新設'
+      : '$place ${short(replaced)}→$name';
 }
 
 String? doctrinePlanText(TurnPlan plan) {
@@ -272,17 +418,27 @@ String upkeepText(TurnDistrictDefinition definition) => [
   '機材 ${formatTenths(definition.equipmentUpkeep)}',
 ].join('・');
 
-/// How the plan affects districts other than the one being built.
-String influenceText(TurnProjection projection) {
+/// Districts other than the one being built whose multiplier changes.
+({List<int> up, List<int> down}) _influencedPlots(TurnProjection projection) {
   final target = projection.report.plan.construction?.plotIndex;
-  final up = <String>[], down = <String>[];
+  final up = <int>[], down = <int>[];
   for (final plot in projection.changedPlots) {
     final before = projection.before.plots[plot]?.outputPpm;
     if (plot == target || before == null) continue;
-    (projection.after.plots[plot]!.outputPpm > before ? up : down).add(
-      plotName(plot),
-    );
+    (projection.after.plots[plot]!.outputPpm > before ? up : down).add(plot);
   }
+  return (up: up, down: down);
+}
+
+({int up, int down}) influenceCounts(TurnProjection projection) {
+  final plots = _influencedPlots(projection);
+  return (up: plots.up.length, down: plots.down.length);
+}
+
+/// How the plan affects districts other than the one being built.
+String influenceText(TurnProjection projection) {
+  final plots = _influencedPlots(projection);
+  final up = plots.up.map(plotName), down = plots.down.map(plotName);
   if (up.isEmpty && down.isEmpty) return 'ほかの地区の倍率は変わりません';
   return [
     if (up.isNotEmpty) '${up.length}区画が上昇（${up.join('・')}）',
@@ -322,6 +478,31 @@ String reportText(TurnReport report, {required bool goalFirstMet}) {
   ].join('\n');
 }
 
+/// Luna's call above the chips of a report; [reportText] has the details.
+String reportHeadline(TurnReport report, {required bool goalFirstMet}) =>
+    goalFirstMet
+    ? '目標達成です、指揮官！'
+    : report.ledger.shortages.isNotEmpty
+    ? '不足が出ています！確認しよう！'
+    : '順調に進みました！';
+
+String resultHeadline(TurnGameState state) =>
+    state.goalFirstMetTurn != null ? '目標達成！お疲れさまでした！' : 'お疲れさまでした、指揮官！';
+
+String advisorHeadline(
+  TurnGameState state,
+  TurnForecast forecast,
+  TurnLedger ledger,
+) => !state.isEnded && forecast.issue == TurnPlanIssue.compactCenterRequired
+    ? '★中心を決めましょう！'
+    : !state.isEnded && (forecast.issue?.isIncomplete ?? false)
+    ? '方針を選びましょう！'
+    : ledger.shortages.isNotEmpty
+    ? shortShortageHeadline(ledger.shortages.first.kind)
+    : state.goalFirstMetTurn != null
+    ? '目標達成済みです！'
+    : '街は順調です！';
+
 String resultText(TurnGameState state, List<TurnGoalGap> gaps) {
   final met = state.goalFirstMetTurn;
   return [
@@ -331,7 +512,7 @@ String resultText(TurnGameState state, List<TurnGoalGap> gaps) {
     if (gaps.isEmpty)
       '今の街も、試作目標を満たしています。'
     else
-      '今の街で足りないところ：${gaps.map(goalGapText).join('、')}。',
+      '今の街で足りないところ：${gaps.map((gap) => goalGapText(gap)).join('、')}。',
     'お疲れさまでした、指揮官。',
   ].join('\n');
 }
