@@ -46,19 +46,58 @@ def reveal(room):
               stones[5].data.materials[0],root,.0054)
 
 
+def binding(cuff,side,mat,thread):
+    """亜麻のプリーツの後ろで、上着の裏地と袖の切り口を返し縫いで包む。"""
+    phase=.49 if side=='L' else 1.64
+    def edge(a,z,r,w):
+        fold=.00249*cos(5.*a+phase+23.*z)+.0017*sin(9.*a+phase-10.*z)+.0011*cos(13.*a-29.*z)
+        v=r+w*fold
+        rise=.00226*sin(3.*a+phase)+.00196*sin(5.*a+.93)+.000914*cos(10.*a+phase)
+        return (v*cos(a),v*.956*sin(a),z+rise)
+    profile=[(.027,.037,.55),(.005,.041,.49),(-.002,.046,.37),
+             (-.0045,.050,.41),(-.0051,.054,.45),(-.0044,.057,.51),
+             (-.002,.059,.54),(.0021,.0598,.62),(.0062,.0601,.63),
+             (.0076,.0595,.69),(.0096,.0591,.74),(.0135,.0602,.811),
+             (.023,.0623,1.),(.035,.0604,.97),(.046,.0528,.811),(.057,.036,.656),
+             (.061,.036,.51)]
+    n=128
+    verts,faces=[],[]
+    for j,p in enumerate(profile):
+        for i in range(n):
+            verts.append(edge(i*2.*pi/n,*p))
+            if j:
+                a,b=n*j+i,n*j+(i+1)%n
+                faces.append((a-n,b-n,b,a))
+    c.mesh('Gown • turned woollen edge '+side,verts,faces,mat,cuff,smooth=True)
+    c.thread('Gown • backstitch',[edge(i*2.*pi/n,.0042,.0603,.628)
+                                   for i in range(n)],.000589,thread,cuff,closed=True)
+
+
 def hand_light(action):
     """袖が回転しても内側に同じ太さの手首を残す。"""
     mat,bs,p=s.pigment("Wrist • beneath linen",(.223,.102,.052),rough=.602)
     s.bump(mat,bs,s.noise(mat,p,699.,3.1,.626,.273),.000098,.35)
+    wool,cloth,q=s.pigment("Gown • rolled wool",rough=.818)
+    tufts=s.noise(wool,q,426.,3.4,.66,.6)
+    s.feed(wool,cloth,'Base Color',s.ramp(wool,tufts,[
+        (.11,(.023,.012,.0094)),(.56,(.064,.035,.024)),(.9,(.155,.097,.063))]))
+    s.feed(wool,cloth,'Sheen Weight',.082)
+    s.bump(wool,cloth,tufts,.00107,.715)
+    thread,_,_=s.pigment("Gown • ochre silk",(.144,.084,.032),rough=.578)
     for side,cuff in action.cuffs.cuffs.items():
+        binding(cuff,side,wool,thread)
         cap=c.lathe("Carpus • "+side,[(-.043,.000034),(-.041,.0156),(-.036,.0188),
             (-.031,.01987),(-.015,.0201),(.001,.0211),(.011,.0144),(.013,.000033)],
             mat,cuff,72,False)
         cap.scale.y=.916
         if side=='L':
-            cap.location.z=.0176
-            cap.scale.x=.91
-            cap.scale.y=.869
+            cap.location.z=.0052
+            cap.scale.x=1.071
+            cap.scale.y=.987
+        else:
+            cap.location.z=.016
+            cap.scale.x=.916
+            cap.scale.y=.87
     hand=bpy.data.collections.new("Slow motion • linen and fingers")
     for ob in [*action.left.root.children_recursive,*action.cuffs.cuffs['L'].children_recursive]:
         if ob.type=='MESH':
@@ -138,4 +177,18 @@ def silver(a,elder,draft):
     if not draft:
         for seed in (1273,9512):
             hair.append(locks(a,tree,Random(seed),mats))
+    # 顎に沿ってうねる細い房を作る。根元ごとの乱れの上に数mm間隔の毛流れを重ねる。
+    for mesh in hair:
+        v=mesh.data.vertices
+        p=np.empty((len(v),3),'f')
+        v.foreach_get('co',p.ravel())
+        x,y,z=p.T
+        w=smooth_vec(1.548,1.517,z)*smooth_vec(-.036,-.076,y)
+        curl=(.000467*np.sin(z*682.+y*327.+np.sin(x*496.))+
+              .000281*np.sin(z*1038.+x*121.-y*501.))
+        p[:,1]+=w*curl
+        p[:,0]+=w*(.00037*np.cos(631.*z+318.*x+y*193.)+.00057*np.sin(226.*z+302.*y))
+        p[:,2]+=w*.000236*np.sin(x*639.-y*370.+z*115.)
+        v.foreach_set('co',p.ravel())
+        mesh.data.update()
     return [jaw(mesh) for mesh in [a.body,*hair]]

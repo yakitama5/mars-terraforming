@@ -73,7 +73,7 @@ python3 Dear_Mars_v9_recovery/restore.py \
 
 ### パターン13の人物
 
-[4面図](storyboard-pattern13/assets/)から Tripo Studio で作った2人。本人用の「04 モデルと共通素材」から以下の FBX 4点を `tools/previs_onecut/assets/tripo_blender/` に置く。ファイル名の共通部分は `voyage_p13_`。改訂1の書庫だけでは人物が揃わない。[照合表](tripo_blender.sha256)と [OP 台帳](../assets/op/models.md)で確認する。
+[4面図](storyboard-pattern13/assets/)から Tripo Studio で作った2人。本人用の「04 モデルと共通素材」から以下の FBX 4点を `tools/previs_onecut/assets/tripo_blender/` に置く。ファイル名の共通部分は `voyage_p13_`。4面図の入力、Tripo の生成指定、原本、リグをまとめた37点の書庫 `Dear_Mars_r2_figures.zip` も同じ場所に保存し、転送後に照合した。改訂1の書庫だけではこの2人が揃わない。[照合表](tripo_blender.sha256)と [OP 台帳](../assets/op/models.md)で確認する。
 
 | 人物 | 造形用の接尾部 | バイト数 | リグ付きの接尾部 | バイト数 |
 | --- | --- | ---: | --- | ---: |

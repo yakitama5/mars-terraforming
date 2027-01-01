@@ -31,11 +31,15 @@ def tailor(actor):
         along=d@np.asarray(axis,dtype='f')
         radial=d-along[:,None]*np.asarray(axis,dtype='f')
         r2=np.einsum('ij,ij->i',radial,radial)
-        pick=(along>-.172)&(along<.042)&(r2<.128**2)
+        pick=(along>-.308)&(along<.042)&(r2<.128**2)
         w=_ease(-.172,-.004,along[pick])
         edge=radial[pick]
         a=np.arctan2(edge@np.asarray(axis.cross(tangent)),edge@np.asarray(tangent))
         t=w*(-.236+.046*np.sin(4.*a+phase)+.023*np.cos(7.*a-.91))
+        # 上腕との境は広く、内袖へ寄るほど細く。前腕を圧迫する鋭い皺は避ける。
+        gather=_ease(-.308,-.16,along[pick])*_ease(-.008,-.062,along[pick])
+        gather*=_ease(.036,.068,np.sqrt(r2[pick]))*_ease(.128,.103,np.sqrt(r2[pick]))
+        t+=gather*(-.153+.051*np.cos(72.*along[pick]+2.21*np.sin(3.*a+phase)))
         lift=w*(.0124+.00264*np.cos(4.*a+.817)+.00127*np.sin(11.*a+phase))
         v[pick]+=t[:,None]*edge-lift[:,None]*np.asarray(axis)
     body.vertices.foreach_set('co',v.ravel())
@@ -48,7 +52,17 @@ def tailor(actor):
     soften=actor.body.modifiers.new("Left sleeve • folds",'SMOOTH')
     soften.vertex_group=group.name
     soften.factor=.634
-    soften.iterations=8
+    soften.iterations=5
+    # 向かって左の手首。曲げた先の鋭い皺だけをなじませ、シャツの接触を変えない。
+    cuff=actor.initial['RightHand']
+    local=v-np.asarray(cuff,'f')
+    mask=(np.linalg.norm(local,axis=1)<.135)&(v[:,0]<-.172)
+    group=actor.body.vertex_groups.new(name="Robe • moving wrist")
+    group.add(np.flatnonzero(mask).tolist(),1.,'REPLACE')
+    soften=actor.body.modifiers.new("Right sleeve • folds",'SMOOTH')
+    soften.vertex_group=group.name
+    soften.factor=.676
+    soften.iterations=7
 
 
 def _keys(o):
@@ -111,10 +125,32 @@ class Wrist:
         skin.data.vertices.foreach_set('co',v.ravel())
         skin.data.update()
         self.keys=_bend_keys(skin,v,d,weight)
+        self.release=[]
+        if pivot==LEFT_WRIST:
+            # 皿から持ち上げた対物を下受けへ収めてから、二つの末節を別々に緩める。
+            for ob in (skin,*[o for o in skin.parent.children if o.type=='MESH' and o!=skin]):
+                if ob!=skin and ' • nail' not in ob.name:
+                    continue
+                if not ob.data.shape_keys:
+                    ob.shape_key_add(name="Rest")
+                p=_coordinates(ob.data)
+                x,y,z=p.T
+                for mark,side,size in [('Forefinger',1.,.0046),('Thumb',-1.,.0051)]:
+                    coef=_ease(.065,.003,x)*_ease(.019,.039,z*side)*_ease(.024,.011,y)
+                    key=ob.shape_key_add(name="Loosen "+mark,from_mix=False)
+                    loc=p.copy()
+                    loc[:,2]+=size*coef*side
+                    loc[:,0]+=.00081*coef
+                    key.data.foreach_set('co',loc.ravel())
+                    self.release.append((key,side))
 
     def pose(self,g,direction):
         tilt=self.axis.rotation_difference(direction)
         _activate(self.keys,g,Quaternion().slerp(tilt,.91))
+        from clock9 import ease
+        for key,side in self.release:
+            key.value=ease(1988.,1994.+side,g)
+            s.key(key,g,'value')
 
 
 class Cotton(Sleeves):

@@ -11,6 +11,7 @@ import concert
 import proposal
 import current_link
 import index13
+import excerpt
 from clock9 import N, SPF, sample, sha, load, save
 from optics.path import transit, route, EXIT
 
@@ -91,6 +92,12 @@ class Clock(unittest.TestCase):
         self.assertRaises(ValueError,produce.commands,'Fix',[2011],width=640)
         self.assertRaises(ValueError,produce.commands,'Fix',[2300,2010])
 
+    def test_voyage(self):
+        self.assertEqual((excerpt.CUT+1,excerpt.LAST,excerpt.EXTRA),(1231,2550,1320))
+        self.assertEqual((schedule.FIRST-excerpt.CUT-1,excerpt.LAST-schedule.NEXT+1),(60,180))
+        self.assertEqual(excerpt.EXTRA*SPF,2112000)
+        self.assertEqual(len({excerpt.CLIP,concert.MUTE,concert.MASTER,concert.LIGHT}),4)
+
     def test_motion(self):
         self.assertTrue(all(transit(g)[0]<transit(g+1)[0] for g in range(2246,2314)))
         self.assertLess(transit(2309)[0],EXIT)
@@ -100,6 +107,14 @@ class Clock(unittest.TestCase):
         positions=[route(g,old) for g in range(2266,2371)]
         r=[p['disk'][2] for p in positions]
         top=r.index(max(r))
+        # 最接近で太陽高度も底を打ち、引きとともに改訂1の斜光へ戻る。
+        sun=[p['sun'] for p in positions]
+        self.assertEqual(sun.index(min(sun)),top)
+        self.assertTrue(all(a>=b for a,b in zip(sun[:top],sun[1:])))
+        self.assertTrue(all(a<=b for a,b in zip(sun[top:],sun[top+1:])))
+        self.assertLess(max(abs(a-b) for a,b in zip(sun,sun[1:])),5.9)
+        self.assertLess(abs(sun[top-1]-sun[top+1]),.01)
+        self.assertEqual(sun[-1],old(359)[3])
         self.assertEqual(top+2266,2332)
         self.assertTrue(all(a<b for a,b in zip(r[:top],r[1:])))
         self.assertTrue(all(a>b for a,b in zip(r[top:],r[top+1:])))

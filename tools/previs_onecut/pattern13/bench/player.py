@@ -20,8 +20,8 @@ def squint(g):
     def close(a,b,c):
         return smooth(a,b,g)-smooth(b,c,g)
     shut=close(1786.,1789.,1794.)+.897*close(1855.,1858.,1863.)+close(1933.,1936.,1941.)
-    strain=.434*(ease(1800.,1814.,g)-ease(1836.,1851.,g))
-    return dict(R=shut+(.067+.101*(ease(1799.,1812.,g)-ease(1817.,1826.,g)))*(1.-shut),L=shut+strain*(1.-shut))
+    strain=.334*(ease(1800.,1814.,g)-ease(1836.,1851.,g))
+    return dict(R=shut+(.021+.045*(ease(1799.,1812.,g)-ease(1817.,1826.,g)))*(1.-shut),L=shut+strain*(1.-shut))
 
 
 def sightline(eye,point,normal):
@@ -37,11 +37,19 @@ def sightline(eye,point,normal):
 
 
 class Scholar:
-    def __init__(self,room,draft):
+    def __init__(self,room,draft,measure=False):
         self.actor=Actor("astronomer",height=1.73,parent=room.root,trim=("L","R"),detail=True)
         self.actor.root.location=BASE
         tailor(self.actor)
         self.elder=Elder(self.actor)
+        if not draft and not measure:
+            from random import Random
+            from people.features import sculpture
+            from people.elder import locks
+            surface=sculpture(self.actor.body)
+            pigments=list(self.elder.hair.data.materials)
+            for seed in (1273,9512):
+                locks(self.actor,surface,Random(seed),pigments)
         armhole(self.actor)
         self.cards={}
         self.cuffs=Cotton(self.actor)
@@ -53,14 +61,14 @@ class Scholar:
         dip = ease(1842.,1887.,g)
         beat = sin(.087*g+.94)
         s = sin((g-1902.)*.311)
-        carry = ease(1953.,1991.,g)
+        carry = ease(1953.,1987.,g)
         body_yaw = -.241-.36*a+.191*h-.517*carry
         spine = .074+.246*a+.281*h+.007*h*s+.077*carry
         pelvis = Quaternion(Z,body_yaw*.27) @ Quaternion(X,.047)
         chest = Quaternion(Z,body_yaw*.73) @ Quaternion(X,spine)
         # 皿に寄せ過ぎると視線が真下に落ちるため、僅かに腰を戻して顎を起こす。
         work=ease(1873.,1896.,g)-ease(1944.,1977.,g)
-        tip = .041-.123*a+.412*dip-.154*ease(1944.,1980.,g)-.133*work
+        tip = .041-.123*a+.412*dip-.154*ease(1944.,1980.,g)-.181*work
         glance = -.293+.269*a+.285*dip+.036*beat+.156*ease(1945.,1971.,g)+.433*carry
         head = Quaternion(Z,glance) @ Quaternion(X,tip) @ Quaternion(Y,.043-.082*dip+.017*beat)
         left,right=wrists(g)
@@ -87,8 +95,8 @@ class Scholar:
             ankle=actor.initial[name+"Foot"]
             sole=(ankle.x-.027*sign,ankle.y-.522,.00524)
             feet[side]=(sole,Quaternion(),(sign*.177,-.755,.43))
-        strain=.143+.408*(ease(1784.,1809.,g)-ease(1821.,1843.,g))+.203*dip
-        wonder=.667*(ease(1814.,1825.,g)-ease(1827.,1844.,g))+.119*(1.-dip)
+        strain=.143+.321*(ease(1784.,1809.,g)-ease(1821.,1843.,g))+.203*dip
+        wonder=.813*(ease(1804.,1821.,g)-ease(1827.,1854.,g))+.158*(1.-dip)+.443*work
         state=actor.pose(g,shift=shift,pelvis=pelvis,chest=chest,head=head,seated=True,feet=feet,
                          right=(right-BASE,None,elbow_r),left=(left-BASE,None,elbow_l),
                          gaze=eye_target,blink=blink,breathe=beat,wonder=wonder)

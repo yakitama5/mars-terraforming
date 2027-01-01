@@ -126,23 +126,42 @@ def _wick(root, mat):
     z = s.channel(m, 'SeparateXYZ', p, port=2)
     tread = s.noise(m, p, 1006., 4., .56, .187)
     char = s.mathnode(m, 'MULTIPLY_ADD', z, 122., s.mathnode(m, 'MULTIPLY_ADD', tread, .603, -14.77))
-    ash = s.ramp(m, char, [(.011, (.349,.186,.074)), (.458,(.164,.078,.026)),
-                            (.623,(.057,.031,.013)), (.862,(.002,.001,.0002))])
+    ash = s.ramp(m, char, [(.011, (.237,.124,.037)), (.458,(.081,.048,.026)),
+                            (.623,(.032,.014,.009)), (.862,(.002,.001,.0002))])
     s.feed(m, bs, "Base Color", ash)
     s.feed(m, bs, "Emission Color", (1., .125, .008, 1.))
     s.feed(m, bs, "Emission Strength", s.ramp(m, char, [(.486, (.0,)*3), (.66, (.095,)*3),
-                                                        (.748,(1.61,)*3), (.822,(.026,)*3)]))
+                                                        (.748,(.837,)*3), (.822,(.026,)*3)]))
     s.bump(m, bs, tread, .000217, .51)
     c.lathe("Weft • fuel wick", [(.114,.012),(.12,.0127),(.124,.0114),(.125,.0002)],m,root)
-    for d in (-1, 1):
-        for k in range(19):
-            braid = []
+    # 燃えた糸の先には灰と熾を残す。端で高さが揃わないよう束をほどく。
+    from random import Random
+    rng=Random(946)
+    for d in (-1,1):
+        for k in range(43):
+            braid=[]
+            az=math.tau*k/43.+d*.0321
+            end=.0101+rng.uniform(-.000194,.00106)+.00053*sin(2.13*k)
             for j in range(25):
-                t = j/24.
-                a = math.tau*k/19. + d*(.624*t+.025)
-                r = .0127 + .00166*t + d*.00075*sin(t*11.86+.47)
-                braid.append(_arc(r, a, .114 + t*(.0103+.0011*sin(k*4.1))))
-            c.thread("Oil-soaked plait", braid, .000871, m, root, 2)
+                t=j/24.
+                a=az+d*(.328*t+.011*sin(t*5.+k))
+                r=.01286+.000411*t+d*.000286*sin(t*12.21+.47)
+                r+=.00037*sin(5.*az+t*4.41)*t-.000647*t**4
+                braid.append(_arc(r,a,.114+t*end))
+            c.thread("Oil-soaked plait",braid,.000536,m,root,1)
+            for j in range(5):
+                w=rng.uniform(.000035,.000169)
+                reach=rng.uniform(.00045,.00246)
+                puff=rng.uniform(-.00189,.00041)
+                bend=rng.uniform(-.071,.116)
+                curl=rng.uniform(0.,math.tau)
+                hair=[]
+                for step in range(11):
+                    t=step/10.
+                    hair.append(_arc(r+.00019*sin(t*6.39+curl)+puff*t,
+                                     a+bend*t+.0093*sin(9.31*t+curl),
+                                     .11345+end+t*reach+.00017*sin(t*6.46+curl)))
+                c.thread("Char • staple",hair,w,m,root,1)
     c.lathe("Wick collar", [(.102,.023),(.109,.0224),(.111,.0216),(.112,.0186),
             (.114,.017),(.115,.0167),(.115,.0145),(.114,.0137),(.103,.0137)], mat, root)
 

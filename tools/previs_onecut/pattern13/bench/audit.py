@@ -22,6 +22,7 @@ from bench.hand import build_hand
 from bench.glass import build_lens,RADIUS,BEVEL,CURVE,RIM,IOR
 from bench.polish import build_rubbing,animate_pads
 from bench.player import Scholar
+from bench.saddle import gaps
 from bench.fitting import pinch
 
 
@@ -97,6 +98,28 @@ class Separation:
         if nearest_point is None:
             return None
         return dict(mm=round(best*1000,3),left_mm=nearest_point)
+
+
+def linen_grasp(tree,v):
+    """評価後の布の外面から右手の指先まで。指腹のわずかな沈みを負のmmで残す。"""
+    # 二本の指の間の摘みと底の押し分けを同じ座標で調べる。
+    found={}
+    for k,x,y,z in [('index',3.9,8.1,11.68),('middle',.1,-8.94,11.76),
+                    ('thumb',-13.68,21.86,16.5)]:
+        q=np.array((x,y,z))*.001
+        near=v[np.einsum('ij,ij->i',v-q,v-q)<.0115**2]
+        best=.012
+        here=None
+        for p in near:
+            point,normal,_,dist=tree.find_nearest(p,.012)
+            if point is None:
+                continue
+            gap=dist if normal.dot(Vector(p)-point)>=0. else -dist
+            if gap<best:
+                best=gap
+                here=[round(1000.*float(t),3) for t in p]
+        found[k]=dict(mm=round(best*1e3,4),at=here)
+    return found
 
 
 def guard(v):
@@ -187,7 +210,7 @@ def run(args):
     sc=s.reset(320,2,cpu=True)  # 露光しない立体計測。GPUは撮影に残す。
     class Survey:
         root=s.obj("Contact sheet")
-    rig=Scholar(Survey,draft)
+    rig=Scholar(Survey,draft,measure=True)
     hold=s.obj("Optical centre",parent=Survey.root)
     glass=build_lens(hold,draft)
     skin=build_hand(hold,draft)
@@ -201,6 +224,8 @@ def run(args):
               if any(rig.actor.body.vertex_groups[w.group].name.endswith("Head") and
                      w.weight>.41 for w in v.groups)]
     rows={}
+    bpy.context.view_layer.update()
+    right_tree=BVHTree.FromObject(wiping,bpy.context.evaluated_depsgraph_get())
     for g in frames(args.picks,1711,2010):
         disc=transform(*holding(g))
         flex=transform(*knuckles(g))
@@ -229,6 +254,8 @@ def run(args):
         near=None
         if g>=1950:
             near=dict(lens=tube(points(disc_points,disc)),skin=tube(points(left,glove)),
+                      bearing_glass=gaps(points(disc_points,disc),TUBE_MOUTH,TUBE_AXIS),
+                      bearing_hand=gaps(points(left,glove),TUBE_MOUTH,TUBE_AXIS),
                       robe=tube(body),cuff=tube(cuffs),offer=stock(disc),
                       retainer_lens=retainer(points(disc_points,disc)),retainer_skin=retainer(points(left,glove)))
         profile=rig.cards[g]
@@ -253,11 +280,12 @@ def run(args):
                      crown=approach(disc_points,disc),bed=clearance(disc_points,disc),
                      holding=clearance(left,glove),polishing=clearance(right,linen),
                      pad_mm=cover(right,linen,disc),rag=clearance(pads,linen),
+                     cotton=linen_grasp(right_tree,pads) if 1863<=g<=1987 else None,
                      rag_to_glass_mm=cover(pads,linen,disc),
                      hands=spacing(points(right,glove.inverted()@linen)) if g>=1880 else None)
         if (g-1710)%30==0:
             print(g,rows[g]['robe'],rows[g]['hands'],flush=True)
-    code={base:sha(HERE/base) for base in ['hand.py','contacts.py','action.py','polish.py','player.py','audit.py',
+    code={base:sha(HERE/base) for base in ['hand.py','contacts.py','action.py','saddle.py','polish.py','player.py','audit.py',
                           'cuff.py','fitting.py','glass.py','linen.py','instruments.py','candle.py','detail.py',
                           'tracking.py','lantern.py','look.py','scratches.py','pursuit.py','reflection.py','../people/actor.py','../people/elder.py']}
     save(path,dict(draft=draft,code=code,rows=rows))

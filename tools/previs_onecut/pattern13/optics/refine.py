@@ -63,9 +63,11 @@ def construction(summit,sc,draft):
 
     def precise(surfaces):
         mesh=original(surfaces)
-        mesh=detail(*mesh,53.,164.,-92.,23.)
-        mesh=detail(*mesh,131.,157.,-47.,17.)
-        return detail(*mesh,69.,111.,-74.,-33.)
+        # 末端で解像度が落ちると火口の左右で壁の階調が違って見える。境を火口の外へ逃がす。
+        mesh=detail(*mesh,46.,175.,-106.,33.)
+        mesh=detail(*mesh,112.,162.,-47.,14.)
+        mesh=detail(*mesh,62.,111.,-77.,-31.)
+        return detail(*mesh,99.,134.,-95.,-77.)
     try:
         summit.indexed=precise
         return summit.build(sc,False)

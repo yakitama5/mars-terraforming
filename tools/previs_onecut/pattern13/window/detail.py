@@ -28,6 +28,7 @@ def crease_robe(actor):
         slope=1.51*np.cos(2.*a+phase)+.38*np.sin(4.*a-11.*z)
         pressure=.0036*np.cos(87.*z+slope+1.14*band)*(.76+.416*np.cos(3.*a-.873))
         pull=(pressure+.00344*band+.0012*np.sin(11.*a+8.*z)-.0076*edge)*t
+        pull-=.0093*t*smooth_vec(.032,.092,z)*smooth_vec(.057,.084,r)
         shift=.00439*edge*t*(np.sin(3.*a+phase)+.437*np.sin(5.*a))
         pos+=(pull/np.maximum(r,.001))[:,None]*(d-z[:,None]*np.asarray(shaft,'f'))
         pos+=shift[:,None]*np.asarray(shaft,'f')

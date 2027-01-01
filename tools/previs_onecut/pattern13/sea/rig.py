@@ -106,6 +106,22 @@ class ShortSail(nau.Loft):
         self.lantern = Vector((-9.14, .31, 4.715))
 
 
+def shroud(a,b,radius,mat,parent,phase):
+    """タールを塗った三つ撚り。海側の一本ずつが逆光で半月状に浮かぶ。"""
+    direction=b-a
+    u=direction.orthogonal().normalized()
+    v=direction.normalized().cross(u)
+    turns=direction.length/(radius*10.1)
+    c.thread("Chainwales • core",[a,b],radius*.79,mat,parent)
+    for lay in range(3):
+        points=[]
+        for t in np.linspace(0.,1.,int(13.*turns)+1):
+            z=math.tau*(turns*t+lay/3.)+phase+.139*math.sin(7.*math.pi*t)
+            size=radius*(.518+.018*math.sin(2.76*z))
+            points.append(a+direction*t+size*(math.cos(z)*u+math.sin(z)*v))
+        c.thread("Chainwales • tarred strands",points,radius*.512,mat,parent,1)
+
+
 def foregear(parent):
     """手前の斜桁を支える檣と舷側の索。画角を離れてもカメラの親にはしない。"""
     timber = c.spar()
@@ -117,9 +133,9 @@ def foregear(parent):
     c.rod("Driver • boom",(0.,.224,-11.95),(3.67,.51,-12.1),.138,timber,parent,.099)
     c.rod('Driver • hounds',(.38,-.97,2.15),(.38,.90,2.15),.081,timber,parent)
     for i in range(5):
-        base = Vector((2.13+.145*i,-2.82+.314*i,-10.76))
-        tip = Vector((.38,-.84+.012*i,2.15))
-        c.thread("Chainwales",[base,tip],.023,line,parent)
+        base = Vector((2.055+.168*i,-3.164+.417*i,-10.76))
+        tip = Vector((.38,-.94+.074*i,2.15))
+        shroud(base,tip,.024-.0011*(i%3),line,parent,.29+i*.351)
         if i==0:
             edge = (base,tip)
         if i==4:

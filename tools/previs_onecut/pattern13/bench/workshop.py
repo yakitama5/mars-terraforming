@@ -35,6 +35,8 @@ def build_action(sc,draft,picks,scholar=None):
     detail.dioptrics(room)
     detail.abrasive(room)
     room.barrel.location=TUBE_BASE
+    from bench.saddle import install
+    install(room,TUBE_MOUTH,TUBE_AXIS)
     tint_barrel(room.barrel)
     candle = room.candle
     windbreak(candle)
@@ -79,8 +81,8 @@ def build_action(sc,draft,picks,scholar=None):
         s.camera_key(cam,g)
         # 布を離してからの近接パンでは指の離れと口金の輪郭を残す。
         cloth_release=ease(1945.,1956.,g)-ease(1962.,1975.,g)
-        sweep=ease(1984.,1991.,g)-ease(1995.,2000.,g)
-        sc.render.motion_blur_shutter=.5-.211*cloth_release-.282*sweep
+        sweep=ease(1978.,1986.,g)-ease(1996.,2001.,g)
+        sc.render.motion_blur_shutter=.5-.268*cloth_release-.331*sweep
         s.key(sc.render,g,'motion_blur_shutter')
         if player:
             player.pose(g)

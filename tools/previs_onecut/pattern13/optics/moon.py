@@ -33,8 +33,8 @@ def build(sc, draft, picks):
     for g in range(FIRST-2,LAST+4):
         pt = route(g,summit.view)
         # 大気のない地表。斜めに動く前景の階段状の丘を流しすぎないようにする。
-        sc.render.motion_blur_shutter=(.111-.042*smooth(2305.,2314.,g)
-                                       -.046*smooth(2317.,2326.,g)*smooth(2345.,2337.,g)
+        sc.render.motion_blur_shutter=(.111-.058*smooth(2305.,2314.,g)+.016*smooth(2319.,2324.,g)
+                                       -.052*smooth(2317.,2326.,g)*smooth(2345.,2337.,g)
                                        -.021*smooth(2352.,2367.,g)
                                        -.062*smooth(2288.,2302.,g)*smooth(2316.,2308.,g))
         s.key(sc,g,"render.motion_blur_shutter")
@@ -47,9 +47,9 @@ def build(sc, draft, picks):
         a,b = radians(pt['sun']),radians(14.+8.*smooth(2303.,2328.,g)*smooth(2354.,2338.,g))
         s.place(sun,(5000.*cos(a)*cos(b),5000.*cos(a)*sin(b),5000.*sin(a)),(0,0,0))
         sun.data.energy=pt["power"]
-        earth.data.energy=.398*smooth(2302.,2320.,g)*smooth(2358.,2340.,g)
+        earth.data.energy=.227*smooth(2302.,2320.,g)*smooth(2358.,2340.,g)
         fill=smooth(2306.,2319.,g)*smooth(2359.,2343.,g)
-        glow.default_value=.0046+.0192*smooth(2337.,2365.,g)+.0105*fill
+        glow.default_value=.0046+.0192*smooth(2337.,2365.,g)-.00067*fill
         opal.default_value=.18+.82*smooth(2349.,2364.,g)
         s.key(opal,g,'default_value')
         s.key(sun,g,'rotation_quaternion')
@@ -100,7 +100,7 @@ def ground_detail(m):
     bump=s.node(m,'Bump')
     s.feed(m,bump,'Normal',original)
     s.feed(m,bump,'Strength',s.mathnode(m,'MULTIPLY',field,.411))
-    s.feed(m,bump,'Distance',.0109)
+    s.feed(m,bump,'Distance',.0128)
     s.feed(m,bump,'Height',rocks)
     s.feed(m,bs,'Normal',bump.outputs[0])
     return soft.inputs[0]

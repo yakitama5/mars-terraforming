@@ -18,23 +18,24 @@ def baseline(g):
     wide=ease(1769.,1809.,g)-ease(1913.,1958.,g)
     sweep = ease(1864.,1920.,g)-ease(1920.,1965.,g)
     rise = smooth(1778.,1804.,g)-smooth(1804.,1833.,g)
-    eye.z += .052*wide+.151*sweep
+    eye.z += .052*wide+.223*sweep
     target.z += .027*wide+.011*sweep+.084*rise
     mm *= 1.-.143*wide
-    focus += .039*sweep
+    mm *= 1.-.176*(ease(1719.,1731.,g)-ease(1732.,1749.,g))
+    focus += .039*sweep+.022*(ease(1727.,1733.,g)-ease(1735.,1744.,g))
     macro=ease(1730.,1761.,g)-ease(1779.,1806.,g)
     stop *= 1.-.594*macro
     aperture=ease(1778.,1812.,g)-ease(1902.,1926.,g)
     stop *= 1.-.316*aperture
     if 1928<g<2000:
         eye,target,focus=bench_arc(g,eye,target,focus)
-        target.z+=.047*(ease(1969.,1982.,g)-ease(1993.,2000.,g))
+        target.z+=.041*(ease(1966.,1979.,g)-ease(1993.,2000.,g))
         stop+=4.8*(ease(1952.,1973.,g)-ease(1975.,1993.,g))
         mm*=1.-.119*(ease(1932.,1962.,g)-ease(1972.,1994.,g))
     # 検品で細めた目と磨く指が同じ画面に残る高さから、手元へ寄る。
     work=ease(1918.,1942.,g)-ease(1947.,1968.,g)
     if work:
-        eye.z+=.061*work
+        eye.z+=.063*work
         target.z+=(.061+.051*(target.y-eye.y)/(-.24-eye.y))*work
         mm*=1.-.087*work
         focus+=.017*work
@@ -44,10 +45,12 @@ def baseline(g):
 def reflected(sc,room):
     room.warm.data.color=(1.,.721,.492)
     for part in room.transom.children:
+        if part.name.startswith('Window • honeyed wood'):
+            part.hide_render=True
         if part.name.startswith("High arched"):
             mat=part.data.materials[0]
             lamp=next(n for n in mat.node_tree.nodes if n.type=='EMISSION')
-            lamp.inputs['Strength'].default_value=.372
+            lamp.inputs['Strength'].default_value=.263
     for o in sc.objects:
         if o.type == "LIGHT" and o.data.type=="AREA":
             o.visible_transmission = False
@@ -58,6 +61,8 @@ def reflected(sc,room):
                 o.data.energy=3.27
             if o.name.startswith(('Shelf • wick','Top light')):
                 o.data.energy*=.286
+            if o.name.startswith(('Lamplight','Top light','Shelf','Floor return','Hearth')):
+                o.visible_glossy=False
     rim=s.light("Arch • reflected top",'AREA',(.529,.743,1.),8.91,
                 (.463,.756,1.783),(.06,.31,1.197),(.382,.53))
     rim.visible_glossy=False
@@ -88,18 +93,18 @@ def bench_arc(g,eye,target,focus):
     p=eye+(target-eye)*((-.24-eye.y)/(target.y-eye.y))
     influence=ease(1928.,1951.,g)
     eye.x=shift(lambda t:desk_shot(t)[0].x,
-                [(1957,-.111,.00056),(1970,-.098,.0025),(1981,-.065,.006),
-                 (1987,.020,.028),(1995,.463,.070)])
-    x=shift(lambda t:aim(t).x,[(1951,.014,.0032),(1970,.053,.002),(1984,.101,.0051),
-                               (1990,.144,.012),(1995,.262,.033)])
+                [(1957,-.111,.00056),(1970,-.098,.0025),(1981,-.076,.0058),
+                 (1986,-.039,.0083),(1991,.012,.013),(1995,.165,.064)])
+    x=shift(lambda t:aim(t).x,[(1951,.014,.0032),(1970,.053,.002),(1984,.099,.0041),
+                               (1989,.122,.004),(1992,.136,.006),(1995,.183,.028)])
     z=shift(lambda t:aim(t).z,[(1956,.882,-.0041),(1971,.841,-.00089),
                               (1988,.807,-.0019),(1995,.791,.00038)])
     follow=p.lerp(Vector((x,-.24,z)),influence)
     from bench.action import holding, TUBE_MOUTH
     depth=(TUBE_MOUTH-eye).length
-    change=ease(1950.,1969.,g)-ease(1979.,1998.,g)
+    change=ease(1950.,1969.,g)-ease(1986.,1999.,g)
     axis=(follow-eye).normalized()
     surface=axis.dot(holding(g)[0]-eye)
     # 手前の口金へ焦点が来る直前、ガラス面に映る窓を残す。
     follow_glass=ease(1938.,1951.,g)-ease(1986.,1998.,g)
-    return eye, follow, blend(blend(focus,depth,change),surface,.817*follow_glass)
+    return eye, follow, blend(blend(focus,depth,change),surface,.912*follow_glass)

@@ -59,10 +59,10 @@ def _crystal(ground=False):
             output=s.channel(m,'AddShader',output,tint.outputs[0])
     if ground:
         frost=s.channel(m,'BsdfDiffuse',(.412,.581,.511,1.),.57)
-        roughness=s.mathnode(m,'MULTIPLY_ADD',pits,.176,.064)
+        roughness=s.mathnode(m,'MULTIPLY_ADD',pits,.129,.043)
         output=s.channel(m,'MixShader',roughness,output,frost)
     s.feed(m, out, 'Surface', output)
-    absorb = s.channel(m, 'VolumeAbsorption', (.491,.784,.672,1.), 2.68)
+    absorb = s.channel(m, 'VolumeAbsorption', (.491,.784,.672,1.), 4.47)
     s.feed(m, out, 'Volume', absorb)
     return m
 
@@ -91,7 +91,7 @@ def build_lens(parent=None, draft=True):
         faces.append((end-sides+k,end-sides+(k+1)%sides,end))
     disc = c.mesh("Biconvex crown • 78.4 mm", verts, faces, _crystal(), parent, smooth=True)
     disc.data.materials.append(_crystal(True))
-    band = max(1,round(.00072*rings/(RADIUS-BEVEL)))
+    band = max(1,round(.000856*rings/(RADIUS-BEVEL)))
     for q in disc.data.polygons[(rings-band)*sides:(rings+8+band)*sides]:
         q.material_index = 1
     disc.data.set_sharp_from_angle(angle=.20)
@@ -119,9 +119,9 @@ def bubbles(root):
         r=.0373*rng.random()**(.461 if k<12 else .127)
         z=rng.uniform(-.67,.67)*half_sag(r)
         centre=Vector((r*math.cos(a),r*math.sin(a),z))
-        rad=rng.uniform(.000047,.000164)
+        rad=rng.uniform(.000069,.000243)
         if not k%11:
-            rad*=1.67
+            rad*=1.827
         for j in range(9):
             t=math.pi*(j+.01)/8.02
             for i in range(n):

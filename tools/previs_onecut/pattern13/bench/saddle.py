@@ -1,0 +1,78 @@
+"""組立中の鏡筒。下半分の二つの受けへ、磨き直した対物を一旦差し込む。"""
+from math import cos, sin, radians
+from mathutils import Vector
+import numpy as np
+
+import stage as s
+import craft as c
+from bench.glass import RADIUS
+
+# 鏡筒の軸先の小さな仮組み用治具。金具の切れ目を手前に残して側面からガラス厚を見せる。
+EXTENSION=.032
+ARCS=((-105.,-73.),(-46.,-22.))
+# 管口を基準にした出寸法と半径。単位m。後ろの溝、革の内張り、手前のかえし。
+BODY=((-.004,.03986),(-.004,.04133),(-.0028,.04166),(.0007,.04166),
+      (.0012,.04132),(.018,.04121),(.02381,.04128),(.0241,.04163),
+      (.02494,.04176),(.02521,.04166),(.03574,.04166),(.0364,.04157),(.03704,.04113),
+      (.03726,.03911),(.03708,.03723),(.03674,.03694),(.03608,.03702),
+      (.03585,.03977),(.02817,.03977),(.02792,.03721),(.02716,.03693),
+      (.02664,.03704),(.0264,.03969),(.004,.03951),(.003,.03975))
+LINER=((.02829,.03991),(.0283,.03951),(.02864,.03924),
+       (.0291,RADIUS),(.0349,RADIUS),(.03542,.03931),(.03565,.03963),(.03565,.03989))
+
+
+def install(room,mouth,axis):
+    root=s.obj("Objective • trial cell",parent=room.root)
+    root.location=mouth
+    root.rotation_mode='QUATERNION'
+    root.rotation_quaternion=axis.to_track_quat('Z','Y')
+    brass=c.aging("Dovetail • worn bronze",.931,.245)
+    liner,bs,p=s.pigment("Slot • thin felt",(.081,.031,.018),rough=.795)
+    s.bump(liner,bs,s.noise(liner,p,2403.,2.7,.54,.547),.00011,.573)
+    def sector(title,surface,start,end,mat):
+        n=len(surface)
+        if sum(r*zz-z*rr for (z,r),(zz,rr) in zip(surface,surface[1:]+surface[:1]))>0.:
+            surface=tuple(reversed(surface))
+        steps=32
+        vertices=[]
+        faces=[tuple(reversed(range(n)))]
+        for k in range(steps+1):
+            angle=radians(start+(end-start)*k/steps)
+            for i,(z,r) in enumerate(surface):
+                vertices.append((r*cos(angle),r*sin(angle),z))
+                if k:
+                    a,b=k*n+i,k*n+(i+1)%n
+                    faces.append((a-n,b-n,b,a))
+        faces.append(tuple(range(steps*n,steps*n+n)))
+        ob=c.mesh(title,vertices,faces,mat,root,smooth=False)
+        bevel=ob.modifiers.new("Soft edge",'BEVEL')
+        bevel.width=.000107
+        bevel.segments=3
+        bevel.limit_method='ANGLE'
+        bevel.angle_limit=.389
+        ob.modifiers.new("Forged bevel",'WEIGHTED_NORMAL')
+    for a,b in ARCS:
+        sector("Objective • shoe",BODY,a,b,brass)
+        sector("Objective • lining",LINER,a+.28,b-.28,liner)
+        for angle in [a+3.,b-3.]:
+            v=Vector((cos(radians(angle)),sin(radians(angle)),.0))
+            p=Vector((0.,0.,.012))
+            c.rod("Set screw",p+.0408*v,p+.04192*v,.00117,brass,root,.00112,24)
+
+
+def gaps(vertices,mouth,axis):
+    """両面の返しと溝底の内面までの符号付き距離。各弧の開口、先端、側面も調べる。"""
+    orientation=axis.to_track_quat('Z','Y').to_matrix()
+    p=(vertices-np.asarray(mouth,dtype='f'))@np.asarray(orientation,dtype='f')
+    x,y,z=p.T
+    radius=np.hypot(x,y)
+    distances=[]
+    for start,end in ARCS:
+        a,b=radians(start),radians(end)
+        sides=np.maximum(x*sin(a)-y*cos(a),y*cos(b)-x*sin(b))
+        # 面取りより外の直方断面で判定。最大0.2 mmほど保守的になる。
+        for lo,hi,inside in [(0.,.0264,.03951),(.0264,.02817,.03694),
+                              (.02817,.03585,RADIUS),(.03585,.03726,.03694)]:
+            delta=np.maximum.reduce([sides,lo-z,z-hi,inside-radius,radius-.04176])
+            distances.append(float(delta.min()))
+    return round(1000.*min(distances),4)

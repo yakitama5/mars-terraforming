@@ -80,7 +80,7 @@ def attitude(g,ship_q):
     facing = Quaternion(Z,math.atan2(star.x,-star.y))@Quaternion(X,-math.asin(star.z))
     head = head.slerp(skull.inverted()@facing,ease(1450.,1476.,g)-ease(1499.,1515.,g))
     # 読み終わりに眼が先に灯を捉える。頭は肩が回った分だけ正面側に残す。
-    turn = math.atan2(beam.x,-beam.y)-.416-.105*smooth(1560.,1565.,g)
+    turn = math.atan2(beam.x,-beam.y)-.31-.05*smooth(1560.,1566.,g)
     chin = Quaternion(Z,turn)@Quaternion(X,-math.asin(beam.z)-.034)
     head = head.slerp(skull.inverted()@chin,smooth(1555.6,1565.,g))
     pose = dict(shift=shift,pelvis=hip,chest=body,head=head,feet=foot,
@@ -94,7 +94,7 @@ def attitude(g,ship_q):
 
 
 def sighting_eye(actor,pose):
-    """手のIKの解を求める前に頭の角度から右目を求める。"""
+    """手のIKの解を求める前に頭の角度から照準に使う方の目を求める。"""
     r = actor.initial
     neck = Matrix.Translation(pose['shift'])@swing(r['Hips'],pose['pelvis'])
     chest = pose['chest']@Quaternion(X,pose['breathe']*.007)

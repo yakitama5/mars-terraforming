@@ -104,7 +104,7 @@ def channel(g,info,width,dx,dy,dz):
     opening=np.exp(-np.square(along/.074)-np.square(mark/.037))*(towards>.95)
     sigma=math.hypot(.443,.89*width/1280.)/(info['view']['focal']*width/1280.)
     r=(u*u+v*v)/(sigma*sigma)
-    light=(396.*np.exp(-.5*r)+52.*np.exp(-.07*r)+12.*np.exp(-.008*r))*(towards>.95)
+    light=(514.*np.exp(-.5*r)+81.*np.exp(-.07*r)+19.*np.exp(-.008*r))*(towards>.95)
     return 1.-.969*opening,light
 
 

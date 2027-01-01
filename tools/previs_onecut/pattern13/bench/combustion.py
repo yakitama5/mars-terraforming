@@ -61,9 +61,15 @@ def _fire_material(oil, bridge):
     warp = s.vec(m, 'ADD', p, s.vec(m, 'MULTIPLY', field, rise))
     xy = s.vec(m, 'MULTIPLY', warp, (1., 1., 0.))
     radius = s.channel(m, 'VectorMath', xy, operation='LENGTH', port=1)
-    profile = color(h, [(0., .015), (.04, .143), (.104, .22), (.26, .25),
-                        (.44, .208), (.7, .124), (.88, .054), (.972, .005), (1., .0)])
-    profile = scalar('MULTIPLY',profile,fuel(1.,1.368))
+    profile = color(h, [(0.,.015),(.035,.131),(.071,.192),(.132,.236),
+                        (.197,.25),(.258,.249),(.321,.239),(.43,.209),(.592,.162),
+                        (.711,.117),(.85,.062),(.94,.021),(.98,.004),(1.,.0)])
+    profile.node.color_ramp.interpolation='B_SPLINE'
+    # 油芯の直上は編み目から立ち、炎の肩でだけ広がる。
+    swell=color(h,[(0.,.59),(.094,.673),(.171,.902),(.315,1.228),
+                   (.47,1.216),(.68,1.192),(1.,1.129)])
+    swell.node.color_ramp.interpolation='B_SPLINE'
+    profile=scalar('MULTIPLY',profile,scalar('MULTIPLY_ADD',oil_mix,scalar('SUBTRACT',swell,1.),1.))
     r = scalar('DIVIDE', radius, scalar('ADD', profile, .001))
     weight = color(r, [(0, .52), (.4, .78), (.57, 1.), (.76, .69), (.94, .023), (1, .0)])
     if oil or bridge:
@@ -81,8 +87,10 @@ def _fire_material(oil, bridge):
     temp = scalar('MULTIPLY_ADD', eddy.outputs[0], .762, scalar('MULTIPLY_ADD', r, -.735, .467))
     gold = color(temp, [(.0, (1.,.067,.0008)), (.338, (1.,.226,.0034)),
                         (.581,(1.,.565,.023)), (.788,(1.,.823,.099)), (1.,(1.,.923,.284))])
-    root = color(h, [(0., (.033, .071, .624)), (.105, (.119, .187, .68)), (.202, (.97, .262, .062))])
-    mix = clamped(scalar('MULTIPLY_ADD', h, 17., -1.219))
+    root = color(h, [(0., (.036, .064, .443)), (.105, (.092, .167, .503)), (.202, (.913, .343, .029))])
+    foot=scalar('MULTIPLY_ADD',scalar('SUBTRACT',eddy.outputs[0],.5),.133,
+                scalar('MULTIPLY_ADD',r,-.046,h))
+    mix = clamped(scalar('MULTIPLY_ADD', foot, 9.84, -.662))
     color_out = s.vec(m, 'ADD', root, s.vec(m, 'MULTIPLY', mix, s.vec(m, 'SUBTRACT', gold, root)))
     flick = s.node(m, 'Math', operation='MULTIPLY')
     s.feed(m, flick, 0, weight)

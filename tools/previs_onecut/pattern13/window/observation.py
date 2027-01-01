@@ -27,7 +27,7 @@ def effort(g):
     align=near*(1.-recoil)
     lift=ease(2057.,2095.,g)
     breath=sin(.0583*(g-2113.))*(1.-align)
-    focus=smooth(2146.,2171.,g)-.032*smooth(2190.,2202.,g)
+    focus=smooth(2146.,2171.,g)-.154*smooth(2191.,2208.,g)+.154*smooth(2211.,2222.,g)
     return near,recoil,align,lift,breath,focus
 
 
@@ -41,7 +41,7 @@ def performance(g,optic):
     sky=optic.translation+lookout.DIRECTION*74.
     gaze=look.lerp(sky,ease(2043.,2051.,g)*(1.-ease(2075.,2097.,g)))
     gaze=gaze.lerp(optic.translation+axis*8.,aim_late)
-    gaze=gaze.lerp(optic.translation+axis*.13,ease(2211.,2234.,g))
+    gaze=gaze.lerp(optic.translation+axis*.29,ease(2227.,2243.,g))
     lower=.033*(1.-lift)+.019*near
     first=SHIFT+Vector((1.628,-.041,1.552-lower+.0038*breath))
     first+=VIEW@Vector((-.013*lift,.019*lift,.006*lift))
@@ -49,20 +49,21 @@ def performance(g,optic):
     eye+=VIEW@Vector((-.083*away,-.081*away,.022*away))
     # 膝と腰にも荷重を分担させ、頭だけを窓側へ突き出さない。
     dip=.133+.299*near-.181*away+.0081*breath
-    turn=.979-.748*lift+.032*align
+    pivot=ease(2072.,2122.,g)
+    turn=.979-.748*pivot+.032*align
     chest=Q(Z,-turn)@Q(X,dip)@Q(Y,.015+.042*align)
     rise=ease(2045.,2062.,g)
-    up=radians(-10.9+30.06*rise-15.38*near+2.33*focus-.54*away)
-    neck=Q(Z,AZIMUTH-az-1.392*(1.-lift)-.076*away-.034*align)@Q(X,-up)@Q(Y,.119*align)
+    up=radians(-10.9+30.06*rise-15.38*near+2.33*focus+3.94*ease(2211.,2231.,g)-1.72*ease(2232.,2244.,g))
+    neck=Q(Z,AZIMUTH-az-1.392*(1.-ease(2079.,2126.,g))-.076*away-.034*align)@Q(X,-up)@Q(Y,.119*align)
     # 接眼へ向けた角膜中心を合わせる。素体の正面視の目印と眼球の回転中心は別。
     eye-=.0133*(TURN@neck@Y+axis)*align
     head=chest.inverted()@neck
     def bat(t):
         return smooth(t-2.8,t,g)*smooth(t+4.6,t+.9,g)
-    both=max(bat(2044),bat(2104))
+    both=max(bat(2044),bat(2102),.131*bat(2212))
     blink={'R':max(both,(.014+.597*ease(2106.,2137.,g)*(1.-focus))*(1.-away)),
-           'L':max(both,ease(2107.,2136.,g)*(1.-ease(2210.,2227.,g)))}
-    wonder=min(1.,focus*(1.-.135*away)+.929*rise*(1.-near))
+           'L':max(both,ease(2107.,2136.,g)*(1.-ease(2210.,2223.,g)))}
+    wonder=min(1.,focus*(1.-.26*ease(2232.,2245.,g))+.929*rise*(1.-near))
     return eye,chest,head,gaze,blink,wonder
 
 
@@ -103,7 +104,7 @@ class Observation:
         detail.crease_robe(a)
         self.cuffs=Sleeves(a)
         # 先の閉じた小襞の上に折り返す。袖口の山が口金の手前で細く立たないようにする。
-        self.cuffs.cuffs['L'].scale=(1.126,1.126,1.013)
+        self.cuffs.cuffs['L'].scale=(1.086,1.086,.966)
         self.cuffs.cuffs['R'].scale=(1.031,1.031,1.045)
         self.elder=Elder(a)
         self.glints=detail.Glints(a)

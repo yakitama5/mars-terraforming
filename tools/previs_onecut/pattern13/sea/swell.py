@@ -12,7 +12,7 @@ from sea import escort, spume, shortwave
 
 
 def modes():
-    for wave, factor in zip(tide.modes(), (1.37,1.57,1.65,1.62,1.87,1.62)):
+    for wave, factor in zip(tide.modes(), (.905,1.116,1.176,1.262,1.327,1.414)):
         k,h,w,a,phase = wave
         yield k,h,w,a*factor,phase
 
@@ -41,19 +41,20 @@ def surface(sc):
     # 飛沫が砕けるのは頂上の数十cm。緩い谷には泡を残さない。
     advected = next(n for n in mat.node_tree.nodes if n.type=="VECT_MATH" and n.operation=='ADD')
     plume = s.noise(mat,s.vec(mat,"MULTIPLY",advected.outputs[0],(.46,1.05,1.41)),1.86,4.4,.61,.64)
-    cap = mad(z,1.36,mad(plume,1.74,-1.722))
+    cap = mad(z,1.784,mad(plume,1.46,-1.486))
     cap = s.mathnode(mat,"MAXIMUM",0.,cap)
-    combined = s.mathnode(mat,"MINIMUM",1.,mad(foam.outputs["Fac"],1.46,cap))
+    combined = s.mathnode(mat,"MINIMUM",1.,mad(foam.outputs["Fac"],1.23,cap))
     for dst in links:
         mat.node_tree.links.new(combined,dst)
     # 風で砕けた細いしわを法線に重ね、反射は波頭に沿う短い筋へ分ける。
     bs = next(n for n in mat.node_tree.nodes if n.type=="BSDF_PRINCIPLED")
     f = advected.outputs[0]
-    small = s.noise(mat,s.vec(mat,"MULTIPLY",f,(2.15,8.46,1.86)),.87,3.12,.56,.31)
+    small = s.noise(mat,s.vec(mat,"MULTIPLY",f,(2.86,7.63,1.86)),1.09,3.29,.61,.42)
     bump = s.node(mat,"Bump")
     s.feed(mat,bump,"Normal",bs.inputs["Normal"].links[0].from_socket)
-    s.feed(mat,bump,"Height",small)
-    s.feed(mat,bump,"Distance",.0163)
+    ripples=s.noise(mat,s.vec(mat,'MULTIPLY',f,(1.2,.47,.6)),12.4,3.67,.52,.432)
+    s.feed(mat,bump,"Height",mad(small,.667,mad(ripples,.342,.0)))
+    s.feed(mat,bump,"Distance",.0187)
     s.feed(mat,bump,"Strength",.619)
     s.feed(mat,bs,"Normal",bump.outputs[0])
     s.feed(mat,bs,"Coat Normal",bump.outputs[0])
@@ -146,7 +147,7 @@ def spray():
     xyz = np.empty((len(mesh.vertices),3),"f")
     rng = np.random.default_rng(718)
     n = len(xyz)//5
-    size = .29+.94*rng.random(n)**1.6
+    size = .196+.769*rng.random(n)**1.8
     dx_seed,dy_seed,dz_seed = rng.normal(size=(3,n)).clip(-2.12,2.12)
     def frame(f):
         update(f)

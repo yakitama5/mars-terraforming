@@ -43,12 +43,18 @@ def scan(sc,body,g):
         a,b=xy[1:,:-1]-xy[:-1,:-1],xy[:-1,1:]-xy[:-1,:-1]
         areas=np.abs(a[:,:,0]*b[:,:,1]-a[:,:,1]*b[:,:,0])
         amount=np.zeros(4)
+        # 厚みのある横顔では、角膜の手前側が同じ曲面の虹彩を隠す。
+        # 微小面の中心を使い、視線が先に別の面を通る区画は数えない。
+        local=part.matrix_world.inverted()
+        near=local@origin
+        self_tree=BVHTree.FromObject(white,deps)
         blocks=Counter()
         closest=140.
         for i,q in enumerate(coords):
             y,x=divmod(i,73)
             if y>=18 or x>=72:continue
             area=areas[y,x]
+            q=(q+coords[i+1]+coords[i+73]+coords[i+74])*.25
             loc=inv@q
             r=np.hypot(loc.x,loc.z)
             amount[0]+=area
@@ -61,6 +67,11 @@ def scan(sc,body,g):
                     obstructed=True
                     break
             if obstructed:continue
+            sight=local@q-near
+            hit,_,_,_=self_tree.ray_cast(near,sight.normalized(),sight.length-.000015)
+            if hit is not None:
+                blocks['Sclera']+=area
+                continue
             amount[1]+=area
             amount[2]+=area*(r<.00551)
             amount[3]+=area*(r<.00304)

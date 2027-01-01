@@ -77,7 +77,12 @@ def erode(obj):
         # 斜面の崩落を3つの高さに分け、頂から平原へ非対称に拡げる。
         dip=.0166*np.sin(6.*bearing+phase)+.00954*sheet
         slump=fade(.26,1.4,shear+.59*split)*.042
-        t=d+.011*np.sin(13.*bearing)+.0029*fan+.0037*broken
+        t=d+.0071*np.sin(13.*bearing)+.00173*fan+.0042*broken
+        # 斜交する断層ごとに斜面が別の高さに滑落する。火口の中心から伸びる筋と分ける。
+        ledge=x*.693-y*.721+.174*sheet+.065*broken
+        scarp=fade(-.29,.24,np.sin(ledge*1.876+.71*shear+.416*sheet))
+        scarp*=fade(-.31,.31,shear+.29*broken+.118*shingle)
+        slump+=.0183*scarp
         below=t+dip+slump
         mid=t-.66*dip+slump*.83
         upper=t-.007*broken+.0084*sheet+.28*slump
@@ -102,6 +107,13 @@ def erode(obj):
             if n==4:
                 loose=.66*loose-.059*fade(.869,.591,small)
         pit+=rel*(loose-pit)
+        # 極座標の崩落量を中心まで持ち込むと、同じ頂点に方位ごとの高さが集まる。
+        # いずれの孔も床では直交座標で標高を決め、方位成分を内壁の裾で消す。
+        low=(-.164,-.122,-.169,-.169,-.168,-.169)[n]
+        spread=(.39,.463,.17,.14,.26,.18)[n]
+        floor=low+.00142*sheet+.00089*shear+.00117*broken
+        floor+=.00287*u-.00093*v+.0134*radial**2
+        pit=floor+fade(spread-.129,spread+.132,radial)*(pit-floor)
         wall=fade(.4,.73,d)*fade(1.073,.938,d)
         slopes=np.maximum(slopes,wall)
         # 上縁の一部から内壁へ落ちた土砂。流れ始めの窪みと末端の舌状堆積。
@@ -111,13 +123,19 @@ def erode(obj):
                     -.0137*np.exp(-np.square((d-.973)/.114)))
         trough=np.sin(bearing*53.+.683*broken+1.2*sheet+.16*shingle)
         striae=.46*flutes+.276*trough+.21*np.sin(113.*bearing+1.6*broken+.74*shear)
-        pit+=.0041*striae*wall+.0126*wall*(talus-.5)
+        pit+=.00249*striae*wall+.0136*wall*(talus-.5)
+        # 古い岩棚は一部を残して崩す。残った段と新しい切断面の間に不連続な影を作る。
+        thrown=fade(.16,.784,broken-.33*sheet+.136*wings)
+        bench=.792+.042*shear+.018*sheet+.029*scarp-.016*thrown
+        face=fade(bench-.027,bench+.013,t)*fade(bench+.101,bench+.021,t)
+        pit+=.0146*face*fade(.057,.561,scarp+.54*thrown)*wall
+        pit-=.00534*fade(.281,.712,shingle+.21*gravel)*wall*thrown
         pit+=.00576*fade(.723,.836,small)*wall*(.336+.84*slide)
         pit-=.0174*slide*np.exp(-np.square((t-1.02)/.18))
         crown=np.exp(-np.square((t-.995)/.074))
         apron=np.exp(-np.square((t-1.015)/.319))*fade(.89,1.,t)
         rim=.0287*crown+.0246*apron
-        rim*=1.+.229*np.cos(4.*bearing)+.094*broken+.0331*flutes+.018*wings+.115*sheet
+        rim*=1.+.229*np.cos(4.*bearing)+.094*broken+.0198*flutes+.0223*wings+.115*sheet
         peak=np.exp(-((u+.133)**2/.023+(v-.01)**2/.057))
         peak+=.68*np.exp(-((u-.054)**2/.036+(v+.089)**2/.016))
         peak*=.069+.0098*broken+.0019*shingle
@@ -128,7 +146,10 @@ def erode(obj):
             peak+=.049*np.exp(-np.square((v+.049+.314*u+.018*broken)/.043)-np.square((u-.124)/.21))
             peak+=.032*np.exp(-np.square((v+.223+.5*u)/.069)-np.square((u+.206)/.053))
         else:
-            peak*=.19 if n==1 else .398 if n==4 else .04
+            peak*=.538 if n==1 else .398 if n==4 else .04
+            if n==1:
+                peak+=.0191*np.exp(-np.square((u-.151+.52*v)/.087)-np.square((v-.018)/.127))
+                peak+=.0061*sheet*fade(.36,.18,radial)
         w=fade(.3,.92,d)
         grit=(.00512*shingle+.0192*broken+.00193*gravel)*(.273+.84*w)
         grit+=.0118*(np.abs(sheet+.341*shear)-.51)*w
@@ -141,8 +162,10 @@ def erode(obj):
         stone=np.maximum(.0,broken+.17*shingle-.63)
         rim+=skirt*(.0023*shards+.0053*stone)
         rim*=1.+.28*slide-.431*talus
+        rim*=fade(.21,.79,radial)
         depth=(r**.892)*age*(pit+rim+peak+fracture)+grit
-        worn=rock*(.287+.36*w)+depth+.071*(.33+w)*background
+        bed=fade(.14,.72,radial)
+        worn=rock*(.067+.22*bed+.36*w)+depth+.071*(.33+w)*background
         rock+=fade(1.92,1.,d)*(worn-rock)
 
     # 沿面の礫を間欠的に飛ばす。大きな窪みの底にも小さく新しい孔を置く。
@@ -175,6 +198,30 @@ def erode(obj):
     pocks(2.94,.214+.151*scars,.728)
     pocks(1.32,.127+.143*scars,.533)
     pocks(.684,.15+.218*scars+.096*rays,.479)
+    # 成層した斜面・外縁の砕けた岩塊。各セルで回転と縦横比を変えた角礫を置き、
+    # 照明の向きに応じた短い接地影を本当の起伏で作る。格子より小さい粒は法線で表す。
+    def blocks(size,seed,scale):
+        use=np.flatnonzero((slopes+.672*scars+.251*rays)>.143)
+        if not len(use):
+            return
+        u=(.876*x[use]+.482*y[use]+.043*broken[use])/size+seed
+        v=(.876*y[use]-.482*x[use]+.03*shingle[use])/size+.41*seed
+        i,j=np.floor(u).astype("i"),np.floor(v).astype("i")
+        field=np.random.default_rng(seed).random((8,256,256),dtype='f')
+        a,b,c,p,q,r,m,f=field[:,i%256,j%256]
+        w=.428+.23*sheet[use]+.153*broken[use]+.218*shingle[use]
+        u,v=u-i-.24-.52*a,v-j-.24-.52*b
+        az=q*3.14159
+        dx=(u*np.cos(az)-v*np.sin(az))/(.096+.123*r)
+        dy=(u*np.sin(az)+v*np.cos(az))/(.132+.123*p)
+        rho=np.power(np.abs(dx)**3.6+np.abs(dy)**3.6,1./3.6)
+        chip=fade(1.12,.62,rho+.176*gravel[use])*fade(1.33,.47,dx*.7+dy*.71)
+        slab=.52+np.minimum(.4,.266*dx-.169*dy+.131*gravel[use])
+        mass=fade(.143,.51,w-c+.181)*(.29+.711*f)*scale*size
+        weight=.031+.087*slopes[use]+.043*scars[use]
+        rock[use]+=chip*slab*weight*mass*(.65+.593*m)
+    blocks(.944,5087,.976)
+    blocks(.488,2767,.818)
     extent=fade(34.,61.,x)*fade(174.,152.,x)*fade(-102.,-78.,y)*fade(43.,14.,y)
     points[idx,2]+=extent*(rock-background)
     retreat(obj,points[:,2]-before)

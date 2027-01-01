@@ -1,5 +1,6 @@
 """目の前で回す、皿まで下ろす、布で小さな楕円を描く。距離の単位はm。"""
-from math import sin, cos, pi, hypot
+from math import sin, cos, pi, hypot, asin, atan2
+from bench.saddle import EXTENSION
 
 from mathutils import Vector, Euler, Quaternion
 from clock9 import smooth, ease
@@ -62,18 +63,19 @@ def holding(g):
     q.z-=.276*(ease(1948.,1960.,g)-ease(1960.,1975.,g))
     if g<=1955:
         return p,Euler(q)
-    # ねじ込む前の位置まで。途中で皿と口金を避け、口金との隙間に指を残す。
-    ready=TUBE_MOUTH+.035*TUBE_AXIS+Vector((.0,.0,.007))
-    hover=TUBE_MOUTH+.032*TUBE_AXIS+Vector((.0,.0,.004))
+    # 二つの下受けの間に仮組みする。縁が受けに触れる前に傾きと出寸法を揃える。
+    seated=TUBE_MOUTH+EXTENSION*TUBE_AXIS
+    rise=TUBE_AXIS.to_track_quat('Z','Y')@Vector((0.,1.,0.))
+    ready=seated+rise*.044
     p=path(g,[(1955,REST,zero),
-              (1968,(.032,.014,.905),(.0027,-.0105,.0051)),
-              (1977,(.057,-.142,.919),(.0015,-.020,-.0021)),
-              (1984,(.075,-.239,.862),(.0035,-.005,-.010)),
-              (1989,ready,(.00173,-.00068,-.0012)),(1998,hover,zero)])
+              (1966,(.032,.014,.909),(.0021,-.0125,.0058)),
+              (1973,(.056,-.146,.926),(.0041,-.022,-.0043)),
+              (1980,ready,rise*-.0099),
+              (1985,seated+rise*.0062,rise*-.00397),(1988,seated,zero)])
     # 明かり取りを横切るとき、光を拾うまで指先で面を返す。
-    q=q.lerp(Vector((-.022714,.0,-1.138)),ease(1957.,1986.,g))
-    q.z+=.307*(ease(1965.,1975.,g)-ease(1975.,1987.,g))-.081*ease(1988.,1999.,g)
-    q.x-=.433*(ease(1962.,1974.,g)-ease(1974.,1987.,g))
+    q=q.lerp(Vector((asin(-TUBE_AXIS.z),.0,atan2(TUBE_AXIS.x,-TUBE_AXIS.y))),ease(1957.,1979.,g))
+    q.z+=.233*(ease(1961.,1968.,g)-ease(1968.,1979.,g))
+    q.x-=.291*(ease(1959.,1969.,g)-ease(1969.,1979.,g))
     return p, Euler(q)
 
 
@@ -108,9 +110,11 @@ def knuckles(g):
     pivot = Vector((.00396,-.00013,0.))
     # 握りを下へ回して右の瞳を見通し、つまんだ二点を軸に掌を手前へ寄せる。
     checking=ease(1779.,1806.,g)-ease(1857.,1878.,g)
-    q = Quaternion((0.,0.,1.),-.211*checking+.274*ease(1864.,1887.,g)-.38*ease(1961.,1980.,g))
-    lift = Quaternion((0.,1.,0.),1.562*checking-2.206*ease(1948.,1985.,g))
-    return lift@(pivot-q@pivot), lift@q
+    q = Quaternion((0.,0.,1.),-.211*checking+.274*ease(1864.,1887.,g)-.38*ease(1959.,1977.,g))
+    lift = Quaternion((0.,1.,0.),1.562*checking-2.206*ease(1948.,1980.,g))
+    # 指の圧を抜き、側面を擦らないように縁の接線方向へ掌を引き上げる。
+    departure=Vector((.052,-.0014,.0))*ease(1990.,2005.,g)
+    return lift@(pivot+departure-q@pivot), lift@q
 
 
 def wrists(g):

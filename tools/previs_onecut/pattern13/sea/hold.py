@@ -120,6 +120,10 @@ def instrument(root):
     for side in (-1.,1.):
         for x in (brass.NEAR,brass.FAR):
             edge = brass.SLOT_ORIGIN + Vector((x,0.,0.)) + wide*(side*.00736)
+            # 細い照準孔の縁に月光が返る。中央の光路には触れない。
+            lip=edge+Vector((math.copysign(brass.THICKNESS*.5,x),0.,0.))-wide*(side*.00136)
+            c.rod("Pinnule • burnish",lip+brass.SLOT_RISE*.0112,lip+brass.SLOT_RISE*.0353,
+                  .000417,alloy,alidade,sides=10)
             heel = Vector((x-math.copysign(.0092,x),side*.00628,.01502))
             apex = edge+brass.SLOT_RISE*.032
             c.rod("Pinnule • brace",heel,apex,.00171,oxide,alidade,.00106,12)
@@ -144,14 +148,28 @@ def instrument(root):
     rear.rotation_euler.y = math.pi
     rear.location.z = .00060
     brass.engrave(rear,ink,alloy)
+    # 古い同心円と短い補助刻みを取り、両面とも内周に数字のための空きを作る。
+    for obj in list(wheel.children):
+        if obj.name.startswith("Incision") and .128<abs(obj.data.splines[0].points[0].co.x)<.131:
+            bpy.data.objects.remove(obj,do_unlink=True)
+    for face in (wheel,rear):
+        for obj in face.children:
+            if not obj.name.startswith("Degree marks"):
+                continue
+            mesh=obj.data
+            for vert in mesh.vertices:
+                r=vert.co.xy.length
+                if r<.136:
+                    vert.co.xy=vert.co.xy*((.13567+.19*(r-.130))/r)
+            mesh.update()
     for j in range(72):
         angle = j*math.pi/36.
         u = Vector((math.cos(angle),math.sin(angle),0.))
         for node in (wheel,rear):
-            a = u*(.131 if j%2==0 else .136)+Vector((0.,0.,.00677))
+            a = u*(.13456 if j%2==0 else .136)+Vector((0.,0.,.00677))
             b = u*.1442+Vector((0.,0.,.00677))
             c.thread("Niello • five degrees",[a,b],.00079 if j%2==0 else .000521,ink,node,1)
-    for r in (.1235,.12986,.13037,.13946,.14445):
+    for r in (.1235,.1345,.13946,.14445):
         brass.circle(rear,ink,r,.00669,.000115)
     index = s.obj("Reverse index",parent=alidade)
     index.rotation_euler.x = math.pi

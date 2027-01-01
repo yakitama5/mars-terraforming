@@ -62,13 +62,13 @@ def build(root,water):
     lantern = s.light("Beacon • case",'POINT',GOLD,97.,(-.007,.0,.738),(.0,.0,.0))
     lantern.parent = housing
     lantern.data.shadow_soft_size = .242
-    lamp = s.light("Beacon • sea",'POINT',GOLD,127.,(-.08,.0,.729),(.0,.0,.0))
+    lamp = s.light("Beacon • sea",'POINT',GOLD,98.,(-.08,.0,.729),(.0,.0,.0))
     lamp.parent = housing
-    lamp.data.shadow_soft_size = .536
+    lamp.data.shadow_soft_size = .371
     lamp.data.diffuse_factor = .0
     lamp.light_linking.receiver_collection = receiver("Beacon • sea reflection",[water])
     # 船尾楼の窓の反射は標識灯の下、舵の後ろから始まる。
-    window = s.light("Beacon • windows",'AREA',(1.,.388,.154),46.,
+    window = s.light("Beacon • windows",'AREA',(1.,.388,.154),29.,
                      (-15.615,.63,5.912),(-17.29,5.738,.0),(.427,1.28))
     window.parent = root
     window.light_linking.receiver_collection = lamp.light_linking.receiver_collection
@@ -77,7 +77,7 @@ def build(root,water):
     transom.parent=root
     transom.light_linking.receiver_collection=lamp.light_linking.receiver_collection
     # 俯角が増して水面の鏡像が画面を出ても、高い波頭と舵の泡には窓からの光が届く。
-    edge=s.light("Beacon • foam",'SPOT',(1.,.358,.114),297.,
+    edge=s.light("Beacon • foam",'SPOT',(1.,.358,.114),207.,
                  (-16.22,1.19,3.891),(-15.42,.24,.412))
     edge.parent=root
     edge.data.shadow_soft_size=.384

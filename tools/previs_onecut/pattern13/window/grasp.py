@@ -9,12 +9,12 @@ from window.mount import HANDLE, Y
 from clock9 import ease
 
 # 親指が近位の下面、示指と中指の腹が接眼筒上面をなぞる。革の巻き終わりを少し越える。
-CENTER=.126
+CENTER=.132
 RIGHT={
-    "index":((-9.8,-40.13,31.8,7.68),(5.49,-40.6,44.96,8.09),(27.69,-34.8,40.12,9.64),(39.8,-28.,7.6,10.1)),
-    "middle":((-21.2,-16.9,25.69,8.28),(-7.3,-15.6,37.03,8.45),(16.53,-13.6,35.88,9.26),(39.8,-9.,7.2,10.4)),
-    "ring":((-7.84,4.91,31.44,7.76),(9.4,5.09,39.16,8.03),(27.46,8.3,34.07,8.84),(39.,10.8,8.8,9.93)),
-    "little":((10.06,25.4,30.41,6.43),(21.68,26.8,38.21,6.74),(35.7,28.64,31.7,7.84),(38.4,27.8,4.68,8.61)),
+    "index":((-17.41,-39.,27.46,7.68),(-2.43,-40.8,36.31,8.09),(22.73,-36.74,35.72,9.64),(39.8,-28.,7.6,10.1)),
+    "middle":((-24.2,-17.8,20.11,8.28),(-14.7,-16.6,32.72,8.45),(12.57,-13.7,36.93,9.26),(39.8,-9.,7.2,10.4)),
+    "ring":((-15.61,3.31,27.26,7.76),(-.4,5.91,36.29,8.03),(23.23,8.21,33.07,8.84),(39.,10.8,8.8,9.93)),
+    "little":((3.04,24.8,30.77,6.43),(16.45,27.12,33.71,6.74),(32.8,28.64,26.8,7.84),(38.4,27.8,4.68,8.61)),
     "thumb":((-13.89,-40.16,-31.34,9.34),(9.12,-42.8,-35.86,10.46),(31.,-50.,-35.,11.17),(50.,-40.,-42.,16.4))
 }
 R_PALM=(
@@ -165,18 +165,18 @@ class Grip:
         if self.side=='R':
             self.root.location=optic@Vector((0.,0.,CENTER))
             f=ease(2106.,2145.,g)-.31*ease(2146.,2167.,g)
-            self.root.rotation_quaternion=pivot.to_quaternion()@Quaternion(Y,radians(-19.4+13.2*f))
+            self.root.rotation_quaternion=pivot.to_quaternion()@Quaternion(Y,radians(-7.4+14.2*f-24.6*ease(2200.,2227.,g)))
             probe=.13+.73*ease(2079.,2099.,g)-.86*ease(2099.,2122.,g)
-            probe+=.289*ease(2136.,2148.,g)-.289*ease(2149.,2159.,g)+.194*ease(2186.,2211.,g)
-            loose=.43+.41*ease(2033.,2082.,g)-.812*ease(2101.,2127.,g)+.176*ease(2151.,2184.,g)
-            release=ease(2218.,2232.,g)
-            drop=ease(2231.,2258.,g)
-            slide=ease(2224.,2249.,g)
-            self.root.location+=self.root.rotation_quaternion@Vector((.097*slide,-.052*slide,-.124*drop))
-            fan=ease(2236.,2259.,g)
+            probe+=.212*ease(2136.,2148.,g)-.289*ease(2149.,2159.,g)+.132*ease(2186.,2211.,g)
+            loose=.43+.41*ease(2033.,2082.,g)-.812*ease(2101.,2127.,g)+.087*ease(2151.,2184.,g)
+            release=ease(2214.,2228.,g)
+            drop=ease(2227.,2254.,g)
+            slide=ease(2220.,2244.,g)
+            self.root.location+=self.root.rotation_quaternion@Vector((.111*slide,-.052*slide,-.117*drop))
+            fan=ease(2232.,2255.,g)
             self.root.rotation_quaternion=self.root.rotation_quaternion@Quaternion(Y,-.24*fan)
-            values=[probe*(1.-release),loose*(1.-release),ease(2215.,2227.,g)*(1.-.78*fan),
-                    ease(2216.,2229.,g)*(1.-.82*fan),ease(2220.,2234.,g)*(1.-.866*fan)]
+            values=[probe*(1.-release),loose*(1.-release),ease(2211.,2223.,g)*(1.-.78*fan),
+                    ease(2212.,2225.,g)*(1.-.82*fan),ease(2216.,2230.,g)*(1.-.866*fan)]
             for keys in self.keys:
                 for key,value in zip(keys,values):
                     key.value=value

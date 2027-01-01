@@ -38,13 +38,13 @@ def lunar(take,g,rgba,info):
         # 逆光のガラスで明部を薄く拡散させつつ、月の海と高地を分離する。
         contrast=smooth(2270.,2294.,g)*smooth(2317.,2310.,g)
         shaded=fade(43.,123.,rgb[:,:,1])*fade(202.,117.,rgb[:,:,1])
-        rgb-=mat([16.3,17.2,18.5])*(contrast*shaded)[...,None]
+        rgb-=mat([24.9,25.6,26.2])*(contrast*shaded)[...,None]
     contrast=smooth(2310.,2325.,g)*smooth(2350.,2337.,g)
     if contrast:
         # 晴れた内壁の凹凸を残し、影の中の標本ノイズを輪郭強調から外す。
         shadow=fade(85.,32.,blur(rgb[:,:,1],1.34*s))
-        rgb=mix(rgb,blur(rgb,.695*s),(.817*contrast*shadow)[...,None])
-        rgb+=(rgb-blur(rgb,1.24*s))*(.181*contrast*(1.-shadow))[...,None]
+        rgb=mix(rgb,blur(rgb,.695*s),(.709*contrast*shadow)[...,None])
+        rgb+=(rgb-blur(rgb,1.24*s))*(.231*contrast*(1.-shadow))[...,None]
         rgb+=(rgb-blur(rgb,7.23*s))*(.134*contrast)
         rgb*=mat([1.-.016*contrast,1.-.008*contrast,1.+.011*contrast])
     # 接眼ガラスの中の地球照と青い金属の反射をほんの僅かに残す。
@@ -60,7 +60,7 @@ def glass(g,rgba,field,info):
     x,y=pixels(w)
     edge=info['objective_edge'][0]
     radius=max(1.,abs(edge[1]-v)*.91)
-    t=smooth(2266.,2283.,g)*smooth(2308.,2305.,g)
+    t=smooth(2266.,2283.,g)*smooth(2309.,2304.,g)
     alpha=rgba[:,:,3:]/255.
     # 中に見える対物ガラスだけに、同時刻の月のもう一つの露光を通す。
     focus=smooth(DISSOLVE,2285.,g)
@@ -70,17 +70,19 @@ def glass(g,rgba,field,info):
     back=f*amount[...,None]
     image=rgba[:,:,:3]*alpha+back*(1.-alpha)
     if t>0. and d>0.:
+        # 反射が明るい月の縁に重なる直前に、入射角と被写体の明るさで弱める。
+        t=t*(.21+.79*fade(118.,24.,blur(f[:,:,1],11.*s)))
         optical=fade(.486,.89,vig)*fade(1.35,1.12,vig)
         xn,yn=(x-u)/radius,(y-v)/radius
         # ガラスの両側の冷色と燭光の反射。対物の円弧の内側でだけ溶かす。
         bend=(xn-yn)*.70710678
-        strip=fade(.59,.93,abs(bend))*np.exp(-np.square((vig-.906)/.028))
-        line=fade(.905,.985,abs(bend))*np.exp(-np.square((vig-.965)/.015))
-        image+=((strip*26.3+line*69.7)*t)[...,None]*mat([1.31,1.06,.863])
+        strip=fade(.59,.93,abs(bend))*np.exp(-np.square((vig-.906)/.0125))
+        line=fade(.905,.985,abs(bend))*np.exp(-np.square((vig-.965)/.0071))
+        image+=((strip*31.2+line*77.3)*t)[...,None]*mat([1.31,1.06,.863])
         # 研磨したガラスに映る窓枠の像。縁に近い側の小さな青い弧と、その内側の鈍い反射。
         dot=(.812*xn-.584*yn)
-        gleam=np.exp(-np.square((vig-.895)/.032))*fade(.45,.779,dot)*fade(.954,.904,vig)
-        tint=np.exp(-np.square((vig-.932)/.014))*fade(.683,.884,dot)
+        gleam=np.exp(-np.square((vig-.895)/.014))*fade(.45,.779,dot)*fade(.954,.904,vig)
+        tint=np.exp(-np.square((vig-.932)/.0079))*fade(.683,.884,dot)
         edge_light=(gleam*.461+.63*tint)*t*smooth(2290.,2299.,g)
         image+=edge_light[...,None]*mat([43.2,31.6,21.7])
         # 斜めに楕円へ延びた燭光の二重の映り込み。鏡面の中央を覆い隠さない。
@@ -93,13 +95,19 @@ def glass(g,rgba,field,info):
         # 研磨面と裏面の間隔が透ける二重の縁。主面より弱い琥珀色を残す。
         ghost=np.exp(-np.square((vig-.842)/.0119))*fade(.52,.825,-dot-.145*xn)
         image+=(t*ghost)[...,None]*mat([11.,19.,26.])
+        # すりガラスの小口。裏面に映る細い弧は、近づくほど主面から離れていく。
+        spread=np.clip(.0067/max(d,.025),.009,.111)
+        surface=np.exp(-np.square((vig-.903+.29*spread)/.0049))*fade(.441,.87,abs(dot))
+        edge=np.exp(-np.square((vig-.875+.55*spread)/.010))*fade(.438,.81,-dot)
+        image+=(t*surface)[...,None]*mat([41.1,30.1,24.7])
+        image+=(t*edge)[...,None]*mat([14.1,22.5,32.6])
         fall=fade(54.,271.,radius)*t*optical
-        for i,k in ((0,.74),(2,-.65)):
+        for i,k in ((0,.837),(2,-.79)):
             j=x+fall*k*xn
             l=y+fall*k*yn
             image[:,:,i]=cv.remap(image[:,:,i],mat(j*s-.5),mat(l*s-.5),cv.INTER_CUBIC,borderMode=cv.BORDER_REPLICATE)
     # 薄いガラス面をカメラが抜ける前に、最後の映り込みを消す。
-    return mix(image,field,ease(2305.,2312.,g))
+    return mix(image,field,ease(2308.,2312.,g))
 
 
 def lantern(g,image):
@@ -113,11 +121,11 @@ def lantern(g,image):
     haze=blur(fade(175.,238.,v)*fade(211.,252.,r),(22.+29.*smooth(1648.,1694.,g))*scale)
     warm=haze*fade(246.,118.,v)*fade(6.,71.,v)*fade(-4.,42.,v-b)
     flame=fade(.33,.649,haze)*fade(203.,119.,v)
-    fill=warm[...,None]*mat([24.,19.,41.])+flame[...,None]*mat([15.,7.,26.])
+    fill=warm[...,None]*mat([11.,19.,33.])+flame[...,None]*mat([6.,9.,24.])
     # 熱い縁を抜けた光が同じ硝子の内面で返る。隙間にも橙の長波長が残る。
     far=blur(fade(157.,219.,v)*fade(201.,248.,r),scale*(58.+69.*smooth(1644.,1690.,g)))
     holes=fade(.047,.39,far)*fade(209.,96.,v)*fade(25.,74.,v)*fade(15.,64.,v-b)
-    fill+=holes[...,None]*mat([29.4,27.7,66.3])
+    fill+=holes[...,None]*mat([13.4,26.4,51.7])
     # 光源の広さに対して明るく潰れた部分の、白い芯と橙の外縁を分ける。
     band=fade(78.,183.,v)*fade(252.,193.,v)*fade(163.,251.,r)
     fill-=band[...,None]*mat([17.2,8.3,1.1])

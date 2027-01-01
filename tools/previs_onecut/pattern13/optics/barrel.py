@@ -71,7 +71,17 @@ def crown(root, name, z, r, sag):
     reflection=s.channel(glass,"MixShader",fresnel,s.channel(glass,"BsdfTransparent"),bs.outputs[0])
     s.feed(glass,glass.node_tree.nodes.get("Material Output"),0,reflection)
     profile=[(z+sag*(i/54.)**2,.00000001+(i/54.)*r) for i in range(55)]
-    return c.lathe(name,profile,glass,root,256,False)
+    if name=="Field glass":
+        # 対物は研ぎ面と裏面、その間の面取りと小口を同じ断面でつなぐ。
+        # 中心厚4.74 mm、縁厚1.56 mm。視線に正対する裏面の反射を弱める。
+        profile=[(z-.00215*(1.-(i/54.)**2),.00000001+(i/54.)*r) for i in range(55)]
+        profile.extend([(z+.000139,r+.000126),(z+.00139,r+.000126)])
+        profile.extend((z+.00259-.00103*(i/54.)**2,r*i/54.+.00000001) for i in range(54,-1,-1))
+        backing=s.node(glass,'NewGeometry').outputs['Backfacing']
+        layer=s.channel(glass,'MixShader',s.mathnode(glass,'MULTIPLY',backing,.631),
+                        reflection,s.channel(glass,'BsdfTransparent'))
+        s.feed(glass,glass.node_tree.nodes.get("Material Output"),0,layer)
+    return c.lathe(name,profile,glass,root,384,False)
 
 
 def pin(root, z, radius, angle, size, gold, dark, slotted=False):

@@ -13,7 +13,7 @@ RUB = {
     "middle": ((.1,-8.94,11.76,8.33),(-.88,-6.16,29.1,8.34),(-17.3,-2.9,50.2,9.61),(-52.6,17.5,61.6,10.79)),
     "ring": ((-27.3,-14.3,14.9,7.56),(-19.4,-22.1,26.17,7.43),(-28.1,-18.9,47.6,8.69),(-62.1,2.03,56.9,10.13)),
     "little": ((-43.7,-21.2,19.6,6.43),(-36.1,-29.3,28.5,6.59),(-45.1,-31.,43.4,7.73),(-73.,-11.1,50.8,9.27)),
-    "thumb": ((-19.7,24.8,18.21,9.47),(-37.1,37.3,21.2,9.68),(-55.9,58.9,30.6,11.26),(-86.1,72.7,47.6,15.26)),
+    "thumb": ((-13.68,21.86,16.5,9.47),(-37.1,37.3,21.2,9.68),(-55.9,58.9,30.6,11.26),(-86.1,72.7,47.6,15.26)),
 }
 CUTICLES = {
     "index": (1.,-.37,.085), "middle": (1.,-.447,.18), "ring": (.747,-.739,.12),
@@ -60,13 +60,34 @@ def pad(root,mat):
         y=.0236*v+.00052*k-.0053*flap*np.exp(-((u+.169)/.47)**2)
         y+=edge*(.00231*np.cos(4.12*u+.707*v+phase)+.000529*np.sin(29.*u+3.*v))
         y+=.00372*corner
+        # 手前左の耳だけを拡げ、圧のかかる折り返しは二指の間に残す。
+        freed=np.clip((-v-.313)/.687,.0,1.)**2*np.clip((.506-u)/.859,.0,1.)
+        x-=.0114*freed
+        y-=.00561*freed
         ripple=.5+.5*np.cos(7.11*u+2.13*np.sin(3.1*u+1.7*v)+v*4.151+phase)
         z=.00031+.001027*k+.000181*k*edge+.00493*corner
         z+=edge*(.000757+.00186*ripple+.000586*np.cos(6.*v-7.*u+phase))
+        z+=freed*(.0029+.00081*np.sin(10.1*u+phase))
+        # 一角を二指の間に立ち上げ、作業中も、持ち上げた際にも摘まみ続ける。
+        # 原点より下の二層は親指側、上の二層は人差し指側を通る。
+        normal=-.8*x+.6*y
+        across=.6*x+.8*y
+        fold=np.clip((normal-.0055)/.026,0.,1.)
+        turn=np.clip((normal-.0055)/.010,0.,1.)
+        fall=1.-turn*turn*(3.-2.*turn)
+        ridge=.01349-.000814*(k-1.5)+.000318*np.sin(226.*across+.81)
+        reach=.0055+.0069*(1.-np.exp(-3.8*fold))
+        span=fall*reach+(1.-fall)*ridge
+        delta=np.where(normal>.0055,span-normal,.0)
+        x-=.8*delta
+        y+=.6*delta
+        lip=.002+.00074*k+(.0127-.00074*k)*fold
+        lip+=.00059*np.cos(1.1*phase+216.*across)
+        z=z*fall+(1.-fall)*lip
         rest=np.stack((x,y,z),axis=-1)
         ply=s.grid("Rag • loose hem",rest,mat,parent=root)
         hem=ply.modifiers.new("Soft hem",'SOLIDIFY')
-        hem.thickness=.000916
+        hem.thickness=.000829
         hem.offset=.0
         ply.shape_key_add(name="Rest")
         def block(name,dx,dy,dz):
@@ -74,6 +95,8 @@ def pad(root,mat):
             a.slider_min=-1.
             q=np.stack((x+dx,y+dy,z+dz),axis=-1)
             a.data.foreach_set('co',np.ascontiguousarray(q,dtype='f').ravel())
+        edge*=fall
+        corner*=fall
         block('Drape',.0014*corner,-.001*flap,-(x*x+y*y)/.389-.00013*k*edge)
         block('Tug',.00214*flap+.00083*corner,.000947*u*edge,.000594*edge*np.sin(3.4*u+2.8*v))
         block('Loose',.00184*flap,-.00128*corner,-.00787*flap*(.84-.29*u)-.00358*edge)

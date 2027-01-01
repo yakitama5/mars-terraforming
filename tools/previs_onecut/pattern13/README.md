@@ -44,8 +44,15 @@ bash retake_v6/py.sh pattern13/concert.py NewScreen NewPrint NewSound --run
 - 3行目は新たに36秒すべてを撮る場合。完了済みの露光は `--reuse sea=SeaTake --reuse bench=BenchTake --reuse window=WindowTake --reuse moon=MoonTake` のように担当別に指定できる。撮影条件と内蔵画像付きセット、上映G、露光・現像原画の照合値を検査する。`--check-code` は撮影後にコードが変わっていないことも検査する。
 - 4行目は全編の音声を新調する場合のみ。原音の位置、摩擦の計算、パンと音量は [sound13.py](sound13.py) と [acoustics.py](acoustics.py) から辿る。
 - 最後の2行は全章の照合と書き出し。V8と改訂1の原画、第3章の現像済み1,080枚、全編の音声を直接読む。`Show` に音付き本編、無音本編、章付き軽量版と上映表を作る。パターン13内だけをさらに修正する場合は両行に `--replace assets/v9_retake_assets/Pattern13/Print/GlassTest/index.json` を加える。範囲外の修正は従来どおり `current/reshoot.py` で撮り、同じ2行に `--other assets/current/テイク名_order.json` を加える。複数の上映表を渡す場合、同じGを二度修正する指定は拒否する。
+- `bash retake_v6/py.sh pattern13/excerpt.py NewScreen --run --check` は上映済み順の原画G1231〜2550を使う44秒の試写。新しい36秒の前に2秒、後に6秒を残す。全編の浮動小数音声から切った2,112,000標本と、部分試写の圧縮前の音声の一致を検査する。
 - 監督の通し確認前は720pを維持する。承認後の画寸変更は全4,504枚の同一画寸の登録が必要。
 
+
+## 仮組みと窓辺
+
+[作業台の検査](bench/audit.py) でG1711〜2010の手と布、炎、風防、光学面を計測する。研磨したレンズは[G1988で下受けに載せ](bench/saddle.py)、指の圧をゆるめて縁に沿って手を離す。口金の先端から32 mmの位置で仮合わせする。締結は手前の柱を横切る間の時間省略に含める。光学転換の二像は[光路の検査](bench/rays.py)で実炎と風防の反射へ逆に辿る。人の目で読む炎の形、反射の強さ、像が残る時間は動画で確認する。
+
+[窓辺](window/observation.py)では右眼を光軸へ入れ、覗いている間は左眼を閉じる。発見の瞬間には瞬きで表情を隠さず、眉と瞼を上げる。手元から暗い筒へは、カメラと筒口の距離、前腕と鏡筒、角膜と接眼部の余裕をそれぞれ検査する。
 
 ## 人物と撮影セットの確認
 

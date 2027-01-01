@@ -24,13 +24,13 @@ def bounce(root,watch):
     cornea = receiver("Watch • cornea",eyes)
     for eye in eyes:
         bs=next(n for n in eye.data.materials[0].node_tree.nodes if n.type=="BSDF_PRINCIPLED")
-        bs.inputs['Coat Weight'].default_value=.327
-        bs.inputs['Coat Roughness'].default_value=.069
-        bs.inputs['Specular IOR Level'].default_value=.291
+        bs.inputs['Coat Weight'].default_value=.148
+        bs.inputs['Coat Roughness'].default_value=.12
+        bs.inputs['Specular IOR Level'].default_value=.183
     for name,xyz,color,power,span in [
             ("Moonlight • eye",(-4.81,-2.04,5.29),(.662,.789,1.),16.,(.587,.184)),
-            ("Lantern • eye",(-7.992,-.622,4.868),(1.,.617,.247),32.,(.114,.168)),
-            ("Lantern • return",(-6.37,-.058,4.943),(1.,.547,.286),4.56,(.367,.135))]:
+            ("Lantern • eye",(-7.992,-.622,4.868),(1.,.617,.247),9.6,(.114,.168)),
+            ("Lantern • return",(-6.37,-.058,4.943),(1.,.547,.286),1.31,(.367,.135))]:
         glint=s.light(name,"AREA",color,power,xyz,(-5.938,-.94,4.849),span)
         glint.parent=root
         glint.light_linking.receiver_collection=cornea
@@ -56,11 +56,11 @@ def bounce(root,watch):
             lamp.data.diffuse_factor = .17
     # 同じ低い船尾灯が照らす狭い領域。頬、濡れた板と真鍮に返る方向を分ける。
     for group,name,power,pos,span,col in [
-        (coat,"Lantern • skin",43.,(-7.94,-.694,4.871),(.46,.64),(1.,.441,.179)),
+        (coat,"Lantern • skin",46.,(-7.94,-.694,4.871),(.46,.64),(1.,.441,.179)),
         (coat,"Lantern • rail bounce",5.53,(-6.59,.14,4.916),(.57,.78),(1.,.517,.276)),
         (dial,"Lantern • brass",5.247,(-5.81,.413,5.09),(.294,.917),(1.,.577,.209)),
         (dial,"Lantern • brass on turn",3.114,(-6.81,-.847,4.93),(.42,.393),(1.,.454,.12)),
-        (wet,"Lantern • planks",21.,(-7.903,-.64,4.907),(.18,.34),(1.,.492,.184))]:
+        (wet,"Lantern • planks",44.,(-7.903,-.64,4.907),(.18,.34),(1.,.492,.184))]:
         at=(-5.977,-1.14,4.799) if group!=wet else (-6.04,-.411,3.49)
         lamp=s.light(name,"AREA",col,power,pos,at,span)
         lamp.parent=root
