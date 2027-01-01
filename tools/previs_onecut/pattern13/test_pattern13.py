@@ -18,6 +18,32 @@ from optics.path import transit, route, EXIT, R
 from optics.graze import route as graze
 
 
+class ReviewPages(unittest.TestCase):
+    def test_packet_scope(self):
+        from types import SimpleNamespace
+        from screen_packet import packet
+        reel=SimpleNamespace(first=1291,last=2370)
+        for note in ("","レビュー " * 500,"https://example.org","/Users/a","file:x",
+                     "Authorization","a@b","password","\\\\document"):
+            with self.assertRaises(ValueError):
+                packet(reel,note,1291,1320,1)
+        for a,b in ((1290,1400),(2368,2371)):
+            with self.assertRaises(ValueError):
+                packet(reel,"確認",a,b,1)
+
+    def test_range(self):
+        from screen_packet import roster
+        for n in range(2,241):
+            bits=list(roster(1711,1711+3*(n-1)+1,3))
+            self.assertLessEqual(len(bits),10)
+            self.assertTrue(all(2<=b["count"]<=24 for b in bits))
+            self.assertEqual([b["g"]+i*b["step"] for b in bits for i in range(b["count"])],
+                             list(range(1711,1711+n*3,3)))
+        for bad in ((1,1,1),(2,3,2),(1,241,1),(3,2,1),(0,10,1),(1,100,0),(1,100,91)):
+            with self.assertRaises(ValueError):
+                list(roster(*bad))
+
+
 class Clock(unittest.TestCase):
     def test_director_schedule(self):
         board=proposal.read(schedule.ROOT.parents[1],schedule.BASELINE,include_images=False)
