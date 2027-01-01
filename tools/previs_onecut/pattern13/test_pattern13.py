@@ -14,7 +14,8 @@ import current_link
 import index13
 import excerpt
 from clock9 import N, SPF, sample, sha, load, save
-from optics.path import transit, route, EXIT
+from optics.path import transit, route, EXIT, R
+from optics.graze import route as graze
 
 
 class Clock(unittest.TestCase):
@@ -144,6 +145,38 @@ class Clock(unittest.TestCase):
 
 
 class Observation(unittest.TestCase):
+    def test_graze(self):
+        def old(n):
+            return 538.,354.,570.-(n-359)*15.,15.,4.1
+        picks=range(2266,2371)
+        track={g:graze(g,old) for g in picks}
+        for g in picks:
+            if g<=2310 or g>=2353:
+                self.assertEqual(track[g],route(g,old))
+            c=track[g]
+            # 斜めにかすめている間も中心への光軸と撮影距離、投影倍率は同じ点から決める。
+            d=c['distance']
+            a,b=c['pitch'],c['yaw']
+            bearing=(-math.sin(a)*math.sin(b),math.sin(a)*math.cos(b),-math.cos(a))
+            aim=tuple(x+d*u for x,u in zip(c['location'],bearing))
+            self.assertLess(math.dist(c['center'],aim),1.e-8)
+            self.assertAlmostEqual(c['disk'][2],1280.*R*c['focal']/(36.*d))
+            x,y=c['shift']
+            self.assertAlmostEqual(c['disk'][0],640.-1280.*x)
+            self.assertAlmostEqual(c['disk'][1],360.+1280.*y)
+        height=[math.hypot(*track[g]['location'])-R for g in picks]
+        self.assertGreater(min(height),20.)
+        self.assertLess(min(height),27.)
+        self.assertEqual(picks[height.index(min(height))],2332)
+        self.assertLess(track[2319]['sun'],route(2319,old)['sun'])
+        for field,step in (('sun',6.7),('pitch',math.radians(7.5))):
+            row=[track[g][field] for g in picks]
+            self.assertLess(max(abs(a-b) for a,b in zip(row,row[1:])),step)
+        for g in range(2266,2370):
+            u,v=track[g],track[g+1]
+            self.assertTrue(u['sun']>=v['sun'] if g<2332 else u['sun']<=v['sun'])
+            self.assertTrue(u['distance']>v['distance'] if g<2332 else u['distance']<v['distance'])
+
     def test_window(self):
         sample=dict(tube_mm=4.,camera_mm=100.,R_cuff_mm=15.,L_cuff_mm=23.,
                     grip=dict(drawtube=dict(min_mm=1.),lever=dict(min_mm=-.2)))

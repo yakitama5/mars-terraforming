@@ -7,7 +7,8 @@ import summit
 from clock9 import smooth
 from optics.impact import erode
 from optics.refine import construction
-from optics.path import route, FIRST, LAST
+from optics.path import FIRST, LAST
+from optics.graze import route
 
 
 def build(sc, draft, picks):

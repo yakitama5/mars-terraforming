@@ -84,7 +84,7 @@ def lunar(take,g,rgba,info):
         rgb=mix(rgb,blur(rgb,1.047*s),(.618*fine)[...,None])
         rgb+=(rgb-blur(rgb,5.4*s))*(.268*relief)
         rgb+=(rgb-blur(rgb,18.2*s))*(.254*relief)
-    contrast=smooth(2310.,2325.,g)*smooth(2350.,2337.,g)
+    contrast=smooth(2310.,2325.,g)*smooth(2353.,2341.,g)
     if contrast:
         # 晴れた内壁の凹凸を残し、影の中の標本ノイズを輪郭強調から外す。
         shadow=fade(85.,32.,blur(rgb[:,:,1],1.34*s))
@@ -92,6 +92,14 @@ def lunar(take,g,rgba,info):
         rgb+=(rgb-blur(rgb,1.24*s))*(.231*contrast*(1.-shadow))[...,None]
         rgb+=(rgb-blur(rgb,7.23*s))*(.134*contrast)
         rgb*=mat([1.-.016*contrast,1.-.008*contrast,1.+.011*contrast])
+    # 日の低い地形をかすめる間だけ中間調を落とす。底の黒と照り返しを切り捨てない。
+    low=smooth(2314.,2327.,g)*smooth(2353.,2342.,g)
+    if low:
+        green=rgb[:,:,1]
+        depth=fade(0.,67.,green)*fade(171.,108.,green)
+        shine=fade(130.,202.,green)*fade(259.,226.,green)
+        level=10.*shine-16.*depth-4.*fade(0.,21.,green)*fade(100.,46.,green)
+        rgb+=low*(level[...,None]+fade(20.,94.,green)[...,None]*mat([-2.,0.,2.]))
     # 接眼ガラスの中の地球照と青い金属の反射をほんの僅かに残す。
     sky=mat([14.6,10.3,8.7])*smooth(2313.,2297.,g)+mat([2.5,1.4,1.1])
     return rgb*a+(1.-a)*sky

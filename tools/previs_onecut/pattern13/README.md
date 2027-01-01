@@ -19,7 +19,7 @@ V9 改訂1のうち、上映G1291〜2370の1,080枚を別テイクとして撮�
 
 G2266〜2313は二重露光。G2266から対物レンズの投影位置に合わせて別撮りの月を通し、ガラスを抜ける直前に屈折と反射を消す。1,128回の露光から1,080枚の上映原画を作る。12の番号は絵コンテ上の区分。照準と時代の移動を画面内で繋ぐ。撮影現場の時間の経過を、炎の接写と机の端の柱で省略する。
 
-月を正面に捉えている間は太陽高度を83.5度に保ち、ガラスを抜けて近づく間に時間を進める。G2332の最接近で影が最も長くなる。[同じ月面の立体](optics/impact.py)の上をカメラが横にかする。元の月面へ戻すため、引きで解像できなくなる部分の細かい変位と光を徐々に減らす。現像では旧作の同名の光学処理と混ざらないよう、雲を用意する前にパターン13の光学系を読み込む。
+月を正面に捉えている間は太陽高度を83.5度に保ち、ガラスを抜けて近づく間に時間を進める。G2310までは[対物からの軌道](optics/path.py)を保つ。[低空飛行](optics/graze.py)で主孔へカメラを傾け、G2332の最接近で影が最も長くなる。G2353から元の軌道に戻す。[同じ月面の立体](optics/impact.py)の上をカメラが横にかする。元の月面へ戻すため、引きで解像できなくなる部分の細かい変位と光を徐々に減らす。現像では旧作の同名の光学処理と混ざらないよう、雲を用意する前にパターン13の光学系を読み込む。
 
 ## 撮影前と検証
 
@@ -81,6 +81,10 @@ bash retake_v6/py.sh pattern13/sync13.py FoleyTake ShipTake ContactCheck RoomChe
 python3 -B retake_v6/serial.py /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -noaudio --factory-startup --disable-autoexec --python-exit-code 1 -P pattern13/inspect_set.py -- ReopenA Sea/SeaTake Bench/BenchTake Window/WindowTake Camera/MoonTake
 python3 -B retake_v6/serial.py /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -noaudio --factory-startup --disable-autoexec --python-exit-code 1 -P pattern13/eyeplate.py -- EyesA Sea/SeaTake 1487,1548,1565
 ```
+
+## 地平線と引きの検査
+
+`bash retake_v6/py.sh pattern13/optics/review.py NewPrint` でG2314〜2347について、撮影票のカメラ姿勢と注視点、露光・現像原画の照合値を調べる。地平線は明るさで区切ると影まで空に入るため、露光原画のアルファから測る。画面上端から地面までの距離が中央値36画素以上の区間、月の基準球からの高度、太陽高度、地面の明暗を `horizon.json` に残す。部分試写に限り `--samples` で存在するコマを測れる。連続性の検査は省かれる。
 
 ## 本編と部分試写の検品
 

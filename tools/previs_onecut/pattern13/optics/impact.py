@@ -4,9 +4,9 @@ from math import cos, sin, pi
 from optics.path import R
 from optics.plateau import pitted
 
-BASINS = ((90.,-54.,14.1,.956,2.58), (131.,-17.,20.9,.58,-.6),
+BASINS = ((90.,-54.,14.1,.956,2.58), (131.,-16.,21.4,.671,-.6),
           (67.,-38.,5.3,.91,.23), (71.,-71.,3.6,.69,4.4),
-          (118.,-79.,14.3,.693,-1.24), (81.,4.,9.1,.72,.22))
+          (118.7,-72.6,9.45,.628,-1.24), (81.,4.,9.1,.72,.22))
 
 
 def fade(a,b,v):
@@ -188,7 +188,7 @@ def erode(obj):
         crown=np.exp(-np.square((t-.995)/.074))
         apron=np.exp(-np.square((t-1.015)/.319))*fade(.89,1.,t)
         rim=.0287*crown+.0246*apron
-        rim*=1.306 if n==4 else 1.0
+        rim*=1.122 if n==4 else 1.0
         rim*=1.+.247*np.cos(4.*bearing)+.138*broken+.0298*flutes+.0243*wings+.142*sheet
         peak=np.exp(-((u+.133)**2/.023+(v-.01)**2/.057))
         peak+=.68*np.exp(-((u-.054)**2/.036+(v+.089)**2/.016))
@@ -207,7 +207,7 @@ def erode(obj):
                 peak+=.087*np.exp(-np.square((u-.134+.31*v)/.116)-np.square((v-.048)/.151))
                 peak+=.0071*sheet*fade(.36,.18,radial)
             elif n==4:
-                peak+=.61*central(.879*u+.624*v+.031,-.624*u+.879*v-.06,broken,shingle,sheet,wings)
+                peak+=.312*central(.879*u+.624*v+.031,-.624*u+.879*v-.06,broken,shingle,sheet,wings)
         w=fade(.3,.92,d)
         grit=(.00512*shingle+.0192*broken+.00193*gravel)*(.273+.84*w)
         grit+=.0118*(np.abs(sheet+.341*shear)-.51)*w
