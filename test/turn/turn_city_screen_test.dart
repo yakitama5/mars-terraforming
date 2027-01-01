@@ -13,6 +13,7 @@ import 'package:mars_terraforming/presentation/mission_adviser.dart';
 import 'package:mars_terraforming/presentation/turn/turn_app.dart';
 import 'package:mars_terraforming/presentation/turn/turn_format.dart';
 import 'package:mars_terraforming/presentation/turn/turn_hud_theme.dart';
+import 'package:mars_terraforming/presentation/turn/turn_iconic_widgets.dart';
 
 import 'turn_test_support.dart';
 
@@ -112,20 +113,95 @@ Future<void> openTile(WidgetTester tester, int plot) async {
   return (ledger(null)!, ledger(TurnConstruction(plotIndex: plot, type: type)));
 }
 
+/// One figure that reads differently with a building.
+typedef ExpectedChange = ({
+  TurnResourceKind kind,
+  String before,
+  String after,
+  bool deficit,
+  bool rise,
+});
+
+/// As it is read aloud.
+String spoken(ExpectedChange change) =>
+    '${turnResourceName(change.kind)} ${change.before} → ${change.after}';
+
 /// Every balance that reads differently, and whether it ends below zero.
-Map<String, bool> expectedChanges(TurnLedger base, TurnLedger next) => {
-  for (final (label, from, to) in [
-    ('水', base.waterBalance, next.waterBalance),
-    ('食料', base.foodBalance, next.foodBalance),
-    ('機材', base.equipmentBalance, next.equipmentBalance),
-    ('電力', base.powerBalance, next.powerBalance),
+List<ExpectedChange> expectedChanges(TurnLedger base, TurnLedger next) => [
+  for (final (kind, from, to) in [
+    (TurnResourceKind.water, base.waterBalance, next.waterBalance),
+    (TurnResourceKind.food, base.foodBalance, next.foodBalance),
+    (TurnResourceKind.equipment, base.equipmentBalance, next.equipmentBalance),
+    (TurnResourceKind.power, base.powerBalance, next.powerBalance),
   ])
     if (formatBalance(from) != formatBalance(to))
-      '$label ${formatBalance(from)} → ${formatBalance(to)}': to < 0,
+      (
+        kind: kind,
+        before: formatBalance(from),
+        after: formatBalance(to),
+        deficit: to < 0,
+        rise: to > from,
+      ),
   if (base.capacity != next.capacity)
-    '定員 ${formatTenths(base.capacity)}万 → ${formatTenths(next.capacity)}万':
-        false,
-};
+    (
+      kind: TurnResourceKind.capacity,
+      before: '${formatTenths(base.capacity)}万',
+      after: '${formatTenths(next.capacity)}万',
+      deficit: false,
+      rise: next.capacity > base.capacity,
+    ),
+];
+
+Finder within(Finder parent, Finder child) =>
+    find.descendant(of: parent, matching: child);
+
+/// The `?` of [id] is closed; a tap shows its details.
+Future<Finder> expand(WidgetTester tester, String id) async {
+  final detail = key('turn-info-detail-$id');
+  expect(detail, findsNothing, reason: '$id は閉じている');
+  await press(tester, 'turn-info-toggle-$id');
+  expect(detail, findsOneWidget, reason: '$id を開いた');
+  return detail;
+}
+
+/// Luna's whole text appears in her speech once the `?` is tapped.
+Future<void> expandOverlay(WidgetTester tester, Iterable<String> texts) async {
+  Finder speech(String text) => within(
+    key('mission-dialogue-scroll'),
+    find.textContaining(text, findRichText: true),
+  );
+  for (final text in texts) {
+    expect(speech(text), findsNothing, reason: text);
+  }
+  await press(tester, 'turn-info-toggle-overlay');
+  for (final text in texts) {
+    expect(speech(text), findsOneWidget, reason: text);
+  }
+}
+
+/// The head of the open panel names the plot and its ground.
+void expectPlotHeader(int plot) {
+  final panel = key('turn-panel-plot');
+  expect(within(panel, find.text(plotName(plot))), findsOneWidget);
+  expect(
+    within(panel, find.widgetWithText(TurnTagChip, terrainName(arcadia, plot))),
+    findsOneWidget,
+  );
+}
+
+/// What the choice in a card of the open panel says; the `?` comes after it.
+String spokenBy(WidgetTester tester, Finder card) {
+  final node = tester.getSemantics(
+    within(
+      card,
+      find.byWidgetPredicate(
+        (widget) => widget is Semantics && (widget.properties.button ?? false),
+      ),
+    ).first,
+  );
+  expect(node, isSemantics(isButton: true));
+  return node.label;
+}
 
 /// Selects through the flat map, whose cells never overlap.
 Future<void> selectPlot(WidgetTester tester, int plot) async {
@@ -165,11 +241,21 @@ void main() {
       controller.state!.plan,
     );
     await press(tester, 'turn-forecast');
+    final ledger = expected.report!.ledger;
     expect(
-      find.textContaining(
-        '→ ${formatPeople(expected.report!.ledger.residentsAfter)}',
+      find.text(
+        '${formatTenths(ledger.residentsBefore)}→'
+        '${formatTenths(ledger.residentsAfter)}万',
       ),
-      findsWidgets,
+      findsOneWidget,
+    );
+    final detail = await expand(tester, 'forecast-now');
+    expect(
+      within(
+        detail,
+        find.textContaining('→ ${formatPeople(ledger.residentsAfter)}'),
+      ),
+      findsOneWidget,
     );
     await press(tester, 'turn-forecast-confirm');
     expect(controller.state!.turn, 26);
@@ -178,10 +264,10 @@ void main() {
       expected.projection!.nextState.toJson(),
       reason: '予測と確定は同じ結果になる',
     );
-    expect(
-      find.textContaining('25ターン目の報告', findRichText: true),
-      findsOneWidget,
-    );
+    expect(find.text('25ターン目の報告'), findsOneWidget);
+    await expandOverlay(tester, [
+      reportText(controller.state!.report!, goalFirstMet: false),
+    ]);
     await press(tester, 'turn-report-acknowledge');
     expect(controller.state!.reportAcknowledged, isTrue);
     expect(key('turn-report-acknowledge'), findsNothing);
@@ -195,7 +281,9 @@ void main() {
     final (controller, _) = await show(tester, state);
     await press(tester, 'turn-confirm');
     expect(controller.state!.turn, 26);
-    expect(find.text('今回は建設しない'), findsNWidgets(2));
+    expect(find.text('無建設'), findsOneWidget);
+    final detail = await expand(tester, 'forecast');
+    expect(within(detail, find.text('今回は建設しない')), findsOneWidget);
     await press(tester, 'turn-forecast-close');
     expect(controller.state!.turn, 26);
     await press(tester, 'turn-confirm');
@@ -330,6 +418,7 @@ void main() {
   });
 
   testWidgets('計画した時点で、不足の原因と影響をその場に出す', (tester) async {
+    final semantics = tester.ensureSemantics();
     final state = planning(
       build(10, residence, doctrine: DoctrineId.greenBelt),
     );
@@ -341,15 +430,38 @@ void main() {
     ).report!.ledger.shortages;
     expect(shortages, isNotEmpty);
     for (final shortage in shortages) {
-      expect(find.text(shortageText(shortage)), findsOneWidget);
+      // At once as a chip that reads out the cause and the effect.
+      expect(
+        within(
+          key('turn-panel-plot'),
+          find.widgetWithText(TurnResourceChip, shortShortageTag(shortage)),
+        ),
+        findsWidgets,
+      );
+      expect(find.semantics.byLabel(shortageText(shortage)), findsOne);
     }
+    final detail = await expand(tester, 'plan');
+    for (final shortage in shortages) {
+      expect(
+        within(detail, find.text('${shortageText(shortage)}。')),
+        findsOneWidget,
+      );
+    }
+    semantics.dispose();
   });
 
   testWidgets('建てられない地区は理由を示し、建て替え先は地図とパネルに出す', (tester) async {
+    final semantics = tester.ensureSemantics();
     final (controller, _) = await show(tester, planning());
     await selectPlot(tester, 7);
     expect(arcadia.terrainAt(7), isNot(anyOf('ice', 'mineral')));
-    expect(find.text('氷層か鉱床にだけ建てられます'), findsOneWidget);
+    const reason = '氷層か鉱床にだけ建てられます';
+    final option = key('turn-build-iceMine');
+    expect(within(option, find.text('氷・鉱床のみ')), findsOneWidget);
+    expect(within(option, find.byIcon(Icons.block)), findsOneWidget);
+    expect(spokenBy(tester, option), contains(reason));
+    final detail = await expand(tester, 'build-iceMine');
+    expect(within(detail, find.text(reason)), findsOneWidget);
     await tester.ensureVisible(key('turn-build-iceMine'));
     await tester.tap(key('turn-build-iceMine'));
     await tester.pump();
@@ -360,6 +472,7 @@ void main() {
     expect(find.textContaining('区画8の居住地区を工房地区へ建て替え'), findsWidgets);
     await press(tester, 'turn-remove-construction');
     expect(controller.state!.plan, TurnPlan.empty);
+    semantics.dispose();
   });
 
   testWidgets('配置図は記号と読み上げで段階を区別する', (tester) async {
@@ -412,10 +525,18 @@ void main() {
     );
     final world = controller.state!.worldId;
     await press(tester, 'turn-report-acknowledge');
-    expect(
-      find.textContaining('40ターン目までの結果', findRichText: true),
-      findsOneWidget,
-    );
+    expect(find.text('40ターン目の結果'), findsOneWidget);
+    final state = controller.state!;
+    await expandOverlay(tester, [
+      resultText(
+        state,
+        TurnResolver.goalGaps(
+          scenario: state.scenario,
+          residents: state.city.residents,
+          outlook: TurnResolver.outlook(state.city),
+        ),
+      ),
+    ]);
     await press(tester, 'turn-result-city');
     expect(key('turn-confirm'), findsNothing);
     expect(key('turn-build-residence'), findsNothing);
@@ -463,18 +584,60 @@ void main() {
   });
 
   testWidgets('取り消せない選択の前に、どの候補でも消費の増え方を示す', (tester) async {
-    final (controller, _) = await show(tester, planning());
+    final semantics = tester.ensureSemantics();
+    final state = planning();
+    final (controller, _) = await show(tester, state);
     await press(tester, 'turn-tab-doctrine');
-    for (final id in TurnResolver.doctrineCandidates(controller.state!)) {
+    final without = TurnResolver.forecast(state, TurnPlan.empty).report!.ledger;
+    final candidates = TurnResolver.doctrineCandidates(state);
+    expect(candidates, hasLength(3));
+    for (final id in candidates) {
+      final option = key('turn-doctrine-${id.name}');
       expect(
-        find.descendant(
-          of: key('turn-doctrine-${id.name}'),
-          matching: find.text(doctrineBonusText(id)),
-        ),
+        within(option, key('doctrine-hex-${id.name}')),
         findsOneWidget,
+        reason: id.name,
       );
+      expect(within(option, find.text(doctrineBonusBadge(id))), findsOneWidget);
+      expect(
+        spokenBy(tester, option),
+        allOf(contains(doctrineCondition(id)), contains(doctrineBonusText(id))),
+      );
+      final adopted = TurnResolver.forecast(
+        state,
+        TurnPlan(doctrineId: id),
+      ).report?.ledger;
+      // Before the center is chosen, the needs of a compact core are unknown.
+      expect(adopted == null, id == DoctrineId.compactCore);
+      if (adopted != null) {
+        for (final text in [
+          '${formatTenths(without.workersRequired)}→'
+              '${formatTenths(adopted.workersRequired)}万',
+          '${formatTenths(without.powerDemand)}→'
+              '${formatTenths(adopted.powerDemand)}',
+        ]) {
+          expect(
+            within(option, find.widgetWithText(TurnResourceDeltaChip, text)),
+            findsOneWidget,
+            reason: '${id.name} $text',
+          );
+        }
+        expect(
+          spokenBy(tester, option),
+          contains(doctrineDemandText(without, adopted)),
+        );
+      }
+      final detail = await expand(tester, 'doctrine-${id.name}');
+      for (final text in [
+        doctrineCondition(id),
+        doctrineBonusText(id),
+        if (adopted != null) doctrineDemandText(without, adopted),
+      ]) {
+        expect(within(detail, find.text(text)), findsOneWidget, reason: text);
+      }
     }
-    expect(find.textContaining('必要量：働き手'), findsWidgets);
+    expect(controller.state!.plan, TurnPlan.empty, reason: '「?」では選ばれない');
+    semantics.dispose();
   });
 
   testWidgets('通常はメニューを閉じ、同じボタンの再押下で閉じる', (tester) async {
@@ -512,11 +675,12 @@ void main() {
       contains('報告と助言を開く'),
     );
     await press(tester, 'turn-hud-luna-badge');
-    expect(
-      find.textContaining('25ターン目の報告', findRichText: true),
-      findsOneWidget,
-    );
-    expect(find.textContaining('試作目標まで', findRichText: true), findsOneWidget);
+    expect(find.text('ルナの助言'), findsOneWidget);
+    await expandOverlay(tester, [
+      '25ターン目の報告',
+      '試作目標まで',
+      reportText(state.report!, goalFirstMet: false),
+    ]);
     await press(tester, 'turn-luna-advisor-close');
     expect(key('turn-luna-advisor-close'), findsNothing);
     await press(tester, 'turn-hud-luna-badge');
@@ -625,7 +789,7 @@ void main() {
     await tester.tapAt(tester.getCenter(key('plot-mars_arcadia-13')));
     await tester.pump();
     expect(key('turn-radial-close'), findsNothing);
-    expect(find.textContaining('区画14  '), findsOneWidget);
+    expectPlotHeader(13);
   });
 
   // An empty plot, a residence to replace, a doctrine being chosen, and a city
@@ -673,8 +837,8 @@ void main() {
           expect(label, isNot(contains('→')));
           continue;
         }
-        for (final text in expectedChanges(base, next).keys) {
-          expect(label, contains(text));
+        for (final change in expectedChanges(base, next)) {
+          expect(label, contains(spoken(change)));
         }
         expect(label.contains('が不足'), next.shortages.isNotEmpty, reason: label);
         expect(
@@ -693,39 +857,71 @@ void main() {
       for (final type in TurnDistrictType.values) {
         final option = key('turn-build-${type.name}');
         final (base, next) = candidateLedgers(state, plot, type);
-        final arrows = find.descendant(
-          of: option,
-          matching: find.textContaining(RegExp('^(定員|水|食料|機材|電力) .*→')),
-        );
+        final label = spokenBy(tester, option);
         final expected = next == null
-            ? const <String, bool>{}
+            ? const <ExpectedChange>[]
             : expectedChanges(base, next);
-        expect(arrows, findsNWidgets(expected.length));
-        for (final MapEntry(key: text, value: deficit) in expected.entries) {
-          final line = find.descendant(of: option, matching: find.text(text));
-          expect(line, findsOneWidget);
+        expect(
+          within(option, find.byType(TurnResourceDeltaChip)),
+          findsNWidgets(expected.length),
+        );
+        for (final change in expected) {
+          final reason = '${type.name} ${spoken(change)}';
+          expect(label, contains(spoken(change)));
+          final chip = within(
+            option,
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is TurnResourceDeltaChip && widget.kind == change.kind,
+            ),
+          );
+          expect(chip, findsOneWidget, reason: reason);
+          expect(
+            within(chip, find.byIcon(turnResourceIcon(change.kind))),
+            findsOneWidget,
+            reason: reason,
+          );
+          final figure = within(
+            chip,
+            find.text('${change.before}→${change.after}'),
+          );
+          expect(figure, findsOneWidget, reason: reason);
           // A warning is a color and an icon, never the color alone.
           expect(
-            tester.widget<Text>(line).style!.color == hudCoral,
-            deficit,
-            reason: text,
+            tester.widget<Text>(figure).style!.color == hudCoral,
+            change.deficit,
+            reason: reason,
           );
+          for (final (mark, shown) in [
+            (find.byIcon(Icons.warning_amber_rounded), change.deficit),
+            (find.text('▲'), !change.deficit && change.rise),
+            (find.text('▼'), !change.deficit && !change.rise),
+          ]) {
+            expect(
+              within(chip, mark),
+              shown ? findsOneWidget : findsNothing,
+              reason: reason,
+            );
+          }
+        }
+        final shortages = next?.shortages ?? const <TurnShortage>[];
+        expect(
+          within(option, find.byType(TurnResourceChip)),
+          findsNWidgets(shortages.length),
+        );
+        for (final shortage in shortages) {
           expect(
-            find.descendant(
-              of: find
-                  .ancestor(of: line, matching: find.byType(DecoratedBox))
-                  .first,
-              matching: find.byIcon(Icons.warning_amber_rounded),
-            ),
-            deficit ? findsOneWidget : findsNothing,
-            reason: text,
+            within(option, find.text(shortShortageTag(shortage))),
+            findsOneWidget,
           );
         }
+        expect(label.contains('が不足'), shortages.isNotEmpty, reason: label);
+        final resolved =
+            next != null && shortages.isEmpty && base.shortages.isNotEmpty;
+        expect(label.contains('不足を解消'), resolved, reason: label);
         expect(
-          find.descendant(of: option, matching: find.textContaining('が不足')),
-          next == null || next.shortages.isEmpty
-              ? findsNothing
-              : findsOneWidget,
+          within(option, find.text('解消')),
+          resolved ? findsOneWidget : findsNothing,
         );
       }
       semantics.dispose();
@@ -752,22 +948,32 @@ void main() {
   });
 
   testWidgets('建てられない地区をタップすると、メニューを開いたまま理由を出す', (tester) async {
+    final semantics = tester.ensureSemantics();
     final (controller, repository) = await show(tester, planning());
     await openTile(tester, 7);
     await tester.tap(key('turn-radial-build-iceMine'));
     await tester.pump();
     expect(key('turn-unavailable-hint'), findsOneWidget);
-    expect(find.text('採氷地区：氷層か鉱床にだけ建てられます'), findsOneWidget);
+    expect(find.text('採氷：氷・鉱床のみ'), findsOneWidget);
+    expect(
+      tester.getSemantics(key('turn-radial-build-iceMine')).label,
+      contains('氷層か鉱床にだけ建てられます'),
+    );
     expect(key('turn-radial-close'), findsOneWidget);
     await tester.tap(key('turn-radial-build-residence'));
     await tester.pump();
-    expect(find.text('居住地区：すでに同じ地区があります'), findsOneWidget);
+    expect(find.text('居住：建設済み'), findsOneWidget);
+    expect(
+      tester.getSemantics(key('turn-radial-build-residence')).label,
+      contains('すでに同じ地区があります'),
+    );
     expect(controller.state!.plan, TurnPlan.empty);
     expect(repository.saves, 0);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump();
     expect(key('turn-unavailable-hint'), findsNothing);
     expect(key('turn-radial-close'), findsNothing);
+    semantics.dispose();
   });
 
   testWidgets('箱庭のメニューは、開いた区画を読み上げに通知する', (tester) async {
@@ -1073,10 +1279,7 @@ Future<void> _playThrough(WidgetTester tester, Size size, double scale) async {
     await press(tester, 'turn-map-plot-$plot');
     final cell = tester.getRect(key('turn-map-plot-$plot'));
     expect(cell.shortestSide, greaterThanOrEqualTo(44));
-    expect(
-      find.text('${plotName(plot)}  ${terrainName(arcadia, plot)}'),
-      findsOneWidget,
-    );
+    expectPlotHeader(plot);
   }
   await press(tester, 'turn-toggle-map');
   await press(tester, 'turn-tab-balance');

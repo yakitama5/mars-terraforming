@@ -549,7 +549,12 @@ void main() {
 
         expect(find.text('ガイド 3/3'), findsOneWidget);
         expect(attentionBadge, findsNothing);
-        expect(find.text('確定'), findsOneWidget);
+        for (final place in [key('turn-confirm'), bubble]) {
+          expect(
+            find.descendant(of: place, matching: find.text('確定')),
+            findsOneWidget,
+          );
+        }
         expect(
           tester.getCenter(staticFrame),
           tester.getCenter(key('turn-confirm')),
@@ -578,7 +583,7 @@ void main() {
               await press(tester, key('turn-confirm'));
               final reason = '${hudSize.name} ${side.name} map:$map';
               final mark = tester.getRect(staticFrame);
-              expectTips(tester, '1ターンに建てられる地区は1つ', reason: reason);
+              expectTips(tester, '1ターンに1地区建設できます', reason: reason);
               expect(
                 tester.getRect(bubble).contains(mark.center),
                 isFalse,
@@ -705,7 +710,13 @@ void main() {
       expect((marked - cell).distance, lessThan(1));
       await tester.tapAt(marked);
       await settle(tester);
-      expect(find.textContaining('区画12  '), findsOneWidget);
+      expect(
+        find.descendant(
+          of: key('turn-panel-plot'),
+          matching: find.text('区画12'),
+        ),
+        findsOneWidget,
+      );
       // Beside the panel, the guide moves into it and leaves the map free.
       expect(inlineCard, findsOneWidget);
       await press(tester, key('turn-popout-close'));
@@ -905,6 +916,7 @@ void main() {
     });
 
     testWidgets('空き区画が見えない間は印を出さず、地図を動かすよう案内する', (tester) async {
+      final semantics = tester.ensureSemantics();
       // One corner is built up; close to it, no empty plot is in sight.
       const built = [0, 1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 15, 16];
       final state = withCity(
@@ -914,7 +926,26 @@ void main() {
       await show(tester, state, size: const Size(667, 375));
       await press(tester, avatar);
       expect(staticFrame, findsOneWidget);
-      expect(find.textContaining('印の場所'), findsOneWidget);
+      // The chip names the place; only the reader hears about the mark.
+      void expectGuide(String message, String chip, {required bool marked}) {
+        for (final text in [message, chip]) {
+          expect(
+            find.descendant(of: bubble, matching: find.text(text)),
+            findsOneWidget,
+            reason: text,
+          );
+        }
+        final spoken = find.semantics.byLabel(RegExp('^$message'));
+        expect(spoken, findsOne);
+        expect(
+          spoken.evaluate().single.label,
+          marked
+              ? contains('印の場所：地図の空いている区画')
+              : allOf(contains(chip), isNot(contains('印の'))),
+        );
+      }
+
+      expectGuide('区画をタップして建設！', '地図', marked: true);
       Future<void> bring(int plot) async {
         for (var i = 0; i < 4; i++) {
           const middle = Offset(400, 130);
@@ -928,8 +959,7 @@ void main() {
       }
       await bring(0);
       expect(staticFrame, findsNothing);
-      expect(find.textContaining('地図を動かして空いている区画を探して'), findsOneWidget);
-      expect(find.textContaining('印の'), findsNothing);
+      expectGuide('地図を動かして空地を探そう！', '空地', marked: false);
       await bring(24);
       expect(
         resolveSuggestedPlots(state).any(
@@ -940,7 +970,8 @@ void main() {
         ),
         isTrue,
       );
-      expect(find.textContaining('印の場所'), findsOneWidget);
+      expectGuide('区画をタップして建設！', '地図', marked: true);
+      semantics.dispose();
     });
 
     testWidgets('小さい画面と文字2倍でも、Tipsのボタンに届いてはみ出さない', (tester) async {

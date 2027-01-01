@@ -11,6 +11,7 @@ import 'turn_bottom_left_slot.dart';
 import 'turn_format.dart';
 import 'turn_hud_slots.dart';
 import 'turn_hud_theme.dart';
+import 'turn_iconic_widgets.dart';
 import 'turn_top_status_strip.dart' show HudBadge;
 
 /// Luna's guidance from her corner below the rail. Nothing here blocks the city:
@@ -74,6 +75,8 @@ class TurnAttentionAction {
     required this.tooltip,
     required this.target,
     required this.primaryActionLabel,
+    required this.actionIcon,
+    required this.actionChipLabel,
   });
   final TurnAttentionKind kind;
   final String title, summary;
@@ -83,6 +86,10 @@ class TurnAttentionAction {
 
   /// Null when the place to act is already open.
   final String? primaryActionLabel;
+
+  /// Where or what to act on, as a chip below the call.
+  final IconData actionIcon;
+  final String actionChipLabel;
 }
 
 /// Everything Luna shows for one state of the game and the screen.
@@ -96,6 +103,9 @@ class TurnCoachGuide {
     required this.tips,
     required this.expression,
     required this.target,
+    required this.actionIcon,
+    required this.actionChipLabel,
+    this.shortage,
     this.targetHint,
     this.primaryActionLabel,
     this.canSkipBuild = false,
@@ -110,13 +120,25 @@ class TurnCoachGuide {
   final MinaExpression expression;
   final TurnCoachTarget target;
 
-  /// Names the highlighted place in words.
+  /// The chip below [message], and the shortage it is about.
+  final IconData actionIcon;
+  final String actionChipLabel;
+  final TurnShortage? shortage;
+
+  /// Names the highlighted place in words; only read aloud.
   final String? targetHint;
   final String? primaryActionLabel;
   final bool canSkipBuild;
   final int? suggestedPlot;
 
   TurnAttentionAction? get topAttention => attentions.firstOrNull;
+
+  /// The call with everything its chips stand for.
+  String get spokenMessage => [
+    message,
+    if (shortage case final shortage?) '${shortageText(shortage)}。',
+    if (targetHint case final hint?) '印の場所：$hint' else actionChipLabel,
+  ].join('\n');
 }
 
 TurnTutorialStep resolveTurnTutorialStep({
@@ -156,48 +178,47 @@ List<TurnAttentionAction> resolveTurnAttentionActions({
       const TurnAttentionAction(
         kind: TurnAttentionKind.unreadReport,
         title: '新しい報告',
-        summary: '前のターンの報告が届いています。確認してから次の計画に進みましょう。',
-        tips: ['報告では、住民と備蓄がどう変わったかを確かめられます。'],
+        summary: '報告を確認しよう！',
+        tips: ['前のターンの住民・備蓄・不足の結果を確認してから次へ進めます。'],
         dialLabel: '報告',
         tooltip: '前のターンの報告を確認する',
         target: TurnCoachTarget.none,
         primaryActionLabel: null,
+        actionIcon: Icons.assignment_outlined,
+        actionChipLabel: '報告',
       ),
     if (!state.isEnded && issue == TurnPlanIssue.doctrineRequired)
       TurnAttentionAction(
         kind: TurnAttentionKind.doctrineRequired,
         title: 'ドクトリンを選ぶ',
-        summary: choosing
-            ? '開いているパネルから、街の方針になるドクトリンを1つ選んでください。'
-            : '街の方針になるドクトリンを1つ選んでください。画面端のドクトリンのボタンから開けます。',
+        summary: choosing ? 'パネルから方針を選択！' : '方針を1つ選ぼう！',
         tips: const [
-          'ドクトリンは、地区の並べ方の条件です。条件に合う地区は生産が伸びます。',
-          '一度確定すると変えられません。電力や働き手の必要量も見比べましょう。',
+          '地区の並べ方の条件です。条件に合う地区は生産が伸びます。',
+          '確定後は変更できません。電力・働き手の増加も確認しましょう。',
         ],
         dialLabel: '方針',
         tooltip: 'ドクトリンを選ぶと確定できます',
         target: choosing
             ? TurnCoachTarget.doctrinePanel
             : TurnCoachTarget.doctrineTab,
-        primaryActionLabel: choosing ? null : 'ドクトリンを開く',
+        primaryActionLabel: choosing ? null : '方針を開く',
+        actionIcon: Icons.auto_awesome_outlined,
+        actionChipLabel: choosing ? '選択' : '方針',
       ),
     if (!state.isEnded && issue == TurnPlanIssue.compactCenterRequired)
       TurnAttentionAction(
         kind: TurnAttentionKind.compactCenterRequired,
         title: '中心の区画を選ぶ',
-        summary: choosing
-            ? 'コンパクトの中心にする区画を地図で選び、パネルのボタンで決めてください。'
-            : 'コンパクトの中心にする区画が決まっていません。ドクトリンのパネルで指定できます。',
-        tips: const [
-          '満額になるのは、中心の区画と、そのとなりの区画です。',
-          '地区が集まっている場所を中心にすると、すぐに効果が出ます。',
-        ],
+        summary: choosing ? '地図で選び★中心を決定！' : '★中心の区画を決めよう！',
+        tips: const ['中心の区画と、そのとなりの区画が満額になります。', '地区が集まっている場所がおすすめです。'],
         dialLabel: '中心',
         tooltip: '中心の区画を決めると確定できます',
         target: choosing
             ? TurnCoachTarget.compactCenterButton
             : TurnCoachTarget.doctrineTab,
-        primaryActionLabel: choosing ? null : 'ドクトリンを開く',
+        primaryActionLabel: choosing ? null : '方針を開く',
+        actionIcon: Icons.stars_rounded,
+        actionChipLabel: choosing ? '決定' : '中心',
       ),
     if (!state.isEnded &&
         state.turn == state.scenario.firstTurn &&
@@ -209,13 +230,15 @@ List<TurnAttentionAction> resolveTurnAttentionActions({
         kind: TurnAttentionKind.tutorialFirstConstruction,
         title: '最初の建設を決める',
         summary: building
-            ? '開いているパネルから、建てる地区を選んでください。区画は地図で選び直せます。'
+            ? '建てる地区を選ぼう！'
             : radialMenuEnabled
-            ? '地図で区画をタップして、建てる地区を選んでください。印の付いた区画のほかでも構いません。'
-            : '画面端の区画のボタンを開き、建てる地区を選んでください。',
-        tips: const [
-          '1ターンに建てられる地区は1つです。',
-          '建てる前に、水・食料・機材・電力の収支がどう変わるかを確かめられます。',
+            ? '区画をタップして建設！'
+            : '区画ボタンから建設！',
+        tips: [
+          '1ターンに1地区建設できます。',
+          building || !radialMenuEnabled
+              ? '収支チップで変化を確認してから選べます。'
+              : '印の付いた空き区画以外でも選べます。',
         ],
         dialLabel: '建設',
         tooltip: '最初に建てる地区を選びましょう',
@@ -227,10 +250,20 @@ List<TurnAttentionAction> resolveTurnAttentionActions({
         primaryActionLabel: building
             ? null
             : !radialMenuEnabled
-            ? '区画のパネルを開く'
+            ? '区画を開く'
             : popout == TurnHudPopout.none
             ? null
-            : '地図で区画を選ぶ',
+            : '地図へ戻る',
+        actionIcon: building
+            ? Icons.construction
+            : radialMenuEnabled
+            ? Icons.hexagon_outlined
+            : Icons.apartment_outlined,
+        actionChipLabel: building
+            ? '建設'
+            : radialMenuEnabled
+            ? '地図'
+            : '区画',
       ),
   ];
 }
@@ -286,12 +319,12 @@ TurnCoachGuide buildTurnCoachGuide({
       step: step,
       attentions: attentions,
       badgeTitle: progress ?? '要対応 !',
-      message: searching
-          ? '地図を動かして空いている区画を探してください。区画をタップすると、建てる地区を選べます。'
-          : top.summary,
-      tips: top.tips,
+      message: searching ? '地図を動かして空地を探そう！' : top.summary,
+      tips: searching ? const ['画面をドラッグして空き区画を表示し、タップして建てる地区を選びます。'] : top.tips,
       expression: MinaExpression.normal,
       target: top.target,
+      actionIcon: searching ? Icons.search : top.actionIcon,
+      actionChipLabel: searching ? '空地' : top.actionChipLabel,
       targetHint: searching ? null : _targetHint(top.target),
       primaryActionLabel: top.primaryActionLabel,
       canSkipBuild: build,
@@ -303,15 +336,18 @@ TurnCoachGuide buildTurnCoachGuide({
       step: step,
       attentions: attentions,
       badgeTitle: progress!,
-      message: '準備ができました。「確定」を押すと、このターンの計画を実行します。',
-      tips: const ['確定する前に、予測で住民と備蓄の変化を確かめられます。', '計画は、確定するまで何度でも変えられます。'],
+      message: '準備OK！確定を押そう！',
+      tips: const ['確定前に「予測」で変化を確認できます。', '計画は確定まで何度でも変更できます。'],
       expression: MinaExpression.joy,
       target: TurnCoachTarget.confirmDial,
+      actionIcon: Icons.play_arrow_rounded,
+      actionChipLabel: '確定',
       targetHint: _targetHint(TurnCoachTarget.confirmDial),
-      primaryActionLabel: '予測を見る',
+      primaryActionLabel: '予測',
     );
   }
   if (!state.isEnded && ledger.shortages.isNotEmpty) {
+    final shortage = ledger.shortages.first;
     final target = popout == TurnHudPopout.balance
         ? TurnCoachTarget.none
         : TurnCoachTarget.balanceTab;
@@ -319,16 +355,19 @@ TurnCoachGuide buildTurnCoachGuide({
       step: step,
       attentions: attentions,
       badgeTitle: 'ルナ',
-      message: '${shortageText(ledger.shortages.first)}。',
+      message: shortShortageHeadline(shortage.kind),
       tips: [
-        '足りないものを生み出す地区を建てると、不足を減らせます。',
+        '${shortageText(shortage)}。不足する資源の地区を建てると改善できます。',
         if (ledger.shortages.length > 1)
-          'ほかの不足も${ledger.shortages.length - 1}件あります。収支の画面で確かめましょう。',
+          'ほかの不足も${ledger.shortages.length - 1}件あります。収支パネルで確認しましょう。',
       ],
       expression: MinaExpression.sorrow,
       target: target,
+      actionIcon: Icons.analytics_outlined,
+      actionChipLabel: '収支',
+      shortage: shortage,
       targetHint: _targetHint(target),
-      primaryActionLabel: target == TurnCoachTarget.none ? null : '収支を見る',
+      primaryActionLabel: target == TurnCoachTarget.none ? null : '収支',
     );
   }
   final met = state.goalFirstMetTurn != null;
@@ -337,13 +376,24 @@ TurnCoachGuide buildTurnCoachGuide({
     attentions: attentions,
     badgeTitle: 'ルナ',
     message: state.isEnded
-        ? '試作の最後のターンまで終わりました。お疲れさまでした、指揮官。'
+        ? '最終ターン完了！お疲れさま！'
         : met
-        ? '試作目標を達成済みです。このまま街づくりを続けましょう。'
-        : '街は安定しています。次に建てる地区を選びましょう。',
-    tips: state.isEnded
-        ? const ['「結果を見る」から、街の結果をもう一度確かめられます。']
-        : ['試作目標は、$goalTextにすることです。'],
+        ? '目標達成済み！続けよう！'
+        : '街は安定！次を建てよう！',
+    tips: [
+      if (state.isEnded)
+        '「結果を見る」から最終ステータスをいつでも確認できます。'
+      else if (met)
+        '試作目標は達成済みです。残りターンも自由に街を伸ばせます。'
+      else
+        '試作目標は、$goalTextにすることです。',
+    ],
+    actionIcon: state.isEnded || met ? Icons.flag_rounded : Icons.construction,
+    actionChipLabel: state.isEnded
+        ? '結果'
+        : met
+        ? '達成 ✓'
+        : '建設',
     expression: met ? MinaExpression.delight : MinaExpression.normal,
     target: TurnCoachTarget.none,
   );
@@ -649,28 +699,7 @@ class _CoachHeader extends StatelessWidget {
           onTap: content.onToggleTips,
           selected: content.tipsExpanded,
           semanticLabel: content.tipsExpanded ? 'Tipsを閉じる' : 'Tipsを開く',
-          child: SizedBox(
-            width: 52,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'Tips',
-                    style: TextStyle(fontSize: 12, color: hudTitaniumSub),
-                  ),
-                  Icon(
-                    content.tipsExpanded
-                        ? Icons.expand_more
-                        : Icons.expand_less,
-                    size: 18,
-                    color: hudTitaniumSub,
-                  ),
-                ],
-              ),
-            ),
-          ),
+          child: TurnInfoIcon(expanded: content.tipsExpanded),
         ),
         HudTouchTarget(
           key: TurnCoachKeys.closeBubble,
@@ -695,23 +724,36 @@ class _CoachBody extends StatelessWidget {
       Semantics(
         container: true,
         liveRegion: true,
-        child: Text(
-          content.guide.message,
-          style: const TextStyle(
-            fontSize: 13,
-            height: 1.35,
-            color: hudTitanium,
+        label: content.guide.spokenMessage,
+        child: ExcludeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                content.guide.message,
+                style: const TextStyle(
+                  fontSize: 14,
+                  height: 1.35,
+                  fontWeight: FontWeight.w700,
+                  color: hudTitanium,
+                ),
+              ),
+              const SizedBox(height: 4),
+              TurnResourceChipWrap(
+                children: [
+                  if (content.guide.shortage case final shortage?)
+                    TurnResourceChip.shortage(shortage),
+                  TurnTagChip(
+                    content.guide.actionChipLabel,
+                    icon: content.guide.actionIcon,
+                    iconColor: hudAmberBright,
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
-      if (content.guide.targetHint case final hint?)
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            '印の場所：$hint',
-            style: const TextStyle(fontSize: 12, color: hudAmberBright),
-          ),
-        ),
       if (content.tipsExpanded)
         Column(
           key: TurnCoachKeys.tips,
@@ -741,24 +783,24 @@ class _CoachBody extends StatelessWidget {
               OutlinedButton(
                 key: TurnCoachKeys.skipBuild,
                 onPressed: content.enabled ? content.onSkipBuild : null,
-                child: const Text('今回は建設せず確定へ'),
+                child: const Text('建設せず次へ'),
               ),
             if (content.canResume)
               OutlinedButton(
                 key: TurnCoachKeys.resumeTutorial,
                 onPressed: content.onResume,
-                child: const Text('操作ガイドを再開'),
+                child: const Text('ガイド再開'),
               ),
             TextButton(
               key: TurnCoachKeys.openAdvisor,
               onPressed: content.onAdvisor,
-              child: const Text('ルナの報告と助言'),
+              child: const Text('報告・助言'),
             ),
             if (content.canDismiss)
               TextButton(
                 key: TurnCoachKeys.dismissTutorial,
                 onPressed: content.onDismiss,
-                child: const Text('操作ガイドを表示しない'),
+                child: const Text('ガイド非表示'),
               ),
           ],
         ),

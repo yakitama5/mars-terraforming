@@ -79,7 +79,7 @@ class TurnRadialMenu extends StatelessWidget {
           metrics,
           name: 'turn-radial-set-center',
           icon: Icons.stars_rounded,
-          label: '★中心',
+          label: '中心',
           semanticLabel: '${plotName(plotIndex)}をコンパクトの中心にする',
           color: hudAmberBright,
           onTap: enabled
@@ -149,6 +149,7 @@ class TurnRadialMenu extends StatelessWidget {
         ? '空き地'
         : '${districtShortName(multiplier.type)} '
               '${formatMultiplier(multiplier.outputPpm)}';
+    final shortPlace = '#${plotIndex + 1} ${terrainName(city, plotIndex)}';
     return HudTouchTarget(
       key: const Key('turn-radial-close'),
       onTap: onClose,
@@ -162,9 +163,12 @@ class TurnRadialMenu extends StatelessWidget {
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(place, style: const TextStyle(fontSize: 10, height: 1.25)),
             Text(
-              built,
+              shortPlace,
+              style: const TextStyle(fontSize: 10, height: 1.25),
+            ),
+            Text(
+              multiplier == null ? '空' : built,
               style: const TextStyle(
                 fontSize: 10,
                 height: 1.25,
@@ -190,7 +194,7 @@ class TurnRadialMenu extends StatelessWidget {
     final planned = state.plan.construction == construction;
     final available = enabled && after != null;
     final reason = after == null ? issueText(preview.issue!) : null;
-    final multiplier = after == null ? '不可' : formatMultiplier(after.outputPpm);
+    final multiplier = after == null ? '—' : formatMultiplier(after.outputPpm);
     final next = preview.report?.ledger;
     final shortages = next == null ? null : shortagesText(next);
     final resolved = shortages == null && (base?.shortages.isNotEmpty ?? false);
@@ -204,7 +208,9 @@ class TurnRadialMenu extends StatelessWidget {
       onTap: !enabled || planned
           ? null
           : reason != null
-          ? () => onUnavailableTap('${districtName(type)}：$reason')
+          ? () => onUnavailableTap(
+              '${districtShortName(type)}：${shortIssueText(preview.issue!)}',
+            )
           : () => onPlan(plan),
       selected: planned,
       minHitSize: metrics.radialNodeHit,
@@ -223,7 +229,7 @@ class TurnRadialMenu extends StatelessWidget {
         if (planned) '計画中',
       ].join('、'),
       child: Opacity(
-        opacity: after == null ? .55 : 1,
+        opacity: after == null ? .5 : 1,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
