@@ -61,8 +61,9 @@ def build(sc, draft, picks):
         a,b = radians(pt['sun']),radians(14.+8.*smooth(2310.,2328.,g)*smooth(2354.,2338.,g))
         s.place(sun,(5000.*cos(a)*cos(b),5000.*cos(a)*sin(b),5000.*sin(a)),(0,0,0))
         sun.data.energy=pt["power"]
-        earth.data.energy=.557*smooth(2300.,2317.,g)*smooth(2358.,2340.,g)
-        fill=smooth(2306.,2319.,g)*smooth(2359.,2343.,g)
+        # 引きで夜側の海が入る数コマ後まで地球照を保ち、その後で改訂1の暗部に渡す。
+        earth.data.energy=.557*smooth(2300.,2317.,g)*smooth(2367.,2349.,g)
+        fill=smooth(2306.,2319.,g)*smooth(2366.,2351.,g)
         return_light=smooth(2317.,2327.,g)*smooth(2351.,2340.,g)
         earth.data.energy-=.483*return_light
         scatter.data.energy=.517*return_light

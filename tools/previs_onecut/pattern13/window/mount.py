@@ -19,6 +19,8 @@ BASE=Matrix(((-1.,0.,0.),(0.,0.,1.),(0.,1.,0.))).to_quaternion()
 T=Matrix.Translation
 OFFSET=.392
 HEIGHT=.085
+TURN_DEG=28.8
+LOCK=.532
 
 
 def radial(angle):
@@ -29,19 +31,19 @@ def angles(g):
     # 先に鏡筒を振り、支点を押さえて一度行き過ぎた高度を戻す。
     bearing=curve(g,((2000,53.3,.0),(2041,52.81,-.064),(2075,42.48,-.009),
                      (2091,43.12,.002),(2107,43.,0.)))
-    elevation=curve(g,((2000,8.3,0.),(2041,9.38,.033),(2068,16.41,.098),
+    elevation=curve(g,((2000,8.3,0.),(2026,8.79,.069),(2041,11.51,.2),(2068,16.41,.098),
                        (2078,17.04,.005),(2093,16.47,-.007),(2106,16.64,0.)))
     return radians(bearing-43.)+AZIMUTH,radians(elevation)
 
 
 def trim(g):
     """行き過ぎてわずかに戻す。真鍮の送りと右手の角度を共有する。"""
-    return ease(2178.,2196.,g)-.468*ease(2196.,2208.,g)
+    return ease(2178.,2196.,g)-(1.-LOCK)*ease(2196.,2208.,g)
 
 
 def stroke(g):
     # 目から遠ざけてから最良像へ戻す。停止時の位置が鏡筒を通過する時の原点。
-    return .00328*(trim(g)-.532)
+    return .00328*(trim(g)-LOCK)
 
 
 def focuser(glass,gold,ebony):
@@ -90,23 +92,38 @@ def focuser(glass,gold,ebony):
     # 伸縮側の口金は最大に繰り出しても回転筒に接触しない。
     tube.rim("Datum • shoe",draw,ebony,.032,.0108,.0207,.01879)
     tube.rim("Datum • edge",draw,gold,.0324,.00152,.021,.02034)
+    bone=s.pigment("Dial • worn ivory",(.907,.794,.635),.037,.39)[0]
+    mark=3.073+radians(TURN_DEG*LOCK)
     point=radial(3.073)
     c.rod("Datum • line",point*.02068+Z*.0354,point*.02068+Z*.0426,
-          .00123,gold,draw,end=.000381,sides=16)
+          .00248,bone,draw,end=.000571,sides=16)
     tube.rim("Dial • shoulder",drive,gold,.0451,.0223,.02152,.01892)
     tube.rim("Dial • recess",drive,ebony,.0464,.00667,.02173,.02121)
     tube.rim("Dial • lip",drive,ebony,.0637,.00092,.0218,.02121)
     for j in range(36):
-        v=radial(3.2986+j*tau/36)
+        v=radial(mark+j*tau/36)
         p=.04661 if j%3==0 else .04936
         c.rod("Dial • division",v*.02171+Z*p,v*.02171+Z*.05296,
               .00047 if j%3 else .00072,gold,drive,sides=10)
     for j in range(4):
-        v=radial(3.2986+j*pi*.5)
+        v=radial(mark+j*pi*.5)
         c.rod("Dial • rivet",v*.02126+Z*.05818,v*.02222+Z*.05818,
               .00287,ebony,drive,end=.00236,sides=28)
         c.rod("Dial • gilt",v*.02217+Z*.05818,v*.02247+Z*.05818,
               .00129,gold,drive,end=.00092,sides=28)
+    # 非回転の象嵌を受ける一番長い目盛り。行き過ぎた線を合わせ直す。
+    ray=radial(mark)
+    c.rod("Dial • witness",ray*.02174+Z*.04564,ray*.02173+Z*.05448,
+          .000786,bone,drive,end=.001457,sides=16)
+    c.rod("Dial • split",ray*.02245+Z*.0564,ray*.02245+Z*.05996,
+          .000417,bone,drive,sides=12)
+    # 指腹の荷重を受ける送り環のビード。接眼側の細い刻みに近い側だけ太くする。
+    bead,=[o for o in drive.children if o.name.startswith("Chased bead")
+           and .081<min(v.co.z for v in o.data.vertices)<.083]
+    for v in bead.data.vertices:
+        v.co.x*=1.0131
+        v.co.y*=1.0131
+    bead.data.update()
     return drive,draw
 
 
@@ -262,7 +279,7 @@ class Mount:
         self.glass.location=(0.,-OFFSET-focus(g),HEIGHT)
         for part in (self.yaw,self.pitch):s.key(part,g,'rotation_euler')
         s.key(self.glass,g,'location')
-        self.drive.rotation_euler.z=radians(-24.3*trim(g))
+        self.drive.rotation_euler.z=radians(-TURN_DEG*trim(g))
         self.draw.location.z=stroke(g)
         s.key(self.drive,g,'rotation_euler')
         s.key(self.draw,g,'location')

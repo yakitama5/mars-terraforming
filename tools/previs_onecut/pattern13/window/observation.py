@@ -6,6 +6,7 @@ import stage as s
 from people.actor import Actor, swing, X, Y, Z
 from bench.contacts import vertices
 from bench.cuff import Sleeves
+from window import stitch
 from people.elder import Elder
 from clock9 import smooth,ease,blend
 from window import lookout, detail, raking
@@ -51,21 +52,21 @@ def performance(g,optic):
         x,y=a-eye,b-eye
         v=x.normalized().lerp(y.normalized(),t).normalized()
         return eye+v/((1.-t)/x.length+t/y.length)
-    gaze=look_at(look,sky,ease(2035.,2049.,g)*(1.-ease(2072.,2088.,g)))
+    gaze=look_at(look,sky,ease(2030.,2045.,g)*(1.-ease(2072.,2088.,g)))
     gaze=look_at(gaze,optic.translation+axis*8.,aim_late)
     # 息をのんで少し離れ、指先より先へ視線を残してから接眼の縁を見直す。
     gaze=look_at(gaze,optic.translation+axis*.68,ease(2212.,2226.,g))
     # 顔を離すと目の前へ戻ってくる近い側の口金を見直す。指先より先に視線が移る。
-    gaze=look_at(gaze,optic@Vector((-.0181,.0041,.012)),ease(2221.,2235.,g))
+    gaze=look_at(gaze,optic@Vector((-.0196,.0051,.017)),ease(2221.,2235.,g))
     # 膝と腰にも荷重を分担させ、頭だけを窓側へ突き出さない。
     dip=.133+.299*near-.181*away+.0081*breath
     pivot=ease(2072.,2122.,g)
     # 顔が軸から離れても左肩は雲台へ残す。
     turn=.979-.748*pivot+.032*align+.153*ease(2224.,2247.,g)
     chest=Q(Z,-turn)@Q(X,dip)@Q(Y,.015+.042*align)
-    rise=ease(2034.,2047.,g)
+    rise=ease(2032.,2047.,g)
     up=radians(-10.9+30.06*rise-15.38*near+2.33*focus+3.94*ease(2211.,2231.,g)-1.72*ease(2232.,2244.,g))
-    inspect=1.314-.843*ease(2031.,2048.,g)+.318*ease(2073.,2092.,g)
+    inspect=1.314-.843*ease(2029.,2045.,g)+.318*ease(2073.,2092.,g)
     inspect*=1.-ease(2093.,2125.,g)
     up-=radians(11.67*ease(2075.,2092.,g)*(1.-ease(2097.,2120.,g)))
     neck=Q(Z,AZIMUTH-az-inspect-.637*away+.039*align)@Q(X,-up)@Q(Y,.119*align)
@@ -79,7 +80,7 @@ def performance(g,optic):
     # 行き過ぎた間は片眼を少し細め直す。指を止めてから眉を開き、顔より先に瞳を見せる。
     seek+=.413*(ease(2190.,2198.,g)-ease(2198.,2206.,g))
     notice=ease(2201.,2211.,g)-ease(2214.,2222.,g)
-    focus=focus*(1.-.482*seek)
+    focus=focus*(1.-.632*seek)
     focus+=(.978-focus)*notice
     both=max(bat(2035),bat(2102),.038*bat(2196))
     # 目標が近くなるときは、瞳の動きを先に見せ、下瞼に少し力を入れる。
@@ -132,9 +133,12 @@ class Observation:
         self.cuffs.cuffs['R'].scale=(1.031,1.031,1.045)
         self.elder=Elder(a)
         self.glints=detail.Glints(a)
+        raking.lights_and_linen(a,self.cuffs)
         self.inhale=raking.silver(a,self.elder,draft)
         self.right=Grip('R',room.root,draft,None)
         self.left=Grip('L',room.root,draft,None)
+        self.hands={'L':self.left,'R':self.right}
+        self.hems=stitch.bind(self.cuffs,self.hands)
         eye,chest,head,*_=performance(2164,aim(2164)[0])
         a.root.rotation_mode='QUATERNION'
         a.root.rotation_quaternion=TURN
@@ -167,10 +171,11 @@ class Observation:
             hand.location=pivot-hand.rotation_quaternion@self.right.wrist
             s.key(hand,g,'location','rotation_quaternion')
         self.cuffs.pose(g)
+        stitch.pose(self.hems,self.cuffs,self.hands,TURN,g)
         self.glints.key(g,blink,wonder)
         # 瞼の動きに眉が三コマ遅れ、手の力が抜けるころ息を吸う。
-        brow=wonder*(1.-.537*(ease(2115.,2152.,g)-ease(2185.,2201.,g)))
-        brow+=.116*ease(2219.,2226.,g)*(1.-ease(2237.,2253.,g))
+        brow=wonder*(1.-.673*(ease(2115.,2152.,g)-ease(2185.,2201.,g)))
+        brow+=.189*ease(2219.,2226.,g)*(1.-ease(2237.,2253.,g))
         brow=min(1.,brow)
         self.elder.play(g,(.258+.742*ease(2074.,2131.,g))*(1.-brow),brow)
         for key,grin in self.inhale:
@@ -180,6 +185,8 @@ class Observation:
             s.key(key,g,'value')
             grin.value=(.243*smooth(2191.,2204.,g)+.685*smooth(2213.,2226.,g))*smooth(2262.,2238.,g)
             grin.value+=.256*smooth(2049.,2078.,g)*smooth(2120.,2092.,g)
+            # 眉を寄せる時だけ頬骨の上側に少し力を残す。
+            grin.value+=.227*ease(2163.,2179.,g)*(1.-ease(2184.,2198.,g))
             s.key(grin,g,'value')
         markers={k:list(self.transform@a.landmark(k))
                  for k in ['eye.R','eye.L','elbow.R','elbow.L','wrist.R','wrist.L','head','chest']}

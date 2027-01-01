@@ -143,6 +143,23 @@ def palm(xyz):
     return _ease(-4.9,-12.3,z)*_ease(-49.,-31.,z)*creases
 
 
+def palm_space(hand,m):
+    """毛穴と斑点を指の屈伸に追従させる。静止時の模様は滑らかにした掌から取る。"""
+    from bench.contacts import vertices
+    co=vertices(hand)
+    mesh=hand.data
+    if len(co)!=len(mesh.vertices):
+        raise ValueError('掌の頂点が増減している')
+    mesh.attributes.new('palm_local','FLOAT_VECTOR','POINT').data.foreach_set('vector',co.ravel())
+    p=s.channel(m,'Attribute',attribute_name='palm_local',port=1)
+    links=m.node_tree.links
+    for node in m.node_tree.nodes:
+        if node.type=='TEX_COORD':
+            for link in list(node.outputs['Object'].links):
+                links.new(p,link.to_socket)
+    return p
+
+
 def fingers(hand,chains):
     """節の細い溝に溜まった粉と爪床の差。皺は曲げた関節の座標に合わせる。"""
     mesh=hand.data
@@ -174,7 +191,7 @@ def fingers(hand,chains):
     bs=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
     skin=bs.inputs['Base Color'].links[0].from_socket
     normal=bs.inputs['Normal'].links[0].from_socket
-    p=s.node(m,'TexCoord').outputs['Object']
+    p=palm_space(hand,m)
     crease=s.channel(m,'Attribute',attribute_name='Pressed',port=2)
     spot=s.noise(m,p,321.,3.,.619,.02)
     pigment=s.ramp(m,spot,[(.081,(.314,.198,.126)),(.281,(.748,.582,.444)),

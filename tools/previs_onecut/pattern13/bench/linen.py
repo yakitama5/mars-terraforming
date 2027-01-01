@@ -4,7 +4,6 @@ import numpy as np
 from mathutils import Quaternion,Vector
 
 import stage as s
-from bench.action import holding,knuckles,polishing,LEFT_WRIST,RIGHT_WRIST
 from bench.cuff import Sleeves
 
 
@@ -88,10 +87,10 @@ def _keys(o,side):
         if face.index//128 in (5,9) and face.index%4:
             face.material_index=1
     mesh.update()
-    return _bend_keys(o,v,v,(.491+.177*_ease(.022,-.017,z)))
+    return bend_keys(o,v,v,(.491+.177*_ease(.022,-.017,z)))
 
 
-def _bend_keys(o,v,d,w):
+def bend_keys(o,v,d,w):
     if not o.data.shape_keys:
         o.shape_key_add(name="Rest")
     keys={}
@@ -107,7 +106,7 @@ def _bend_keys(o,v,d,w):
     return keys
 
 
-def _activate(keys,g,rotation):
+def activate(keys,g,rotation):
     a=rotation.to_matrix()
     for (i,j),key in keys.items():
         key.value=a[i][j]-float(i==j)
@@ -116,7 +115,7 @@ def _activate(keys,g,rotation):
 
 class Wrist:
     """手首の裏側もシャツに合わせ、カフの上から皮膚の端がのぞくのを防ぐ。"""
-    def __init__(self,skin,pivot,axis):
+    def __init__(self,skin,pivot,axis,*,lens=False):
         self.axis=Vector(axis).normalized()
         v=_coordinates(skin.data)
         d=v-np.asarray(pivot,dtype='f')
@@ -137,10 +136,10 @@ class Wrist:
         v[:]=changed
         skin.data.vertices.foreach_set('co',v.ravel())
         skin.data.update()
-        self.keys=_bend_keys(skin,v,d,weight)
+        self.keys=bend_keys(skin,v,d,weight)
         self.release=[]
         self.curve=[]
-        if pivot==LEFT_WRIST:
+        if lens:
             # 皿から持ち上げた対物を下受けへ収めてから、二つの末節を別々に緩める。
             for ob in (skin,*[o for o in skin.parent.children if o.type=='MESH' and o!=skin]):
                 if ob!=skin and ' • nail' not in ob.name:
@@ -173,7 +172,7 @@ class Wrist:
 
     def pose(self,g,direction):
         tilt=self.axis.rotation_difference(direction)
-        _activate(self.keys,g,Quaternion().slerp(tilt,.91))
+        activate(self.keys,g,Quaternion().slerp(tilt,.91))
         from clock9 import ease
         for key in self.curve:
             key.value=ease(1778.,1806.,g)-ease(1851.,1882.,g)
@@ -209,10 +208,12 @@ class Cotton(Sleeves):
         return trace
 
     def fit(self,left,right):
-        self.wrists['L']=Wrist(left,LEFT_WRIST,(.038,.014,-.092))
+        from bench.action import LEFT_WRIST,RIGHT_WRIST
+        self.wrists['L']=Wrist(left,LEFT_WRIST,(.038,.014,-.092),lens=True)
         self.wrists['R']=Wrist(right,RIGHT_WRIST,(-.059,.082,.023))
 
     def pose(self,g):
+        from bench.action import holding,knuckles,polishing
         super().pose(g)
         rotations={'L':holding(g)[1].to_quaternion()@knuckles(g)[1],'R':polishing(g)[1]}
         palms={'L':rotations['L']@Vector((-.038,-.014,.092)),
@@ -221,7 +222,7 @@ class Cotton(Sleeves):
             point=root.rotation_quaternion.inverted()@palms[side].normalized()
             bend=Vector((.0,.0,-1.)).rotation_difference(point)
             rotate=Quaternion().slerp(bend,min(.957,1.46/max(.001,bend.angle)))
-            _activate(self.folds[side],g,rotate)
+            activate(self.folds[side],g,rotate)
             if side in self.wrists:
                 axis=root.rotation_quaternion@Vector((.0,.0,1.))
                 self.wrists[side].pose(g,rotations[side].inverted()@axis)

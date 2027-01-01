@@ -83,6 +83,47 @@ def broken_edge(room):
 
 
 
+def brow_tufts(actor,elder,tree):
+    """眉頭へ短い立ち毛、眉尻に伏せた銀の房。既存の眉と同じ表情を追う。"""
+    from people.elder import lift
+    rng=Random(5321)
+    mats=[]
+    for j,value in enumerate((.058,.093,.142,.293,.443)):
+        m,bs,_=s.pigment('Eyebrow • %d'%j,(1.23*value,.911*value,.685*value),rough=.644)
+        s.feed(m,bs,'Sheen Weight',.283)
+        s.feed(m,bs,'Specular IOR Level',.182)
+        elder.brows.data.materials[j]=m
+        mats.append(m)
+    paths=[]
+    for sign in (-1.,1.):
+        for i in range(81):
+            seed=rng.uniform(.011,.0578)
+            arch=(seed-.034)/.024
+            height=1.6022-.0057*arch*arch+.0027*arch+rng.gauss(.0,.00204)
+            direction=(.0017-.0051*arch)+rng.gauss(.0,.002)
+            edge=rng.uniform(.0047,.0097)
+            for j in range(rng.randint(3,9)):
+                x=seed+rng.gauss(0.,.00049)
+                z=height+rng.gauss(0.,.00039)
+                dx=edge+rng.gauss(0.,.00076)
+                dz=direction+rng.gauss(.0,.00123)
+                rise=rng.uniform(.0013,.00364)
+                curl=rng.uniform(.00169,.00344)
+                pts=[]
+                for t in np.linspace(.0,1.,9):
+                    u=sign*(x+t*dx)
+                    h=z+t*dz-t*t*curl
+                    loc=tree.ray_cast((u,-.5,h),(0.,1.,0.))[0]
+                    if loc is None:
+                        break
+                    pts.append((u,loc.y+.00019*(1.-t)**5-rise*sin(t*2.13),h))
+                if len(pts)==9:
+                    k=rng.choices(range(5),weights=(.156,.221,.205,.257,.161))[0]
+                    paths.append((rng.uniform(.000071,.000154),k,pts))
+    extra=fibres('Eyebrow • lifted silver',paths,actor.face.root,mats)
+    elder.keys.append(lift(extra))
+
+
 def hairline(actor,tree,mats,draft):
     """Tripoの地肌と白髪の境界をまたぐ短毛を、皮膚の上で頭の曲面に沿わせる。"""
     from random import Random
@@ -107,13 +148,13 @@ def hairline(actor,tree,mats,draft):
     for zone,site in [
             ("temple",(a>.067)&(z>1.536)&(z<=1.675)&(y<-.046)),
             ("hair",(z>1.675)&(y<-.046)),
-            ("cheek",(a>.034)&(a<.079)&(y<-.058)&(z>1.49)&(z<=1.536)),
+            ("cheek",(a>.024)&(a<.086)&(y<-.042)&(z>1.489)&(z<1.553+.013*(a>.06))),
             ("whisker",(a>.009)&(a<=.035)&(y<-.113)&(z>=1.512)&(z<1.526))]:
         for i in np.flatnonzero(edge&site):
             here=centers[i]
             x,y,z=here
             side=1. if x>.0 else -1.
-            amount=1 if draft else (12 if zone in ("temple","hair") else 9)
+            amount=1 if draft else (29 if zone in ("temple","hair") else (49 if zone=="cheek" else 17))
             for _ in range(amount):
                 if zone=="hair":
                     flow=(.173*side,.94,.726)
@@ -121,23 +162,28 @@ def hairline(actor,tree,mats,draft):
                     up=max(-.97,min(.85,(z-1.618)/.026))
                     flow=(.16*side,1.-.63*abs(up),up)
                 elif zone=="cheek":
-                    flow=(.122*side,-.269,-1.)
+                    flow=(.314*side,-.336,-1.)
                 else:
                     flow=(side,.233,-.536)
                 axis=(Vector(flow)+Vector([rng.gauss(0.,.271) for j in range(3)])).normalized()
-                seed=Vector(here)+Vector([rng.gauss(0.,.00161) for j in range(3)])
+                seed=Vector(here)+Vector([rng.gauss(0.,.00213 if zone=="cheek" else .00161) for j in range(3)])
                 # 産毛の根元を地肌へばらし、髪の流れに合流させる。
-                seed-=axis*(rng.uniform(.00014,.00371) if zone!="whisker" else .00075)
+                seed-=axis*(rng.uniform(.00021,.00818) if zone!="whisker" else .00112)
                 start,root,j,_=tree.find_nearest(seed)
-                if start is None or abs(start.z-z)>.0054 or root.dot(axis)>.76:
+                if start is None or abs(start.z-z)>(.0095 if zone=="cheek" else .0054) or root.dot(axis)>.76:
                     continue
                 tangent=axis-root*root.dot(axis)
                 tangent.normalize()
                 sideways=tangent.cross(root)
-                size=rng.uniform(.0033,.0134) if zone=="hair" else rng.uniform(.00241,.0086)
-                rise=rng.uniform(.00029,.00137)
+                size=rng.uniform(.0033,.0149) if zone=="hair" else rng.uniform(.00241,.0086)
+                rise=rng.uniform(.00029,.00206)
+                if zone=="cheek":
+                    size*=rng.uniform(.55,1.32)
+                    rise*=.811
                 phase=rng.uniform(.0,2*pi)
                 colour=rng.choices(range(5),weights=(.18,.28,.28,.19,.07))[0]
+                if zone=="cheek" and rng.random()<.44:
+                    colour=min(2,colour)
                 path=[]
                 for k in range(8):
                     t=k/7.
@@ -150,8 +196,56 @@ def hairline(actor,tree,mats,draft):
                         break
                     path.append(point)
                 if len(path)==8 and (path[-1]-path[0]).length>.00181:
-                    strands.append((rng.uniform(.000052,.000109),colour,[tuple(p) for p in path]))
+                    strands.append((rng.uniform(.000048 if zone=="cheek" else .000054,.000137),colour,[tuple(p) for p in path]))
     return fibres("Temples • fine roots",strands,actor.face.root,mats)
+
+
+def stubble(actor,tree,mats,draft):
+    """耳の前から口角までの毛流れ。密な下顎へ向かう短い房を頬の曲面に沿わせる。"""
+    # 原型の左右で共通に使う頬の目印。実際の毛根は法線方向に地肌へ戻す。
+    line=np.array([(77,64,1571),(73,67,1544),(73,75,1526),(68,85,1519),
+                   (65,98,1512),(59,106,1507),(50,116,1510),(39,125,1522)],'f')*.001
+    rng=Random(93821)
+    strands=[]
+    for sign in (-1.,1.):
+        for _ in range(460 if draft else 4380):
+            index=rng.random()*(len(line)-1)
+            j=int(index)
+            x,y,z=line[j]+(index-j)*(line[j+1]-line[j])
+            high=rng.gauss(.00561,.00365)
+            high=min(.0127,max(-.0045,high))
+            weight=min(1.,max(0.,(high-.005)*117.))
+            # 毛並みに微かな切れを残す。鬢から離れると毛先は喉と襟へ向かう。
+            cluster=.00076*sin(y*837.)-.00052*cos(z*721.)
+            seed=Vector((sign*x+rng.gauss(.0,.00131),-y+rng.gauss(.0,.00169),z+high+cluster))
+            start,normal,_,distance=tree.find_nearest(seed)
+            if not start or distance>.0071 or abs(start.z-seed.z)>.0039:
+                continue
+            flow=Vector((sign*(.243+.337*sin(y*103.)),.329*cos(x*264.)-.302,-1.))
+            flow+=Vector([rng.gauss(0.,.228) for _ in range(3)])
+            down=(flow-normal*normal.dot(flow)).normalized()
+            across=down.cross(normal)
+            rise=rng.uniform(.00061,.00216)*(1.-.219*weight)
+            size=rng.uniform(.0029,.0111)*(1.-.313*weight)
+            turn=rng.uniform(-.00159,.00179)
+            phase=rng.random()*pi*2.
+            path=[]
+            for k in range(7):
+                t=k/6.
+                wave=.00034*t*sin(5.4*t+phase)+turn*t*t
+                h,n,_,_=tree.find_nearest(start+size*t*down+wave*across)
+                if not h or n.dot(normal)<.5:
+                    break
+                point=h+n*(rise*(.71*t+.615*sin(2.71*t))-.000194*(1.-t)**4)
+                if path and (point-path[-1]).length>.00224:
+                    break
+                path.append(point)
+            if len(path)!=7:
+                continue
+            shade=rng.choices(range(5),weights=(.204,.289,.257,.176,.074))[0]
+            width=rng.uniform(.000097,.000206)*(1.-.19*weight)
+            strands.append((width,shade,[tuple(p) for p in path]))
+    return fibres("Whiskers • broken outline",strands,actor.face.root,mats)
 
 
 def silvering(actor,tree,mats,draft):
@@ -188,7 +282,7 @@ def silvering(actor,tree,mats,draft):
             thread.append(tuple(h+lift*n))
         if len(thread)==9 and (h-start).length>=.005:
             paths.append((rng.uniform(.000082,.000163),shade,thread))
-    fibres("Hair • silver whorl",paths,actor.face.root,mats)
+    return fibres("Hair • silver whorl",paths,actor.face.root,mats)
 
 
 def cloth(actor):

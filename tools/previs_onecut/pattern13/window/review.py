@@ -142,6 +142,100 @@ def backdrop(histogram,g,width=1280):
     return round(missing,4)
 
 
+def moon_clearance(cards):
+    """入画時の月縁とその外側の円周を調べる。画面外も含む月の方向。"""
+    for g in range(2020,2038):
+        card=cards[str(g)]
+        check(card.get('sky')==[None]*9,f'窓 G{g} 月への視線')
+        arc=card.get('rim_arc',{})
+        for radius in ('0.055','0.064','0.074','0.083'):
+            check(arc.get(radius)=={},f'窓 G{g} 月の周囲 {radius}')
+    return dict(G=[2020,2037],rays=64,radii_rad=[.055,.064,.074,.083])
+
+
+def ivory(plate,marks,g):
+    """撮影票の印の軸に対し、印の内側とすぐ両脇の濃度差を測る。単位は8ビットの輝度。"""
+    from statistics import median
+    out={}
+    for role in ('fixed','turning'):
+        a,b=marks[role]['ends']
+        x,y=b[0]-a[0],b[1]-a[1]
+        size=math.hypot(x,y)
+        check(size>0.,f'窓 G{g} 印の軸')
+        def value(k,h):
+            u=round(a[0]+k*x-y*h/size)
+            v=round(a[1]+k*y+x*h/size)
+            check(0<=u<1280 and 0<=v<720,f'窓 G{g} 指標の測光位置')
+            return plate[u,v]
+        front=[]
+        back=[]
+        for i in range(4,9):
+            front.append(median(value(i*.1,t) for t in (-1,0,1)))
+            back.extend(value(i*.1,t) for t in (-9,-8,-7,7,8,9))
+        gap=median(front)-median(back)
+        check(gap>26.,f'窓 G{g} 指標と周囲の明度差 {role} {gap}')
+        out[role]=dict(line=median(front),adjacent=median(back),contrast=gap)
+    return out
+
+
+def witness(cards):
+    """接眼の二本の象嵌が指で隠れず、固定線の向こうまで回ってから重なるか。"""
+    dates=(2178,2196,2208)
+    offsets={}
+    stop=cards['2208']['sample']['drive_deg']
+    for g in range(2178,2212):
+        card=cards[str(g)]
+        m=card.get('marks')
+        check(m is not None,f'窓 G{g} 合焦の指標の計測がない')
+        for role in ('fixed','turning'):
+            marks=m[role]['visible']
+            check(len(set(marks)&set(range(1,10)))>=6,f'窓 G{g} 指標の遮蔽 {role}')
+        expected=card['sample']['drive_deg']-stop
+        check(abs(m['difference_deg']-expected)<.05,f'窓 G{g} 指標と環の位相差')
+        a,b=m['fixed']['ends']
+        c,_=m['turning']['ends']
+        x,y=b[0]-a[0],b[1]-a[1]
+        size=math.hypot(x,y)
+        check(size>=10.,f'窓 G{g} 基準の長さ')
+        offsets[g]=((c[1]-a[1])*x-(c[0]-a[0])*y)/size
+        if g>=2208:
+            check(abs(offsets[g])<1.,f'窓 G{g} 合焦後の目印のずれ')
+    check(offsets[2178]>9. and offsets[2196]<-9.,'窓 合焦の行き過ぎが読み取れない')
+    return dict(G=list(dates),offset_px=[round(offsets[g],4) for g in dates])
+
+
+def wrists(cards):
+    """前腕から手首へ曲がる亜麻の20段。裏の縫い代を除いた表での最短距離。"""
+    result={}
+    check(set(cards)=={str(g) for g in range(2011,2261)},'袖口の検査範囲')
+    for side in 'LR':
+        values=[]
+        for key,card in cards.items():
+            item=card.get('wrists',{}).get(side)
+            check(item and item['inside']==0 and item['overlap']==0 and item['min_mm']>0.,
+                  f'窓 G{key} {side} 袖口と皮膚、ひだ同士の交差')
+            values.append((item['min_mm'],int(key)))
+        result[side]=dict(minimum_mm_G=min(values),frames=len(values))
+    return result
+
+
+def contact(cards):
+    """凸部を均した近似断面では指先が接したように見えても、刻みの谷に隙間が空く場合がある。"""
+    report={}
+    for finger in ('index','thumb'):
+        depth=[]
+        for g in range(2011,2209):
+            item=cards[str(g)].get('pressure',{}).get(finger)
+            check(item is not None and item['surface'] and 0<item['hits']<=item['samples']
+                  and -.5<=item['mm']<=0.,f'窓 G{g} 送り環の実形状と {finger}')
+            depth.append(item['mm'])
+        for g in (2216,2217):
+            final=cards[str(g)]['pressure'][finger]
+            check(final is None or final['hits']==0 and final['mm']>0.,f'窓 G{g} 送り環を離れない {finger}')
+        report[finger]=dict(range_mm=[min(depth),max(depth)],frames=len(depth))
+    return report
+
+
 def adjustment(cards):
     """送りねじの動きが指と連動し、接眼から筒内へ移る前に止まるか。"""
     take,crest,lock=2178,2196,2208
@@ -190,6 +284,7 @@ def run(root,path,last=2112):
            for g in (2153,2154,2155,2156,2157,2236,2237,2238)} if last>2112 else {}
     radii={}
     rounding={}
+    contrast={}
     for g in measured:
         source=inside(root,f'camera/{g}.json')
         item=load(source)
@@ -205,6 +300,8 @@ def run(root,path,last=2112):
             with Image.open(raw) as im:
                 check(im.mode=='RGBA' and im.size==(1280,720),f'窓 G{g} 不透明度がない原画')
                 width=wall_width(g,shots)
+                if 2178<=g<=2211 and cards[str(g)].get('marks'):
+                    contrast[g]=ivory(im.convert('L').load(),cards[str(g)]['marks'],g)
                 alpha=im.getchannel('A')
                 wall[g]=backdrop(alpha.crop((0,0,width,720)).histogram(),g,width)
                 if width<1280:
@@ -228,7 +325,7 @@ def run(root,path,last=2112):
                 released_pad_rounding_um=rounding,
                 approach=advance(radii) if radii else None,
                 wall=dict(G=[2154,2237],full=[2157,2236],window_edge=opening,max_px=max((v,g) for g,v in wall.items())) if wall else None,
-                clearance_mm=clearance,grip_mm=grip,
+                clearance_mm=clearance,grip_mm=grip,ivory=contrast,
                 pupil_mm=limits(offset,range(2135,2209)),
                 pupil_samples=limits(lambda d:d['visible_eye']['pupil'],range(2217,2240)),
                 release_mm=limits(lambda d:d['sample']['grip']['drawtube']['min_mm'],
@@ -245,6 +342,11 @@ if __name__=='__main__':
     root=folder('Window',args.take)
     report=run(root,inside(folder('Window',args.survey),'theatre.json'),2145 if args.hold else 2112)
     if args.adjust:
-        report['adjustment']=adjustment(load(inside(folder('Window',args.survey),'theatre.json')))
+        cards=load(inside(folder('Window',args.survey),'theatre.json'))
+        report['approach_sky']=moon_clearance(cards)
+        report['adjustment']=adjustment(cards)
+        report['witness']=witness(cards)
+        report['contact']=contact(cards)
+        report['wrists']=wrists(cards)
     once(inside(root,'optical_check.json'),report)
     print(len(report['receipts']),report['pupil_mm'],report['release_mm'])

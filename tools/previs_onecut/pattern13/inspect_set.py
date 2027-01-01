@@ -10,9 +10,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from schedule import ROOT, OUT, check, load, sha, once, folder, inside, name
 
 
-def maps(slot):
-    """出力Surfaceへつながる画像だけ。未使用スロットやリグ用の縮小画像を除外。"""
-    found=set()
+def surface_nodes(slot):
+    """出力Surfaceにつながる節だけ。未使用スロットやリグ用の縮小画像を除外。"""
     seen=set()
     stack=[n for n in slot.node_tree.nodes if n.type=='OUTPUT_MATERIAL' and n.is_active_output]
     while stack:
@@ -20,12 +19,15 @@ def maps(slot):
         if node in seen:
             continue
         seen.add(node)
-        if node.type=='TEX_IMAGE' and node.image:
-            found.add(node.image)
+        yield node
         for port in node.inputs:
             if node.type=='OUTPUT_MATERIAL' and port.name!='Surface':
                 continue
             stack.extend(link.from_node for link in port.links)
+
+
+def maps(slot):
+    found={n.image for n in surface_nodes(slot) if n.type=='TEX_IMAGE' and n.image}
     return sorted(found,key=lambda im:im.name)
 
 
@@ -51,6 +53,41 @@ def person(sc,key,tag):
     check(any('basecolor' in t['file'].lower() and t['size']==[8192,8192] for t in textures),'8Kの色')
     return dict(person=key,fbx=DIGEST[key],vertices=len(body.data.vertices),bones=len(rig.data.bones),
                 material=body.data.materials[0].name,textures=textures)
+
+
+def palms(sc,group):
+    """節を曲げる間に肌の点と色素がずれないかを再読込した掌で測る。"""
+    import numpy as np
+    from bench.contacts import vertices
+    frames=(1792,1923,1985) if group=='Bench' else (2178,2226,2239)
+    graph=bpy.context.evaluated_depsgraph_get()
+    hands=[o for o in sc.objects if o.type=='MESH' and o.name.startswith('Hand • fingertips to cuff')]
+    check(len(hands)==2,'手の数')
+    rows={}
+    for hand in hands:
+        shader=hand.data.materials[0]
+        nodes=list(surface_nodes(shader))
+        check(any(n.type=='ATTRIBUTE' and n.attribute_name=='palm_local' for n in nodes) and
+              not any(n.type=='TEX_COORD' and n.outputs['Object'].is_linked for n in nodes),'指の模様の参照元')
+        base=rest=None
+        shift=0.
+        for g in frames:
+            sc.frame_set(g)
+            mesh=hand.evaluated_get(graph).data
+            attr=mesh.attributes.get('palm_local')
+            check(attr and attr.domain=='POINT' and len(attr.data)==len(mesh.vertices),'手の座標')
+            co=np.empty((len(mesh.vertices),3),'f')
+            attr.data.foreach_get('vector',co.ravel())
+            shape=vertices(hand)
+            if base is None:
+                base,rest=co,shape
+                check(np.all(np.ptp(co,axis=0)>.01),'指の模様が一点に集中')
+            check(np.array_equal(base,co),f'皮膚から模様のずれ G{g}')
+            shift=max(shift,float(np.linalg.norm(shape-rest,axis=1).max()))
+        rows[hand.name]=dict(points=len(base),shift_mm=round(shift*1000,4),
+                             pigment_sha256=hashlib.sha256(base.tobytes()).hexdigest())
+    check(max(r['shift_mm'] for r in rows.values())>1.,'曲げた指がない')
+    return dict(frames=frames,hands=rows)
 
 
 def shrouds(sc,home):
@@ -152,6 +189,9 @@ def inspect(take):
         rows['shrouds']=shrouds(sc,home)
     if group in ('Bench','Window'):
         rows.update(person(sc,'astronomer','Scholar'))
+        from people.roots import inspect as roots
+        rows['roots']=roots(sc,group)
+        rows['palms']=palms(sc,group)
     if group=='Bench':
         from bench.aperture import inspect as inspect_opening
         rows['cell']=inspect_opening(sc.objects['Objective • trial cell'])

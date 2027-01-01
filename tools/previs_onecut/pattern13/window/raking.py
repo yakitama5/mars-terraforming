@@ -1,5 +1,5 @@
 """窓からの斜めの返し、迫石の縁と光を拾う指・頬・髭。"""
-from math import sin,cos,pi,radians
+from math import sin,cos,pi,radians,atan2
 from random import Random
 import bpy
 import numpy as np
@@ -8,6 +8,7 @@ import craft as c
 from bench.masonry import RADIUS, SILL, SPRING, through
 from people.elder import locks, smooth_vec
 from people.features import sculpture
+from people.groom import anchor
 from window import atelier
 
 
@@ -131,7 +132,7 @@ def rake(sc,action,room):
     # 奧の書架を引き、輪郭に月の色と窓際の燭光を返す。金具には斜光を入れない。
     for lamp in sc.objects:
         for tag,k in [('Window side • lamplight',.39),('Folio • amber return',.653),
-                      ('Lamp • warm fill',.769),('Moon • lintel',.59),('Casement • hair',.742),('Catchlight • high casement',.094),
+                      ('Lamp • warm fill',.769),('Moon • lintel',.59),('Casement • hair',.873),('Catchlight • high casement',.216),
                       ('Moon • temple',.729)]:
             if lamp.name.startswith(tag):
                 lamp.data.energy*=k
@@ -142,7 +143,7 @@ def rake(sc,action,room):
         people.objects.link(x)
     for label,rgb,power,point,aim,size,angle in [
         ('Lintel • down',(.508,.702,1.),4.71,(2.416,.766,2.102),(2.075,.015,1.396),(.473,.318),64.),
-        ('Wax • shoulder',(1.,.647,.39),1.264,(1.495,-.242,1.224),(2.097,-.137,1.349),(.211,.106),83.),
+        ('Wax • shoulder',(1.,.718,.513),1.02,(1.495,-.242,1.224),(2.097,-.137,1.349),(.211,.106),83.),
         ('Moon • beard',(.536,.747,1.),.592,(2.505,.156,1.671),(2.119,-.094,1.405),(.105,.29),71.)]:
         lamp=s.light(label,'AREA',rgb,power,point,aim,size)
         lamp.data.spread=radians(angle)
@@ -197,6 +198,28 @@ def jaw(mesh):
     return key,ease
 
 
+def lights_and_linen(a,cuffs):
+    """窓からの斜光で皺の陰が出るため色素の寄与を下げる。亜麻は返し縫いの内側でひだを寝かせる。"""
+    # 元の色に掛けている小皺の係数だけ。8K色原板とバンプ、目尻の変形はそのまま。
+    nodes=a.body.data.materials[0].node_tree.nodes
+    wrinkle,=[n for n in nodes if n.type=='MATH' and n.operation=='MULTIPLY_ADD'
+              and n.inputs[0].is_linked and not n.inputs[1].is_linked and
+              abs(n.inputs[1].default_value+.429)<1.e-5 and not n.inputs[2].is_linked
+              and n.inputs[2].default_value==1.]
+    wrinkle.inputs[1].default_value=-.113
+    for root in cuffs.cuffs.values():
+        inset,=[o for o in root.children if o.name.startswith('Sleeve • pleated inset')]
+        for v in inset.data.vertices:
+            x,y,z=v.co
+            zone=max(0.,1.-((z+.0141)/.00683)**2)
+            if zone and x*x+y*y>.00091:
+                t=atan2(y/.916,x)
+                w=.00128*zone*cos(16.*t+(.17 if root==cuffs.cuffs['L'] else .621)+53.*z)
+                v.co.x-=w*cos(t)
+                v.co.y-=w*.916*sin(t)
+        inset.data.update()
+
+
 def silver(a,elder,draft):
     """鬢と顎の曲面に細毛を足す。視線の変わるところで微細な輪郭を拾う。"""
     original=elder.hair
@@ -208,8 +231,9 @@ def silver(a,elder,draft):
         s.feed(m,shader,'Sheen Weight',.416)
         s.feed(m,shader,'Specular IOR Level',.314)
     tree=sculpture(a.body)
+    atelier.brow_tufts(a,elder,tree)
     hair=[original,atelier.wisps(a,tree,mats,draft),atelier.hairline(a,tree,mats,draft)]
-    atelier.silvering(a,tree,mats,draft)
+    whorl=atelier.silvering(a,tree,mats,draft)
     atelier.cloth(a)
     if not draft:
         for seed in (1273,9512):
@@ -221,6 +245,10 @@ def silver(a,elder,draft):
         v.foreach_get('co',p.ravel())
         x,y,z=p.T
         w=smooth_vec(1.548,1.517,z)*smooth_vec(-.036,-.076,y)
+        # 毛根は伏せたままにする。毛先のうねりを毛根に移さない。
+        steps=8 if mesh==hair[1] or mesh==hair[2] else 7
+        position=(np.arange(len(v))//3)%steps
+        w*=smooth_vec(0.,3.,position)
         curl=(.000467*np.sin(z*682.+y*327.+np.sin(x*496.))+
               .000281*np.sin(z*1038.+x*121.-y*501.))
         p[:,1]+=w*curl
@@ -234,4 +262,6 @@ def silver(a,elder,draft):
         p[:,1]+=.0148*trim
         v.foreach_set('co',p.ravel())
         mesh.data.update()
+    hair.append(atelier.stubble(a,tree,mats,draft))
+    anchor(a,[*hair,whorl] if whorl else hair)
     return [jaw(mesh) for mesh in [a.body,*hair]]

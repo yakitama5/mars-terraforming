@@ -69,12 +69,85 @@ def reach(sc,hand,step=3):
     return samples
 
 
+def brass(drive):
+    """回転部の実形状。送り環の子の変換が固定のため、回転部の座標で一度だけ組む。"""
+    from mathutils.bvhtree import BVHTree
+    graph=bpy.context.evaluated_depsgraph_get()
+    inverse=drive.matrix_world.inverted()
+    cloud=[]
+    indices=[]
+    names=[]
+    for obj in drive.children_recursive:
+        if obj.type!='MESH' or obj.hide_render:
+            continue
+        surface=obj.evaluated_get(graph)
+        v=points(inverse@obj.matrix_world,vertices(obj))
+        if len(v)==0 or np.min(v[:,2])>.165 or np.max(v[:,2])<.018:
+            continue
+        n=len(cloud)
+        indices.extend(tuple(n+k for k in p.vertices) for p in surface.data.polygons)
+        names.extend([obj.name]*len(surface.data.polygons))
+        cloud.extend(v)
+    return BVHTree.FromPolygons(cloud,indices),names
+
+
+def pressure(hand,drive,shape):
+    """指腹の各頂点の外から中心軸へ垂線を下ろし、段差や鋲を含む最初の面まで測る。"""
+    tree,names=shape
+    body=hand.hand
+    v=points(drive.matrix_world.inverted()@body.matrix_world,vertices(body))
+    r=np.hypot(v[:,0],v[:,1])
+    result={}
+    for name in ('index','thumb'):
+        ids=hand.parts[name]
+        chosen=ids[(r[ids]<.0289)&(v[ids,2]>.029)&(v[ids,2]<.157)]
+        samples=[]
+        for i in chosen:
+            point=Vector(v[i])
+            ray=Vector((point.x,point.y,0.)).normalized()
+            h,_,k,dist=tree.ray_cast(point+ray*.009,-ray,.017)
+            if h is not None:
+                samples.append(((dist-.009)*1000.,names[k]))
+        if samples:
+            mm,part=min(samples)
+            result[name]=dict(mm=round(mm,5),surface=part,hits=sum(x<=0. for x,_ in samples),
+                              samples=len(samples))
+        else:
+            result[name]=None
+    return result
+
+
+def witness(sc):
+    """非回転側の三角と長目盛りを実形状から計り、撮影機から遮られた箇所を記録する。"""
+    from math import atan2,degrees,remainder
+    graph=bpy.context.evaluated_depsgraph_get()
+    eye=sc.camera.matrix_world.translation
+    marks={}
+    for role,name in [('fixed','Datum • line'),('turning','Dial • witness')]:
+        ob=sc.objects[name]
+        a,b=ob.matrix_world.translation,ob.matrix_world@Vector((0.,0.,max(p.co.z for p in ob.data.vertices)))
+        centre=ob.parent.parent.matrix_world.inverted()@a.lerp(b,.5)
+        clear=[]
+        for i in range(1,10):
+            pt=a.lerp(b,i*.1)
+            hit,_,_,_,first,_=sc.ray_cast(graph,eye,(pt-eye).normalized(),distance=(pt-eye).length+.001)
+            uv=s.follow(sc,pt)
+            if hit and first==ob and 0<=uv[0]<1280 and 0<=uv[1]<720 and uv[2]>0.:
+                clear.append(i)
+        marks[role]=dict(visible=clear,axis_deg=degrees(atan2(centre.y,centre.x)),
+                         ends=[s.follow(sc,p) for p in (a,b)])
+    marks['difference_deg']=remainder(marks['turning']['axis_deg']-marks['fixed']['axis_deg'],360.)
+    return marks
+
+
 def sample(sc,actor,card,g):
     cam=sc.camera
     eye=cam.matrix_world.translation
     probes={'record':(1.384,-.155,1.222),'page':(1.246,-.408,.923),
             'tip':(1.228,-.551,.894)}
     here=card(sc,g)
+    if 2178<=g<=2211:
+        here['marks']=witness(sc)
     if 2035<=g<=2099 or 2180<=g<=2244:
         here['visible_eye']=visible_iris(sc,actor)
     for role,pt in probes.items():here[role]=s.follow(sc,pt)
@@ -90,6 +163,18 @@ def sample(sc,actor,card,g):
             hit,loc,normal,idx,obj,matrix=sc.ray_cast(graph,eye,m,distance=8.)
             world.append(obj.name if hit else None)
         here["sky"]=world
+        if 2020<=g<=2037:
+            # 月が画面の上端から入る間、頭や窓枠との間に空が見えるか。
+            ball={}
+            for r in (.055,.064,.074,.083):
+                names=[]
+                for k in range(64):
+                    a=k*pi/32.
+                    m=(d+tan(r)*(cos(a)*side+sin(a)*high)).normalized()
+                    hit,loc,normal,idx,obj,matrix=sc.ray_cast(graph,eye,m,distance=8.)
+                    if hit:names.append(obj.name)
+                ball[str(r)]={name:names.count(name)for name in sorted(set(names))}
+            here["rim_arc"]=ball
         # 望遠鏡から月へ通る軸と、カメラから筒先の背景に見えるものを分ける。
         ring=aim(g)[0]
         sky=[]
@@ -112,6 +197,7 @@ def sample(sc,actor,card,g):
 
 
 def theatre(sc,args,path):
+    from bench.audit import hem
     players=[]
     def person(*args):
         action=Observation(*args)
@@ -120,13 +206,22 @@ def theatre(sc,args,path):
     picks=frames(args.frames,2008,2316)
     setup,card=lookout.stage(sc,not args.full_mesh,picks,person)
     report={}
+    facets=None
     for g in picks:
         sc.frame_set(g)
         setup(g)
         bpy.context.view_layer.update()
         r=sample(sc,players[0].actor,card,g)
+        if g<=2217:
+            drive=players[0].scope.drive
+            if facets is None:
+                facets=brass(drive)
+            r['pressure']=pressure(players[0].right,drive,facets)
         if 2038<=g<=2106:
             r['reach']=reach(sc,players[0].left.hand)
+        actor=players[0]
+        r['wrists']={side:hem(hand.hand,actor.cuffs.cuffs[side],hand.hand.matrix_world)
+                     for side,hand in actor.hands.items()}
         report[str(g)]=r
         print('POSE',g,r.get('sky',[]).count(None),r['moon_pixel'][:2],r['record'][:2],flush=True)
     save(path/'theatre.json',report)

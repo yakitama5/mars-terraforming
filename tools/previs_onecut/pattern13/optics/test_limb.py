@@ -12,6 +12,23 @@ class Maria(unittest.TestCase):
         with np.errstate(all='raise'):
             return follow(self.image,self.projection,np.asarray(points))
 
+    def test_rim_projection(self):
+        from optics.review import framing,R
+        pose=np.eye(4)
+        pose[:3,3]=(120.1,-77.1,R+50.)
+        def sample(focal,shift=(0.,0.)):
+            return framing(dict(exposure=dict(matrix=pose,shift=shift,sensor=36.,focal=focal)))['foreground']
+        front=sample(36.)
+        zoom=sample(72.)
+        moved=sample(36.,(.25,-.125))
+        self.assertEqual(front['on_screen_samples'],240)
+        self.assertLess(zoom['on_screen_samples'],240)
+        np.testing.assert_allclose(zoom['size_px'],2.*np.asarray(front['size_px']),atol=.002)
+        np.testing.assert_allclose(moved['bounds_px'],np.asarray(front['bounds_px'])+(-320.,-160.),atol=.002)
+        pose[2,3]=R-30.
+        with self.assertRaises(ValueError):
+            sample(36.)
+
     def test_clear(self):
         dawn,d=self.track((0.,-1.,-1.),(0.,-2.,-1.),(0.,-3.,-1.))
         self.assertEqual((dawn['points'],dawn['grey'],dawn['median_y']),(3,82.,560))

@@ -145,6 +145,64 @@ class Clock(unittest.TestCase):
 
 
 class Observation(unittest.TestCase):
+    def test_over_the_head(self):
+        d={str(g):dict(sky=[None]*9,rim_arc={'0.055':{},'0.064':{},'0.074':{},'0.083':{}})
+           for g in range(2020,2038)}
+        self.assertEqual(window_review.moon_clearance(d)['rays'],64)
+        for radius in ('0.055','0.064','0.074','0.083'):
+            d['2024']['rim_arc'][radius]={'Hair':1}
+            with self.assertRaises(ValueError):
+                window_review.moon_clearance(d)
+            d['2024']['rim_arc'][radius]={}
+        del d['2037']['rim_arc']
+        with self.assertRaises(ValueError):
+            window_review.moon_clearance(d)
+
+    def test_focus_contrast(self):
+        class Lines:
+            def __getitem__(self,pt):
+                return 98 if pt[1] in (148,149,150) else 17
+        pair={role:dict(ends=[[35,149],[66,149]]) for role in ('fixed','turning')}
+        self.assertEqual(window_review.ivory(Lines(),pair,2196)['fixed']['contrast'],81)
+        for y in (169,2):
+            with self.subTest(y=y),self.assertRaises(ValueError):
+                pair['turning']['ends']=[[35,y],[66,y]]
+                window_review.ivory(Lines(),pair,2196)
+
+    def test_drawtube_contact(self):
+        def sample(mm=-.2):
+            return dict(hits=7,samples=113,mm=mm,surface='Bead')
+        rows={str(g):dict(pressure=dict(thumb=sample(),index=sample())) for g in range(2011,2209)}
+        for g in (2216,2217):
+            rows[str(g)]=dict(pressure=dict(thumb=None,index=dict(hits=0,mm=.217)))
+        self.assertEqual(window_review.contact(rows)['index']['frames'],198)
+        for fake in (None,sample(.2031),sample(-.62),dict(sample(),hits=0)):
+            with self.subTest(fake=fake),self.assertRaises(ValueError):
+                rows['2196']['pressure']['index']=fake
+                window_review.contact(rows)
+        rows['2196']['pressure']['index']=sample()
+        rows['2217']['pressure']['thumb']=sample()
+        with self.assertRaises(ValueError):
+            window_review.contact(rows)
+
+    def test_focus_lines(self):
+        def card(d):
+            return dict(sample=dict(drive_deg=d-13),marks=dict(
+                difference_deg=d,fixed=dict(visible=list(range(1,10)),ends=[[0,0],[18,0]]),
+                turning=dict(visible=list(range(3,10)),ends=[[28,d],[44,d]])))
+        cards={str(g):card(13 if g<2196 else -14 if g<2208 else 0) for g in range(2178,2212)}
+        self.assertEqual(window_review.witness(cards)['offset_px'],[13,-14,0])
+        for g,key,value in [(2196,'visible',[1]*9),(2196,'ends',[[28,1],[44,1]]),
+                            (2209,'ends',[[28,1.1],[44,1.1]])]:
+            with self.subTest(g=g,key=key),self.assertRaises(ValueError):
+                parts=cards[str(g)]['marks']['turning']
+                parts[key]=value
+                window_review.witness(cards)
+            cards[str(g)]=card(-14 if g<2208 else 0)
+        cards['2182']['marks']['difference_deg']+=.6
+        with self.assertRaises(ValueError):
+            window_review.witness(cards)
+
     def test_adjustment(self):
         rows={}
         for g in range(2178,2261):
@@ -177,9 +235,14 @@ class Observation(unittest.TestCase):
         for g in picks:
             if g<=2296 or g>=2353:
                 self.assertEqual(track[g],route(g,old))
-            elif g<=2317:
+            elif g<=2313:
+                # 最後の対物ガラスのコマまで光軸を固定する。以後は地平線へ滑らかに倒す。
                 for item in ('location','center','disk','shift','focal','pitch','yaw','roll'):
                     self.assertEqual(track[g][item],route(g,old)[item])
+            elif g<=2317:
+                for item in ('center','distance','focal','yaw','roll'):
+                    self.assertEqual(track[g][item],route(g,old)[item])
+                self.assertEqual(track[g]['disk'][2],route(g,old)['disk'][2])
             c=track[g]
             # 斜めにかすめている間も中心への光軸と撮影距離、投影倍率は同じ点から決める。
             d=c['distance']
@@ -225,19 +288,17 @@ class Observation(unittest.TestCase):
         self.assertLess(max(map(abs,velocity(log_size))),.15)
         self.assertLess(max(map(abs,velocity(yaw))),1.3)
         self.assertLess(max(map(abs,velocity(velocity(yaw)))),.25)
+        # 地平線の入りで回り込みが急になるのを防ぐ。加速の上限も調べる。
+        pitch=[math.degrees(track[g]['pitch']) for g in range(2312,2328)]
+        self.assertTrue(all(x>0. for x in velocity(pitch)))
+        self.assertLess(max(map(abs,velocity(velocity(pitch)))),2.2)
+        self.assertLess(track[2323]['pitch']-track[2322]['pitch'],math.radians(2.5))
 
-    def test_lens_hand(self):
-        from bench.lens_grip import PINCH, WRIST
-        # 手首を基準にした指の付け根。原本の左右を見分けるには
-        # 平面に投影した並びだけでなく、親指がこの面のどちらにあるかも見る。
-        bases=((37.1,-60.8,-76.3),(46.4,-37.1,-83.5),(45.4,-14.4,-87.6),
-               (41.2,5.2,-84.5),(-5.2,-30.9,-36.1))
-        lengths=((35.6,30.,21.05),(37.6,31.47,23.86),(34.42,28.55,19.8),
-                 (26.14,22.7,16.41),(32.2,35.8,20.35))
+    def assert_grasp(self,hand,wrist,bases,lengths):
         joints=[]
         for i,name in enumerate(('index','middle','ring','little','thumb')):
-            chain=[joint[:3] for joint in reversed(PINCH[name])]
-            root=tuple(a-b for a,b in zip(chain[0],WRIST))
+            chain=[joint[:3] for joint in reversed(hand[name])]
+            root=tuple(a-b for a,b in zip(chain[0],wrist))
             self.assertAlmostEqual(math.hypot(*root),math.hypot(*bases[i]),delta=.04)
             for j,other in enumerate(joints):
                 self.assertAlmostEqual(math.dist(root,other),math.dist(bases[i],bases[j]),delta=.04)
@@ -249,6 +310,25 @@ class Observation(unittest.TestCase):
             (x,y,z),(u,v,w),(a,b,c)=j[0],j[3],j[4]
             return (y*w-z*v)*a+(z*u-x*w)*b+(x*v-y*u)*c
         self.assertGreater(side(joints)*side(bases),0.)
+
+    def test_astronomer_hands(self):
+        from bench.lens_grip import PINCH, WRIST
+        from window.knuckles import LEFT,L_CARPUS,RIGHT,R_CARPUS
+        # 原型の左右は、手首を基準にした付け根四点の面と、母指のある側から判定。
+        # 8K原型に移した手のボーンから採寸。位置は手首から、長さは mm。
+        # 最後の距離は爪の中心付近まで。指先には皮膚の厚みが加わる。
+        right=((-40.7,-59.5,-72.),(-50.1,-36.5,-77.3),(-49.1,-15.7,-81.4),
+               (-44.9,4.2,-79.4),(-1.,-30.3,-34.5))
+        right_lengths=((36.85,29.95,21.36),(39.11,30.71,22.8),(35.8,28.88,18.65),
+                       (27.3,22.28,15.91),(29.97,36.25,20.))
+        left=((37.1,-60.8,-76.3),(46.4,-37.1,-83.5),(45.4,-14.4,-87.6),
+              (41.2,5.2,-84.5),(-5.2,-30.9,-36.1))
+        left_lengths=((35.6,30.,21.05),(37.6,31.47,23.86),(34.42,28.55,19.8),
+                      (26.14,22.7,16.41),(32.2,35.8,20.35))
+
+        self.assert_grasp(PINCH,WRIST,left,left_lengths)
+        self.assert_grasp(LEFT,[v*1000. for v in L_CARPUS],left,left_lengths)
+        self.assert_grasp(RIGHT,[v*1000. for v in R_CARPUS],right,right_lengths)
 
     def test_workshop(self):
         from bench.continuity import verify, inspection_acceleration
@@ -329,6 +409,19 @@ class Observation(unittest.TestCase):
         with self.assertRaises(ValueError):
             window_review.verify(2198,card,dict(card,axis=[1.]))
 
+
+    def test_window_wrists(self):
+        part=dict(min_mm=.91,inside=0,overlap=0)
+        cards={str(g):dict(wrists=dict(L=part,R=part)) for g in range(2011,2261)}
+        wrists=window_review.wrists
+        self.assertEqual(wrists(cards)['R']['minimum_mm_G'],(.91,2011))
+        for side in 'LR':
+            for item in (dict(part,min_mm=-.4),dict(part,inside=1),dict(part,overlap=2),None):
+                bad=dict(cards['2223']['wrists'])
+                bad[side]=item
+                self.assertRaises(ValueError,wrists,{**cards,'2223':dict(wrists=bad)})
+        del cards['2223']
+        self.assertRaises(ValueError,wrists,cards)
 
     def test_pad_rounding(self):
         def sample(v,minimum=45.,shadow=1):

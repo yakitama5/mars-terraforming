@@ -48,7 +48,7 @@ def turn(g,base):
             blend(lens,a[6],mix),blend(stop,a[7],mix),blend(focus,a[8],mix))
 
 
-def establishing(g):
+def arc(g):
     if g<=2019:
         return track_window(g)
     eye,at,mm,stop,focus=track_window(2019)
@@ -72,8 +72,30 @@ def establishing(g):
     if g<2027:
         p,v,l,b,f=track_window(g)
         k=ease(2019,2027,g)
-        return p.lerp(e,k),v.lerp(t,k),blend(l,a[6],k),blend(b,a[7],k),blend(f,a[8],k)
-    return turn(g,(e,t,*a[6:]))
+        base=(p.lerp(e,k),v.lerp(t,k),blend(l,a[6],k),blend(b,a[7],k),blend(f,a[8],k))
+    else:
+        base=(e,t,*a[6:])
+    eye,at,lens,stop,plane=turn(g,base)
+    # 柱から離れる間に少しせり上がり、頭と月の間へ夜空を残す。
+    rise=.085*(ease(2019.,2025.,g)-ease(2026.,2038.,g))
+    eye.z+=rise
+    at.z+=rise
+    return eye,at,lens,stop,plane
+
+
+def establishing(g):
+    base=arc(g)
+    if not 2018<g<2037:
+        return base
+    # 入口で立ち上がる移動を前後4コマへ配り、柱を抜けるときだけ元の軌道を保つ。
+    weights=(.017,.062,.125,.187,.218,.187,.125,.062,.017)
+    takes=[arc(g+j-4)for j in range(9)]
+    strength=ease(2018.,2023.,g)-ease(2030.,2037.,g)
+    def average(i):
+        values=[row[i]*w for row,w in zip(takes,weights)]
+        together=sum(values[1:],values[0])
+        return base[i]*(1.-strength)+together*strength
+    return tuple(average(i) for i in range(5))
 
 
 def close(g):
@@ -126,6 +148,14 @@ def key(cam,g):
         q=(focus-eye).to_track_quat('-Z','Y')
     else:
         eye,q,mm,plane,stop=close(g)
+    if 2161<g<2232:
+        # 調節環を回す人差し指の反対側に親指の付け根が覗くよう、横顔へ少し回り込む。
+        ring=aim(g)[0]
+        y=ring.to_quaternion()@Vector((0.,1.,0.))
+        pan=ease(2161.,2197.,g)-ease(2205.,2232.,g)
+        turn=Quaternion(y,radians(-16.7*pan))
+        eye=ring.translation+turn@(eye-ring.translation)
+        q=(turn@q@Vector((0.,0.,-1.))).to_track_quat('-Z','Y')
     if cam.rotation_quaternion.dot(q)<0.:q.negate()
     cam.location=eye
     cam.rotation_quaternion=q

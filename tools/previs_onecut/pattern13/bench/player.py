@@ -157,9 +157,12 @@ class Scholar:
             from people.features import sculpture
             from people.elder import locks
             surface=sculpture(self.actor.body)
+            from people.groom import anchor
+            hair=[self.elder.hair]
             pigments=list(self.elder.hair.data.materials)
             for seed in (1273,9512):
-                locks(self.actor,surface,Random(seed),pigments)
+                hair.append(locks(self.actor,surface,Random(seed),pigments))
+            anchor(self.actor,hair)
         armhole(self.actor)
         self.cards={}
         self.cuffs=Cotton(self.actor)

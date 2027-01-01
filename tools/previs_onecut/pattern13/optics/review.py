@@ -12,6 +12,30 @@ from schedule import OUT, check, load, sha, inside, name, folder, once, scene_nu
 from optics.path import R
 
 
+def framing(cam):
+    """三つの環壁の設計円を露光時の画面へ射影する。隆起・影・欠けは含まない。"""
+    from optics.impact import BASINS
+    exposure=cam['exposure']
+    pose=np.asarray(exposure['matrix'])
+    offset=np.asarray(exposure['shift'])*(-1280.,1280.)+(640.,360.)
+    f=1280.*exposure['focal']/exposure['sensor']
+    angle=np.arange(240)*(math.tau/240.)
+    report={}
+    for label,index in (('foreground',4),('terrace',0),('far',1)):
+        x,y,r,_,_=BASINS[index]
+        u=x+r*np.cos(angle)
+        v=y+r*np.sin(angle)
+        points=np.column_stack((u,v,np.sqrt(R**2-u**2-v**2)))
+        local=(points-pose[:3,3])@pose[:3,:3]
+        check(np.all(local[:,2]<0.),'設計円の一部がカメラの後ろ')
+        uv=offset+local[:,:2]*(-f,f)/local[:,2:]
+        visible=np.all((uv>=0.)&(uv<(1280.,720.)),axis=1)
+        report[label]=dict(size_px=np.ptp(uv,axis=0).round(3).tolist(),
+                           bounds_px=[uv.min(axis=0).round(3).tolist(),uv.max(axis=0).round(3).tolist()],
+                           on_screen_samples=int(visible.sum()))
+    return report
+
+
 def plate(printing,g):
     card=load(inside(printing,f"camera/{g}.json"))
     shot=card["sources"]["moon"]
@@ -48,7 +72,7 @@ def plate(printing,g):
     mid=(alpha>250)&(np.arange(720)[:,None]>edge[None,:]+4)
     shade=grey[mid]
     bias=image[:,:,2].astype('i')-image[:,:,0]
-    return dict(take=base.name,position=position.tolist(),altitude_km=round(float(origin-R),5),
+    return dict(take=base.name,position=position.tolist(),rims=framing(cam),altitude_km=round(float(origin-R),5),
                 toward_deg=round(math.degrees(cam['pitch']),4),sun_deg=round(cam['sun'],4),
                 direction_error=miss,horizon_px=high.tolist(),land=float(np.mean(mask)),
                 shadow_fraction=round(float(np.mean(shade<51)),6),
@@ -66,7 +90,9 @@ def survey(printing,picks):
         rows[g]=item
     near=min(rows,key=lambda g:rows[g]['altitude_km'])
     visible=[g for g,p in rows.items() if p['horizon_px'][1]>=36]
-    summary=dict(nearest=near,altitude_km=rows[near]['altitude_km'],
+    # 720pの標準画角で手前の孔が横500画素以上に拡がる時間を比較する。
+    broad=[g for g,p in rows.items() if p['rims']['foreground']['size_px'][0]>=500.]
+    summary=dict(nearest=near,foreground_500=broad,altitude_km=rows[near]['altitude_km'],
                  horizon=visible,max_r_minus_b=max(p['max_r_minus_b'] for p in rows.values()))
     return dict(summary=summary,frames={str(k):v for k,v in rows.items()})
 
