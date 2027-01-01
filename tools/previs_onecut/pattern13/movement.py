@@ -156,9 +156,9 @@ if __name__=='__main__':
     p.add_argument('output',type=Path)
     args=p.parse_args()
     verify=test()
-    reel=Reel(args.movie,args.first)
+    reel=Reel(args.movie,args.first,motion_preview=True)
     records=analysis(args.first,source(reel))
     result=notes(records)
-    once(args.output,dict(first=reel.first,last=reel.last,movie=reel.signature,
+    once(args.output,dict(first=reel.first,last=reel.last,movie=reel.signature,width=reel.width,
                           code=sha(Path(__file__)),test=verify,rows=records,**result))
     print(len(records),'組',len(result['still']),'静止候補',verify)

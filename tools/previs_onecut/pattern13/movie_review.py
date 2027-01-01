@@ -19,7 +19,7 @@ cv.setNumThreads(1)
 
 
 class Reel:
-    def __init__(self,movie,first):
+    def __init__(self,movie,first,*,motion_preview=False):
         self.movie=movie.resolve(strict=True)
         check(movie.is_file() and self.movie.is_relative_to(OUT) and self.movie.suffix=='.mp4','試写の範囲')
         info=probe(self.movie,'-show_streams')['streams']
@@ -30,7 +30,9 @@ class Reel:
         self.first=first
         self.last=first+int(video['nb_frames'])-1
         self.width=video['width']
-        check(video['height']*16==self.width*9 and self.width in (640,1280),'画寸')
+        # 動きの解析器はどの露光も512×288へ揃える。追加の予行寸法はこの場合だけ。
+        sizes=range(640,1281,32) if motion_preview else (640,1280)
+        check(video['height']*16==self.width*9 and self.width in sizes,'画寸')
         self.signature=sha(self.movie)
         self.pcm=None
 
