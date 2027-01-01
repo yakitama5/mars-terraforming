@@ -5,9 +5,11 @@ import 'package:flutter/services.dart';
 
 import 'application/turn/turn_game_controller.dart';
 import 'application/turn/turn_hud_preferences_controller.dart';
+import 'application/turn/turn_sandbox_controller.dart';
 import 'application/turn/turn_save_slot.dart';
 import 'infrastructure/save_factory.dart';
 import 'infrastructure/turn/turn_hud_preferences_storage.dart';
+import 'infrastructure/turn/turn_sandbox_storage.dart';
 import 'presentation/turn/turn_app.dart';
 
 /// Entrypoint of the turn-based prototype. It opens only its own save slot;
@@ -36,7 +38,14 @@ Future<void> main() async {
       writeRaw: hudStorage.write,
     );
     await hudPreferences.initialize();
-    runApp(TurnApp(controller: controller, hudPreferences: hudPreferences));
+    runApp(
+      TurnApp(
+        controller: controller,
+        hudPreferences: hudPreferences,
+        sandboxController: await _openSandbox(),
+        showScenarioSelectorOnLaunch: true,
+      ),
+    );
     await controller.initialize();
   } catch (error) {
     runApp(
@@ -48,5 +57,22 @@ Future<void> main() async {
         ),
       ),
     );
+  }
+}
+
+/// The free building mode may never keep the scenario from starting. Without
+/// its storage, it lasts for this session.
+Future<TurnSandboxController> _openSandbox() async {
+  try {
+    final storage = await createTurnSandboxStorage();
+    final controller = TurnSandboxController(
+      readRaw: storage.read,
+      writeRaw: storage.write,
+    );
+    await controller.initialize();
+    return controller;
+  } catch (error) {
+    if (kDebugMode) debugPrint('Turn sandbox: $error');
+    return TurnSandboxController.inMemory();
   }
 }

@@ -33,10 +33,14 @@ class TurnCityScreen extends StatefulWidget {
     super.key,
     required this.controller,
     required this.hudPreferences,
+    this.onOpenScenarioSelector,
     this.renderScene = true,
   });
   final TurnGameController controller;
   final TurnHudPreferencesController hudPreferences;
+
+  /// Offered in the settings where there is another scenario to choose.
+  final VoidCallback? onOpenScenarioSelector;
   final bool renderScene;
 
   @override
@@ -787,6 +791,7 @@ class _TurnCityScreenState extends State<TurnCityScreen> {
                   ? null
                   : () => _openModal(TurnHudModal.restart),
               onClose: _toggleSettings,
+              onOpenScenarioSelector: widget.onOpenScenarioSelector,
               blurred: !covered,
             ),
           ),
