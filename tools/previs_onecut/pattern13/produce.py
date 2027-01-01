@@ -71,7 +71,7 @@ def validate_set(unit,home,width,check_code):
 
 def codebook():
     """現像で使うコード。最終照合では納品時の全ファイルも対象にする。"""
-    files=['pattern13/'+p+'.py' for p in ('develop13','window/firmament','sea/sky','sea/latitude','schedule','optics/path')]
+    files=['pattern13/'+p+'.py' for p in ('develop13','window/firmament','sea/sky','sea/latitude','schedule','optics/__init__','optics/path')]
     files+=['retake_v9/'+p+'.py' for p in ('develop','register','weather','clock9')]
     files+=['pattern13/film.py','retake_v9/cloudbanks.cpp','retake_v7/skies/troposphere.cpp']
     return {p:sha(ROOT/p) for p in files}

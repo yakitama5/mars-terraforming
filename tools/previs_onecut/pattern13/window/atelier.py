@@ -157,3 +157,60 @@ def cloth(actor):
     s.feed(m,nap,'Distance',.000671)
     s.feed(m,nap,'Height',grain)
     s.feed(m,bs,'Normal',nap.outputs[0])
+
+
+def wisps(actor,tree,mats,draft):
+    """額の左右、頬、口元に生える短い白髪。骨格に追従する毛先の向きを分ける。"""
+    data=actor.body.data.vertices
+    xyz=np.empty((len(data),3),'f')
+    data.foreach_get('co',xyz.ravel())
+    x,y,z=xyz.T
+    a=abs(x)
+    paths=[]
+    rng=Random(4126)
+    for mode,region,n in [
+        ('brow',(a>.052)&(z>1.643)&(y<-.04)&(y>-.094),3302),
+        ('side',(a>.067)&(z>1.572)&(z<1.658)&(y>-.071)&(y<-.011),5173),
+        ('jaw',(a>.026)&(a<.072)&(y<-.074)&(z>1.481)&(z<1.533-.32*a+.019),3737),
+        ('lip',(a<.036)&(y<-.122)&(z>1.507)&(z<1.518),2634)]:
+        candidates=np.flatnonzero(region)
+        if not len(candidates):
+            continue
+        for i in rng.choices(candidates,k=n//4 if draft else n):
+            start=Vector(xyz[i])+Vector([rng.gauss(0.,.00184) for j in range(3)])
+            start=tree.find_nearest(start)[0]
+            x,y,z=start
+            side=-1. if x<0 else 1.
+            if mode=='lip':
+                axis=Vector(((.884+.5*sin(290.*x))*side,.13,-.53-.46*rng.random()))
+            elif mode=='jaw':
+                axis=Vector((.278*side,-.172,-1.))
+            elif mode=='side':
+                axis=Vector((-.087*side,.12+.91*min(1.,max(0.,(z-1.58)/.059)),-.88))
+            else:
+                axis=Vector((.148*side,1.,.474+.178*sin(266.*x)))
+            axis+=Vector([rng.gauss(0.,.144) for j in range(3)])
+            axis.normalize()
+            tangent=axis.orthogonal().normalized()
+            phase=rng.random()*pi*2.
+            length=rng.uniform(.0041,.0173) if mode!='brow' else rng.uniform(.0083,.031)
+            rise=rng.uniform(.00062,.00286)
+            if mode=='lip':
+                rise*=rng.uniform(.81,1.46)
+                length*=rng.uniform(.68,1.31)
+            shade=rng.choices(range(5),weights=(.19,.29,.28,.184,.056))[0]
+            path=[]
+            for j in range(8):
+                t=j/7.
+                seed=start+length*t*axis+tangent*(.000437*sin(5.7*t+phase)*t)
+                h,norm,_,dist=tree.find_nearest(seed)
+                if h is None or dist>.011 or (mode=='lip' and h.z<1.501):
+                    break
+                offset=rise*(.21*sin(6.3*t+phase)+1.)*t**.68-.00037*(1.-t)**5
+                point=h+norm*offset
+                if path and (point-path[-1]).length>.005:
+                    break
+                path.append(point)
+            if len(path)==8 and (path[-1]-path[0]).length>.0033:
+                paths.append((rng.uniform(.000061,.000116),shade,[tuple(p) for p in path]))
+    return fibres("Beard • individual flyaway",paths,actor.face.root,mats)

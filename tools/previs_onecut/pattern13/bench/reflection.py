@@ -29,7 +29,7 @@ def windbreak(candle):
     root.rotation_mode='QUATERNION'
     root.rotation_quaternion=BASIS.to_quaternion()
     brass=c.aging("Draught guard • beaten brass",.569,.319)
-    tin,bs,p=s.pigment("Draught guard • burnished tin",(.516,.472,.381),metal=.966,rough=.022)
+    tin,bs,p=s.pigment("Draught guard • burnished tin",(.311,.269,.205),metal=.978,rough=.022)
     polish=s.noise(tin,p,271.,3.,.56,.16)
     s.feed(tin,bs,'Roughness',s.mathnode(tin,'MULTIPLY_ADD',polish,.023,.008))
     s.bump(tin,bs,polish,.000025,.086)

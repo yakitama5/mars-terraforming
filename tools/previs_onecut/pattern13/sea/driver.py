@@ -192,8 +192,8 @@ def transmitted(root,sail):
         t = ease(1298.,1329.,g)
         light.data.color = (.744-.213*t,.883-.138*t,1.)
         s.place(light,hit+1.9*moon,hit)
-        light.data.spot_size = 2.*math.atan2(.18+max(0.,d)*.135,1.9)
-        light.data.energy = 488.*smooth(1297.,1326.,g)*smooth(1348.,1340.,g)
+        light.data.spot_size = 2.*math.atan2(.18+max(0.,d)*(.135+.047*ease(1314.,1331.,g)),1.9)
+        light.data.energy = 488.*smooth(1297.,1326.,g)*smooth(1348.,1340.,g)*(1.-.226*ease(1314.,1331.,g))
         s.key(light,g,'location','rotation_quaternion')
         s.key(light.data,g,'energy','spot_size','color')
     return position

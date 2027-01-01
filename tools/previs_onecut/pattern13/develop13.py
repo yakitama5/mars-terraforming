@@ -10,6 +10,8 @@ import cv2 as cv
 import numpy as np
 
 from schedule import DISSOLVE, OBJECTIVE, START, NEXT, scene_number
+# open_air が旧作の同名モジュールを検索対象に加える前に光学系を特定する。
+from window.firmament import frame, objective_glow
 
 
 def get_frame(take,g):
@@ -42,7 +44,15 @@ def lunar(take,g,rgba,info):
         # 海の底は黒く、日を受ける高地には白い輝き。乗算だけで白飛びさせない。
         reveal=smooth(2279.,2298.,g)*smooth(2317.,2309.,g)
         gain=fade(34.,161.,rgb[:,:,1])*fade(248.,197.,rgb[:,:,1])
-        rgb+=mat([23.1,23.9,24.8])*(gain*reveal)[...,None]
+        rgb+=mat([16.9,17.4,18.1])*(gain*reveal)[...,None]
+    # 主焦点がガラスから月の地層へ移る間、遠景だけが白く眠らないよう中間調を焼き込む。
+    relief=smooth(2308.,2315.,g)*smooth(2325.,2318.,g)
+    if relief:
+        level=blur(rgb[:,:,1],17.6*s)
+        gain=(.145*fade(80.,172.,level)*fade(242.,202.,level)*relief)
+        rgb-=gain[...,None]*mat([97.,95.,92.])
+        rgb+=(rgb-blur(rgb,5.4*s))*(.213*relief)
+        rgb+=(rgb-blur(rgb,18.2*s))*(.147*relief)
     contrast=smooth(2310.,2325.,g)*smooth(2350.,2337.,g)
     if contrast:
         # 晴れた内壁の凹凸を残し、影の中の標本ノイズを輪郭強調から外す。
@@ -71,7 +81,7 @@ def glass(g,rgba,field,info):
     f=blur(field,s*((1.-focus)*7.15+.575*smooth(2306.,2298.,g)))
     vig=np.hypot(x-u,y-v)/radius
     amount=fade(1.21,.915,vig)*smooth(2266.,2281.,g)
-    back=f*amount[...,None]
+    back=f*amount[...,None]+objective_glow(g,info,w)*(1.-amount[...,None])
     image=rgba[:,:,:3]*alpha+back*(1.-alpha)
     if t>0. and d>0.:
         # 反射が明るい月の縁に重なる直前に、入射角と被写体の明るさで弱める。
@@ -93,6 +103,11 @@ def glass(g,rgba,field,info):
         slide=smooth(2301.,2309.,g)
         ghost=np.exp(-np.square((vig-.942)/.018))*fade(.47,.85,-dot-.081*xn)
         image+=(t*ghost)[...,None]*mat([9.,15.,19.])
+        # 空を向く表面と、工房を映す裏面の弧。接近に従い二つの間隔が開く。
+        clear=fade(.463,.844,-.741*xn-.671*yn)*smooth(2297.,2303.,g)
+        trace=np.exp(-np.square((vig-.897+.022*slide)/.0065))
+        color=np.exp(-np.square((vig-.924-.008*slide)/.018))
+        image+=((trace+.32*color)*t*clear)[...,None]*mat([34.,27.,19.])
         glancing=fade(.576,.873,np.abs(xn))*(.75-.25*yn)
         caustic=np.exp(-np.square((vig-.973+.053*slide)/.012))*glancing
         glimmer=np.exp(-np.square((vig-.951+.053*slide)/.049))*glancing
@@ -128,6 +143,8 @@ def lantern(g,image):
     far=blur(fade(157.,219.,v)*fade(201.,248.,r),scale*(58.+69.*smooth(1644.,1690.,g)))
     holes=fade(.047,.39,far)*fade(209.,96.,v)*fade(25.,74.,v)*fade(15.,64.,v-b)
     fill+=holes[...,None]*mat([13.4,26.4,51.7])
+    amber=fade(.033,.207,far)*fade(187.,83.,v)*fade(13.,73.,v-b)*fade(102.,26.,r-v)
+    fill+=amber[...,None]*mat([9.,1.2,38.7])
     # 光源の広さに対して明るく潰れた部分の、白い芯と橙の外縁を分ける。
     band=fade(78.,183.,v)*fade(252.,193.,v)*fade(163.,251.,r)
     fill-=band[...,None]*mat([17.2,8.3,1.1])
@@ -179,7 +196,6 @@ def develop(dest,g,takes):
         key="bench" if g<2011 else "window"
         img,info=source(key)
         if 'moon' in info and key=='window':
-            from window.firmament import frame
             image=frame(g,img,info)
         else:
             image=img[:,:,:3]*img[:,:,3:]/255.

@@ -52,6 +52,7 @@ def binding(cuff,side,mat,thread):
     def edge(a,z,r,w):
         fold=.00249*cos(5.*a+phase+23.*z)+.0017*sin(9.*a+phase-10.*z)+.0011*cos(13.*a-29.*z)
         v=r+w*fold
+        v+=.00198*sin(3.*a+18.*z+1.6)*w-.00241*max(.0,sin(2.*a+phase-12.*z))**6*w
         rise=.00226*sin(3.*a+phase)+.00196*sin(5.*a+.93)+.000914*cos(10.*a+phase)
         return (v*cos(a),v*.956*sin(a),z+rise)
     profile=[(.027,.037,.55),(.005,.041,.49),(-.002,.046,.37),
@@ -69,8 +70,16 @@ def binding(cuff,side,mat,thread):
                 a,b=n*j+i,n*j+(i+1)%n
                 faces.append((a-n,b-n,b,a))
     c.mesh('Gown • turned woollen edge '+side,verts,faces,mat,cuff,smooth=True)
-    c.thread('Gown • backstitch',[edge(i*2.*pi/n,.0042,.0603,.628)
-                                   for i in range(n)],.000589,thread,cuff,closed=True)
+    # 羊毛の端に沿ったかがり。折り返しの表だけに1針ずつ短い糸が覗く。
+    for j in range(69):
+        pts=[]
+        for u in range(7):
+            t=u/6.
+            a=(j+.773*t)*2.*pi/69.
+            pts.append(edge(a,.0027+t*.0047,.05917+sin(pi*t)*.00168,.643))
+        c.thread('Gown • bias stitch',pts,.000412,thread,cuff,2)
+    c.thread('Gown • welt',[edge(i*2.*pi/n,.0106,.05972,.739)
+                               for i in range(n)],.000895,mat,cuff,closed=True)
 
 
 def hand_light(action):
@@ -118,8 +127,8 @@ def rake(sc,action,room):
     # 奧の書架を引き、輪郭に月の色と窓際の燭光を返す。金具には斜光を入れない。
     for lamp in sc.objects:
         for tag,k in [('Window side • lamplight',.39),('Folio • amber return',.653),
-                      ('Lamp • warm fill',.674),('Moon • lintel',.59),('Casement • hair',.84),
-                      ('Moon • temple',.91)]:
+                      ('Lamp • warm fill',.769),('Moon • lintel',.59),('Casement • hair',.742),('Catchlight • high casement',.094),
+                      ('Moon • temple',.729)]:
             if lamp.name.startswith(tag):
                 lamp.data.energy*=k
     people=bpy.data.collections.new("Ledge • observer")
@@ -128,8 +137,8 @@ def rake(sc,action,room):
     for x in sorted(selected,key=lambda ob:ob.name):
         people.objects.link(x)
     for label,rgb,power,point,aim,size,angle in [
-        ('Lintel • down',(.472,.692,1.),5.93,(2.416,.766,2.102),(2.075,.015,1.396),(.473,.318),64.),
-        ('Wax • shoulder',(1.,.676,.402),.74,(1.495,-.242,1.224),(2.097,-.137,1.349),(.211,.106),83.),
+        ('Lintel • down',(.508,.702,1.),4.71,(2.416,.766,2.102),(2.075,.015,1.396),(.473,.318),64.),
+        ('Wax • shoulder',(1.,.624,.332),1.086,(1.495,-.242,1.224),(2.097,-.137,1.349),(.211,.106),83.),
         ('Moon • beard',(.536,.747,1.),.592,(2.505,.156,1.671),(2.119,-.094,1.405),(.105,.29),71.)]:
         lamp=s.light(label,'AREA',rgb,power,point,aim,size)
         lamp.data.spread=radians(angle)
@@ -157,17 +166,31 @@ def jaw(mesh):
     xyz=np.empty((count,3),'f')
     mesh.data.vertices.foreach_get('co',xyz.ravel())
     x,y,z=xyz.T
-    beard=smooth_vec(1.388,1.431,z)*smooth_vec(1.506,1.502,z)
-    mask=beard*smooth_vec(-.047,-.136,y)*smooth_vec(.083,.039,np.abs(x))
+    # 中央より口角は少し低い。上唇を残し、ひげの下で下唇が開く。
+    line=1.5052-.0057*np.square(np.minimum(1.,np.abs(x)/.029))
+    beard=smooth_vec(1.388,1.431,z)*smooth_vec(line+.00072,line-.00168,z)
+    mask=beard*smooth_vec(-.047,-.132,y)*smooth_vec(.073,.027,np.abs(x))
     lip=np.exp(-np.square((z-1.5)/.0035))*mask
-    xyz[:,2]-=mask*.00338
-    xyz[:,1]+=mask*.00103-lip*.00064
+    # 顎の回転で頬の側を引き下げない。ひげにも同じ二つの変位を与える。
+    a=np.abs(x)
+    grin=xyz.copy()
+    front=smooth_vec(-.061,-.115,y)*smooth_vec(.067,.043,a)
+    corner=front*np.exp(-np.square((a-.027)/.017)-np.square((z-1.502)/.019))
+    cheek=front*np.exp(-np.square((a-.039)/.022)-np.square((z-1.534)/.017))
+    side=np.sign(x)*smooth_vec(.0,.011,a)
+    grin[:,0]+=side*(.00356*corner+.00062*cheek)
+    grin[:,1]+=.00239*corner-.00184*cheek
+    grin[:,2]+=.00876*corner+.00287*cheek
+    xyz[:,2]-=mask*(.00633-.00273*corner)
+    xyz[:,1]+=mask*.00194-lip*.00113
     xyz[:,0]+=mask*x*.015
     if not mesh.data.shape_keys:
         mesh.shape_key_add(name="Rest")
     key=mesh.shape_key_add(name="Intake of breath",from_mix=False)
     key.data.foreach_set('co',xyz.ravel())
-    return key
+    ease=mesh.shape_key_add(name="Dawning recognition",from_mix=False)
+    ease.data.foreach_set('co',grin.ravel())
+    return key,ease
 
 
 def silver(a,elder,draft):
@@ -177,11 +200,11 @@ def silver(a,elder,draft):
     for i,m in enumerate(mats):
         shader=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
         grey=(.043,.124,.246,.393,.579)[i]
-        s.feed(m,shader,'Base Color',(grey*1.107,grey,grey*.892,1.))
+        s.feed(m,shader,'Base Color',(grey*1.216,grey,grey*.803,1.))
         s.feed(m,shader,'Sheen Weight',.416)
         s.feed(m,shader,'Specular IOR Level',.314)
-    hair=[original]
     tree=sculpture(a.body)
+    hair=[original,atelier.wisps(a,tree,mats,draft)]
     atelier.silvering(a,tree,mats,draft)
     atelier.cloth(a)
     if not draft:

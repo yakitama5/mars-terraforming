@@ -102,9 +102,9 @@ def sea_light():
         if lamp.data.type == 'SUN':
             # 船尾の覆いの下へ入る。外光の円盤が球面を通って炎のそばで
             # 四つに分裂するため、上からの直射を落とし空の回り込みを残す。
-            s.key(lamp.data,1589,'energy')
+            s.key(lamp.data,1561,'energy')
             lamp.data.energy = 0.
-            s.key(lamp.data,1622,'energy')
+            s.key(lamp.data,1595,'energy')
     bg = bpy.context.scene.world.node_tree.nodes.get("Background")
     for frame, color, intensity in [(1294,(.153,.235,.377),.132),(1328,(.188,.345,.571),.248)]:
         bg.inputs[0].default_value = (*color,1.)
@@ -216,7 +216,8 @@ def build(sc, draft, picks):
         elif g<=1415:
             f = moment(g)
             eye,target,lens,focus,stop,shutter = orbit(f) if f<=1368 else approach(f,orbit)
-            shutter *= 1.-.54*(smooth(1368.,1387.,g)-smooth(1393.,1407.,g))
+            shutter *= 1.-.341*(smooth(1328.,1343.,g)-smooth(1361.,1380.,g))
+            shutter *= 1.-.716*(smooth(1368.,1387.,g)-smooth(1393.,1407.,g))
             if g>1406:
                 shutter *= 1.-.411*smooth(1406.,1419.,g)
             s.place(cam,eye,target)

@@ -2,12 +2,14 @@
 import math
 
 from mathutils import Quaternion, Vector
+from clock9 import smooth
 from sea.deck import LAMP
 from bench.lantern import lantern_camera
 
 
 def lamp_view(g):
     at,aim,mm,stop = lantern_camera(g)
+    stop *= 1.+3.21*smooth(1620.,1663.,g)*smooth(1709.,1691.,g)
     q = Quaternion((0.,0.,1.),math.pi*.5)
     eye = LAMP + q @ Vector(at)
     target = LAMP + q @ Vector(aim)

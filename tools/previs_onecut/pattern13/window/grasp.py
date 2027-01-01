@@ -11,10 +11,10 @@ from clock9 import ease
 # 親指が近位の下面、示指と中指の腹が接眼筒上面をなぞる。革の巻き終わりを少し越える。
 CENTER=.132
 RIGHT={
-    "index":((-20.4,-38.6,22.26,7.68),(-7.2,-40.8,33.04,8.09),(18.63,-36.74,35.09,9.64),(39.8,-28.,7.6,10.1)),
+    "index":((-20.4,-38.6,22.26,7.68),(-7.2,-40.8,33.04,8.09),(16.46,-37.42,37.32,9.34),(39.8,-28.,8.26,10.1)),
     "middle":((-26.8,-17.8,15.86,8.28),(-15.3,-16.6,30.11,8.45),(11.61,-13.7,35.45,9.26),(39.8,-9.,7.2,10.4)),
-    "ring":((-19.61,3.31,23.74,7.76),(-4.4,5.91,33.29,8.03),(20.83,8.21,31.63,8.84),(39.,10.8,8.8,9.93)),
-    "little":((1.23,24.8,30.34,6.43),(14.13,27.12,31.39,6.74),(30.64,28.64,24.27,7.84),(38.4,27.8,4.68,8.61)),
+    "ring":((-19.61,3.31,23.74,7.76),(-4.6,5.91,32.73,8.03),(22.46,8.33,29.87,8.84),(39.,10.8,8.8,9.93)),
+    "little":((9.64,24.89,30.22,6.4),(22.71,28.22,27.89,6.81),(34.76,29.43,18.56,7.54),(38.4,27.8,4.68,8.61)),
     "thumb":((-16.09,-40.16,-30.18,9.34),(6.72,-42.8,-34.27,10.46),(31.,-50.,-35.,11.17),(50.,-40.,-42.,16.4))
 }
 R_PALM=(
@@ -102,6 +102,53 @@ def survey(side,hand,optic=None):
     return dict(min_mm=round(float(h.min()),4),under_1mm=int((h<1.).sum()),sample=len(h))
 
 
+def tendons(hand):
+    """接眼筒を回す右手の甲。握りの内側には変位を与えない。"""
+    from people.elder import smooth_vec
+    mesh=hand.data
+    v=np.empty((len(mesh.vertices),3),'f')
+    mesh.vertices.foreach_get('co',v.ravel())
+    x,y,z=(v*1000.).T
+    dorsal=smooth_vec(39.,48.,x)*smooth_vec(-71.,-43.,z)*smooth_vec(26.,3.,z)
+    knots=np.zeros(len(v),'f')
+    tracks=knots.copy()
+    relief=knots.copy()
+    for i,(name,chain) in enumerate(list(RIGHT.items())[:4]):
+        _,_,joint,base=chain
+        along=smooth_vec(6.,-69.,z)
+        lane=base[1]*(1.-.318*along)-21.*along+1.35*np.sin(.074*z+.35*i)
+        tendon=dorsal*np.exp(-np.square((y-lane)/(3.52-.21*i)))
+        tracks+=tendon
+        relief+=tendon*(1.57-.185*i)
+        k=dorsal*np.exp(-np.square((y-base[1])/7.8)-np.square((z-base[2])/9.7))
+        relief+=k*(1.36+.492*np.cos(1.47*z+i))
+        knots+=k
+        # 中節の外側に皮膚が寄る。節ごとに皺の向きと赤みの範囲を変える。
+        axis=np.array((.76,.0,.65))
+        d=v*1000.-np.asarray(joint[:3])
+        press=d@axis
+        edge=smooth_vec(3.,8.,press)
+        l=.65*d[:,0]-.76*d[:,2]+(.21-.092*i)*d[:,1]
+        crown=edge*np.exp(-np.square(d[:,1]/6.46)-np.square(l/7.24))
+        wrinkles=.5-.5*np.cos(2.39*l+i+.64*np.sin(.377*y+.41*z))
+        knots+=crown*(.63+.59*wrinkles)
+        relief+=crown*(1.14-.79*wrinkles)
+    v[:,0]+=.001*relief
+    mesh.vertices.foreach_set('co',v.ravel())
+    mesh.update()
+    m=mesh.materials[0]
+    bs=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+    def color(field,amount,tint):
+        a=mesh.attributes.new(field,'FLOAT','POINT')
+        a.data.foreach_set('value',np.minimum(1.,amount).astype('f'))
+        strength=s.channel(m,'Attribute',attribute_name=field,port=2)
+        shift=s.vec(m,'ADD',(1.,1.,1.),s.vec(m,'MULTIPLY',strength,tint))
+        skin=bs.inputs['Base Color'].links[0].from_socket
+        s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',skin,shift))
+    color('Bending',knots,(-.067,-.278,-.316))
+    color('Tendon',tracks,(.102,.075,.047))
+
+
 def touch_mesh(mesh):
     """親指と中指を支え、示指と側二指を異なる間で起こす。爪床も同じ変位場に置く。"""
     from people.elder import smooth_vec
@@ -161,21 +208,23 @@ class Grip:
         weather(self.hand)
         from bench.detail import fingers as creases
         creases(self.hand,fingers)
-        if side=='R':self.keys=[touch_mesh(m) for m in self.root.children if m.type=='MESH']
+        if side=='R':
+            tendons(self.hand)
+            self.keys=[touch_mesh(m) for m in self.root.children if m.type=='MESH']
         self.wrist=R_WRIST if side=='R' else L_WRIST
 
     def pose(self,g,pivot,optic):
         if self.side=='R':
             self.root.location=optic@Vector((0.,0.,CENTER))
-            f=ease(2106.,2145.,g)-.31*ease(2146.,2167.,g)
-            self.root.rotation_quaternion=pivot.to_quaternion()@Quaternion(Y,radians(-7.4+14.2*f-24.6*ease(2200.,2227.,g)))
+            f=ease(2106.,2145.,g)-.548*ease(2146.,2167.,g)
+            self.root.rotation_quaternion=pivot.to_quaternion()@Quaternion(Y,radians(-7.4+14.2*f-11.2*ease(2200.,2227.,g)))
             probe=.13+.73*ease(2079.,2099.,g)-.86*ease(2099.,2122.,g)
-            probe+=.212*ease(2136.,2148.,g)-.289*ease(2149.,2159.,g)+.132*ease(2186.,2211.,g)
+            probe+=.212*ease(2136.,2148.,g)-.289*ease(2149.,2159.,g)+.373*ease(2166.,2191.,g)-.303*ease(2193.,2208.,g)
             loose=.43+.41*ease(2033.,2082.,g)-.812*ease(2101.,2127.,g)+.087*ease(2151.,2184.,g)
             release=ease(2214.,2228.,g)
-            drop=ease(2227.,2254.,g)
-            slide=ease(2220.,2244.,g)
-            self.root.location+=self.root.rotation_quaternion@Vector((.111*slide,-.052*slide,-.117*drop))
+            drop=ease(2227.,2247.,g)
+            slide=ease(2221.,2240.,g)
+            self.root.location+=self.root.rotation_quaternion@Vector((.119*slide,-.041*slide,-.121*drop))
             fan=ease(2232.,2255.,g)
             self.root.rotation_quaternion=self.root.rotation_quaternion@Quaternion(Y,-.24*fan)
             values=[probe*(1.-release),loose*(1.-release),ease(2211.,2223.,g)*(1.-.78*fan),

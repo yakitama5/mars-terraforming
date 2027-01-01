@@ -62,12 +62,12 @@ def pad(root,mat):
         y+=.00372*corner
         # 手前左の耳だけを拡げ、圧のかかる折り返しは二指の間に残す。
         freed=np.clip((-v-.313)/.687,.0,1.)**2*np.clip((.506-u)/.859,.0,1.)
-        x-=.0114*freed
-        y-=.00561*freed
+        x-=.0181*freed
+        y-=.0093*freed
         ripple=.5+.5*np.cos(7.11*u+2.13*np.sin(3.1*u+1.7*v)+v*4.151+phase)
         z=.00031+.001027*k+.000181*k*edge+.00493*corner
         z+=edge*(.000757+.00186*ripple+.000586*np.cos(6.*v-7.*u+phase))
-        z+=freed*(.0021+.00185*np.sin(10.1*u+phase))
+        z+=freed*(.00272+.00224*np.sin(10.1*u+phase))
         # 弱く巻いた前縁。端どうしを平行に揃えず一層ずつ浮かす。
         wing=np.maximum(.0,(-v-.24)/.76)**1.71
         x+=.00271*wing*np.sin(4.6*u+1.9*phase)

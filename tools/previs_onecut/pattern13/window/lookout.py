@@ -53,8 +53,6 @@ def stage(sc,draft,picks,player=None):
     for lamp in sc.objects:
         if lamp.name.startswith(('Casement • hair','Moon • cheekbone')):
             lamp.visible_glossy=False
-        if lamp.name.startswith('Catchlight • high casement'):
-            lamp.data.energy=.036
     streak=s.light("Arch • ribbon","AREA",(.76,.85,1.),1.21,
                    (2.718,1.419,2.36),(2.515,.676,1.618),(.174,.393))
     streak.visible_diffuse=False
@@ -75,7 +73,7 @@ def stage(sc,draft,picks,player=None):
     for g in range(2008,2317):
         scope.pose(g)
         key(cam,g)
-        sc.render.motion_blur_shutter=shutter(g)
+        sc.render.motion_blur_shutter=shutter(g)*(1.-.73*smooth(2012.,2016.,g)*smooth(2029.,2021.,g))
         s.key(sc,g,"render.motion_blur_shutter")
         if action:cards[g]=action.pose(g)
 

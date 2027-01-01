@@ -15,15 +15,15 @@ def soaked(root,scale):
         p=s.node(m,'TexCoord').outputs['Object']
         drops=s.vec(m,'MULTIPLY',p,(scale*7.4,scale*5.9,scale*.93))
         streak=s.noise(m,drops,.719,4.4,.67,.492)
-        varnish=s.ramp(m,streak,[(.229,(.631,.709,.75)),(.425,(.851,.927,.931)),
-                                 (.55,(1.,)*3),(.794,(1.056,1.047,1.02))])
+        varnish=s.ramp(m,streak,[(.229,(.43,.485,.52)),(.425,(.768,.817,.856)),
+                                 (.548,(1.017,1.019,1.037)),(.663,(1.202,1.197,1.201))])
         def source(k):
             return bs.inputs[k].links[0].from_socket
         oak=s.vec(m,'MULTIPLY',source('Base Color'),cast)
         s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',oak,varnish))
-        slick=s.mathnode(m,'MULTIPLY_ADD',streak,-.264,.243)
+        slick=s.mathnode(m,'MULTIPLY_ADD',streak,-.487,.431)
         s.feed(m,bs,'Coat Weight',s.mathnode(m,'ADD',source('Coat Weight'),slick))
-        s.feed(m,bs,'Coat Roughness',s.mathnode(m,'MULTIPLY',source('Coat Roughness'),.873))
+        s.feed(m,bs,'Coat Roughness',s.mathnode(m,'MULTIPLY',source('Coat Roughness'),.764))
 
 
 def arch(parent,w,y,wood,bronze,dark):

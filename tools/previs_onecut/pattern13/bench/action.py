@@ -111,7 +111,9 @@ def knuckles(g):
     # 握りを下へ回して右の瞳を見通し、つまんだ二点を軸に掌を手前へ寄せる。
     checking=ease(1779.,1806.,g)-ease(1857.,1878.,g)
     q = Quaternion((0.,0.,1.),-.211*checking+.274*ease(1864.,1887.,g)-.38*ease(1959.,1977.,g))
-    lift = Quaternion((0.,1.,0.),1.562*checking-2.206*ease(1948.,1980.,g))
+    # 目の高さでは前腕に近い向きで受け、皿へ下ろす前に指先を瞳の脇へ返す。
+    lower=.274*(ease(1844.,1856.,g)-ease(1859.,1869.,g))
+    lift = Quaternion((0.,1.,0.),1.138*checking+lower-2.206*ease(1948.,1980.,g))
     # 指の圧を抜き、側面を擦らないように縁の接線方向へ掌を引き上げる。
     departure=Vector((.052,-.0014,.0))*ease(1987.,1999.,g)
     return lift@(pivot+departure-q@pivot), lift@q

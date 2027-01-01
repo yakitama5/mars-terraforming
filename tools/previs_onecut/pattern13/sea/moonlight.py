@@ -58,8 +58,8 @@ def bounce(root,watch):
     for group,name,power,pos,span,col in [
         (coat,"Lantern • skin",46.,(-7.94,-.694,4.871),(.46,.64),(1.,.441,.179)),
         (coat,"Lantern • rail bounce",5.53,(-6.59,.14,4.916),(.57,.78),(1.,.517,.276)),
-        (dial,"Lantern • brass",7.63,(-5.81,.413,5.09),(.294,.917),(1.,.577,.209)),
-        (dial,"Lantern • brass on turn",4.176,(-6.81,-.847,4.93),(.42,.393),(1.,.454,.12)),
+        (dial,"Lantern • brass",10.19,(-5.81,.413,5.09),(.294,.917),(1.,.577,.209)),
+        (dial,"Lantern • brass on turn",5.21,(-6.81,-.847,4.93),(.42,.393),(1.,.454,.12)),
         (wet,"Lantern • planks",64.,(-7.903,-.64,4.907),(.18,.34),(1.,.492,.184))]:
         at=(-5.977,-1.14,4.799) if group!=wet else (-6.04,-.411,3.49)
         lamp=s.light(name,"AREA",col,power,pos,at,span)

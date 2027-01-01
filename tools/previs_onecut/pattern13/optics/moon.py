@@ -46,10 +46,10 @@ def build(sc, draft, picks):
         cam.data.shift_x,cam.data.shift_y = pt["shift"]
         s.key(cam,g,'location','rotation_quaternion')
         s.key(cam.data,g,'lens','shift_x','shift_y')
-        a,b = radians(pt['sun']),radians(14.+8.*smooth(2303.,2328.,g)*smooth(2354.,2338.,g))
+        a,b = radians(pt['sun']),radians(14.+8.*smooth(2310.,2328.,g)*smooth(2354.,2338.,g))
         s.place(sun,(5000.*cos(a)*cos(b),5000.*cos(a)*sin(b),5000.*sin(a)),(0,0,0))
         sun.data.energy=pt["power"]
-        earth.data.energy=.227*smooth(2302.,2320.,g)*smooth(2358.,2340.,g)
+        earth.data.energy=.245*smooth(2302.,2320.,g)*smooth(2358.,2340.,g)
         fill=smooth(2306.,2319.,g)*smooth(2359.,2343.,g)
         glow.default_value=.0046+.0192*smooth(2337.,2365.,g)-.00067*fill
         opal.default_value=.18+.82*smooth(2349.,2364.,g)
@@ -85,15 +85,19 @@ def ground_detail(m):
     field=s.ramp(m,s.mathnode(m,'MULTIPLY',length,.005),[(.32,(1.,)*3),(.58,(.71,)*3),(.95,(0.,)*3)])
     dust=s.noise(m,p,8.14,4.,.59,.377)
     blocks=s.noise(m,p,2.864,6.,.638,.419)
-    rocks=s.mathnode(m,"MULTIPLY_ADD",dust,.269,s.mathnode(m,"MULTIPLY",blocks,.731))
+    rocks=s.mathnode(m,"MULTIPLY_ADD",dust,.206,s.mathnode(m,"MULTIPLY",blocks,.794))
     tone=s.ramp(m,rocks,[(.285,(.493,)*3),(.426,(.759,)*3),(.527,(.993,)*3),
                            (.609,(1.151,)*3),(.712,(1.286,)*3)])
     refl=s.vec(m,'ADD',s.vec(m,'MULTIPLY',field,s.vec(m,'SUBTRACT',tone,(1.,)*3)),(1.,)*3)
     color=s.vec(m,"MULTIPLY",old,refl)
-    s.feed(m,bs,"Base Color",color)
     # 影の中を一律に持ち上げず、段丘の内側ほど地表の照り返しを弱める。
     ao=s.node(m,'AmbientOcclusion',samples=3,only_local=True)
     s.feed(m,ao,'Distance',4.98)
+    # 俯瞰でも環壁の根元の密度を残す。直射のある場所では照り返しの違いだけが残る。
+    # 引きは原板に戻すため、彫りを足した範囲以外の反射率はそのまま。
+    direct=s.mathnode(m,"MULTIPLY",field,s.mathnode(m,'SUBTRACT',ao.outputs['AO'],1.))
+    occlusion=s.mathnode(m,'MULTIPLY_ADD',direct,.612,1.)
+    s.feed(m,bs,"Base Color",s.vec(m,'MULTIPLY',color,occlusion))
     shade=s.mathnode(m,'MULTIPLY_ADD',ao.outputs['AO'],.622,.378)
     lift=s.mathnode(m,'MULTIPLY_ADD',field,s.mathnode(m,'SUBTRACT',shade,1.),1.)
     s.feed(m,bs,"Emission Color",s.vec(m,"MULTIPLY",color,lift))
@@ -101,8 +105,8 @@ def ground_detail(m):
     original=bs.inputs['Normal'].links[0].from_socket
     bump=s.node(m,'Bump')
     s.feed(m,bump,'Normal',original)
-    s.feed(m,bump,'Strength',s.mathnode(m,'MULTIPLY',field,.463))
-    s.feed(m,bump,'Distance',.0137)
+    s.feed(m,bump,'Strength',s.mathnode(m,'MULTIPLY',field,.369))
+    s.feed(m,bump,'Distance',.0128)
     s.feed(m,bump,'Height',rocks)
     s.feed(m,bs,'Normal',bump.outputs[0])
     return soft.inputs[0]

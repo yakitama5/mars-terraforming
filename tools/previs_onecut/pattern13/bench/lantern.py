@@ -63,13 +63,13 @@ def soot_glass():
                          (.431, (.001,)*3), (.78, (.139,)*3), (1., (.573,)*3)])
     smudge = s.mathnode(m, "MULTIPLY_ADD", gather, .64, s.mathnode(m, 'MULTIPLY', scale, .36))
     crystal = s.ramp(m, smudge, [(.26, (.0,)*3), (.57, (.002,)*3), (.658, (.094,)*3), (.742, (.78,)*3)])
-    dust = s.mathnode(m, 'MULTIPLY_ADD', crystal, .76, s.mathnode(m,'MULTIPLY', soot, gather))
-    color = s.ramp(m, dust, [(0., (.995,.991,.972)), (.12, (.93,.874,.776)),
+    dust = s.mathnode(m, 'MULTIPLY_ADD', crystal, .57, s.mathnode(m,'MULTIPLY', soot, gather))
+    color = s.ramp(m, dust, [(0., (.995,.991,.972)), (.12, (.941,.901,.843)),
                              (.286, (.616,.463,.323)), (.67, (.257,.134,.074))])
     s.feed(m, bs, "Base Color", color)
     s.feed(m, bs, "Transmission Weight", s.mathnode(m, 'MULTIPLY_ADD', dust, -.599, 1.))
     s.feed(m, bs, "IOR", 1.501)
-    s.feed(m, bs, "Roughness", s.mathnode(m, 'MULTIPLY_ADD', dust, .414, .0075))
+    s.feed(m, bs, "Roughness", s.mathnode(m, 'MULTIPLY_ADD', dust, .314, .0049))
     s.bump(m, bs, s.mathnode(m, 'MULTIPLY_ADD', fleck, crystal,
                              s.mathnode(m, "MULTIPLY_ADD", gather, .75, crystal)), .000021, .31)
     return m

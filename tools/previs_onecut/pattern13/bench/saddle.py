@@ -10,7 +10,18 @@ from bench.glass import RADIUS
 
 # 鏡筒の軸先の小さな仮組み用治具。金具の切れ目を手前に残して側面からガラス厚を見せる。
 EXTENSION=.032
-ARCS=((-103.,-62.),(-43.,-16.))
+ARCS=((-113.,-63.),(-48.,-4.))
+# 後ろで口金に嵌る割り筒。左手の中指と薬指の通り道を上部に切り欠く。
+BACK=(-137.,107.)
+BARREL=((-.001,.0343),(-.001,.03943),(.002,.03991),(.004,.04068),
+        (.0051,.04091),(.0061,.04104),(.007,.04073),(.014,.04064),
+        (.0154,.04054),(.01599,.04098),(.01666,.04122),(.0181,.04113),
+        (.0185,.04081),(.0197,.04094),(.0203,.04131),(.02097,.04138),
+        (.02153,.04053),(.02163,.03633),(.02098,.0344),(.0201,.03387),
+        (.01789,.03371),(.01712,.03311),(.005,.03304),(.003,.0343))
+LAND=(-116.,23.)
+SHOULDER=((.019,.03455),(.019,.04057),(.0221,.04074),(.0233,.04017),
+          (.0267,.04007),(.02708,.03896),(.02708,.03667),(.02629,.03488),(.02598,.03455))
 # 管口を基準にした出寸法と半径。単位m。後ろの溝、革の内張り、手前のかえし。
 BODY=((-.004,.03986),(-.004,.04133),(-.0028,.04166),(.0007,.04166),
       (.0012,.04132),(.018,.04121),(.02381,.04128),(.0241,.04163),
@@ -42,7 +53,7 @@ def install(room,mouth,axis):
         n=len(surface)
         if sum(r*zz-z*rr for (z,r),(zz,rr) in zip(surface,surface[1:]+surface[:1]))>0.:
             surface=tuple(reversed(surface))
-        steps=32
+        steps=max(32,int((end-start)*.776))
         vertices=[]
         faces=[tuple(reversed(range(n)))]
         for k in range(steps+1):
@@ -61,6 +72,9 @@ def install(room,mouth,axis):
         bevel.limit_method='ANGLE'
         bevel.angle_limit=.389
         ob.modifiers.new("Forged bevel",'WEIGHTED_NORMAL')
+    copper=c.aging("Seat • turned brass",1.136,.267)
+    sector("Objective • split collar",BARREL,*BACK,copper)
+    sector("Objective • rear shoulder",SHOULDER,*LAND,brass)
     for a,b in ARCS:
         sector("Objective • shoe",BODY,a,b,brass)
         sector("Objective • lining",LINER,a+.28,b-.28,liner)
@@ -77,12 +91,14 @@ def gaps(vertices,mouth,axis):
     x,y,z=p.T
     radius=np.hypot(x,y)
     distances=[]
-    for start,end in ARCS:
+    sectors=[(arc,[(0.,.0264,.03951),(.0264,.02817,.03694),
+                   (.02817,.03585,RADIUS),(.03585,.03726,.03694)]) for arc in ARCS]
+    sectors.extend([(BACK,[(-.001,.02163,.03304)]),(LAND,[(.019,.02708,.03455)])])
+    for (start,end),profile in sectors:
         a,b=radians(start),radians(end)
         sides=np.maximum(x*sin(a)-y*cos(a),y*cos(b)-x*sin(b))
         # 面取りより外の直方断面で判定。最大0.2 mmほど保守的になる。
-        for lo,hi,inside in [(0.,.0264,.03951),(.0264,.02817,.03694),
-                              (.02817,.03585,RADIUS),(.03585,.03726,.03694)]:
+        for lo,hi,inside in profile:
             delta=np.maximum.reduce([sides,lo-z,z-hi,inside-radius,radius-.04176])
             distances.append(float(delta.min()))
     return round(1000.*min(distances),4)

@@ -27,8 +27,8 @@ def erode(obj):
     excess=tz-R-1.16
     soft=.5*(excess+np.hypot(.616,excess))
     points[crown,2]-=.673*soft*fade(27.,8.,np.hypot(tx,ty*1.14))
-    idx=np.flatnonzero((points[:,0]>33.) & (points[:,0]<175.) &
-                       (points[:,1]>-103.) & (points[:,1]<44.))
+    idx=np.flatnonzero((points[:,0]>33.) & (points[:,0]<197.) &
+                       (points[:,1]>-132.) & (points[:,1]<44.))
     x,y,z=points[idx].T
     rock=z-np.sqrt(R*R-x*x-y*y)
     background=rock.copy()
@@ -86,8 +86,8 @@ def erode(obj):
         below=t+dip+slump
         mid=t-.66*dip+slump*.83
         upper=t-.007*broken+.0084*sheet+.28*slump
-        pit=-.054*(1.-fade(.46,.994,t))-.035*(1.-fade(.585,.684,below))
-        pit-=.044*(1.-fade(.743,.814,mid))+.033*(1.-fade(.886,.951,upper))
+        pit=-.043*(1.-fade(.46,.994,t))-.039*(1.-fade(.578,.638,below))
+        pit-=.048*(1.-fade(.719,.762,mid))+.036*(1.-fade(.872,.923,upper))
         # 主孔は片側が崩落。古い孔の内側は砕屑物に埋まり、隅にだけ露岩を残す。
         fault=np.sin(3.*bearing+.658*sheet)+.56*np.sin(8.*bearing+.349*shear)
         slide=fade(-.218,1.19,fault+.43*split)
@@ -95,7 +95,7 @@ def erode(obj):
         groove=.047*slide+.021*talus
         small=t+groove+.026*split-.0093*sheet
         if n==0:
-            rel=.18+.682*slide+.071*talus
+            rel=.114+.583*slide+.064*talus
             loose=-.114*fade(1.,.521,small)-.05*fade(.91,.805,mid+groove)
         elif n==1:
             rel=.667+.309*slide
@@ -105,6 +105,7 @@ def erode(obj):
             rel=.97 if n in (2,3,5) else .64+.337*slide
             loose=-.169*np.maximum(0.,1.-np.square(t+.011*split))**1.43
             if n==4:
+                rel=.271+.431*slide
                 loose=.66*loose-.059*fade(.869,.591,small)
         pit+=rel*(loose-pit)
         # 極座標の崩落量を中心まで持ち込むと、同じ頂点に方位ごとの高さが集まる。
@@ -123,12 +124,12 @@ def erode(obj):
                     -.0137*np.exp(-np.square((d-.973)/.114)))
         trough=np.sin(bearing*53.+.683*broken+1.2*sheet+.16*shingle)
         striae=.46*flutes+.276*trough+.21*np.sin(113.*bearing+1.6*broken+.74*shear)
-        pit+=.00249*striae*wall+.0136*wall*(talus-.5)
+        pit+=.00172*striae*wall+.0136*wall*(talus-.5)
         # 古い岩棚は一部を残して崩す。残った段と新しい切断面の間に不連続な影を作る。
         thrown=fade(.16,.784,broken-.33*sheet+.136*wings)
         bench=.792+.042*shear+.018*sheet+.029*scarp-.016*thrown
         face=fade(bench-.027,bench+.013,t)*fade(bench+.101,bench+.021,t)
-        pit+=.0146*face*fade(.057,.561,scarp+.54*thrown)*wall
+        pit+=.0238*face*fade(-.018,.453,scarp+.58*thrown)*wall
         pit-=.00534*fade(.281,.712,shingle+.21*gravel)*wall*thrown
         pit+=.00576*fade(.723,.836,small)*wall*(.336+.84*slide)
         pit-=.0174*slide*np.exp(-np.square((t-1.02)/.18))
@@ -199,11 +200,15 @@ def erode(obj):
     pocks(1.32,.127+.143*scars,.533)
     pocks(.684,.18+.218*scars+.096*rays,.497)
     pocks(.513,.148+.111*scars,.429)
+    # 地平線へ向いたときの足元と東側の丘。平原に重なる小孔も立体で刻む。
+    apron=fade(-76.,-94.,y)+fade(127.,159.,x)
+    pocks(6.97,np.minimum(.61,.052+.512*apron),.804)
+    pocks(2.04,np.minimum(.48,.07+.387*apron),.811)
     # 成層した斜面・外縁の砕けた岩塊。各セルで回転と縦横比を変えた角礫を置き、
     # 照明の向きに応じた短い接地影を本当の起伏で作る。格子より小さい粒は法線で表す。
     def blocks(size,seed,scale):
         apron=fade(.122,.53,broken+.14*shingle)
-        use=np.flatnonzero((slopes+.672*scars+.251*rays+.32*apron)>.143)
+        use=np.flatnonzero((slopes+.672*scars+.251*rays+.32*apron+.237*fade(-78.,-93.,y))>.143)
         if not len(use):
             return
         u=(.876*x[use]+.482*y[use]+.043*broken[use])/size+seed
@@ -220,11 +225,11 @@ def erode(obj):
         chip=fade(1.12,.62,rho+.176*gravel[use])*fade(1.33,.47,dx*.7+dy*.71)
         slab=.52+np.minimum(.4,.266*dx-.169*dy+.131*gravel[use])
         mass=fade(.143,.51,w-c+.181)*(.29+.711*f)*scale*size
-        weight=.037+.087*slopes[use]+.043*scars[use]+.019*apron[use]
+        weight=.037+.087*slopes[use]+.043*scars[use]+.019*apron[use]+.027*fade(-76.,-99.,y[use])
         rock[use]+=chip*slab*weight*mass*(.65+.593*m)
     blocks(.944,5087,.976)
     blocks(.488,2767,.818)
-    extent=fade(34.,61.,x)*fade(174.,152.,x)*fade(-102.,-78.,y)*fade(43.,14.,y)
+    extent=fade(34.,61.,x)*fade(196.,173.,x)*fade(-131.,-104.,y)*fade(43.,14.,y)
     points[idx,2]+=extent*(rock-background)
     retreat(obj,points[:,2]-before)
 

@@ -188,7 +188,11 @@ def develop(g,rgba,info):
         lifted = (1.-.71*fade(28.,151.,grey))*fade(0.,24.,grey)
         result += smooth(1311.,1295.,g)*lifted*mat([6.17,5.34,4.83])
     if np.min(mask)<1.:
-        result = mix(sky(g,info,w),result,mask)
+        # 遮蔽物の細い縁。白飛びした星芯を面積比以上に通さない。
+        behind = sky(g,info,w)
+        limit = smooth(1362.,1376.,g)*smooth(1418.,1403.,g)
+        behind -= limit*np.maximum(0.,behind-255.)
+        result = mix(behind,result,mask)
     return result
 
 

@@ -57,7 +57,7 @@ def _fire_material(oil, bridge):
     for key, value in [('Scale', 1.628), ('Detail', 2.13), ('Roughness', .519), ('Distortion', .543)]:
         s.feed(m, eddy, key, value)
     field = s.vec(m, 'SUBTRACT', eddy.outputs[1], (.5, .5, .5))
-    rise = scalar('MULTIPLY_ADD', h, fuel(.149,.43), fuel(.021,.156))
+    rise = scalar('MULTIPLY_ADD', h, fuel(.149,.389), fuel(.021,.094))
     warp = s.vec(m, 'ADD', p, s.vec(m, 'MULTIPLY', field, rise))
     xy = s.vec(m, 'MULTIPLY', warp, (1., 1., 0.))
     radius = s.channel(m, 'VectorMath', xy, operation='LENGTH', port=1)
@@ -66,7 +66,7 @@ def _fire_material(oil, bridge):
                         (.711,.117),(.85,.062),(.94,.021),(.98,.004),(1.,.0)])
     profile.node.color_ramp.interpolation='B_SPLINE'
     # 油芯の直上は編み目から立ち、炎の肩でだけ広がる。
-    swell=color(h,[(0.,.59),(.094,.673),(.171,.902),(.315,1.228),
+    swell=color(h,[(0.,.498),(.094,.551),(.171,.773),(.315,1.198),
                    (.47,1.216),(.68,1.192),(1.,1.129)])
     swell.node.color_ramp.interpolation='B_SPLINE'
     profile=scalar('MULTIPLY',profile,scalar('MULTIPLY_ADD',oil_mix,scalar('SUBTRACT',swell,1.),1.))
@@ -77,17 +77,21 @@ def _fire_material(oil, bridge):
         tongue = s.vec(m, "ADD", flow.outputs[0], s.vec(m,"MULTIPLY",field,(1.21,.48,.247)))
         wave = s.noise(m, s.vec(m, 'MULTIPLY', tongue, (1.886,.168,.875)),
                        1.73, 1.9, .491, .174)
-        streaks = color(wave, [(.20,.008), (.411,.022), (.486,.207), (.562,1.),
+        streaks = color(wave, [(.20,.112), (.411,.14), (.486,.223), (.562,1.),
                                 (.644,.824), (.765,.16), (1.,.061)])
+        striations = s.noise(m, s.vec(m,'MULTIPLY',tongue,(4.52,1.229,.757)),
+                              2.55,2.6,.511,.245)
+        streaks = scalar('MULTIPLY',streaks,color(striations,[
+            (.17,.44),(.407,.642),(.54,1.198),(.721,1.418)]))
         streaks = scalar('MULTIPLY_ADD',oil_mix,scalar('SUBTRACT',streaks,1.),1.)
         weight = scalar('MULTIPLY', weight, streaks)
     core = scalar('MULTIPLY_ADD', h, 3.22, scalar('MULTIPLY', r, .682))
     weight = scalar('MULTIPLY', weight, color(core, [(0., .021), (.55, .04), (.74, .32), (1., 1.)]))
     weight = scalar('MULTIPLY', weight, color(h, [(0., 0.), (.1,.47), (.24, 1.), (.59, .98), (.91, .59), (1, 0.)]))
     temp = scalar('MULTIPLY_ADD', eddy.outputs[0], .762, scalar('MULTIPLY_ADD', r, -.735, .467))
-    gold = color(temp, [(.0, (1.,.067,.0008)), (.338, (1.,.226,.0034)),
-                        (.581,(1.,.565,.023)), (.788,(1.,.823,.099)), (1.,(1.,.923,.284))])
-    root = color(h, [(0., (.036, .064, .443)), (.105, (.092, .167, .503)), (.202, (.913, .343, .029))])
+    gold = color(temp, [(.0, (1.,.067,.0008)), (.338, (1.,.256,.0034)),
+                        (.581,(1.,.471,.021)), (.788,(1.,.734,.078)), (1.,(1.,.923,.284))])
+    root = color(h, [(0., (.026, .069, .289)), (.105, (.053, .146, .326)), (.202, (.913, .343, .029))])
     foot=scalar('MULTIPLY_ADD',scalar('SUBTRACT',eddy.outputs[0],.5),.133,
                 scalar('MULTIPLY_ADD',r,-.046,h))
     mix = clamped(scalar('MULTIPLY_ADD', foot, 9.84, -.662))

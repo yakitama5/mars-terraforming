@@ -242,7 +242,9 @@ def movement(g):
     focus=max(.025,blend(.004-z,min(.187,max(.023,(EXIT-z)*.692)),ease(2261.,2285.,g)))
     depth=smooth(2285.,2297.,g)
     focus=blend(focus,max(.023,min(.181,(EXIT-.045-z)*.714)),depth)
+    # 接眼枠から対物へ。絞りを早めに一段以上閉じて最初の遮光輪を拾う。
     stop=blend(8.5,521.,ease(2258.,2290.,g))+depth*705.
+    stop+=32.*ease(2248.,2257.,g)*(1.-ease(2259.,2276.,g))
     return eye,q,f,focus,stop
 
 

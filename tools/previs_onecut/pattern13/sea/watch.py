@@ -52,6 +52,9 @@ def attitude(g,ship_q):
     nod = .109*(smooth(1522.,1533.,g)-smooth(1534.,1543.,g))
     head = (Quaternion(Z,-.117-.125*scan-.016*read-.183*second)
             @Quaternion(X,.018-lean-.157*scan+.628*read+nod))
+    # 盤の裏を読むときは首も手元に振る。眼だけが瞼の端に寄って白目にならないようにする。
+    study=smooth(1524.,1541.,g)*smooth(1566.,1553.,g)
+    head=head@Quaternion(Z,.123*study)@Quaternion(X,.173*study)
     # 先に視線が動く。右足を軸にする前に左足へ、左足の踏み替え時に右足へ乗る。
     weight = (.082*math.sin(math.pi*first)-.103*math.sin(math.pi*second)
               +.054*math.sin(math.pi*finish))
@@ -82,16 +85,17 @@ def attitude(g,ship_q):
     facing = Quaternion(Z,math.atan2(star.x,-star.y))@Quaternion(X,-math.asin(star.z))
     head = head.slerp(skull.inverted()@facing,ease(1450.,1476.,g)-ease(1499.,1515.,g))
     # 読み終わりに眼が先に灯を捉える。頭は肩が回った分だけ正面側に残す。
-    turn = math.atan2(beam.x,-beam.y)-.31-.05*smooth(1560.,1566.,g)
+    turn = math.atan2(beam.x,-beam.y)-.367-.039*smooth(1559.,1567.,g)
     chin = Quaternion(Z,turn)@Quaternion(X,-math.asin(beam.z)-.034)
     head = head.slerp(skull.inverted()@chin,smooth(1555.6,1565.,g))
     pose = dict(shift=shift,pelvis=hip,chest=body,head=head,feet=foot,
                 breathe=breathe,
-                blink=sum(math.exp(-((g-f)*.64)**2) for f in (1403.,1442.,1506.,1553.,1619.)))
+                blink=sum(math.exp(-((g-f)*.64)**2) for f in (1403.,1442.,1506.,1537.,1619.)))
     full = pose['blink']
     wink = smooth(1468.,1478.,g)-smooth(1495.,1502.,g)
     pose['blink'] = {'L':max(full,.045*wink),'R':max(full,.854*wink)}
-    pose['wonder'] = .292*scan+.233*read+.76*ease(1551.,1559.,g)
+    pose['wonder'] = .57*scan+.433*read+.664*ease(1553.,1561.,g)
+    pose['wonder']=min(1.,pose['wonder'])
     return pose,up,inv@STAR,measure,scan,read
 
 
@@ -128,6 +132,9 @@ def bearing(g,actor,pose,up,toward,measure,scan,read):
     behind = Matrix((side,normal.cross(side),normal)).transposed().to_quaternion()
     behind = behind@Quaternion(Z,1.249+.047*math.sin(.09*phase)+.084*smooth(1528.,1544.,g)-.18*smooth(1554.,1567.,g))
     q = stow.slerp(aligned,comp).slerp(behind,reading)
+    # 目盛りを読んだら、手の中で盤を引き起こして胸に戻す。
+    return_angle=.244*(smooth(1547.,1564.,g)-smooth(1572.,1593.,g))
+    q=Quaternion(Z,return_angle)@q
     sternum = pose['shift'] + Z*.919 + pose['pelvis']@Vector((.0,.0,.341))
     # 回頭時に両肘を上げたままにし、旋回を終える間に胸元へ降ろす。
     raised = smooth(1497.,1513.,g)-smooth(1519.,1534.,g)
@@ -140,6 +147,8 @@ def bearing(g,actor,pose,up,toward,measure,scan,read):
     p += (INITIAL.inverted()@Vector((-.014,.073,.011)))*side
     # 指針が手前へ来るのに合わせて盤を少し上げ、両眼が同じ刻みに届く位置で止める。
     p += (INITIAL.inverted()@Vector((-.016,.0,.042)))*smooth(1520.,1534.,g)
+    lower=smooth(1547.,1563.,g)-smooth(1572.,1590.,g)
+    p += (INITIAL.inverted()@Vector((.016,-.035,.01)))*lower
     q = q@Quaternion(Y,(1.-measure)*.069*math.sin(.123*phase))
     # 握りの軸に対して左の手首が折れ過ぎないよう、両手で傾けながら降ろす。
     carrying = 1.-smooth(1399.,1437.,g)
@@ -153,7 +162,10 @@ def bearing(g,actor,pose,up,toward,measure,scan,read):
     handward=eye+(p+q@reading_point-eye).normalized()*4.7
     gaze=toward_star.lerp(handward,.46*(1.-smooth(1441.,1448.,g)))
     gaze=gaze.lerp(p+q@reading_point,smooth(1498.,1509.,g))
-    gaze = gaze.lerp(lamp,smooth(1554.,1560.,g))
+    # 距離の違う目盛りと炎の間で、視線の角度と輻輳を別々に動かす。
+    lift=smooth(1554.,1560.,g)
+    x,y=gaze-eye,lamp-eye
+    gaze=eye+x.normalized().lerp(y.normalized(),lift).normalized()/((1.-lift)/x.length+lift/y.length)
     return p,q,rule,gaze
 
 
@@ -185,7 +197,7 @@ class Watch:
         grip.root.rotation_quaternion = q
         grip.rule.rotation_euler.z = rule
         # 同じ吊り環へ人差し指を通したまま手の甲を横へ開き、裏の目盛りを覗く。
-        grip.upper.rotation_euler.z = -1.279*ease(1503.,1530.,g)
+        grip.upper.rotation_euler.z = -.994*ease(1503.,1530.,g)
         # 親指と中指の腹を周縁に沿わせ、戻りで人差し指を裏指針の先へ送る。
         trace = -.058*smooth(1511.,1527.,g)+.101*smooth(1527.,1537.,g)
         trace -= .119*smooth(1537.,1546.,g)-.044*smooth(1557.,1567.,g)
@@ -195,7 +207,7 @@ class Watch:
         s.key(grip.root,g,'location','rotation_quaternion')
         def arm(side):
             sign = -1. if side=='R' else 1.
-            pole = pose['shift'] + Z*.94 + pose['pelvis']@pose['chest']@Vector((.61*sign,-.17,.031))
+            pole = pose['shift'] + Z*(.94-(.13*read if side=='R' else .0)) + pose['pelvis']@pose['chest']@Vector((.61*sign,-.17,.031))
             wrist = grip.wrist(side)
             hand = grip.upper if side=='R' else grip.lower
             wrist = hand.location + hand.rotation_euler.to_quaternion()@(wrist-hand.location)

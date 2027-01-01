@@ -5,6 +5,22 @@ from sea.sky import points,lunar_surface,clouds
 from develop import pixels,mat,mix,blur,fade
 from register import project
 from optics.path import ROLL
+from clock9 import smooth
+
+
+def objective_glow(g,camera,width):
+    """対物の奥に入射する月光。筒に遮られた範囲は受け側で透過率を掛ける。"""
+    if not 2250<g<2283:
+        return 0.
+    weight=smooth(2250.,2258.,g)*smooth(2283.,2276.,g)
+    u,v,d=camera['objective']
+    r=max(1.,abs(camera['objective_edge'][0][1]-v))
+    x,y=pixels(width)
+    radial=((x-u)**2+(y-v)**2)/(r*r)
+    # ピントが接眼レンズから離れていくとき、月像の錯乱円が小さくなり細部が立つ。
+    coc=.55-.194*smooth(2257.,2279.,g)
+    luminosity=.763*np.exp(-radial/coc**2)+.237*np.exp(-radial/.682)
+    return (weight*luminosity)[...,None]*mat([83.,72.,58.])
 
 
 def frame(g,rgba,camera):
@@ -61,5 +77,5 @@ def frame(g,rgba,camera):
         u,v,d=camera['objective']
         r=abs(camera['objective_edge'][0][1]-v)
         rho=np.hypot(x-u,y-v)/max(1.,r)
-        bg=mix(bg,mat([.0,.0,.0]),(fade(1.16,.89,rho)*fade(2247.,2258.,g))[...,None])
+        bg=mix(bg,objective_glow(g,camera,w),(fade(1.16,.89,rho)*fade(2247.,2258.,g))[...,None])
     return mix(bg,rgba[:,:,:3],rgba[:,:,3:]/255.)

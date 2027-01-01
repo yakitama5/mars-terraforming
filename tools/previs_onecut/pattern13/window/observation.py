@@ -27,7 +27,7 @@ def effort(g):
     align=near*(1.-recoil)
     lift=ease(2057.,2095.,g)
     breath=sin(.0583*(g-2113.))*(1.-align)
-    focus=.757*smooth(2146.,2171.,g)-.186*smooth(2191.,2207.,g)+.429*smooth(2208.,2219.,g)
+    focus=.757*smooth(2146.,2171.,g)-.302*smooth(2191.,2207.,g)+.545*smooth(2208.,2220.,g)
     return near,recoil,align,lift,breath,focus
 
 
@@ -36,8 +36,8 @@ def performance(g,optic):
     az,el=angles(g)
     axis=optic.to_3x3()@Z
     # 手と天体を交互に見て、鏡筒の延長線上へ入る。離れる時は金具へ視線を戻す。
-    aim_late=ease(2107.,2125.,g)
-    look=optic@Vector((-.018,.002,.023))
+    aim_late=ease(2109.,2124.,g)
+    look=optic@Vector((-.008,.001,.007))
     sky=optic.translation+lookout.DIRECTION*74.
     lower=.033*(1.-lift)+.019*near
     first=SHIFT+Vector((1.628,-.041,1.552-lower+.0038*breath))
@@ -51,7 +51,7 @@ def performance(g,optic):
         x,y=a-eye,b-eye
         v=x.normalized().lerp(y.normalized(),t).normalized()
         return eye+v/((1.-t)/x.length+t/y.length)
-    gaze=look_at(look,sky,ease(2041.,2055.,g)*(1.-ease(2077.,2091.,g)))
+    gaze=look_at(look,sky,ease(2041.,2055.,g)*(1.-ease(2070.,2086.,g)))
     gaze=look_at(gaze,optic.translation+axis*8.,aim_late)
     # 息をのんで少し離れ、指先より先へ視線を残してから接眼の縁を見直す。
     gaze=look_at(gaze,optic.translation+axis*.68,ease(2212.,2226.,g))
@@ -63,10 +63,10 @@ def performance(g,optic):
     chest=Q(Z,-turn)@Q(X,dip)@Q(Y,.015+.042*align)
     rise=ease(2045.,2062.,g)
     up=radians(-10.9+30.06*rise-15.38*near+2.33*focus+3.94*ease(2211.,2231.,g)-1.72*ease(2232.,2244.,g))
-    inspect=1.314-.862*ease(2037.,2058.,g)+.88*ease(2077.,2096.,g)
+    inspect=1.314-.862*ease(2037.,2058.,g)+.817*ease(2069.,2094.,g)
     inspect*=1.-ease(2101.,2133.,g)
-    up-=radians(16.46*ease(2078.,2096.,g)*(1.-ease(2104.,2122.,g)))
-    neck=Q(Z,AZIMUTH-az-inspect-.391*away-.034*align)@Q(X,-up)@Q(Y,.119*align)
+    up-=radians(16.46*ease(2070.,2094.,g)*(1.-ease(2104.,2122.,g)))
+    neck=Q(Z,AZIMUTH-az-inspect-.514*away-.034*align)@Q(X,-up)@Q(Y,.119*align)
     # 接眼へ向けた角膜中心を合わせる。素体の正面視の目印と眼球の回転中心は別。
     eye-=.0133*(TURN@neck@Y+axis)*align
     head=chest.inverted()@neck
@@ -146,10 +146,16 @@ class Observation:
             gaze=self.inv@gaze,blink=blink,wonder=wonder)
         self.cuffs.pose(g)
         self.glints.key(g,blink,wonder)
-        self.elder.play(g,(.258+.742*ease(2074.,2131.,g))*(1.-wonder),wonder)
-        for key in self.inhale:
-            key.value=smooth(2160.,2184.,g)*smooth(2246.,2202.,g)+.354*smooth(2047.,2064.,g)*smooth(2100.,2071.,g)
+        # 瞼の動きに眉が三コマ遅れ、手の力が抜けるころ息を吸う。
+        brow=wonder-.193*smooth(2208.,2216.,g)*smooth(2225.,2217.,g)
+        self.elder.play(g,(.258+.742*ease(2074.,2131.,g))*(1.-brow),brow)
+        for key,grin in self.inhale:
+            key.value=.221*smooth(2143.,2166.,g)*smooth(2208.,2184.,g)
+            key.value+=.193*smooth(2047.,2064.,g)*smooth(2100.,2071.,g)
+            key.value+=smooth(2214.,2228.,g)*smooth(2256.,2235.,g)
             s.key(key,g,'value')
+            grin.value=.928*smooth(2213.,2226.,g)*smooth(2262.,2238.,g)
+            s.key(grin,g,'value')
         markers={k:list(self.transform@a.landmark(k))
                  for k in ['eye.R','eye.L','elbow.R','elbow.L','wrist.R','wrist.L','head','chest']}
         vec=optic.inverted()@Vector(markers['eye.R'])

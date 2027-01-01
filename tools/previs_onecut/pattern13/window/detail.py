@@ -56,9 +56,10 @@ def crease_robe(actor):
         edge=smooth_vec(.077,.006,z)
         band=.685*np.sin(5.*a+phase+12.*z)+.413*np.cos(9.*a-phase-5.*z)
         slope=1.51*np.cos(2.*a+phase)+.38*np.sin(4.*a-11.*z)
-        pressure=.0036*np.cos(87.*z+slope+1.14*band)*(.76+.416*np.cos(3.*a-.873))
+        pressure=.00273*np.cos(69.*z+slope+1.45*band)*(.714+.474*np.cos(3.*a-.873))
         pull=(pressure+.00344*band+.0012*np.sin(11.*a+8.*z)-.0076*edge)*t
-        pull-=.0093*t*smooth_vec(.032,.092,z)*smooth_vec(.057,.084,r)
+        pull-=.0113*t*smooth_vec(.032,.092,z)*smooth_vec(.057,.084,r)
+        pull-=.0048*t*np.cos(3.*a+9.*z+phase)**8*smooth_vec(.009,.076,z)
         shift=.00439*edge*t*(np.sin(3.*a+phase)+.437*np.sin(5.*a))
         pos+=(pull/np.maximum(r,.001))[:,None]*(d-z[:,None]*np.asarray(shaft,'f'))
         pos+=shift[:,None]*np.asarray(shaft,'f')
@@ -127,13 +128,26 @@ class Glints:
                 q=s.vec(m,'MULTIPLY',q,(1./w,0.,1./h))
                 rr=s.channel(m,'VectorMath',q,q,operation='DOT_PRODUCT',port=1)
                 return s.mathnode(m,'EXPONENT',s.mathnode(m,'MULTIPLY',rr,-1.))
-            # 瞳孔から外側へずらした縦長の窓と、角膜周縁の柔らかなにじみ。
-            a=point(-.00296,.00056,.00109,.00127)
-            b=point(-.00309,.00069,.00226,.00201)
-            arc=s.mathnode(m,'MULTIPLY_ADD',a,2.342,s.mathnode(m,'MULTIPLY',b,.243))
+            # 真横から見た虹彩の楕円は残し、瞼の影と角膜の反射で黒い瞳孔を分ける。
+            xy=s.vec(m,'MULTIPLY',p,(111.,0.,111.))
+            r=s.channel(m,'VectorMath',xy,operation='LENGTH',port=1)
+            radial=s.ramp(m,r,[(0.,(.108,)*3),(.29,(.16,)*3),(.391,(.83,)*3),
+                               (.508,(1.106,.909,.722)),(.637,(.642,.547,.443)),
+                               (.7,(1.,.92,.91)),(.974,(.753,.526,.485))])
+            edge=s.mathnode(m,'MULTIPLY_ADD',margin,.736,.432)
+            grain=s.noise(m,p,1393.,2.18,.57,.152)
+            tint=s.mathnode(m,'MULTIPLY',edge,s.mathnode(m,'MULTIPLY_ADD',grain,1.051,.485))
+            base=s.vec(m,'MULTIPLY',s.vec(m,'MULTIPLY',pigment,radial),tint)
+            s.feed(m,bs,'Base Color',base)
+            s.feed(m,bs,'Specular IOR Level',.154)
+            s.feed(m,bs,'Coat Weight',.137)
+            # 小さな月像は右上に残す。白目の中央や瞳孔全体を明るくしない。
+            a=point(-.00348,.00242,.000783,.000364)
+            b=point(-.00354,.00244,.00176,.000962)
+            arc=s.mathnode(m,'MULTIPLY_ADD',a,3.733,s.mathnode(m,'MULTIPLY',b,.286))
             value=s.mathnode(m,'MULTIPLY',arc,margin)
-            reflected=s.vec(m,'MULTIPLY',(.601,.81,1.),value)
-            rgb=s.vec(m,'ADD',reflected,s.vec(m,'MULTIPLY',pigment,(.497,)*3))
+            reflected=s.vec(m,'MULTIPLY',(.727,.893,1.),value)
+            rgb=s.vec(m,'ADD',reflected,s.vec(m,'MULTIPLY',base,(.298,)*3))
             s.feed(m,bs,'Emission Color',rgb)
             energy=bs.inputs['Emission Strength']
             self.lines.append((eye.side,energy))

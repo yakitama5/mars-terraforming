@@ -108,9 +108,8 @@ def instrument(root):
         if obj.name.startswith(("Leather loop","Suspension ring")):
             bpy.data.objects.remove(obj,do_unlink=True)
     alloy = bpy.data.materials.get("Burnished brass")
-    # 星を覗く側の照準板には黒染めを施す。板を支える桟まで同じ暗色にし、
-    # 盤の裏へ回ったときも板の端にだけ船尾灯の光を拾わないようにする。
-    oxide,bs,point=s.pigment("Pinnule • blackened bronze",(.066,.047,.026),.411,.558)
+    # 覗く面の黒染めは残す。縁は研ぎ出し、右へ回り込んだ時に長孔の形が分かるようにする。
+    oxide,bs,point=s.pigment("Pinnule • blackened bronze",(.159,.094,.039),.535,.469)
     s.bump(oxide,bs,s.noise(oxide,point,1471.,2.3,.59,.26),.000028,.227)
     for item in alidade.children:
         if item.name.startswith(("Pinnule • open sight","Vane foot")):
@@ -124,6 +123,14 @@ def instrument(root):
             lip=edge+Vector((math.copysign(brass.THICKNESS*.5,x),0.,0.))-wide*(side*.00136)
             c.rod("Pinnule • burnish",lip+brass.SLOT_RISE*.0112,lip+brass.SLOT_RISE*.0353,
                   .000417,alloy,alidade,sides=10)
+            for face in (-1.,1.):
+                fillet=edge+Vector((face*brass.THICKNESS*.511,0.,0.))+wide*(side*.00108)
+                c.rod("Pinnule • bright selvage",fillet+brass.SLOT_RISE*.005,
+                      fillet+brass.SLOT_RISE*.034,.000769,alloy,alidade,sides=12)
+                top=brass.SLOT_ORIGIN+Vector((x+face*brass.THICKNESS*.513,.0,.0))+brass.SLOT_RISE*.034
+                arc=[top+(.00741*(wide*(side*math.cos(a))+brass.SLOT_RISE*math.sin(a)))
+                     for a in np.linspace(.0,.5*math.pi,19)]
+                c.thread("Pinnule • rounded lip",arc,.000827,alloy,alidade,2)
             heel = Vector((x-math.copysign(.0092,x),side*.00628,.01502))
             apex = edge+brass.SLOT_RISE*.032
             c.rod("Pinnule • brace",heel,apex,.00171,oxide,alidade,.00106,12)

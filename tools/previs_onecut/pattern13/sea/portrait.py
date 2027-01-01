@@ -100,7 +100,7 @@ def light_in_eyes(actor):
                 upper=edge if kind==1 else .0
                 lower=edge if kind==2 else .0
                 advance=.00065*edge
-            coords[:,2]+=arch*(.00237*upper-.000578*lower)
+            coords[:,2]+=arch*(.00373*upper-.000811*lower)
             coords[:,1]-=arch*advance
             wide.data.foreach_set('co',coords.ravel())
 
@@ -122,19 +122,20 @@ def reflected_light(actor):
                 q=s.vec(mat,'MULTIPLY',s.vec(mat,'SUBTRACT',pos,(x,0.,z)),(1./w,0.,1./h))
                 rr=s.channel(mat,'VectorMath',q,q,operation='DOT_PRODUCT',port=1)
                 return s.mathnode(mat,'EXPONENT',s.mathnode(mat,'MULTIPLY',rr,-1.))
-            a=point(.00094,.00107,.00073,.00084)
-            b=point(.00126,.000822,.00123,.00139)
-            glint=s.mathnode(mat,'MULTIPLY_ADD',a,2.15,s.mathnode(mat,'MULTIPLY',b,.234))
+            reflected=.00174 if eye.side=='L' else -.00147
+            a=point(reflected,.000464,.001150,.00122)
+            b=point(reflected,.000601,.00157,.00166)
+            glint=s.mathnode(mat,'MULTIPLY_ADD',a,3.16,s.mathnode(mat,'MULTIPLY',b,.234))
             tint=s.node(mat,'RGB')
             rgb=s.vec(mat,'MULTIPLY',tint.outputs[0],s.mathnode(mat,'MULTIPLY',glint,margin))
-            glow=s.vec(mat,'ADD',rgb,s.vec(mat,'MULTIPLY',pigment,(.298,)*3))
+            glow=s.vec(mat,'ADD',rgb,s.vec(mat,'MULTIPLY',pigment,(.354,)*3))
             s.feed(mat,bs,'Emission Color',glow)
             lamps.append((eye.side,bs.inputs['Emission Strength'],tint.outputs[0]))
     def key(g,blink):
         t=smooth(1552.,1562.,g)
         for side,energy,tint in lamps:
             tint.default_value=(.62+.38*t,.851-.23*t,1.-.694*t,1.)
-            energy.default_value=(.52+.29*t)*smooth(.56,.06,blink[side])
+            energy.default_value=(1.012+.651*t)*smooth(.56,.06,blink[side])
             s.key(energy,g,'default_value')
             s.key(tint,g,'default_value')
     return key

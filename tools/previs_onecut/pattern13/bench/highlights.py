@@ -144,7 +144,21 @@ class Spark:
                 m2=part.data.materials[0]
                 bulb=next(n for n in m2.node_tree.nodes if n.type=='EMISSION')
                 bulb.inputs['Strength'].default_value=.179
-            elif part.name.startswith("Window • bar") and abs(part.location.x)>.12:
+            elif part.name.startswith("Window • honeyed wood") or (
+                    part.name.startswith("Window • bar") and abs(part.location.x)>.12):
+                part.hide_render=True
+        # 巻紙の左にある細長い明かり取り。磨いた面を返した時に格子が斜めに流れる。
+        light=transom()
+        light.name="Glazing • lateral light"
+        light.location=(-1.219,-.34,1.155)
+        light.rotation_euler.z=-1.457
+        light.scale=(.639,1.,1.266)
+        for part in light.children:
+            if part.name.startswith("High arched"):
+                mat=part.data.materials[0]
+                bulb=next(n for n in mat.node_tree.nodes if n.type=='EMISSION')
+                bulb.inputs['Strength'].default_value=1.743
+            elif part.name.startswith("Window • honeyed wood"):
                 part.hide_render=True
         self.pose(1711)
 
@@ -156,11 +170,12 @@ class Spark:
         self.tilt.inputs[0].default_value=r.y
         self.tilt.inputs[1].default_value=-r.x
         visible=ease(1788.,1798.,g)-ease(1857.,1872.,g)
-        self.heat.default_value=1.074*visible*flame.light.data.energy/.239
+        reflection=ease(1951.,1962.,g)-ease(1981.,1992.,g)
+        self.heat.default_value=(.724*visible+.816*reflection)*flame.light.data.energy/.239
         descending=ease(1852.,1864.,g)-ease(1873.,1890.,g)
         offering=ease(1948.,1972.,g)-ease(1992.,2001.,g)
-        self.edge.default_value=.096+.402*visible+.283*descending+.176*offering
-        self.damp.default_value=.152*(ease(1885.,1901.,g)-ease(1958.,1979.,g))
+        self.edge.default_value=.096+.402*visible+.283*descending+.291*offering
+        self.damp.default_value=.152*(ease(1885.,1901.,g)-ease(1952.,1966.,g))
 
 
 

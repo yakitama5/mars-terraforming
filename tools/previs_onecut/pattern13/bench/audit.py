@@ -162,6 +162,23 @@ def patch(v,base):
     return result
 
 
+def flame_screen(g,tree,glove):
+    """指が炎を覆わないか、炎の根元から先まで直進光路で測る。屈折後の像は別に rays.py で測る。"""
+    from bench.look import framing
+    inverse=glove.inverted()
+    start=inverse@framing(g)[0]
+    hidden,total=0,0
+    for z in range(-16,25,2):
+        for x in range(-4,5,2):
+            if abs(x)>=5.6-.139*max(0,z):
+                continue
+            ray=inverse@(LIGHT+Vector((x*.001,0.,z*.001)))-start
+            hit=tree.ray_cast(start,ray.normalized(),ray.length)[0]
+            hidden+=int(hit is not None)
+            total+=1
+    return dict(hidden=hidden,total=total)
+
+
 def pupil_margin(g,skin,glove,spacing,cuffs,body,eye):
     """右眼の位置から撮影機へ一本の光線を飛ばして指の遮蔽を判定。
     投影余裕は640幅での最寄りの頂点まで。体幹は眉・鼻を除くため手前65mmで打切り。
@@ -226,6 +243,8 @@ def run(args):
     rows={}
     bpy.context.view_layer.update()
     right_tree=BVHTree.FromObject(wiping,bpy.context.evaluated_depsgraph_get())
+    # 検査する間はつまみ手の形状が不変。位置と向きだけ各コマの逆行列で戻す。
+    hand_tree=BVHTree.FromObject(skin,bpy.context.evaluated_depsgraph_get())
     for g in frames(args.picks,1711,2010):
         disc=transform(*holding(g))
         flex=transform(*knuckles(g))
@@ -274,6 +293,7 @@ def run(args):
         bend=round(float(np.degrees(forearm.angle(palm))),3)
         rows[g]=dict(posture=state,palm_angle_deg=bend,tube=near,shield=shade,face=facial,robe=fit,cuffs=robe(cuffs),eyes=profile['eyes'],
                      blink=profile['blink'],pupils={side:profile['points']['eye.'+side] for side in 'RL'},
+                     flame_screen=flame_screen(g,hand_tree,glove) if g<=1743 else None,
                      lens=[list(row) for row in disc],source=list(LIGHT),
                      surface=dict(curve=CURVE,polished=RADIUS-BEVEL,edge=RIM+2.*BEVEL,ior=IOR),
                      grip=grip(skin_in_lens,left),patch=patch(skin_in_lens,left),stick=approach(left,glove),

@@ -30,7 +30,7 @@ def extremes(pairs):
 def contact(folder):
     source=load(folder/"contacts.json")
     rows={int(g):d for g,d in source["rows"].items()}
-    names=("posture.LeftHand.scale","posture.RightHand.scale",
+    names=("flame_screen.hidden","posture.LeftHand.scale","posture.RightHand.scale",
            "grip.index","grip.thumb","grip.other","stick.wax_mm","stick.flame_mm",
            "crown.wax_mm","crown.flame_mm","bed.rim_mm","bed.sand_mm","bed.table_mm",
            "holding.rim_mm","holding.sand_mm","holding.table_mm","polishing.rim_mm","polishing.table_mm",

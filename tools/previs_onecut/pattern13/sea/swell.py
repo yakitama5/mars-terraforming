@@ -52,16 +52,16 @@ def surface(sc):
     small = s.noise(mat,s.vec(mat,"MULTIPLY",f,(2.86,7.63,1.86)),1.09,3.29,.61,.42)
     bump = s.node(mat,"Bump")
     s.feed(mat,bump,"Normal",bs.inputs["Normal"].links[0].from_socket)
-    ripples=s.noise(mat,s.vec(mat,'MULTIPLY',f,(1.2,.47,.6)),12.4,3.67,.52,.432)
-    s.feed(mat,bump,"Height",mad(small,.667,mad(ripples,.342,.0)))
-    s.feed(mat,bump,"Distance",.0187)
-    s.feed(mat,bump,"Strength",.619)
+    ripples=s.noise(mat,s.vec(mat,'MULTIPLY',f,(1.2,.47,.6)),17.3,3.67,.52,.432)
+    s.feed(mat,bump,"Height",mad(small,.667,mad(ripples,.423,.0)))
+    s.feed(mat,bump,"Distance",.0218)
+    s.feed(mat,bump,"Strength",.713)
     s.feed(mat,bs,"Normal",bump.outputs[0])
     s.feed(mat,bs,"Coat Normal",bump.outputs[0])
     for field in ("Roughness","Coat Roughness"):
         socket=bs.inputs[field].links[0].from_socket
         # 泡は空を拡散させる。水だけの面には短い風波の稜線を残す。
-        s.feed(mat,bs,field,s.mathnode(mat,"MULTIPLY",socket,mad(combined,.109,.913)))
+        s.feed(mat,bs,field,s.mathnode(mat,"MULTIPLY",socket,mad(combined,.109,.884)))
     return mat
 
 

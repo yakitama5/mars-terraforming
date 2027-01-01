@@ -109,10 +109,17 @@ class Clock(unittest.TestCase):
         top=r.index(max(r))
         # 最接近で太陽高度も底を打ち、引きとともに改訂1の斜光へ戻る。
         sun=[p['sun'] for p in positions]
+        # 対物を抜けるまでの満月。同じ海を正面から見ながら縁だけ欠けないこと。
+        self.assertTrue(all(v==sun[0] for v in sun[:2307-2266]))
+        # 月に近づくと外から見渡す球の範囲が狭まる。画角内の欠けは半径の1%未満。
+        for p in positions[:2311-2266]:
+            edge=math.asin(1737./math.hypot(*p['location']))
+            phase=math.radians(90.-p['sun'])
+            self.assertLess(1.-math.cos(max(0.,phase-edge)),.01)
         self.assertEqual(sun.index(min(sun)),top)
         self.assertTrue(all(a>=b for a,b in zip(sun[:top],sun[1:])))
         self.assertTrue(all(a<=b for a,b in zip(sun[top:],sun[top+1:])))
-        self.assertLess(max(abs(a-b) for a,b in zip(sun,sun[1:])),5.9)
+        self.assertLess(max(abs(a-b) for a,b in zip(sun,sun[1:])),4.2)
         self.assertLess(abs(sun[top-1]-sun[top+1]),.01)
         self.assertEqual(sun[-1],old(359)[3])
         self.assertEqual(top+2266,2332)
