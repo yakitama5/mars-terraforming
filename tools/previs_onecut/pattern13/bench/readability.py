@@ -142,7 +142,10 @@ def measure(im,card,g):
     if card.get('streak') and card.get('performer'):
         result['streak']=trace(im,card)
     if 1723<=g<=1744:
+        axis=-np.asarray(card['exposure']['matrix'])[:3,2]
+        result['yaw_deg']=round(float(np.degrees(np.arctan2(axis[0],axis[1]))),6)
         result['passage']=passage(im,card)
+        result['edge_right_720']=round(float(np.max(outline[:,0]))*1280./w,3)
     if 1752<=g<=1855:
         result.update(flame(im,outline,card))
         known='source' in card and 'surface' in card
@@ -172,6 +175,11 @@ def inspect_take(folder):
     first=min((g for g,r in rows.items() if r.get('reflection_possible')),default=None)
     crossing={g:d['passage'] for g,d in rows.items() if 'passage' in d}
     offsets=[(g,abs(a['x']-crossing[g-1]['x'])) for g,a in crossing.items() if a and crossing.get(g-1)]
+    # 炎が静止してもレンズの端だけが飛ぶことがある。同じ時刻の指標として比べる。
+    rim_steps={g:round(rows[g]['edge_right_720']-rows[g-1]['edge_right_720'],3)
+               for g in range(1728,1735) if g in crossing and g-1 in crossing}
+    # 正面の本棚がレンズの移動と反対に跳ねないか、横振りの変化も同時に記録する。
+    pans={g:round((rows[g]['yaw_deg']-rows[g-1]['yaw_deg']+180.)%360.-180.,6) for g in rim_steps}
     # 引きで面積は連続して縮む。前後の幾何平均と比較し、ガラスの縁に一瞬だけ
     # 飲み込まれる明部を探す。欠測は補間せず lost に残す。
     relative=[(g,round(a['area']/(crossing[g-1]['area']*crossing[g+1]['area'])**.5,5))
@@ -180,6 +188,8 @@ def inspect_take(folder):
                 area_relative=extremes(relative) if relative else None,
                 lost=spans(g for g,region in crossing.items() if not region),
                 jump_720=extremes(offsets) if offsets else None,
+                edge_steps_720=rim_steps,edge_peak_720=extremes(rim_steps.items()),
+                yaw_steps_deg=pans,yaw_peak_deg=extremes((g,abs(v)) for g,v in pans.items()),
                 enlarged=spans(enlarged),ratio=extremes((g,rows[g]['height_ratio']) for g in enlarged),
                 before_reflection=spans(g for g in readable if rows[g]['reflection_possible'] is False
                                         and (first is None or g<first)),

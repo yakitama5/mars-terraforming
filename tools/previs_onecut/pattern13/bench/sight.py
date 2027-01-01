@@ -24,6 +24,30 @@ def bend(beam,n,eta):
     return unit(beam*eta+n*(eta*c-math.sqrt(discriminant)))
 
 
+def emerge(uv,pupil,radius,axis,index):
+    """両面で屈折した光の射出点、方向と面上の半径。縁の判定は呼び出し側で行う。"""
+    radius2=uv@uv
+    if radius2>=radius**2:
+        return None
+    first=axis+np.array((uv[0],-math.sqrt(radius**2-radius2),uv[1]))
+    through=bend(unit(first-pupil),unit(first-axis),1./index)
+    if through is None:
+        return None
+    rel=first+axis
+    q=rel@through
+    det=q*q+radius*radius-rel@rel
+    if det<=0.:
+        return None
+    step=math.sqrt(det)-q
+    if step<=0.:
+        return None
+    second=first+through*step
+    out=bend(through,-unit(second+axis),index)
+    if out is None or out[1]<=0.:
+        return None
+    return second,out,max(math.sqrt(radius2),math.hypot(second[0],second[2]))
+
+
 def link(lens,eye,light,params):
     rotation=lens[:3,:3]
     point=lens[:3,3]
@@ -44,30 +68,15 @@ def link(lens,eye,light,params):
         return None
 
     def cast(uv):
-        radius2=uv@uv
-        if radius2>=radius**2:
+        data=emerge(uv,pupil,radius,axis,index)
+        if data is None:
             return None
-        first=axis+np.array((uv[0],-math.sqrt(radius**2-radius2),uv[1]))
-        through=bend(unit(first-pupil),unit(first-axis),1./index)
-        if through is None:
-            return None
-        rel=first+axis
-        q=rel@through
-        det=q*q+radius*radius-rel@rel
-        if det<=0.:
-            return None
-        step=math.sqrt(det)-q
-        if step<=0.:
-            return None
-        second=first+through*step
-        out=bend(through,-unit(second+axis),index)
-        if out is None or out[1]<=0.:
-            return None
+        second,out,margin=data
         length=(source[1]-second[1])/out[1]
         if length<=0.:
             return None
         miss=(second+out*length-source)[xz]
-        return miss,max(math.sqrt(radius2),np.linalg.norm(second[xz]))
+        return miss,margin
 
     def bound(uv):
         return uv*min(1.,limit/max(1.e-12,np.linalg.norm(uv)))
@@ -109,6 +118,47 @@ def link(lens,eye,light,params):
                 point=best[0]<.00002,flame=best[0]<.006)
 
 
+def eye_field(lens,camera,pupil,params):
+    """研磨面に光線を等間隔に通し、瞳を通る撮影機に正対した平面に落とす。"""
+    c=np.asarray(camera)
+    base=lens[:3,3]
+    rotation=lens[:3,:3].copy()
+    if (c[:3,3]-base)@rotation[:,1]>0.:
+        rotation[:,1]*=-1.
+    origin=rotation.T@(c[:3,3]-base)
+    target=rotation.T@(pupil-base)
+    if origin[1]>=0. or target[1]<=0.:
+        return None
+    screen=rotation.T@c[:3,:3]
+    limit=params['polished']
+    radius=params['curve']
+    axis=np.array([0.,math.sqrt(radius**2-limit**2)-params['edge']*.5,0.])
+    # 中心と半径の94%までの格子点。両面を通れない標本は補間しない。
+    hits=[]
+    for u in range(-6,7):
+        for v in range(-6,7):
+            if u*u+v*v>36:
+                continue
+            uv=np.array([u,v])*(.94*limit/6.)
+            data=emerge(uv,origin,radius,axis,params['ior'])
+            if not data or data[2]>limit:
+                continue
+            at,beam,_=data
+            angle=beam@screen[:,2]
+            if abs(angle)<1.e-8:
+                continue
+            span=(target-at)@screen[:,2]/angle
+            if span<=0.:
+                continue
+            q=(at+beam*span-target)@screen
+            hits.append(q[:2]*1000.)
+    if not hits:
+        return None
+    points=np.array(hits)
+    return dict(count=len(hits),offset_mm=points.mean(0).round(3).tolist(),
+                size_mm=np.ptp(points,axis=0).round(3).tolist())
+
+
 def camera_to_eye(lens,camera,pupil,params):
     """撮影機から左眼の目印と周囲4 mmへ。指の遮蔽や瞼の状態とは分けて記録する。"""
     c=np.asarray(camera)
@@ -122,7 +172,8 @@ def camera_to_eye(lens,camera,pupil,params):
         t=k*math.tau/8
         offset=c[:3,0]*math.cos(t)+c[:3,1]*math.sin(t)
         around.append(solve(center+.004*offset))
-    return dict(centre_radius_mm=solve(center),ring_hits=sum(v is not None for v in around))
+    return dict(centre_radius_mm=solve(center),field=eye_field(lens,camera,center,params),
+                ring_hits=sum(v is not None for v in around))
 
 
 def examine(source):
