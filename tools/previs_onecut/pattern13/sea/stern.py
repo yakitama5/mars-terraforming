@@ -13,6 +13,10 @@ def lamp_view(g):
     q = Quaternion((0.,0.,1.),math.pi*.5)
     eye = LAMP + q @ Vector(at)
     target = LAMP + q @ Vector(aim)
+    # 赤熱する芯を下辺に残してから、炎の熱い中央へ抜ける。
+    fall=.00587*smooth(1651.,1679.,g)*smooth(1701.,1681.,g)
+    eye.z-=fall
+    target.z-=fall
     return eye,target,mm,(eye-target).length,stop,.5
 
 

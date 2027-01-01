@@ -114,6 +114,21 @@ def flicker(track):
     return result
 
 
+def stripe(grey):
+    """炎の前で直線状に反射する油膜の候補を、720p換算の高さと明度で記録。"""
+    if grey.shape!=(720,1280):
+        grey=cv.resize(grey,(1280,720),interpolation=cv.INTER_CUBIC)
+    # 炎の中央を横に5分割する。火の舌のような局所的な明部と、同じ高さを
+    # 複数列にわたり横切る線を、上下10画素の輝度勾配を除いて区別する。
+    y=grey[:264,510:775].reshape(264,5,53).mean(axis=2)
+    lift=y[10:-10]-.5*(y[:-20]+y[20:])
+    zone=lift[38:242]
+    i=int(np.argmax(zone.mean(axis=1)))
+    line=zone[i]
+    return dict(y720=48+i,mean_delta=round(float(line.mean()),3),
+                median_delta=round(float(np.median(line)),3),lit=int(np.count_nonzero(line>=2.)))
+
+
 def run(folder,proof):
     record=load(proof/'report.json')
     a,b=record['first'],record['last']
@@ -157,6 +172,8 @@ def run(folder,proof):
                 burn[g]=dict(mean_y=round(float(grey.mean()),4),bright_fraction=round(float(bright.mean()),5),
                              clipped_fraction=round(float((grey>=251).mean()),5),
                              green_deeper_than_red=int(np.count_nonzero((green>red+3.)&(green>87.)&(green>blue+8.))))
+                if 1658<=g<=1694:
+                    burn[g]['stripe']=stripe(grey)
         check(not proc.stdout.read(1),"余剰コマ")
     check(proc.returncode==0,"復号")
     bursts=flicker(tracks)
@@ -164,6 +181,8 @@ def run(folder,proof):
     summary=dict(star_clear=[g for g,x in ship.items() if x.get('star_clear')],
                  mirror_out=[g for g,x in ship.items() if x['mirror'][1]>h],
                  flicker=flags,bright_green_max=max(x['green_deeper_than_red'] for x in burn.values()))
+    summary['stripes']=[g for g,r in burn.items() if 'stripe' in r and
+                        r['stripe']['lit']>=4 and r['stripe']['mean_delta']>3.5]
     if face:
         summary['hood_spare_px']=min((x['hood_y'],g) for g,x in face.items() if 1534<=g<=1571)
     return dict(first=a,last=b,summary=summary,sea=ship,human=face,flame=burn,variations=bursts,
