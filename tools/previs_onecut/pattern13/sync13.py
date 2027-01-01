@@ -73,7 +73,26 @@ def compare(events,sea,bench,room):
         near=[a+i for i,speed in enumerate(v) if speed>=.76*v.max()]
         result[material]=align(material,near)
         result[material].update(start=a,stop=b,travel_mm=round(float(x[-1]-x[0]),4))
+    # 近似断面の離隔だけでは、息を吸った後の鈍い音にも合格し得る。
+    # 盛り上がった実物の送り環で指腹が離れる瞬間を取り直す。
+    released={}
+    for digit in ('thumb','index'):
+        held=[]
+        for g in range(2208,2218):
+            v=row(room,g)['pressure'][digit]
+            if v is not None:
+                check(bool(v['hits'])==(v['mm']<=0.),f'{digit} 送り環の接触')
+            if v and v['hits']:
+                held.append(g)
+        check(held and held==list(range(2208,held[-1]+1)) and held[-1]<2217,
+              f'{digit} 指の離れと再接触')
+        released[digit]=held[-1]+1
+    cue=event('lift')
+    check(released['thumb']<released['index'] and 0<=released['thumb']-cue['G']<=2,
+          '親指から離れる動作と擦れ音の始点')
     result['lift']=align('lift',find(2210,2232,separating))
+    check(abs(cue['peak_G']-released['index'])<=1,'示指の離れと擦れ音の山')
+    result['lift'].update(released=released)
     return result
 
 
@@ -102,7 +121,17 @@ def challenges(events,sea,bench,room,good):
         reverse=room.copy()
         reverse[str(g)]=wrong
         reject(key+'_reverse',stage=reverse)
-    check(len(caught)==11,"同期の異常試験数")
+    for name,field,jump in [('lift_index','peak_G',3),('lift_thumb','G',-2)]:
+        late=deepcopy(events)
+        next(r for r in late if r['source']=='lift')[field]+=jump
+        reject(name,late)
+    # 他の測定値は同じまま、離れた示指が一度だけ金属へ戻る場合。
+    g=good['lift']['released']['index']+1
+    stage=room.copy()
+    dropped=room[str(g)]
+    stage[str(g)]=dict(dropped,pressure=dict(dropped['pressure'],index=room['2208']['pressure']['index']))
+    reject('lift_return',stage=stage)
+    check(len(caught)==14,"同期の異常試験数")
     return caught
 
 

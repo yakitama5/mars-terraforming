@@ -51,6 +51,10 @@ def wick_image(bg,rgba,exposed):
     edge=weight*fade(.001,.204,np.minimum(crossed,1.-crossed))
     # ほぼ透明な場所の白い量子化ノイズは、被覆が確かな両側から色を戻す。
     trust=1.-fade(.0005,.022,matte)*fade(.36,.044,matte)
+    # 燃える芯の微小な粒がアルファ8bitの丸めで0になっても、クリップした
+    # 白だけを除外する。磨き板や燭台のハイライトに干渉させない。
+    trust*=1.-support*fade(.28,.046,matte)*fade(188.,245.,np.min(rgba[:,:,:3],axis=2))
+    edge=np.maximum(edge,weight*(1.-trust))*fade(.996,.681,matte)
     total=blur(trust,sigma)[...,None]
     weighted=blur(result*trust[...,None],sigma)/np.maximum(.036,total)
     return mix(result,weighted,edge[...,None]*fade(.056,.31,total))

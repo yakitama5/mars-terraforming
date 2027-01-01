@@ -12,6 +12,19 @@ from window.wick import measure
 
 
 class Beeswax(unittest.TestCase):
+    def test_unassociated_emission(self):
+        # 燭火中央でRGBだけが白に飽和する点は周囲の炎でならす。
+        exposure=dict(matrix=np.eye(4),sensor=36.,focal=41.)
+        exposure["matrix"][:3,3]=(1.384,-.155,2.2282)
+        sky=np.full((360,640,3),28.,'f')
+        src=np.zeros((360,640,4),'f')
+        src[169:189,309:329]=(106.,175.,241.,0.)
+        src[180,320]=(255.,255.,255.,0.)
+        src[205,315]=(243.,243.,243.,255.)
+        merged=wick_image(sky,src,exposure)
+        np.testing.assert_allclose(merged[180,320],merged[180,321],atol=.04)
+        np.testing.assert_allclose(merged[205,315],src[205,315,:3])
+
     def test_transparent_sky(self):
         exposure=dict(matrix=np.eye(4),sensor=36.,focal=41.)
         exposure["matrix"][:3,3]=(1.384,-.155,2.2282)

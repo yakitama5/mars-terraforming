@@ -54,7 +54,15 @@ def contact(n,g,material):
                             rng.uniform(.0012,.0065)) for _ in range(78 if forward else 41)])
         teeth=tone(grains[:,None],713.,3658.)[:,0]
         film=.444 if forward else .326
-        sliding=(friction+.639*teeth)*speed**.806
+        # 緩い革の上で指に引っかかる送りねじ。止める間際に力を抜き、
+        # 戻す音は新たな打音を立てず、短い微動を二つだけ残す。
+        points=[(.182,.37,.0087),(.231,.58,.0131),(.376,.41,.0074),(.452,.55,.0055)]
+        if not forward:points=[(.127,.43,.0093),(.211,.561,.0067)]
+        bind=excitation(rng,n,points)
+        bite=tone(bind[:,None],697.,2387.)[:,0]+.31*tone(bind[:,None],2423.,4217.)[:,0]
+        rub=friction+.512*teeth
+        roughness=.143 if forward else .105
+        sliding=(rub+roughness*bite*rms(rub)/rms(bite))*speed**.806
         return reflection(sliding,film,.604)
 
     if material=='index':
@@ -87,8 +95,9 @@ def contact(n,g,material):
         # 指腹とガラスの短い摩擦。革から離れるときは、親指とほかの指の時差を残す。
         contact_points=((.051,.36,.039),(.115,.69,.049),(.171,.27,.021))
         if material=='lift':
-            contact_points=((.093,.21,.042),(.163,.54,.064),(.214,.29,.053),
-                            (.267,.612,.051),(.322,.33,.039),(.43,.137,.063))
+            # G2211で親指が離れ始め、G2214で示指が最後の飾り縁を離れる。
+            contact_points=((.052,.323,.025),(.089,.16,.031),(.139,.702,.026),
+                            (.171,.513,.031),(.219,.303,.023),(.284,.127,.039))
         env=sum(w*np.exp(-((t-c)/s)**2) for c,w,s in contact_points)
         press=static(n,16,83)
         noise=static(n,240,1193)+.26*static(n,1763,5610)
