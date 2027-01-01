@@ -145,6 +145,24 @@ class Clock(unittest.TestCase):
 
 
 class Observation(unittest.TestCase):
+    def test_adjustment(self):
+        rows={}
+        for g in range(2178,2261):
+            a=min(g-2178,18)-.75*min(max(g-2196,0),12)
+            rows[str(g)]={'player':{'blink':{'R':.44 if g<2209 else .08}},
+                          'sample':{'drive_deg':-a*1.4,'travel_mm':.19*(a-9.),
+                                    'grip':{'drawtube':{'min_mm':-.14}}}}
+        validate=window_review.adjustment
+        self.assertEqual(validate(rows)['G'],[2178,2196,2208])
+        for g,field,bad in [(2189,'drive_deg',-3.),(2190,'travel_mm',.4),(2249,'drive_deg',0.)]:
+            damaged={**rows[str(g)]['sample'],field:bad}
+            self.assertRaises(ValueError,validate,{**rows,str(g):{'sample':damaged}})
+        rows['2211']['player']['blink']['R']=.44
+        self.assertRaises(ValueError,validate,rows)
+        rows['2211']['player']['blink']['R']=.08
+        rows['2203']['sample']['grip']['drawtube']['min_mm']=1.7
+        self.assertRaises(ValueError,validate,rows)
+
     def test_graze(self):
         def old(n):
             return 538.,354.,570.-(n-359)*15.,15.,4.1
@@ -176,6 +194,42 @@ class Observation(unittest.TestCase):
             u,v=track[g],track[g+1]
             self.assertTrue(u['sun']>=v['sun'] if g<2332 else u['sun']<=v['sun'])
             self.assertTrue(u['distance']>v['distance'] if g<2332 else u['distance']<v['distance'])
+
+    def test_workshop(self):
+        from bench.continuity import verify
+        origin=[0.,0.,0.]
+        hand=dict(scale=1.,elbow=origin,wrist=origin)
+        state=dict(LeftHand=hand,RightHand=hand)
+        face=dict(line=dict(visible=True))
+        pupils=dict(L=origin,R=origin)
+        lens=[[float(i==j) for i in range(4)] for j in range(4)]
+        offer=dict(angle_deg=0.,lateral_mm=0.)
+        tube=dict(offer=offer,skin=dict(mm=3.),bearing_hand=2.,bearing_glass=.0)
+        sample=dict(lens=lens,face=face,posture=state,pupils=pupils,rag_to_glass_mm=-.2,
+                    rag=dict(rim_mm=6.7,table_mm=.6,sand_mm=6.74),pad_to_hold=dict(mm=1.),tube=tube)
+        eyes={"eye."+side:p for side,p in pupils.items()}
+        shot=dict(lens=lens,performer=dict(state=state,points=eyes))
+
+        def pose(g,**values):
+            pressure=-.2 if g<=1985 else 3.
+            return dict(index=pressure,thumb=pressure,other=pressure)|values
+
+        for g in range(1711,2011):
+            verify(g,dict(shot,contact_mm=pose(g)),dict(sample,grip=pose(g)))
+        for g,change,pressed in (
+            (1750,dict(posture=dict(state,RightHand=dict(hand,wrist=[.001,0.,0.]))),{}),
+            (1816,dict(face=dict(line=dict(visible=False))),{}),
+            (1915,dict(rag=dict(sample['rag'],rim_mm=-3.654)),{}),
+            (1917,dict(rag_to_glass_mm=.42),{}),
+            (1934,dict(pad_to_hold=dict(mm=-1.3)),{}),
+            (1932,{},dict(other=.12)),
+            (1962,{},dict(thumb=1.)),
+            (1985,dict(tube=dict(tube,bearing_glass=1.14)),{}),
+            (1992,{},dict(index=-.1)),
+            (1994,dict(tube=dict(tube,bearing_hand=-2.1)),{})):
+            with self.subTest(g=g),self.assertRaises(ValueError):
+                grip=pose(g,**pressed)
+                verify(g,dict(shot,contact_mm=grip),dict(sample,grip=grip,**change))
 
     def test_window(self):
         sample=dict(tube_mm=4.,camera_mm=100.,R_cuff_mm=15.,L_cuff_mm=23.,
@@ -228,6 +282,22 @@ class Observation(unittest.TestCase):
         self.assertLess(window_review.moon_margin(dict(card,moon=[0,.25,-1],moon_pixel=[640.,40.])),0.)
         with self.assertRaises(ValueError):
             window_review.moon_margin(dict(card,moon_pixel=[641.,359.]))
+        # 画面右端に窓が残るときも、枠より左の透けを見逃さない。
+        camera=dict(shot,shutter=.5,stop=8.,focus=1.2,
+                    matrix=[[1,0,0,1.74],[0,0,-1,0],[0,1,0,1.46]])
+        shots={k:camera for k in range(2153,2158)}
+        width=window_review.wall_width(2154,shots)
+        self.assertTrue(800<width<1280)
+        self.assertEqual(window_review.wall_width(2157,shots),1280)
+        shots[2155]=dict(camera,focal=42.)
+        self.assertLess(window_review.wall_width(2154,shots),width)
+        strip=[0]*256
+        strip[255]=width*720
+        self.assertEqual(window_review.backdrop(strip,2154,width),0.)
+        strip[255]-=1
+        strip[0]=1
+        with self.assertRaises(ValueError):
+            window_review.backdrop(strip,2154,width)
         alpha=[0]*256
         alpha[255],alpha[248]=1280*720-1,1
         self.assertLess(window_review.backdrop(alpha,2204),.03)
@@ -245,6 +315,15 @@ class Ledger(unittest.TestCase):
             schedule.once(path,{'G':2011})
             self.assertRaises(ValueError,schedule.once,path,{'G':2010})
             self.assertEqual(load(path),{'G':2011})
+            report=root/'Trial/optical_check.json'
+            row={'wall':{2154: (0.,2154),2237:(0.,2237)}}
+            schedule.once(report,row)
+            digest=sha(report)
+            schedule.once(report,row)
+            self.assertEqual(sha(report),digest)
+            row['wall'][2154]=(1.,2154)
+            self.assertRaises(ValueError,schedule.once,report,row)
+            self.assertEqual(sha(report),digest)
             (root/'alias').symlink_to(path)
             for bad in ('','..','/tmp/example','alias','x/../../foo'):
                 self.assertRaises(ValueError,schedule.inside,root,bad)

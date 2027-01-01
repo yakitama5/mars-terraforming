@@ -1,0 +1,50 @@
+"""新05〜07。実際の撮影票と別プロセスで動かした同じ手の採寸が一致するか調べる。"""
+import math
+
+from clock9 import check
+
+
+def verify(g,frame,measured):
+    # 同じ関節の姿勢でも、異なる時刻の原画や別のテイクを混ぜない。
+    a,b=frame["lens"],measured["lens"]
+    check(len(a)==len(b)==4 and all(len(u)==len(v)==4 and
+          all(abs(x-y)<1.e-5 for x,y in zip(u,v)) for u,v in zip(a,b)),f"工房 G{g} 玉の角度・位置")
+    notes=frame["performer"]
+    for hand in ("LeftHand","RightHand"):
+        take=notes["state"][hand]
+        sample=measured["posture"][hand]
+        check(abs(take["scale"]-1.)<1.e-5 and math.isclose(take["scale"],sample["scale"]),
+              f"工房 G{g} {hand} 腕の伸縮")
+        for joint in ("elbow","wrist"):
+            check(math.dist(take[joint],sample[joint])<1.e-5,f"工房 G{g} {hand} {joint} の位置")
+    for side in ("L","R"):
+        check(math.dist(notes["points"]["eye."+side],measured["pupils"][side])<1.e-5,
+              f"工房 G{g} 瞳 {side}")
+    for finger in ("thumb","index","other"):
+        grip=frame["contact_mm"][finger]
+        check(abs(grip-measured["grip"][finger])<.01,f"工房 G{g} {finger} 指とガラスの距離")
+        # 窓辺と同じく、変形させていない指腹の重なりは半ミリまでを接触と扱う。
+        check(grip>=-.5,f"工房 G{g} {finger} 指の沈み")
+        if finger!="other" and g<=1985:
+            check(grip<=0.,f"工房 G{g} {finger} 玉が手を離れた")
+        if g>=1992:
+            check(grip>0.,f"工房 G{g} {finger} 置いた玉に触れている")
+    if 1780<=g<=1865:
+        check(measured["face"]["line"]["visible"],f"工房 G{g} 検品する眼が手で隠れた")
+    if 1866<=g<=2002:
+        gap=measured['rag']
+        for key in ('rim_mm','table_mm','sand_mm'):
+            check(gap[key] is None or gap[key]>=0.,f'工房 G{g} 布と研磨台の干渉 {key}')
+    if 1902<=g<=1948:
+        check(-.5<=measured["rag_to_glass_mm"]<=0.,f"工房 G{g} 布の押し込み")
+        hold=measured["pad_to_hold"]
+        check(hold is None or hold["mm"]>0.,f"工房 G{g} 反対の手が布に潜った")
+    if 1909<=g<=1941:
+        check(frame["contact_mm"]["other"]<=0.,f"工房 G{g} 研磨中の押さえ指が浮いた")
+    if g>=1950:
+        tube=measured["tube"]
+        check(tube["skin"]["mm"]>0. and tube["bearing_hand"]>0.,f"工房 G{g} 手と受けの干渉")
+        if g>=1985:
+            seat=tube["offer"]
+            check(abs(tube["bearing_glass"])<.01 and seat["lateral_mm"]<.01 and seat["angle_deg"]<.01,
+                  f"工房 G{g} 下受けのずれ")

@@ -2,6 +2,7 @@
 from bisect import bisect_right
 from dataclasses import dataclass
 from itertools import groupby
+import json
 from pathlib import Path
 import re
 
@@ -78,7 +79,10 @@ def folder(group,take):
 
 def once(file,data):
     if file.exists():
-        check(load(file)==data,f"登録済みの内容が違います。別名を指定 {file}")
+        # 再検査では (値,G) が配列へ、G の整数キーは文字列へ変わる。
+        # 保存時と同じ JSON 表現に揃え、値の変化だけを拒む。
+        core=json.loads(json.dumps(data,ensure_ascii=False,allow_nan=False))
+        check(load(file)==core,f"登録済みの内容が違います。別名を指定 {file}")
     else:
         save(file,data)
 

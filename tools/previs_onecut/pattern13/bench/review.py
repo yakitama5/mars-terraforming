@@ -144,12 +144,12 @@ def assembly(folder,take):
             continue
         path=posixpath.normpath('pattern13/bench/'+key)
         check(record['recipe'].get(path)==digest,f'採寸と原画のコードが異なる {path}')
-    stages=range(1902,2001)
+    from continuity import verify
+    stages=range(1711,2011)
     plate={g:inspect(folder,g)[1]['camera'] for g in stages}
     contact={g:survey['rows'][str(g)] for g in stages}
     for g in stages:
-        difference=np.max(np.abs(np.array(plate[g]['lens'])-np.array(contact[g]['lens'])))
-        check(difference<1.e-5,f'ガラスの角度・位置 G{g}')
+        verify(g,plate[g],contact[g])
     def centre(g,kind):
         return np.array(plate[g][kind])[:3,3]*1000.
     rubbing=range(1902,1949)
@@ -181,7 +181,7 @@ def assembly(folder,take):
                speed_mm_s=spread(np.linalg.norm(np.diff(points,axis=0),axis=1)*30.),
                nearest_mm=extremes(close.items()),skin_mm=extremes(hand.items()))
     reach['mouth']={g:contact[g]['tube']['offer'] for g in [1984,1988,1992,1996,2000]}
-    return dict(survey=take,draft_survey=survey['draft'],draft_shot=record['draft'],polish=polish,reach=reach)
+    return dict(survey=take,checked=len(stages),draft_survey=survey['draft'],draft_shot=record['draft'],polish=polish,reach=reach)
 
 
 def main():

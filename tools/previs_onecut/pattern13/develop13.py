@@ -102,13 +102,17 @@ def lunar(take,g,rgba,info):
         depth=fade(0.,67.,green)*fade(171.,108.,green)
         shine=fade(130.,202.,green)*fade(259.,226.,green)
         level=10.*shine-16.*depth-4.*fade(0.,21.,green)*fade(100.,46.,green)
+        # 中央丘の壁には地球照で既に段差が残る。空との境界に作用させず、
+        # 明るい縁に反射したわずかな光だけを暗部の階調に戻す。
+        soft=fade(15.,58.,green)*fade(100.,57.,green)
+        level+=soft*(14.2+np.clip(green-blur(green,4.1*s),-7.,7.)*.841)
         rgb+=low*(level[...,None]+fade(20.,94.,green)[...,None]*mat([-2.,0.,2.]))
     # 接眼ガラスの中の地球照と青い金属の反射をほんの僅かに残す。
     sky=mat([14.6,10.3,8.7])*smooth(2313.,2297.,g)+mat([2.5,1.4,1.1])
     return rgb*a+(1.-a)*sky
 
 
-def glass(g,rgba,field,info,disk):
+def glass(g,rgba,field,info,disk,coverage):
     """レンズ縁での分散は対物面の投影位置と半径に追従させる。"""
     h,w=rgba.shape[:2]
     s=w/1280.
@@ -130,14 +134,20 @@ def glass(g,rgba,field,info,disk):
         field=field+(signal*gain*fade(54.,26.,field[:,:,1]))[...,None]*mat([1.,.966,.931])
     spread=blur(field,s*((1.-focus)*6.27+.415*smooth(2306.,2298.,g)))
     # 対物ガラス越しの像。通り抜ける直前には倍率が戻り、縁だけが先に伸びる。
-    stage=smooth(2281.,2301.,g)*smooth(2311.,2305.,g)
+    # G2307で月が原画の上下に接する。画角外の月面を引き伸ばさず、
+    # 円盤全体が原画内にある間に倍率を戻す。画角の外は暗い空として扱う。
+    stage=smooth(2281.,2300.,g)*smooth(2307.,2300.,g)
     f=spread
     if stage and d>0.:
+        # 上下の画角端に月が届いた原画にはこの屈折率を適用できない。
+        margin=max(2,int(round(2.*s)))
+        check(max(coverage[:margin].max(),coverage[-margin:].max())==0.,
+              f'対物の屈折に必要な月の外側がない G{g}')
         radial=((x-u)**2+(y-v)**2)/(radius*radius)
         curve=.164-.074*np.minimum(radial,1.)
         j=u+(x-u)*(1.+stage*curve)
         k=v+(y-v)*(1.+stage*curve)
-        f=cv.remap(spread,mat(j*s-.5),mat(k*s-.5),cv.INTER_CUBIC,borderMode=cv.BORDER_REPLICATE)
+        f=cv.remap(spread,mat(j*s-.5),mat(k*s-.5),cv.INTER_CUBIC,borderMode=cv.BORDER_CONSTANT)
     vig=np.hypot(x-u,y-v)/radius
     amount=fade(1.21,.915,vig)*smooth(2266.,2278.,g)
     back=f*amount[...,None]+objective_glow(g,info,w)*(1.-amount[...,None])
@@ -252,6 +262,27 @@ def lantern(g,image):
     # ガラスの端で重なる発光層にだけ油の琥珀色を戻す。芯の青や桟の黒は守る。
     olive=fade(59.,134.,v)*fade(247.,177.,v)*fade(99.,14.,r-v)*fade(17.,73.,v-b)
     printed+=olive[...,None]*mat([6.7,-18.5,38.6])*amount
+    # 赤熱した芯から立ち上がる気化層。黄白の内側から、透ける琥珀色へ続ける。
+    # 炎の形は体積の露光に任せ、色温度と局所コントラストだけを現像で分ける。
+    front=fade(43.,131.,v-b)*fade(122.,225.,r)
+    root=fade(181.,251.,r)*fade(129.,195.,v)*fade(254.,232.,v-b*.036)
+    gas=fade(57.,146.,v)*fade(12.,41.,v-b)*fade(131.,201.,r)
+    core=fade(132.,213.,v)*fade(248.,220.,v)*fade(19.,64.,v-b)
+    printed+=amount*(root[...,None]*mat([-23.1,12.8,2.7])
+                    +front[...,None]*mat([7.1,2.6,28.1])
+                    +gas[...,None]*mat([-4.7,7.4,11.5])
+                    +core[...,None]*mat([-9.1,6.1,.0]))
+    crossing=smooth(1663.,1693.,g)*smooth(1709.,1698.,g)
+    scatter=blur(fade(148.,221.,v),scale*109.)*fade(194.,43.,v)
+    shadow=fade(11.,71.,r)*fade(187.,43.,v)
+    printed+=crossing*(scatter[...,None]*mat([14.,31.,59.])
+                      +shadow[...,None]*mat([6.,11.,33.]))
+    # 最後の寄りでも二層の間にある薄い煤の暗さを残す。
+    shoulder=fade(152.,218.,v)*fade(252.,211.,v)
+    printed-=crossing*shoulder[...,None]*mat([.0,7.1,1.2])
+    column=blur(v,3.11*scale)
+    pocket=column-blur(column,44.*scale)
+    printed+=crossing*(pocket*gas*fade(242.,176.,v))[...,None]*mat([.351,.268,.123])
     strength=smooth(1610.,1640.,g)*smooth(1703.,1680.,g)
     if not strength:return printed
     column=blur(v,3.1*scale)
@@ -323,7 +354,7 @@ def develop(dest,g,takes):
         if g<=OBJECTIVE:
             scope,lens=source('window')
             check(scope.shape==moon.shape,'対物と月面カメラの画寸')
-            image=glass(g,scope,image,lens,info['disk'])
+            image=glass(g,scope,image,lens,info['disk'],moon[:,:,3])
     final=finish(g,image)
     path=dest/f'plates/{g:04}.png'
     ticket=dest/f'camera/{g:04}.json'

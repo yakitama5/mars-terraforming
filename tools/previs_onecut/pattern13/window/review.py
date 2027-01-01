@@ -101,12 +101,73 @@ def advance(radii):
     return dict(percent=steps,max_delta_points=change)
 
 
-def backdrop(histogram,g):
+def jamb_x(shot):
+    """奥側の開口を包む範囲の左端。厚み方向の欠けと施工のばらつきを含む。"""
+    # bench.masonry.arch と window.lookout.stage の位置と向き。
+    # 採寸を撮影コードから独立させるため、開口の半幅に1 cm、厚みに32 mmの余裕を取る。
+    radius=.72*1.653
+    x=2.849+(.4-radius)/math.sqrt(2.)
+    y=1.321+(.4+radius)/math.sqrt(2.)
+    ex=shot['matrix']
+    f=1280.*shot['focal']/shot['sensor']
+    left=[]
+    for z in (.84,2.89):
+        ray=[v-ex[j][3] for j,v in enumerate((x,y,z))]
+        a,b,c=(sum(ex[j][i]*ray[j] for j in range(3)) for i in range(3))
+        check(c<0.,'窓の出口を見通せない')
+        left.append(640.-a*f/c)
+    return min(left)
+
+
+def wall_width(g,shots):
+    """アーチが退出する3コマ、戻り始めの1コマだけ、石枠より左を検査する。"""
+    if 2157<=g<=2236:
+        return 1280
+    exposure=shots[g]
+    x=jamb_x(exposure)
+    # 開閉時間内の横移動と、遠方の点に対する錯乱円の半径。単位は上映時の画素。
+    speed=max(abs(jamb_x(shots[k])-x) for k in (g-1,g+1))
+    f=exposure['focal']
+    radius=640.*f*f/(exposure['sensor']*exposure['stop']*(1000.*exposure['focus']-f))
+    width=min(1280,math.floor(x-.5*exposure['shutter']*speed-radius))
+    check(width>0,f'窓 G{g} 壁の見える範囲がない')
+    return width
+
+
+def backdrop(histogram,g,width=1280):
     """窓のない南壁が背後に来る区間。透明面の合計を面積換算で測る。"""
-    check(len(histogram)==256 and sum(histogram)==720*1280,f'窓 G{g} 原画のアルファ')
+    check(0<width<=1280 and len(histogram)==256 and sum(histogram)==720*width,f'窓 G{g} 原画のアルファ')
     missing=sum((255-i)*n for i,n in enumerate(histogram))/255.
     check(missing<1.,f'窓 G{g} 壁の抜け {missing:.2f}px')
     return round(missing,4)
+
+
+def adjustment(cards):
+    """送りねじの動きが指と連動し、接眼から筒内へ移る前に止まるか。"""
+    take,crest,lock=2178,2196,2208
+    def measure(g):
+        return cards[str(g)]['sample']
+    def travel(g):
+        return measure(g)['travel_mm']
+    def angle(g):
+        return measure(g)['drive_deg']
+    check(abs(angle(take))<1.e-4 and angle(crest)<-18.,'窓 合焦環の初動')
+    check(-18.<angle(lock)<-8. and abs(travel(lock))<1.e-4,'窓 送りねじの停止位置')
+    check(3.<travel(crest)-travel(take)<4.,'窓 合焦の送り幅')
+    pitch=(travel(crest)-travel(take))/(angle(crest)-angle(take))
+    for g in range(take,2261):
+        check(abs(pitch*(angle(g)-angle(lock))-travel(g))<.00015,f'窓 G{g} 環と接眼筒のずれ')
+        if g<lock:
+            check(-.5<=measure(g)['grip']['drawtube']['min_mm']<=.12,f'窓 G{g} 合焦中の指')
+            delta=angle(g+1)-angle(g)
+            check(0.<(delta if g>=crest else -delta)<3.1,f'窓 G{g} 送りの逆転')
+        else:
+            check(abs(angle(g)-angle(lock))<1.e-4 and abs(travel(g))<1.e-4,f'窓 G{g} 接眼部が動いた')
+    before=cards[str(crest)]['player']['blink']['R']
+    after=cards[str(lock+3)]['player']['blink']['R']
+    check(before-after>.16 and after<.12,'窓 合焦に応じて右眼が開かない')
+    return dict(G=[take,crest,lock],drive_deg=[angle(g) for g in (take,crest,lock)],
+                travel_mm=[travel(g) for g in (take,crest,lock)],blink_right=[before,after])
 
 
 def run(root,path,last=2112):
@@ -115,6 +176,9 @@ def run(root,path,last=2112):
     records={}
     margins={}
     wall={}
+    opening={}
+    shots={g:load(inside(root,f'camera/{g}.json'))['camera']['exposure']
+           for g in (2153,2154,2155,2156,2157,2236,2237,2238)} if last>2112 else {}
     radii={}
     rounding={}
     for g in measured:
@@ -131,7 +195,12 @@ def run(root,path,last=2112):
             check(sha(raw)==item['raw'],f'窓 G{g} 露光原画')
             with Image.open(raw) as im:
                 check(im.mode=='RGBA' and im.size==(1280,720),f'窓 G{g} 不透明度がない原画')
-                wall[g]=backdrop(im.getchannel('A').histogram(),g)
+                width=wall_width(g,shots)
+                alpha=im.getchannel('A')
+                wall[g]=backdrop(alpha.crop((0,0,width,720)).histogram(),g,width)
+                if width<1280:
+                    area=sum((255-i)*n for i,n in enumerate(alpha.crop((width,0,1280,720)).histogram()))/255.
+                    opening[g]=dict(wall_width=width,sky_px=round(area,3))
         if last>2112 and 2241<=g<=2259:
             c=item['camera']
             check(c['collar']==cards[str(g)]['collar'],f'窓 G{g} 接眼環の外縁')
@@ -149,7 +218,7 @@ def run(root,path,last=2112):
                          margin_px=min((v,g) for g,v in margins.items())),optic=dict(G=[2110,2260],rays=17),
                 released_pad_rounding_um=rounding,
                 approach=advance(radii) if radii else None,
-                wall=dict(G=[2154,2237],max_px=max((v,g) for g,v in wall.items())) if wall else None,
+                wall=dict(G=[2154,2237],full=[2157,2236],window_edge=opening,max_px=max((v,g) for g,v in wall.items())) if wall else None,
                 clearance_mm=clearance,grip_mm=grip,
                 pupil_mm=limits(offset,range(2135,2209)),
                 pupil_samples=limits(lambda d:d['visible_eye']['pupil'],range(2217,2240)),
@@ -162,8 +231,11 @@ if __name__=='__main__':
     parser.add_argument('take')
     parser.add_argument('survey')
     parser.add_argument('--hold',action='store_true',help='接眼後のG2145までの月の全周と背景、南壁の抜けを検査')
+    parser.add_argument('--adjust',action='store_true',help='合焦環と接眼筒の追従と停止後の開瞼を照合')
     args=parser.parse_args()
     root=folder('Window',args.take)
     report=run(root,inside(folder('Window',args.survey),'theatre.json'),2145 if args.hold else 2112)
+    if args.adjust:
+        report['adjustment']=adjustment(load(inside(folder('Window',args.survey),'theatre.json')))
     once(inside(root,'optical_check.json'),report)
     print(len(report['receipts']),report['pupil_mm'],report['release_mm'])
