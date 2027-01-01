@@ -3,6 +3,7 @@ import argparse
 import base64
 from hashlib import sha256
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -120,7 +121,32 @@ def reply(reel,request):
     return None
 
 
-def serve(reel):
+def receipts(label):
+    # 出力先と作品は起動者だけが指定する。ツール呼び出し側からは指定できない。
+    check(bool(re.fullmatch('[A-Za-z0-9_-]{1,96}',label)), '検査名')
+    root=(OUT/'Reviews'/label).resolve(strict=True)
+    check(root==OUT/'Reviews'/label,'検査先')
+    return root/'pages.jsonl'
+
+
+def proof(reel,arguments,content):
+    binary=base64.b64decode(content[1]['data'],validate=True)
+    return dict(movie=reel.signature,first=reel.first,**arguments,jpeg=sha256(binary).hexdigest())
+
+
+def repeat(reel,label):
+    marks=[]
+    for line in receipts(label).read_text().splitlines():
+        row=json.loads(line)
+        check((row['movie'],row['first'])==(reel.signature,reel.first),'映像または上映時計の不一致')
+        args={k:row[k] for k in ('g','count','step')}
+        check(row==proof(reel,args,reel.page(**args)),f"資料不一致 G{args['g']}")
+        marks.append(row)
+    check(marks,'読取記録なし')
+    return marks
+
+
+def serve(reel,journal=None):
     # Claude Code からの標準入出力だけを受け、任意のファイル名やコマンドを受け付けない。
     for line in sys.stdin:
         req=json.loads(line)
@@ -133,16 +159,27 @@ def serve(reel):
         else:
             msg['result']=result
         print(json.dumps(msg,ensure_ascii=False),flush=True)
+        if journal and req.get('method')=='tools/call' and result and not result.get('isError'):
+            row=proof(reel,req['params']['arguments'],result['content'])
+            print(json.dumps(row),file=journal,flush=True)
 
 
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('movie',type=Path)
     cli.add_argument('first',type=int)
-    cli.add_argument('--verify',nargs=3,type=int,metavar=('G','COUNT','STEP'))
+    mode=cli.add_mutually_exclusive_group()
+    mode.add_argument('--record',metavar='NAME')
+    mode.add_argument('--repeat',metavar='NAME')
+    mode.add_argument('--verify',nargs=3,type=int,metavar=('G','COUNT','STEP'))
     args=cli.parse_args()
     reel=Reel(args.movie,args.first)
     if args.verify:
         print(reel.page(*args.verify)[0]['text'])
+    elif args.record:
+        with receipts(args.record).open('x') as journal:
+            serve(reel,journal)
+    elif args.repeat:
+        print('照合したページ数',len(repeat(reel,args.repeat)))
     else:
         serve(reel)

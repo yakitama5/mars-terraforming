@@ -90,7 +90,7 @@ def hand_light(action):
     tufts=s.noise(wool,q,426.,3.4,.66,.6)
     s.feed(wool,cloth,'Base Color',s.ramp(wool,tufts,[
         (.11,(.023,.012,.0094)),(.56,(.064,.035,.024)),(.9,(.155,.097,.063))]))
-    s.feed(wool,cloth,'Sheen Weight',.082)
+    s.feed(wool,cloth,'Sheen Weight',.059)
     s.bump(wool,cloth,tufts,.00107,.715)
     thread,_,_=s.pigment("Gown • ochre silk",(.144,.084,.032),rough=.578)
     for side,cuff in action.cuffs.cuffs.items():
@@ -111,11 +111,11 @@ def hand_light(action):
     for ob in [*action.left.root.children_recursive,*action.cuffs.cuffs['L'].children_recursive]:
         if ob.type=='MESH':
             hand.objects.link(ob)
-    light=s.light("Sill • linen","AREA",(.796,.881,1.),1.141,
+    light=s.light("Sill • linen","AREA",(1.,.853,.729),.998,
                   (2.037,-.476,1.619),(2.42,.129,1.329),(.37,.522))
     light.light_linking.receiver_collection=hand
     light.visible_glossy=False
-    rim=s.light("Window • edge of far hand","AREA",(.682,.807,1.),.67,
+    rim=s.light("Window • edge of far hand","AREA",(.798,.826,1.),.51,
                 (2.167,.236,1.555),(2.051,-.135,1.251),(.118,.451))
     rim.light_linking.receiver_collection=hand
     rim.visible_glossy=False

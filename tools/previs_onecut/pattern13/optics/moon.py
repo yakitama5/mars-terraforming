@@ -38,7 +38,7 @@ def build(sc, draft, picks):
                                        -.021*smooth(2352.,2367.,g)
                                        -.062*smooth(2288.,2302.,g)*smooth(2316.,2308.,g)
                                        # レンズを越えて加速する月面の周辺。焦点の合う中心は静かに保つ。
-                                       +.072*smooth(2302.,2308.,g)*smooth(2316.,2309.,g))
+                                       +.053*smooth(2302.,2308.,g)*smooth(2315.,2309.,g))
         s.key(sc,g,"render.motion_blur_shutter")
         cam.rotation_quaternion=(Quaternion((0.,0.,1.),pt['yaw'])@
                                  Quaternion((1.,0.,0.),pt['pitch'])@
@@ -51,7 +51,7 @@ def build(sc, draft, picks):
         a,b = radians(pt['sun']),radians(14.+8.*smooth(2310.,2328.,g)*smooth(2354.,2338.,g))
         s.place(sun,(5000.*cos(a)*cos(b),5000.*cos(a)*sin(b),5000.*sin(a)),(0,0,0))
         sun.data.energy=pt["power"]
-        earth.data.energy=.461*smooth(2302.,2320.,g)*smooth(2358.,2340.,g)
+        earth.data.energy=.338*smooth(2302.,2320.,g)*smooth(2358.,2340.,g)
         fill=smooth(2306.,2319.,g)*smooth(2359.,2343.,g)
         glow.default_value=.0046+.0192*smooth(2337.,2365.,g)-.00067*fill
         opal.default_value=.18+.82*smooth(2349.,2364.,g)

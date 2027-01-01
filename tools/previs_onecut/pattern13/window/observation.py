@@ -17,7 +17,7 @@ T=Matrix.Translation
 Q=Quaternion
 TURN=Q(Z,pi-AZIMUTH)
 VIEW=Q(Z,-AZIMUTH)
-AIR=.0262
+AIR=.02258
 
 
 def effort(g):
@@ -55,7 +55,7 @@ def performance(g,optic):
     gaze=look_at(gaze,optic.translation+axis*8.,aim_late)
     # 息をのんで少し離れ、指先より先へ視線を残してから接眼の縁を見直す。
     gaze=look_at(gaze,optic.translation+axis*.68,ease(2212.,2226.,g))
-    gaze=look_at(gaze,optic.translation+axis*.073,ease(2226.,2239.,g))
+    gaze=look_at(gaze,optic.translation+axis*.119,ease(2231.,2243.,g))
     # 膝と腰にも荷重を分担させ、頭だけを窓側へ突き出さない。
     dip=.133+.299*near-.181*away+.0081*breath
     pivot=ease(2072.,2122.,g)
@@ -66,16 +66,16 @@ def performance(g,optic):
     inspect=1.314-.862*ease(2037.,2058.,g)+.919*ease(2061.,2086.,g)
     inspect*=1.-ease(2101.,2133.,g)
     up-=radians(16.46*ease(2064.,2087.,g)*(1.-ease(2104.,2122.,g)))
-    neck=Q(Z,AZIMUTH-az-inspect-.514*away-.034*align)@Q(X,-up)@Q(Y,.119*align)
+    neck=Q(Z,AZIMUTH-az-inspect-.731*away+.039*align)@Q(X,-up)@Q(Y,.119*align)
     # 接眼へ向けた角膜中心を合わせる。素体の正面視の目印と眼球の回転中心は別。
     eye-=.0133*(TURN@neck@Y+axis)*align
     head=chest.inverted()@neck
     def bat(t):
         return smooth(t-2.8,t,g)*smooth(t+4.6,t+.9,g)
     both=max(bat(2044),bat(2102),.082*bat(2210))
-    blink={'R':max(both,(.014+.597*ease(2106.,2137.,g)*(1.-focus))*(1.-away)),
+    blink={'R':max(both,(.014+.632*ease(2106.,2137.,g)*(1.-.779*focus))*(1.-away)),
            'L':max(both,ease(2107.,2136.,g)*(1.-ease(2210.,2223.,g)))}
-    wonder=min(1.,focus*(1.-.26*ease(2232.,2245.,g))+.929*rise*(1.-near))
+    wonder=min(1.,focus*(1.-.26*ease(2239.,2249.,g))+.929*rise*(1.-near))
     return eye,chest,head,gaze,blink,wonder
 
 
@@ -142,15 +142,15 @@ class Observation:
         wr=self.inv@self.right.pose(g,pivot,optic)
         wl=self.inv@self.left.pose(g,pivot,optic)
         stats=a.pose(g,shift=shift,chest=chest,head=head,
-            right=(wr,None,(-.418,-.273,.923)),left=(wl,None,(.862,-.29,1.235)),
+            right=(wr,None,(-.418,-.273,.923)),left=(wl,None,(.862-.273*ease(2096.,2138.,g),-.318,1.235-.417*ease(2096.,2138.,g))),
             gaze=self.inv@gaze,blink=blink,wonder=wonder)
-        if g>2230:
+        if g>2225:
             # 接眼部から離れた後は、既に求めた手首を動かさず前腕の向きへ戻す。
             hand=self.right.root
             pivot=self.transform@a.landmark('wrist.R')
             arm=pivot-self.transform@a.landmark('elbow.R')
             across=hand.rotation_quaternion@(Vector((.043,-.008,-.017))-self.right.wrist)
-            turn=Q().slerp(across.rotation_difference(arm),.718*ease(2230.,2245.,g))
+            turn=Q().slerp(across.rotation_difference(arm),.792*ease(2225.,2241.,g))
             hand.rotation_quaternion=turn@hand.rotation_quaternion
             hand.location=pivot-hand.rotation_quaternion@self.right.wrist
             s.key(hand,g,'location','rotation_quaternion')

@@ -79,7 +79,10 @@ def lunar(take,g,rgba,info):
         level=blur(rgb[:,:,1],17.6*s)
         gain=(.176*fade(80.,172.,level)*fade(242.,202.,level)*relief)
         rgb-=gain[...,None]*mat([97.,95.,92.])
-        rgb+=(rgb-blur(rgb,5.4*s))*(.317*relief)
+        # 大きな段丘の遠景だけに現れる一画素の影を、現像レンズの解像幅で平均する。
+        fine=fade(153.,93.,rgb[:,:,1])*relief
+        rgb=mix(rgb,blur(rgb,1.047*s),(.618*fine)[...,None])
+        rgb+=(rgb-blur(rgb,5.4*s))*(.268*relief)
         rgb+=(rgb-blur(rgb,18.2*s))*(.254*relief)
     contrast=smooth(2310.,2325.,g)*smooth(2350.,2337.,g)
     if contrast:

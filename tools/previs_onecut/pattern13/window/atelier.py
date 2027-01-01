@@ -139,6 +139,11 @@ def cloth(actor):
     s.feed(m,bs,"Base Color",s.vec(m,'ADD',before,s.vec(m,'MULTIPLY',under,(.73,)*3)))
     top=s.ramp(m,s.mathnode(m,'MULTIPLY_ADD',z,3.,-3.32),
                [(.0,(1.,)*3),(.662,(.927,)*3),(1.,(.0,)*3)])
+    # 素体では左右の腕を水平に上げている。襟と標高が同じ袖にも毛織の反射を割り当てる。
+    x=s.channel(m,'SeparateXYZ',p)
+    sleeves=s.ramp(m,s.mathnode(m,'MULTIPLY',s.mathnode(m,'ABSOLUTE',x),3.3),
+                   [(.525,(.0,)*3),(.906,(1.,)*3)])
+    top=s.mathnode(m,'MAXIMUM',top,sleeves)
     warp=s.noise(m,s.vec(m,'MULTIPLY',p,(1.,.87,.173)),827.,3.3,.694,.328)
     weft=s.noise(m,s.vec(m,'MULTIPLY',p,(.183,.241,1.)),721.,2.9,.727,.25)
     grain=s.mathnode(m,'MULTIPLY_ADD',warp,.57,s.mathnode(m,'MULTIPLY',weft,.49))
@@ -150,8 +155,8 @@ def cloth(actor):
     cloth=bs.inputs["Base Color"].links[0].from_socket
     wax=s.mathnode(m,'MULTIPLY_ADD',top,pile,1.)
     s.feed(m,bs,"Base Color",s.vec(m,'MULTIPLY',cloth,wax))
-    s.feed(m,bs,'Sheen Weight',s.mathnode(m,'MULTIPLY',top,.219))
-    s.feed(m,bs,'Sheen Roughness',.707)
+    s.feed(m,bs,'Sheen Weight',s.mathnode(m,'MULTIPLY',top,s.mathnode(m,'MULTIPLY_ADD',sleeves,-.157,.219)))
+    s.feed(m,bs,'Sheen Roughness',.779)
     for key,value in [('Roughness',.884),('Specular IOR Level',.084),
                       ('Metallic',.006)]:
         inlet=bs.inputs[key]

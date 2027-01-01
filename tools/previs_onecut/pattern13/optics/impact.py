@@ -44,6 +44,10 @@ def central(u,v,broken,shingle,sheet,wings):
         ridge=fade(.0,.46,side)*(.0076*joint-.0081*np.abs(strata+.58*diagonal))
         hill*=1.+ridge*10.+.061*loose+.058*diagonal
         summit=np.maximum(summit,hill)+.186*np.minimum(summit,hill)
+    # 反跳した岩盤が一続きの稜線を作り、手前の谷を中央丘の裾へつなぐ。
+    ridge=y-.041+.161*x-.021*np.sin(13.*x)+.016*joint
+    backbone=fade(.304,.043,np.abs(x+.037))*fade(.228,.0,np.abs(ridge))*(.117-.0091*strata)
+    summit=np.maximum(summit,backbone)+.076*np.minimum(summit,backbone)
     rock=foot**1.31*(.028+.003*joint+.00121*loose)
     result[window]=(rock+summit*fade(.578,.456,np.hypot(x,y)))*fade(.59,.53,np.hypot(u[window],v[window]))
     return result
@@ -62,7 +66,7 @@ def erode(obj):
     excess=tz-R-1.16
     soft=.5*(excess+np.hypot(.616,excess))
     points[crown,2]-=.673*soft*fade(27.,8.,np.hypot(tx,ty*1.14))
-    idx=np.flatnonzero((points[:,0]>33.) & (points[:,0]<197.) &
+    idx=np.flatnonzero((points[:,0]>10.) & (points[:,0]<197.) &
                        (points[:,1]>-132.) & (points[:,1]<44.))
     x,y,z=points[idx].T
     rock=z-np.sqrt(R*R-x*x-y*y)
@@ -258,6 +262,10 @@ def erode(obj):
     pocks(.513,.148+.111*scars,.429)
     # 地平線へ向いたときの足元と東側の丘。平原に重なる小孔も立体で刻む。
     apron=fade(-76.,-94.,y)+fade(127.,159.,x)
+    # 手前の西壁でも平滑な母岩だけが残らないよう、古い噴出物の小孔を足す。
+    west=fade(73.,28.,x)*fade(-39.,-71.,y)
+    pocks(5.11,.329*west,.643)
+    pocks(1.93,.471*west,.857)
     pocks(6.97,np.minimum(.61,.052+.512*apron),.804)
     pocks(2.04,np.minimum(.48,.07+.387*apron),.811)
     # 成層した斜面・外縁の砕けた岩塊。各セルで回転と縦横比を変えた角礫を置き、
@@ -292,7 +300,7 @@ def erode(obj):
     blocks(1.56,4891,.983)
     blocks(.944,5087,.859)
     blocks(.488,2767,.614)
-    extent=fade(34.,61.,x)*fade(196.,173.,x)*fade(-131.,-104.,y)*fade(43.,14.,y)
+    extent=fade(11.,36.,x)*fade(196.,173.,x)*fade(-131.,-104.,y)*fade(43.,14.,y)
     points[idx,2]+=extent*(rock-background)
     retreat(obj,points[:,2]-before)
 

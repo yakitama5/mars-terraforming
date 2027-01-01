@@ -38,10 +38,10 @@ def baseline(g):
     # 検品で細めた目と磨く指が同じ画面に残る高さから、手元へ寄る。
     work=ease(1918.,1942.,g)-ease(1947.,1968.,g)
     if work:
-        eye.z+=.063*work
-        target.z+=(.061+.051*(target.y-eye.y)/(-.24-eye.y))*work
-        mm*=1.-.087*work
-        focus+=.017*work
+        eye.z+=.271*work
+        target=target.lerp(Vector((.008,.056,.897)),.794*work)
+        mm*=1.+.228*work
+        focus=blend(focus,(Vector((.016,.066,.842))-eye).length,work)
     return eye,target,mm,stop,focus
 
 
