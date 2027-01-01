@@ -133,6 +133,20 @@ class Spark:
         glass=s.channel(m,'MixShader',self.damp,clear,haze)
         s.feed(m,out,'Surface',s.channel(m,'AddShader',glass,shine))
 
+        # 直射を不透明な影で潰すと、皿の白い砥粉がガラスの下で黒くなる。
+        # 影の光線には透過損失を与え、カメラや反射からの光線は二面で屈折させる。
+        self.shadow=s.node(m,"Value").outputs[0]
+        for key,mat in enumerate(lens.data.materials):
+            dst=next(n for n in mat.node_tree.nodes if n.type=='OUTPUT_MATERIAL')
+            before=dst.inputs['Surface'].links[0].from_socket
+            through=s.node(mat,'LightPath').outputs['Is Shadow Ray']
+            control=self.shadow if key==0 else s.node(mat,'Value').outputs[0]
+            if key:self.shadow_edge=control
+            k=s.mathnode(mat,'MULTIPLY',control,through)
+            colour=(.881,.939,.913,1.) if not key else (.781,.813,.757,1.)
+            passage=s.channel(mat,'BsdfTransparent',colour)
+            s.feed(mat,dst,'Surface',s.channel(mat,'MixShader',k,before,passage))
+
         # 反対側の明かり取り。ガラス越しに室内が残るよう反射光線にだけ見せる。
         panel=transom()
         panel.name="Glazing • western return"
@@ -157,7 +171,7 @@ class Spark:
             if part.name.startswith("High arched"):
                 mat=part.data.materials[0]
                 bulb=next(n for n in mat.node_tree.nodes if n.type=='EMISSION')
-                bulb.inputs['Strength'].default_value=.914
+                bulb.inputs['Strength'].default_value=.528
             elif part.name.startswith("Window • honeyed wood"):
                 part.hide_render=True
         self.pose(1711)
@@ -174,7 +188,10 @@ class Spark:
         self.heat.default_value=(.271*visible+.227*reflection)*flame.light.data.energy/.239
         descending=ease(1852.,1864.,g)-ease(1873.,1890.,g)
         offering=ease(1948.,1972.,g)-ease(1992.,2001.,g)
-        self.edge.default_value=.096+.213*visible+.278*descending+.079*offering
+        on_dish=ease(1879.,1895.,g)-ease(1952.,1967.,g)
+        self.shadow.default_value=on_dish
+        self.shadow_edge.default_value=on_dish
+        self.edge.default_value=.096+.213*visible+.278*descending+.062*offering+.423*on_dish
         self.damp.default_value=.048*(ease(1885.,1901.,g)-ease(1952.,1966.,g))
 
 

@@ -20,7 +20,7 @@ def squint(g):
     def close(a,b,c):
         return smooth(a,b,g)-smooth(b,c,g)
     shut=close(1786.,1789.,1794.)+.897*close(1855.,1858.,1863.)+close(1933.,1936.,1941.)
-    strain=.334*(ease(1800.,1814.,g)-ease(1836.,1851.,g))
+    strain=.174*(ease(1800.,1814.,g)-ease(1836.,1851.,g))
     return dict(R=shut+(.021+.045*(ease(1799.,1812.,g)-ease(1817.,1826.,g)))*(1.-shut),L=shut+strain*(1.-shut))
 
 
@@ -84,7 +84,7 @@ class Scholar:
         score=lens+r.to_matrix()@location()
         target=target.lerp(score,ease(1807.,1815.,g)-ease(1826.,1835.,g))
         # 瑕を確かめた目は、手前の面からその向こうの炎の方へ先に移す。
-        target=target.lerp(LIGHT,ease(1818.,1829.,g)-ease(1846.,1855.,g))
+        target=target.lerp(LIGHT,ease(1814.,1824.,g)-ease(1846.,1855.,g))
         eye_target=target-BASE
         shift=(.014*a+.005*beat, -.013-.059*a-.009*h-.039*carry+.029*work-.007*forward,.014+.0026*beat)
         fold=ease(1789.,1811.,g)-ease(1850.,1871.,g)
@@ -100,7 +100,7 @@ class Scholar:
             sole=(ankle.x-.027*sign,ankle.y-.522,.00524)
             feet[side]=(sole,Quaternion(),(sign*.177,-.755,.43))
         strain=.143+.321*(ease(1784.,1809.,g)-ease(1821.,1843.,g))+.203*dip
-        wonder=.813*(ease(1804.,1821.,g)-ease(1827.,1854.,g))+.158*(1.-dip)+.443*work
+        wonder=.604*(ease(1804.,1821.,g)-ease(1827.,1854.,g))+.158*(1.-dip)+.443*work
         state=actor.pose(g,shift=shift,pelvis=pelvis,chest=chest,head=head,seated=True,feet=feet,
                          right=(right-BASE,None,elbow_r),left=(left-BASE,None,elbow_l),
                          gaze=eye_target,blink=blink,breathe=beat,wonder=wonder)

@@ -85,8 +85,8 @@ def polishing(g):
     t = g-1902.
     radius = .0093+.0021*sin(.149*t-.371)
     angle = .311*t + .24*sin(.137*t)
-    x = -.0125+radius*cos(angle)
-    y = .77*radius*sin(angle)
+    x = -.0125+radius*cos(angle)-.00461*ease(1905.,1922.,g)
+    y = .77*radius*sin(angle)+.0069*ease(1907.,1926.,g)
     p = REST + Vector((x,y,half_sag(hypot(x,y))))
     f = ease(1887.,1902.,g)
     centre = path(g,[(1866,rest,(0.,0.,0.)),

@@ -93,6 +93,26 @@ def flame(im,outline,card):
     return dict(direct=real,lens=candle,gap_px=gap,height_ratio=height_ratio)
 
 
+def passage(im,card):
+    """炎と芯の間の明部。金属の反射、画面の下へ流れる蝋は外す。"""
+    h,w=im.shape[:2]
+    x,y=np.array(card['plume'][:2])*w/1280.
+    iy,ix=np.ogrid[:h,:w]
+    b,g,r=cv.split(im)
+    crop=(np.abs(ix-x)<w*.213)&(np.abs(iy-y)<.151*h)
+    hot=crop&(r>229)&(g>134)&(b>54)&(r>b*1.034)
+    n,_,stats,centres=cv.connectedComponentsWithStats(hot.astype('uint8'),8)
+    if n<2:
+        return None
+    i=1+np.argmax(stats[1:,cv.CC_STAT_AREA])
+    left,_,width,_,area=stats[i]
+    if area<.00041*w*h:
+        return None
+    k=1280./w
+    return dict(x=round(float(centres[i,0]*k),2),limits=[round(float(q*k),2)
+                for q in (left,left+width)],area=round(float(area*k*k),1))
+
+
 def measure(im,card,g):
     h,w=im.shape[:2]
     c,outline,blur=projection(card,w)
@@ -102,6 +122,8 @@ def measure(im,card,g):
     result=dict(projected_px=round(area,1),in_frame=round(visible/max(area,.001),4),
                 centre=np.round(c,2).tolist(),blur_px=round(blur,3),
                 contrast=rim(cv.cvtColor(im,cv.COLOR_BGR2GRAY),c,outline))
+    if 1723<=g<=1744:
+        result['passage']=passage(im,card)
     if 1752<=g<=1855:
         result.update(flame(im,outline,card))
         known='source' in card and 'surface' in card
@@ -113,7 +135,7 @@ def inspect_take(folder):
     ids=[int(p.stem) for p in sorted((folder/'camera').glob('[0-9][0-9][0-9][0-9].json'))]
     rows={}
     for g in ids:
-        if 1731<=g<=2001:
+        if 1723<=g<=2001:
             im,m=inspect(folder,g)
             check('lens' in m['camera'],f'ガラスの行列はbench.workshopの撮影票が必要 G{g}')
             rows[g]=measure(im,m['camera'],g)
@@ -129,7 +151,16 @@ def inspect_take(folder):
             edge=extremes((g,(rows[g]['contrast'] or {}).get('median')) for g in keys))
     enlarged=[g for g in readable if (rows[g]['height_ratio'] or 0.)>1.]
     first=min((g for g,r in rows.items() if r.get('reflection_possible')),default=None)
+    crossing={g:d['passage'] for g,d in rows.items() if 'passage' in d}
+    offsets=[(g,abs(a['x']-crossing[g-1]['x'])) for g,a in crossing.items() if a and crossing.get(g-1)]
+    # 引きで面積は連続して縮む。前後の幾何平均と比較し、ガラスの縁に一瞬だけ
+    # 飲み込まれる明部を探す。欠測は補間せず lost に残す。
+    relative=[(g,round(a['area']/(crossing[g-1]['area']*crossing[g+1]['area'])**.5,5))
+              for g,a in crossing.items() if a and crossing.get(g-1) and crossing.get(g+1)]
     return dict(count=len(rows),spans=spans(rows),separated=spans(readable),
+                area_relative=extremes(relative) if relative else None,
+                lost=spans(g for g,region in crossing.items() if not region),
+                jump_720=extremes(offsets) if offsets else None,
                 enlarged=spans(enlarged),ratio=extremes((g,rows[g]['height_ratio']) for g in enlarged),
                 before_reflection=spans(g for g in readable if rows[g]['reflection_possible'] is False
                                         and (first is None or g<first)),

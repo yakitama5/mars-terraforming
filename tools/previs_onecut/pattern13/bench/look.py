@@ -22,9 +22,15 @@ def baseline(g):
     target.z += .027*wide+.011*sweep+.084*rise
     mm *= 1.-.143*wide
     mm *= 1.-.176*(ease(1719.,1731.,g)-ease(1732.,1749.,g))
+    # 早めに引き、縁を横切る加速に沿って首を振る。背景は置いたまま屈折の跳びを狭くする。
+    # カメラの注視点をワールド座標で小さく送る。接写中のトリミングは行わない。
+    mm*=1.-.224*(ease(1718.,1729.,g)-ease(1729.,1758.,g))
+    target.x+=hermite(g,[(1715,.0,.0),(1726,-.0047,.0),(1729,-.00311,.00197),
+                         (1730,.00175,.00127),(1731,.00216,.00073),(1734,.00454,.0),(1746,.0,.0)])
     focus += .039*sweep+.022*(ease(1727.,1733.,g)-ease(1735.,1744.,g))
     # 大きい方が本人の見ている炎。対物の屈折で生じる虚像の奥行きへピントを送る。
     target.x-=.061*(ease(1737.,1767.,g)-ease(1777.,1792.,g))
+    target.x-=.0137*(ease(1749.,1763.,g)-ease(1764.,1783.,g))
     focus+=.066*(ease(1744.,1765.,g)-ease(1775.,1791.,g))
     macro=ease(1730.,1761.,g)-ease(1779.,1806.,g)
     stop *= 1.-.363*macro
@@ -47,6 +53,10 @@ def baseline(g):
 
 def reflected(sc,room):
     room.warm.data.color=(1.,.721,.492)
+    # 予備のブランクはここでは使わない。皿から銅の下受けまで、磨いた一枚を追う。
+    for item in sc.objects:
+        if item.name.startswith(('Trial glass','Optical blank • rim')):
+            item.hide_render=True
     for part in room.transom.children:
         if part.name.startswith('Window • honeyed wood'):
             part.hide_render=True
@@ -66,7 +76,7 @@ def reflected(sc,room):
                 o.data.energy*=.286
             if o.name.startswith(('Lamplight','Top light','Shelf','Floor return','Hearth')):
                 o.visible_glossy=False
-    rim=s.light("Arch • reflected top",'AREA',(.529,.743,1.),8.91,
+    rim=s.light("Arch • reflected top",'AREA',(.799,.812,1.),7.14,
                 (.463,.756,1.783),(.06,.31,1.197),(.382,.53))
     rim.visible_glossy=False
     rim.visible_transmission=False
@@ -80,7 +90,7 @@ def reflected(sc,room):
 
 def facial_light(room,g):
     intake = ease(1750.,1796.,g)
-    room.warm.data.energy *= .719+.039*intake
+    room.warm.data.energy *= .719+.039*intake+.162*(ease(1781.,1808.,g)-ease(1848.,1874.,g))
 
 
 
