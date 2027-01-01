@@ -60,7 +60,7 @@ def bounce(root,watch):
         (wet,"Planks • sea",379.,(-7.58,-2.99,5.74),(1.36,3.448),(.547,.748,1.)),
         (wet,"Planks • rivulets",417.,(-8.328,.548,5.612),(2.852,.799),(.615,.784,1.))]:
         at = (-5.94,-1.214,4.83) if group!=wet else (-6.21,-.428,3.67)
-        power *= .242 if group==dial else .078 if group==wet else .737
+        power *= .242 if group==dial else .123 if group==wet else .737
         lamp = s.light(name,"AREA",color,power,pos,at,span)
         lamp.parent = root
         lamp.light_linking.receiver_collection = group

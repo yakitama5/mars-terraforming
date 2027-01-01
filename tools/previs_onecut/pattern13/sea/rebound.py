@@ -58,7 +58,7 @@ def darning(sc):
         mat=data.materials[0]
         out=next(n for n in mat.node_tree.nodes if n.type=='OUTPUT_MATERIAL')
         shade=out.inputs[0].links[0].from_node
-        shade.inputs[0].default_value=.503
+        shade.inputs[0].default_value=.606
 
 
 def breaking(sc):
@@ -91,12 +91,12 @@ def breaking(sc):
     s.feed(m,bs,'Emission Color',s.vec(m,'ADD',ambient,foamlight))
     for key in ("Roughness","Coat Roughness"):
         prev=bs.inputs[key].links[0].from_socket
-        s.feed(m,bs,key,mad(shot,mad(sheet,.029,mad(patch,.041,-.012)),prev))
+        s.feed(m,bs,key,mad(shot,mad(sheet,.021,mad(patch,.033,.009)),prev))
     bump=s.node(m,'Bump')
     s.feed(m,bump,'Normal',bs.inputs['Normal'].links[0].from_socket)
     s.feed(m,bump,'Distance',.0241)
-    s.feed(m,bump,'Strength',mul(shot,.668))
-    s.feed(m,bump,'Height',mad(texture,.373,mad(rush,.527,mul(gust,2.16))))
+    s.feed(m,bump,'Strength',mul(shot,.523))
+    s.feed(m,bump,'Height',mad(texture,.312,mad(rush,.448,mul(gust,1.793))))
     for key in ('Normal','Coat Normal'):
         s.feed(m,bs,key,bump.outputs[0])
     for label,energy in [('Bow • splash curtain',.293),('Spray • drops',.13)]:

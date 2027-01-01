@@ -43,6 +43,13 @@ def tighten(root, sail):
     gust=1.+.293*np.sin(v*2.8+1.12*bolt)+.173*np.sin(v*6.8+.92*bolt)
     pull[:,1]+=strain*(.0121*ridge*gust-.0178*slack*(.58+.43*wind)*gust-.151*wind)
     pull[:,0] = strain*(-.21*v+.013*v*v-.0036*np.sin(2.*np.pi*seam/.486)*gust)
+    # 右舷の裾綱と帆耳から異なる角度で引かれる皺。縦の縫い目だけが立たないようにする。
+    draw=u-.43*v+.196*np.sin(.64*u+.457*v)+.071*np.sin(1.89*u+.571*v)
+    pleat=np.sin(6.63*draw+.72*np.sin(4.23*draw+.55*v)+.528*np.sin(3.1*v-2.7*u))
+    turn=np.sin(7.16*(u+.77*v)+.91*np.cos(4.34*v-.387*u))
+    tension=(1.-.651*wind)*(.61+.389*np.cos(.89*u+1.71*v))
+    pull[:,1]+=strain*((.019+.024*tension)*pleat+.0137*turn*tension)
+    pull[:,0]+=strain*(.0193*np.sin(2.61*v+1.82*u)+.0096*pleat)
     # 斜光で黒線になる折り返しの透過を、遠ざかるほど少しだけ戻す。
     cloth=data.materials[0]
     found=0
@@ -51,7 +58,7 @@ def tighten(root, sail):
             continue
         for socket in list(node.inputs)[:2]:
             if not socket.is_linked and abs(socket.default_value+.341)<1.e-5:
-                for g,k in ((1296,-.341),(1317,-.187),(1334,-.146)):
+                for g,k in ((1293,-.341),(1301,-.206),(1317,-.169),(1334,-.142)):
                     socket.default_value=k
                     socket.keyframe_insert(data_path='default_value',frame=g)
                 found+=1
@@ -116,15 +123,26 @@ def tighten(root, sail):
             t = np.minimum(np.minimum(a,1.-a),np.minimum(b,1.-b))
             relief = np.sin(math.pi*a)*np.sin(math.pi*b)
             pleat = 62.*(a+.61*b)+3.5*np.sin(17.*a-7.*b)
-            displacement[...,1] -= relief*(.025+.011*np.sin(23.*a+6.*b))
+            displacement[...,1] -= relief*(.033+.018*np.sin(21.*a+5.63*b)+.009*np.cos(12.4*b-8.*a))
             displacement[...,1] -= .012*np.cos(pleat)*np.exp(-t*18.)*np.minimum(t*33.,1.)
+            # 不規則な端を下糸とともに引き、切れた四隅の先だけを斜めに折る。
+            waft=(.018*np.sin(13.*a+4.1*b)+.011*np.cos(9.7*b-6.1*a))
+            displacement[...,0]+=waft*(.48+.52*np.cos(6.283*a))
+            displacement[...,2]+=.019*np.cos(11.2*a+2.63*b)*np.cos(3.14159*b)
+            displacement[...,2]-=.027*np.maximum(.0,1.-4.7*(a+b))
         patch = insert("Second cloth • darning",index,None,cloth,displacement)
         rolled = patch.modifiers.new("Turned edge","SOLIDIFY")
         rolled.thickness = .0052
         rolled.offset = .0
         rigging.bind_uv(patch,v[index]+.15*u[index]+1.219,u[index]-.176*v[index]+.142)
         if not band:
-            seams(index,base,insert,int(100.*left))
+            stitched=base.copy()
+            stitched[index,0]+=displacement[...,0]
+            stitched[index,2]+=displacement[...,2]
+            def follow(name,sel,mesh,material):
+                shifted=mesh+(stitched[sel]-base[sel])[:,None,:]
+                insert(name,sel,shifted,material)
+            seams(index,stitched,follow,int(100.*left))
     # 裾綱の端は風で動く帆耳の評価位置へ毎コマ取り付ける。
     tip_index = int(grid[-1,-1])
     from sea.escort import pin

@@ -66,10 +66,10 @@ def calibrate(wheel,reverse,ink):
 def install(alidade,reverse,alloy,ink):
     obverse=s.obj('Altitude • front hand',parent=alidade)
     obverse.rotation_euler.z=-math.pi*.5
-    silver,bs,p=s.pigment('Altitude • silver inlay',(.527,.581,.616),.805,.336)
+    silver,bs,p=s.pigment('Altitude • silver inlay',(.512,.45,.318),.805,.379)
     s.bump(silver,bs,s.noise(silver,p,1779.,3.4,.68,.34),.000034,.23)
     # 覗く側と反対の面は古色の真鍮、指が当たる読み手の面だけ銀を磨き出す。
-    quiet,bs2,p2=s.pigment('Obverse • browned inlay',(.321,.209,.095),.741,.439)
+    quiet,bs2,p2=s.pigment('Obverse • browned inlay',(.357,.263,.163),.741,.419)
     s.bump(quiet,bs2,s.noise(quiet,p2,1831.,3.4,.68,.38),.000038,.26)
     # 表側は観測孔を持つ定規の直角方向に細い台金を足す。裏側は元の台金を使う。
     for sign in (-1.,1.):

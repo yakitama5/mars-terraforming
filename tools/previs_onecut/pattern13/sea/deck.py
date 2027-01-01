@@ -15,8 +15,32 @@ def floor(x):
     return 3.37-.149*(x+5.9)
 
 
+def brine(material):
+    """濡れた板の水膜。舷弧に沿って流れ、乾いた木目とまだらに隣り合う。"""
+    bs=next(n for n in material.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+    p=s.node(material,'TexCoord').outputs['Object']
+    stretch=s.vec(material,'MULTIPLY',p,(2.1,9.5,5.2))
+    water=s.noise(material,stretch,1.76,5.,.61,.29)
+    spray=s.noise(material,p,54.,3.,.67,.18)
+    wet=s.mathnode(material,'MULTIPLY_ADD',water,.838,s.mathnode(material,'MULTIPLY',spray,.162))
+    mask=s.ramp(material,wet,[(.337,(.0,)*3),(.451,(.086,)*3),(.517,(.59,)*3),
+                             (.537,(.958,)*3),(.697,(1.,)*3)])
+    s.feed(material,bs,'Coat Weight',s.mathnode(material,'MULTIPLY_ADD',mask,.672,.183))
+    s.feed(material,bs,'Coat Roughness',s.mathnode(material,'MULTIPLY_ADD',mask,-.211,.301))
+    tone=bs.inputs['Base Color'].links[0].from_socket
+    s.feed(material,bs,'Base Color',s.vec(material,'MULTIPLY',tone,
+                      s.mathnode(material,'MULTIPLY_ADD',mask,-.332,1.061)))
+    grain=s.node(material,'Bump')
+    s.feed(material,grain,'Distance',.00076)
+    s.feed(material,grain,'Strength',.653)
+    s.feed(material,grain,'Height',s.mathnode(material,'MULTIPLY_ADD',water,.61,
+                                   s.mathnode(material,'MULTIPLY',spray,.39)))
+    s.feed(material,bs,'Coat Normal',grain.outputs[0])
+
+
 def oak(root):
     plank = c.wood("Wet elm • planks",wet=.79,dark=.44)
+    brine(plank)
     rail = c.wood("Oak • handrail",axis=1,wet=.58,dark=.53)
     post = c.wood("Oak • stanchion",axis=2,wet=.47,dark=.466)
     iron = c.aging("Iron • salt",dark=.12,rough=.47)

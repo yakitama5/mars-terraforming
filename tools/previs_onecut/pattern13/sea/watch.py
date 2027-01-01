@@ -74,9 +74,16 @@ def attitude(g,ship_q):
         theta = TURN*(.602*first+.398*finish) if side=='R' else TURN*second
         roll = math.sin(math.pi*move) + (math.sin(math.pi*finish) if side=='R' else 0.)
         step = Quaternion(Z,theta)
-        shoe = step@Vector((.215*sgn,.044-.066*sgn,0.))
+        # 右足を後ろ、左足を舷側へずらし、両脚で横揺れを受ける。靴底が離れるまで滑らせない。
+        brace_offset=.097*(1.-move)
+        shoe = step@Vector((.215*sgn,.044-(.066+brace_offset)*sgn,0.))
         shoe += Vector((.096*(finish if side=='R' else second),.038*move,0.))
         shoe.z = -.149*(INITIAL@shoe).x+.087*roll
+        # 身体を返す直前に後ろの踵を板へ着け、踏み出す足を爪先から少し浮かせる。
+        if side=='R':
+            shoe.z-=.000379*(1.-first)
+        else:
+            shoe.z+=.00129*smooth(1515.,1518.,g)*smooth(1524.,1519.,g)
         turn = slope@step@Quaternion(Z,.105*sgn)@Quaternion(X,.149*roll)
         knee = shoe+step@Vector((.067*sgn,-.63,.38))
         foot[side] = shoe,turn,knee
