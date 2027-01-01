@@ -27,6 +27,24 @@ def angle(a,b):
     return math.degrees(math.atan2(np.linalg.norm(np.cross(a,b)),np.dot(a,b)))
 
 
+def sight_line(card):
+    """横から見た2孔を画面上で延長し、照準側の眼の投影位置と比べる。"""
+    eye=card['navigator']
+    shot=card['exposure']
+    view=np.asarray(shot['matrix'])
+    xyz=(np.asarray(eye['hole'])-view[:3,3])@view[:3,:3]
+    check(bool(np.all(xyz[:,2]<0.)),'照準孔の奥行き')
+    centre=np.array([640.,360.])+np.array(shot['shift'])*(-1280.,1280.)
+    scale=1280.*shot['focal']/shot['sensor']
+    ab=centre+xyz[:,:2]*np.array([-scale,scale])/xyz[:,2:]
+    marker=eye['frame']['eye.'+eye['sighting_eye']]
+    check(marker[2]>0.,'照準する眼の奥行き')
+    offset=np.array(marker[:2])-ab[0]
+    u=unit(ab[1]-ab[0])
+    return dict(holes_px=ab.tolist(),eye_px=marker[:2],separation_px=float(np.linalg.norm(ab[1]-ab[0])),
+                eye_before_px=float(-offset@u),line_error_px=abs(float(offset@[-u[1],u[0]])))
+
+
 def measure(card):
     actor=card['navigator']
     pose=xyz(card['pose'])
@@ -85,6 +103,9 @@ def compare(rows):
     sighting={g:r for g,r in rows.items() if 1477<=g<=1498}
     if sighting:
         result['n_sightings']=len(sighting)
+        result['line_error_max_px']=maximum('line_error_px',sighting)
+        result['separation_min_px']=min((v['separation_px'],g) for g,v in sighting.items())
+        result['eye_before_min_px']=min((v['eye_before_px'],g) for g,v in sighting.items())
         result['star_max']=maximum('star_error_deg',sighting)
         result['gravity_max']=maximum('gravity_error_deg',sighting)
     for a,b in ((1478,1548),(1498,1541),(1505,1518),(1518,1525),(1525,1548)):
@@ -116,6 +137,8 @@ def record(take,tag,selection):
         check(receipt['G']==g and receipt['stamp']==stamp and
               receipt['raw']==sha(take/f'raw/{g}.png'),g)
         rows[g]=measure(receipt['camera'])
+        if 1477<=g<=1498:
+            rows[g].update(sight_line(receipt['camera']))
     summary=compare(rows)
     save(output,dict(summary=summary,rows=rows,selection=selection,stamp=sha(take/'take.json'),
                      code=sha(Path(__file__)),projection=sha(HERE/'glints.py')))
@@ -124,6 +147,8 @@ def record(take,tag,selection):
     if 'pointer_parallel_max' in summary:
         check(summary['pointer_parallel_max'][0]<.01,'表と裏の指針の向き')
     if 'n_sightings' in summary:
+        check(summary['line_error_max_px'][0]<.05 and summary['eye_before_min_px'][0]>0.,
+              '照準側の眼と孔の投影')
         check(summary['star_max'][0]<.01 and summary['gravity_max'][0]<.01,"天体と鉛直")
     print(summary)
 

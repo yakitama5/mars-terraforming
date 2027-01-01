@@ -9,6 +9,24 @@ import tide
 
 
 class Exposure(unittest.TestCase):
+    def test_side_projection(self):
+        from sea.bearing import sight_line
+        camera=dict(matrix=np.eye(4).tolist(),focal=50.,sensor=32.,shift=(.125,.125))
+        navigator=dict(frame={'eye.L':[380.,520.,2.]},sighting_eye='L',
+                       hole=[[0.,0.,-1.],[.1,0.,-1.]])
+        def view():
+            return sight_line(dict(exposure=camera,navigator=navigator))
+        self.assertEqual(view()['holes_px'],[[480.,520.],[680.,520.]])
+        self.assertEqual(view()['eye_before_px'],100.)
+        self.assertEqual(view()['line_error_px'],0.)
+        navigator['frame']['eye.L'][1]+=7.
+        self.assertEqual(view()['line_error_px'],7.)
+        navigator['hole'].reverse()
+        self.assertLess(view()['eye_before_px'],0.)
+        navigator['hole'][0][2]=.1
+        with self.assertRaises(ValueError):
+            view()
+
     def test_dark_cloth_is_not_light(self):
         with self.assertRaises(ValueError):
             highlight(1306,np.zeros((720,1280,3),'uint8'))

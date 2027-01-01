@@ -93,13 +93,15 @@ def flame(im,outline,card):
     return dict(direct=real,lens=candle,gap_px=gap,height_ratio=height_ratio)
 
 
-def passage(im,card):
+def passage(im,card,*,leaving=False):
     """炎と芯の間の明部。金属の反射、画面の下へ流れる蝋は外す。"""
     h,w=im.shape[:2]
     x,y=np.array(card['plume'][:2])*w/1280.
     iy,ix=np.ogrid[:h,:w]
     b,g,r=cv.split(im)
-    crop=(np.abs(ix-x)<w*.213)&(np.abs(iy-y)<.151*h)
+    # 拡大像から炎が離れる時は蝋肩の白飛びがすぐ下に、水平方向には反射板がある。
+    half_x,half_y=(.092,.070) if leaving else (.213,.151)
+    crop=(np.abs(ix-x)<w*half_x)&(np.abs(iy-y)<half_y*h)
     hot=crop&(r>229)&(g>134)&(b>54)&(r>b*1.034)
     n,_,stats,centres=cv.connectedComponentsWithStats(hot.astype('uint8'),8)
     if n<2:
@@ -146,6 +148,8 @@ def measure(im,card,g):
         result['yaw_deg']=round(float(np.degrees(np.arctan2(axis[0],axis[1]))),6)
         result['passage']=passage(im,card)
         result['edge_right_720']=round(float(np.max(outline[:,0]))*1280./w,3)
+    if 1774<=g<=1781:
+        result['emergence']=passage(im,card,leaving=True)
     if 1752<=g<=1855:
         result.update(flame(im,outline,card))
         known='source' in card and 'surface' in card
@@ -184,7 +188,11 @@ def inspect_take(folder):
     # 飲み込まれる明部を探す。欠測は補間せず lost に残す。
     relative=[(g,round(a['area']/(crossing[g-1]['area']*crossing[g+1]['area'])**.5,5))
               for g,a in crossing.items() if a and crossing.get(g-1) and crossing.get(g+1)]
+    exit_flame={g:r['emergence'] for g,r in rows.items() if 'emergence' in r}
+    visible=[(g,a['area']) for g,a in exit_flame.items() if a]
     return dict(count=len(rows),spans=spans(rows),separated=spans(readable),
+                emergence=dict(sampled=spans(exit_flame),lost=spans(g for g,r in exit_flame.items() if not r),
+                               area_720=extremes(visible) if visible else None),
                 area_relative=extremes(relative) if relative else None,
                 lost=spans(g for g,region in crossing.items() if not region),
                 jump_720=extremes(offsets) if offsets else None,

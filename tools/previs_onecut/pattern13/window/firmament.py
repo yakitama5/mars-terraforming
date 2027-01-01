@@ -23,6 +23,39 @@ def objective_glow(g,camera,width):
     return (weight*luminosity)[...,None]*mat([132.,119.,106.])
 
 
+def wick_image(bg,rgba,exposed):
+    """窓の前で燃える気体は不透明度ゼロでも自発光する。夜空に入射光を足す。"""
+    alpha=rgba[:,:,3:]/255.
+    image=mix(bg,rgba[:,:,:3],alpha)
+    # 窓辺の記録台の燭芯。直射に限り処理する（夜空に抜ける本棚や袖の縁は除外）。
+    tf=mat(exposed["matrix"])
+    point=(mat([1.384,-.155,1.2282])-tf[:3,3])@tf[:3,:3]
+    if point[2]>=-.04:
+        return image
+    scale=-1280.*exposed["focal"]/exposed["sensor"]/point[2]
+    dx,dy=exposed.get('shift',(0.,0.))
+    u=640.+scale*point[0]-1280.*dx
+    v=360.-scale*point[1]+1280.*dy
+    x,y=pixels(rgba.shape[1])
+    support=fade(.051,.033,np.hypot(x-u,y-v)/scale)
+    # 透明背景の発光はPNGのRGBに残る。露光後なのでガンマ2近似で光を足し、
+    # 棚の境界は赤成分の立ち上がりだけを拾って、蝋や木の縁取りを防ぐ。
+    weight=support*fade(26.,122.,rgba[:,:,2])
+    on_sky=np.hypot(bg*(1.-alpha),rgba[:,:,:3])
+    result=mix(image,on_sky,weight[...,None])
+    # アルファで割った極小被覆の画素が白く浮く。発光域で被覆が変わる線だけを
+    # 燭芯での錯乱円に合わせる。小さな画寸で同じ処理が過剰にならないようにする。
+    sigma=.0021*scale*rgba.shape[1]/1280.
+    matte=alpha[:,:,0]
+    crossed=blur(matte,sigma)
+    edge=weight*fade(.001,.204,np.minimum(crossed,1.-crossed))
+    # ほぼ透明な場所の白い量子化ノイズは、被覆が確かな両側から色を戻す。
+    trust=1.-fade(.0005,.022,matte)*fade(.36,.044,matte)
+    total=blur(trust,sigma)[...,None]
+    weighted=blur(result*trust[...,None],sigma)/np.maximum(.036,total)
+    return mix(result,weighted,edge[...,None]*fade(.056,.31,total))
+
+
 def frame(g,rgba,camera):
     h,w=rgba.shape[:2]
     if rgba[:,:,3].min()>=255.:
@@ -80,4 +113,6 @@ def frame(g,rgba,camera):
         r=abs(camera['objective_edge'][0][1]-v)
         rho=np.hypot(x-u,y-v)/max(1.,r)
         bg=mix(bg,objective_glow(g,camera,w),(fade(1.16,.89,rho)*fade(2247.,2258.,g))[...,None])
+    if 2011<=g<=2026:
+        return wick_image(bg,rgba,exposed)
     return mix(bg,rgba[:,:,:3],rgba[:,:,3:]/255.)

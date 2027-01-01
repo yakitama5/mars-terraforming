@@ -66,5 +66,18 @@ class Aperture(unittest.TestCase):
             verify_cell(data,dict(data,radius_mm=31.))
 
 
+class Candle(unittest.TestCase):
+    def test_white_shoulder_is_not_emission(self):
+        from readability import passage
+        # 炎の消えたG1778。中心から60画素下に大きな蝋肩、左には別の反射がある。
+        im=np.zeros((720,1280,3),'uint8')
+        card={'plume':(612.,357.,2.)}
+        im[414:451,579:650]=(126,213,245)
+        im[323:393,357:390]=(119,189,238)
+        self.assertIsNone(passage(im,card,leaving=True))
+        im[328:379,597:628]=(97,169,239)
+        self.assertEqual(passage(im,card,leaving=True)['area'],1581.)
+
+
 if __name__=='__main__':
     unittest.main()

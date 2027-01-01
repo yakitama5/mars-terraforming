@@ -63,7 +63,11 @@ bash retake_v6/py.sh pattern13/concert.py NewScreen NewPrint NewSound --run
 ```sh
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P pattern13/measure13.py -- RoomCheck 2011..2260 --room --full-mesh
 bash retake_v6/py.sh pattern13/window/review.py WindowTake RoomCheck --hold --adjust
+bash retake_v6/py.sh -B pattern13/window/test_wick.py
+bash retake_v6/py.sh pattern13/window/wick.py PrintTake
 ```
+
+窓辺の灯は気体の発光だけが透明な背景のRGBに残る。G2011〜2026は[現像](window/firmament.py)で燭台の位置から投影した範囲に光を加える。[検査](window/wick.py)には現像先の名前を渡す。原画で不透明度が0の暖色の発光部を探し、同じ座標の明るさと色を照合する。発光域が空なら時刻と画角を確認する。
 
 新08〜10の窓では、横顔から光軸までを[撮影機の動き](window/tracking.py)と[演技](window/observation.py)で合わせる。右眼が接眼部に合うG2135のあともG2145まで月、鏡筒、横顔を同時に残す。G2178〜2208には固定側の縦線と回転側の刻みを並べ、送りねじを回してから少し戻す。`--adjust` は右手と環のワールド変換を比較し、親指と示指の接触、送りねじのピッチ、行き過ぎと戻し、右眼の開きも検査する。象牙の2本の指標は実際の形から各9点を取り、撮影機から6点以上が見えること、G2208〜2211で固定線からのずれが1画素未満になることを確かめる。`--hold --adjust` で両方の印と両脇の明度差を原画で照合する。指腹は近似断面に加え、回転部を三角形で測る。G2011〜2208の示指と母指から送り環へ向けた垂線が実際の鋲と飾り縁のどこに当たるか、0.5 mmを超えて沈まないか、G2216〜2217に離れるかを確認する。動きの中で指と目盛りが読めるかは試写で判断する。気づきは手よりも先に瞼、眉、口元に出す。目元から離れたら頬をかすめ、接眼部の手前で撮影機を止めずに絞り環へ進む。
 
