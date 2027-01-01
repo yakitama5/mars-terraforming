@@ -119,6 +119,20 @@ def mesh(sc,draft,frame):
     foam += lobe*(.773*fall+.692*line+.52*lip)
     broken = np.exp(-np.square((ridge-1.37+.237*np.sin(1.9*x))/1.04))
     foam += .573*lobe*broken*(1.+.53*np.sin(6.62*x-2.87*v))
+    # 高い一枚の白壁にならないよう、船首の稜線から間をあけて細い引き波を残す。
+    pressure=np.exp(-np.square((x-9.673)/3.07))
+    height -= lobe*(.237*lip+.139*fall)
+    foam *= 1.-.314*pressure
+    run=np.clip(.463*stem,0.,1.)*np.exp(-.125*stem)
+    d=v-1.18-.381*stem-.159*np.sin(1.416*x+.316*v)-.091*np.sin(4.344*x)
+    sheet=np.exp(-np.square((d-.42)/.878))
+    foam += run*sheet*(.431+.213*np.cos(x*3.69+v*6.11))
+    for n in (.0,.693,1.81):
+        curve=d-n-.142*np.cos(1.741*x-4.293*n-.19*v)
+        thread=np.exp(-np.square(curve/(.221+.013*stem)))
+        fold=.761+.207*np.sin(2.19*x+v*3.14+n)+.189*np.sin(3.457*x-2.137*v+.731*n)
+        height += .497*thread*fold*run
+        foam += 1.232*thread*fold*run
     shape = np.stack((x,y,height),-1)
     sea = s.grid("Swell • ship frame",shape,surface(sc))
     dark = sea.data.attributes.new("Occlusion",'FLOAT','POINT')
@@ -183,9 +197,9 @@ def spray():
         rise = np.clip(z-tide.level(x,y,t)-pressure,.0,2.)
         # 舷側へ当たった水塊を外へ押し広げ、飛沫の先端を風下へ倒す。
         fan = (jet*(.38+.854*strike)+.51*aft)*rise
-        dx[:,:,0] += ((-.66+.651*dx_seed)*fan)[:,None]
-        dx[:,:,1] += (np.sign(y)*(.85+.43*dy_seed)*fan)[:,None]
-        dz += (.707+.376*dz_seed)*jet*strike*rise+.224*jet+.197*aft*rise
+        dx[:,:,0] += ((-.962+.731*dx_seed)*fan)[:,None]
+        dx[:,:,1] += (np.sign(y)*(.644+.413*dy_seed)*fan)[:,None]
+        dz += (.469+.341*dz_seed)*jet*strike*rise+.156*jet+.197*aft*rise
         xyz[:,2] += np.repeat(dz,5)
         mesh.vertices.foreach_set("co",xyz.ravel())
         mesh.update()

@@ -85,9 +85,9 @@ def attitude(g,ship_q):
     facing = Quaternion(Z,math.atan2(star.x,-star.y))@Quaternion(X,-math.asin(star.z))
     head = head.slerp(skull.inverted()@facing,ease(1450.,1476.,g)-ease(1499.,1515.,g))
     # 読み終わりに眼が先に灯を捉える。頭は肩が回った分だけ正面側に残す。
-    turn = math.atan2(beam.x,-beam.y)-.367-.039*smooth(1559.,1567.,g)
+    turn = math.atan2(beam.x,-beam.y)-.367-.039*smooth(1558.,1565.,g)
     chin = Quaternion(Z,turn)@Quaternion(X,-math.asin(beam.z)-.034)
-    head = head.slerp(skull.inverted()@chin,smooth(1554.9,1567.4,g))
+    head = head.slerp(skull.inverted()@chin,smooth(1554.5,1565.2,g))
     pose = dict(shift=shift,pelvis=hip,chest=body,head=head,feet=foot,
                 breathe=breathe,
                 blink=sum(math.exp(-((g-f)*.64)**2) for f in (1403.,1442.,1506.,1537.,1619.)))

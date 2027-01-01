@@ -45,7 +45,7 @@ class Scratch:
         for j in range(42):
             t=j/41.
             centre=location(t)
-            half=.000281*math.sin(math.pi*t)**.42
+            half=.000317*math.sin(math.pi*t)**.42
             for k in (-1.,1.):
                 p=centre+Vector((-.44*half*k,-.00001,half*k))
                 vertices.append(p)
@@ -63,6 +63,6 @@ class Scratch:
         check=ease(1793.,1809.,g)-ease(1827.,1847.,g)
         if check>0.:
             angle=self.source.angle(reflected(g))
-            self.flare.default_value=check*(.11+4.63*math.exp(-((angle/.118)**2)))
+            self.flare.default_value=check*(.136+5.41*math.exp(-((angle/.143)**2)))
         else:
             self.flare.default_value=.0

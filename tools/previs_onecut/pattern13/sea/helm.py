@@ -38,11 +38,14 @@ def camera(g,actor,ship,orbit):
     # 炎に顔を向ける一拍だけ頬の前へ回り、眼と灯を同じ画面内に残す。
     catch=ease(1537.,1565.,g)-ease(1570.,1595.,g)
     eye+=Vector((-.327,.173,.015))*catch
-    over=ease(1549.,1563.,g)-ease(1573.,1590.,g)
+    over=ease(1549.,1563.,g)-ease(1577.,1594.,g)
     eye+=Vector((-.121,.188,-.017))*over
     eye+=Vector((-.159,.014,-.038))*(ease(1528.,1541.,g)-ease(1556.,1573.,g))
     eye+=Vector((.105,-.017,.019))*(ease(1552.,1563.,g)-ease(1573.,1585.,g))
     eye+=Vector((-.146,.022,-.051))*(ease(1528.,1542.,g)-ease(1546.,1556.,g))
+    # 吊り環の高さを保つ右手越しに、盤の刻線と指針を見下ろす。
+    arc=ease(1524.,1543.,g)-smooth(1548.,1572.,g)
+    eye+=Vector((.054,-.263,.427))*arc
     lens = track(f,[(1415,19.6,.36),(1431,26.,.51),(1443,30.,.23),
         (1463,33.4,.18),(1487,37.8,.22),(1500,40.8,.19),(1518,42.7,-.16),
         (1534,31.36,.04),(1551,34.2,-.229),(1565,29.9,-.118),(1581,35.1,1.52),
@@ -50,7 +53,9 @@ def camera(g,actor,ship,orbit):
     # 船の揺れに追従する上半身の微動を、手持ちに見えない幅で受け止める。
     lens*=1.-.307*catch-.095*over
     reading=ease(1531.,1546.,g)-ease(1551.,1565.,g)
-    lens*=1.+.327*reading
+    lens*=1.+.497*reading
+    # 目が灯をとらえた直後に一度画角を緩め、どちらも枠に掛からないところから前へ出る。
+    lens*=1.-.103*(ease(1571.,1580.,g)-ease(1580.,1593.,g))
     pts,_ = actor.states[g]
     def smoothed(label):
         weights = [math.exp(-.5*(j/4.6)**2) for j in range(-12,13)]
@@ -72,10 +77,12 @@ def camera(g,actor,ship,orbit):
         sight=(pupil-eye).normalized()
         both=(sight*.551+lamp*.449).normalized()
         both.z=-.233-.112*smooth(1548.,1566.,g)
-        back=both.lerp(Vector((-.698,-.716,-.354)),smooth(1570.,1583.,g))
+        back=both.lerp(Vector((-.698,-.716,-.354)),smooth(1571.6,1585.,g))
         bearing=bearing.lerp(back.normalized(),smooth(1540.,1557.,g)).normalized()
     dial=(centre-eye).normalized()
     bearing=bearing.lerp(dial,.598*reading).normalized()
+    # 解く直前までは、盤の中央から頬の間で焦点を待つ。
+    bearing=bearing.lerp((centre.lerp(pupil,.157)-eye).normalized(),.641*arc).normalized()
     direction = bearing.lerp(lamp,lit).normalized()
     # 顔と盤の間に入る船尾灯の笠を残す。目が上がってからは頭上にも空間を取る。
     lift = .038*(smooth(1522.,1533.,g)-smooth(1534.,1545.,g))
@@ -86,9 +93,9 @@ def camera(g,actor,ship,orbit):
     plane = pts['eye.L'].lerp(pts['centre'],.412+.51*to_scale)
     focus = (plane-eye).dot(direction)
     focus = blend(focus,(pts['eye.R']-eye).dot(direction),.958*smooth(1553.,1562.,g))
-    focus = blend(focus,(target-eye).length,ease(1573.,1590.,g))
+    focus = blend(focus,(target-eye).length,ease(1577.,1594.,g))
     stop = 7.1-1.53*entering+3.89*shift-3.86*lit
-    stop+=3.8*(smooth(1450.,1474.,g)-smooth(1499.,1511.,g)) + 3.64*reading
+    stop+=3.8*(smooth(1450.,1474.,g)-smooth(1499.,1511.,g)) + 8.84*reading
     if f<1437:
         # 同時刻で外洋の飛行経路を甲板のローカル座標に戻しておく。
         position,aim,width,depth,aperture,shutter = approach(f,orbit)

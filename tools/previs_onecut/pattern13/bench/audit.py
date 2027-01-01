@@ -80,14 +80,14 @@ class Separation:
     def __init__(self,skin):
         self.left=BVHTree.FromObject(skin,bpy.context.evaluated_depsgraph_get())
 
-    def __call__(self,cloud):
+    def __call__(self,cloud,stride=4):
         # 右の押さえ指が左掌の中の点なら法線との内積が負。
         mask=np.logical_and.reduce([cloud[:,0]>-.014,cloud[:,0]<.143,
                                     cloud[:,1]>-.019,cloud[:,1]<.093,
                                     cloud[:,2]>-.091,cloud[:,2]<.071])
         best=.022
         nearest_point=None
-        for p in cloud[mask][::4]:
+        for p in cloud[mask][::stride]:
             xyz,normal,_,d=self.left.find_nearest(p,.022)
             if d is None:
                 continue
@@ -232,6 +232,8 @@ def run(args):
     glass=build_lens(hold,draft)
     skin=build_hand(hold,draft)
     pinch(skin)
+    from bench.support import fit
+    fit(skin)
     cloth=s.obj("Cloth",parent=Survey.root)
     wiping=build_rubbing(cloth,draft)
     rig.cuffs.fit(skin,wiping)
@@ -243,7 +245,7 @@ def run(args):
     rows={}
     bpy.context.view_layer.update()
     right_tree=BVHTree.FromObject(wiping,bpy.context.evaluated_depsgraph_get())
-    # 検査する間はつまみ手の形状が不変。位置と向きだけ各コマの逆行列で戻す。
+    # 炎の前を通るG1711〜1743の手は同じ形状。中指が動き始める前の表面を使う。
     hand_tree=BVHTree.FromObject(skin,bpy.context.evaluated_depsgraph_get())
     for g in frames(args.picks,1711,2010):
         disc=transform(*holding(g))
@@ -302,10 +304,11 @@ def run(args):
                      pad_mm=cover(right,linen,disc),rag=clearance(pads,linen),
                      cotton=linen_grasp(right_tree,pads) if 1863<=g<=1987 else None,
                      rag_to_glass_mm=cover(pads,linen,disc),
+                     pad_to_hold=spacing(points(pads,glove.inverted()@linen),stride=1) if 1863<=g<=1987 else None,
                      hands=spacing(points(right,glove.inverted()@linen)) if g>=1880 else None)
         if (g-1710)%30==0:
             print(g,rows[g]['robe'],rows[g]['hands'],flush=True)
-    code={base:sha(HERE/base) for base in ['hand.py','contacts.py','action.py','saddle.py','polish.py','player.py','audit.py',
+    code={base:sha(HERE/base) for base in ['hand.py','support.py','contacts.py','action.py','saddle.py','polish.py','player.py','audit.py',
                           'cuff.py','fitting.py','glass.py','linen.py','instruments.py','candle.py','detail.py',
                           'tracking.py','lantern.py','look.py','scratches.py','pursuit.py','reflection.py','../people/actor.py','../people/elder.py']}
     save(path,dict(draft=draft,code=code,rows=rows))

@@ -114,6 +114,16 @@ def bench_arc(g,eye,target,focus):
                               (1988,.807,-.0019),(1995,.791,.00038)])
     follow=p.lerp(Vector((x,-.24,z)),influence)
     from bench.action import holding, TUBE_MOUTH
+    # 下受けに玉を置く間は開口に正対気味に回り、背後の紙より真鍮の内径を見せる。
+    # 玉を中心にカメラと注視点を一緒に運ぶので、視差を残したまま手の中の大きさを保てる。
+    from mathutils import Quaternion
+    from bench.action import TUBE_AXIS
+    from bench.saddle import EXTENSION
+    yaw=ease(1952.,1977.,g)-ease(1988.,2000.,g)
+    pivot=TUBE_MOUTH+EXTENSION*TUBE_AXIS
+    turn=Quaternion((0.,0.,1.),-.456*yaw)
+    eye=pivot+turn@(eye-pivot)
+    follow=pivot+turn@(follow-pivot)
     depth=(TUBE_MOUTH-eye).length
     change=ease(1950.,1969.,g)-ease(1986.,1999.,g)
     axis=(follow-eye).normalized()

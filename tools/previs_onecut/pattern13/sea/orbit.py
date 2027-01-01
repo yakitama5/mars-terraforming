@@ -11,7 +11,7 @@ import ship
 import stage as s
 import tide
 from clock9 import blend, check, ease, smooth
-from sea import rig, swell, deck, stern, escort
+from sea import rig, swell, deck, stern, escort, breakers, rebound
 from sea.driver import tighten, transmitted
 from sea.course import approach, moment
 
@@ -125,10 +125,12 @@ def ocean_set(sc,draft):
     frame = escort.basis(ORIGIN,DRIVER)
     surface = swell.mesh(sc,draft,frame)
     ship_spray = swell.spray()
+    shoulder = breakers.water(swell.level)
     near_spray = escort.spindrift(frame,swell.level)
     def spray(f):
         ship_spray(f)
         near_spray(f)
+        shoulder(tide.time(f))
     move_keys(previous,1290)
     sea_light()
     return root, loft, surface, spray, verified, images
@@ -167,7 +169,8 @@ def build(sc, draft, picks):
     check(min(picks)>=1288 and max(picks)<=1710, "新01〜04範囲")
     sc.frame_start = 1
     # 01〜03を分割撮影しても反射と投影、読み込んだソースを同じに保つ。
-    exterior = min(picks) <= 1620
+    # ほやの中だけ撮り直しても同じ反射、同じ照明と撮影票を得る。
+    exterior = not draft or min(picks) <= 1620
     if exterior:
         actor, tip = driver(sc)
     root, rigging, surface, spray, verified, images = ocean_set(sc,draft)
@@ -230,6 +233,8 @@ def build(sc, draft, picks):
                 shutter = stern.key_camera(cam,root,camera(g,navigator,root,orbit),.82*smooth(1415.,1443.,g)+.18*smooth(1549.,1588.,g))
             else:
                 shutter = stern.key_camera(cam,root,stern.lamp_view(g))
+        if exterior:
+            rebound.sighting(cam,g)
         q = cam.rotation_quaternion.copy()
         if prior and prior.dot(q)<0.:
             q.negate()
@@ -269,4 +274,6 @@ def build(sc, draft, picks):
         if navigator is not None and g<1592:
             frame["navigator"] = navigator.card(sc,g)
         return frame
+    if exterior:
+        rebound.finish(sc)
     return setup,card

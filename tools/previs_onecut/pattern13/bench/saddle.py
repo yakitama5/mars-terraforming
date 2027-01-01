@@ -77,6 +77,13 @@ def install(room,mouth,axis):
     copper=c.aging("Seat • turned brass",1.136,.267)
     sector("Objective • split collar",BARREL,*BACK,copper)
     sector("Objective • rear shoulder",SHOULDER,*LAND,brass)
+    # 鏡筒の内側にある二筋の切削痕。手前の硝子を通して奥の丸い開口が見える。
+    ground,cut,_=s.pigment("Rebate • lathe cut",(.487,.237,.064),metal=.843,rough=.293)
+    s.feed(ground,cut,'Emission Color',(.262,.124,.034,1.))
+    s.feed(ground,cut,'Emission Strength',.181)
+    for z in (.0093,.0156):
+        sector("Objective • inside bevel",((z,.03321),(z+.000295,.03261),
+               (z+.00109,.03259),(z+.00163,.03315)),*BACK,ground)
     for a,b in ARCS:
         sector("Objective • shoe",BODY,a,b,brass)
         sector("Objective • lining",LINER,a+.28,b-.28,liner)

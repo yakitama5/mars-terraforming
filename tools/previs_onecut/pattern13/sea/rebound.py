@@ -4,8 +4,6 @@ import numpy as np
 from mathutils import Vector, Quaternion
 from clock9 import ease
 import stage as s
-from sea import orbit, breakers, swell
-import tide
 
 
 def diffuse(sc):
@@ -86,7 +84,7 @@ def breaking(sc):
     sheet=cut(mad(rush,3.4,mad(texture,2.96,-2.93)))
     spray=mul(shot,mul(sheet,mul(bow,cut(mad(foam,1.27,-.225)))))
     ambient=bs.inputs['Emission Color'].links[0].from_socket
-    foamlight=s.vec(m,"MULTIPLY",(.095,.149,.191),spray)
+    foamlight=s.vec(m,"MULTIPLY",(.072,.102,.128),spray)
     s.feed(m,bs,'Emission Color',s.vec(m,'ADD',ambient,foamlight))
     for key in ("Roughness","Coat Roughness"):
         prev=bs.inputs[key].links[0].from_socket
@@ -98,7 +96,7 @@ def breaking(sc):
     s.feed(m,bump,'Height',mad(texture,.528,mul(rush,.462)))
     for key in ('Normal','Coat Normal'):
         s.feed(m,bs,key,bump.outputs[0])
-    for label,energy in [('Bow • splash curtain',.358),('Spray • drops',.154)]:
+    for label,energy in [('Bow • splash curtain',.293),('Spray • drops',.13)]:
         bs=next(n for n in sc.objects[label].data.materials[0].node_tree.nodes if n.type=='BSDF_PRINCIPLED')
         strength=bs.inputs['Emission Strength']
         old=strength.default_value
@@ -110,18 +108,88 @@ def breaking(sc):
 def rim(sc):
     root=sc.objects['Moonlight • rim'].parent
     for name,receiver,source,at,power,size in [
-            ("Quarterlight • cloth","Watch • moon",(-7.59,-.146,5.484),(-5.94,-1.036,4.74),269.,(.478,1.003)),
-            ("Quarterlight • hat","Watch • moon",(-5.52,.408,5.66),(-5.92,-1.166,4.991),194.,(.619,.941)),
-            ("Quarterlight • index","Sky • astrolabe",(-5.104,.063,5.572),(-5.772,-1.24,5.013),126.,(.442,.76)),
-            ("Quarterlight • steps","Wake • timber",(-7.89,-.485,5.061),(-6.922,-.781,3.944),192.,(.629,1.273))]:
-        lamp=s.light(name,"AREA",(1.,.531,.241),power,source,at,size)
+            ("Quarterlight • cloth","Watch • moon",(-7.59,-.146,5.484),(-5.94,-1.036,4.74),112.,(.478,1.003)),
+            ("Quarterlight • hat","Watch • moon",(-5.52,.408,5.66),(-5.92,-1.166,4.991),96.,(.619,.941)),
+            ("Quarterlight • index","Sky • astrolabe",(-5.104,.063,5.572),(-5.772,-1.24,5.013),87.,(.442,.76)),
+            ("Quarterlight • steps","Wake • timber",(-7.89,-.485,5.061),(-6.922,-.781,3.944),135.,(.629,1.273))]:
+        color=(.594,.791,1.) if name.endswith('hat') else (1.,.612,.342)
+        lamp=s.light(name,"AREA",color,power,source,at,size)
         lamp.parent=root
         lamp.light_linking.receiver_collection=bpy.data.collections[receiver]
-        lamp.visible_glossy=name.endswith('index')
+        lamp.visible_glossy=name.endswith('index') or name.endswith('hat')
         lamp.visible_transmission=False
-        for g,k in ((1291,0.),(1356,.184),(1389,1.),(1405,1.),(1416,.763),(1434,0.)):
+        for g,k in ((1291,0.),(1356,.184),(1391,.574),(1406,1.),(1416,.781),(1436,0.)):
             lamp.data.energy=power*k
             s.key(lamp.data,g,'energy')
+
+    # 人を引き立てるのは船尾の油灯、濡れた前甲板を横から照らすのは空。
+    moon=s.light("Sea • first boards","AREA",(.539,.708,1.),586.,
+                 (2.7,1.63,9.816),(-.83,.063,3.34),(4.3,1.48))
+    moon.parent=root
+    moon.visible_glossy=False
+    moon.visible_transmission=False
+    moon.data.spread=1.36
+    for g,k in ((1291,.0),(1333,.0),(1360,.493),(1393,1.),(1415,.719),(1438,.0)):
+        moon.data.energy=586.*k
+        s.key(moon.data,g,'energy')
+
+    # 照準板二枚の細い削り面だけに反射を返す。孔や測定軸は変えない。
+    slots=bpy.data.collections.new("Sights • brass ends")
+    for part in sc.objects:
+        if part.name.startswith(('Pinnule','Vane foot')):
+            slots.objects.link(part)
+    for name,source,power,size,receiver in [
+            ("Sights • upper",(-5.114,-1.88,5.44),13.96,(.199,.459),slots),
+            ("Sights • low",(-5.387,-.379,4.784),16.89,(.274,.53),slots),
+            ("Silver • cap",(-6.375,-1.951,5.72),28.14,(.48,.847),bpy.data.collections["Watch • moon"])]:
+        ray=s.light(name,"AREA",(.693,.868,1.),power,source,(-5.571,-1.388,5.16),size)
+        ray.parent=root
+        ray.light_linking.receiver_collection=receiver
+        ray.visible_transmission=False
+        for g,k in ((1291,.0),(1423,.0),(1454,.71),(1478,1.),(1506,1.),(1524,.0)):
+            ray.data.energy=power*k
+            s.key(ray.data,g,'energy')
+
+
+def reading(sc):
+    # 濡れた榆の導管と潮の残る窪み。目盛りのすぐ横で濡れた面を大きな白い帯にしない。
+    elm=bpy.data.materials["Wet elm • planks"]
+    varnish=next(n for n in elm.node_tree.nodes if n.type=="BSDF_PRINCIPLED")
+    wood=s.node(elm,'TexCoord').outputs['Object']
+    runoff=s.vec(elm,'MULTIPLY',wood,(4.71,17.32,6.14))
+    wet=s.noise(elm,runoff,1.68,4.,.574,.396)
+    s.feed(elm,varnish,'Coat Roughness',s.mathnode(elm,'MULTIPLY_ADD',wet,.257,.086))
+    s.feed(elm,varnish,'Coat Weight',s.mathnode(elm,'MULTIPLY_ADD',wet,-.667,.701))
+    water=s.node(elm,'Bump')
+    s.feed(elm,water,'Height',wet)
+    s.feed(elm,water,'Strength',.56)
+    s.feed(elm,water,'Distance',.0037)
+    s.feed(elm,varnish,'Coat Normal',water.outputs[0])
+    sc.objects["Lantern • planks"].data.energy*=.461
+    # 姿勢を変えて空へ盤面を向けるときの返しと、手の甲の露出を分ける。
+    curve=[(1291,0.),(1513,0.),(1528,.37),(1540,1.),(1554,1.),(1567,.0)]
+    for name,exposure in [
+            ("Moonlight • key",.662),("Moonlight • far sleeve",.81),
+            ("Moonlight • sea",.474),("Moonlight • rim",.614),
+            ("Lantern • rail bounce",.567),("Lantern • skin",.843),
+            ("Brass • reflected horizon",1.672),("Brass • sky",1.244),
+            ("Brass • crest",1.651),("Lantern • brass on turn",1.928)]:
+        light=sc.objects[name].data
+        power=light.energy
+        for g,k in curve:
+            light.energy=power*(1.+k*(exposure-1.))
+            s.key(light,g,'energy')
+    root=sc.objects['Moonlight • rim'].parent
+    for name,power,source,span,tone in [
+            ("Brass • deck",17.,(-5.67,-2.12,5.079),(.583,1.28),(1.,.687,.376)),
+            ("Brass • thin cloud",12.8,(-5.78,-1.344,5.486),(.986,.356),(.773,.892,1.))]:
+        ray=s.light(name,"AREA",tone,power,source,(-6.16,-.823,4.68),span)
+        ray.parent=root
+        ray.light_linking.receiver_collection=bpy.data.collections["Sky • astrolabe"]
+        ray.visible_transmission=False
+        for g,k in curve:
+            ray.data.energy=power*k
+            s.key(ray.data,g,'energy')
 
 
 def sighting(cam,g):
@@ -134,19 +202,9 @@ def sighting(cam,g):
     cam.data.dof.aperture_fstop*=1.+.273*magnify
 
 
-def build(sc,draft,picks):
-    setup,card=orbit.build(sc,draft,picks)
-    if min(picks)<=1620:
-        diffuse(sc)
-        darning(sc)
-        breaking(sc)
-        rim(sc)
-        for g in range(1441,1526):
-            sc.frame_set(g)
-            sighting(sc.camera,g)
-            s.camera_key(sc.camera,g)
-    film=breakers.water(swell.level)
-    def expose(g):
-        setup(g)
-        film(tide.time(g-1290))
-    return expose,card
+def finish(sc):
+    diffuse(sc)
+    darning(sc)
+    breaking(sc)
+    rim(sc)
+    reading(sc)

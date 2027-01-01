@@ -37,6 +37,8 @@ def flame(sc,lamp,close):
     if close:
         from bench.combustion import halation, set_flame
         glow = halation(sc)
+        from sea.cinder import sheet
+        volume=sheet(lamp)
     sc.cycles.volume_step_rate = .35
     sc.cycles.volume_bounces = 2
     sc.cycles.max_bounces = 9
@@ -45,6 +47,7 @@ def flame(sc,lamp,close):
     def setup(g):
         if close:
             set_flame(g,lamp,glow)
+            volume(g)
         else:
             lamp.pose(g)
         lamp.shine.location = lamp.light.location

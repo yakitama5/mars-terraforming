@@ -212,6 +212,41 @@ def reading(folder,g):
     return out
 
 
+def aperture(card):
+    """置いた玉から32 mm奥の管口を見込む割合。光路の幾何だけを測り、指や影は別に見る。"""
+    model=Optics(card,1280)
+    axis=unit(np.asarray(card['barrel']['axis']))
+    mouth=np.asarray(card['barrel']['mouth'])
+    check(-axis@model.axis>.9999 and abs(np.linalg.norm(mouth-model.centre)-.032)<.0001,
+          '玉が管口に載った時刻のみ指定')
+    toward=unit(model.eye-model.centre)
+    cosine=float(toward@axis)
+    check(cosine>.0,'撮影機は対物の前にある')
+    a,b=np.asarray(card['lens'])[:3,[0,2]].T
+    tested,openings=0,0
+    # レンズの前面にほぼ等面積で散らす。冷間研削された縁・全反射は集計しない。
+    for ring in range(12):
+        radius=model.b*math.sqrt((ring+.5)/12.)
+        depth=math.sqrt(model.r**2-radius**2)-model.h
+        for j in range(60):
+            azimuth=math.tau*(j+.317*ring)/60.
+            point=model.centre+depth*axis+radius*(math.cos(azimuth)*a+math.sin(azimuth)*b)
+            ray=model.cross(model.project(point))
+            if ray is None or ray[2]:
+                continue
+            base,out,_=ray
+            tested+=1
+            if out@axis>=-.00001:
+                continue
+            along=((mouth-base)@axis)/(out@axis)
+            # 内径65 mmの内側を通るか。後方の穴や内壁での二次反射はここに含めない。
+            if along>.0 and np.linalg.norm(base+out*along-mouth)<.0325:
+                openings+=1
+    check(tested,'球面を通る光線がない')
+    return dict(incidence_deg=round(math.degrees(math.acos(np.clip(cosine,-1.,1.))),2),
+                transmitted=tested,aperture=openings,ratio=round(openings/tested,4))
+
+
 def test(folder):
     ids=sorted(int(p.stem) for p in (folder/'camera').glob('[0-9][0-9][0-9][0-9].json'))
     rows={g:reading(folder,g) for g in ids if 1721<=g<=1799}
@@ -223,7 +258,8 @@ def test(folder):
     trace={g:(rows[g]['through'].get('observed') or {}).get('direct_mm') for g in through}
     off={g:(rows[g]['side'].get('observed') or {}).get('miss_mm') for g in duo}
     seen=[g for g in duo if off[g] is not None and off[g]<6. and trace[g] is not None and trace[g]<6.]
-    return dict(g=spans(rows),through=spans(through),side_and_through=spans(duo),
+    mouth={g:aperture(inspect(folder,g)[1]['camera']) for g in ids if 1985<=g<=1993}
+    return dict(mouth=mouth,g=spans(rows),through=spans(through),side_and_through=spans(duo),
                 seen_both=spans(seen),direct_mm=extremes(trace.items()),side_mm=extremes(off.items()),
                 direct_scale=extremes((g,rows[g]['through'].get('scale')) for g in seen),
                 folded=spans(folded),both=spans(pairs),

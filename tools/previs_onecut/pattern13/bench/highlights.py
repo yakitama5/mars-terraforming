@@ -189,9 +189,13 @@ class Spark:
         descending=ease(1852.,1864.,g)-ease(1873.,1890.,g)
         offering=ease(1948.,1972.,g)-ease(1992.,2001.,g)
         on_dish=ease(1879.,1895.,g)-ease(1952.,1967.,g)
-        self.shadow.default_value=on_dish
-        self.shadow_edge.default_value=on_dish
-        self.edge.default_value=.096+.213*visible+.278*descending+.062*offering+.423*on_dish
+        # 着座時の縁の後ろにも透過した蝋燭の光が回る。
+        contact=ease(1953.,1975.,g)-ease(1997.,2002.,g)
+        self.shadow.default_value=min(1.,on_dish+.932*contact)
+        self.shadow_edge.default_value=min(1.,on_dish+.803*contact)
+        # 炎の傍で磨いた小口に一条の照りを返す。真鍮の受けに載った後は紙の反射に負けないよう残す。
+        alongside=ease(1717.,1729.,g)-ease(1771.,1793.,g)
+        self.edge.default_value=.103+.391*alongside+.215*visible+.278*descending+.348*offering+.407*on_dish
         self.damp.default_value=.048*(ease(1885.,1901.,g)-ease(1952.,1966.,g))
 
 
@@ -208,6 +212,10 @@ def bevel(lens):
     warm=angular((-.64,-.558,.529))
     cool=angular((.547,-.581,.602))
     strength=s.mathnode(m,'MULTIPLY_ADD',cool,.547,s.mathnode(m,'MULTIPLY_ADD',warm,.947,.071))
+    # 面取りに映る細い欄間。法線が正対する小区間だけ、隣り合う二条の光を引く。
+    bar=angular((.697,-.316,.644))
+    fan=s.ramp(m,bar,[(u,(v,)*3)for u,v in ((.27,.0),(.37,.0),(.438,.77),(.485,.10),(.579,2.87),(.82,1.003),(.987,.113))])
+    strength=s.mathnode(m,'ADD',strength,fan)
     strength=s.mathnode(m,'MULTIPLY',strength,s.node(m,'LightPath').outputs['Is Camera Ray'])
     strength=s.mathnode(m,'MULTIPLY',strength,bright)
     tint=s.ramp(m,cool,[(.073,(1.,.764,.497)),(.529,(.567,.818,.984))])
@@ -258,5 +266,5 @@ class Eyes:
         glow=candle.light.data.energy/.239
         blink=self.player.notes(g)['blink']
         for side,socket in self.slots.items():
-            dial=1.273 if side=='R' else .784
+            dial=1.761 if side=='R' else .792
             socket.default_value=dial*glow*(1.-blink[side])*(ease(1753.,1778.,g)-ease(1852.,1875.,g))

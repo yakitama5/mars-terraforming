@@ -209,7 +209,22 @@ def lantern(g,image):
     # 光源の広さに対して明るく潰れた部分の、白い芯と橙の外縁を分ける。
     band=fade(78.,183.,v)*fade(252.,193.,v)*fade(163.,251.,r)
     fill-=band[...,None]*mat([17.2,8.3,1.1])
-    return image+fill*amount
+    # 油の炎だけは白い柱の左右で熱い舌が行き来する。吹きガラスを透かした
+    # 中間調を締め、乳白色の面に埋もれていた明暗を戻す。微細な火の粉や粒は増やさない。
+    printed=image+fill*amount
+    # ガラスの端で重なる発光層にだけ油の琥珀色を戻す。芯の青や桟の黒は守る。
+    olive=fade(59.,134.,v)*fade(247.,177.,v)*fade(99.,14.,r-v)*fade(17.,73.,v-b)
+    printed+=olive[...,None]*mat([6.7,-18.5,38.6])*amount
+    strength=smooth(1610.,1640.,g)*smooth(1703.,1680.,g)
+    if not strength:return printed
+    column=blur(v,3.1*scale)
+    detail=column-blur(column,23.*scale)
+    fire=fade(77.,183.,column)*fade(154.,244.,r)
+    contrast=detail*fire*fade(245.,163.,v)
+    dark=fade(1.,81.,v)*fade(195.,95.,v)
+    tempered=printed*(1.-dark[...,None]*mat([.302,.352,.304]))
+    tempered+=contrast[...,None]*mat([.651,.604,.317])
+    return mix(printed,tempered,strength)
 
 
 def finish(g,image):
@@ -224,6 +239,11 @@ def finish(g,image):
     if heat:
         a=blur(fade(153.,254.,image[:,:,1]),min(40.*s,31.))
         image=mix(image,mat([227.,243.,255.]),(a*.145*heat)[...,None])
+        # 芯を通り抜ける瞬間だけレンズ内の散乱が増す。炎の陰影と橙の縁を最後まで残す。
+        summit=smooth(1685.,1709.,g)*smooth(1731.,1712.,g)
+        if summit:
+            spill=blur(fade(81.,208.,image[:,:,1]),56.*s)
+            image=mix(image,mat([235.,247.,255.]),(summit*(.085+.276*spill))[...,None])
     if g>=1621:
         hot=np.maximum(.85*image[:,:,1]+.15*image[:,:,2]-142.,0.)
         image+=(.069*smooth(2440.,2350.,g)*blur(hot,6.*s))[...,None]

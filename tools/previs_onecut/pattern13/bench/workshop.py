@@ -50,6 +50,8 @@ def build_action(sc,draft,picks,scholar=None):
     flex.rotation_mode = 'QUATERNION'
     hand = build_hand(flex, draft)
     pinch(hand)
+    from bench.support import fit
+    fit(hand)
     cloth = s.obj("Tripoli • working surface",parent=room.root)
     cloth.rotation_mode = 'QUATERNION'
     right = build_rubbing(cloth,draft)

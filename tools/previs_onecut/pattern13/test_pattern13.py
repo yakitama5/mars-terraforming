@@ -36,7 +36,8 @@ class Clock(unittest.TestCase):
         for old in ('G2000〜2010','次の改稿','仮割り','現行のA案','G1231〜2550 は絵コンテ再検討中'):
             self.assertNotIn(old,text)
         self.assertEqual(text.count('<!-- DATA -->'),1)
-        for token in ('改訂2','G2266〜2313','index13.py','produce.py','current/reshoot.py'):
+        for token in ('改訂2','G2266〜2313','index13.py','produce.py','current/reshoot.py',
+                      '指針と左の人差し指','風防の反射と拡大像','下受けに置く音'):
             self.assertIn(token,text)
         for g in [1290,*schedule.START,2266,2313,2370,2371,4504]:
             item=dict(frames=[dict(G=g)],audio=[],video='example',pcm='example',

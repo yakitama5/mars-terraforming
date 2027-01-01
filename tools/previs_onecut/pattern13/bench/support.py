@@ -1,0 +1,86 @@
+"""磨き皿の上でレンズの縁に左中指を添える。指先と爪床を同じ三節で動かす。"""
+from math import sin
+
+import numpy as np
+from mathutils import Quaternion, Vector
+
+import stage as s
+from clock9 import ease
+from bench.hand import PINCH, PALM
+
+# 末節から基節までの長さをつまみ姿勢と揃え、屈曲を同一平面に置く。単位は mm。
+PRESS=np.array(((32.77,3.93,21.79),(34.25566,17.20424,31.13170),
+                (50.35563,29.13592,30.50233),(75.,21.9,9.8)))
+BASE=np.asarray(PINCH['middle'])[:,:3]
+BONES=np.diff(BASE,axis=0)
+# 最後に指の付け根で半度内旋させ、指腹を約0.1 mm沈める。
+PRESS=(PRESS-BASE[-1])@np.asarray(Quaternion((0.,0.,1.),.0093).to_matrix()).T+BASE[-1]
+
+
+def duty(g):
+    # 置いた後に荷重を移し、布を離すより一足早く中指の力を抜く。
+    hold=ease(1876.,1904.,g)-ease(1945.,1961.,g)
+    return hold*(.9972+.0028*sin(.311*(g-1905.)))
+
+
+def unit(a):
+    return a/np.linalg.norm(a)
+
+
+def weight(a):
+    x=np.clip(.5+.5*a,.0,1.)
+    return x*x*(3.-2.*x)
+
+
+def distance(xyz,bones):
+    result=np.full(len(xyz),np.inf)
+    for line in bones:
+        for a,b in zip(line,line[1:]):
+            ray=np.subtract(b[:3],a[:3])
+            start=xyz-np.asarray(a[:3])
+            d=np.clip((start@ray)/(ray@ray),0.,1.)
+            radius=a[3]+(b[3]-a[3])*d
+            gap=np.linalg.norm(start-d[:,None]*ray,axis=1)-radius
+            result=np.minimum(result,gap)
+    return result
+
+
+def weights(xyz):
+    own=distance(xyz,[PINCH['middle']])
+    other=distance(xyz,[v for k,v in PINCH.items() if k!='middle']+list(PALM))
+    # 股の根元を掌になじませ、隣の指には追従させない。
+    fade=weight(((BASE[3]-xyz)@unit(BONES[-1])-5.)/11.)
+    mask=weight((other-own)/3.77)*fade
+    a=weight(((xyz-BASE[1])@unit(unit(BONES[0])+unit(BONES[1])))/8.48)
+    b=weight(((xyz-BASE[2])@unit(unit(BONES[1])+unit(BONES[2])))/9.62)
+    return np.column_stack(((1.-a)*(1.-b),a*(1.-b),b))*mask[:,None]
+
+
+def pose(xyz,w,value):
+    anchor=BASE[-1]
+    result=xyz.copy()
+    for i in (2,1,0):
+        old=BASE[i+1]
+        rotation=Vector(BONES[i]).rotation_difference(Vector(PRESS[i+1]-PRESS[i]))
+        matrix=np.asarray(Quaternion().slerp(rotation,value).to_matrix())
+        delta=(xyz-old)@matrix.T+anchor-xyz
+        result+=w[:,i,None]*delta
+        anchor=anchor-matrix@BONES[i]
+    return result
+
+
+def fit(skin):
+    nail,=[p for p in skin.parent.children if p.name.startswith('middle • nail')]
+    for name,part in (('skin',skin),('nail',nail)):
+        v=np.empty((len(part.data.vertices),3),'f')
+        part.data.vertices.foreach_get('co',v.ravel())
+        xyz=1000.*v.astype(float)
+        w=weights(xyz)
+        part.shape_key_add(name="Pinch")
+        for i in range(1,5):
+            key=part.shape_key_add(name="Settle %s %d"%(name,i),from_mix=False)
+            p=pose(xyz,w,i*.25)*.001
+            key.data.foreach_set('co',np.ascontiguousarray(p,'f').ravel())
+            for g in range(1875,1963):
+                key.value=max(.0,1.-abs(duty(g)*4.-i))
+                s.key(key,g,'value')

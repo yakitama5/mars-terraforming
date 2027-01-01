@@ -34,7 +34,7 @@ def contact(folder):
            "grip.index","grip.thumb","grip.other","stick.wax_mm","stick.flame_mm",
            "crown.wax_mm","crown.flame_mm","bed.rim_mm","bed.sand_mm","bed.table_mm",
            "holding.rim_mm","holding.sand_mm","holding.table_mm","polishing.rim_mm","polishing.table_mm",
-           "polishing.sand_mm","hands.mm","robe.desk.mm","robe.dish.mm","robe.wax.mm",
+           "polishing.sand_mm","hands.mm","pad_to_hold.mm","robe.desk.mm","robe.dish.mm","robe.wax.mm",
            "robe.floor_mm","robe.roll.mm","rag.rim_mm","rag.table_mm","rag.sand_mm","cuffs.desk.mm","cuffs.dish.mm","cuffs.wax.mm",
            "tube.lens.mm","tube.skin.mm","tube.robe.mm","tube.cuff.mm",
            "shield.lens.mm","shield.skin.mm","shield.robe.mm","shield.cuff.mm",
@@ -169,6 +169,10 @@ def assembly(folder,take):
                 centre_mm=np.round([u,v],4).tolist(),turns=round(float(abs(theta[-1]-theta[0])/(2.*np.pi)),4),
                 travel_mm=round(float(stroke.sum()),3),speed_mm_s=spread(stroke*30.),
                 gaze_error_mm=spread(glance),pressure_mm=spread(pressure))
+    polish['third_finger_mm']=spread([contact[g]['grip']['other'] for g in rubbing])
+    polish['third_finger_contact']=spans([g for g in stages if contact[g]['grip']['other']<=.0])
+    polish['hold_to_pad_mm']=extremes((g,contact[g]['pad_to_hold']['mm']) for g in rubbing
+                                      if contact[g].get('pad_to_hold'))
     offering=range(1955,2001)
     points=np.array([centre(g,'lens') for g in offering])
     close={g:contact[g]['tube']['lens']['mm'] for g in offering}

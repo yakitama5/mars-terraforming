@@ -90,6 +90,13 @@ def pad(root,mat):
         lip=.002+.00074*k+(.0127-.00074*k)*fold
         lip+=.00059*np.cos(1.1*phase+216.*across)
         z=z*fall+(1.-fall)*lip
+        # 反対の二隅だけ小さく畳む。中指が降りる側と親指が残る側に布が潜らない。
+        fold_right=np.clip((u-.313)/.687,0.,1.)
+        fold_right*=fold_right*(3.-2.*fold_right)
+        retreat=fold_right*(.138+.862*np.abs(v)**1.71)
+        x-=retreat*(.00477-.00083*v)
+        y-=retreat*.00247*v
+        z+=retreat*.00031
         rest=np.stack((x,y,z),axis=-1)
         ply=s.grid("Rag • loose hem",rest,mat,parent=root)
         hem=ply.modifiers.new("Soft hem",'SOLIDIFY')

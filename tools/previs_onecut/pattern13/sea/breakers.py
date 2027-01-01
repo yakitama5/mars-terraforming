@@ -11,21 +11,21 @@ def packet(level,x,t,dt,side,layer,scatter=0.):
     # 飛んでいる水の軌跡は水面から離れた瞬間の状態に依存する。
     fired=t-dt
     phase=.314*side+layer*2.71
-    front=8.49+.811*np.sin(4.68*fired+phase*.27)
-    shoulder=np.exp(-np.square((x-front)/2.37))
-    edge=np.clip((10.78-x)*1.16,0.,1.)*np.clip((x-4.09)*.623,0.,1.)
-    swell=.52+.328*np.cos(4.13*(fired+1.163)+.69*(x-8.31))+.152*np.cos(7.94*fired+1.3*x)
+    front=7.917+1.106*np.sin(4.68*fired+phase*.27)
+    shoulder=np.exp(-np.square((x-front)/2.799))
+    edge=np.clip((10.78-x)*1.16,0.,1.)*np.clip((x-2.51)*.476,0.,1.)
+    swell=.603+.269*np.cos(4.13*(fired+1.084)+.74*(x-8.31))+.124*np.cos(7.94*fired+1.3*x)
     broken=.47*np.sin(6.387*x+8.63*fired+phase)+.319*np.sin(12.53*x+2.16*phase+8.12*fired)
     broken+=.163*np.sin(31.57*x+phase+5.23*fired)+.109*np.sin(61.57*x-1.48*phase+3.447*fired)
     band=shoulder*(.724+.476*swell)+.129
     impact=band*edge
-    y=tide.half_beam(x)+.666+.105*(11.43-x)+.22*layer+.167*broken+.08*scatter
-    pressure=tide.track(x,y)[0]+.753*np.exp(-np.square((x-8.7)/4.1))
+    y=tide.half_beam(x)+.677+.089*(11.43-x)+.126*layer+.186*broken+.147*scatter
+    pressure=tide.track(x,y)[0]+.589*np.exp(-np.square((x-8.7)/4.1))
     z=level(x,side*y,fired)+pressure-.369
-    v=1.56+2.16*impact+.949*broken+.737*layer+.48*scatter
+    v=1.37+1.826*impact+1.069*broken+.463*layer+.695*scatter
     # 水は舷側へ向かって後退しつつ、滑らかな流れから霧に変わる。速度はm/s。
-    a=x-dt*(3.36+.351*swell+.603*broken+.586*scatter)
-    b=y+dt*(2.129+.827*layer+.907*broken+.628*scatter+.576*swell)
+    a=x-dt*(tide.SPEED+.301+.62*swell+.701*broken+.79*scatter)
+    b=y+dt*(1.146+.427*layer+.723*broken+.641*scatter+.358*swell)
     h=z+dt*(v-4.905*dt)
     return a,b*side,h,impact,broken
 
@@ -33,8 +33,8 @@ def packet(level,x,t,dt,side,layer,scatter=0.):
 def water(level):
     material=spume.material()
     bs=next(n for n in material.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
-    s.feed(material,bs,'Emission Strength',.404)
-    x=np.linspace(4.123,10.739,275)[None,:]
+    s.feed(material,bs,'Emission Strength',.214)
+    x=np.linspace(2.478,10.739,275)[None,:]
     age=np.linspace(.0,1.,29)[:,None]
     sheets=[]
     for i in range(3):
@@ -47,7 +47,7 @@ def water(level):
         sheets.append((mesh.data,span*age))
     foam,bs,_=s.pigment('Embedded air',(.719,.839,.871),.0,.471)
     s.feed(foam,bs,'Emission Color',(.48,.636,.802,1.))
-    s.feed(foam,bs,'Emission Strength',.483)
+    s.feed(foam,bs,'Emission Strength',.305)
     rng=np.random.default_rng(7618)
     count=19820
     verts=np.array([[1.,0.,0.],[-.5,.867,0.],[-.5,-.867,0.],[0.,0.,1.51],[0.,0.,-1.19]],'f')
@@ -63,9 +63,9 @@ def water(level):
     # 飛沫の消長は周期を個別に分けて、画面に粒が一斉に出入りしないようにする。
     rate=rng.uniform(.86,1.27,count)
     phase=rng.random(count)
-    root=rng.uniform(4.817,10.726,count)
+    root=rng.uniform(3.11,10.614,count)
     spread=rng.normal(size=count).clip(-2.34,2.34)
-    scale=.0051+.024*rng.random(count)**1.87
+    scale=.0047+.023*rng.random(count)**2.21
 
     def set_mesh(obj,p):
         obj.vertices.foreach_set("co",np.ascontiguousarray(p,'f').ravel())
