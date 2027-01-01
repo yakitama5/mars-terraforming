@@ -11,7 +11,7 @@ from optics.path import transit, EXIT, APERTURE
 START, END = 2246, 2314
 # 眼から対物に向かって広がる内径。径の異なる絞りが順に画面外へ出る。
 STOPS = ((.042,.0130,.0107),(.084,.0170,.0117),(.157,.0178,.0125),
-         (.268,.0195,.0138),(.414,.0212,.0159),(.574,.0227,.0181),
+         (.188,.0185,.01297),(.268,.0195,.0138),(.414,.0212,.0159),(.574,.0227,.0181),
          (.692,.0243,.0201),(.755,.0253,.0215),(.803,.0261,.0224),
          (.836,.0268,.0236),(.861,.0287,.0249))
 
@@ -19,25 +19,29 @@ STOPS = ((.042,.0130,.0107),(.084,.0170,.0117),(.157,.0178,.0125),
 def gunmetal():
     m,bs,p=s.pigment("Lampblack • hand turned",metal=.76)
     pitted=s.noise(m,p,412.,5.,.59,.184)
-    smut=s.noise(m,p,91.,4.,.63,.216)
+    smut=s.noise(m,p,219.,3.,.61,.174)
     ring=s.channel(m,"VectorMath",s.vec(m,"MULTIPLY",p,(1.,1.,0.)),operation="LENGTH",port=1)
     cut=s.mathnode(m,"SINE",s.mathnode(m,"MULTIPLY_ADD",ring,17310.,pitted))
-    worn=s.mathnode(m,"MULTIPLY_ADD",smut,.612,s.mathnode(m,"MULTIPLY",pitted,.39))
+    worn=s.mathnode(m,"MULTIPLY_ADD",smut,.343,s.mathnode(m,"MULTIPLY_ADD",pitted,.355,.153))
     iron=s.ramp(m,worn,[(.16,(.027,.021,.016)),(.38,(.059,.053,.041)),
                         (.49,(.112,.104,.083)),(.63,(.179,.161,.142)),(.81,(.265,.244,.211))])
-    s.feed(m,bs,"Base Color",s.vec(m,"MULTIPLY",iron,s.mathnode(m,"MULTIPLY_ADD",cut,.065,.96)))
+    s.feed(m,bs,"Base Color",s.vec(m,"MULTIPLY",iron,s.mathnode(m,"MULTIPLY_ADD",cut,.071,.961)))
     s.feed(m,bs,"Roughness",s.mathnode(m,"MULTIPLY_ADD",worn,-.306,.559))
     # 細い穴のため、開いた瞳の環境反射を手前側だけ積分済みの色として補う。
     unit=s.vec(m,'NORMALIZE',s.vec(m,'MULTIPLY',p,(1.,1.,0.)))
     axis=s.channel(m,'VectorMath',unit,(-.671,.741,0.),operation='DOT_PRODUCT',port=1)
     t=s.mathnode(m,'MULTIPLY_ADD',axis,.5,.5)
     t=s.mathnode(m,'MULTIPLY_ADD',worn,.092,s.mathnode(m,'MULTIPLY',t,.93))
-    bounced=s.ramp(m,t,[(.0,(.285,.231,.158)),(.14,(.124,.1,.083)),(.42,(.036,.032,.023)),
-                        (.72,(.097,.1,.108)),(.94,(.365,.416,.49)),(1.,(.33,.35,.37))])
-    fleck=s.mathnode(m,'MULTIPLY_ADD',cut,.249,.97)
-    s.feed(m,bs,'Emission Color',s.vec(m,'MULTIPLY',s.vec(m,'MULTIPLY',iron,bounced),fleck))
+    bounced=s.ramp(m,t,[(.0,(.233,.201,.171)),(.14,(.124,.117,.111)),(.42,(.049,.051,.063)),
+                        (.72,(.113,.121,.147)),(.94,(.326,.418,.566)),(1.,(.33,.35,.37))])
+    fleck=s.mathnode(m,'MULTIPLY_ADD',cut,.103,.977)
+    # 留め板や鋲の下へ落ちる影。反射光の補分だけ、半径1.5mmの遮蔽率で抑える。
+    ao=s.node(m,"AmbientOcclusion",samples=3)
+    s.feed(m,ao,'Distance',.00154)
+    shade=s.mathnode(m,'MULTIPLY',fleck,s.mathnode(m,'POWER',ao.outputs['AO'],1.67))
+    s.feed(m,bs,'Emission Color',s.vec(m,'MULTIPLY',s.vec(m,'MULTIPLY',iron,bounced),shade))
     s.feed(m,bs,'Emission Strength',1.737)
-    s.bump(m,bs,s.mathnode(m,"MULTIPLY_ADD",cut,.108,pitted),.000034,.41)
+    s.bump(m,bs,s.mathnode(m,"MULTIPLY_ADD",cut,.084,pitted),.000034,.41)
     return m
 
 
@@ -104,26 +108,50 @@ def interior(root):
     s.feed(caps,cap_shader,'Emission Strength',.37)
     # 半径方向の継手は輪と別の削り方。円周状の溝を留め金の上まで延ばさない。
     joint,jbs,jp=s.pigment("Clip • rubbed iron",(.216,.204,.192),.892,.272)
-    scratch=s.noise(joint,s.vec(joint,'MULTIPLY',jp,(.257,1.61,.768)),5497.,3.1,.58,.088)
+    scratch=s.noise(joint,s.vec(joint,'MULTIPLY',jp,(.94,1.39,1.04)),7208.,3.1,.58,.088)
     s.bump(joint,jbs,scratch,.000013,.411)
     s.feed(joint,jbs,"Roughness",s.mathnode(joint,'MULTIPLY_ADD',scratch,.418,.073))
-    s.feed(joint,jbs,'Emission Color',(.037,.036,.031,1.))
+    s.feed(joint,jbs,'Emission Color',(.026,.029,.034,1.))
     s.feed(joint,jbs,'Emission Strength',.833)
+    # 座の両端が黒線だけに潰れないよう、側面の打痕に弱い返りを残す。
+    plate,pbs,pp=s.pigment("Clip • blued seat",(.141,.118,.102),.823,.331)
+    knock=s.noise(plate,pp,5062.,3.,.628,.126)
+    s.bump(plate,pbs,knock,.000026,.452)
+    s.feed(plate,pbs,'Emission Color',(.017,.014,.012,1.))
+    s.feed(plate,pbs,'Emission Strength',.283)
     scrape=s.noise(caps,cap_p,4229.,3.1,.58,.093)
     s.feed(caps,cap_shader,'Roughness',s.mathnode(caps,'MULTIPLY_ADD',scrape,.437,.086))
     s.bump(caps,cap_shader,scrape,.0000145,.471)
-    wall,lining,p=s.pigment('Worn lining',(.023,.019,.017),.384,.563)
+    wall,lining,p=s.pigment('Worn lining',(.026,.025,.029),.413,.497)
     face=s.vec(wall,'NORMALIZE',s.vec(wall,'MULTIPLY',p,(1.,1.,0.)))
     angle=s.channel(wall,'VectorMath',face,(-.711,.704,0.),operation='DOT_PRODUCT',port=1)
-    patina=s.noise(wall,p,322.,4.,.647,.528)
+    patina=s.noise(wall,p,433.,4.,.647,.441)
+    # 内面は外装の革と分け、黒染めの凹みの反射を細かく崩す。
+    pore=s.noise(wall,p,2377.,3.3,.644,.41)
+    flecks=s.mathnode(wall,'MULTIPLY_ADD',pore,.638,.673)
+    patina=s.mathnode(wall,'MULTIPLY_ADD',s.mathnode(wall,'MULTIPLY',patina,flecks),.517,.241)
+    s.bump(wall,lining,pore,.000038,.466)
     ring=s.channel(wall,'SeparateXYZ',p,port=2)
-    tool=s.mathnode(wall,'SINE',s.mathnode(wall,'MULTIPLY_ADD',ring,3867.,patina))
-    patina=s.mathnode(wall,'MULTIPLY_ADD',tool,.132,patina)
+    # 送りの速さが変わる部分、古い酸化膜で削り目が消えかけた部分。
+    wear=s.noise(wall,p,77.,3.6,.537,.138)
+    strum=s.noise(wall,s.vec(wall,'MULTIPLY',p,(.039,.039,1.)),97.,2.,.427,.068)
+    groove=s.mathnode(wall,'MULTIPLY_ADD',strum,4.71,patina)
+    tool=s.mathnode(wall,'SINE',s.mathnode(wall,'MULTIPLY_ADD',ring,1692.,groove))
+    tool=s.mathnode(wall,'MULTIPLY',tool,s.mathnode(wall,'MULTIPLY_ADD',wear,-1.55,1.601))
+    # 径の違う内筒ごとの旋削溝。望遠鏡の軸へ進む露光幅でも肩が読める二つの周期。
+    hair=s.mathnode(wall,'SINE',s.mathnode(wall,'MULTIPLY_ADD',ring,5247.,pore))
+    mark=s.mathnode(wall,'MULTIPLY_ADD',hair,.047,s.mathnode(wall,'MULTIPLY',tool,.119))
+    patina=s.mathnode(wall,'ADD',mark,patina)
     halves=s.ramp(wall,s.mathnode(wall,'MULTIPLY_ADD',angle,.5,.5),[
-       (.0,(.0091,.00576,.0024)),(.31,(.00247,.00198,.00182)),(.66,(.0042,.0041,.0043)),
-       (.946,(.0212,.0241,.02832)),(1.,(.0146,.0151,.0169))])
+       (.0,(.016,.0138,.0121)),(.31,(.00584,.0056,.00631)),(.66,(.0061,.007,.0089)),
+       (.946,(.0248,.03,.03842)),(1.,(.0146,.0171,.0229))])
+    # 絞りの付け根で遮られる反射を円筒の両端で落とす。
+    zrel=s.channel(wall,'SeparateXYZ',s.node(wall,'TexCoord').outputs['Generated'],port=2)
+    ends=s.ramp(wall,zrel,[(.0,(.174,)*3),(.083,(.71,)*3),(.236,(1.,)*3),
+                          (.716,(1.,)*3),(.937,(.574,)*3),(1.,(.097,)*3)])
+    patina=s.mathnode(wall,'MULTIPLY',patina,ends)
     s.feed(wall,lining,'Emission Color',s.vec(wall,'MULTIPLY',halves,patina))
-    s.feed(wall,lining,'Emission Strength',2.98)
+    s.feed(wall,lining,'Emission Strength',4.79)
     # 接眼レンズを通る瞬間だけ見える内壁。円周の工具目に両側の光がかかる。
     well=next(ob for ob in root.children if ob.name=="Eye well")
     well.data.materials[0]=wall
@@ -142,29 +170,35 @@ def interior(root):
         for frac in ((.302,.574,.798) if z-a>.086 else (.472,)):
             h=blend(a,z,frac)
             q=blend(b,r,frac)-.00041
-            c.lathe('Thread • return',[(h-.0008,q+.00018),(h-.000384,q-.00024),
-                    (h-.000281,q-.00061),(h+.000316,q-.00057),(h+.000751,q+.000139)],
+            c.lathe('Thread • return',[(h-.00141,q+.00018),(h-.00083,q-.000039),(h-.000423,q-.00038),
+                    (h-.000267,q-.00062),(h+.000261,q-.000621),
+                    (h+.000471,q-.000554),(h+.00096,q-.00017),(h+.00152,q+.000139)],
                     iron,root,208)
         lip=.00039+min(.00031,(r-bore)*.048)
         c.lathe("Flare stop",[(z,bore+.00036),(z,r-.00057),(z+.00028,r-.00013),
                         (z+.00043,r),(z+.0032,r),(z+.0032,bore+.00011),
                         (z+.00058,bore),(z+.00018,bore+.000086)],iron,root,224)
-        tube.rim("Rubbed return",root,gold if j in (0,4,8,10) else iron,
+        tube.rim("Rubbed return",root,gold if j in (0,5,9,11) else iron,
                  z-.00023,lip,bore+.000618,bore+.000208)
         tube.rim("Groove",root,dark,z-.000037,.000165,bore+.001,bore+.000778)
-        if j in (1,2,4,6,8,9,10):
+        if j in (1,2,5,7,9,10):
             for k in range(12):
-                a=(k+j*.163)*tau/12.
-                pin(root,z,(bore+r)*.5+.000178,a,.000854 if j>=8 else .000622,caps,dark,True)
-        if j in (3,5,7,8,9,10):
+                a=(k+(j if j<3 else j-1)*.163)*tau/12.
+                pin(root,z,(bore+r)*.5+.000178,a,.000854 if j>=9 else .000622,caps,dark,True)
+        if j in (3,4,6,8,9,11):
             for k in range(4):
-                a=pi*.5*k+(.062*j if j<8 else .009+j*.163*tau/12.+pi/12.)
-                t=(bore+r)*.5
-                c.box("Joint",(t*cos(a),t*sin(a),z-.000096),
-                      (r-bore-.00066,.00252,.00033),joint,root,.000087,roll=a)
-                if j>=8:
-                    c.box('Joint • slot',(t*cos(a),t*sin(a),z-.000268),
-                          (r-bore-.00089,.00027,.000056),dark,root,.000014,roll=a)
+                # 手前の遮光環は左右で押さえ、奥に抜けるごとに留め板の方位が変わる。
+                turn=.027 if j==3 else .062*(j-1)
+                a=pi*.5*k+(turn if j<9 else .009+(j-1)*.163*tau/12.+pi/12.)
+                t=(bore+r)*.5+.000304
+                # 留め板は内径を拡げた環の上に載せ、ロウ付けした座の輪郭を少し残す。
+                foot=r-bore-.000644
+                c.box("Clip • sole",(t*cos(a),t*sin(a),z-.000064),
+                      (foot-.000056,.002921,.000419),plate,root,.00019,roll=a)
+                c.box("Joint",(t*cos(a),t*sin(a),z-.000682),
+                      (foot-.000267,.00249,.001066),joint,root,.000357,roll=a)
+                # 細い溝は大きな十字に見えないよう角度をずらす。
+                pin(root,z-.001216,t+.000098,a,.000827,caps,dark,True)
     tube.rim("Objective • seat",root,iron,.862,.0122,.029,.0254)
     tube.rim("Objective • retaining ring",root,gold,.869,.0025,.028,.02506)
     crown(root,"Eye glass",.012,.01297,-.0027)
@@ -188,7 +222,7 @@ def support(root):
     allowed=bpy.data.collections.new("Inside return")
     for obj in root.children:
         if obj.name.startswith(("Sleeve • ebonised","Flare stop","Rubbed return",
-                "Groove","Thread • return","Hand set rivet","Joint","Eye glass","Field glass","Objective")):
+                "Groove","Thread • return","Hand set rivet","Joint","Clip • sole","Eye glass","Field glass","Objective")):
             allowed.objects.link(obj)
     for i,(a,bore,_) in enumerate(STOPS):
         if i == 0:continue
@@ -197,15 +231,15 @@ def support(root):
             q=2.1+pi*j+.113*sin(i*.826)
             x,y=bore*cos(q)*.706,bore*sin(q)*.706
             d=(a-prev)*.602
-            light=s.light("Wall bounce","AREA",col,d*d*(.448 if j==0 else .113),
+            light=s.light("Wall bounce","AREA",col,d*d*(.598 if j==0 else .135),
                 (x,y,a-d),(.0,.0,a),(bore*.39,bore*1.28))
             light.parent=root
             light.light_linking.receiver_collection=allowed
             light.data.shape='ELLIPSE'
         # 左に見える筒壁の斜面へ反対側の窓からの広い反射を回す。
         # 絞りの端と対物直前には照度を足さず、暗い輪郭を残す。
-        if 1<=i<=7:
-            level=(.17,.34,.48,.45,.382,.271,.111)[i-1]
+        if 1<=i<=8:
+            level=(.226,.377,.493,.536,.561,.481,.362,.171)[i-1]
             cool=s.light("Left • reflected arch",'AREA',(.776,.839,1.),d*d*level,
                          (-bore*.57,bore*.13,a-d*.926),
                          (bore*.81,-bore*.141,a),(bore*.62,bore*1.47))

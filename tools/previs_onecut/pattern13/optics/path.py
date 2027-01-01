@@ -3,6 +3,12 @@ from math import exp, log, radians, sin, cos, hypot
 from clock9 import ease, smooth, blend
 
 R = 1737.
+# 地球から見える側。経度、緯度、ロール（度）と球面投影。窓辺の傾きは別に加える。
+EARTH = (4.,2.65,3.45,0.,1.)
+# 飛び越す高地の近傍だけは常に同じ原板。距離はkm。
+NEAR = (118.,-117.,1729.)
+FIXED = 558.
+OCCULT = (2330,2334)
 FIRST, LAST = 2256, 2370
 # 革張り外筒の端と対物レンズの座標。単位m。
 EXIT = .876

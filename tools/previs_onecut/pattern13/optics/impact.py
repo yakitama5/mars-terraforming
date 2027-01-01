@@ -5,7 +5,7 @@ from optics.path import R
 from optics.plateau import pitted
 
 BASINS = ((90.,-54.,14.1,.919,2.58), (131.,-16.,21.4,.671,-.6),
-          (67.,-38.,5.3,.91,.23), (71.,-71.,3.6,.69,4.4),
+          (59.8,-40.2,17.77,.887,.23), (62.1,-67.4,5.46,.73,4.4),
           (120.1,-77.1,11.62,.839,-1.24), (81.,4.,9.1,.72,.22))
 
 
@@ -94,13 +94,19 @@ def erode(obj):
     theta=np.arctan2(dy,dx)
     ray=np.sin(31.*theta+.24*broken+.36*r)+np.cos(21.*theta+.15*shingle)
     rays=fade(.8,1.23,r)*fade(3.71,1.47,r)*fade(.21,1.81,ray+.171*wings)
-    rock+=rays*(.072+.038*broken+.009*wings+.0051*shingle)
+    # 長い筋が切れる場所に基盤の凹凸を出し、堆積の厚みと一緒に粒度を変える。
+    spur=ridges(.63*x-.77*y,.77*x+.63*y,3.81)
+    breccia=fade(-.81,1.08,.822*spur+.532*broken+.236*wings)
+    rays*=.37+.69*breccia
+    rock+=rays*(.062+.034*broken+.014*wings+.0067*shingle)
     finger=np.cos(14.*theta-.437*r+.279*broken)+.63*np.cos(27.*theta+.163*r)
     stream=fade(1.07,1.38,r)*fade(3.32,1.47,r)*fade(.16,1.46,finger)
-    rock+=stream*(.109+.046*broken+.015*wings)-.026*rays*stream
+    stream*=.167+.91*fade(-.69,.897,-.44*spur+.776*broken+.283*shingle)
+    rock+=stream*(.081+.043*broken+.016*wings)-.021*rays*stream
     rock-=.0088*np.exp(-np.square(fault/.201))*fade(-.13,.75,broken)
     # 落ち着いた床の反射と、外に延びる二次衝突の列。
     scars=np.zeros_like(x)
+    fresh=np.zeros_like(x)
     slopes=np.zeros_like(x)
     sheet=ridges(x,y,2.9)
     shear=ridges(x*.63+.77*y,y*.63-.77*x,3.33)
@@ -146,7 +152,7 @@ def erode(obj):
             loose=-.081*fade(1.018,.642,t+.016*shear)-.035*fade(.91,.82,small)
             loose+=.014*talus*fade(.896,.477,d)
         else:
-            rel=.97 if n in (2,3,5) else .64+.337*slide
+            rel=.482+.192*slide if n==3 else .97 if n in (2,5) else .64+.337*slide
             loose=-.169*np.maximum(0.,1.-np.square(t+.011*split))**1.43
             if n==4:
                 rel=.302+.442*slide
@@ -154,13 +160,23 @@ def erode(obj):
         pit+=rel*(loose-pit)
         # 極座標の崩落量を中心まで持ち込むと、同じ頂点に方位ごとの高さが集まる。
         # いずれの孔も床では直交座標で標高を決め、方位成分を内壁の裾で消す。
-        low=(-.164,-.122,-.169,-.169,-.168,-.169)[n]
-        spread=(.39,.463,.17,.14,.381,.18)[n]
+        low=(-.164,-.122,-.169,-.161,-.168,-.169)[n]
+        spread=(.39,.463,.17,.379,.381,.18)[n]
         floor=low+.00142*sheet+.00089*shear+.00117*broken
         floor+=.00287*u-.00093*v+.0134*radial**2
         pit=floor+fade(spread-.129,spread+.132,radial)*(pit-floor)
         wall=fade(.4,.73,d)*fade(1.073,.938,d)
         slopes=np.maximum(slopes,wall)
+        # 崩落で白い岩盤が出た部分の分布は輪郭の変位と一緒に保存。
+        # 新しい主孔と手前の盆地は明るさも崩れ方も違う。
+        if n in (0,1,4):
+            shoulder=d+.014*shear+.008*sheet+.009*split
+            lip=fade(.81,.937,shoulder)*fade(1.118,.991,shoulder)
+            strip=fade(.677,.748,shoulder)*fade(.863,.769,shoulder)
+            strata_edge=.65+.27*fade(-.85,.67,-sheet+.71*broken)+.08*shingle
+            bank=fade(-.423,.519,-u+.136*split)
+            source=(.162,.15,0.,0.,.343)[n]
+            fresh=np.maximum(fresh,source*(.253+.747*bank)*(lip+.55*strip)*strata_edge)
         # 上縁の一部から内壁へ落ちた土砂。流れ始めの窪みと末端の舌状堆積。
         gully=1.51*np.sin(9.*bearing+phase+.84*t)+.46*np.sin(17.*bearing+t)+.36*sheet
         debris=fade(.21,1.84,gully+.16*flutes)
@@ -220,9 +236,12 @@ def erode(obj):
         # 盆地ごとに反跳峰を変える。手前だけ鋭い複峰と、そこから伸びる岩稜。
         if n==0:
             # 大きな東の稜線から峰を離し、山頂の間を斜光が抜けるようにする。
-            peak=1.252*central(u+.076,v-.017,broken,shingle,sheet,wings)
+            peak=1.047*central(u+.06,v-.025,.861*broken,.681*shingle,sheet,wings)
+            # 低い日差しの当たる床を、中央丘と東壁の間へ通す。
+            floor_arc=fade(.001,.264,u)*fade(.711,.369,d)*fade(.464,.147,np.abs(v-.07))
+            pit+=.0188*floor_arc
         else:
-            peak*=.716 if n==1 else .253 if n==4 else .013
+            peak*=.716 if n==1 else .276 if n==3 else .253 if n==4 else .013
             if n==1:
                 # 東奥の古い孔は中央が埋もれ、峰が起こした弧と崩れた西の一角が残る。
                 crest=np.hypot(u+.057,v-.023)
@@ -242,7 +261,7 @@ def erode(obj):
         w=fade(.3,.92,d)
         grit=(.00512*shingle+.0192*broken+.00193*gravel)*(.273+.84*w)
         grit+=.0118*(np.abs(sheet+.341*shear)-.51)*w
-        flake=fade(.09,1.4,np.abs(flutes))*(.008*broken-.00213*gravel)
+        flake=fade(.09,1.4,np.abs(flutes))*(.0068*broken-.00181*gravel)
         grit+=flake*fade(.71,.9,d)*fade(1.59,1.03,d)
         grit*=1.-(.386 if n==4 else .128)*wall
         scars=np.maximum(scars,fade(.94,1.,d)*fade(2.,1.19,d))
@@ -254,16 +273,16 @@ def erode(obj):
         rim*=1.+.28*slide-.431*talus
         rim*=fade(.21,.79,radial)
         if n==4:
-            rim+=.483*fade(.761,.923,d)*fade(1.42,1.136,d)*(
-                (.026*crown+.032*apron)*(.943+.15*split+.064*shear+.084*sheet)-rim)
+            rim+=.729*fade(.761,.923,d)*fade(1.42,1.136,d)*(
+                (.026*crown+.032*apron)*(.927+.17*split+.048*shear+.075*sheet)-rim)
         # 斜光の側で剥がれた岩盤。断層の上は鋭く、手前には崩れた礫がたまる。
         if n in (1,4):
-            seam=d+.012*flutes+.016*sheet+.032*split+.014*broken
+            seam=d+.0057*flutes+.01*sheet+.043*split+.008*broken
             shelf=fade(.927,1.029,seam)*fade(1.119,1.044,seam)
             horn=fade(-.43,.64,.66*broken+.87*shear+.49*split+.23*wings)
             rubble=fade(1.041,1.123,seam)*fade(1.38,1.146,seam)
             slip_edge=np.cos(8.*bearing+1.3*sheet+.46*broken)
-            rim+=(.74 if n==1 else 1.)*(.028*shelf*(.254+horn)*(.874+.261*slip_edge)+
+            rim+=(.74 if n==1 else 1.)*(.021*shelf*(.436+horn)*(.903+.319*slip_edge)+
                  rubble*(.0073*broken+.0063*sheet+.0113*horn+.0021*shingle))
             if n==4:
                 # 途中で岩肌に消える最下段の崖。低い斜光が段の肩へ届く。
@@ -278,12 +297,105 @@ def erode(obj):
                 cleft=fade(-.641,.431,fissure+.209*split+.21*sheet)
                 jamb=fade(.818,.972,bank)*fade(1.193,1.016,seam)
                 rim-=solar*jamb*(.023+.033*cleft)
+                day=fade(.236,.87,-u+.136*split)
+                brink=d+.018*shear+.005*shingle+.029*split
+                terrace=fade(.919,.973,brink)*fade(1.104,.989,brink)
+                terrace-=.47*fade(1.034,1.151,brink)*fade(1.358,1.204,brink)
+                rim+=day*terrace*(.031+.022*drop+.007*sheet+.006*shear)
+                faultside=fade(-.632,.217,-shear+.324*split+.209*broken)
+                pit-=day*strata*fade(.801,.859,foot)*fade(.931,.884,bank)*(.008+.023*faultside)
                 nose=d+.017*sheet-.013*shear+.037*split+.014*shingle+.077*slip
                 ledge=fade(.655,.766,nose)*fade(.904,.817,nose)
                 cap=fade(.675,.79,d)*fade(.951,.864,d)
-                pit+=solar*ledge*cap*(.067+.014*slip2-.019*cleft+.004*sheet)
+                pit+=solar*ledge*cap*(.039+.019*slip2-.018*cleft+.008*sheet)
+                # 地割れを越えるたびに崩落面の幅が変わり、古い稜線が一部だけ残る。
+                fold=np.cos(4.*bearing-.681)+.471*np.sin(9.*bearing-.71)+.484*shear
+                scar=fade(-.68,.246,fold-.36*sheet)
+                lobe=d+.113*np.cos(3.*bearing+1.7)+.067*shear+.029*split
+                bench=fade(.546,.692,lobe)*fade(.962,.784,lobe)
+                pit+=solar*cap*bench*(.041*scar-.031*(1.-scar))
+                # 裾の斜面が埋まる片側には岩屑を残す。
+                canopy=fade(.33,.62,d)*fade(.949,.827,d)
+                flat=-.163+.151*fade(.462,1.036,lobe)+.014*sheet+.009*shear
+                pit+=.317*(1.-scar)*canopy*solar*(flat-pit)
                 apron=fade(.436,.629,foot)*fade(.737,.649,foot)
-                pit+=solar*apron*(.029-.013*slip+.011*sheet)
+                pit+=solar*apron*(.021-.016*slip+.011*sheet)*(.648+.281*fold)
+                # 奥と右の環壁は斜めにずれた岩盤で分断され、崩れた岩が床まで達する。
+                block=.69*u+.71*v
+                cut=.71*u-.69*v+.039*sheet-.021*broken
+                mass=fade(.08,.53,block)*fade(1.142,.973,radial)
+                crush=fade(-.713,-.291,cut)*fade(.813,.537,cut)
+                high=block+.167*np.abs(cut)+.029*shear-.012*shingle+.039*sheet
+                branch=fade(-.19,-.056,cut-.174*high)
+                fan=-.154+.158*fade(.297,1.048,high+.086*branch)
+                fan+=.013*sheet+.009*broken+.003*shingle
+                fan+=.055*fade(.488,.59,high)*fade(.89,.662,high)*branch
+                notch=cut+.34*block-.36+.021*np.sin(18.*block)
+                slit=np.exp(-np.square(notch/(.041+.035*fade(.33,.78,high))))
+                spur=np.exp(-np.square((notch+.388*block-.063)/.046))*fade(.29,.631,block)
+                fan-=.054*slit+.037*spur
+                apron=fade(.225,.42,high)*fade(.694,.388,high)
+                fan+=apron*(.026+.016*broken+.006*gravel)
+                # 新しい崩落は環壁を削り尽くさない。割れ目では棚が切れ、
+                # 両脇は崩れ残った二本の肩から下へ礫がこぼれる。
+                collapse=mass*crush*(.462+.344*slit+.139*spur)
+                pit+=collapse*(fan-pit)
+                rim*=1.-mass*(.147+.473*slit)
+                # 東壁を落ちた二つの岩棚。下段は斜めの滑落跡で途切れ、上段は縁を横切る。
+                bench=fade(.063,.53,u)*fade(.436,.62,d)*fade(1.023,.935,d)
+                splitface=v+.465*u-.184+.027*shear+.008*shingle
+                throw=fade(-.044,.029,splitface)-fade(.292,.338,splitface)
+                step=d+.074*throw+.031*sheet+.011*broken+.023*np.cos(4.6*v)
+                ledge=-.149+.016*broken+.012*shear+.0024*shingle+.0018*gravel
+                ledge+=.071*fade(.54,.602,step)+.073*fade(.818,.847,step)+.016*(step-.57)
+                ledge+=.056*fade(.961,.997,step)-.018*slip
+                brokenedge=np.exp(-np.square((splitface-.13-.433*(u-.658))/.086))
+                ledge+=.017*fade(.637,.788,step)*fade(.941,.821,step)
+                pit+=bench*(.742-.338*brokenedge-.265*slit)*(ledge-pit)
+                rim*=1.-.543*bench*fade(.983,.871,d)
+                # 日の当たる環壁でも崩れた縁でいくつかの段が切れる。
+                # 線で削らず段の両端をずらし、斜面の下にこぼれ落ちた岩を残す。
+                shelf=fade(.581,.942,-u)*fade(1.225,.961,d)
+                toe=fade(.49,.783,d)*fade(1.017,.88,d)
+                for off,angle,width,h in ((-.354,.224,.061,.031),
+                            (.102,-.296,.069,.031),(.351,.224,.05,.029)):
+                    edge=v-off+angle*(u+.893)+.015*broken+.011*shear+.003*gravel
+                    cut=fade(width,.28*width,np.abs(edge))
+                    scar=fade(-.72*width,.691*width,edge)*fade(2.57*width,1.86*width,edge)
+                    slab=fade(.962,.843,d)*fade(.502,.723,d)
+                    shoulder=fade(.855,.928,d)*fade(1.081,.98,d)
+                    pit+=shelf*h*(.648*scar*toe-.946*cut*shoulder+
+                                     slab*(.391*cut+.26*scar)*(.73+.313*shingle+.167*broken))
+                    lip=fade(.891,.942,d+.018*shear)*fade(1.056,.978,d)
+                    rim+=shelf*h*lip*(.219*scar-cut*(.598+.152*broken))
+                    outcrop=fade(-.012,.022,edge+.54*width)*fade(.032,.011,edge)
+                    pit+=shelf*toe*h*.697*fade(.924,.886,brink)*outcrop
+                    fresh*=1.-shelf*shoulder*cut*.264
+        if n==2:
+            # 西の古い盆地は、隣の新しい孔の縁の下に埋まる。溶岩平原を浅く広く残す。
+            west=d+.013*sheet-.0074*shear+.0031*shingle
+            cove=fade(-.74,.826,split+.66*shear)
+            wall=fade(.51,.99,west+.037*cove)
+            bench=fade(.725,.781,west+.048*cove)-fade(.639,.913,west)
+            floor=-.084+.0029*u-.0032*v+.0031*radial**2
+            floor+=.00126*sheet+.00074*broken+.00052*shear+.00026*shingle
+            pit=(1.-wall)*floor+.0223*bench
+            rockfall=fade(.495,.867,d)*fade(1.181,.968,d)
+            pit+=rockfall*(.0075*broken+.0043*sheet+.0033*flutes+.0013*gravel-.008*slide)
+            rim*=.489+.247*cove
+            # 浅い西側の裾は明るく、右の段丘は床に細長い影を落とす。
+            inner=west+.034*np.sin(7.*bearing)+.022*broken+.069*cove
+            trench=.017*fade(.624,.713,inner)-.017*fade(.719,.951,inner)
+            trench-=.012*fade(.752,.836,inner)*fade(.946,.899,inner)
+            pit+=rockfall*(trench+.014*fade(.772,.847,west)*fade(1.022,.923,west))
+            rim-=rockfall*.008*fade(.046,.681,u)*(.64+.36*sheet)
+            # 小さな後発の衝突。西壁に届く細い日差しと、東側の影。
+            q=np.hypot(u-.071,v+.038)/.148*(1.+.025*broken+.013*shear)
+            peak=.0098*np.exp(-np.square((q-1.)/.142))
+            peak-=.0523*np.maximum(0.,1.-q*q)**1.28
+            peak+=.0024*np.exp(-np.square((q-1.092)/.641))*shingle
+            fracture*=rockfall*.689
+            grit*=.32+.48*wall
         depth=(r**.892)*age*(pit+rim+peak+fracture)+grit
         bed=fade(.14,.72,radial)
         worn=rock*(.067+.22*bed+.36*w)+depth+.071*(.33+w)*background
@@ -291,8 +403,66 @@ def erode(obj):
             # 新しい露頭を残し、岩屑で埋まった緩斜面は峰と石棚の間だけ平らにする。
             melt=fade(1.182,.693,d)*(.934-.237*fade(-.1,.52,sheet))
             worn=melt*(depth-.51*grit+.036*background)+(1.-melt)*worn
-        rock+=fade(1.92,1.,d)*(worn-rock)
+        if n==2:
+            interior=fade(1.12,.684,d)
+            worn+=interior*(depth-worn)
+            overlap=fade(13.47,17.46,np.hypot(x-90.,y+54.))
+            rock+=fade(1.5,1.,d)*overlap*(worn-rock)
+        else:
+            rock+=fade(1.92,1.,d)*(worn-rock)
 
+    # 大きな三孔の間。尖った割れ目から枝が別れ、左右で異なる高さの肩を残す。
+    def channel(x0,y0,dx,dy,breadth,depth):
+        scale=dx*dx+dy*dy
+        t=((x-x0)*dx+(y-y0)*dy)/scale
+        normal=((x-x0)*dy-(y-y0)*dx)/(scale**.5)
+        line=normal+.29*sheet+.23*broken+.048*shingle+.367*np.sin(11.*t+.2)
+        bank=fade(.0,.126,t)*fade(1.,.732,t)
+        q=line/breadth
+        low=np.exp(-np.square(q))
+        ridge=np.exp(-np.square((q-1.66)/1.61))
+        rock[:]+=bank*depth*((.418+.153*shear)*ridge-low*(.937+.218*sheet))
+    channel(106.28,-38.89,14.66,-23.2,.468,.211)
+    channel(111.68,-46.27,-.46,-10.79,.317,.159)
+    channel(114.31,-51.29,10.74,-5.21,.277,.103)
+    channel(123.16,-67.8,13.4,20.9,1.56,.146)
+    # 南西の裾に落ちる放出物。大きい環壁から順に流れの軸を振り、床の小孔は埋めない。
+    def apron(x0,y0,dx,dy,w,h,phase):
+        length=np.hypot(dx,dy)
+        t=((x-x0)*dx+(y-y0)*dy)/(length*length)
+        lateral=((x-x0)*dy-(y-y0)*dx)/length
+        bed=fade(.0,.247,t)*fade(1.,.673,t)
+        belt=bed*fade(w*4.6,w*2.7,np.abs(lateral))
+        taper=fade(-.69,.782,.376*sheet-.327*shear+.193*broken+
+                   .613*np.sin(11.72*t+phase)+.44*np.cos(19.65*t-2.8*phase))
+        tongue=.817+.143*np.cos(12.7*t+phase)+.147*sheet
+        q=(lateral+.29*sheet+.13*broken+.045*shingle+
+           w*(.161*np.sin(4.79*t+phase)+.18*np.cos(9.11*t)))/w
+        q=q*(1.24-.42*taper)+.443*shear+.18*np.sin(31.2*t+phase)
+        slab=np.exp(-q**2*(1.343+.381*np.sin(phase)))
+        fan=np.exp(-((q+.7)/1.619)**2)
+        slot=np.exp(-((q-1.191-.173*broken)/.618)**2)
+        cover=(.38*slab+.263*fan)*tongue-.109*slot
+        block=fade(.17,1.337,sheet+.446*broken+.173*shingle+.17*gravel)
+        rock[:]+=belt*h*(cover*(.143+.824*taper)+(.26*block+.134*shear)*fan)
+    fold=ridges(x-.41*y,.812*y+.227*x,2.319)
+    apron_left=fade(-64.,-76.,y)*fade(-106.,-86.,y)*fade(69.,82.,x)*fade(111.,101.,x)
+    rock+=apron_left*(.0281*fold+.035*shear+.057*np.abs(.64*sheet+.366*broken+.055*wings)
+                     +.0039*shingle+.0014*gravel)
+    apron(90.1,-65.9,-6.4,-33.1,1.758,.294,2.18)
+    apron(89.6,-68.4,-12.2,-18.7,.968,.171,5.77)
+    apron(93.3,-66.8,-1.77,-37.8,1.246,.341,4.31)
+    apron(94.4,-74.2,4.21,-17.1,.672,.153,2.66)
+    apron(96.7,-69.4,6.41,-24.4,1.52,.193,1.338)
+    apron(109.5,-77.6,-13.83,-7.74,.979,.242,3.33)
+    apron(117.3,-86.48,-12.85,-13.9,.945,.284,1.157)
+    # 谷の狭い側にだけ切れた二次の崖が残る。
+    channel(87.6,-68.25,-7.85,-21.01,.489,.167)
+    channel(93.2,-72.86,-3.42,-19.85,.693,.084)
+    channel(91.88,-79.11,4.91,-14.61,.363,.118)
+    # 遠い斜面をよぎる古い砕屑層の縁。
+    apron(145.8,-27.6,22.84,-10.7,1.99,.229,.18)
+    apron(149.7,-19.7,24.71,-4.43,1.17,.146,2.911)
     # 沿面の礫を間欠的に飛ばす。大きな窪みの底にも小さく新しい孔を置く。
     for _ in range(297):
         cx,cy=rng.uniform(51.,162.),rng.uniform(-89.,24.)
@@ -324,16 +494,16 @@ def erode(obj):
             1.387,1.264,np.hypot(u[active],v[active])/r[active])
     pocks(2.94,.214+.151*scars,.728)
     pocks(1.32,.127+.143*scars,.533)
-    pocks(.684,.18+.218*scars+.096*rays,.497)
-    pocks(.513,.148+.111*scars,.429)
+    pocks(.684,.153+.173*scars+.082*rays,.461)
+    pocks(.513,.129+.077*scars,.398)
     # 地平線へ向いたときの足元と東側の丘。平原に重なる小孔も立体で刻む。
     apron=fade(-76.,-94.,y)+fade(127.,159.,x)
     # 手前の西壁でも平滑な母岩だけが残らないよう、古い噴出物の小孔を足す。
     west=fade(73.,28.,x)*fade(-39.,-71.,y)
     pocks(5.11,.329*west,.643)
     pocks(1.93,.471*west,.857)
-    pocks(6.97,np.minimum(.61,.052+.512*apron),.804)
-    pocks(2.04,np.minimum(.48,.07+.387*apron),.811)
+    pocks(6.97,np.minimum(.61,.052+.418*apron),.684)
+    pocks(2.04,np.minimum(.48,.07+.342*apron),.718)
     # 低い太陽を受ける手前の床には、斜めに落ちた小天体の古い痕が残る。
     bank=fade(9.12,4.62,np.hypot(x-120.1,y+77.1))
     pocks(2.46,.142*bank,.729)
@@ -369,10 +539,14 @@ def erode(obj):
         rock[use]+=chip*slab*weight*mass*(.65+.593*m)*scatter
     blocks(2.41,6411,1.166)
     blocks(1.56,4891,.983)
-    blocks(.944,5087,.859)
-    blocks(.488,2767,.614)
+    blocks(.944,5087,.723)
+    blocks(.488,2767,.484)
     extent=fade(11.,36.,x)*fade(196.,173.,x)*fade(-131.,-104.,y)*fade(43.,14.,y)
     points[idx,2]+=extent*(rock-background)
+    regolith=obj.data.attributes.new("Highland outcrop",'FLOAT','POINT')
+    relief=np.zeros(len(before),'f')
+    relief[idx]=fresh*extent
+    regolith.data.foreach_set('value',relief)
     retreat(obj,points[:,2]-before)
 
 

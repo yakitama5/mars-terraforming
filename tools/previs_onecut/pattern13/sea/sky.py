@@ -8,6 +8,7 @@ import numpy as np
 from clock9 import INPUT, OUT, smooth
 from develop import blur, fade, mat, mix, pixels, read
 from register import project
+from optics.path import EARTH
 import weather
 from sea.latitude import REFERENCE
 
@@ -198,7 +199,7 @@ def sky(g,info,width):
         east = (dx+u*correction)/math.sin(radius)
         north = (vertical+v*correction)/math.sin(radius)
         disc = np.hypot(east,north)
-        source = project(lunar_surface(),(east,north),(61.5,5.75,63.75,.31875,.982))
+        source = project(lunar_surface(),(east,north),EARTH)
         silver = np.clip((source.astype("f")-153.)*1.741+135.,41.,251.)
         core = blur(silver,.53*width/1280.)[...,None]*mat([1.085,1.006,.947])
         # 透けた薄い雲の濃淡を月面にも連続させ、散乱光を遮蔽の手前へ残す。

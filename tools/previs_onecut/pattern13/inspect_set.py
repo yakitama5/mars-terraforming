@@ -142,6 +142,10 @@ def inspect(take):
             check(im.packed_file,f'外部画像 {im.name}')
     rows=dict(take=take,set=header['sha256'],objects=len(sc.objects),frame=sc.frame_current,
               images=sorted(i.name for i in bpy.data.images if i.packed_file))
+    if group=='Camera':
+        from optics.occultation import sight
+        check({'lunar.png','lroc_color_16bit_srgb_16k.tif'}<=set(rows['images']),'月面の原板')
+        rows['skyline']=sight(sc)
     if group=='Sea':
         rows.update(person(sc,'navigator','Sailor'))
         rows['drops']=droplets(sc)

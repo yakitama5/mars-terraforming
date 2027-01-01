@@ -4,7 +4,7 @@ import numpy as np
 from sea.sky import points,lunar_surface,clouds
 from develop import pixels,mat,mix,blur,fade
 from register import project
-from optics.path import ROLL
+from optics.path import EARTH,ROLL
 from clock9 import smooth
 
 
@@ -68,7 +68,7 @@ def frame(g,rgba,camera):
     air=np.exp(-k*.453)+.424*np.exp(-np.square((k-1.02)/.41))
     bg+=air[...,None]*mat([53.,46.,37.])*(1.-.52*bearing)
     if k.min()<1.06:
-        sample=project(lunar_surface(),(a,b),(61.5,5.75,63.75+ROLL,.31875,.982))
+        sample=project(lunar_surface(),(a,b),(*EARTH[:2],EARTH[2]+ROLL,*EARTH[3:]))
         disk=np.clip(201.+1.083*(sample.astype("f")-149.),122.,253.)-12.*k**6
         moonlight=disk[...,None]*mat([1.014,1.007,.982])
         bg=mix(bg,moonlight*(1.-.228*bearing),fade(1.023,.976,k)[...,None])

@@ -18,7 +18,7 @@ def build(sc, draft, picks):
     sun,earth = (sc.objects[k] for k in ("Dawn","Earthshine"))
     # 環壁の向かいの高地から戻る光。広い角度の斜光で段差を拾い、窪地の暗さは残す。
     scatter=s.light("Regolith • terrace return","SUN",(.979,.97,.954),0.,
-                    (-3311.,-1933.,685.),(0.,0.,0.),12.5)
+                    (-3103.,-1537.,1510.),(0.,0.,0.),9.13)
     # 太陽は変えず、日向からの照り返しを影の縁まで広く回す。
     bounce=s.light("Scarp • illuminated slope","SUN",(.985,.975,.948),0.,
                    (3790.,1440.,1697.),(0.,0.,0.),12.4)
@@ -35,6 +35,7 @@ def build(sc, draft, picks):
     sc.cycles.adaptive_min_samples = max(8,sc.cycles.samples//2)
     material = sc.objects["Terminator • eastern ridge"].data.materials[0]
     material.node_tree.animation_data_clear()
+    haze=approaching(material)
     opal,plain=ground_detail(material)
     glow = material.node_tree.nodes.get("Principled BSDF").inputs['Emission Strength']
     for g in range(FIRST-2,LAST+4):
@@ -45,7 +46,9 @@ def build(sc, draft, picks):
                                        -.021*smooth(2352.,2367.,g)
                                        -.062*smooth(2288.,2302.,g)*smooth(2316.,2308.,g)
                                        # レンズを越えて加速する月面の周辺。焦点の合う中心は静かに保つ。
-                                       +.053*smooth(2302.,2308.,g)*smooth(2315.,2309.,g))
+                                       +.028*smooth(2306.,2309.,g)*smooth(2315.,2309.,g)
+                                       # 引きで速く流れる周辺の段丘は、露光時間を短くして岩の角を残す。
+                                       -.0365*smooth(2339.,2345.,g)*smooth(2353.,2349.,g))
         s.key(sc,g,"render.motion_blur_shutter")
         cam.rotation_quaternion=(Quaternion((0.,0.,1.),pt['yaw'])@
                                  Quaternion((1.,0.,0.),pt['pitch'])@
@@ -61,15 +64,18 @@ def build(sc, draft, picks):
         earth.data.energy=.557*smooth(2300.,2317.,g)*smooth(2358.,2340.,g)
         fill=smooth(2306.,2319.,g)*smooth(2359.,2343.,g)
         return_light=smooth(2317.,2327.,g)*smooth(2351.,2340.,g)
-        earth.data.energy-=.536*return_light
-        scatter.data.energy=.631*return_light
-        bounce.data.energy=.715*return_light
+        earth.data.energy-=.483*return_light
+        scatter.data.energy=.517*return_light
+        bounce.data.energy=.833*return_light
         sun.data.energy-=.463*return_light
         s.key(bounce.data,g,'energy')
         s.key(scatter.data,g,'energy')
-        glow.default_value=.0046+.0192*smooth(2337.,2365.,g)+.00487*fill-.00845*return_light
+        glow.default_value=.0046+.0192*smooth(2337.,2365.,g)+.00487*fill-.00867*return_light
         opal.default_value=.18+.82*smooth(2349.,2364.,g)
         plain.default_value=smooth(2304.,2315.,g)*smooth(2364.,2352.,g)
+        # 太陽が高く光軸に近づくほど、中央の玄武岩の影も細粒の後方散乱で明るくなる。
+        haze.default_value=.208*smooth(15.3,23.9,pt['sun'])*smooth(2337.,2328.,g)
+        s.key(haze,g,'default_value')
         s.key(plain,g,'default_value')
         s.key(opal,g,'default_value')
         s.key(sun,g,'rotation_quaternion')
@@ -83,6 +89,56 @@ def build(sc, draft, picks):
         pt["center_px"] = s.follow(sc,pt["center"])
         return pt
     return lambda g:None,report
+
+
+def approaching(m):
+    """月の表側を球面に割り当てる。中央の高地は往路・復路とも同じ地形と材質。"""
+    from math import pi
+    from clock9 import INPUT,check,sha
+    from optics.path import EARTH, NEAR, FIXED, OCCULT
+    file=INPUT/'lroc_color_16bit_srgb_16k.tif'
+    check(sha(file)=='b98fdc430a210018dbeb0da708af186b8e55bfe70d0275f1e901d92837999746',
+          "表側の月面LROC")
+    old,=[n for n in m.node_tree.nodes if n.type=="TEX_IMAGE" and n.image.name.startswith("lunar.png")]
+    pins=[link.to_socket for link in old.outputs[0].links]
+    check(pins,"月の反射率の入力")
+    p=s.node(m,"TexCoord").outputs["Object"]
+    xyz=s.vec(m,"NORMALIZE",p)
+    # register.spherical と同じ経度、緯度、ロールを物体の空間で解く。
+    lon,lat,roll=map(radians,EARTH[:3])
+    def dot(ax):
+        return s.channel(m,"VectorMath",xyz,ax,operation="DOT_PRODUCT",port=1)
+    x=dot((cos(roll),-sin(roll),0.))
+    y=dot((sin(roll)*cos(lat),cos(roll)*cos(lat),sin(lat)))
+    z=dot((-sin(roll)*sin(lat),-cos(roll)*sin(lat),cos(lat)))
+    u=s.mathnode(m,"MULTIPLY_ADD",s.mathnode(m,"ARCTAN2",x,z),.5/pi,.5+lon*.5/pi)
+    v=s.mathnode(m,"MULTIPLY_ADD",s.mathnode(m,"ARCSINE",y),1./pi,.5)
+    node=s.node(m,"TexImage",image=bpy.data.images.load(str(file),check_existing=True),
+                interpolation='Linear',extension='REPEAT')
+    node.image.colorspace_settings.name="Non-Color"
+    s.feed(m,node,0,s.channel(m,"CombineXYZ",u,v,.0))
+    # 元の海の境界を階調でつなぐ。日向は望遠鏡越しのハイライトに余裕を取る。
+    value=s.ramp(m,node.outputs[0],[(t,(k,)*3) for t,k in [
+             (.31,.056),(.45,.103),(.56,.213),(.646,.343),(.735,.508),
+             (.817,.671),(.92,.826),(1.,.954)]])
+    # 最接近時は地平線の裏に隠れている遠方だけが改訂1の方位に戻る。
+    # 露出している地形に対する2つの面の寄与が動かないことを別途検査する。
+    point=s.vec(m,'SUBTRACT',p,NEAR)
+    radius=s.channel(m,"VectorMath",point,operation="LENGTH",port=1)
+    distant=s.ramp(m,s.mathnode(m,'MULTIPLY',radius,.001),[
+        (FIXED*.001,(0.,)*3),(.611,(.157,)*3),(.75,(.881,)*3),(.849,(1.,)*3)])
+    factor=s.node(m,"Value").outputs[0]
+    factor.node.label='Beyond skyline'
+    for g in range(OCCULT[0]-2,OCCULT[1]+3):
+        factor.default_value=1.-smooth(*OCCULT,g)
+        s.key(factor,g,'default_value')
+    alpha=s.mathnode(m,"MULTIPLY",distant,factor)
+    haze=s.node(m,"Value").outputs[0]
+    center=s.channel(m,'MixRGB',haze,old.outputs[0],(.297,.297,.297,1.))
+    target=s.channel(m,'MixRGB',alpha,center,value)
+    for socket in pins:
+        m.node_tree.links.new(target,socket)
+    return haze
 
 
 def ground_detail(m):
@@ -104,8 +160,8 @@ def ground_detail(m):
     dust=s.noise(m,p,8.14,4.,.59,.377)
     blocks=s.noise(m,p,2.864,6.,.638,.419)
     rocks=s.mathnode(m,"MULTIPLY_ADD",dust,.206,s.mathnode(m,"MULTIPLY",blocks,.794))
-    tone=s.ramp(m,rocks,[(.285,(.493,)*3),(.426,(.759,)*3),(.527,(.993,)*3),
-                           (.609,(1.151,)*3),(.712,(1.286,)*3)])
+    tone=s.ramp(m,rocks,[(.285,(.632,)*3),(.426,(.853,)*3),(.527,(.993,)*3),
+                           (.609,(1.083,)*3),(.712,(1.193,)*3)])
     refl=s.vec(m,'ADD',s.vec(m,'MULTIPLY',field,s.vec(m,'SUBTRACT',tone,(1.,)*3)),(1.,)*3)
     color=s.vec(m,"MULTIPLY",old,refl)
     # 引きで中央高地から低い海へ移る範囲。視差の付く数 km の基盤岩を格子に固定する。
@@ -115,6 +171,11 @@ def ground_detail(m):
     shoals=s.ramp(m,scree,[(.217,(.771,)*3),(.395,(.891,)*3),(.497,(.996,)*3),
                             (.614,(1.131,)*3),(.831,(1.221,)*3)])
     highland=s.node(m,'Value').outputs[0]
+    # 露頭にも平原と同じ斜光・遮蔽が掛かるよう、発光させずに反射率を変える。
+    fresh=s.node(m,"Attribute",attribute_name="Highland outcrop").outputs["Fac"]
+    chalk=s.mathnode(m,'MULTIPLY_ADD',fresh,highland,1.)
+    plainlight=s.mathnode(m,'MULTIPLY_ADD',highland,-.048,1.)
+    color=s.vec(m,'MULTIPLY',color,s.mathnode(m,'MULTIPLY',plainlight,chalk))
     outer=s.mathnode(m,"MULTIPLY",highland,shelf)
     effect=s.vec(m,'MULTIPLY',outer,s.vec(m,'SUBTRACT',shoals,(1.,)*3))
     color=s.vec(m,'MULTIPLY',color,s.vec(m,'ADD',effect,(1.,)*3))
