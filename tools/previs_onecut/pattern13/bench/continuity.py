@@ -24,6 +24,9 @@ def verify(g,frame,measured):
           all(abs(x-y)<1.e-5 for x,y in zip(u,v)) for u,v in zip(a,b)),f"工房 G{g} 玉の角度・位置")
     notes=frame["performer"]
     for hand in ("LeftHand","RightHand"):
+        hem=measured['hems'][hand[0]]
+        check(hem['min_mm']>=0. and hem['inside']==0 and hem['overlap']==0,
+              f"工房 G{g} {hand} 手首とシャツのひだ")
         take=notes["state"][hand]
         sample=measured["posture"][hand]
         check(abs(take["scale"]-1.)<1.e-5 and math.isclose(take["scale"],sample["scale"]),

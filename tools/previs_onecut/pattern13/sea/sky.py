@@ -32,22 +32,35 @@ def projection(camera, width):
     return local,axis@m,up@m
 
 
-def clouds(g,info,width):
+def clouds(g,info,width,deck=False):
     n = min(width, 768)
     instant = 16. + (g-1290)/30.
     ray,_,_ = projection(info,n)
     high = ray.copy()
-    high[0] += [1332.,2114.,0.]
+    high[0] += [2378.,2805.,0.] if deck else [1332.,2114.,0.]
     # 積雲と水平線の低い雲の速度差。V9原撮と同じ3D密度分布で視線と光を積分。
     high[:,:2] = high[:,[1,0]] * mat([1.,-1.])
     h = n*9//16
     aloft = np.zeros((h,n,4),"f")
     low = np.zeros((h,n,2),"f")
     weather.library().strata(n,h,high,instant,3,aloft)
+    if deck:
+        ray[0]+=[-2238.,169.,0.]
     weather.library().banks(n,h,ray,instant,3,low)
     def unpack(x):
         return cv.split(cv.resize(x,(width,width*9//16),interpolation=cv.INTER_CUBIC))
-    return unpack(aloft),unpack(low)
+    if not deck:
+        return unpack(aloft),unpack(low)
+    # カメラが舷側へ回ると、月の下の積雲を横から見る。右舷方向の
+    # 水平線の上には、同じ風に乗るさらに遠い雲列を残す。
+    horizon=np.zeros_like(low)
+    side=ray[:,[1,0,2]].copy()
+    side[:,0]*=-1.
+    side[0]+=[-1130.,1913.,-135.]
+    side[1:,2]*=2.538
+    if side[1,1]+max(.0,(n-1)*side[2,1])+max(.0,(h-1)*side[3,1])>0.:
+        weather.library().banks(n,h,side,instant,2,horizon)
+    return unpack(aloft),unpack(low),unpack(horizon)
 
 
 @cache
@@ -65,7 +78,7 @@ def star_map():
     return stars,flux
 
 
-def points(info,width):
+def points(info,width,bright=False):
     h = width*9//16
     view = info["view"]
     rotation = np.asarray(view["rotation"]).reshape((3,3))
@@ -77,11 +90,19 @@ def points(info,width):
     valid = (z<-.12)&(x>0)&(y>0)&(x<width-1)&(y<h-1)
     x,y = x[valid],y[valid]
     u,v = np.floor(x).astype('i'),np.floor(y).astype('i')
+    if bright:
+        # 同じ星図から、船の上で向きを変えるときに柱の脇を通る明るい星だけを開く。
+        # 観測対象の星は先の雲間。横顔のカメラはそこから既に直角以上離れている。
+        flux=flux.copy()
+        flux[[4182,2556,352,1538,4084,349,2957,3389,3553]]=(1830.,2430.,1320.,1170.,870.,722.,647.,897.,5140.)
+        flux[flux<270.]*=.85
     amount = flux[valid]*(width/1280.)**1.37
     rough = np.zeros((h,width),"f")
     for j in (0,1):
         for k in (0,1):
             np.add.at(rough,(v+j,u+k),amount*(1.-abs(x-u-k))*(1.-abs(y-v-j)))
+    if bright:
+        return blur(rough,1.12*width/1280.)+.49*blur(rough,3.8*width/1280.)
     return blur(rough,.67*width/1280.)
 
 
@@ -100,17 +121,17 @@ def channel(g,info,width,dx,dy,dz):
     v=horizontal*dz-(a*dx+b*dy)*z/horizontal
     towards=a*dx+b*dy+z*dz
     # 雲間は天球に対して横へ流れ、星の光は帆・桁・索の露光よりも奥に留まる。
-    along=u-.00167*(g-1363.)
+    along=u-.00114*(g-1365.)
     mark=v+.008*np.sin(43.*along+.24)+.004*np.sin(88.*along+.017*(g-1331))
-    opening=np.exp(-np.square(along/.084)-np.square(mark/.045))*(towards>.95)
-    sigma=math.hypot(.446,1.037*width/1280.)/(info['view']['focal']*width/1280.)
+    opening=np.exp(-np.square(along/.067)-np.square(mark/.039))*(towards>.95)
+    sigma=math.hypot(.422,.916*width/1280.)/(info['view']['focal']*width/1280.)
     r=(u*u+v*v)/(sigma*sigma)
-    light=(528.*np.exp(-.5*r)+104.*np.exp(-.058*r)+25.*np.exp(-.007*r))*(towards>.95)
-    return 1.-.969*opening,light
+    light=(267.*np.exp(-.591*r)+83.*np.exp(-.062*r)+31.*np.exp(-.0069*r))*(towards>.95)
+    return 1.-.891*opening,light
 
 
 def sky(g,info,width):
-    (cover,sun,cirrus,altitude),(banks,scatter) = clouds(g,info,width)
+    (cover,sun,cirrus,altitude),(banks,scatter),(bank,lit) = clouds(g,info,width,deck=True)
     ray,axis,up = projection(info,width)
     y,x = np.ogrid[:width*9//16,:width]
     x,y = x.astype("f"),y.astype("f")
@@ -127,16 +148,28 @@ def sky(g,info,width):
     rim = np.exp(-dist**2*5.)
     fog = np.exp(-r*.52)
     image = mat([32.,17.,8.]) + haze[...,None]*mat([65.,55.,43.])
-    image += ((points(info,width)+guide)*fade(.029,.215,dz))[...,None]*mat([1.,.969,.933])
-    image += (rim*.63+fog+.41*cirrus)[...,None]*mat([72.,65.,57.])
-    tau = np.clip(cover,.0,1.)*fade(.008,.133,dz)*density
-    high = mat([33.,22.,14.]) + (sun*(.82+.74*rim)+altitude*.25)[...,None]*mat([112.,101.,88.])
+    starlight=points(info,width)
+    # 甲板へ渡る前に層雲の下へ降り、淡い星まで見える露出にする。
+    open_sky=smooth(1392.,1423.,g)
+    if open_sky:
+        starlight+=open_sky*(points(info,width,True)-starlight)
+    image += ((starlight+guide)*fade(.029,.215,dz))[...,None]*mat([1.,.969,.933])
+    image += (rim*.63+fog+.303*cirrus)[...,None]*mat([72.,65.,57.])
+    tau = .794*np.clip(cover,.0,1.)*fade(.008,.133,dz)*density
+    # 高層と低層では光の回り込みが異なる。遠い層の硬い銀縁に広がりを持たせる。
+    sun=.682*sun+.318*blur(sun,7.1*width/1280.)
+    scatter=.766*scatter+.234*blur(scatter,5.2*width/1280.)
+    high = mat([33.,22.,14.]) + (sun*(.793+.594*rim)+altitude*.25)[...,None]*mat([112.,101.,88.])
     image = mix(image,high,(tau*.86)[...,None])
+    distant = (fade(.357,.706,dx)*fade(.78,.41,dy)*fade(.037,.104,dz)
+               *fade(.312,.168,dz)*np.clip(bank,0.,1.)*.741)
+    far=mat([45.,33.,23.])+lit[...,None]*mat([78.,66.,55.])
+    image=mix(image,far,distant[...,None])
     guard = np.clip(banks,.0,1.)*fade(.335,.56,dy)*density
     edge = 3.65*guard*(1.-guard)
-    cloud = (mat([35.,25.,17.]) + (scatter*(1.2+.97*rim)+.14*cirrus)[...,None]*mat([107.,98.,86.]))
+    cloud = (mat([35.,25.,17.]) + (scatter*(1.164+.849*rim)+.104*cirrus)[...,None]*mat([107.,98.,86.]))
     image = mix(image,cloud,guard[...,None])
-    image += ((edge*.86+.31*guard)*rim)[...,None]*mat([48.,46.,41.])
+    image += ((edge*.688+.302*guard)*rim)[...,None]*mat([48.,46.,41.])
     # 薄い雲を通して月光が散り、明部は輪郭の外へ漏れる。
     halo = np.exp(-np.square(r*.29))*.47+np.exp(-np.square(r*.72))*.42
     through = (1.-.81*guard)*np.exp(-.52*tau-.31*cirrus)

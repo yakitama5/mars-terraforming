@@ -65,7 +65,7 @@ def tailor(actor):
     soften.iterations=7
 
 
-def _keys(o):
+def _keys(o,side):
     # 変形量は、当て布が手首で曲がる回転行列の9係数で十分。
     mesh=o.data
     v=_coordinates(mesh)
@@ -73,11 +73,14 @@ def _keys(o):
     a=np.arctan2(y,x)
     upper=_ease(-.029,.002,z)
     turnback=_ease(-.009,-.034,z)
-    factor=1.-.168*upper-.051*turnback+.049*np.sin(4.*a+28.*z)+.026*np.cos(7.*a-42.*z)
+    factor=1.055-.11*upper+.482*turnback+.033*np.sin(4.*a+28.*z)+.019*np.cos(7.*a-42.*z)
+    if side=='L':
+        # 仮合わせで前腕が掌に対して立つ。親指の下にゆとりをとる。
+        factor*=1.154-.039*upper
     x*=factor
     y*=factor
     # 指寄りの折り返しは厚い母指球よりも手首側へ引いておく。
-    z+=upper*.0091+turnback*.0061+.00174*np.sin(3.*a-.371)+.00123*np.sin(6.*a+.72)
+    z+=upper*.0118+turnback*.0177+.00174*np.sin(3.*a-.371)+.00123*np.sin(6.*a+.72)
     mesh.vertices.foreach_set('co',v.ravel())
     seam,_,_=s.pigment("Inset • topstitch",(.115,.068,.039),rough=.83)
     mesh.materials.append(seam)
@@ -85,11 +88,12 @@ def _keys(o):
         if face.index//128 in (5,9) and face.index%4:
             face.material_index=1
     mesh.update()
-    return _bend_keys(o,v,v,_ease(.015,-.037,z))
+    return _bend_keys(o,v,v,(.491+.177*_ease(.022,-.017,z)))
 
 
 def _bend_keys(o,v,d,w):
-    o.shape_key_add(name="Rest")
+    if not o.data.shape_keys:
+        o.shape_key_add(name="Rest")
     keys={}
     for i in range(3):
         for j in range(3):
@@ -117,11 +121,20 @@ class Wrist:
         v=_coordinates(skin.data)
         d=v-np.asarray(pivot,dtype='f')
         axial=d@np.asarray(self.axis,dtype='f')
-        weight=_ease(-.023,.026,axial)
+        weight=_ease(-.038,.023,axial)
         # 袖の中へ入る側をほんの少し圧迫。つまむ指と爪には影響しない。
         radial=d-axial[:,None]*np.asarray(self.axis,dtype='f')
-        d-=radial*(.129*weight)[:,None]
-        v[:]=d+np.asarray(pivot,dtype='f')
+        r=np.maximum(.0001,np.linalg.norm(radial,axis=1))
+        d-=radial*(.077*weight + _ease(-.057,-.003,axial)*np.maximum(.0,.947-.027/r))[:,None]
+        # 指節を開閉する相対キーが既にあれば、手根だけの変位を全キーで共通にする。
+        changed=d+np.asarray(pivot,dtype='f')
+        if skin.data.shape_keys:
+            shift=changed-v
+            for key in skin.data.shape_keys.key_blocks:
+                p=np.empty_like(v)
+                key.data.foreach_get('co',p.ravel())
+                key.data.foreach_set('co',(p+shift).ravel())
+        v[:]=changed
         skin.data.vertices.foreach_set('co',v.ravel())
         skin.data.update()
         self.keys=_bend_keys(skin,v,d,weight)
@@ -166,7 +179,7 @@ class Wrist:
             key.value=ease(1778.,1806.,g)-ease(1851.,1882.,g)
             s.key(key,g,'value')
         for key,side in self.release:
-            key.value=ease(1985.,1990.+side,g)
+            key.value=ease(1985.+(.97 if side>0. else .0),1990.+side,g)
             s.key(key,g,'value')
 
 
@@ -178,23 +191,23 @@ class Cotton(Sleeves):
         for side,root in self.cuffs.items():
             for piece in list(root.children):
                 if piece.name.startswith("Sleeve • pleated"):
-                    self.folds[side]=_keys(piece)
+                    self.folds[side]=_keys(piece,side)
                 else:
                     bpy.data.objects.remove(piece,do_unlink=True)
 
     def fit(self,left,right):
-        self.wrists['L']=Wrist(left,LEFT_WRIST,(.016,.028,-.022))
-        self.wrists['R']=Wrist(right,RIGHT_WRIST,(-.022,.034,.014))
+        self.wrists['L']=Wrist(left,LEFT_WRIST,(.038,.014,-.092))
+        self.wrists['R']=Wrist(right,RIGHT_WRIST,(-.059,.082,.023))
 
     def pose(self,g):
         super().pose(g)
         rotations={'L':holding(g)[1].to_quaternion()@knuckles(g)[1],'R':polishing(g)[1]}
-        palms={'L':rotations['L']@Vector((-.021,-.018,.031)),
-               'R':rotations['R']@Vector((.022,-.034,-.014))}
+        palms={'L':rotations['L']@Vector((-.038,-.014,.092)),
+               'R':rotations['R']@Vector((.059,-.082,-.023))}
         for side,root in self.cuffs.items():
             point=root.rotation_quaternion.inverted()@palms[side].normalized()
             bend=Vector((.0,.0,-1.)).rotation_difference(point)
-            rotate=Quaternion().slerp(bend,min(.77,.86/max(.001,bend.angle)))
+            rotate=Quaternion().slerp(bend,min(.957,1.46/max(.001,bend.angle)))
             _activate(self.folds[side],g,rotate)
             if side in self.wrists:
                 axis=root.rotation_quaternion@Vector((.0,.0,1.))

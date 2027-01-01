@@ -220,6 +220,26 @@ def stock(disc):
                 angle_deg=round(float(np.degrees(np.arccos(normal))),3))
 
 
+def hem(skin,root,relation):
+    """動かした手に対し、袖の外側20段を一周ずつ測る。裏側の縫い代は除く。"""
+    sleeve=next(o for o in root.children if o.name.startswith('Sleeve • pleated'))
+    outer=vertices(sleeve).reshape(-1,128,3)
+    ring=outer[4:24]
+    p=points(ring.reshape(-1,3),relation.inverted()@root.matrix_world)
+    bvh=BVHTree.FromObject(skin,bpy.context.evaluated_depsgraph_get())
+    def gap(pt):
+        close,normal,_,d=bvh.find_nearest(pt)
+        return d if normal.dot(Vector(pt)-close)>=0. else -d
+    gaps=np.array([gap(pt) for pt in p]).reshape(-1,128)*1000.
+    k=np.unravel_index(gaps.argmin(),gaps.shape)
+    # 飛び越して乗り上げるひだだけ。縫い目（隣接ポリゴン）の重複は除外。
+    t=BVHTree.FromObject(sleeve,bpy.context.evaluated_depsgraph_get())
+    hits=[(a,b) for a,b in t.overlap(t) if 3<=a//128<=23 and 3<=b//128<=23 and abs(a//128-b//128)>1]
+    return dict(overlap=len(hits),min_mm=round(float(gaps.min()),3),
+                at=[int(k[0])+4,int(k[1])],inside=int((gaps<0.).sum()),
+                bands_mm=np.round(gaps.min(axis=1)[::3],1).tolist())
+
+
 def run(args):
     folder=OUT/"Pattern13"/"Bench"/args.take
     folder.mkdir(parents=True,exist_ok=True)
@@ -295,7 +315,8 @@ def run(args):
         forearm=Vector(profile['points']['elbow.L'])-Vector(profile['points']['wrist.L'])
         palm=glove.to_3x3()@Vector((.058,.029,-.043))
         bend=round(float(np.degrees(forearm.angle(palm))),3)
-        rows[g]=dict(posture=state,palm_angle_deg=bend,tube=near,shield=shade,face=facial,robe=fit,cuffs=robe(cuffs),eyes=profile['eyes'],
+        hems=dict(L=hem(skin,rig.cuffs.cuffs['L'],glove),R=hem(wiping,rig.cuffs.cuffs['R'],linen))
+        rows[g]=dict(hems=hems,posture=state,palm_angle_deg=bend,tube=near,shield=shade,face=facial,robe=fit,cuffs=robe(cuffs),eyes=profile['eyes'],
                      blink=profile['blink'],pupils={side:profile['points']['eye.'+side] for side in 'RL'},
                      flame_screen=flame_screen(g,hand_tree,glove) if g<=1743 else None,
                      lens=[list(row) for row in disc],source=list(LIGHT),
