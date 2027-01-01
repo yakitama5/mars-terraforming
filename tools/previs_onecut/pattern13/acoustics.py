@@ -38,6 +38,25 @@ def contact(n,g,material):
     def static(n,lo,hi):
         return tone(surface(rng,n)[:,None],lo,hi)[:,0]
 
+    if material in ('advance','settle'):
+        # window.mount.trim の行きと戻り。止まり際に金具を打ち鳴らさず、
+        # 摺動速度に沿う革の低い擦れ、送りねじのかすかな粒と指の制動を重ねる。
+        forward=material=='advance'
+        duration=18. if forward else 12.
+        u=np.clip(t*30./duration,0.,1.)
+        speed=(4.*u*(1.-u))**2
+        slow=static(n,16.,81.)
+        drag=static(n,112.,657.)
+        skin=static(n,722.,2387.)
+        fine=static(n,2634.,4893.)
+        friction=(.69*drag+.366*skin+.11*fine)*np.clip(1.+.147*slow/rms(slow),.32,1.6)
+        grains=excitation(rng,n,[(rng.uniform(0.,duration/30.),rng.uniform(.1,.32),
+                            rng.uniform(.0012,.0065)) for _ in range(78 if forward else 41)])
+        teeth=tone(grains[:,None],713.,3658.)[:,0]
+        film=.444 if forward else .326
+        sliding=(friction+.639*teeth)*speed**.806
+        return reflection(sliding,film,.604)
+
     if material=='index':
         # G1537〜1546に盤の外周をなぞり、最後に左の人差し指が針へ当たる。
         # watch.py の滑りと同じ三次曲線で刻みを通る。指を置いた真鍮はすぐに止まる。

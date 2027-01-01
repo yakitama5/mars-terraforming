@@ -1,5 +1,6 @@
 """効果音を同じ制作機で再計算し、物に触れるコマと音の山を比較する。"""
 import argparse
+from copy import deepcopy
 import json
 
 import numpy as np
@@ -61,8 +62,48 @@ def compare(events,sea,bench,room):
     def separating(g):
         grip=row(room,g)['sample']['grip']['drawtube']
         return 0.<grip['min_mm']<5. and max(grip['pad_mm'].values())>3.
+    # 送り・戻しは別の動作。撮影側の関数を呼ばず、測り直した位置から
+    # 毎コマの変位を求め、初動と最大速付近に音を当てたかを照合する。
+    for material,a,b,direction in (('advance',2178,2196,1.),('settle',2196,2208,-1.)):
+        at=event(material)
+        x=np.array([row(room,g)['sample']['travel_mm'] for g in range(a,b+1)])
+        v=direction*np.diff(x)
+        check(bool(np.all(v>=0.)) and v.max()>.1,f"{material} 接眼筒の動き")
+        check(at['G']==a and at['frames']>=b-a,f"{material} 合焦音の始点・長さ")
+        near=[a+i for i,speed in enumerate(v) if speed>=.76*v.max()]
+        result[material]=align(material,near)
+        result[material].update(start=a,stop=b,travel_mm=round(float(x[-1]-x[0]),4))
     result['lift']=align('lift',find(2210,2232,separating))
     return result
+
+
+def challenges(events,sea,bench,room,good):
+    """書き出した原本はそのまま、複製した検査値でずれの取りこぼしを調べる。"""
+    caught={}
+    def reject(key,audio=events,stage=room):
+        try:
+            compare(audio,sea,bench,stage)
+        except ValueError as error:
+            caught[key]=str(error)
+        else:
+            raise ValueError(f"{key} 同期の異常を検出できなかった")
+    for key,record in good.items():
+        late=deepcopy(events)
+        next(row for row in late if row['source']==key)['peak_G']=record['last']+3
+        reject(key,late)
+    for key in ('advance','settle'):
+        late=deepcopy(events)
+        next(row for row in late if row['source']==key)['G']+=1
+        reject(key+'_start',late)
+        # 途中の一コマを先に進めすぎて次の瞬間だけ逆行させる。
+        g=good[key]['start']+6
+        earlier=room[str(g)]
+        wrong=dict(earlier,sample=dict(earlier['sample'],travel_mm=room[str(g+3)]['sample']['travel_mm']))
+        reverse=room.copy()
+        reverse[str(g)]=wrong
+        reject(key+'_reverse',stage=reverse)
+    check(len(caught)==11,"同期の異常試験数")
+    return caught
 
 
 def report(sound,ship,bench,room):
@@ -74,8 +115,10 @@ def report(sound,ship,bench,room):
     root=folder('Sound',sound)
     events=replay(root)
     sources=dict(tests,cues=root/'cues.json',pcm=root/'master.wav')
+    shots=a['rows'],b['rows'],w
+    good=compare(events,*shots)
     return dict(inputs={k:sha(p) for k,p in sources.items()},events=len(events),
-                contacts=compare(events,a['rows'],b['rows'],w))
+                contacts=good,rejected=challenges(events,*shots,good))
 
 
 if __name__=='__main__':
