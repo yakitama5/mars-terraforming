@@ -66,8 +66,8 @@ def _fire_material(oil, bridge):
                         (.711,.117),(.85,.062),(.94,.021),(.98,.004),(1.,.0)])
     profile.node.color_ramp.interpolation='B_SPLINE'
     # 油芯の直上は編み目から立ち、炎の肩でだけ広がる。
-    swell=color(h,[(0.,.498),(.094,.551),(.171,.773),(.315,1.198),
-                   (.47,1.216),(.68,1.192),(1.,1.129)])
+    swell=color(h,[(0.,.498),(.094,.493),(.171,.619),(.315,.876),
+                   (.47,.872),(.68,.997),(1.,1.062)])
     swell.node.color_ramp.interpolation='B_SPLINE'
     profile=scalar('MULTIPLY',profile,scalar('MULTIPLY_ADD',oil_mix,scalar('SUBTRACT',swell,1.),1.))
     r = scalar('DIVIDE', radius, scalar('ADD', profile, .001))
@@ -85,6 +85,35 @@ def _fire_material(oil, bridge):
             (.17,.44),(.407,.642),(.54,1.198),(.721,1.418)]))
         streaks = scalar('MULTIPLY_ADD',oil_mix,scalar('SUBTRACT',streaks,1.),1.)
         weight = scalar('MULTIPLY', weight, streaks)
+        # 平芯の両端で分かれる二条の火。芯から立ち上がるまで母炎につなぎ、上部ほど
+        # 別の渦で横へ流す。炎が蝋燭に受け渡されるに従って中心の一条に収束する。
+        for sign,top in ((-1.,.819),(1.,.684)):
+            phase=s.vec(m,'ADD',flow.outputs[0],(3.91*sign,6.31*sign,1.73*sign))
+            wind=s.noise(m,s.vec(m,'MULTIPLY',phase,(1.72,.59,.87)),1.97,3.1,.529,.247)
+            change=scalar('SUBTRACT',wind,.5)
+            height=scalar('MULTIPLY_ADD',change,-.201,h)
+            u=scalar('DIVIDE',height,top)
+            centre=color(u,[(0.,.034),(.21,.078),(.41,.122),(.57,.156),
+                             (.709,.169),(.83,.152),(.94,.143),(1.,.144)])
+            centre.node.color_ramp.interpolation='B_SPLINE'
+            gust=scalar('MULTIPLY',change,scalar('MULTIPLY_ADD',h,.294,.027))
+            x=scalar('MULTIPLY_ADD',centre,sign,gust)
+            origin=s.channel(m,'CombineXYZ',x,.037*sign,0.)
+            delta=s.vec(m,'SUBTRACT',xy,origin)
+            axial=s.vec(m,'MULTIPLY',delta,(1.,1.064,0.))
+            radius=s.channel(m,'VectorMath',axial,operation='LENGTH',port=1)
+            taper=color(u,[(0.,.0),(.149,.017),(.31,.041),(.436,.056),
+                           (.548,.061),(.711,.038),(.835,.022),(.936,.009),(1.,.0)])
+            edge=scalar('DIVIDE',radius,scalar('ADD',taper,.00035))
+            roll=color(edge,[(0.,.713),(.448,1.),(.69,.829),(.876,.226),(1.,0.)])
+            body=color(u,[(0.,.0),(.204,.0),(.39,.751),(.57,1.),
+                          (.821,.843),(.958,.41),(1.,0.)])
+            strength=scalar('MULTIPLY',oil_mix,scalar('MULTIPLY',roll,body))
+            licks=color(wind,[(.21,.114),(.348,.412),(.46,.814),(.56,.573),(.647,.307),(.75,.194)])
+            weight=scalar('MULTIPLY_ADD',strength,licks,weight)
+            side=scalar('MULTIPLY_ADD',edge,.53,.143)
+            outer=scalar('MINIMUM',r,side)
+            r=scalar('MULTIPLY_ADD',oil_mix,scalar('SUBTRACT',outer,r),r)
     core = scalar('MULTIPLY_ADD', h, 3.22, scalar('MULTIPLY', r, .682))
     weight = scalar('MULTIPLY', weight, color(core, [(0., .021), (.55, .04), (.74, .32), (1., 1.)]))
     weight = scalar('MULTIPLY', weight, color(h, [(0., 0.), (.1,.47), (.24, 1.), (.59, .98), (.91, .59), (1, 0.)]))
@@ -94,8 +123,15 @@ def _fire_material(oil, bridge):
     root = color(h, [(0., (.026, .069, .289)), (.105, (.053, .146, .326)), (.202, (.913, .343, .029))])
     foot=scalar('MULTIPLY_ADD',scalar('SUBTRACT',eddy.outputs[0],.5),.133,
                 scalar('MULTIPLY_ADD',r,-.046,h))
-    mix = clamped(scalar('MULTIPLY_ADD', foot, 9.84, -.662))
+    mix = clamped(scalar('MULTIPLY_ADD', foot, fuel(9.84,14.5), fuel(-.662,-1.413)))
     color_out = s.vec(m, 'ADD', root, s.vec(m, 'MULTIPLY', mix, s.vec(m, 'SUBTRACT', gold, root)))
+    # 透過する光を琥珀に寄せ、弱い青を根本の薄い層に残す。
+    amber=color(h,[(0.,(1.,1.,1.)),(.104,(1.,1.,1.)),(.18,(1.115,1.047,.429)),
+                   (.27,(1.074,1.135,.293)),(.71,(1.013,1.159,.237)),(1.,(1.,.897,.256))])
+    tone=s.vec(m,'ADD',(1.,1.,1.),s.vec(m,'MULTIPLY',oil_mix,s.vec(m,'SUBTRACT',amber,(1.,1.,1.))))
+    color_out=s.vec(m,'MULTIPLY',color_out,tone)
+    edge_gold=scalar('MULTIPLY',oil_mix,color(h,[(.1,.0),(.185,.047),(.314,.105),(.536,.089),(.94,.057)]))
+    color_out=s.vec(m,'ADD',color_out,s.vec(m,'MULTIPLY',edge_gold,(0.,1.,.027)))
     flick = s.node(m, 'Math', operation='MULTIPLY')
     s.feed(m, flick, 0, weight)
     heat = flick.inputs[1]
@@ -141,7 +177,7 @@ class Flame:
         if hasattr(self,'bounce'):
             self.bounce.data.energy = .159*heat
         self.drift.default_value = (.0, .0, -.0317*(g-1710.5))
-        self.heat.default_value = blend(12.3,11.86,mix) * heat / self.width
+        self.heat.default_value = blend(12.3,10.47,mix) * heat / self.width
         return self
 
 

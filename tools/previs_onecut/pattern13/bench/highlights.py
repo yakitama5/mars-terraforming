@@ -171,11 +171,11 @@ class Spark:
         self.tilt.inputs[1].default_value=-r.x
         visible=ease(1788.,1798.,g)-ease(1857.,1872.,g)
         reflection=ease(1951.,1962.,g)-ease(1981.,1992.,g)
-        self.heat.default_value=(.724*visible+.816*reflection)*flame.light.data.energy/.239
+        self.heat.default_value=(.611*visible+.456*reflection)*flame.light.data.energy/.239
         descending=ease(1852.,1864.,g)-ease(1873.,1890.,g)
         offering=ease(1948.,1972.,g)-ease(1992.,2001.,g)
-        self.edge.default_value=.096+.402*visible+.283*descending+.291*offering
-        self.damp.default_value=.152*(ease(1885.,1901.,g)-ease(1952.,1966.,g))
+        self.edge.default_value=.096+.402*visible+.283*descending+.174*offering
+        self.damp.default_value=.048*(ease(1885.,1901.,g)-ease(1952.,1966.,g))
 
 
 

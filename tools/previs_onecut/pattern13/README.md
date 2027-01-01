@@ -66,3 +66,22 @@ bash retake_v6/py.sh pattern13/concert.py NewScreen NewPrint NewSound --run
 python3 -B retake_v6/serial.py /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -noaudio --factory-startup --disable-autoexec --python-exit-code 1 -P pattern13/inspect_set.py -- ReopenA Sea/SeaTake Bench/BenchTake Window/WindowTake Camera/MoonTake
 python3 -B retake_v6/serial.py /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -noaudio --factory-startup --disable-autoexec --python-exit-code 1 -P pattern13/eyeplate.py -- EyesA Sea/SeaTake 1487,1548,1565
 ```
+
+## 本編と部分試写の検品
+
+[全編の照合](verify13.py) は原画と復号画、音の対応を検査する。試写では上映用の音付きMP4そのものを通常の速さで再生する。以下はMac用。環境変数 `MOVIE` に音付き本編の絶対パスを渡す。試写ごとに未使用の検品名を使う。部分試写は末尾の `1` と `4504` を開始Gと枚数に置き換える。44秒版は `1231` と `1320`。
+
+```sh
+base="$PWD/assets/v9_retake_assets/Pattern13"
+proof="$base/Check/ScreenTest"
+mkdir -p "$proof"
+swiftc -O -parse-as-library pattern13/theatre.swift -o "$proof/player"
+"$proof/player" "$MOVIE" 1 "$proof/show" --window
+bash retake_v6/py.sh pattern13/projection.py "$MOVIE" "$proof/show" 1 4504 "$proof/projection.json"
+bash retake_v6/py.sh pattern13/verify_screen.py "$MOVIE" 1 "$proof/seek.json"
+```
+
+- [試写機](theatre.swift) は等速表示中にAVPlayerから受け取った表示時刻と、音量調整前の再生音を記録する。スピーカーも使うときのみ `--room` を付ける。標準では出音を止め、聞き取りには採取した `tap.f32` を左・右の順、48 kHz、32 bit浮動小数点で使う。マイクや他アプリの音は取り込まない。
+- [試写の照合](projection.py) は時刻の抜けと重複、再生速度、左右別の再生音を検査する。音の相関は1秒ごとに計算し、最後の端数も含める。無音の区間は差の大きさで調べる。プレーヤーからの受け取りを記録するもので、物理ディスプレイ上の全更新や音響機器の特性までは測れない。
+- [独立レビュー用の読取](movie_review.py) は指定した1本のみに限定する。Claude Codeへ渡すMCPの `screen` は本編の上映G、枚数、間隔で復号した画と音量の推移を表示する。上が左、下が右。発行したページの識別子は同じ実行環境で `bash retake_v6/py.sh pattern13/movie_review.py "$MOVIE" 1 --verify 1540 20 1` のように再検査できる。レビュー担当が実際に音を聞いたとは扱わない。
+- [表示検査の試験](verify_screen.py) は欠落・時間ずれ・左右入れ替え・音の変化を検出できることを確認し、頭出しによる抽出結果を先頭からの順次復号と全画素で照合する。一連の検査とは別に、等速での間、動線、感情のつながりと効果音を評価してから監督に回す。

@@ -62,6 +62,11 @@ def surface(sc):
         socket=bs.inputs[field].links[0].from_socket
         # 泡は空を拡散させる。水だけの面には短い風波の稜線を残す。
         s.feed(mat,bs,field,s.mathnode(mat,"MULTIPLY",socket,mad(combined,.109,.884)))
+    # 水の中と泡の白には船体で隠される天空の分を引き、斜めから見る反射は残す。
+    shade = s.node(mat,'Attribute',attribute_name="Occlusion").outputs['Fac']
+    for field in ("Base Color","Emission Color"):
+        color=bs.inputs[field].links[0].from_socket
+        s.feed(mat,bs,field,s.vec(mat,"MULTIPLY",color,mad(shade,-.574,1.)))
     return mat
 
 
@@ -99,7 +104,12 @@ def mesh(sc,draft,frame):
     height += .42*eddy*np.minimum(1.,trail*.66)+.16*wash
     # 船首から左右に開く砕波。二筋のうねりの間に泡が集まる。
     stem = np.maximum(11.83-x,.0)
-    ridge = v-tide.half_beam(x)-.415-.073*stem-.112*np.sin(x*3.61)
+    off = v-tide.half_beam(x)
+    overlap = np.clip((x+15.1)*.718,0.,1.)*np.clip((12.2-x)*.383,0.,1.)
+    shade = np.exp(-np.maximum(off,0.)*.733)*overlap
+    # 水を切る細い筋は外板の輪郭からのみ剥がれる。
+    foam += .426*overlap*np.exp(-np.square((off-.188)/.463))
+    ridge = off-.415-.073*stem-.112*np.sin(x*3.61)
     lobe = np.exp(-np.square((x-9.08)/3.88))*np.clip(12.03-x,0.,1.)
     lip = np.exp(-np.square(ridge/.48))
     fall = np.exp(-np.square((ridge-.513)/.812))
@@ -111,6 +121,8 @@ def mesh(sc,draft,frame):
     foam += .573*lobe*broken*(1.+.53*np.sin(6.62*x-2.87*v))
     shape = np.stack((x,y,height),-1)
     sea = s.grid("Swell • ship frame",shape,surface(sc))
+    dark = sea.data.attributes.new("Occlusion",'FLOAT','POINT')
+    dark.data.foreach_set('value',np.ascontiguousarray(shade,"f").ravel())
     attr = sea.data.attributes.new("Foam",'FLOAT','POINT')
     attr.data.foreach_set('value',np.ascontiguousarray(foam,"f").ravel())
     for i,(k,h,w,a,phase) in enumerate(modes()):
@@ -143,11 +155,11 @@ def spray():
     spray.scale.y = -1.
     mesh = spray.data
     bs = next(n for n in mesh.materials[0].node_tree.nodes if n.type=='BSDF_PRINCIPLED')
-    bs.inputs['Emission Strength'].default_value = .121
+    bs.inputs['Emission Strength'].default_value = .086
     xyz = np.empty((len(mesh.vertices),3),"f")
     rng = np.random.default_rng(718)
     n = len(xyz)//5
-    size = .196+.769*rng.random(n)**1.8
+    size = .21+.766*rng.random(n)**1.83
     dx_seed,dy_seed,dz_seed = rng.normal(size=(3,n)).clip(-2.12,2.12)
     def frame(f):
         update(f)
@@ -162,10 +174,10 @@ def spray():
         # 船首と水面が出会う位相で飛沫が上がり、大きなうねりへ戻る。
         strike = 1.18+.685*math.sin(t*3.27+.48)+.21*math.sin(t*6.41)
         aft = np.exp(-np.square((x+13.)/3.2))
-        stretch=(dx-center)*(.511+(size*(1.042*jet+.343*aft))[:,None,None])
+        stretch=(dx-center)*(.612+(size*(.784*jet+.314*aft+.29))[:,None,None])
         # 水膜の先は小さな滴に分ける。上向きの勢いが残る間に風で横へ伸びる。
-        stretch[:,:,:2]*=(1.-.607*jet)[:,None,None]
-        dx += stretch
+        stretch[:,:,:2]*=(1.-.306*jet)[:,None,None]
+        dx[:] = center+stretch
         # 水面の盛上がり自体には上向きの加速を足さない。
         pressure,_ = tide.track(x,y)
         rise = np.clip(z-tide.level(x,y,t)-pressure,.0,2.)

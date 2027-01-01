@@ -9,6 +9,12 @@ def soaked(root,scale):
     hull=next(o.instance_collection.objects[0] for o in root.children if o.instance_collection)
     for m in hull.data.materials:
         bs=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+        # 旧船体の木目とタールを保ち、目地と色ごとの板幅を31 cmから20 cmに詰める。
+        seam, = (n for n in m.node_tree.nodes if n.type=='MATH' and n.operation=='PINGPONG')
+        pitch = seam.inputs[0].links[0].from_node
+        if pitch.operation!='MULTIPLY_ADD' or abs(pitch.inputs[1].default_value-3.23)>.0001:
+            raise ValueError('船体の外板を構成する節点が変更されている')
+        pitch.inputs[1].default_value = 5.
         level=next(n.outputs[0] for n in m.node_tree.nodes if n.bl_idname=='ShaderNodeRGBToBW')
         cast=s.ramp(m,level,[(.075,(1.,)*3),(.137,(.956,.963,.971)),
                              (.256,(.732,.745,.771)),(.531,(.551,.574,.601))])
@@ -20,10 +26,18 @@ def soaked(root,scale):
         def source(k):
             return bs.inputs[k].links[0].from_socket
         oak=s.vec(m,'MULTIPLY',source('Base Color'),cast)
-        s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',oak,varnish))
+        # 喫水線から波が届く高さまで。明るい水垢の線、光沢のある黒い濡れ跡、
+        # 流れ落ちた細い滴の順で乾いた外板につなぐ。座標は船の上下動に追従する。
+        z = s.channel(m,'SeparateXYZ',p,port=2)
+        high = s.mathnode(m,'MULTIPLY_ADD',z,scale/12.,s.mathnode(m,'MULTIPLY_ADD',streak,.094,-.047))
+        water = s.ramp(m,high,[(.445,(.28,.38,.45)),(.476,(.54,.61,.65)),(.493,(.81,.89,.94)),
+                              (.501,(.39,.51,.62)),(.548,(.547,.651,.734)),(.604,(1.,)*3)])
+        wet = s.ramp(m,high,[(.488,(1.,)*3),(.553,(.62,)*3),(.631,(.0,)*3)])
+        s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',oak,s.vec(m,'MULTIPLY',varnish,water)))
         slick=s.mathnode(m,'MULTIPLY_ADD',streak,-.487,.431)
         s.feed(m,bs,'Coat Weight',s.mathnode(m,'ADD',source('Coat Weight'),slick))
-        s.feed(m,bs,'Coat Roughness',s.mathnode(m,'MULTIPLY',source('Coat Roughness'),.764))
+        s.feed(m,bs,'Coat Roughness',s.mathnode(m,'MULTIPLY',source('Coat Roughness'),
+               s.mathnode(m,'MULTIPLY_ADD',wet,-.342,.764)))
 
 
 def arch(parent,w,y,wood,bronze,dark):

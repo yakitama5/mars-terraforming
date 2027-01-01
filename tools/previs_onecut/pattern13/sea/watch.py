@@ -87,7 +87,7 @@ def attitude(g,ship_q):
     # 読み終わりに眼が先に灯を捉える。頭は肩が回った分だけ正面側に残す。
     turn = math.atan2(beam.x,-beam.y)-.367-.039*smooth(1559.,1567.,g)
     chin = Quaternion(Z,turn)@Quaternion(X,-math.asin(beam.z)-.034)
-    head = head.slerp(skull.inverted()@chin,smooth(1555.6,1565.,g))
+    head = head.slerp(skull.inverted()@chin,smooth(1554.9,1567.4,g))
     pose = dict(shift=shift,pelvis=hip,chest=body,head=head,feet=foot,
                 breathe=breathe,
                 blink=sum(math.exp(-((g-f)*.64)**2) for f in (1403.,1442.,1506.,1537.,1619.)))
@@ -177,6 +177,7 @@ class Watch:
         actor.root.rotation_quaternion = INITIAL
         self.grip = Grip(actor.root,draft)
         portrait.cuffs(actor)
+        portrait.salt_air(actor)
         portrait.light_in_eyes(actor)
         self.flash=portrait.reflected_light(actor)
         from sea.wool import Sleeves
@@ -197,7 +198,7 @@ class Watch:
         grip.root.rotation_quaternion = q
         grip.rule.rotation_euler.z = rule
         # 同じ吊り環へ人差し指を通したまま手の甲を横へ開き、裏の目盛りを覗く。
-        grip.upper.rotation_euler.z = -.994*ease(1503.,1530.,g)
+        grip.upper.rotation_euler.z = -.528*ease(1503.,1530.,g)-.358*ease(1545.,1556.,g)
         # 親指と中指の腹を周縁に沿わせ、戻りで人差し指を裏指針の先へ送る。
         trace = -.058*smooth(1511.,1527.,g)+.101*smooth(1527.,1537.,g)
         trace -= .119*smooth(1537.,1546.,g)-.044*smooth(1557.,1567.,g)
@@ -207,7 +208,11 @@ class Watch:
         s.key(grip.root,g,'location','rotation_quaternion')
         def arm(side):
             sign = -1. if side=='R' else 1.
-            pole = pose['shift'] + Z*(.94-(.13*read if side=='R' else .0)) + pose['pelvis']@pose['chest']@Vector((.61*sign,-.17,.031))
+            # 持ち替えずに肘を身体の外へ回し、人差し指を掛けている金の輪を見せる。
+            show = read if side=='R' else .0
+            drop = (.105+.148*smooth(1566.,1552.,g))*show
+            outside = Vector((.61*sign-.099*show,-.17+.017*show,.031))
+            pole = pose['shift'] + Z*(.94-drop) + pose['pelvis']@pose['chest']@outside
             wrist = grip.wrist(side)
             hand = grip.upper if side=='R' else grip.lower
             wrist = hand.location + hand.rotation_euler.to_quaternion()@(wrist-hand.location)

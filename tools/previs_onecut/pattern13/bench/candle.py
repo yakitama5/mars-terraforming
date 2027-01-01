@@ -86,10 +86,12 @@ def _wax(root):
         for j in range(45):
             t = j/44.
             b = a + .031*sin(t*5.1+i*.32)+.047*sin(t*12.3+i*2.2)
-            z = .31062 - l*t
-            radial = .01828 + .00076*cos(t*8.3+i)-.0036*max(0.,1.-t*29.)
+            # 上端の小口は蝋の中から出す。露出した管の切り口が黒く映らないようにする。
+            z = .3076-.00113*sin(i*1.96) - l*t
+            radial = .01828 + .00076*cos(t*8.3+i)-.00196*max(0.,1.-t*12.)
             radial += min(1.,max(0.,(.212-z)*106.))*.00605
             w = r*(.81+.17*sin(17.4*t+.23*i)+.31*math.exp(-t*10.))
+            w *= .03+.97*min(1.,t*12.)**.734
             w *= 1. + .72*math.exp(-((t-.946)/.037)**2)
             w *= min(1.,max(.013, (1.-t)*19.))**.43
             for k in range(16):
@@ -98,6 +100,7 @@ def _wax(root):
                 if j:
                     x,y = j*16+k, j*16+(k+1)%16
                     faces.append((x-16,x,y,y-16))
+        faces.extend((tuple(reversed(range(16))),tuple(range(44*16,45*16))))
         c.mesh("Wax tear",verts,faces,mat,root,smooth=True)
     puddle,bs,p=s.pigment("Molten wax",(.728,.432,.173),rough=.121)
     s.feed(puddle,bs,'Coat Weight',.416)

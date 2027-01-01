@@ -79,6 +79,41 @@ def cuffs(actor):
     mesh.update()
 
 
+def salt_air(actor):
+    """航海士の顔。船尾灯に近い鼻梁の彩度を下げ、頬と眉間に細かな凹凸を残す。"""
+    me=actor.body.data
+    p=np.empty((len(me.vertices),3),'f')
+    me.vertices.foreach_get('co',p.ravel())
+    x,y,z=p.T
+    def field(name,points):
+        attr=me.attributes.new(name,'FLOAT','POINT')
+        attr.data.foreach_set('value',points.astype('f'))
+    field('Bridge',np.exp(-((x/.027)**2+((z-1.573)/.037)**2+((y+.144)/.031)**2)))
+    field('Windward',np.clip((1.677-z)*42.,0.,1.)*np.clip((z-1.482)*24.,0.,1.)
+          *np.clip((-y-.037)*17.,0.,1.))
+    q=me.attributes.new('Navigator local','FLOAT_VECTOR','POINT')
+    q.data.foreach_set('vector',p.ravel())
+    m=me.materials[0]
+    bs=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+    normal=bs.inputs['Normal'].links[0].from_socket
+    color=bs.inputs['Base Color'].links[0].from_socket
+    position=s.channel(m,'Attribute',attribute_name=q.name,port=1)
+    skin=s.channel(m,'Attribute',attribute_name='Windward',port=2)
+    bridge=s.channel(m,'Attribute',attribute_name='Bridge',port=2)
+    tint=s.vec(m,'ADD',(1.,1.,1.),s.vec(m,'MULTIPLY',bridge,(-.161,.117,.139)))
+    grain=s.noise(m,position,1681.,2.69,.586,.191)
+    mottled=s.noise(m,position,229.,4.26,.583,.349)
+    change=s.mathnode(m,'MULTIPLY_ADD',mottled,.749,-.366)
+    shade=s.mathnode(m,'MULTIPLY_ADD',skin,change,1.)
+    s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',color,s.vec(m,'MULTIPLY',tint,shade)))
+    bump=s.node(m,'Bump')
+    s.feed(m,bump,'Normal',normal)
+    s.feed(m,bump,'Height',s.mathnode(m,'MULTIPLY_ADD',mottled,.642,grain))
+    s.feed(m,bump,'Distance',.000166)
+    s.feed(m,bump,'Strength',s.mathnode(m,'MULTIPLY',skin,.583))
+    s.feed(m,bs,'Normal',bump.outputs[0])
+
+
 def light_in_eyes(actor):
     """横顔で見える眼裂を広げ、目頭・目尻と閉じる形状は元の顔に残す。"""
     if actor.face is None:

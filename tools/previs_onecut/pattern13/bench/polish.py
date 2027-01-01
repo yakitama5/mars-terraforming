@@ -53,6 +53,7 @@ def pad(root,mat):
     edge=np.maximum(abs(u),abs(v))**4
     flap=np.maximum(-v,0.)**2
     corner=np.exp(-((u+.689)/.353)**2-((v-.857)/.427)**2)
+    layers=[]
     for k in range(4):
         phase=.324*k
         x=.0251*u+.00057*k-.0021-.0031*np.sin(3.96*v+phase)*u**4
@@ -94,18 +95,45 @@ def pad(root,mat):
         hem=ply.modifiers.new("Soft hem",'SOLIDIFY')
         hem.thickness=.000829
         hem.offset=.0
+        layers.append({"Rest":rest})
         ply.shape_key_add(name="Rest")
         def block(name,dx,dy,dz):
             a=ply.shape_key_add(name=name,from_mix=False)
             a.slider_min=-1.
             q=np.stack((x+dx,y+dy,z+dz),axis=-1)
+            layers[-1][name]=q
             a.data.foreach_set('co',np.ascontiguousarray(q,dtype='f').ravel())
         edge*=fall
         corner*=fall
-        block('Drape',.0014*corner,-.001*flap,-(x*x+y*y)/.389-.00013*k*edge)
+        # 二指の腹が乗る場所を厚い端から窪ませ、両側の布を柔らかく盛り上げる。
+        fingers=np.exp(-((x-.0039)**2+(y-.0081)**2)/.000117)+np.exp(-(x*x+(y+.00894)**2)/.000104)
+        loose=(1.-np.minimum(1.,fingers))*fall
+        furrows=(.5+.5*np.cos(303.*y+132.*x+1.46*np.sin(338.*x)))**2
+        depth=(.000317*k+.00084*furrows)*loose-.000087*k*fingers
+        block('Drape',.0014*corner,-.001*flap,-(x*x+y*y)/.389-.00013*k*edge+depth)
         block('Tug',.00426*flap+.00083*corner,.00167*u*edge+.00087*wing,
               .000621*edge*np.sin(3.4*u+2.8*v)+.00218*wing*np.sin(5.*u+1.6*v))
         block('Loose',.00184*flap,-.00128*corner,-.00787*flap*(.84-.29*u)-.00358*edge)
+
+    # 布の折り返しを表裏までつなぐ。四枚の端が別々に硬く見えないよう丸く巻く。
+    for j in (0,1,2):
+        turn=-1. if j!=1 else 1.
+        row=0 if turn<0. else -1
+        angle=np.linspace(0.,np.pi,11)[:,None,None]
+        weight=.5-.5*np.cos(angle)
+        for name,layer in layers[j].items():
+            a,b=layer[row],layers[j+1][name][row]
+            reach=.00081+.54*np.abs(b-a)[:,1]+.00037*np.sin(a[:,0]*463.)
+            arc=a+(b-a)*weight
+            arc[:,:,1]+=turn*np.sin(angle[:,:,0])*reach
+            arc[:,:,2]+=.00021*np.sin(angle[:,:,0])*np.sin(612.*a[:,0]+j)
+            if name=='Rest':
+                seam=s.grid("Rag • loose turn",arc,mat,parent=root)
+                seam.shape_key_add(name=name)
+            else:
+                key=seam.shape_key_add(name=name,from_mix=False)
+                key.slider_min=-1.
+                key.data.foreach_set('co',np.ascontiguousarray(arc,dtype='f').ravel())
 
 
 def animate_pads(base,g):

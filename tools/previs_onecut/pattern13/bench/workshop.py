@@ -83,7 +83,7 @@ def build_action(sc,draft,picks,scholar=None):
         cloth_release=ease(1945.,1956.,g)-ease(1962.,1975.,g)
         sweep=ease(1978.,1986.,g)-ease(1996.,2001.,g)
         sc.render.motion_blur_shutter=.5-.268*cloth_release-.331*sweep
-        sc.render.motion_blur_shutter-=.357*(ease(1726.,1730.,g)-ease(1731.,1736.,g))
+        sc.render.motion_blur_shutter-=.204*(ease(1726.,1730.,g)-ease(1731.,1736.,g))
         s.key(sc.render,g,'motion_blur_shutter')
         if player:
             player.pose(g)

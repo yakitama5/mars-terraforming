@@ -16,7 +16,7 @@ import stage as s
 import ship
 import brass
 from clock9 import OUT, check, load, save, sha
-from sea import deck, rig, watch, hold, pointer, portrait, shortwave
+from sea import beacon, deck, rig, watch, hold, pointer, portrait, shortwave
 from sea.orbit import ride, orbit
 from sea import helm, stern
 
@@ -291,7 +291,7 @@ def snapshot(sc,folder,first,last,draft,rehearse):
             forearm=positions['wrist.'+side]-positions['elbow.'+side]
             row['wrist_angle'][side]=round(math.degrees(direction.angle(forearm)),3)
         if 1450<=g<=1501:
-            row['beacon_block']=static.interval(pos,(-15.339,.0,9.525))
+            row['beacon_block']=static.interval(pos,beacon.BASE+beacon.BURNER*beacon.SCALE)
         if rehearse:
             row['scale']={k:v['scale'] for k,v in pose.items() if k!='G'}
             if g>=1416:
@@ -311,6 +311,14 @@ def snapshot(sc,folder,first,last,draft,rehearse):
                 return hit[4].name if hit[0] else None
             wheel=grip.root.matrix_world
             row['occlusion']=first_hit(wheel.translation)
+            if 1477<=g<=1565:
+                # 輪の中心線上の48方向で、撮影機から最初に金属が見える割合を測る。
+                radius=hold.INNER+hold.WIRE
+                loop=grip.loop.matrix_world
+                wire=[first_hit(loop@Vector((radius*math.sin(t),radius*math.cos(t),0.)),0.)
+                      for t in np.arange(48)*(math.tau/48.)]
+                row['ring_visible']=wire.count(grip.loop.name)
+                row['ring_blocks']={name:wire.count(name) for name in sorted(set(wire)-{None,grip.loop.name})}
             hits=[first_hit(wheel@Vector((.088*math.sin(t),.088*math.cos(t),0.)))
                   for t in np.arange(24)*(math.tau/24.)]
             row['rim_visible']=hits.count(None)
@@ -347,6 +355,8 @@ def report(rows):
                   dial_obscured=[g for g,r in rows.items() if r.get('occlusion') and 1430<=g<=1569],
                   dial_rim_minimum=min(((r['rim_visible'],g) for g,r in rows.items()
                                         if 1535<=g<=1557),default=None),
+                  ring_read_minimum=min(((r['ring_visible'],g) for g,r in rows.items()
+                                         if 1535<=g<=1557),default=None),
                   lamp_hidden=[g for g,r in rows.items() if 1540<=g<=1591 and r.get('light_block')],
                   reproduction=extreme(lambda r:max(r['check_mm'].values()),True))
     for side in ('R','L'):
@@ -390,7 +400,7 @@ if __name__=='__main__':
     result=snapshot(sc,folder,args.first,args.last,not args.full_mesh,args.rehearse)
     result['rehearse']=args.rehearse
     result['full_mesh']=args.full_mesh
-    result['sources']={str(Path(m.__file__).name):sha(Path(m.__file__)) for m in (deck,rig,watch,hold,pointer,portrait,shortwave)}
+    result['sources']={str(Path(m.__file__).name):sha(Path(m.__file__)) for m in (beacon,deck,rig,watch,hold,pointer,portrait,shortwave)}
     result['summary']=report(result['rows'])
     result['sha256']=sha(Path(__file__))
     result['exposure']=sha(folder/'take.json')

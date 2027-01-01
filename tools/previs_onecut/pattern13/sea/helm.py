@@ -26,7 +26,7 @@ def camera(g,actor,ship,orbit):
         key(1518,(-5.23,-.564,5.733),(-.022,.021,.0)),
         key(1537,(-5.323,-.358,5.024),(-.007,.001,-.008)),
         key(1549,(-5.416,-.351,4.967),(-.005,.0,.002)),
-        key(1571,(-5.531,-.346,4.997),(-.009,.001,0.)),
+        key(1574,(-5.531,-.346,4.997),(-.009,.001,0.)),
         key(1584,(-6.207,-.411,4.938),(-.079,-.023,-.004)),
         key(1597,final,(-.015,0.,-.015*.035/.68))])
     # 踏み替える間に手前の肩から少しだけ高く抜け、帽子の上から盤の下端を見通す。
@@ -38,10 +38,10 @@ def camera(g,actor,ship,orbit):
     # 炎に顔を向ける一拍だけ頬の前へ回り、眼と灯を同じ画面内に残す。
     catch=ease(1537.,1565.,g)-ease(1570.,1595.,g)
     eye+=Vector((-.327,.173,.015))*catch
-    over=ease(1549.,1563.,g)-ease(1568.,1588.,g)
+    over=ease(1549.,1563.,g)-ease(1573.,1590.,g)
     eye+=Vector((-.121,.188,-.017))*over
     eye+=Vector((-.159,.014,-.038))*(ease(1528.,1541.,g)-ease(1556.,1573.,g))
-    eye+=Vector((.089,-.033,.032))*(ease(1552.,1563.,g)-ease(1573.,1585.,g))
+    eye+=Vector((.105,-.017,.019))*(ease(1552.,1563.,g)-ease(1573.,1585.,g))
     eye+=Vector((-.146,.022,-.051))*(ease(1528.,1542.,g)-ease(1546.,1556.,g))
     lens = track(f,[(1415,19.6,.36),(1431,26.,.51),(1443,30.,.23),
         (1463,33.4,.18),(1487,37.8,.22),(1500,40.8,.19),(1518,42.7,-.16),
@@ -49,8 +49,8 @@ def camera(g,actor,ship,orbit):
         (1597,mm,.0)])
     # 船の揺れに追従する上半身の微動を、手持ちに見えない幅で受け止める。
     lens*=1.-.307*catch-.095*over
-    reading=ease(1531.,1546.,g)-ease(1555.,1566.,g)
-    lens*=1.+.409*reading
+    reading=ease(1531.,1546.,g)-ease(1551.,1565.,g)
+    lens*=1.+.327*reading
     pts,_ = actor.states[g]
     def smoothed(label):
         weights = [math.exp(-.5*(j/4.6)**2) for j in range(-12,13)]
@@ -59,7 +59,7 @@ def camera(g,actor,ship,orbit):
     centre = smoothed("centre")
     entering = smooth(1419.,1465.,f)
     to_scale = smooth(1494.,1519.,g)
-    lit = smooth(1569.,1596.,g)
+    lit = smooth(1575.,1596.,g)
     shift = smooth(1519.,1537.,g)
     at = pupil.lerp(centre,.696-.23*entering+.31*to_scale)
     at.y += -.05+.093*entering-.042*to_scale+.162*shift
@@ -72,7 +72,7 @@ def camera(g,actor,ship,orbit):
         sight=(pupil-eye).normalized()
         both=(sight*.551+lamp*.449).normalized()
         both.z=-.233-.112*smooth(1548.,1566.,g)
-        back=both.lerp(Vector((-.698,-.716,-.354)),smooth(1565.,1577.,g))
+        back=both.lerp(Vector((-.698,-.716,-.354)),smooth(1570.,1583.,g))
         bearing=bearing.lerp(back.normalized(),smooth(1540.,1557.,g)).normalized()
     dial=(centre-eye).normalized()
     bearing=bearing.lerp(dial,.598*reading).normalized()
@@ -86,7 +86,7 @@ def camera(g,actor,ship,orbit):
     plane = pts['eye.L'].lerp(pts['centre'],.412+.51*to_scale)
     focus = (plane-eye).dot(direction)
     focus = blend(focus,(pts['eye.R']-eye).dot(direction),.958*smooth(1553.,1562.,g))
-    focus = blend(focus,(target-eye).length,ease(1568.,1588.,g))
+    focus = blend(focus,(target-eye).length,ease(1573.,1590.,g))
     stop = 7.1-1.53*entering+3.89*shift-3.86*lit
     stop+=3.8*(smooth(1450.,1474.,g)-smooth(1499.,1511.,g)) + 3.64*reading
     if f<1437:

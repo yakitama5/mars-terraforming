@@ -7,6 +7,8 @@ from sea.moonlight import receiver
 
 BASE = Vector((-15.339,.0,8.787))
 GOLD = (1.,.412,.101)
+SCALE = .6
+BURNER = Vector((-.007,.0,.738))
 
 
 def panes():
@@ -18,7 +20,7 @@ def panes():
     heat = s.ramp(glass,field,[(0.,(.257,.021,.003)),(.211,(.822,.234,.043)),
                  (.46,(1.,.526,.183)),(.68,(.959,.343,.085)),(1.,(.327,.076,.008))])
     s.feed(glass,bs,"Emission Color",heat)
-    s.feed(glass,bs,"Emission Strength",8.37)
+    s.feed(glass,bs,"Emission Strength",6.52)
     glass.cycles.emission_sampling="NONE"
     return glass
 
@@ -28,6 +30,8 @@ def build(root,water):
     frame = c.aging("Beacon • iron",dark=.133,rough=.49)
     housing = s.obj("Beacon • stern rail",parent=root)
     housing.location = BASE
+    # 甲板から見上げる標識灯。座を船尾楼の彫り物に残して高さ1 m、最大径65 cmにする。
+    housing.scale = (SCALE,)*3
     glass = panes()
     # 八角形のケースに細い縦桟を立てる。船尾飾りの中央の紋章に臍を通す。
     def flange(z,h,r,t,mat=frame,n=8):
@@ -55,16 +59,16 @@ def build(root,water):
     flange(1.45,1.493,.142,.148,bronze)
     flange(1.48,1.676,.132,.009)
     for side in (-1.,1.):
-        top=(.0,side*1.73,-.572)
-        high=(.0,side*1.73,-.168)
-        c.rod("Beacon • finial",top,high,.123,bronze,housing,.031)
+        top=BASE+Vector((.0,side*1.73,-.572))
+        high=BASE+Vector((.0,side*1.73,-.168))
+        c.rod("Beacon • finial",top,high,.123,bronze,root,.031)
     # 船尾の彫り物と航跡に光を分けて返す。水は変位した水面の法線で反射する。
-    lantern = s.light("Beacon • case",'POINT',GOLD,97.,(-.007,.0,.738),(.0,.0,.0))
+    lantern = s.light("Beacon • case",'POINT',GOLD,43.2,BURNER,(.0,.0,.0))
     lantern.parent = housing
-    lantern.data.shadow_soft_size = .242
-    lamp = s.light("Beacon • sea",'POINT',GOLD,98.,(-.08,.0,.729),(.0,.0,.0))
+    lantern.data.shadow_soft_size = .148
+    lamp = s.light("Beacon • sea",'POINT',GOLD,62.4,(-.08,.0,.729),(.0,.0,.0))
     lamp.parent = housing
-    lamp.data.shadow_soft_size = .371
+    lamp.data.shadow_soft_size = .246
     lamp.data.diffuse_factor = .0
     lamp.light_linking.receiver_collection = receiver("Beacon • sea reflection",[water])
     # 船尾楼の窓の反射は標識灯の下、舵の後ろから始まる。
