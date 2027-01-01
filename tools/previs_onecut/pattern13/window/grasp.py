@@ -249,6 +249,7 @@ class Grip:
             f=ease(2106.,2145.,g)-.548*ease(2146.,2167.,g)
             # 鏡筒を軸にして掌を上へ巻く。焦点の微調整が終わってから人差し指を戻す。
             roll=-7.4+10.3*ease(2102.,2154.,g)+12.1*f-20.9*ease(2200.,2227.,g)
+            roll+=8.6*(ease(2135.,2156.,g)-ease(2168.,2194.,g))+4.16*(ease(2184.,2199.,g)-ease(2200.,2211.,g))
             self.root.rotation_quaternion=pivot.to_quaternion()@Quaternion(Y,radians(roll))
             probe=.13+.73*ease(2079.,2099.,g)-.86*ease(2099.,2122.,g)
             probe+=.212*ease(2136.,2148.,g)-.289*ease(2149.,2159.,g)+.373*ease(2166.,2191.,g)-.303*ease(2193.,2208.,g)

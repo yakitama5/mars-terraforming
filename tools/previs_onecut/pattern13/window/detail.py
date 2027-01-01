@@ -136,7 +136,7 @@ def complexion(actor):
     tone=s.ramp(m,marks,[(.277,(.562,.373,.269)),(.393,(.973,.816,.753)),
               (.493,(1.043,.986,.922)),(.576,(1.067,1.027,.968)),(.728,(.867,.789,.682))])
     tint=s.vec(m,'MULTIPLY',tone,pores)
-    base=scale(old("Base Color"),tint,mul(area,.415))
+    base=scale(old("Base Color"),tint,mul(area,.493))
     # 下唇の縁は髭の銀色を受けず、内側に向かって暗くなる。
     t=mask(mad(a,34.483,.0))
     vertical=mad(mul(t,t),.0057,mad(z,1.,-1.5052))
@@ -146,13 +146,13 @@ def complexion(actor):
     base=s.channel(m,'MixRGB',mul(lip,.612),base,color)
     s.feed(m,bs,'Base Color',base)
     grain=mad(cells,.462,mad(marks,.761,-.648))
-    rough=mad(mul(area,grain),.439,old('Roughness'))
+    rough=mad(mul(area,grain),.514,old('Roughness'))
     s.feed(m,bs,'Roughness',s.mathnode(m,'MINIMUM',.936,s.mathnode(m,'MAXIMUM',.318,rough)))
     bump=s.node(m,'Bump')
     s.feed(m,bump,'Normal',old('Normal'))
-    s.feed(m,bump,'Distance',.000323)
+    s.feed(m,bump,'Distance',.000371)
     s.feed(m,bump,'Height',mad(pores,.77,mul(marks,.38)))
-    s.feed(m,bump,'Strength',mul(area,.317))
+    s.feed(m,bump,'Strength',mul(area,.406))
     s.feed(m,bs,'Normal',bump.outputs[0])
 
 

@@ -8,6 +8,7 @@ from unittest.mock import patch
 import schedule
 import produce
 import concert
+from window import review as window_review
 import proposal
 import current_link
 import index13
@@ -139,6 +140,31 @@ class Clock(unittest.TestCase):
         self.assertAlmostEqual(r,570.)
         self.assertEqual((x,y,positions[-1]['pitch'],positions[-1]['roll']),(538.,354.,0.,0.))
         self.assertTrue(all(math.isfinite(p['distance']) and p['distance']>0 for p in positions))
+
+
+class Observation(unittest.TestCase):
+    def test_window(self):
+        sample=dict(tube_mm=4.,camera_mm=100.,R_cuff_mm=15.,L_cuff_mm=23.,
+                    grip=dict(drawtube=dict(min_mm=1.),lever=dict(min_mm=-.2)))
+        player=dict(LeftHand=dict(scale=1.),RightHand=dict(scale=1.),pupil_mm=[0.,0.,-22.])
+        card=dict(objective=[],pupil=[],player=player,sample=sample,axis=[],barrel={},
+                  moon_pixel=[],optical_path=dict(rays=17,obstructions=[]))
+        probes=dict(sky=[None]*9,behind_objective=[None]*9,
+                    visible_eye=dict(globe=151,iris=76,pupil=21))
+        for g in (2050,2198,2222):
+            window_review.verify(g,card,{**card,**probes})
+        for g,key,bad in [
+            (2050,'sky',[None]*8+['frame']),
+            (2050,'behind_objective',[None]*8),
+            (2198,'optical_path',dict(rays=17,obstructions=['housing'])),
+            (2198,'player',dict(player,pupil_mm=[.4,1.,-22.])),
+            (2222,'visible_eye',dict(globe=195,iris=21,pupil=0)),
+            (2222,'sample',dict(sample,grip=dict(drawtube=dict(min_mm=-.1))))]:
+            with self.subTest(g=g,probe=key), self.assertRaises(ValueError):
+                wrong={**card,key:bad}
+                window_review.verify(g,wrong,{**probes,**wrong})
+        with self.assertRaises(ValueError):
+            window_review.verify(2198,card,dict(card,axis=[1.]))
 
 
 class Ledger(unittest.TestCase):

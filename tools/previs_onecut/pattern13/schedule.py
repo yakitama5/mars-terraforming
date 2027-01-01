@@ -28,9 +28,9 @@ class Unit:
         return self.first<=g<=self.last
 
 
-UNITS=(Unit('sea','Sea','sea.orbit',FIRST,1710,88),
-       Unit('bench','Bench','bench.workshop',1711,2010,128),
-       Unit('window','Window','window.observation',2011,OBJECTIVE,96),
+UNITS=(Unit('sea','Sea','sea.orbit',FIRST,1710,128),
+       Unit('bench','Bench','bench.workshop',1711,2010,160),
+       Unit('window','Window','window.observation',2011,OBJECTIVE,128),
        Unit('moon','Camera','optics.moon',DISSOLVE,NEXT-1,256))
 
 

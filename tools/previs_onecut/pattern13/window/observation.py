@@ -55,7 +55,8 @@ def performance(g,optic):
     gaze=look_at(gaze,optic.translation+axis*8.,aim_late)
     # 息をのんで少し離れ、指先より先へ視線を残してから接眼の縁を見直す。
     gaze=look_at(gaze,optic.translation+axis*.68,ease(2212.,2226.,g))
-    gaze=look_at(gaze,optic.translation+axis*.119,ease(2231.,2243.,g))
+    # 顔を離すと目の前へ戻ってくる近い側の口金を見直す。指先より先に視線が移る。
+    gaze=look_at(gaze,optic@Vector((-.0181,.0041,.012)),ease(2221.,2235.,g))
     # 膝と腰にも荷重を分担させ、頭だけを窓側へ突き出さない。
     dip=.133+.299*near-.181*away+.0081*breath
     pivot=ease(2072.,2122.,g)
@@ -66,7 +67,7 @@ def performance(g,optic):
     inspect=1.314-.862*ease(2037.,2058.,g)+.919*ease(2061.,2086.,g)
     inspect*=1.-ease(2101.,2133.,g)
     up-=radians(16.46*ease(2064.,2087.,g)*(1.-ease(2104.,2122.,g)))
-    neck=Q(Z,AZIMUTH-az-inspect-.731*away+.039*align)@Q(X,-up)@Q(Y,.119*align)
+    neck=Q(Z,AZIMUTH-az-inspect-.637*away+.039*align)@Q(X,-up)@Q(Y,.119*align)
     # 接眼へ向けた角膜中心を合わせる。素体の正面視の目印と眼球の回転中心は別。
     eye-=.0133*(TURN@neck@Y+axis)*align
     head=chest.inverted()@neck
@@ -157,7 +158,9 @@ class Observation:
         self.cuffs.pose(g)
         self.glints.key(g,blink,wonder)
         # 瞼の動きに眉が三コマ遅れ、手の力が抜けるころ息を吸う。
-        brow=wonder-.193*smooth(2208.,2216.,g)*smooth(2225.,2217.,g)
+        brow=wonder*(1.-.537*(ease(2115.,2152.,g)-ease(2211.,2222.,g)))
+        brow+=.116*ease(2219.,2226.,g)*(1.-ease(2237.,2253.,g))
+        brow=min(1.,brow)
         self.elder.play(g,(.258+.742*ease(2074.,2131.,g))*(1.-brow),brow)
         for key,grin in self.inhale:
             key.value=.221*smooth(2143.,2166.,g)*smooth(2208.,2184.,g)

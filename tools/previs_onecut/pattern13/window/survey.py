@@ -12,12 +12,47 @@ from clock9 import frames, save
 import stage as s
 
 
+def visible_iris(sc,actor):
+    """右の眼球を撮影機へ投影し、白目だけになる瞬間を探す。屈折や睫毛の透過は含まない。"""
+    cam=sc.camera
+    pupil=next(e for e in actor.face.eyes if e.side=='R')
+    shape=pupil.keys[0][0].id_data
+    surface=next(ob for ob in actor.face.root.children if ob.type=='MESH' and ob.data.shape_keys==shape)
+    inverse=pupil.pupil.matrix_world.inverted()
+    start=cam.matrix_world.translation
+    # 画角内の眼球を720p換算の2px間隔で測る。撮影者側へ見えている部分の面積を比べる。
+    world=points(surface.matrix_world,vertices(surface))
+    local=points(cam.matrix_world.inverted(),world)
+    if np.any(local[:,2]>=0.):
+        return None
+    f=1280.*cam.data.lens/cam.data.sensor_width
+    screen=local[:,:2]*np.array([-f,f])/local[:,2:3]+np.array([640.,360.])
+    x,y=np.maximum(np.floor(screen.min(axis=0)).astype(int),0)
+    u,v=np.minimum(np.ceil(screen.max(axis=0)).astype(int),(1279,719))
+    graph=bpy.context.evaluated_depsgraph_get()
+    basis=cam.matrix_world.to_3x3()
+    hits=[]
+    for j in range(y,v+1,2):
+        for i in range(x,u+1,2):
+            ray=basis@Vector(((i+.5-640.)/f,(359.5-j)/f,-1.))
+            hit,at,_,_,ob,_=sc.ray_cast(graph,start,ray.normalized(),distance=2.)
+            if hit and ob.original==surface:
+                q=inverse@at
+                hits.append((i,j,(q.x*q.x+q.z*q.z)**.5/.0086))
+    iris=[p for p in hits if p[2]<.663]
+    dark=[p for p in hits if p[2]<.339]
+    centre=np.mean(np.array(dark)[:,:2],axis=0).round(1).tolist() if dark else None
+    return dict(globe=len(hits),iris=len(iris),pupil=len(dark),centre=centre)
+
+
 def sample(sc,actor,card,g):
     cam=sc.camera
     eye=cam.matrix_world.translation
     probes={'record':(1.384,-.155,1.222),'page':(1.246,-.408,.923),
             'tip':(1.228,-.551,.894)}
     here=card(sc,g)
+    if 2180<=g<=2244:
+        here['visible_eye']=visible_iris(sc,actor)
     for role,pt in probes.items():here[role]=s.follow(sc,pt)
     if g<2125:
         # 満月中心と輪郭上の8点が、本物の窓を通る範囲。

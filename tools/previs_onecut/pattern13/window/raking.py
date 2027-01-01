@@ -142,7 +142,7 @@ def rake(sc,action,room):
         people.objects.link(x)
     for label,rgb,power,point,aim,size,angle in [
         ('Lintel • down',(.508,.702,1.),4.71,(2.416,.766,2.102),(2.075,.015,1.396),(.473,.318),64.),
-        ('Wax • shoulder',(1.,.624,.332),1.086,(1.495,-.242,1.224),(2.097,-.137,1.349),(.211,.106),83.),
+        ('Wax • shoulder',(1.,.647,.39),1.264,(1.495,-.242,1.224),(2.097,-.137,1.349),(.211,.106),83.),
         ('Moon • beard',(.536,.747,1.),.592,(2.505,.156,1.671),(2.119,-.094,1.405),(.105,.29),71.)]:
         lamp=s.light(label,'AREA',rgb,power,point,aim,size)
         lamp.data.spread=radians(angle)

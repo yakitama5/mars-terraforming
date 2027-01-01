@@ -182,9 +182,9 @@ def wisps(actor,tree,mats,draft):
     paths=[]
     rng=Random(4126)
     for mode,region,n in [
-        ('brow',(a>.052)&(z>1.643)&(y<-.04)&(y>-.094),3302),
-        ('side',(a>.067)&(z>1.572)&(z<1.658)&(y>-.071)&(y<-.011),5173),
-        ('jaw',(a>.026)&(a<.072)&(y<-.074)&(z>1.481)&(z<1.533-.32*a+.019),3737),
+        ('brow',(a>.048)&(z>1.64)&(y<-.04)&(y>-.11),5216),
+        ('side',(a>.067)&(z>1.572)&(z<1.658)&(y>-.071)&(y<-.011),6734),
+        ('jaw',(a>.026)&(a<.072)&(y<-.074)&(z>1.481)&(z<1.533-.32*a+.019),5413),
         ('lip',(a<.036)&(y<-.122)&(z>1.507)&(z<1.518),2634)]:
         candidates=np.flatnonzero(region)
         if not len(candidates):
@@ -211,7 +211,7 @@ def wisps(actor,tree,mats,draft):
             if mode=='lip':
                 rise*=rng.uniform(.81,1.46)
                 length*=rng.uniform(.68,1.31)
-            shade=rng.choices(range(5),weights=(.19,.29,.28,.184,.056))[0]
+            shade=rng.choices(range(5),weights=(.183,.261,.244,.212,.1))[0]
             path=[]
             for j in range(8):
                 t=j/7.
