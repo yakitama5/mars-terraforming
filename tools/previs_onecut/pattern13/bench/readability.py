@@ -113,6 +113,23 @@ def passage(im,card):
                 for q in (left,left+width)],area=round(float(area*k*k),1))
 
 
+def trace(im,card):
+    """主面上の摺り目に沿い、両脇との明度差を実画から読む。表情の値は操作量。"""
+    points=np.asarray(card['streak'],'f')[:,:2]*im.shape[1]/1280.
+    steps=points[2:]-points[:-2]
+    normals=steps[:,::-1]*np.array([1.,-1.],'f')
+    normals/=np.maximum(.0001,np.linalg.norm(normals,axis=1)[:,None])
+    shifts=np.array([-3.,-2.,-.5,0.,.5,2.,3.],'f')*im.shape[1]/1280.
+    sample=points[1:-1,None,:]+normals[:,None,:]*shifts[None,:,None]-.5
+    grey=cv.cvtColor(im,cv.COLOR_BGR2GRAY)
+    levels=cv.remap(grey,sample,None,cv.INTER_LINEAR).astype('f')
+    sides=np.maximum(np.mean(levels[:,:2],axis=1),np.mean(levels[:,-2:],axis=1))
+    delta=np.max(levels[:,2:5],axis=1)-sides
+    player=card['performer']
+    return dict(shine=round(card['stria'],4),median=round(float(np.median(delta)),2),
+                closed=player['blink'],brow=round(player['wonder'],4))
+
+
 def measure(im,card,g):
     h,w=im.shape[:2]
     c,outline,blur=projection(card,w)
@@ -122,6 +139,8 @@ def measure(im,card,g):
     result=dict(projected_px=round(area,1),in_frame=round(visible/max(area,.001),4),
                 centre=np.round(c,2).tolist(),blur_px=round(blur,3),
                 contrast=rim(cv.cvtColor(im,cv.COLOR_BGR2GRAY),c,outline))
+    if card.get('streak') and card.get('performer'):
+        result['streak']=trace(im,card)
     if 1723<=g<=1744:
         result['passage']=passage(im,card)
     if 1752<=g<=1855:

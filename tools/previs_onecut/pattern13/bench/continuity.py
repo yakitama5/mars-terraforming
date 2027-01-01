@@ -1,7 +1,20 @@
 """新05〜07。実際の撮影票と別プロセスで動かした同じ手の採寸が一致するか調べる。"""
 import math
 
-from clock9 import check
+from clock9 import FPS, check
+
+
+def inspection_acceleration(contact):
+    """掌と玉を一緒に上げる区間。等間隔の中央差分で手首の飛びを見つける。"""
+    def wrist(g):
+        return contact[g]["posture"]["LeftHand"]["wrist"]
+    def acceleration(g):
+        center=tuple(.5*(a+b) for a,b in zip(wrist(g-1),wrist(g+1)))
+        return 2.*FPS**2*math.dist(center,wrist(g))
+    peak,g=max((acceleration(g),g) for g in range(1765,1803))
+    # この芝居で直したG1780の飛びは24.6 m/s²。変更後の10.5 m/s²を基準にする。
+    check(peak<13.,f"工房 G{g} 検品する手首の飛び")
+    return dict(G=g,m_s2=peak)
 
 
 def verify(g,frame,measured):
@@ -29,6 +42,7 @@ def verify(g,frame,measured):
             check(grip<=0.,f"工房 G{g} {finger} 玉が手を離れた")
         if g>=1992:
             check(grip>0.,f"工房 G{g} {finger} 置いた玉に触れている")
+    check(measured['robe']['roll']['mm']>0.,f"工房 G{g} 袖と図面の干渉")
     if 1780<=g<=1865:
         check(measured["face"]["line"]["visible"],f"工房 G{g} 検品する眼が手で隠れた")
     if 1866<=g<=2002:
@@ -37,7 +51,10 @@ def verify(g,frame,measured):
             check(gap[key] is None or gap[key]>=0.,f'工房 G{g} 布と研磨台の干渉 {key}')
     if 1902<=g<=1948:
         check(-.5<=measured["rag_to_glass_mm"]<=0.,f"工房 G{g} 布の押し込み")
+    if 1863<=g<=1987:
         hold=measured["pad_to_hold"]
+        if 1902<=g<=1948:
+            check(hold is not None,f"工房 G{g} 布と指の採寸なし")
         check(hold is None or hold["mm"]>0.,f"工房 G{g} 反対の手が布に潜った")
     if 1909<=g<=1941:
         check(frame["contact_mm"]["other"]<=0.,f"工房 G{g} 研磨中の押さえ指が浮いた")

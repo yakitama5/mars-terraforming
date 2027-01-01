@@ -62,10 +62,10 @@ bash retake_v6/py.sh pattern13/concert.py NewScreen NewPrint NewSound --run
 
 ```sh
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P pattern13/measure13.py -- RoomCheck 2011..2260 --room --full-mesh
-bash retake_v6/py.sh pattern13/window/review.py WindowTake RoomCheck --hold
+bash retake_v6/py.sh pattern13/window/review.py WindowTake RoomCheck --hold --adjust
 ```
 
-新08〜10の窓では、横顔から光軸までを[撮影機の動き](window/tracking.py)と[演技](window/observation.py)で合わせる。右眼が接眼部に合うG2135のあともG2145まで月、鏡筒、横顔を同時に残す。気づきは手よりも先に瞼、眉、口元に出す。目元から離れたら頬をかすめ、接眼部の手前で撮影機を止めずに絞り環へ進む。
+新08〜10の窓では、横顔から光軸までを[撮影機の動き](window/tracking.py)と[演技](window/observation.py)で合わせる。右眼が接眼部に合うG2135のあともG2145まで月、鏡筒、横顔を同時に残す。G2178〜2208には固定側の縦線と回転側の刻みを並べ、送りねじを回してから少し戻す。`--adjust` は右手と環のワールド変換を比較し、親指と示指の接触、送りねじのピッチ、行き過ぎと戻し、右眼の開きも検査する。気づきは手よりも先に瞼、眉、口元に出す。目元から離れたら頬をかすめ、接眼部の手前で撮影機を止めずに絞り環へ進む。
 
 [窓の検査](window/review.py)の `--hold` はG2038〜2145の月の全周64点と上映枠、月と対物の背景各9点、G2154〜2237の壁の抜け、G2241〜2259の接眼環の拡大率を調べる。月の縁は歪み補正前のカメラ投影で判定する。壁が背景を覆うG2157〜2236の80コマは全画面を調べる。その前3コマと後1コマは、画面右に本来の夜空が映る。石枠の投影に露光中の横移動と被写界深度によるぼけの分を加味し、左の壁だけを検査する。検査幅と窓側の透明面積を撮影コマ別に記録する。撮影票と別計測の値は、G2232以降、伸縮筒から1 mm超離れた手の指別距離に限り1 µmの丸め差を許し、当該コマと差を記録する。接触判定、最短距離、姿勢は完全一致が必要。
 

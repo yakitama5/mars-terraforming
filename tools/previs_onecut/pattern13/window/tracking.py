@@ -31,11 +31,11 @@ def turn(g,base):
         (2024,1.594,-1.097,1.279,2.059,.17,1.512,34.06,7.58,1.165),
         (2027,1.697,-1.213,1.288,2.043,.154,1.492,31.47,7.2,1.25),
         (2036,2.12,-1.592,1.287,2.224,.149,1.413,19.57,6.22,1.596),
-        (2046,2.452,-1.011,1.347,2.376,.131,1.469,17.37,7.33,1.15),
-        (2059,2.622,-.536,1.407,2.421,.127,1.516,16.31,9.44,.693),
-        (2076,2.635,-.594,1.416,2.466,.117,1.498,16.98,10.22,.679),
-        (2096,2.749,-.617,1.4,2.551,.104,1.492,17.32,9.62,.757),
-        (2116,2.855,-.624,1.41,2.681,.139,1.485,18.14,9.85,.777),
+        (2046,2.208,-1.542,1.329,2.253,.139,1.405,18.82,6.77,1.582),
+        (2059,2.287,-1.454,1.369,2.292,.122,1.409,18.47,7.36,1.482),
+        (2076,2.416,-1.215,1.413,2.365,.119,1.431,18.28,8.19,1.241),
+        (2096,2.637,-.849,1.421,2.473,.108,1.469,17.98,9.24,.965),
+        (2116,2.848,-.646,1.415,2.625,.12,1.478,17.87,9.63,.785),
         (2131,2.91,-.587,1.432,2.704,.151,1.482,17.73,10.3,.724),
         (2143,2.937,-.59,1.438,2.734,.149,1.472,17.47,10.4,.751),
         (2147,2.971,-.591,1.441,2.724,.138,1.467,17.82,10.5,.786),
@@ -54,7 +54,7 @@ def establishing(g):
     eye,at,mm,stop,focus=track_window(2019)
     rows=[
         (2019,*eye,*at,mm,stop,focus),
-        (2026,1.658,-1.155,1.288,2.044,.154,1.502,33.27,7.42,1.219),
+        (2026,1.658,-1.155,1.466,2.044,.154,1.657,31.48,7.42,1.219),
         (2042,2.029,-1.747,1.284,1.824,.116,1.401,21.13,5.61,1.694),
         (2065,2.152,-1.72,1.337,1.904,.112,1.401,21.31,5.75,1.797),
         (2089,2.294,-1.410,1.364,1.983,.113,1.481,22.29,6.67,1.47),
@@ -95,24 +95,29 @@ def close(g):
     # 目と手が離れるとき、指先の軌道と頬を同じ画角に残して接眼部を回る。
     opening=ease(2180.,2227.,g)-ease(2229.,2248.,g)
     f*=1.-.215*opening
-    target=ring@Vector((offset*.635,.014*opening,-offset+.037*opening))
+    # 目を一杯まで残し、口金が画面高の半分に達してから軸を中心へ運ぶ。
+    follow=ease(2223.,2239.,g)-ease(2237.5,2253.,g)
+    stop*=1.+1.53*follow
+    target=ring@Vector((offset*.635+.0363*follow,.014*opening+.009*follow,-offset+.037*opening))
     q=(target-eye).to_track_quat('-Z','Y')
     if g<2201:
         prev,to,lens,b,focus=establishing(g)
         hold=ease(2178.,2201.,g)
         return (prev.lerp(eye,hold),(to-prev).to_track_quat('-Z','Y').slerp(q,hold),
                 blend(lens,f,hold),blend(focus,radius+.021,hold),blend(b,stop,hold))
+    magnification=1.+.413*(ease(2223.,2240.,g)-ease(2239.,2266.,g))
+    f*=magnification
     if g>=2246:
         local,rot,mm,plane,b=barrel.movement(g)
         arrive=ease(2246.,2254.,g)
         return (eye.lerp(ring@local,arrive),q.slerp(ring.to_quaternion()@rot,arrive),
-                blend(f,mm,arrive),blend(radius,plane,arrive),blend(stop,b,arrive))
+                blend(f,mm*magnification,arrive),blend(radius,plane,arrive),blend(stop,b,arrive))
     # 驚いた右眼の奥行きを実際の演技から引く。接眼側へ送る間もピントを逆走させない。
     from window.observation import performance
     cornea=performance(g,ring)[0]
     plane=(q@Vector((0.,0.,-1.))).dot(cornea-eye)
     focus=blend(radius+.021*(1.-ease(2201.,2211.,g)),plane,ease(2201.,2211.,g))
-    return eye,q,f,blend(focus,radius,ease(2227.,2238.,g)),stop
+    return eye,q,f,blend(focus,radius,ease(2231.,2243.,g)),stop
 
 
 def key(cam,g):

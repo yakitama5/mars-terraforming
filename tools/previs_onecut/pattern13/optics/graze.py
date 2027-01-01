@@ -19,20 +19,25 @@ def route(g, old):
     if g<=2317:
         return c
     # 主孔に向けて姿勢を倒す間に高度を下げ、手前の稜線が奥の孔より大きく動くようにする。
-    bank=ease(2317.,2329.,g)*ease(2353.,2336.,g)
+    bank=ease(2317.,2329.,g)*ease(2353.,2332.5,g)
     approach=smooth(2318.,2331.,g)*smooth(2348.,2335.,g)
     tilt=blend(c["pitch"],radians(70.04),bank*.969)
     yaw=c["yaw"]
-    u=1.-.196*approach
+    # 最接近直後から距離を開き、手前の峰が下辺で足踏みしないようにする。
+    lift=ease(2332.,2339.,g)*ease(2352.,2339.,g)
+    u=1.-.196*approach+.083*lift
     d=c["distance"]*u
     x,y,z=c["center"]
-    x+=3.14*approach
+    # 視線は同じ谷へ残しながら、右の稜線へ回り込む。
+    carry=ease(2327.,2341.,g)*ease(2352.,2341.,g)
+    yaw+=radians(2.1)*carry
+    x+=3.14*approach+3.16*carry
     y-=5.19*approach
-    z+=.174*approach
+    z+=.174*approach-.621*carry
     cx,cy,r=c['disk']
     # 地平線の弧を残しながら手前をかすめ、最接近の直後に環壁が画面下を抜ける。
     cy-=13.*ease(2324.,2335.,g)*ease(2346.,2338.,g)
     c["shift"]=((640.-cx)/1280.,(cy-360.)/1280.)
-    c.update(pitch=tilt,distance=d,center=(x,y,z),disk=(cx,cy,r/u),
+    c.update(pitch=tilt,yaw=yaw,distance=d,center=(x,y,z),disk=(cx,cy,r/u),
              location=(x+d*sin(tilt)*sin(yaw),y-d*sin(tilt)*cos(yaw),z+d*cos(tilt)))
     return c

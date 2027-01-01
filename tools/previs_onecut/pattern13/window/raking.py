@@ -208,7 +208,7 @@ def silver(a,elder,draft):
         s.feed(m,shader,'Sheen Weight',.416)
         s.feed(m,shader,'Specular IOR Level',.314)
     tree=sculpture(a.body)
-    hair=[original,atelier.wisps(a,tree,mats,draft)]
+    hair=[original,atelier.wisps(a,tree,mats,draft),atelier.hairline(a,tree,mats,draft)]
     atelier.silvering(a,tree,mats,draft)
     atelier.cloth(a)
     if not draft:

@@ -13,8 +13,8 @@ from bench.look import framing
 
 
 def location(t=.5):
-    x=-.0189+.0142*t
-    z=.0126+.00619*t+.00164*math.sin(t*3.14159)
+    x=-.0187+.0168*t
+    z=.0002-.0093*t+.00123*math.sin(t*3.14159)
     return Vector((x,-half_sag(math.hypot(x,z))-.000123,z))
 
 
@@ -30,7 +30,7 @@ def reflected(g):
 
 class Scratch:
     def __init__(self,root):
-        self.source=reflected(1819.)
+        self.source=reflected(1821.)
         m=bpy.data.materials.new("Inspection • residual stria")
         m.use_nodes=True
         m.cycles.emission_sampling='NONE'
@@ -42,16 +42,24 @@ class Scratch:
         finish=s.channel(m,'AddShader',clear,shine.outputs[0])
         s.feed(m,s.node(m,'OutputMaterial'),'Surface',finish)
         vertices,faces=[],[]
-        for j in range(42):
-            t=j/41.
-            centre=location(t)
-            half=.000317*math.sin(math.pi*t)**.42
-            for k in (-1.,1.):
-                p=centre+Vector((-.44*half*k,-.00001,half*k))
-                vertices.append(p)
-            if j:
-                a=2*j
-                faces.append((a-2,a,a+1,a-1))
+        # 一粒だけの深い線の両側に、研磨材が引いたごく短い筋を残す。
+        for strand,lo,hi,offset,width in ((0,.0,1.,0.,.000206),
+                                         (1,.073,.695,.00245,.000111),
+                                         (2,.241,.942,-.00239,.000069),
+                                         (3,.392,.527,-.0041,.000057)):
+            for j in range(42):
+                u=j/41.
+                t=lo+(hi-lo)*u
+                centre=location(t)
+                half=width*math.sin(math.pi*u)**.48*(.809+.254*math.sin(28.*u+strand)+.161*math.cos(15.*u))
+                drift=offset*(.83+.327*u+.043*math.sin(t*19.))
+                for k in (-1.,1.):
+                    p=centre+Vector((.71*(drift+half*k),.0,.79*(drift+half*k)))
+                    p.y=-half_sag(math.hypot(p.x,p.z))-.000123
+                    vertices.append(p)
+                if j:
+                    a=len(vertices)-2
+                    faces.append((a-2,a,a+1,a-1))
         streak=c.mesh("Fine score • crown",vertices,faces,m,root,smooth=True)
         streak.visible_shadow=False
         streak.visible_diffuse=False
@@ -60,9 +68,9 @@ class Scratch:
         self.pose(1711)
 
     def pose(self,g):
-        check=ease(1793.,1809.,g)-ease(1827.,1847.,g)
+        check=ease(1805.,1817.,g)-ease(1833.,1844.,g)
         if check>0.:
             angle=self.source.angle(reflected(g))
-            self.flare.default_value=check*(.136+5.41*math.exp(-((angle/.143)**2)))
+            self.flare.default_value=check*(.579+5.418*math.exp(-((angle/.114)**2)))
         else:
-            self.flare.default_value=.0
+            self.flare.default_value=.848*(ease(1855.,1859.,g)-ease(1859.,1864.,g))

@@ -27,7 +27,7 @@ def illumination(scene,point):
     folio.light_linking.receiver_collection=flag
     s.light("Lamp • warm fill","AREA",(1.,.848,.652),10.81,
             (3.021,-1.205,2.031),point,(.641,.851))
-    s.light("Casement • hair","AREA",(.66,.804,1.),16.2,
+    s.light("Casement • hair","AREA",(.58,.754,1.),24.6,
             (2.234,1.452,2.413),point,(.98,1.08))
 
 
@@ -48,6 +48,10 @@ def stage(sc,draft,picks,player=None):
                 lamp.visible_glossy=False
     # 斜めの外壁から外へ突き出た天井梁の先端を、壁の厚みの中で止める。
     for timber in room.root.children:
+        if timber.name.startswith('Ceiling • planks'):
+            for v in timber.data.vertices:
+                v.co.x=min(v.co.x,4.34-timber.location.x-timber.location.y-v.co.y)
+            timber.data.update()
         if timber.name.startswith('Joist') and timber.location.x>2.2:
             fore,back=-2.559,4.233-timber.location.x
             timber.scale.y=(back-fore)/4.63
@@ -80,8 +84,10 @@ def stage(sc,draft,picks,player=None):
     for g in range(2008,2317):
         scope.pose(g)
         key(cam,g)
-        sc.render.motion_blur_shutter=(shutter(g)*(1.-.73*smooth(2012.,2016.,g)*smooth(2029.,2021.,g))
-            *(1.-.41*smooth(2226.,2233.,g)*smooth(2247.,2237.,g)))
+        sc.render.motion_blur_shutter=(shutter(g)*(1.-.864*smooth(2012.,2016.,g)*smooth(2038.,2026.,g))
+            *(1.-.25*smooth(2140.,2149.,g)*smooth(2172.,2163.,g))
+            *(1.-.41*smooth(2226.,2233.,g)*smooth(2247.,2237.,g))
+            *(1.-.57*smooth(2238.,2246.,g)*smooth(2257.,2250.,g)))
         s.key(sc,g,"render.motion_blur_shutter")
         if action:cards[g]=action.pose(g)
 
@@ -91,6 +97,8 @@ def stage(sc,draft,picks,player=None):
 
     def card(sc,g):
         p=aperture(sc,scope.glass)
+        tip=scope.draw.matrix_world
+        p.update(pupil=s.follow(sc,tip.translation),collar=s.follow(sc,tip@Vector((.0239,0.,0.))))
         origin=cam.matrix_world.translation
         p.update(moon=list(DIRECTION),moon_pixel=s.follow(sc,origin+1000.*DIRECTION),
                  pivot=s.follow(sc,PIVOT),barrel=scope.record,

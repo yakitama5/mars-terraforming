@@ -6,7 +6,7 @@ from mathutils import Vector, Euler, Quaternion
 from clock9 import smooth, ease
 from bench.candle import DESK_Z, LIGHT
 from bench.glass import half_sag, CURVE
-from bench.hand import WRIST
+from bench.lens_grip import WRIST
 from bench.lantern import hermite
 from bench.instruments import REST
 from bench.tracking import handglass
@@ -30,20 +30,52 @@ def inspection(g):
     if g>1844:
         g=hermite(g,[(1844,1844.,1.),(1849,1847.,0.)])
     base,r = slide(g,handglass)
-    show = ease(1790.,1814.,g)
-    face = ease(1786.,1804.,g)
-    if not face:
-        return base,r
+    show = ease(1789.,1812.,g)
+    face = ease(1783.,1794.,g)
+    # 炎を抜けて掌を先に送り、親指と示指の間に瞳が見える角度へ起こす。
+    # 序盤と検品の境界で玉の位置が跳ねないよう、両側に同じ軌道を足す。
+    passage=Vector((.023,0.,-.010))*(ease(1774.,1782.,g)-ease(1785.,1793.,g))
+    if g<=1779:
+        return base+passage,r
     t = g-1822.
     turn = sin(.122*t+.311)
-    p = base.lerp(study(g),show)
+    # 炎を抜けて横へ払う間に玉を眉へ上げる。瞳と睫毛が焦点を横切り、
+    # 頬の色だけが円盤状に残らないよう、手の加速より先に視線を合わせる。
+    approach=ease(1779.,1785.,g)-ease(1834.,1845.,g)
+    p=base.lerp(study(g),show)
+    if approach:
+        eye_line=path(g,[
+            (1779,(-.208,-.156,1.119),(.009,.003,.002)),
+            (1783,(-.139,-.137,1.156),(.0232,.0061,.0169)),
+            (1787,(-.0661,-.099,1.1831),(.0074,.0169,.00015)),
+            (1790,(-.0483,-.017,1.1893),(.00737,.034,.00246)),
+            (1794,(-.0209,.103,1.2016),(.00634,.0242,.00209)),
+            (1797,(-.005,.156,1.2052),(.0034,.0118,.00082)),
+            (1800,(.0015,.182,1.2077),(.0021,.0064,.00063)),
+            (1808,(.0093,.207,1.211),(.00031,.0021,.00077)),
+            (1816,(.0082,.221,1.215),(-.00045,.00092,.00014)),
+            (1827,(.0012,.23,1.215),(-.00055,.00072,-.00031)),
+            (1838,(-.0031,.238,1.212),(-.00024,.00088,-.00029)),
+            (1845,(-.004,.243,1.209),(-.00009,.00053,-.00016))])
+        p=p.lerp(eye_line,approach)
+    # 目を開いた後も、机へ下ろし始めるまでは焦点を瞳に残す。
+    p+=passage
+    p.x+=.0017*(ease(1787.,1792.,g)-ease(1792.,1797.,g))
+    p.z+=.0096*(ease(1828.,1845.,g)-ease(1846.,1858.,g))
+    p.x+=.00327*(ease(1832.,1846.,g)-ease(1849.,1855.,g))
     # 炎が観察者側の面に映り込む手首の角度。この近くで前後に転がす。
     # 目から炎へ引く線は光軸とは異なるため、別途 player.sightline で確かめる。
     from bench.look import framing
     camera = framing(g)[0]
     normal = ((camera-p).normalized() + (LIGHT-p).normalized()).normalized()
     axis = Vector((0.,-1.,.0)).rotation_difference(normal)
-    tilt = Euler((.076*turn, -.045+.099*cos(.091*t), .068*sin(.113*t-.511)))
+    # 炎の像は眼の端を避け下側へ送る。光点の位置を描き込まず面の法線を動かす。
+    read=ease(1798.,1814.,g)-ease(1832.,1845.,g)
+    tilt = Euler((.076*turn-.086*read, -.045+.099*cos(.091*t), .068*sin(.113*t-.511)))
+    # 焦点を横切る数コマは、燃える芯の反射を下から瞼の外へ払う。
+    sweep=ease(1786.,1791.,g)-ease(1794.,1802.,g)
+    tilt.x-=.081*sweep
+    tilt.z+=.104*sweep
     target = axis @ tilt.to_quaternion()
     return p,r.to_quaternion().slerp(target,face).to_euler()
 
@@ -59,8 +91,17 @@ def holding(g):
     p = lowering(g,a,REST)
     q = path(g,[(1854,r,zero), (1875,(.937,-.019,-.153),(.053,.006,.02)),
                 (1892,end,zero)])
+    # 玉を瞼の高さに一拍残し、頬の横を抜けて縁を先に皿へ向ける。
+    p.z+=.0281*(ease(1854.,1860.,g)-ease(1860.,1872.,g))
+    p.x+=.067*(ease(1855.,1866.,g)-ease(1866.,1884.,g))
+    # レンズが頬を横切る間に手首を外へ返し、目の前の影から窓の反射へ受け渡す。
+    q.x-=.196*(ease(1855.,1862.,g)-ease(1862.,1876.,g))
+    q.z-=.435*(ease(1854.,1863.,g)-ease(1863.,1878.,g))
+    # 傷を見た目を離れる間、頬だけが拡大される玉に芯の鏡像を残す。
+    q.x-=.354*(ease(1861.,1867.,g)-ease(1867.,1875.,g))
+    q.z+=.141*(ease(1855.,1861.,g)-ease(1861.,1867.,g))
     # 磨き終えると、焦点を移すより少し先に筒口へガラスを差し出す。
-    q.z-=.276*(ease(1948.,1960.,g)-ease(1960.,1975.,g))
+    q.z-=.132*(ease(1953.,1963.,g)-ease(1963.,1975.,g))
     if g<=1955:
         return p,Euler(q)
     # 二つの下受けの間に仮組みする。縁が受けに触れる前に傾きと出寸法を揃える。
@@ -68,14 +109,18 @@ def holding(g):
     rise=TUBE_AXIS.to_track_quat('Z','Y')@Vector((0.,1.,0.))
     ready=seated+rise*.044
     p=path(g,[(1955,REST,zero),
-              (1966,(.032,.014,.909),(.0021,-.0125,.0058)),
+              (1960,(.017,.063,.8268),(.00118,-.00215,.00371)),
+              (1967,(.034,.003,.906),(.0026,-.0149,.0063)),
               (1972,(.056,-.146,.926),(.0041,-.022,-.0043)),
               (1978,ready,rise*-.0101),
               (1982,seated+rise*.0062,rise*-.00489),(1985,seated,zero)])
     # 明かり取りを横切るとき、光を拾うまで指先で面を返す。
     q=q.lerp(Vector((asin(-TUBE_AXIS.z),.0,atan2(TUBE_AXIS.x,-TUBE_AXIS.y))),ease(1957.,1977.,g))
     q.z+=.233*(ease(1961.,1968.,g)-ease(1968.,1977.,g))
-    q.x-=.291*(ease(1959.,1969.,g)-ease(1969.,1977.,g))
+    # 片縁を起こし、爪がガラスを支える一拍を挟んでから筒口に正対させる。
+    q.y+=.091*(ease(1955.,1961.,g)-ease(1961.,1973.,g))
+    q.x-=.063*(ease(1955.,1960.,g)-ease(1960.,1968.,g))
+    q.x-=.288*(ease(1958.,1967.,g)-ease(1967.,1977.,g))
     return p, Euler(q)
 
 
@@ -87,6 +132,10 @@ def polishing(g):
     angle = .311*t + .24*sin(.137*t)
     x = -.0125+radius*cos(angle)-.00461*ease(1905.,1922.,g)
     y = .77*radius*sin(angle)+.0069*ease(1907.,1926.,g)
+    # 体重を移すごとに、ガラスの中央を横切って外周に抜ける。
+    stroke=ease(1901.,1912.,g)-ease(1947.,1955.,g)
+    x+=stroke*(.00507+.00119*sin(angle))
+    y+=stroke*(.0024*sin(angle)-.00418)
     p = REST + Vector((x,y,half_sag(hypot(x,y))))
     f = ease(1887.,1902.,g)
     centre = path(g,[(1866,rest,(0.,0.,0.)),
@@ -99,21 +148,23 @@ def polishing(g):
     grip = Quaternion((0.,0.,1.),.056*sin(.238*t)+.028*cos(.151*t))
     idle = Quaternion((0.,0.,1.),-.112+.009*sin(.126*t))
     carry = idle @ Quaternion((1.,0.,0.),-.113*sin(pi*smooth(1865.,1902.,g)))
-    release=ease(1948.,1973.,g)
+    release=ease(1948.,1967.,g)
     centre=centre.lerp(rest,release)
-    centre.z+=.065*(ease(1948.,1964.,g)-ease(1964.,1987.,g))
+    centre.y-=.038*(ease(1948.,1960.,g)-ease(1960.,1982.,g))
+    centre.z+=.096*(ease(1948.,1961.,g)-ease(1961.,1987.,g))
     return centre, carry.slerp(q@grip,f).slerp(idle,release)
 
 
 def knuckles(g):
     # 皿に寝かせるときだけ、指先を軸にして手のひらを起こす。
     pivot = Vector((.00396,-.00013,0.))
-    # 握りを下へ回して右の瞳を見通し、つまんだ二点を軸に掌を手前へ寄せる。
+    # 握りを下へ回して左の瞳を見通し、つまんだ二点を軸に掌を手前へ寄せる。
     checking=ease(1779.,1806.,g)-ease(1857.,1878.,g)
-    q = Quaternion((0.,0.,1.),-.382*checking+.274*ease(1864.,1887.,g)-.38*ease(1959.,1977.,g))
+    q = Quaternion((0.,0.,1.),-.268*checking+.329*(ease(1797.,1811.,g)-ease(1819.,1841.,g))+.274*ease(1864.,1887.,g)-.568*ease(1959.,1977.,g))
+    q=Quaternion((0.,0.,1.),.407*(ease(1951.,1959.,g)-ease(1962.,1972.,g)))@q
     # 目の高さでは前腕に近い向きで受け、皿へ下ろす前に指先を瞳の脇へ返す。
     lower=.274*(ease(1844.,1856.,g)-ease(1859.,1869.,g))
-    lift = Quaternion((0.,1.,0.),1.211*checking+lower-2.206*ease(1948.,1980.,g))
+    lift = Quaternion((0.,1.,0.),-.109*checking+.485*(ease(1764.,1783.,g)-ease(1784.,1799.,g))+lower-2.206*ease(1946.,1971.,g))
     # 指の圧を抜き、側面を擦らないように縁の接線方向へ掌を引き上げる。
     departure=Vector((.052,-.0014,.0))*ease(1987.,1999.,g)
     return lift@(pivot+departure-q@pivot), lift@q

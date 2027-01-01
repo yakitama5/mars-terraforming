@@ -32,7 +32,7 @@ BASE = (
 
 
 def linen():
-    m,bs,p = s.pigment("Linen • burl, flax and polishing grit",rough=.81)
+    m,bs,p = s.pigment("Linen • burl, flax and polishing grit",rough=.893)
     a = s.noise(m,s.vec(m,'MULTIPLY',p,(1.,.11,.71)),1486.,2.3,.52,.0)
     b = s.noise(m,s.vec(m,'MULTIPLY',p,(.13,1.,.93)),1746.,2.4,.591,.0)
     weave = s.mathnode(m,'MULTIPLY_ADD',a,.567,s.mathnode(m,'MULTIPLY',b,.451))
@@ -40,10 +40,24 @@ def linen():
     tint = s.ramp(m,s.mathnode(m,'MULTIPLY_ADD',weave,.465,s.mathnode(m,'MULTIPLY',age,.536)),
                   [(.259,(.184,.129,.078)),(.396,(.388,.288,.17)),(.55,(.626,.496,.313)),
                    (.639,(.759,.655,.452)),(.834,(.836,.763,.632))])
-    s.feed(m,bs,'Base Color',tint)
-    s.feed(m,bs,'Sheen Weight',.46)
-    s.feed(m,bs,'Sheen Roughness',.586)
-    s.bump(m,bs,weave,.000694,.473)
+    # 折り返した布の端を湿った色に落とし、白い砥粉に重なっても層を残す。
+    seam=s.channel(m,'Attribute',attribute_name='wet_hem',port=2)
+    stain=s.mathnode(m,'MULTIPLY_ADD',age,.47,.541)
+    shadow=s.vec(m,'MULTIPLY',(.473,.581,.693),s.mathnode(m,'MULTIPLY',seam,stain))
+    # 指の腹が布に埋まる箇所の傍に、麻の繊維に噛み込んだ白い砥粉が残る。
+    wet=s.vec(m,'MULTIPLY',tint,s.vec(m,'SUBTRACT',(1.,1.,1.),shadow))
+    powder=s.noise(m,s.vec(m,'MULTIPLY',p,(1.,2.53,.96)),102.,4.96,.587,.416)
+    grit=s.ramp(m,powder,[(.41,(.0,)*3),(.509,(.03,)*3),(.576,(.585,)*3),(.732,(.812,)*3)])
+    ivory=s.vec(m,'MULTIPLY',(.911,.859,.711),s.mathnode(m,'MULTIPLY_ADD',weave,.56,.57))
+    flecks=s.vec(m,'MULTIPLY',s.vec(m,'SUBTRACT',ivory,wet),grit)
+    # 麻布を折り返した端の細い織り筋は、光沢を抑えて乾いた砥と分ける。
+    dye=s.channel(m,'Attribute',attribute_name='selvage',port=2)
+    stripe=s.vec(m,'SUBTRACT',(1.,1.,1.),s.vec(m,'MULTIPLY',(.738,.572,.381),dye))
+    s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',s.vec(m,'ADD',wet,flecks),stripe))
+    s.feed(m,bs,'Specular IOR Level',.221)
+    s.feed(m,bs,'Sheen Weight',.192)
+    s.feed(m,bs,'Sheen Roughness',.833)
+    s.bump(m,bs,weave,.000193,.354)
     return m
 
 
@@ -63,8 +77,8 @@ def pad(root,mat):
         y+=.00372*corner
         # 手前左の耳だけを拡げ、圧のかかる折り返しは二指の間に残す。
         freed=np.clip((-v-.313)/.687,.0,1.)**2*np.clip((.506-u)/.859,.0,1.)
-        x-=.0181*freed
-        y-=.0093*freed
+        x-=.0184*freed
+        y-=.0115*freed
         ripple=.5+.5*np.cos(7.11*u+2.13*np.sin(3.1*u+1.7*v)+v*4.151+phase)
         z=.00031+.001027*k+.000181*k*edge+.00493*corner
         z+=edge*(.000757+.00186*ripple+.000586*np.cos(6.*v-7.*u+phase))
@@ -97,12 +111,29 @@ def pad(root,mat):
         x-=retreat*(.00477-.00083*v)
         y-=retreat*.00247*v
         z+=retreat*.00031
+        # 摘んだ奥の角はそのままにし、中指の手前で布端が返る。外側の層ほど大きく回す。
+        turn=np.clip((-y-.0178)/.00673,0.,1.64)
+        near=np.clip((.019-np.abs(x-.0019))/.0092,.0,1.)
+        near=near*near*(3.-2.*near)
+        bend=(.00818-.000917*k)*near
+        y+=near*(.00673*turn)-bend*np.sin(turn)
+        z+=bend*(1.-np.cos(turn))
+        ear=np.clip((-v-.589)/.411,.0,1.)**1.8*np.clip((.53-u)/.73,.0,1.)
+        y-=.0046*ear
+        x-=.00171*ear
+        z+=ear*(.00303+.00292*np.cos(18.*u+phase))
         rest=np.stack((x,y,z),axis=-1)
         ply=s.grid("Rag • loose hem",rest,mat,parent=root)
+        edge_dye=np.clip((np.abs(v)-.63)/.31,.0,1.)*(.743+.179*np.cos(7.*u+1.3*phase))
+        marker=ply.data.attributes.new('wet_hem','FLOAT','POINT')
+        marker.data.foreach_set('value',np.ascontiguousarray(edge_dye,dtype='f').ravel())
         hem=ply.modifiers.new("Soft hem",'SOLIDIFY')
         hem.thickness=.000829
         hem.offset=.0
         layers.append({"Rest":rest})
+        at=ply.data.attributes.new("selvage",'FLOAT','POINT')
+        bands=np.maximum(np.exp(-((np.abs(v)-.723)/.059)**2),np.exp(-((np.abs(v)-.852)/.039)**2))
+        at.data.foreach_set('value',np.ascontiguousarray(bands,dtype='f').ravel())
         ply.shape_key_add(name="Rest")
         def block(name,dx,dy,dz):
             a=ply.shape_key_add(name=name,from_mix=False)
@@ -116,11 +147,13 @@ def pad(root,mat):
         fingers=np.exp(-((x-.0039)**2+(y-.0081)**2)/.000117)+np.exp(-(x*x+(y+.00894)**2)/.000104)
         loose=(1.-np.minimum(1.,fingers))*fall
         furrows=(.5+.5*np.cos(303.*y+132.*x+1.46*np.sin(338.*x)))**2
-        depth=(.000317*k+.00084*furrows)*loose-.000087*k*fingers
-        block('Drape',.0014*corner,-.001*flap,-(x*x+y*y)/.389-.00013*k*edge+depth)
-        block('Tug',.00426*flap+.00083*corner,.00167*u*edge+.00087*wing,
-              .000621*edge*np.sin(3.4*u+2.8*v)+.00218*wing*np.sin(5.*u+1.6*v))
-        block('Loose',.00184*flap,-.00128*corner,-.00787*flap*(.84-.29*u)-.00358*edge)
+        depth=(.000374*k+(.00087+.000438*k)*furrows)*loose-.000105*k*fingers
+        # 摩擦で押された手前の余りが、指の間から波形に逃げる。
+        depth+=.00229*wing*loose*(.5+.5*np.cos(345.*x+72.*y+phase))
+        block('Drape',.0014*corner,-.001*flap,-np.minimum(x*x+y*y,.00231)/.389-.00013*k*edge+depth)
+        block('Tug',.00562*flap+.00142*corner,.00167*u*edge+.00087*wing,
+              .000932*edge*np.sin(3.4*u+2.8*v)+.00368*wing*np.sin(5.*u+1.6*v))
+        block('Loose',.00184*flap,-.00128*corner,-.01193*flap*(.84-.29*u)-.00358*edge)
 
     # 布の折り返しを表裏までつなぐ。四枚の端が別々に硬く見えないよう丸く巻く。
     for j in (0,1,2):
@@ -136,6 +169,8 @@ def pad(root,mat):
             arc[:,:,2]+=.00021*np.sin(angle[:,:,0])*np.sin(612.*a[:,0]+j)
             if name=='Rest':
                 seam=s.grid("Rag • loose turn",arc,mat,parent=root)
+                marker=seam.data.attributes.new('wet_hem','FLOAT','POINT')
+                marker.data.foreach_set('value',np.full(len(seam.data.vertices),.594,dtype='f'))
                 seam.shape_key_add(name=name)
             else:
                 key=seam.shape_key_add(name=name,from_mix=False)

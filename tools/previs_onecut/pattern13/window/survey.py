@@ -45,6 +45,30 @@ def visible_iris(sc,actor):
     return dict(globe=len(hits),iris=len(iris),pupil=len(dark),centre=centre)
 
 
+def reach(sc,hand,step=3):
+    """上映画角から調整棒と左手を探す。手前の右腕、頬、机も遮る。"""
+    cam=sc.camera
+    bounds=points(cam.matrix_world.inverted()@hand.matrix_world,vertices(hand))
+    f=1280.*cam.data.lens/cam.data.sensor_width
+    pixels=bounds[:,:2]*np.array([-f,f])/bounds[:,2:3]+np.array([640.,360.])
+    i,j=np.maximum(np.floor(pixels.min(axis=0)).astype(int)-16,0)
+    w,h=np.minimum(np.ceil(pixels.max(axis=0)).astype(int)+16,(1279,719))
+    graph=bpy.context.evaluated_depsgraph_get()
+    origin=cam.matrix_world.translation
+    basis=cam.matrix_world.to_3x3()
+    samples={'hand':0,'lever':0}
+    for y in range(j,h+1,step):
+        for x in range(i,w+1,step):
+            ray=basis@Vector(((x+.5-640.)/f,(359.5-y)/f,-1.))
+            hit,at,_,_,ob,_=sc.ray_cast(graph,origin,ray.normalized(),distance=4.)
+            if not hit:continue
+            if ob.original==hand:
+                samples['hand']+=1
+            elif ob.name.startswith(('Handle •','Foot •','Tilt •')):
+                samples['lever']+=1
+    return samples
+
+
 def sample(sc,actor,card,g):
     cam=sc.camera
     eye=cam.matrix_world.translation
@@ -91,7 +115,7 @@ def theatre(sc,args,path):
     players=[]
     def person(*args):
         action=Observation(*args)
-        players.append(action.actor)
+        players.append(action)
         return action
     picks=frames(args.frames,2008,2316)
     setup,card=lookout.stage(sc,not args.full_mesh,picks,person)
@@ -100,7 +124,9 @@ def theatre(sc,args,path):
         sc.frame_set(g)
         setup(g)
         bpy.context.view_layer.update()
-        r=sample(sc,players[0],card,g)
+        r=sample(sc,players[0].actor,card,g)
+        if 2038<=g<=2106:
+            r['reach']=reach(sc,players[0].left.hand)
         report[str(g)]=r
         print('POSE',g,r.get('sky',[]).count(None),r['moon_pixel'][:2],r['record'][:2],flush=True)
     save(path/'theatre.json',report)

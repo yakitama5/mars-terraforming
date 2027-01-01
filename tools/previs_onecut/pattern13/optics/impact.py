@@ -187,16 +187,16 @@ def erode(obj):
         pit-=.0174*slide*np.exp(-np.square((t-1.02)/.18))
         if n==4:
             # 手前の環壁を二段にする。途中で切れた側では流れ落ちた岩塊が段を埋める。
-            intact=wall*fade(-.293,.81,.481*shear+.81*sheet+.236*flutes+.257*split+.311-.34*fork)
+            intact=wall*fade(-.447,.684,.481*shear+.81*sheet+.236*flutes+.257*split+.311-.34*fork)
             lip=t+.021*split-.043*slide+.027*sheet+.011*broken+.009*shear
             terrace=fade(.66,.687,lip)*fade(.805,.738,lip)
             crest=fade(.828,.861,upper)*fade(.981,.89,upper)
-            pit+=intact*(.0264*terrace+.0238*crest-.0089*fade(.896,.48,d))
+            pit+=intact*(.0384*terrace+.0361*crest-.0089*fade(.896,.48,d))
             pit+=.00894*intact*(.23*shingle+.57*thrown)*fade(.674,.952,lip)
         crown=np.exp(-np.square((t-.995)/.074))
         apron=np.exp(-np.square((t-1.015)/.319))*fade(.89,1.,t)
         rim=.0287*crown+.0246*apron
-        rim*=1.219 if n==4 else 1.0
+        rim*=1.266 if n==4 else 1.57 if n==1 else 1.0
         rim*=1.+.247*np.cos(4.*bearing)+.138*broken+.0298*flutes+.0243*wings+.142*sheet
         peak=np.exp(-((u+.133)**2/.023+(v-.01)**2/.057))
         peak+=.68*np.exp(-((u-.054)**2/.036+(v+.089)**2/.016))
@@ -204,15 +204,16 @@ def erode(obj):
         peak-=.014*fade(-.24,.74,shear)*np.exp(-np.square((v+.07+.42*u)/.037)-np.square(u/.24))
         # 盆地ごとに反跳峰を変える。手前だけ鋭い複峰と、そこから伸びる岩稜。
         if n==0:
-            peak=central(u,v,broken,shingle,sheet,wings)
+            # 大きな東の稜線から峰を離し、山頂の間を斜光が抜けるようにする。
+            peak=1.252*central(u+.076,v-.017,broken,shingle,sheet,wings)
         else:
             peak*=.716 if n==1 else .253 if n==4 else .013
             if n==1:
                 # 東奥の古い孔は中央が埋もれ、峰が起こした弧と崩れた西の一角が残る。
                 crest=np.hypot(u+.057,v-.023)
                 halo=np.exp(-np.square((crest-.176+.017*broken)/.056))
-                peak+=.0516*halo*fade(.003,.041,radial)*fade(-.34,.78,np.sin(3.*bearing+.76*sheet)+.41*broken)
-                peak+=.087*np.exp(-np.square((u-.134+.31*v)/.116)-np.square((v-.048)/.151))
+                peak+=.0627*halo*fade(.003,.041,radial)*fade(-.34,.78,np.sin(3.*bearing+.76*sheet)+.41*broken)
+                peak+=.114*np.exp(-np.square((u-.134+.31*v)/.116)-np.square((v-.048)/.151))
                 peak+=.0071*sheet*fade(.36,.18,radial)
             elif n==4:
                 # 手前の衝突孔。片側の峰と、床を横切る半ば埋もれた露頭。

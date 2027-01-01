@@ -6,15 +6,15 @@ from mathutils import Quaternion, Vector
 
 import stage as s
 from clock9 import ease
-from bench.hand import PINCH, PALM
+from bench.lens_grip import PINCH, PALM
 
 # 末節から基節までの長さをつまみ姿勢と揃え、屈曲を同一平面に置く。単位は mm。
-PRESS=np.array(((32.77,3.93,21.79),(34.25566,17.20424,31.13170),
-                (50.35563,29.13592,30.50233),(75.,21.9,9.8)))
+PRESS=np.array(((32.77,3.93,21.79),(35.12,11.95,44.13),
+                (53.69,32.36,59.27),(76.67,45.50,32.57)))
 BASE=np.asarray(PINCH['middle'])[:,:3]
 BONES=np.diff(BASE,axis=0)
 # 最後に指の付け根で半度内旋させ、指腹を約0.1 mm沈める。
-PRESS=(PRESS-BASE[-1])@np.asarray(Quaternion((0.,0.,1.),.0093).to_matrix()).T+BASE[-1]
+PRESS=(PRESS-BASE[-1])@np.asarray(Quaternion((0.,0.,1.),.01187).to_matrix()).T+BASE[-1]
 
 
 def duty(g):
@@ -84,3 +84,16 @@ def fit(skin):
             for g in range(1875,1963):
                 key.value=max(.0,1.-abs(duty(g)*4.-i))
                 s.key(key,g,'value')
+
+
+def keratin(skin):
+    """左手の爪の生え際と白い縁。指先と一緒に傾く小さな照りを返す。"""
+    nail,=[p for p in skin.parent.children if p.name.startswith('index • nail')]
+    m=nail.data.materials[0]
+    bs=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+    colour=bs.inputs['Base Color'].links[0].from_socket
+    rough=bs.inputs['Roughness'].links[0].from_socket
+    s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',colour,(1.256,1.463,1.584)))
+    s.feed(m,bs,'Roughness',s.mathnode(m,'MULTIPLY',rough,.804))
+    s.feed(m,bs,'Coat Weight',.366)
+    s.feed(m,bs,'Coat Roughness',.278)

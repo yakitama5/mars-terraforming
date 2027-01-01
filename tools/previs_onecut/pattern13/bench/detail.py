@@ -187,7 +187,7 @@ def abrasive(room):
     base=room.dish
     for roll in room.root.children:
         if roll.name.startswith('Letter • roll') and roll.location.x>.0:
-            roll.location.x=.532
+            roll.location.x=.548
             roll.location.y=.221
             roll.rotation_euler.z=-.04
             roll.scale.x=.662

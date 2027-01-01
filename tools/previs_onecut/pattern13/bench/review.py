@@ -144,7 +144,7 @@ def assembly(folder,take):
             continue
         path=posixpath.normpath('pattern13/bench/'+key)
         check(record['recipe'].get(path)==digest,f'採寸と原画のコードが異なる {path}')
-    from continuity import verify
+    from continuity import verify, inspection_acceleration
     stages=range(1711,2011)
     plate={g:inspect(folder,g)[1]['camera'] for g in stages}
     contact={g:survey['rows'][str(g)] for g in stages}
@@ -169,6 +169,7 @@ def assembly(folder,take):
                 centre_mm=np.round([u,v],4).tolist(),turns=round(float(abs(theta[-1]-theta[0])/(2.*np.pi)),4),
                 travel_mm=round(float(stroke.sum()),3),speed_mm_s=spread(stroke*30.),
                 gaze_error_mm=spread(glance),pressure_mm=spread(pressure))
+    polish['inspection_peak']=inspection_acceleration(contact)
     polish['third_finger_mm']=spread([contact[g]['grip']['other'] for g in rubbing])
     polish['third_finger_contact']=spans([g for g in stages if contact[g]['grip']['other']<=.0])
     polish['hold_to_pad_mm']=extremes((g,contact[g]['pad_to_hold']['mm']) for g in rubbing

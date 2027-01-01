@@ -19,9 +19,11 @@ BASE = Vector((.067,.526,.0))
 def squint(g):
     def close(a,b,c):
         return smooth(a,b,g)-smooth(b,c,g)
-    shut=close(1786.,1789.,1794.)+.897*close(1855.,1858.,1863.)+close(1933.,1936.,1941.)
-    strain=.174*(ease(1800.,1814.,g)-ease(1836.,1851.,g))
-    return dict(R=shut+(.021+.045*(ease(1799.,1812.,g)-ease(1817.,1826.,g)))*(1.-shut),L=shut+strain*(1.-shut))
+    shut=close(1779.,1782.,1786.)+.897*close(1863.,1866.,1870.)+close(1933.,1936.,1941.)
+    # 光の筋を追う側は開けておく。手前を調べ、次に遠くへ合わせて眉を上げる。
+    strain=.652*(ease(1792.,1803.,g)-.51*ease(1825.,1833.,g)-.49*ease(1849.,1856.,g))
+    narrow=.143*(ease(1802.,1818.,g)-ease(1821.,1828.,g))+.183*close(1820.,1823.,1827.)
+    return dict(L=shut+(.021+narrow)*(1.-shut),R=shut+strain*(1.-shut))
 
 
 def sightline(eye,point,normal):
@@ -36,12 +38,85 @@ def sightline(eye,point,normal):
                 through=0.<t<1. and lateral<RADIUS)
 
 
+def lashes(actor):
+    """上瞼の縁に沿わせた睫毛。瞬きと目を見開くときの根元を瞼から取る。"""
+    import stage as s
+    from math import pi
+    from random import Random
+    from people.elder import fibres
+    rng=Random(7142)
+    pigments=[s.pigment("Lash • %d"%i,tone,rough=.542)[0]
+              for i,tone in enumerate(((.021,.013,.008),(.059,.035,.018),(.122,.086,.059)))]
+    for eye in actor.face.eyes:
+        flutter=[]
+        for j in range(74):
+            u=(j+.5+rng.uniform(-.38,.38))/74.
+            k=6+u*61
+            length=rng.uniform(.0032,.00658)*(.423+.577*sin(pi*u))
+            sweep=(u-.5)*.873+rng.gauss(.0,.16)
+            flutter.append((k,length,sweep,rng.uniform(.000042,.000087),rng.choices(range(3),(.528,.355,.117))[0]))
+        close,wide=eye.keys[1]
+        def paths(shape,drop):
+            result=[]
+            for u,length,sweep,width,shade in flutter:
+                i=int(u)
+                root=shape.data[i].co.lerp(shape.data[i+1].co,u-i)
+                line=[]
+                for j in range(6):
+                    t=j/5.
+                    v=Vector((sweep*t,-t*(.881-.173*drop),(.372*t-.23-.67*drop)*t))
+                    line.append(tuple(root+Vector((0.,.00021,.00011))+length*v))
+                result.append((width,shade,line))
+            return result
+        surface=fibres("Upper lashes • "+eye.side,paths(close.relative_key,.0),actor.face.root,pigments)
+        surface.visible_shadow=False
+        surface.shape_key_add(name="Rest")
+        keys=[]
+        for source,tilt in ((close,1.),(wide,-.056)):
+            block=surface.shape_key_add(name=source.name,from_mix=False)
+            for j,(_,_,points) in enumerate(paths(source,tilt)):
+                for k,p in enumerate(points):
+                    offset=18*j+3*k
+                    centre=sum((surface.data.vertices[offset+a].co for a in range(3)),Vector())/3.
+                    for i in range(offset,offset+3):
+                        block.data[i].co+=Vector(p)-centre
+            keys.append(block)
+        eye.keys.append(keys)
+
+
+def fade_temples(actor):
+    """8Kの地色から、分け目の下に当たる産毛だけを暗い銀髪へなじませる。"""
+    import numpy as np
+    import stage as s
+    from people.elder import smooth_vec
+    data=actor.body.data
+    points=np.empty((len(data.vertices),3),'f')
+    data.attributes['skin_local'].data.foreach_get('vector',points.ravel())
+    x,y,z=points.T
+    margin=smooth_vec(.035,.054,x)*smooth_vec(-.067,-.057,y)*smooth_vec(-.036,-.05,y)
+    amount=margin*smooth_vec(1.636,1.658,z)*smooth_vec(1.703,1.686,z)
+    flow=data.attributes.new('silver_down','FLOAT','POINT')
+    flow.data.foreach_set('value',amount)
+    m=data.materials[0]
+    bs=m.node_tree.nodes.get('Principled BSDF')
+    colour=bs.inputs['Base Color'].links[0].from_socket
+    weight=s.channel(m,'Attribute',attribute_name='silver_down',port=2)
+    p=s.channel(m,'Attribute',attribute_name='skin_local',port=1)
+    grain=s.noise(m,s.vec(m,'MULTIPLY',p,(1.,.436,.553)),1438.,2.,.43,.174)
+    dye=s.mathnode(m,'MULTIPLY_ADD',grain,.362,.651)
+    shade=s.vec(m,'MULTIPLY',(.693,.512,.217),s.mathnode(m,'MULTIPLY',weight,dye))
+    scale=s.vec(m,'SUBTRACT',(1.,1.,1.),shade)
+    s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',colour,scale))
+
+
 class Scholar:
     def __init__(self,room,draft,measure=False):
         self.actor=Actor("astronomer",height=1.73,parent=room.root,trim=("L","R"),detail=True)
         self.actor.root.location=BASE
         tailor(self.actor)
         self.elder=Elder(self.actor)
+        fade_temples(self.actor)
+        lashes(self.actor)
         if not draft and not measure:
             from random import Random
             from people.features import sculpture
@@ -84,14 +159,16 @@ class Scholar:
         score=lens+r.to_matrix()@location()
         target=target.lerp(score,ease(1807.,1815.,g)-ease(1826.,1835.,g))
         # 瑕を確かめた目は、手前の面からその向こうの炎の方へ先に移す。
-        target=target.lerp(LIGHT,ease(1814.,1824.,g)-ease(1846.,1855.,g))
+        target=target.lerp(LIGHT,ease(1822.,1831.,g)-ease(1846.,1855.,g))
         eye_target=target-BASE
         shift=(.014*a+.005*beat, -.013-.059*a-.009*h-.039*carry+.029*work-.007*forward,.014+.0026*beat)
         fold=ease(1789.,1811.,g)-ease(1850.,1871.,g)
         # 炎から引き寄せるとき、肘の下の長衣が研磨皿を越えるまで持ち上げる。
         over=.151*(ease(1785.,1797.,g)-ease(1799.,1810.,g))
         over+=.043*(ease(1850.,1864.,g)-ease(1868.,1880.,g))
-        elbow_l=(.364+.153*h-.237*fold,-.28+.106*h+.064*fold,.777+.186*h+.103*a-.178*fold+over)
+        unfold=ease(1947.,1966.,g)
+        over+=.329*unfold
+        elbow_l=(.364+.153*h+.028*fold-.107*unfold,-.28+.106*h+.064*fold,.777+.186*h+.103*a-.148*fold+over)
         elbow_r=(-.452-.063*h,-.194+.092*h,.922+.021*h+.096*carry)
         blink=squint(g)
         feet={}
@@ -99,8 +176,8 @@ class Scholar:
             ankle=actor.initial[name+"Foot"]
             sole=(ankle.x-.027*sign,ankle.y-.522,.00524)
             feet[side]=(sole,Quaternion(),(sign*.177,-.755,.43))
-        strain=.143+.321*(ease(1784.,1809.,g)-ease(1821.,1843.,g))+.203*dip
-        wonder=.604*(ease(1804.,1821.,g)-ease(1827.,1854.,g))+.158*(1.-dip)+.443*work
+        strain=.143+.517*(ease(1786.,1813.,g)-ease(1819.,1829.,g))+.203*dip
+        wonder=.836*(ease(1823.,1833.,g)-ease(1839.,1854.,g))+.158*(1.-dip)+.443*work
         state=actor.pose(g,shift=shift,pelvis=pelvis,chest=chest,head=head,seated=True,feet=feet,
                          right=(right-BASE,None,elbow_r),left=(left-BASE,None,elbow_l),
                          gaze=eye_target,blink=blink,breathe=beat,wonder=wonder)

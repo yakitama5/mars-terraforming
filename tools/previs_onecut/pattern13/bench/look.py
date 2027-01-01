@@ -9,7 +9,17 @@ from bench.lantern import hermite
 
 def framing(g):
     from bench.pursuit import camera
-    return camera(g,baseline)
+    eye,target,mm,stop,focus=camera(g,baseline)
+    # 頬と二つの手を蝋燭と同じ高さでいったん受けてから、皿の上へ回る。
+    rest=ease(1867.,1898.,g)-ease(1909.,1938.,g)
+    if rest:
+        from mathutils import Quaternion
+        turn=Quaternion((0.,0.,1.),-.264*rest)@Quaternion((1.,0.,0.),.228*rest)
+        pivot=eye+(target-eye).normalized()*focus
+        eye=pivot+turn@(eye-pivot)
+        target=pivot+turn@(target-pivot)
+        mm*=1.-.074*rest
+    return eye,target,mm,stop,focus
 
 
 def baseline(g):
@@ -48,6 +58,27 @@ def baseline(g):
         target=target.lerp(Vector((.008,.056,.897)),.794*work)
         mm*=1.+.228*work
         focus=blend(focus,(Vector((.016,.066,.842))-eye).length,work)
+    # 斜め上を通って、皿の模様を透かす玉と対向する指の腹を見せる。
+    # 焦点面の中央を軸に回るので、玉の持ち上げを画面から逃さない。
+    arc=ease(1917.,1945.,g)-ease(1960.,1978.,g)
+    if arc:
+        from mathutils import Quaternion
+        orbit=Quaternion((0.,0.,1.),-.225*arc) @ Quaternion((1.,0.,0.),-.418*arc)
+        pivot=eye+(target-eye).normalized()*focus
+        eye=pivot+orbit@(eye-pivot)
+        target=pivot+orbit@(target-pivot)
+        stop+=2.9*arc
+        track=ease(1916.,1929.,g)-ease(1979.,1988.,g)
+        if track:
+            from bench.action import holding
+            axis=(target-eye).normalized()
+            disc=holding(g)[0]
+            # 皿から起こす間は玉を追い、外周から管口へ視線を渡す。
+            weight=.473*(ease(1952.,1967.,g)-ease(1970.,1982.,g))
+            target=target.lerp(eye+(disc-eye).normalized()*(target-eye).length,weight)
+            axis=(target-eye).normalized()
+            focus=blend(focus,axis.dot(disc-eye)-.006,track)
+            stop+=6.46*track
     return eye,target,mm,stop,focus
 
 
@@ -106,8 +137,8 @@ def bench_arc(g,eye,target,focus):
     p=eye+(target-eye)*((-.24-eye.y)/(target.y-eye.y))
     influence=ease(1928.,1951.,g)
     eye.x=shift(lambda t:desk_shot(t)[0].x,
-                [(1957,-.138,-.0022),(1970,-.184,-.0024),(1981,-.189,.0031),
-                 (1986,-.159,.0092),(1991,-.074,.028),(1995,.124,.064)])
+                [(1957,-.138,-.0022),(1970,-.184,-.0024),(1981,-.174,.0047),
+                 (1986,-.142,.0091),(1991,-.068,.026),(1995,.101,.062)])
     x=shift(lambda t:aim(t).x,[(1951,.014,.0032),(1970,.053,.002),(1984,.099,.0041),
                                (1989,.122,.004),(1992,.136,.006),(1995,.183,.028)])
     z=shift(lambda t:aim(t).z,[(1956,.882,-.0041),(1971,.841,-.00089),
@@ -119,11 +150,17 @@ def bench_arc(g,eye,target,focus):
     from mathutils import Quaternion
     from bench.action import TUBE_AXIS
     from bench.saddle import EXTENSION
-    yaw=ease(1952.,1977.,g)-ease(1988.,2000.,g)
+    yaw=ease(1952.,1977.,g)-ease(1984.,2000.,g)
     pivot=TUBE_MOUTH+EXTENSION*TUBE_AXIS
-    turn=Quaternion((0.,0.,1.),-.456*yaw)
+    turn=Quaternion((0.,0.,1.),-.496*yaw)
     eye=pivot+turn@(eye-pivot)
     follow=pivot+turn@(follow-pivot)
+    # 左手の二本の指が並ぶまで円玉をやや上から見る。縁が立ってから筒先へ視点を送る。
+    tip=(ease(1937.,1955.,g)-ease(1959.,1976.,g))
+    cue=holding(g)[0]
+    tilt=Quaternion((1.,.21,.0),-.183*tip)
+    eye=cue+tilt@(eye-cue)
+    follow=cue+tilt@(follow-cue)
     depth=(TUBE_MOUTH-eye).length
     change=ease(1950.,1969.,g)-ease(1986.,1999.,g)
     axis=(follow-eye).normalized()

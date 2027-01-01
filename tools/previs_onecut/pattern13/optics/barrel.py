@@ -202,6 +202,17 @@ def support(root):
             light.parent=root
             light.light_linking.receiver_collection=allowed
             light.data.shape='ELLIPSE'
+        # 左に見える筒壁の斜面へ反対側の窓からの広い反射を回す。
+        # 絞りの端と対物直前には照度を足さず、暗い輪郭を残す。
+        if 1<=i<=7:
+            level=(.17,.34,.48,.45,.382,.271,.111)[i-1]
+            cool=s.light("Left • reflected arch",'AREA',(.776,.839,1.),d*d*level,
+                         (-bore*.57,bore*.13,a-d*.926),
+                         (bore*.81,-bore*.141,a),(bore*.62,bore*1.47))
+            cool.parent=root
+            cool.light_linking.receiver_collection=allowed
+            cool.data.shape='ELLIPSE'
+            cool.data.spread=radians(132.)
         # 暗い内側にも、斜めから幅のある回り込みを入れる。
         angle=2.14+.24*sin(.38*i)
         far=bore*.21

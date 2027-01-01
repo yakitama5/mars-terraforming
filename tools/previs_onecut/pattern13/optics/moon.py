@@ -16,6 +16,9 @@ def build(sc, draft, picks):
     erode(sc.objects["Terminator • eastern ridge"])
     cam = sc.camera
     sun,earth = (sc.objects[k] for k in ("Dawn","Earthshine"))
+    # 環壁の向かいの高地から戻る光。広い角度の斜光で段差を拾い、窪地の暗さは残す。
+    scatter=s.light("Regolith • terrace return","SUN",(.979,.97,.954),0.,
+                    (-3760.,-1751.,2074.),(0.,0.,0.),23.5)
     for thing in (cam,cam.data,sun,sun.data,earth.data):
         thing.animation_data_clear()
     cam.data.type = 'PERSP'
@@ -52,11 +55,15 @@ def build(sc, draft, picks):
         a,b = radians(pt['sun']),radians(14.+8.*smooth(2310.,2328.,g)*smooth(2354.,2338.,g))
         s.place(sun,(5000.*cos(a)*cos(b),5000.*cos(a)*sin(b),5000.*sin(a)),(0,0,0))
         sun.data.energy=pt["power"]
-        earth.data.energy=.526*smooth(2302.,2320.,g)*smooth(2358.,2340.,g)
+        earth.data.energy=.557*smooth(2300.,2317.,g)*smooth(2358.,2340.,g)
         fill=smooth(2306.,2319.,g)*smooth(2359.,2343.,g)
+        return_light=smooth(2317.,2327.,g)*smooth(2351.,2340.,g)
+        earth.data.energy-=.219*return_light
+        scatter.data.energy=.52*return_light
+        s.key(scatter.data,g,'energy')
         glow.default_value=.0046+.0192*smooth(2337.,2365.,g)+.00487*fill
         opal.default_value=.18+.82*smooth(2349.,2364.,g)
-        plain.default_value=smooth(2307.,2317.,g)*smooth(2364.,2352.,g)
+        plain.default_value=smooth(2304.,2315.,g)*smooth(2364.,2352.,g)
         s.key(plain,g,'default_value')
         s.key(opal,g,'default_value')
         s.key(sun,g,'rotation_quaternion')

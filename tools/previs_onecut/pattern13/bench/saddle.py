@@ -8,9 +8,9 @@ import stage as s
 import craft as c
 from bench.glass import RADIUS
 
-# 鏡筒の軸先の小さな仮組み用治具。金具の切れ目を手前に残して側面からガラス厚を見せる。
+# 鏡筒の軸先の仮組み用治具。二つの受けを前でつなぎ、親指の通り道だけを残す。
 EXTENSION=.032
-ARCS=((-121.,-61.),(-53.,-1.))
+ARCS=((-135.7,-74.22),(-74.22,-.44))
 # 後ろで口金に嵌る割り筒。左手の中指と薬指の通り道を上部に切り欠く。
 BACK=(-153.,124.)
 BARREL=((-.001,.0343),(-.001,.03943),(.002,.03991),(.004,.04068),
@@ -84,8 +84,19 @@ def install(room,mouth,axis):
     for z in (.0093,.0156):
         sector("Objective • inside bevel",((z,.03321),(z+.000295,.03261),
                (z+.00109,.03259),(z+.00163,.03315)),*BACK,ground)
+    low,high=ARCS[0][0],ARCS[-1][1]
+    sector("Objective • shoe",BODY,low,high,brass)
+    # 開口の左右に磨いた真鍮の丸み、正面には木口と一体の円弧と工具穴。
+    sector("Objective • bright line",((.03877,.0367),(.03904,.03669),(.03934,.03694),
+           (.03941,.03733),(.0392,.03764),(.03884,.03773)),low+.43,high-.43,copper)
+    dark,_,_=s.pigment("Slot • burnish",(.027,.014,.005),metal=.73,rough=.42)
     for a,b in ARCS:
-        sector("Objective • shoe",BODY,a,b,brass)
+        for angle in (a+6.,b-6.):
+            t=radians(angle)
+            v=Vector((cos(t),sin(t),0.))*.03828
+            pin=c.rod("Slot • burnish",v+Vector((0.,0.,.03894)),v+Vector((0.,0.,.03919)),
+                      .000726,dark,root,end=.000656,sides=24)
+            plates.objects.link(pin)
         sector("Objective • lining",LINER,a+.28,b-.28,liner)
         for angle in [a+3.,b-3.]:
             v=Vector((cos(radians(angle)),sin(radians(angle)),.0))
@@ -101,7 +112,7 @@ def gaps(vertices,mouth,axis):
     radius=np.hypot(x,y)
     distances=[]
     sectors=[(arc,[(0.,.0264,.03951),(.0264,.02817,.03694),
-                   (.02817,.03585,RADIUS),(.03585,.03647,.03694),(.03647,.03706,.03494),(.03706,.0391,.03446)]) for arc in ARCS]
+                   (.02817,.03585,RADIUS),(.03585,.03647,.03694),(.03647,.03706,.03494),(.03706,.03941,.03446)]) for arc in [(ARCS[0][0],ARCS[-1][1])]]
     sectors.extend([(BACK,[(-.001,.02163,.03304)]),(LAND,[(.019,.02708,.03455)])])
     for (start,end),profile in sectors:
         a,b=radians(start),radians(end)

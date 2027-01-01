@@ -9,6 +9,42 @@ from bench.candle import CANDLE, HEIGHT, LIGHT
 from bench.catchlight import transom
 
 
+def under_glass(dish):
+    """ガラス越しの砥粉。二面を抜ける屈折像に、粒で散った集光を近似して足す。"""
+    grit=next(o for o in dish.children if o.name.startswith('Stirred pumice'))
+    m=grit.data.materials[0]
+    bs=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+    # 細粉が水を含むと暗く滑らかになり、皿の縁には乾いた粉を残す。
+    v=s.channel(m,'TexCoord',port='Object')
+    cloud=s.noise(m,v,138.7,2.87,.493,.351)
+    damp=s.noise(m,v,36.24,4.11,.53,.141)
+    powder=s.noise(m,v,1461.,1.96,.653,.267)
+    spread=s.mathnode(m,'MULTIPLY_ADD',damp,.579,s.mathnode(m,'MULTIPLY',cloud,.421))
+    tone=s.mathnode(m,'MULTIPLY_ADD',spread,.762,s.mathnode(m,'MULTIPLY',powder,.238))
+    seed=s.ramp(m,tone,[(.24,(.174,.133,.086)),(.381,(.35,.299,.214)),
+                        (.543,(.642,.578,.464)),(.724,(.843,.796,.686))])
+    s.feed(m,bs,'Roughness',s.mathnode(m,'MULTIPLY_ADD',damp,.703,.104))
+    s.feed(m,bs,'Coat Weight',s.mathnode(m,'MULTIPLY_ADD',damp,-.612,.627))
+    s.bump(m,bs,powder,.000057,.236)
+    # 濡れた粉を円弧に掻いた跡がガラスの縁をまたぐ。筋も粒も皿の座標に残す。
+    shift=s.vec(m,'ADD',v,(-.013,.011,0.))
+    flat=s.vec(m,'MULTIPLY',shift,(1.,1.,0.))
+    radius=s.channel(m,'VectorMath',flat,port=1,operation='LENGTH')
+    groove=s.mathnode(m,'MULTIPLY_ADD',radius,376.,s.mathnode(m,'MULTIPLY',cloud,3.32))
+    valley=s.mathnode(m,'SINE',groove)
+    dust=s.mathnode(m,'MULTIPLY_ADD',valley,.039,.955)
+    colour=s.vec(m,'MULTIPLY',seed,dust)
+    s.feed(m,bs,'Base Color',colour)
+    path=s.node(m,'LightPath')
+    crossed=s.mathnode(m,'GREATER_THAN',path.outputs['Transmission Depth'],1.5)
+    soft=s.ramp(m,cloud,[(k,(v,)*3) for k,v in ((.17,.127),(.455,.657),(.597,1.),(.741,.545))])
+    focus=s.mathnode(m,'MULTIPLY_ADD',valley,.038,.169)
+    beam=s.mathnode(m,'MULTIPLY',crossed,s.mathnode(m,'MULTIPLY',soft,focus))
+    s.feed(m,bs,'Emission Color',s.vec(m,'MULTIPLY',colour,(1.,.958,.913)))
+    s.feed(m,bs,'Emission Strength',beam)
+    m.cycles.emission_sampling='NONE'
+
+
 class Updraft:
     """炎の上で立ちのぼる微粒子。芯の揺れを引き継いで渦を上へ流す。"""
     def __init__(self,candle):
@@ -150,14 +186,14 @@ class Spark:
         # 反対側の明かり取り。ガラス越しに室内が残るよう反射光線にだけ見せる。
         panel=transom()
         panel.name="Glazing • western return"
-        panel.location=(-1.517,-1.614,1.248)
-        panel.rotation_euler.z=-.48
-        panel.scale=(1.07,1.,1.36)
+        panel.location=(-.57,-1.41,1.256)
+        panel.rotation_euler.z=-.326
+        panel.scale=(.912,1.,.793)
         for part in panel.children:
             if part.name.startswith("High arched"):
                 m2=part.data.materials[0]
                 bulb=next(n for n in m2.node_tree.nodes if n.type=='EMISSION')
-                bulb.inputs['Strength'].default_value=.179
+                bulb.inputs['Strength'].default_value=1.86
             elif part.name.startswith("Window • honeyed wood") or (
                     part.name.startswith("Window • bar") and abs(part.location.x)>.12):
                 part.hide_render=True
@@ -166,14 +202,40 @@ class Spark:
         light.name="Glazing • lateral light"
         light.location=(-1.219,-.34,1.155)
         light.rotation_euler.z=-1.457
-        light.scale=(.639,1.,1.266)
+        light.scale=(.563,1.,1.18)
         for part in light.children:
             if part.name.startswith("High arched"):
                 mat=part.data.materials[0]
                 bulb=next(n for n in mat.node_tree.nodes if n.type=='EMISSION')
-                bulb.inputs['Strength'].default_value=.528
+                bulb.inputs['Strength'].default_value=.203
             elif part.name.startswith("Window • honeyed wood"):
                 part.hide_render=True
+        # 側窓の開いた鎧戸と横桟。頬を横切るときに白い返りの間から
+        # 頬と髪の境が見える。目の前を過ぎた後も硝子の実法線で像を運ぶ。
+        from bench.catchlight import _luminous, _reflection
+        cool=_luminous("Slatted window • moon",(.764,.87,1.),2.617)
+        dim=_luminous("Slatted window • haze",(.743,.857,1.),1.332)
+        for y,w,mat in ((-.399,.063,dim),(-.307,.049,cool),(-.16,.098,cool),(.036,.061,dim)):
+            for z,h in ((1.202,.283),(.927,.207)):
+                _reflection(c.box("Shutter • casement",(-1.104,y,z),(.004,w,h),mat,bevel=0.))
+        # 照明の届く机の紙縁と、木皿を挟む手前の真鍮。
+        brass=_luminous("Burnish • rim",(1.,.691,.311),.88)
+        for x,y,w,h,t in ((-.079,.069,.019,.145,.247),(-.157,.014,.012,.197,-.516),
+                          (.129,.123,.134,.009,.19)):
+            _reflection(c.box("Desk • bright return",(x,y,.806), (w,h,.001),brass,bevel=.00023,roll=t))
+        # 作業台の奥の欄間。持ち上げたガラスの表面を細い桟の影が横切る。
+        panel=transom()
+        panel.name="High light • east"
+        panel.location=(.468,1.132,1.943)
+        panel.rotation_euler.z=-.313
+        panel.scale=(.462,1.,.783)
+        for part in panel.children:
+            if part.name.startswith("Window • honeyed wood"):
+                part.hide_render=True
+            elif part.name.startswith("High arched"):
+                mat=part.data.materials[0]
+                lamp=next(n for n in mat.node_tree.nodes if n.type=='EMISSION')
+                lamp.inputs['Strength'].default_value=2.49
         self.pose(1711)
 
     def pose(self,g):
@@ -183,9 +245,9 @@ class Spark:
         r=flame.base.rotation_euler
         self.tilt.inputs[0].default_value=r.y
         self.tilt.inputs[1].default_value=-r.x
-        visible=ease(1788.,1798.,g)-ease(1857.,1872.,g)
+        visible=ease(1785.,1793.,g)-ease(1857.,1872.,g)
         reflection=ease(1951.,1962.,g)-ease(1981.,1992.,g)
-        self.heat.default_value=(.271*visible+.227*reflection)*flame.light.data.energy/.239
+        self.heat.default_value=(.319*visible+.227*reflection+.302*(ease(1786.,1791.,g)-ease(1795.,1802.,g)))*flame.light.data.energy/.239
         descending=ease(1852.,1864.,g)-ease(1873.,1890.,g)
         offering=ease(1948.,1972.,g)-ease(1992.,2001.,g)
         on_dish=ease(1879.,1895.,g)-ease(1952.,1967.,g)
@@ -195,8 +257,8 @@ class Spark:
         self.shadow_edge.default_value=min(1.,on_dish+.803*contact)
         # 炎の傍で磨いた小口に一条の照りを返す。真鍮の受けに載った後は紙の反射に負けないよう残す。
         alongside=ease(1717.,1729.,g)-ease(1771.,1793.,g)
-        self.edge.default_value=.103+.391*alongside+.215*visible+.278*descending+.348*offering+.407*on_dish
-        self.damp.default_value=.048*(ease(1885.,1901.,g)-ease(1952.,1966.,g))
+        self.edge.default_value=.103+.391*alongside+.629*(ease(1778.,1787.,g)-ease(1791.,1799.,g))+.297*visible+.021*descending+.251*(ease(1833.,1846.,g)-ease(1856.,1865.,g))+.418*offering+.141*on_dish+.069*(ease(1946.,1958.,g)-ease(1963.,1973.,g))
+        self.damp.default_value=.103*(ease(1885.,1901.,g)-ease(1952.,1966.,g))
 
 
 
@@ -211,7 +273,7 @@ def bevel(lens):
         return s.mathnode(m,'POWER',s.mathnode(m,'MAXIMUM',.0,k),3.82)
     warm=angular((-.64,-.558,.529))
     cool=angular((.547,-.581,.602))
-    strength=s.mathnode(m,'MULTIPLY_ADD',cool,.547,s.mathnode(m,'MULTIPLY_ADD',warm,.947,.071))
+    strength=s.mathnode(m,'MULTIPLY_ADD',cool,.547,s.mathnode(m,'MULTIPLY_ADD',warm,.947,.169))
     # 面取りに映る細い欄間。法線が正対する小区間だけ、隣り合う二条の光を引く。
     bar=angular((.697,-.316,.644))
     fan=s.ramp(m,bar,[(u,(v,)*3)for u,v in ((.27,.0),(.37,.0),(.438,.77),(.485,.10),(.579,2.87),(.82,1.003),(.987,.113))])
@@ -219,6 +281,9 @@ def bevel(lens):
     strength=s.mathnode(m,'MULTIPLY',strength,s.node(m,'LightPath').outputs['Is Camera Ray'])
     strength=s.mathnode(m,'MULTIPLY',strength,bright)
     tint=s.ramp(m,cool,[(.073,(1.,.764,.497)),(.529,(.567,.818,.984))])
+    # 緑味のある硝子の厚い断面では、面全体を光らせず頂点に反射を残す。
+    mat_glass=next(n for n in m.node_tree.nodes if n.type=='BSDF_GLASS')
+    s.feed(m,mat_glass,"Color",(.741,.938,.859,1.))
     glow=s.channel(m,'Emission',tint,strength)
     out=next(n for n in m.node_tree.nodes if n.type=='OUTPUT_MATERIAL')
     base=out.inputs['Surface'].links[0].from_socket

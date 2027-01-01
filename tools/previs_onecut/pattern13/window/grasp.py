@@ -5,11 +5,11 @@ import numpy as np
 import stage as s
 from bench.hand import build_hand
 from bench.contacts import vertices
-from window.mount import HANDLE, Y
+from window.mount import HANDLE, Y, trim
 from clock9 import ease
 
 # 親指が近位の下面、示指と中指の腹が接眼筒上面をなぞる。革の巻き終わりを少し越える。
-CENTER=.132
+CENTER=.1248
 RIGHT={
     "index":((-20.4,-38.6,22.26,7.68),(-8.9,-41.7,32.79,8.29),(14.41,-38.58,37.13,9.63),(39.8,-28.1,7.52,10.1)),
     "middle":((-26.8,-17.8,15.86,8.28),(-16.73,-17.71,29.44,8.62),(10.41,-13.43,37.47,9.57),(39.8,-9.,7.72,10.4)),
@@ -67,6 +67,7 @@ def clearance(side,xyz):
         w=.0239+.0128*(h-.069)
         leather=np.maximum(w*.0+.0189,np.where(h<.067,.0189,w))
         profile=np.maximum.reduce([leather,
+            np.where((.03<h)&(h<=.067),.02248,.0),
             np.where((.067<h)&(h<.09),.0261,.0),
             np.where((.085<h)&(h<.145),w+.00118,.0)])
     else:
@@ -81,7 +82,7 @@ def press(side,mesh):
     mesh.vertices.foreach_get("co",xyz.ravel())
     r,b=clearance(side,xyz)
     # 後続の平滑化で指腹が沈む分を先に残す。
-    h=r-b-(.000369 if side=='R' else .0)
+    h=r-b-(.000232 if side=='R' else .0)
     amount=.00048*np.logaddexp(h/.00048,-.34)-h
     for axis in ((0,2) if side=="R" else (0,1)):
         xyz[:,axis]*=1.+amount/np.maximum(r,.001)
@@ -183,15 +184,15 @@ def touch_mesh(mesh):
     mesh.shape_key_add(name="Pressure")
     result=[]
     for tag,w,q,r in [
-        ("Explore",smooth_vec(-.023,-.033,y),.00426,-.108),
-        ("Uncurl",smooth_vec(-.005,.029,y),.00717,-.233)]:
+        ("Explore",smooth_vec(-.023,-.033,y),.00622,-.201),
+        ("Uncurl",smooth_vec(-.005,.029,y),.0093,-.292)]:
         strength=w*smooth_vec(.014,.032,z)*smooth_vec(.045,.009,x)
         # 指腹に触れているところは周方向へ滑らせてから離す。
         a=r*strength
         vertices=xyz.copy()
         vertices[:,0]=x*np.cos(a)-z*np.sin(a)
         vertices[:,2]=x*np.sin(a)+z*np.cos(a)+strength*q
-        vertices[:,1]+=strength*(.0027 if r<-.15 else -.00121)
+        vertices[:,1]+=strength*(.00474 if r<-.25 else -.00264)
         key=mesh.shape_key_add(name=tag)
         key.data.foreach_set("co",vertices.ravel())
         result.append(key)
@@ -248,12 +249,13 @@ class Grip:
             self.root.location=optic@Vector((0.,0.,CENTER))
             f=ease(2106.,2145.,g)-.548*ease(2146.,2167.,g)
             # 鏡筒を軸にして掌を上へ巻く。焦点の微調整が終わってから人差し指を戻す。
-            roll=-7.4+10.3*ease(2102.,2154.,g)+12.1*f-20.9*ease(2200.,2227.,g)
-            roll+=8.6*(ease(2135.,2156.,g)-ease(2168.,2194.,g))+4.16*(ease(2184.,2199.,g)-ease(2200.,2211.,g))
+            roll=-7.4-13.2*(ease(2072.,2094.,g)-ease(2094.,2127.,g))+10.3*ease(2102.,2154.,g)+12.1*f-24.3*trim(g)-7.9724*ease(2210.,2227.,g)
+            roll+=8.6*(ease(2135.,2156.,g)-ease(2158.,2178.,g))
+            roll+=19.6*(ease(2139.,2178.,g)-ease(2208.,2224.,g))
             self.root.rotation_quaternion=pivot.to_quaternion()@Quaternion(Y,radians(roll))
             probe=.13+.73*ease(2079.,2099.,g)-.86*ease(2099.,2122.,g)
-            probe+=.212*ease(2136.,2148.,g)-.289*ease(2149.,2159.,g)+.373*ease(2166.,2191.,g)-.303*ease(2193.,2208.,g)
-            loose=.43+.41*ease(2033.,2082.,g)-.812*ease(2101.,2127.,g)+.087*ease(2151.,2184.,g)
+            probe+=.212*ease(2136.,2148.,g)-.289*ease(2149.,2159.,g)+.792*ease(2169.,2180.,g)-.658*ease(2180.,2195.,g)+.399*ease(2196.,2204.,g)-.44*ease(2204.,2212.,g)
+            loose=.43+.41*ease(2033.,2082.,g)-.812*ease(2101.,2127.,g)+.329*ease(2151.,2178.,g)-.152*ease(2178.,2197.,g)+.265*ease(2197.,2210.,g)
             release=ease(2212.,2225.,g)
             drop=ease(2222.,2243.,g)
             slide=ease(2217.25,2236.07,g)

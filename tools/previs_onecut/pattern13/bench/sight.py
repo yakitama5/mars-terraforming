@@ -109,6 +109,22 @@ def link(lens,eye,light,params):
                 point=best[0]<.00002,flame=best[0]<.006)
 
 
+def camera_to_eye(lens,camera,pupil,params):
+    """撮影機から左眼の目印と周囲4 mmへ。指の遮蔽や瞼の状態とは分けて記録する。"""
+    c=np.asarray(camera)
+    center=np.asarray(pupil)
+    eye=c[:3,3]
+    def solve(p):
+        result=link(lens,eye,p,params)
+        return result['radius_mm'] if result and result['point'] else None
+    around=[]
+    for k in range(8):
+        t=k*math.tau/8
+        offset=c[:3,0]*math.cos(t)+c[:3,1]*math.sin(t)
+        around.append(solve(center+.004*offset))
+    return dict(centre_radius_mm=solve(center),ring_hits=sum(v is not None for v in around))
+
+
 def examine(source):
     rows={}
     for g,d in source.items():
@@ -119,6 +135,9 @@ def examine(source):
             ray=link(np.asarray(d['lens']),np.asarray(d['pupils'][side]),np.asarray(d['source']),
                      d.get('surface',DEFAULTS))
             frame[side]=dict(ray=ray,open=d['blink'][side]<.61)
+        if d.get('camera_matrix') is not None:
+            frame['photography']=camera_to_eye(np.asarray(d['lens']),d['camera_matrix'],d['pupils']['L'],
+                                                d.get('surface',DEFAULTS))
         rows[g]=frame
     out=dict(count=len(rows),tested=spans(rows))
     for subject in ('R','L','RL'):
@@ -128,6 +147,11 @@ def examine(source):
             exposed=[g for g in valid if all(rows[g][s]['open'] for s in subject)]
             tests[target]=dict(hits=spans(valid),open=spans(exposed),count=len(exposed))
         out[subject]=tests
+    reach={g:d['photography'] for g,d in rows.items() if 'photography' in d}
+    if reach:
+        valid=[g for g,a in reach.items() if a['centre_radius_mm'] is not None]
+        out['camera_to_left']=dict(centre=spans(valid),centre_open=spans([g for g in valid if rows[g]['L']['open']]),
+                                   ring=spans([g for g in valid if reach[g]['ring_hits']==8]))
     out['rows']=rows
     return out
 
@@ -142,7 +166,8 @@ def read(folder):
             c=load(p)['camera']
             face=c['performer']
             pupils={k:face['points']['eye.'+k] for k in 'RL'}
-            source[g]=dict(lens=c['lens'],source=c.get('source',[-.24,-.07,1.10916]),
+            source[g]=dict(lens=c['lens'],camera_matrix=c['exposure']['matrix'],
+                           source=c.get('source',[-.24,-.07,1.10916]),
                            surface=c.get('surface',DEFAULTS),pupils=pupils,blink=face['blink'])
     return source
 

@@ -19,6 +19,7 @@ from bench.candle import CANDLE,DESK_Z,LIGHT
 from bench.contacts import vertices,approach,grip,clearance,cover
 from bench.instruments import DISH
 from bench.hand import build_hand
+from bench.lens_grip import PINCH, PALM, NAILS
 from bench.glass import build_lens,RADIUS,BEVEL,CURVE,RIM,IOR
 from bench.polish import build_rubbing,animate_pads
 from bench.player import Scholar
@@ -58,7 +59,7 @@ def retainer(v):
 
 def roll(v):
     # 卓上右奥の巻紙を外接する円筒。折り返す上腕の裏が食い込まないかを検査。
-    x,y,z=(v-np.array((.532,.221,DESK_Z+.027),dtype='f')).T
+    x,y,z=(v-np.array((.548,.221,DESK_Z+.027),dtype='f')).T
     tangent=.9992001*x-.0399893*y
     normal=.0399893*x+.9992001*y
     return nearest(np.maximum(np.hypot(normal,z)-.0279,np.abs(tangent)-.0981),v)
@@ -77,14 +78,15 @@ def robe(v):
 
 class Separation:
     """両手の指先間。指頭よりも細かい間隔で評価後の皮膚の近傍を測る。"""
-    def __init__(self,skin):
+    def __init__(self,skin,surface):
+        # 指を開いた時の小指や中指を固定範囲で除かない。各時刻の評価後頂点で囲う。
+        self.lo=surface.min(axis=0)-.022
+        self.hi=surface.max(axis=0)+.022
         self.left=BVHTree.FromObject(skin,bpy.context.evaluated_depsgraph_get())
 
     def __call__(self,cloud,stride=4):
         # 右の押さえ指が左掌の中の点なら法線との内積が負。
-        mask=np.logical_and.reduce([cloud[:,0]>-.014,cloud[:,0]<.143,
-                                    cloud[:,1]>-.019,cloud[:,1]<.093,
-                                    cloud[:,2]>-.091,cloud[:,2]<.071])
+        mask=np.all((cloud>=self.lo)&(cloud<=self.hi),axis=1)
         best=.022
         nearest_point=None
         for p in cloud[mask][::stride]:
@@ -180,7 +182,7 @@ def flame_screen(g,tree,glove):
 
 
 def pupil_margin(g,skin,glove,spacing,cuffs,body,eye):
-    """右眼の位置から撮影機へ一本の光線を飛ばして指の遮蔽を判定。
+    """左眼の位置から撮影機へ一本の光線を飛ばして指の遮蔽を判定。
     投影余裕は640幅での最寄りの頂点まで。体幹は眉・鼻を除くため手前65mmで打切り。
     """
     from bench.look import framing
@@ -230,7 +232,7 @@ def run(args):
     rig=Scholar(Survey,draft,measure=True)
     hold=s.obj("Optical centre",parent=Survey.root)
     glass=build_lens(hold,draft)
-    skin=build_hand(hold,draft)
+    skin=build_hand(hold, draft, PINCH, PALM, NAILS)
     pinch(skin)
     from bench.support import fit
     fit(skin)
@@ -258,7 +260,7 @@ def run(args):
         bpy.context.view_layer.update()
         state=rig.actor.stats
         left,right=vertices(skin),vertices(wiping)
-        spacing=Separation(skin) if g>=1780 else None
+        spacing=Separation(skin,left) if g>=1780 else None
         body=points(vertices(rig.actor.body),rig.actor.body.matrix_world)
         cuffs=np.vstack([points(vertices(o),o.matrix_world)
                          for root in rig.cuffs.cuffs.values() for o in root.children
@@ -287,8 +289,8 @@ def run(args):
                        robe=guard(body),cuff=guard(cuffs))
         if 1780<=g<=1877 and portrait:
             facial=cheek(body[portrait],disc,glove,spacing)
-            if 1794<=g<=1865:
-                facial['line']=pupil_margin(g,left,glove,spacing,cuffs,body,profile['points']['eye.R'])
+            if 1780<=g<=1865:
+                facial['line']=pupil_margin(g,left,glove,spacing,cuffs,body,profile['points']['eye.L'])
         skin_in_lens=points(left,flex)
         forearm=Vector(profile['points']['elbow.L'])-Vector(profile['points']['wrist.L'])
         palm=glove.to_3x3()@Vector((.058,.029,-.043))
@@ -308,7 +310,7 @@ def run(args):
                      hands=spacing(points(right,glove.inverted()@linen)) if g>=1880 else None)
         if (g-1710)%30==0:
             print(g,rows[g]['robe'],rows[g]['hands'],flush=True)
-    code={base:sha(HERE/base) for base in ['hand.py','support.py','contacts.py','action.py','saddle.py','polish.py','player.py','audit.py',
+    code={base:sha(HERE/base) for base in ['hand.py','lens_grip.py','support.py','contacts.py','action.py','saddle.py','polish.py','player.py','audit.py',
                           'cuff.py','fitting.py','glass.py','linen.py','instruments.py','candle.py','detail.py',
                           'tracking.py','lantern.py','look.py','scratches.py','pursuit.py','reflection.py','../people/actor.py','../people/elder.py']}
     save(path,dict(draft=draft,code=code,rows=rows))

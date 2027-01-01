@@ -65,13 +65,14 @@ def broken_edge(room):
             dent=rng.randrange(1,count)
             for k in range(count):
                 part=start/length+(1.-start*2./length)*k/(count-1)
-                chip=rng.uniform(.0,.00287)
-                if k==dent:chip+=rng.uniform(.003,.011)
+                chip=rng.uniform(.00056,.00482)
+                if k==dent:chip+=rng.uniform(.0046,.0192)
+                if abs(k-dent)==1:chip+=.00474
                 w=a+part*edge+offset*chip
                 shape.append((mx+(w.x-mx)*.987,mz+(w.z-mz)*.987))
         if shape:
             lo=min(p.y for p in face)+block.location.y
-            stone=through("Spalled limestone",wall,shape,lo-rng.uniform(.0031,.012),
+            stone=through("Spalled limestone",wall,shape,lo-rng.uniform(.0039,.0149),
                           lo+.009,mt,.0018)
             # 一枚ごとに加工面をわずかに傾け、側光の明暗をずらす。
             k1,k2=rng.uniform(-.023,.023),rng.uniform(-.018,.018)
@@ -79,6 +80,78 @@ def broken_edge(room):
                 x,y,z=v.co
                 v.co.y+=min(.004,(x-mx)*k1+(z-mz)*k2+rng.uniform(-.002,.002))
             stone.data.update()
+
+
+
+def hairline(actor,tree,mats,draft):
+    """Tripoの地肌と白髪の境界をまたぐ短毛を、皮膚の上で頭の曲面に沿わせる。"""
+    from random import Random
+    data=actor.body.data
+    grey=silver_coverage(actor)
+    # 原型の色から得た面ごとの被覆率を頂点で平均する。UVの左右で継ぎ目はずらさない。
+    indices=np.empty(len(data.loops),'i')
+    data.loops.foreach_get("vertex_index",indices)
+    first=np.empty(len(data.polygons),'i')
+    data.polygons.foreach_get("loop_start",first)
+    count=np.diff(np.r_[first,len(indices)])
+    values=np.bincount(indices,np.repeat(grey,count))/np.maximum(1,np.bincount(indices))
+    value=values[indices]
+    edge=(np.minimum.reduceat(value,first)<.58)&(np.maximum.reduceat(value,first)>.38)
+    coords=np.empty((len(data.vertices),3),'f')
+    data.vertices.foreach_get('co',coords.ravel())
+    centers=np.add.reduceat(coords[indices],first,axis=0)/count[:,None]
+    x,y,z=centers.T
+    a=np.abs(x)
+    rng=Random(89657)
+    strands=[]
+    for zone,site in [
+            ("temple",(a>.067)&(z>1.536)&(z<=1.675)&(y<-.046)),
+            ("hair",(z>1.675)&(y<-.046)),
+            ("cheek",(a>.034)&(a<.079)&(y<-.058)&(z>1.49)&(z<=1.536)),
+            ("whisker",(a>.009)&(a<=.035)&(y<-.113)&(z>=1.512)&(z<1.526))]:
+        for i in np.flatnonzero(edge&site):
+            here=centers[i]
+            x,y,z=here
+            side=1. if x>.0 else -1.
+            amount=1 if draft else (12 if zone in ("temple","hair") else 9)
+            for _ in range(amount):
+                if zone=="hair":
+                    flow=(.173*side,.94,.726)
+                elif zone=="temple":
+                    up=max(-.97,min(.85,(z-1.618)/.026))
+                    flow=(.16*side,1.-.63*abs(up),up)
+                elif zone=="cheek":
+                    flow=(.122*side,-.269,-1.)
+                else:
+                    flow=(side,.233,-.536)
+                axis=(Vector(flow)+Vector([rng.gauss(0.,.271) for j in range(3)])).normalized()
+                seed=Vector(here)+Vector([rng.gauss(0.,.00161) for j in range(3)])
+                # 産毛の根元を地肌へばらし、髪の流れに合流させる。
+                seed-=axis*(rng.uniform(.00014,.00371) if zone!="whisker" else .00075)
+                start,root,j,_=tree.find_nearest(seed)
+                if start is None or abs(start.z-z)>.0054 or root.dot(axis)>.76:
+                    continue
+                tangent=axis-root*root.dot(axis)
+                tangent.normalize()
+                sideways=tangent.cross(root)
+                size=rng.uniform(.0033,.0134) if zone=="hair" else rng.uniform(.00241,.0086)
+                rise=rng.uniform(.00029,.00137)
+                phase=rng.uniform(.0,2*pi)
+                colour=rng.choices(range(5),weights=(.18,.28,.28,.19,.07))[0]
+                path=[]
+                for k in range(8):
+                    t=k/7.
+                    w=.000412*t*sin(5.1*t+phase)
+                    h,n,_,_=tree.find_nearest(start+size*t*tangent+w*sideways)
+                    if h is None or root.dot(n)<.319:
+                        break
+                    point=h+n*(rise*(.92+.24*sin(4.*t+phase))*t**.81-.000183*(1.-t)**3)
+                    if path and (point-path[-1]).length>.003:
+                        break
+                    path.append(point)
+                if len(path)==8 and (path[-1]-path[0]).length>.00181:
+                    strands.append((rng.uniform(.000052,.000109),colour,[tuple(p) for p in path]))
+    return fibres("Temples • fine roots",strands,actor.face.root,mats)
 
 
 def silvering(actor,tree,mats,draft):

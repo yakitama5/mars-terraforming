@@ -155,10 +155,19 @@ def adjustment(cards):
     check(-18.<angle(lock)<-8. and abs(travel(lock))<1.e-4,'窓 送りねじの停止位置')
     check(3.<travel(crest)-travel(take)<4.,'窓 合焦の送り幅')
     pitch=(travel(crest)-travel(take))/(angle(crest)-angle(take))
+    # 独立に測った掌の軸を環と比較し、送り音だけ鳴って手が滑る場合も落とす。
+    def phase(g):
+        return measure(g)['grip_angle']-angle(g)
+    slip=max(abs(math.remainder(phase(g)-phase(take),360.)) for g in range(take,lock+1))
+    check(slip<.01,'窓 右手と合焦環の滑り')
     for g in range(take,2261):
         check(abs(pitch*(angle(g)-angle(lock))-travel(g))<.00015,f'窓 G{g} 環と接眼筒のずれ')
+        if g<=lock:
+            fingers=measure(g)['grip']['drawtube']
+            check(-.5<=fingers['min_mm']<=0.,f'窓 G{g} 合焦中の指')
+            for name in ('thumb','index'):
+                check(-.5<=fingers['pad_mm'][name]<=0.,f'窓 G{g} 合焦環に接する {name}')
         if g<lock:
-            check(-.5<=measure(g)['grip']['drawtube']['min_mm']<=.12,f'窓 G{g} 合焦中の指')
             delta=angle(g+1)-angle(g)
             check(0.<(delta if g>=crest else -delta)<3.1,f'窓 G{g} 送りの逆転')
         else:
@@ -166,7 +175,7 @@ def adjustment(cards):
     before=cards[str(crest)]['player']['blink']['R']
     after=cards[str(lock+3)]['player']['blink']['R']
     check(before-after>.16 and after<.12,'窓 合焦に応じて右眼が開かない')
-    return dict(G=[take,crest,lock],drive_deg=[angle(g) for g in (take,crest,lock)],
+    return dict(G=[take,crest,lock],slip_deg=slip,drive_deg=[angle(g) for g in (take,crest,lock)],
                 travel_mm=[travel(g) for g in (take,crest,lock)],blink_right=[before,after])
 
 

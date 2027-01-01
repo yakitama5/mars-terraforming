@@ -151,15 +151,21 @@ class Observation(unittest.TestCase):
             a=min(g-2178,18)-.75*min(max(g-2196,0),12)
             rows[str(g)]={'player':{'blink':{'R':.44 if g<2209 else .08}},
                           'sample':{'drive_deg':-a*1.4,'travel_mm':.19*(a-9.),
-                                    'grip':{'drawtube':{'min_mm':-.14}}}}
+                                    'grip_angle':(1.-a*1.4)%360.,
+                                    'grip':{'drawtube':{'min_mm':-.14,
+                                            'pad_mm':{'thumb':-.1,'index':-.14}}}}}
         validate=window_review.adjustment
         self.assertEqual(validate(rows)['G'],[2178,2196,2208])
-        for g,field,bad in [(2189,'drive_deg',-3.),(2190,'travel_mm',.4),(2249,'drive_deg',0.)]:
+        for g,field,bad in [(2189,'drive_deg',-3.),(2190,'travel_mm',.4),(2249,'drive_deg',0.),
+                            (2182,'grip_angle',155.),(2208,'grip_angle',169.)]:
             damaged={**rows[str(g)]['sample'],field:bad}
             self.assertRaises(ValueError,validate,{**rows,str(g):{'sample':damaged}})
         rows['2211']['player']['blink']['R']=.44
         self.assertRaises(ValueError,validate,rows)
         rows['2211']['player']['blink']['R']=.08
+        rows['2208']['sample']['grip']['drawtube']['pad_mm']['thumb']=.2
+        self.assertRaises(ValueError,validate,rows)
+        rows['2208']['sample']['grip']['drawtube']['pad_mm']['thumb']=-.1
         rows['2203']['sample']['grip']['drawtube']['min_mm']=1.7
         self.assertRaises(ValueError,validate,rows)
 
@@ -204,8 +210,43 @@ class Observation(unittest.TestCase):
             self.assertTrue(u['sun']>=v['sun'] if g<2332 else u['sun']<=v['sun'])
             self.assertTrue(u['distance']>v['distance'] if g<2332 else u['distance']<v['distance'])
 
+        # 孔のそばをかすめる最中の倍率と旋回速度。向きの段差は
+        # 地平線が一枚だけ横に滑るので、各時刻の差分も調べる。
+        nearby=range(2326,2348)
+        log_size=[math.log(track[g]['disk'][2]) for g in nearby]
+        yaw=[math.degrees(track[g]['yaw']) for g in nearby]
+        def velocity(data):
+            return [b-a for a,b in zip(data,data[1:])]
+        self.assertLess(max(map(abs,velocity(log_size))),.15)
+        self.assertLess(max(map(abs,velocity(yaw))),1.3)
+        self.assertLess(max(map(abs,velocity(velocity(yaw)))),.25)
+
+    def test_lens_hand(self):
+        from bench.lens_grip import PINCH, WRIST
+        # 手首を基準にした指の付け根。原本の左右を見分けるには
+        # 平面に投影した並びだけでなく、親指がこの面のどちらにあるかも見る。
+        bases=((37.1,-60.8,-76.3),(46.4,-37.1,-83.5),(45.4,-14.4,-87.6),
+               (41.2,5.2,-84.5),(-5.2,-30.9,-36.1))
+        lengths=((35.6,30.,21.05),(37.6,31.47,23.86),(34.42,28.55,19.8),
+                 (26.14,22.7,16.41),(32.2,35.8,20.35))
+        joints=[]
+        for i,name in enumerate(('index','middle','ring','little','thumb')):
+            chain=[joint[:3] for joint in reversed(PINCH[name])]
+            root=tuple(a-b for a,b in zip(chain[0],WRIST))
+            self.assertAlmostEqual(math.hypot(*root),math.hypot(*bases[i]),delta=.04)
+            for j,other in enumerate(joints):
+                self.assertAlmostEqual(math.dist(root,other),math.dist(bases[i],bases[j]),delta=.04)
+            for j,(a,b) in enumerate(zip(chain,chain[1:])):
+                self.assertAlmostEqual(math.dist(a,b),lengths[i][j],delta=.04)
+            joints.append(root)
+
+        def side(j):
+            (x,y,z),(u,v,w),(a,b,c)=j[0],j[3],j[4]
+            return (y*w-z*v)*a+(z*u-x*w)*b+(x*v-y*u)*c
+        self.assertGreater(side(joints)*side(bases),0.)
+
     def test_workshop(self):
-        from bench.continuity import verify
+        from bench.continuity import verify, inspection_acceleration
         origin=[0.,0.,0.]
         hand=dict(scale=1.,elbow=origin,wrist=origin)
         state=dict(LeftHand=hand,RightHand=hand)
@@ -215,7 +256,13 @@ class Observation(unittest.TestCase):
         offer=dict(angle_deg=0.,lateral_mm=0.)
         tube=dict(offer=offer,skin=dict(mm=3.),bearing_hand=2.,bearing_glass=.0)
         sample=dict(lens=lens,face=face,posture=state,pupils=pupils,rag_to_glass_mm=-.2,
+                    robe=dict(roll=dict(mm=11.2)),
                     rag=dict(rim_mm=6.7,table_mm=.6,sand_mm=6.74),pad_to_hold=dict(mm=1.),tube=tube)
+        still={g:sample for g in range(1764,1804)}
+        self.assertEqual(inspection_acceleration(still)['m_s2'],0.)
+        jump=dict(LeftHand=dict(hand,wrist=[.015,0.,0.]),RightHand=hand)
+        still[1780]=dict(sample,posture=jump)
+        self.assertRaises(ValueError,inspection_acceleration,still)
         eyes={"eye."+side:p for side,p in pupils.items()}
         shot=dict(lens=lens,performer=dict(state=state,points=eyes))
 
@@ -228,9 +275,12 @@ class Observation(unittest.TestCase):
         for g,change,pressed in (
             (1750,dict(posture=dict(state,RightHand=dict(hand,wrist=[.001,0.,0.]))),{}),
             (1816,dict(face=dict(line=dict(visible=False))),{}),
+            (1876,dict(robe=dict(roll=dict(mm=-1.14))),{}),
             (1915,dict(rag=dict(sample['rag'],rim_mm=-3.654)),{}),
             (1917,dict(rag_to_glass_mm=.42),{}),
             (1934,dict(pad_to_hold=dict(mm=-1.3)),{}),
+            (1959,dict(pad_to_hold=dict(mm=-.42)),{}),
+            (1937,dict(pad_to_hold=None),{}),
             (1932,{},dict(other=.12)),
             (1962,{},dict(thumb=1.)),
             (1985,dict(tube=dict(tube,bearing_glass=1.14)),{}),

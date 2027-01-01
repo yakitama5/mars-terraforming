@@ -1,5 +1,5 @@
 """新08〜11。観測者、右眼の位置、雲台と二つの握りを同一の尺度で解く。"""
-from math import radians, pi, sin, cos
+from math import radians, pi, sin, cos, atan2, degrees
 from mathutils import Matrix, Quaternion, Vector
 import numpy as np
 import stage as s
@@ -9,7 +9,7 @@ from bench.cuff import Sleeves
 from people.elder import Elder
 from clock9 import smooth,ease,blend
 from window import lookout, detail, raking
-from window.mount import aim,AZIMUTH,angles,SHIFT
+from window.mount import aim,AZIMUTH,angles,SHIFT,stroke
 from window.grasp import Grip, survey as grip_survey
 
 HEIGHT=1.73
@@ -23,9 +23,9 @@ AIR=.02258
 def effort(g):
     """最初は金具を確かめてから空を見る。片眼を閉じるのは覗き込む直前。"""
     near=ease(2067.,2135.,g)
-    recoil=.388*ease(2208.,2223.,g)+.612*ease(2223.,2246.,g)
+    recoil=.351*ease(2208.,2223.,g)+.243*ease(2223.,2239.,g)+.406*ease(2236.,2252.,g)
     align=near*(1.-recoil)
-    lift=ease(2057.,2095.,g)
+    lift=ease(2047.,2083.,g)
     breath=sin(.0583*(g-2113.))*(1.-align)
     focus=.757*smooth(2146.,2171.,g)-.302*smooth(2191.,2207.,g)+.545*smooth(2208.,2220.,g)
     return near,recoil,align,lift,breath,focus
@@ -36,7 +36,7 @@ def performance(g,optic):
     az,el=angles(g)
     axis=optic.to_3x3()@Z
     # 手と天体を交互に見て、鏡筒の延長線上へ入る。離れる時は金具へ視線を戻す。
-    aim_late=ease(2096.,2124.,g)
+    aim_late=ease(2090.,2117.,g)
     look=optic@Vector((-.008,.001,.007))
     sky=optic.translation+lookout.DIRECTION*74.
     lower=.033*(1.-lift)+.019*near
@@ -51,7 +51,7 @@ def performance(g,optic):
         x,y=a-eye,b-eye
         v=x.normalized().lerp(y.normalized(),t).normalized()
         return eye+v/((1.-t)/x.length+t/y.length)
-    gaze=look_at(look,sky,ease(2035.,2049.,g)*(1.-ease(2066.,2082.,g)))
+    gaze=look_at(look,sky,ease(2035.,2049.,g)*(1.-ease(2072.,2088.,g)))
     gaze=look_at(gaze,optic.translation+axis*8.,aim_late)
     # 息をのんで少し離れ、指先より先へ視線を残してから接眼の縁を見直す。
     gaze=look_at(gaze,optic.translation+axis*.68,ease(2212.,2226.,g))
@@ -60,13 +60,14 @@ def performance(g,optic):
     # 膝と腰にも荷重を分担させ、頭だけを窓側へ突き出さない。
     dip=.133+.299*near-.181*away+.0081*breath
     pivot=ease(2072.,2122.,g)
-    turn=.979-.748*pivot+.032*align
+    # 顔が軸から離れても左肩は雲台へ残す。
+    turn=.979-.748*pivot+.032*align+.153*ease(2224.,2247.,g)
     chest=Q(Z,-turn)@Q(X,dip)@Q(Y,.015+.042*align)
     rise=ease(2034.,2047.,g)
     up=radians(-10.9+30.06*rise-15.38*near+2.33*focus+3.94*ease(2211.,2231.,g)-1.72*ease(2232.,2244.,g))
-    inspect=1.314-.843*ease(2031.,2048.,g)+.818*ease(2069.,2088.,g)
-    inspect*=1.-ease(2095.,2127.,g)
-    up-=radians(16.46*ease(2064.,2087.,g)*(1.-ease(2104.,2122.,g)))
+    inspect=1.314-.843*ease(2031.,2048.,g)+.318*ease(2073.,2092.,g)
+    inspect*=1.-ease(2093.,2125.,g)
+    up-=radians(11.67*ease(2075.,2092.,g)*(1.-ease(2097.,2120.,g)))
     neck=Q(Z,AZIMUTH-az-inspect-.637*away+.039*align)@Q(X,-up)@Q(Y,.119*align)
     # 接眼へ向けた角膜中心を合わせる。素体の正面視の目印と眼球の回転中心は別。
     eye-=.0133*(TURN@neck@Y+axis)*align
@@ -74,11 +75,13 @@ def performance(g,optic):
     def bat(t):
         return smooth(t-2.8,t,g)*smooth(t+4.6,t+.9,g)
     # 細部を探して一度細め、目を離す前に驚きが来る。頭を振らずに瞼の張りを変える。
-    seek=ease(2164.,2179.,g)-ease(2179.,2189.,g)
-    notice=ease(2181.,2197.,g)-ease(2208.,2219.,g)
+    seek=ease(2164.,2179.,g)-ease(2179.,2191.,g)
+    # 行き過ぎた間は片眼を少し細め直す。指を止めてから眉を開き、顔より先に瞳を見せる。
+    seek+=.413*(ease(2190.,2198.,g)-ease(2198.,2206.,g))
+    notice=ease(2201.,2211.,g)-ease(2214.,2222.,g)
     focus=focus*(1.-.482*seek)
     focus+=(.978-focus)*notice
-    both=max(bat(2035),bat(2102),.052*bat(2210))
+    both=max(bat(2035),bat(2102),.038*bat(2196))
     # 目標が近くなるときは、瞳の動きを先に見せ、下瞼に少し力を入れる。
     settle=.18*(ease(2064.,2075.,g)-ease(2097.,2109.,g))
     both=max(both,settle)
@@ -101,7 +104,7 @@ def points(matrix,v):
     return v@np.asarray(matrix.to_3x3(),dtype="f").T+np.asarray(matrix.translation,dtype="f")
 
 
-def camera_distance(sc,body,optic):
+def camera_distance(sc,body,optic,extension):
     """カメラ〜人体、接眼金具〜人体の各距離を評価後のメッシュで調べる。"""
     v=vertices(body)
     local=optic.inverted()@body.matrix_world
@@ -110,7 +113,7 @@ def camera_distance(sc,body,optic):
     xyz=(optic.inverted()@w)
     d=p-np.asarray(xyz,dtype='f')
     camera=float(np.sqrt((d*d).sum(axis=1).min()))
-    eye=np.maximum(np.hypot(p[:,0],p[:,1])-.02395,np.maximum(-p[:,2]-.00082,p[:,2]-.067))
+    eye=np.maximum(np.hypot(p[:,0],p[:,1])-.02395,np.maximum(-p[:,2]-.00082+extension,p[:,2]-.067))
     lip=np.maximum(.0262,.02524+.0128*(p[:,2]-.069))
     scope=np.maximum(np.hypot(p[:,0],p[:,1])-lip,np.maximum(.067-p[:,2],p[:,2]-.883))
     nearest=np.argmin(np.minimum(eye,scope))
@@ -151,7 +154,7 @@ class Observation:
         wr=self.inv@self.right.pose(g,pivot,optic)
         wl=self.inv@self.left.pose(g,pivot,optic)
         stats=a.pose(g,shift=shift,chest=chest,head=head,
-            right=(wr,None,(-.418,-.273,.923)),left=(wl,None,(.862-.273*ease(2096.,2138.,g),-.318,1.235-.417*ease(2096.,2138.,g))),
+            right=(wr,None,(-.418,-.273,.923-.22*(1.-ease(2078.,2124.,g)))),left=(wl,None,(.862-.273*ease(2096.,2138.,g),-.318,1.235-.417*ease(2096.,2138.,g))),
             gaze=self.inv@gaze,blink=blink,wonder=wonder)
         if g>2225:
             # 接眼部から離れた後は、既に求めた手首を動かさず前腕の向きへ戻す。
@@ -188,6 +191,7 @@ class Observation:
         stats['look_error_deg']=round(ray.angle(gaze-globe)*180./pi,5)
         pupil=globe+.0133*ray
         line=optic.inverted()@pupil
+        line.z-=stroke(g)
         stats.update(pupil_mm=[round(x*1000.,4) for x in line],world=markers,eye_mm=[round(x*1000.,4) for x in vec],shift=list(shift),
                      blink=blink,wonder=wonder,focus=list(gaze))
         return stats
@@ -196,10 +200,10 @@ class Observation:
         if not self.contact:self.contact=grip_survey('L',self.left.hand,parts=self.left.parts)
         optic=self.scope.glass.matrix_world
         contact=dict(drawtube=grip_survey('R',self.right.hand,optic,self.right.parts),lever=self.contact)
-        d=camera_distance(sc,self.actor.body,optic)
+        d=camera_distance(sc,self.actor.body,optic,stroke(g))
         for side,cuff in self.cuffs.cuffs.items():
             obj=next(o for o in cuff.children if o.name.startswith('Sleeve • pleated inset'))
-            d[side+'_cuff_mm']=camera_distance(sc,obj,optic)['tube_mm']
+            d[side+'_cuff_mm']=camera_distance(sc,obj,optic,stroke(g))['tube_mm']
         d['wrist_deg']={}
         for side,grip,across in [('L',self.left,(-.032,-.016,.004)),('R',self.right,(.043,-.008,-.017))]:
             cuff=self.cuffs.cuffs[side].matrix_world
@@ -207,7 +211,12 @@ class Observation:
             forearm=-(cuff.to_quaternion()@Z)
             palm=grip.hand.matrix_world@Vector(across)-joint
             d['wrist_deg'][side]=round(180./pi*forearm.angle(palm),3)
-        d.update(grip=contact,eye_piece=s.follow(sc,optic.translation),
+        # 調節環の指示値と独立に、掌に固定した軸を実際の鏡筒座標で測る。
+        radial=(optic.inverted()@self.right.root.matrix_world).to_3x3()@X
+        d.update(grip=contact,eye_piece=s.follow(sc,self.scope.draw.matrix_world.translation),
+                 travel_mm=round(self.scope.draw.location.z*1000.,4),
+                 grip_angle=round(degrees(atan2(radial.y,radial.x)),5),
+                 drive_deg=round(self.scope.drive.rotation_euler.z*180./pi,4),
                  right=s.follow(sc,self.right.root.matrix_world.translation),
                  left=s.follow(sc,self.left.root.matrix_world.translation))
         return d

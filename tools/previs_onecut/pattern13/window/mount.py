@@ -27,11 +27,87 @@ def radial(angle):
 
 def angles(g):
     # 先に鏡筒を振り、支点を押さえて一度行き過ぎた高度を戻す。
-    bearing=curve(g,((2000,53.3,.0),(2048,52.81,-.064),(2075,42.48,-.009),
+    bearing=curve(g,((2000,53.3,.0),(2041,52.81,-.064),(2075,42.48,-.009),
                      (2091,43.12,.002),(2107,43.,0.)))
-    elevation=curve(g,((2000,8.3,0.),(2048,9.38,.019),(2073,16.41,.11),
-                       (2082,17.18,.008),(2093,16.47,-.007),(2106,16.64,0.)))
+    elevation=curve(g,((2000,8.3,0.),(2041,9.38,.033),(2068,16.41,.098),
+                       (2078,17.04,.005),(2093,16.47,-.007),(2106,16.64,0.)))
     return radians(bearing-43.)+AZIMUTH,radians(elevation)
+
+
+def trim(g):
+    """行き過ぎてわずかに戻す。真鍮の送りと右手の角度を共有する。"""
+    return ease(2178.,2196.,g)-.468*ease(2196.,2208.,g)
+
+
+def stroke(g):
+    # 目から遠ざけてから最良像へ戻す。停止時の位置が鏡筒を通過する時の原点。
+    return .00328*(trim(g)-.532)
+
+
+def focuser(glass,gold,ebony):
+    """接眼部、革巻きの調節環、固定筒を分ける。環の割り線は外径を越えない。"""
+    drive=s.obj("Grip • screw",parent=glass)
+    draw=s.obj("Ocular • rack",parent=glass)
+    for ob in tuple(glass.children):
+        if ob.type!="MESH":
+            continue
+        k=ob.name.split('.')[0]
+        if k in ("Cuff","Filet","Lozenge","Tool"):
+            ob.parent=drive
+        if k in ("Ferrule","Chased bead"):
+            start=min(v.co.z for v in ob.data.vertices)
+            if .066<start<.091:
+                ob.parent=drive
+            elif start<.019:
+                ob.parent=draw
+        if k.startswith(("Eye •","Eye glass","Eye well","Turned line")):
+            ob.parent=draw
+    # 巻革を押さえる細い真鍮に、手で切った割り線と長い基準線が回り込む。
+    for j in range(52):
+        t=radial(2.813+j*tau/52)
+        a=.071 if j%4==0 else .0742
+        c.rod("Score • draw",t*.02535+Z*a,t*.02535+Z*.0804,
+              .000364 if j%4==0 else .000234,ebony,drive,sides=12)
+    for a in (2.813,2.813+pi):
+        t=radial(a)
+        c.rod("Stud • draw",t*.02532+Z*.0753,t*.02605+Z*.0753,
+              .00172,gold,drive,end=.00138,sides=32)
+        c.rod("Stud • kerf",t*.02596+Z*.07414,t*.02596+Z*.07646,
+              .000221,ebony,drive,sides=12)
+    # 磨かれた指当ての目盛りを固定側の口金と対にして、回転の向きを残す。
+    z=.097
+    r=sleeve.radius(z+.009)
+    tube.rim("Grip • brass",drive,gold,z,.018,r+.000671,r-.00053)
+    for j in range(12):
+        t=radial(.36+j*tau/12)
+        c.rod("Grip • index",t*(r+.00071)+Z*(z+.0016),
+              t*(r+.00071)+Z*(z+(.0163 if not j%3 else .007)),
+              .000283,ebony,drive,sides=12)
+        if not j%3:
+            c.rod("Grip • pin",t*(r+.00055)+Z*(z+.0123),t*(r+.00112)+Z*(z+.0123),
+                  .00249,gold,drive,end=.00161,sides=28)
+    # 右手が覆う目盛りの手前で、固定の指標と送りねじを見比べられるようにする。
+    # 伸縮側の口金は最大に繰り出しても回転筒に接触しない。
+    tube.rim("Datum • shoe",draw,ebony,.032,.0108,.0207,.01879)
+    tube.rim("Datum • edge",draw,gold,.0324,.00152,.021,.02034)
+    point=radial(3.073)
+    c.rod("Datum • line",point*.02068+Z*.0354,point*.02068+Z*.0426,
+          .00123,gold,draw,end=.000381,sides=16)
+    tube.rim("Dial • shoulder",drive,gold,.0451,.0223,.02152,.01892)
+    tube.rim("Dial • recess",drive,ebony,.0464,.00667,.02173,.02121)
+    tube.rim("Dial • lip",drive,ebony,.0637,.00092,.0218,.02121)
+    for j in range(36):
+        v=radial(3.2986+j*tau/36)
+        p=.04661 if j%3==0 else .04936
+        c.rod("Dial • division",v*.02171+Z*p,v*.02171+Z*.05296,
+              .00047 if j%3 else .00072,gold,drive,sides=10)
+    for j in range(4):
+        v=radial(3.2986+j*pi*.5)
+        c.rod("Dial • rivet",v*.02126+Z*.05818,v*.02222+Z*.05818,
+              .00287,ebony,drive,end=.00236,sides=28)
+        c.rod("Dial • gilt",v*.02217+Z*.05818,v*.02247+Z*.05818,
+              .00129,gold,drive,end=.00092,sides=28)
+    return drive,draw
 
 
 def focus(g):
@@ -173,6 +249,7 @@ class Mount:
         gold=c.aging("Brass • live edges",.714,.26)
         bronze=c.aging("Brass • seasoned",.48,.332)
         ebony=s.pigment('Metal • oiled',(.033,.019,.009),.641,.349)[0]
+        self.drive,self.draw=focuser(self.glass,gold,ebony)
         legs(self.root,bronze,gold,ebony)
         hinge(self.yaw,self.pitch,gold,bronze,ebony)
         finder(self.glass,gold,bronze,ebony)
@@ -185,16 +262,20 @@ class Mount:
         self.glass.location=(0.,-OFFSET-focus(g),HEIGHT)
         for part in (self.yaw,self.pitch):s.key(part,g,'rotation_euler')
         s.key(self.glass,g,'location')
+        self.drive.rotation_euler.z=radians(-24.3*trim(g))
+        self.draw.location.z=stroke(g)
+        s.key(self.drive,g,'rotation_euler')
+        s.key(self.draw,g,'location')
 
 
-HANDLE=Vector((-.082,-.184,-.012))
+HANDLE=Vector((.072,-.162,-.101))
 
 
 def lever(tilt,gold,bronze,ebony):
     # 回転軸と一体の調整棒。左手がノブを固定し、右手で接眼筒だけを引き出す。
     top=HANDLE+Z*.061
-    joint=Vector((-.072,-.084,.0467))
-    c.rod("Tilt • socket",(-.013,-.041,.0467),joint,.0099,gold,tilt,end=.0067,sides=48)
+    joint=Vector((.047,-.073,.0382))
+    c.rod("Tilt • socket",(.013,-.041,.0467),joint,.0099,gold,tilt,end=.0067,sides=48)
     c.rod("Tilt • arm",joint,top,.0074,bronze,tilt,end=.0097,sides=48)
     knob=s.obj("Tilt • grip",parent=tilt)
     knob.location=HANDLE

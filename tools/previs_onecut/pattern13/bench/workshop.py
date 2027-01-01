@@ -8,7 +8,8 @@ from clock9 import smooth, ease, check
 from bench.room import build_room
 from bench.glass import build_lens, paraxial_length, RADIUS, BEVEL, CURVE, RIM, IOR
 from bench.combustion import halation
-from bench.hand import build_hand, PINCH
+from bench.hand import build_hand
+from bench.lens_grip import PINCH, PALM, NAILS
 from bench.polish import animate_pads, build_rubbing, RUB
 from bench.action import holding, polishing, knuckles, TUBE_BASE, TUBE_AXIS, TUBE_MOUTH
 from bench.reflection import windbreak, diagram
@@ -16,8 +17,8 @@ from bench.contacts import grip, approach, vertices, clearance, cover
 from bench.look import framing, reflected, facial_light
 from bench.complexion import weather
 from bench.fitting import dress_cuffs, tint_barrel, pinch, wax
-from bench.highlights import Spark, Eyes
-from bench.scratches import Scratch
+from bench.highlights import Spark, Eyes, under_glass
+from bench.scratches import Scratch, location
 from bench import detail
 
 
@@ -34,6 +35,7 @@ def build_action(sc,draft,picks,scholar=None):
     reflected(sc,room)
     detail.dioptrics(room)
     detail.abrasive(room)
+    under_glass(room.dish)
     room.barrel.location=TUBE_BASE
     from bench.saddle import install
     install(room,TUBE_MOUTH,TUBE_AXIS)
@@ -48,9 +50,9 @@ def build_action(sc,draft,picks,scholar=None):
     flaw = Scratch(mount)
     flex = s.obj("Inspection • leveled knuckles",parent=mount)
     flex.rotation_mode = 'QUATERNION'
-    hand = build_hand(flex, draft)
+    hand = build_hand(flex, draft, PINCH, PALM, NAILS)
     pinch(hand)
-    from bench.support import fit
+    from bench.support import fit, keratin
     fit(hand)
     cloth = s.obj("Tripoli • working surface",parent=room.root)
     cloth.rotation_mode = 'QUATERNION'
@@ -58,6 +60,7 @@ def build_action(sc,draft,picks,scholar=None):
     weather(hand)
     weather(right)
     detail.fingers(hand,PINCH)
+    keratin(hand)
     detail.fingers(right,RUB)
     bpy.context.view_layer.update()
     cam = sc.camera
@@ -82,10 +85,15 @@ def build_action(sc,draft,picks,scholar=None):
         cam.data.dof.aperture_fstop = stop
         s.camera_key(cam,g)
         # 布を離してからの近接パンでは指の離れと口金の輪郭を残す。
-        cloth_release=ease(1945.,1956.,g)-ease(1962.,1975.,g)
+        cloth_release=ease(1945.,1956.,g)-ease(1978.,1986.,g)
         sweep=ease(1978.,1986.,g)-ease(1996.,2001.,g)
-        sc.render.motion_blur_shutter=.5-.268*cloth_release-.331*sweep
+        sc.render.motion_blur_shutter=.5-.393*cloth_release-.331*sweep
+        sc.render.motion_blur_shutter-=.263*(ease(1777.,1786.,g)-ease(1791.,1801.,g))
+        sc.render.motion_blur_shutter-=.242*(ease(1910.,1925.,g)-ease(1934.,1945.,g))
         sc.render.motion_blur_shutter-=.204*(ease(1726.,1730.,g)-ease(1731.,1736.,g))
+        # 像の倒立とガラスが頬を離れる瞬間の二重像を短くする。
+        sc.render.motion_blur_shutter-=.098*(ease(1787.,1791.,g)-ease(1793.,1797.,g))
+        sc.render.motion_blur_shutter-=.341*(ease(1853.,1859.,g)-ease(1865.,1875.,g))
         s.key(sc.render,g,'motion_blur_shutter')
         if player:
             player.pose(g)
@@ -109,6 +117,7 @@ def build_action(sc,draft,picks,scholar=None):
         v = skin@np.array(local.to_3x3(),dtype='f').T + np.array(local.translation,dtype='f')
         fingers = grip(v,skin)
         data=dict(stria=flaw.flare.default_value,power=candle.light.data.energy, halation=halo.default_value,
+                  streak=[s.follow(sc,a@location(t/20.)) for t in range(21)] if 1806<=g<=1836 else None,
                   plume=s.follow(sc,candle.light.matrix_world.translation),
                   source=list(candle.light.matrix_world.translation),
                   surface=dict(curve=CURVE,polished=RADIUS-BEVEL,edge=RIM+2.*BEVEL,ior=IOR),
