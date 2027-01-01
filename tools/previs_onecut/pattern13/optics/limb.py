@@ -65,12 +65,30 @@ def patches(image,projection):
 def follow(image,projection,land):
     position,rotation,center,focal=projection
     cam=(land-position)@rotation
-    check(np.max(cam[:,2])<0.,'月の海が背面へ移動')
-    uv=np.rint(center-cam[:,:2]*focal/cam[:,2:]).astype(int)
+    # 画面下端からの俯角はカメラ平面を通過しても連続する。背後は画面に再投影しない。
+    front=cam[:,2]<0.
+    angle=np.degrees(np.arctan2(-cam[:,1],-cam[:,2]))
+    edge=np.degrees(np.arctan((720.-center[1])/-focal[1]))
+    offset=angle-edge
+    check(np.isfinite(offset).all() and (angle>0.).all(),'月の海の俯角')
+    visible=cam[front]
+    uv=np.rint(center-visible[:,:2]*focal/visible[:,2:])
     keep=np.logical_and(uv>=0,uv<(1280,720)).all(axis=1)
-    x,y=uv[keep].T
-    return dict(points=len(x),median_y=int(np.median(uv[:,1])),
-                grey=float(np.median(image[y,x])) if len(x) else None)
+    x,y=uv[keep].astype(int).T
+    return dict(points=len(x),behind=int((~front).sum()),min_below_deg=float(offset.min()),
+                median_y=int(np.median(uv[:,1])) if len(uv) else None,
+                grey=float(np.median(image[y,x])) if len(x) else None),offset
+
+
+def advance(g,trace,offset,previous):
+    if g<=2320:
+        check(trace['behind']==0,f'月の海が画面を抜ける前に背面へ移動 G{g}')
+    if g>=2320:
+        check(trace['points']==0 and trace['min_below_deg']>0.,f'月の海の退出位置 G{g}')
+    if previous is not None:
+        step=offset-previous
+        check((step>0.).all(),f'月の海の俯角が逆行 G{g}')
+        trace['min_advance_deg']=float(step.min())
 
 
 def run(root):
@@ -83,8 +101,11 @@ def run(root):
         grey=cv.GaussianBlur(image,(0,0),8.)
         if g==2315:
             land=patches(grey,projection)
-        tones[g]=follow(grey,projection,land)
-    check(tones[2315]['points']==len(land) and tones[2320]['points']==0,'月の海の退出位置')
+            previous=None
+        tones[g],offset=follow(grey,projection,land)
+        advance(g,tones[g],offset,previous)
+        previous=offset
+    check(tones[2315]['points']==len(land),'月の海の追跡開始位置')
     for g in range(2316,2321):
         a,b=tones[g-1],tones[g]
         check(a['points']>=b['points'] and a['median_y']<b['median_y'],f'月の海の逆行 G{g}')
