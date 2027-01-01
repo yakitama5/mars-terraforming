@@ -366,6 +366,26 @@ def snapshot(sc,folder,first,last,draft,rehearse):
                         return max(weights,key=weights.get)
                 return hit[4].name if hit[0] else None
             wheel=grip.root.matrix_world
+            if 1497<=g<=1569:
+                # 虹彩の向きに加え、カメラが帽子を越えて眼裂を捉えているか確かめる。
+                # 変形した眼の中央の並びで各5本。瞳孔の露出量や受光量とは異なる。
+                seen=[]
+                for surface in (ob for ob in sc.objects if ob.name.startswith("Sclera")):
+                    item=surface.evaluated_get(deps)
+                    check(len(item.data.vertices)==19*73,"眼の格子と標本位置")
+                    xy=[]
+                    for i in (14,25,36,47,58):
+                        pt=item.matrix_world@item.data.vertices[9*73+i].co
+                        collision=first_hit(pt,-.004)
+                        xy.append(1 if collision==surface.name else 0)
+                    seen.append(sum(xy))
+                check(len(seen)==2,"左右の眼")
+                row["visible_eyes"]=sorted(seen,reverse=True)
+                normal=wheel.to_quaternion()@Vector((0.,0.,1.))
+                row["dial_incidence"]=round(abs(normal.dot((cam-wheel.translation).normalized())),3)
+                frame=row['xy'] if rehearse else card['navigator']['frame']
+                # 盤の中心から、読んでいる側の縁まで。投影は1280×720換算。
+                row['dial_px']=round(math.dist(frame['centre'][:2],frame['rim'][:2]),3)
             row['occlusion']=first_hit(wheel.translation)
             if 1477<=g<=1565:
                 # 輪の中心線上の48方向で、撮影機から最初に金属が見える割合を測る。
@@ -439,6 +459,15 @@ def report(rows):
     result['pointer_contact_G']=[g for g,r in rows.items() if any(
         name.startswith(("Alidade.001","Reverse • altitude arrow","Reverse • sight line","Reverse • niello dot"))
         for name in r['grip_overlap']['L'])]
+    moment=[(g,r) for g,r in rows.items() if 1534<=g<=1554]
+    if moment:
+        hold=[g for g,r in rows.items() if 1520<=g<=1559 and r['dial_px']>=150.
+              and r['dial_incidence']>=.8 and r['rim_visible']>=15]
+        result['reading_view']=dict(large=hold,
+             samples=len(moment),eye_count=5,rim_count=24,
+             through=[g for g,r in moment if r['visible_eyes'][0]>=2],
+             dial_incidence_min=min((r['dial_incidence'],g) for g,r in moment),
+             rim_mean=round(sum(r['rim_visible'] for _,r in moment)/len(moment),3))
     result['pointer_hidden']={str(g):r['pointer_block'] for g,r in rows.items() if r.get('pointer_block')}
     return result
 
@@ -477,6 +506,10 @@ if __name__=='__main__':
             glance=stats['iris_'+name]
             check(not glance['blocked'] and glance['largest_deg'][0]<.01,'目線と対象 '+name)
         check(not stats['pointer_hidden'] and not stats['lamp_hidden'],'指針か灯を遮る物')
+        check(set(range(1539,1555))<=set(stats['reading_view']['through']),
+              '指先を置く時に目元が隠れる')
+        check(set(range(1531,1555))<=set(stats['reading_view']['large']),
+              '読み取りの24コマは正面寄りの盤を大きく保つ')
         check(stats['pointer_contact_G'] and stats['pointer_contact_G'][0]==1546,
               '指針を指先で押さえる時刻')
     save(output,result)

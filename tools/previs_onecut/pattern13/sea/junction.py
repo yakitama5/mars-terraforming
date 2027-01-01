@@ -40,7 +40,12 @@ def luminous(im):
     yy,xx=np.ogrid[:h,:w]
     check(weight.sum()>0.,"発光中心")
     centre=[float((weight*(u+.5)).sum()/weight.sum()) for u in (xx,yy)]
-    return dict(mean_y=float(y.mean()),rgb=np.mean(im,axis=(0,1))[::-1].tolist(),
+    # 白に近い芯の向こうで光だけが切り替わるのを見落とさないよう、色味は
+    # 飽和域を含めた全面で、明るさは左右それぞれ端から画幅の1/5でも追う。
+    edge=max(1,w//5)
+    rgb=cv.mean(im)[:3][::-1]
+    return dict(mean_y=float(y.mean()),rgb=list(rgb),red_minus_blue=rgb[0]-rgb[2],
+                left_y=float(y[:,:edge].mean()),right_y=float(y[:,-edge:].mean()),
                 warm_fraction=float(((r>185.)&(r>b+12.)&(green>95.)).mean()),
                 bright_fraction=float((green>=208.).mean()),
                 p05_p50_p95_y=np.percentile(y,[5,50,95]).tolist(),centre=centre)
@@ -66,6 +71,8 @@ def compare(sea,bench,dest,begin=1706,end=1715):
             check(previous.shape==im.shape,"接続の画寸")
             before=rows[g-1]
             delta=cv.absdiff(im,previous)
+            for key in ("red_minus_blue","left_y","right_y"):
+                record[key+"_step"]=record[key]-before[key]
             record.update(mad=float(delta.mean()),green_mad=float(delta[:,:,1].mean()),
                           mean_step_y=record["mean_y"]-before["mean_y"],
                           step_percent=100.*(record["diameter_px"]/before["diameter_px"]-1.),
@@ -82,7 +89,8 @@ def compare(sea,bench,dest,begin=1706,end=1715):
     check(cv.imwrite(str(dest/"comparison.png"),board),"比較")
     join=rows[1711]
     stats={}
-    for name in ("mad","mean_step_y","field_step_px","step_percent"):
+    for name in ("mad","mean_step_y","field_step_px","step_percent",
+                 "red_minus_blue_step","left_y_step","right_y_step"):
         others=[abs(data[name]) for g,data in rows.items() if g not in (begin,1711)]
         stats[name]=dict(join=join[name],neighbours_median=float(np.median(others)),
                          neighbours_max=float(max(others)))

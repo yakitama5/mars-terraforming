@@ -132,7 +132,7 @@ def rake(sc,action,room):
     # 奧の書架を引き、輪郭に月の色と窓際の燭光を返す。金具には斜光を入れない。
     for lamp in sc.objects:
         for tag,k in [('Window side • lamplight',.39),('Folio • amber return',.653),
-                      ('Lamp • warm fill',.769),('Moon • lintel',.59),('Casement • hair',.873),('Catchlight • high casement',.216),
+                      ('Lamp • warm fill',.769),('Moon • lintel',.59),('Casement • hair',.873),('Catchlight • high casement',.382),
                       ('Moon • temple',.729)]:
             if lamp.name.startswith(tag):
                 lamp.data.energy*=k
@@ -149,11 +149,28 @@ def rake(sc,action,room):
         lamp.data.spread=radians(angle)
         lamp.light_linking.receiver_collection=people
         lamp.visible_glossy=False
+    # 頭の向こうの窓の上枠。額から頬骨、髭の先まで斜光を落とす。
+    moon=bpy.data.collections.new("Ledge • brows")
+    for ob in sorted(action.actor.root.children_recursive,key=lambda x:x.name):
+        if ob.type in ('MESH','CURVE','CURVES'):
+            moon.objects.link(ob)
+    light=s.light("Casement • grazing silver","AREA",(.446,.679,1.),1.03,
+                  (2.091,.388,1.643),(2.367,-.076,1.456),(.078,.342))
+    light.visible_glossy=False
+    light.data.spread=radians(56.)
+    light.light_linking.receiver_collection=moon
     # 光軸の先が画面を外れてからも、同じ窓の青白い縁を頬と筒に残す。
     silver=bpy.data.collections.new("Cassette • drawtube")
     for ob in [action.scope.glass,*action.scope.glass.children_recursive]:
         if ob.type in ('MESH','EMPTY','CURVE'):
             silver.objects.link(ob)
+    # 蝋燭光が机の羊皮紙で跳ね返り、象嵌と前玉の間の目盛りを照らす。
+    bounce=s.light("Parchment • dial","AREA",(1.,.851,.661),.566,
+                   (2.845,-.374,1.363),(2.395,-.026,1.465),(.283,.218))
+    bounce.light_linking.receiver_collection=silver
+    bounce.data.spread=radians(38.)
+    bounce.visible_glossy=False
+    bounce.visible_transmission=False
     lamp=s.light('Moon • objective rim','AREA',(.467,.669,1.),5.8,
                  (2.13,.842,1.989),(2.267,.106,1.526),(.129,1.226))
     lamp.light_linking.receiver_collection=silver

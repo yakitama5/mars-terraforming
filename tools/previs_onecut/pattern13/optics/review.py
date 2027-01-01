@@ -92,7 +92,17 @@ def survey(printing,picks):
     visible=[g for g,p in rows.items() if p['horizon_px'][1]>=36]
     # 720pの標準画角で手前の孔が横500画素以上に拡がる時間を比較する。
     broad=[g for g,p in rows.items() if p['rims']['foreground']['size_px'][0]>=500.]
+    # 手前から奥まで三つとも縁が画面内に残る区間と、近景と遠景の相対移動を測る。
+    trio=[g for g in broad if g in visible and all(
+        p['on_screen_samples']==240 for p in rows[g]['rims'].values())]
+    def separation(g):
+        rims=rows[g]['rims']
+        return np.mean(rims['foreground']['bounds_px'],axis=0)-np.mean(rims['far']['bounds_px'],axis=0)
+    parallax=None
+    if len(trio)>1 and trio==list(range(trio[0],trio[-1]+1)):
+        parallax=(separation(trio[-1])-separation(trio[0])).round(2).tolist()
     summary=dict(nearest=near,foreground_500=broad,altitude_km=rows[near]['altitude_km'],
+                 three_rims_500=trio,relative_travel_px=parallax,
                  horizon=visible,max_r_minus_b=max(p['max_r_minus_b'] for p in rows.values()))
     return dict(summary=summary,frames={str(k):v for k,v in rows.items()})
 

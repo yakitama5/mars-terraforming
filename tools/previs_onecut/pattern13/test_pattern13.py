@@ -410,6 +410,19 @@ class Observation(unittest.TestCase):
             window_review.verify(2198,card,dict(card,axis=[1.]))
 
 
+    def test_eye_light(self):
+        class Patch:
+            def __getitem__(self,pt):
+                return 126+11*(pt[0]-122)
+        eye=dict(centre=[122.9,172.2],pupil=11)
+        measure=window_review.eye_light
+        self.assertEqual(measure(Patch(),eye,2208),dict(
+            centre=eye['centre'],pupil_samples=11,p10=82,p50=126,p95=181))
+        self.assertIsNone(measure(Patch(),dict(centre=None,pupil=0),2181))
+        for bad in (dict(pupil=0),dict(centre=[5.9,72]),dict(centre=[940,714])):
+            with self.assertRaises(ValueError):
+                measure(Patch(),dict(eye,**bad),2220)
+
     def test_window_wrists(self):
         part=dict(min_mm=.91,inside=0,overlap=0)
         cards={str(g):dict(wrists=dict(L=part,R=part)) for g in range(2011,2261)}

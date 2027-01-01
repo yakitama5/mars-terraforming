@@ -153,6 +153,17 @@ def moon_clearance(cards):
     return dict(G=[2020,2037],rays=64,radii_rad=[.055,.064,.074,.083])
 
 
+def eye_light(plate,eye,g):
+    """見えている瞳の代表点を中心に直径13画素の明暗を記録。周囲の瞼や白目も含む。"""
+    if not eye or not eye.get('centre'):
+        return None
+    cx,cy=eye['centre']
+    x,y=math.floor(cx),math.floor(cy)
+    check(6<=x<1280-6 and 6<=y<720-6 and eye['pupil']>0,f'窓 G{g} 瞳の測光位置')
+    values=sorted(plate[x+u,y+v] for u in range(-6,7) for v in range(-6,7) if u*u+v*v<=36)
+    return dict(centre=[cx,cy],pupil_samples=eye['pupil'],p10=values[11],p50=values[56],p95=values[106])
+
+
 def ivory(plate,marks,g):
     """撮影票の印の軸に対し、印の内側とすぐ両脇の濃度差を測る。単位は8ビットの輝度。"""
     from statistics import median
@@ -285,6 +296,7 @@ def run(root,path,last=2112):
     radii={}
     rounding={}
     contrast={}
+    eyes={}
     for g in measured:
         source=inside(root,f'camera/{g}.json')
         item=load(source)
@@ -300,8 +312,12 @@ def run(root,path,last=2112):
             with Image.open(raw) as im:
                 check(im.mode=='RGBA' and im.size==(1280,720),f'窓 G{g} 不透明度がない原画')
                 width=wall_width(g,shots)
-                if 2178<=g<=2211 and cards[str(g)].get('marks'):
-                    contrast[g]=ivory(im.convert('L').load(),cards[str(g)]['marks'],g)
+                if 2178<=g<=2237:
+                    plate=im.convert('L')
+                    if g<=2211 and cards[str(g)].get('marks'):
+                        contrast[g]=ivory(plate.load(),cards[str(g)]['marks'],g)
+                    if g>=2180:
+                        eyes[g]=eye_light(plate.load(),cards[str(g)].get('visible_eye'),g)
                 alpha=im.getchannel('A')
                 wall[g]=backdrop(alpha.crop((0,0,width,720)).histogram(),g,width)
                 if width<1280:
@@ -325,7 +341,7 @@ def run(root,path,last=2112):
                 released_pad_rounding_um=rounding,
                 approach=advance(radii) if radii else None,
                 wall=dict(G=[2154,2237],full=[2157,2236],window_edge=opening,max_px=max((v,g) for g,v in wall.items())) if wall else None,
-                clearance_mm=clearance,grip_mm=grip,ivory=contrast,
+                clearance_mm=clearance,grip_mm=grip,ivory=contrast,visible_eye_light=eyes,
                 pupil_mm=limits(offset,range(2135,2209)),
                 pupil_samples=limits(lambda d:d['visible_eye']['pupil'],range(2217,2240)),
                 release_mm=limits(lambda d:d['sample']['grip']['drawtube']['min_mm'],

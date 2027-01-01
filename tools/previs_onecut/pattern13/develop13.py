@@ -359,6 +359,24 @@ def finish(g,image):
         image+=(.069*smooth(2440.,2350.,g)*blur(hot,6.*s))[...,None]
         if g<2310:
             image+=(.084*smooth(1621.,1650.,g)*smooth(2310.,2296.,g)*blur(hot,21.*s))[...,None]
+    weave=smooth(1702.,1709.5,g)*smooth(1720.,1712.,g)
+    if weave:
+        # 寄りでは油の気流、引きでは蝋の芯。最も明るい部分は共通の色温度へ寄せ、
+        # 火屋と部屋の色は周縁に残す。芯の手前で開いた光の散乱をわずかに長くする。
+        light=image[:,:,1]
+        bright=fade(132.,227.,light)
+        middle=fade(11.,104.,light)*fade(197.,106.,light)
+        flare=blur(image,37.*s)
+        image=mix(image,flare,(.21+.264*bright)[...,None]*weave)
+        orange=mat([2.3,1.5,-1.7]) if g<=1710 else mat([-4.4,1.7,2.7])
+        image+=weave*bright[...,None]*orange
+        # 暗い側では縁の琥珀色が先に見える。
+        rim=mat([6.6,2.9,1.5]) if g<=1710 else mat([2.,4.7,7.3])
+        image+=weave*middle[...,None]*rim
+        # 火屋の奥側に向かう時だけ、複数の返りが一つに重なりすぎないようにする。
+        far=fade(801.,1198.,x)*fade(55.,124.,light)
+        fall=smooth(1708.3,1710.45,g)*smooth(1711.5,1710.,g)
+        image-=(far*fall)[...,None]*mat([12.6,9.8,6.3])
     rng=np.random.default_rng(900000+g)
     seed=rng.standard_normal((h,w),dtype="f")
     grain=(.39+.74*fade(2.,55.,image[:,:,1]))*(seed-blur(seed,.91))
