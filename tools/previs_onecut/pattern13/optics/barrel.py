@@ -6,7 +6,7 @@ import craft as c
 import stage as s
 import tube
 from clock9 import smooth, ease, blend, check
-from optics.path import transit, EXIT, APERTURE
+from optics.path import transit, EXIT, APERTURE, along
 
 START, END = 2246, 2314
 # 眼から対物に向かって広がる内径。径の異なる絞りが順に画面外へ出る。
@@ -284,6 +284,7 @@ def instrument(sc):
 
 def movement(g):
     z,f=transit(g)
+    g=along(g)
     phase=ease(2246.,2260.,g)
     x=blend(-.027,.000041,phase)*smooth(2304.,2276.,g)
     y=blend(.0067,.000027,phase)*smooth(2306.,2276.,g)
@@ -304,7 +305,7 @@ def movement(g):
 def shutter(g):
     # 瞳から接眼を回る瞬間を短く切り、鏡筒の中ほどの絞りと留めねじを追う。
     cheek=smooth(2213.,2223.,g)*smooth(2254.,2236.,g)
-    flight=smooth(2276.,2289.,g)*smooth(2309.,2303.,g)
+    flight=smooth(2276.,2289.,along(g))*smooth(2309.,2303.,g)
     return .5-.294*smooth(2242.,2263.,g)-.216*cheek-.157*flight
 
 

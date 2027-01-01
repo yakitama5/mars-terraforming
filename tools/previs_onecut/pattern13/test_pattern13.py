@@ -101,6 +101,25 @@ class Clock(unittest.TestCase):
         self.assertEqual(excerpt.EXTRA*SPF,2112000)
         self.assertEqual(len({excerpt.CLIP,concert.MUTE,concert.MASTER,concert.LIGHT}),4)
 
+    def test_objective(self):
+        from optics.path import along
+        old=lambda n:(538.,354.,570.-(n-359)*15.,15.,4.1)
+        # 露光中に接眼へ逆走したり、満月の増速が急になったりしない。
+        times=[2266.+k/20 for k in range(821)]
+        arc=[along(t) for t in times]
+        z=[transit(t)[0] for t in times]
+        scale=[math.log(route(t,old)['disk'][2]) for t in times]
+        for values,minimum,maximum in [(arc,.33,1.34),(z,.003,.044),(scale,.04,.192)]:
+            rates=[20*(b-a) for a,b in zip(values,values[1:])]
+            self.assertGreater(min(rates),minimum)
+            self.assertLess(max(rates),maximum)
+        for g in (*range(2246,2269),*range(2307,2371)):
+            self.assertEqual(along(g),g)
+        # 画面上の全周と大きさは現像後、別途 disc.py で測る。
+        for g in range(2297,2307):
+            r=route(g,old)['disk'][2]
+            self.assertTrue(175.<r<350.)
+
     def test_motion(self):
         self.assertTrue(all(transit(g)[0]<transit(g+1)[0] for g in range(2246,2314)))
         self.assertLess(transit(2309)[0],EXIT)
