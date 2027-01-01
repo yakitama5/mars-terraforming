@@ -78,8 +78,18 @@ def lowering(g,a,rest):
                     (1896,rest,(.0,.0,.0))])
 
 
+def crossing(g):
+    """炎の縁で影と屈折が入れ替わる間だけ、手首とカメラに同じ緩急を付ける。"""
+    offset=g-1729.5
+    if abs(offset)>=12.:
+        return g
+    window=1.-(offset/12.)**2
+    return g-(.39*offset-.068)*window**4
+
+
 def slide(g,base):
     """縁を通す短い加速の後、実際の芯とレンズの間隔を保ったまま一度静止する。"""
+    g=crossing(g)
     p,r=base(g)
     # 周辺部の屈折に炎が埋もれないよう、手首を正面に返しながら上縁を通す。
     # 芯をまたぐ瞬間は少し炎へ寄せ、模様のない縁での死角を狭くする。

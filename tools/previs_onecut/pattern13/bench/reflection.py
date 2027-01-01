@@ -29,14 +29,14 @@ def windbreak(candle):
     root.rotation_mode='QUATERNION'
     root.rotation_quaternion=BASIS.to_quaternion()
     brass=c.aging("Draught guard • beaten brass",.569,.319)
-    tin,bs,p=s.pigment("Draught guard • burnished tin",(.144,.114,.083),metal=.983,rough=.036)
+    tin,bs,p=s.pigment("Draught guard • burnished tin",(.086,.063,.042),metal=.932,rough=.092)
     polish=s.noise(tin,p,271.,3.,.56,.16)
-    s.feed(tin,bs,'Roughness',s.mathnode(tin,'MULTIPLY_ADD',polish,.039,.021))
-    s.bump(tin,bs,polish,.000025,.086)
+    s.feed(tin,bs,'Roughness',s.mathnode(tin,'MULTIPLY_ADD',polish,.075,.059))
+    s.bump(tin,bs,polish,.000049,.163)
     # 単独の火に見えないよう、反射する面を囲む象嵌とフレームの断面にも照りを返す。
     rim,rbs,_=s.pigment("Guard • rolled rim",(.348,.216,.081),metal=.857,rough=.274)
     s.feed(rim,rbs,'Emission Color',(.062,.029,.008,1.))
-    s.feed(rim,rbs,'Emission Strength',.579)
+    s.feed(rim,rbs,'Emission Strength',.778)
     for sign in (-1.,1.):
         c.rod("Guard • rolled border",(.01894*sign,-.00021,-.0336),
               (.01894*sign,-.00021,.0336),.00045,rim,root,sides=18)

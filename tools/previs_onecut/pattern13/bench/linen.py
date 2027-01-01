@@ -124,7 +124,14 @@ class Wrist:
         # 袖の中へ入る側をほんの少し圧迫。つまむ指と爪には影響しない。
         radial=d-axial[:,None]*np.asarray(self.axis,dtype='f')
         r=np.maximum(.0001,np.linalg.norm(radial,axis=1))
-        d-=radial*(.077*weight + _ease(-.057,-.003,axial)*np.maximum(.0,.947-.027/r))[:,None]
+        squeeze=_ease(-.057,-.003,axial)
+        if lens:
+            # 対物を挟む親指は斜めに折れており、爪の付け根と手根が
+            # 腕軸上で重なる。袖の圧と曲げを手根からの実距離でも切る。
+            palm=_ease(.092,.054,np.linalg.norm(d,axis=1))
+            squeeze*=palm
+            weight*=palm
+        d-=radial*(.077*weight + squeeze*np.maximum(.0,.947-.027/r))[:,None]
         # 指節を開閉する相対キーが既にあれば、手根だけの変位を全キーで共通にする。
         changed=d+np.asarray(pivot,dtype='f')
         if skin.data.shape_keys:

@@ -55,6 +55,54 @@ def person(sc,key,tag):
                 material=body.data.materials[0].name,textures=textures)
 
 
+def nail_beds(skin):
+    """皮膚と実際の爪の表裏を比較する。単位はmm。厚みの向きも検査する。"""
+    import numpy as np
+    from mathutils.bvhtree import BVHTree
+    from bench.contacts import vertices
+    graph=bpy.context.evaluated_depsgraph_get()
+    tree=BVHTree.FromObject(skin,graph)
+    inv=skin.matrix_world.inverted()
+    result={}
+    for nail in skin.parent.children:
+        if '• nail' not in nail.name:
+            continue
+        xyz=vertices(nail)
+        count=len(nail.data.vertices)
+        check(count and len(xyz)==count*2,nail.name)
+        local=inv@nail.matrix_world
+        v=xyz@np.array(local.to_3x3()).T+np.array(local.translation)
+        gaps=[]
+        for q in v:
+            pt,n,_,distance=tree.find_nearest(q)
+            gaps.append(distance*1000. if np.dot(q-pt,n)>=0. else -distance*1000.)
+        top,bed=np.asarray(gaps).reshape(2,count)
+        result[nail.name.split()[0]]=dict(
+            count=count,surface=round(float(np.median(top)),5),
+            high=round(float(top.max()),5),bed=round(float(bed.max()),5),
+            lifted=int(np.count_nonzero(bed>0.)))
+    check(len(result)==5,skin.name)
+    return result
+
+
+def nails(sc,group):
+    frames={'Sea':(1489,1546),'Bench':(1754,1792,1913,1936,1985,1991),
+            'Window':(2011,2088,2125,2178,2196,2208,2215,2221,2226,2233,2243)}
+    hands=[o for o in sc.objects if o.type=='MESH' and o.name.startswith('Hand • fingertips to cuff')]
+    check(len(hands)==2,'両手の検査')
+    rows={}
+    for g in frames[group]:
+        sc.frame_set(g)
+        rows[g]={}
+        for skin in hands:
+            readings=nail_beds(skin)
+            for finger,data in readings.items():
+                check(data['lifted']==0 and .0<data['surface']<.36 and data['high']<.5,
+                      f'{group} G{g} {skin.name} {finger} 爪の浮き・向き {data}')
+            rows[g][skin.name]=readings
+    return rows
+
+
 def palms(sc,group):
     """節を曲げる間に肌の点と色素がずれないかを再読込した掌で測る。"""
     import numpy as np
@@ -192,6 +240,8 @@ def inspect(take):
         from people.roots import inspect as roots
         rows['roots']=roots(sc,group)
         rows['palms']=palms(sc,group)
+    if group in ('Sea','Bench','Window'):
+        rows['nails']=nails(sc,group)
     if group=='Bench':
         from bench.aperture import inspect as inspect_opening
         rows['cell']=inspect_opening(sc.objects['Objective • trial cell'])

@@ -52,10 +52,12 @@ def linen():
     flecks=s.vec(m,'MULTIPLY',s.vec(m,'SUBTRACT',ivory,wet),grit)
     # 麻布を折り返した端の細い織り筋は、光沢を抑えて乾いた砥と分ける。
     dye=s.channel(m,'Attribute',attribute_name='selvage',port=2)
-    stripe=s.vec(m,'SUBTRACT',(1.,1.,1.),s.vec(m,'MULTIPLY',(.531,.443,.293),dye))
-    s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',s.vec(m,'ADD',wet,flecks),stripe))
+    stripe=s.vec(m,'SUBTRACT',(1.,1.,1.),s.vec(m,'MULTIPLY',(.856,.773,.43),dye))
+    # 濡れた麻の飴色を皿の粉と分ける。押した所だけ織りの間に白い砥が残る。
+    flax=s.vec(m,'MULTIPLY',wet,(.847,.811,.727))
+    s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',s.vec(m,'ADD',flax,flecks),stripe))
     s.feed(m,bs,'Specular IOR Level',.108)
-    s.feed(m,bs,'Sheen Weight',.398)
+    s.feed(m,bs,'Sheen Weight',.234)
     # くぼみに反射する粉色の回り込み。積層の奥だけが黒く切れないようにする。
     s.feed(m,bs,'Subsurface Weight',.142)
     s.feed(m,bs,'Subsurface Scale',.00064)
@@ -81,8 +83,8 @@ def pad(root,mat):
         y+=.00372*corner
         # 手前左の耳だけを拡げ、圧のかかる折り返しは二指の間に残す。
         freed=np.clip((-v-.313)/.687,.0,1.)**2*np.clip((.506-u)/.859,.0,1.)
-        x-=.0184*freed
-        y-=.0115*freed
+        x-=.0257*freed
+        y-=.0188*freed
         ripple=.5+.5*np.cos(7.11*u+2.13*np.sin(3.1*u+1.7*v)+v*4.151+phase)
         z=.00031+.001027*k+.000181*k*edge+.00493*corner
         z+=edge*(.000757+.00186*ripple+.000586*np.cos(6.*v-7.*u+phase))
@@ -123,9 +125,9 @@ def pad(root,mat):
         y+=near*(.00673*turn)-bend*np.sin(turn)
         z+=bend*(1.-np.cos(turn))
         ear=np.clip((-v-.589)/.411,.0,1.)**1.8*np.clip((.53-u)/.73,.0,1.)
-        y-=.0046*ear
-        x-=.00171*ear
-        z+=ear*(.00303+.00292*np.cos(18.*u+phase))
+        y-=.0073*ear
+        x-=.00453*ear
+        z+=ear*(.00578+.00452*np.cos(18.*u+phase))
         rest=np.stack((x,y,z),axis=-1)
         ply=s.grid("Rag • loose hem",rest,mat,parent=root)
         edge_dye=np.clip((np.abs(v)-.63)/.31,.0,1.)*(.743+.179*np.cos(7.*u+1.3*phase))
@@ -136,7 +138,7 @@ def pad(root,mat):
         hem.offset=.0
         layers.append({"Rest":rest})
         at=ply.data.attributes.new("selvage",'FLOAT','POINT')
-        bands=np.maximum(np.exp(-((np.abs(v)-.723)/.059)**2),np.exp(-((np.abs(v)-.852)/.039)**2))
+        bands=np.maximum(np.exp(-((np.abs(v)-.723)/.079)**2),np.exp(-((np.abs(v)-.863)/.044)**2))
         at.data.foreach_set('value',np.ascontiguousarray(bands,dtype='f').ravel())
         ply.shape_key_add(name="Rest")
         def block(name,dx,dy,dz):
@@ -153,8 +155,14 @@ def pad(root,mat):
         furrows=(.5+.5*np.cos(303.*y+132.*x+1.46*np.sin(338.*x)))**2
         depth=(.000374*k+(.00087+.000438*k)*furrows)*loose-.000105*k*fingers
         # 摩擦で押された手前の余りが、指の間から波形に逃げる。
-        depth+=.00229*wing*loose*(.5+.5*np.cos(345.*x+72.*y+phase))
-        block('Drape',.0014*corner,-.001*flap,-np.minimum(x*x+y*y,.00231)/.389-.00013*k*edge+depth)
+        depth+=.00328*wing*loose*(.5+.5*np.cos(345.*x+72.*y+phase))
+        # 押し切った段階で、外周へはみ出す麻の角が皿の内側で返る。
+        # 層間の折り目を保ち、半径の短い向こう側や圧点は動かさない。
+        tuck=np.clip((np.hypot(x,y)-.044)/.037,.0,1.)*np.clip((-v-.35)/.44,.0,1.)
+        tuck=tuck*tuck*(3.-2.*tuck)
+        return_z=tuck*(.00634+.00147*np.cos(9.*u+phase))
+        block('Drape',.0014*corner+.00912*tuck,-.001*flap+.00977*tuck,
+              -np.minimum(x*x+y*y,.00231)/.389-.00013*k*edge+depth+return_z)
         block('Tug',.00562*flap+.00142*corner,.00167*u*edge+.00087*wing,
               .000932*edge*np.sin(3.4*u+2.8*v)+.00368*wing*np.sin(5.*u+1.6*v))
         block('Loose',.00184*flap,-.00128*corner,-.01193*flap*(.84-.29*u)-.00358*edge)

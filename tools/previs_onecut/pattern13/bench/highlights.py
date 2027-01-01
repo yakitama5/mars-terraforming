@@ -178,6 +178,23 @@ class Spark:
         film=s.ramp(m,grit,[(.117,(.237,.19,.116)),(.411,(.469,.419,.288)),
                             (.661,(.647,.624,.446)),(.883,(.768,.749,.621))])
         haze=s.channel(m,'BsdfDiffuse',film,.479)
+        # 研磨途中の外周は疎な磨き筋で蝋燭の光を散らす。発光域との実距離、
+        # 硝子を横切る位置、ガラス表面の傾きで決める。机へ離せば暗くなる。
+        xy=vec('MULTIPLY',uv,(1.,1.,0.))
+        across=f('MULTIPLY',f('SQRT',dot(xy,xy)),1./.0392)
+        surface=ramp(across,[(0.,.046),(.465,.062),(.74,.092),(.846,.179),
+                             (.908,.277),(.942,.565),(.967,.812),(.995,.073)])
+        radial=vec('SUBTRACT',P,origin)
+        distance=dot(radial,radial)
+        inverse=f('DIVIDE',.00449,f('ADD',.0021,distance))
+        particle=s.noise(m,uv,538.,1.7,.44,.167)
+        specks=ramp(particle,[(.051,.431),(.483,.856),(.65,1.),(.706,1.121),
+                               (.733,1.871),(.814,3.723)])
+        scatter=f('MULTIPLY',f('MULTIPLY',surface,specks),inverse)
+        strength=f('MULTIPLY',scatter,s.node(m,'LightPath').outputs['Is Camera Ray'])
+        shade=f('MULTIPLY_ADD',component(ray,2),.497,.827)
+        light=s.channel(m,'Emission',(1.,.638,.276,1.),f('MULTIPLY',strength,shade))
+        shine=s.channel(m,'AddShader',shine,light)
         out=next(n for n in m.node_tree.nodes if n.type=='OUTPUT_MATERIAL')
         clear=out.inputs['Surface'].links[0].from_socket
         glass=s.channel(m,'MixShader',self.damp,clear,haze)
@@ -206,7 +223,7 @@ class Spark:
         for part in panel.children:
             if part.name.startswith("High arched"):
                 m2=part.data.materials[0]
-                skylight(m2,1.86)
+                skylight(m2,2.147)
             elif part.name.startswith("Window • honeyed wood") or (
                     part.name.startswith("Window • bar") and abs(part.location.x)>.12):
                 part.hide_render=True
@@ -235,6 +252,24 @@ class Spark:
         for x,y,w,h,t in ((-.079,.069,.019,.145,.247),(-.157,.014,.012,.197,-.516),
                           (.129,.123,.134,.009,.19)):
             _reflection(c.box("Desk • bright return",(x,y,.806), (w,h,.001),brass,bevel=.00023,roll=t))
+        # 撮影機の後ろの明かり取りと机の角材。凸面の反射方向が変わるのに合わせて
+        # 窓とは逆側の温かい照りと下端の弧が入り、縁に近づくにつれて細くなる。
+        amber=_luminous("Rebate • old brass",(1.,.547,.182),4.03)
+        gold=_luminous("Rebate • candle side",(1.,.816,.494),6.985)
+        wood=_luminous("Rebate • oak",(1.,.626,.286),.781)
+        pale=_luminous("Rebate • sill",(.781,.876,1.),1.177)
+        for x,z,w,h,colour in ((-.928,1.33,.104,.473,wood),(-.888,1.411,.018,.318,amber),
+                               (-.858,1.43,.018,.183,gold),(-.803,1.404,.075,.167,wood),
+                               (-.769,1.415,.013,.121,amber),(-.715,1.47,.009,.233,amber),
+                               (-.177,.809,.337,.053,wood),(-.204,.841,.278,.0097,amber),
+                               (-.121,.856,.129,.0071,gold),(-.025,.946,.017,.191,pale),
+                               (-.005,.942,.009,.244,pale),(-.076,.89,.062,.011,wood),
+                               # 上枠の真鍮と細い飾り。灯を離れて頬をかすめる間も曲面が読める。
+                               (.272,1.42,.079,.157,wood),(.236,1.429,.012,.174,amber),
+                               (.288,1.404,.018,.134,gold),(.331,1.426,.024,.178,pale),
+                               (.298,1.325,.163,.0086,amber)):
+            y=-.903 if colour is wood else -.891 if colour is amber else -.882
+            _reflection(c.box("Ledge • crest",(x,y,z),(w,.002,h),colour,bevel=.00034))
         # 光沢のある胡桃の皿の縁。ガラスを寝かせると、濡れた木の返りが弧を描く。
         from math import cos, sin
         from bench.instruments import DISH
@@ -277,7 +312,7 @@ class Spark:
         self.shadow_edge.default_value=min(1.,on_dish+.803*contact)
         # 炎の傍で磨いた小口に一条の照りを返す。真鍮の受けに載った後は紙の反射に負けないよう残す。
         alongside=ease(1717.,1729.,g)-ease(1771.,1793.,g)
-        self.edge.default_value=.103+.391*alongside+.629*(ease(1778.,1787.,g)-ease(1791.,1799.,g))+.297*visible+.379*descending+.251*(ease(1833.,1846.,g)-ease(1856.,1865.,g))+.418*offering-.318*(ease(1975.,1985.,g)-ease(1993.,1999.,g))+.267*on_dish+.118*(ease(1946.,1958.,g)-ease(1963.,1973.,g))
+        self.edge.default_value=.103+.593*alongside+.629*(ease(1778.,1787.,g)-ease(1791.,1799.,g))+.297*visible+.379*descending+.251*(ease(1833.,1846.,g)-ease(1856.,1865.,g))+.418*offering-.318*(ease(1975.,1985.,g)-ease(1993.,1999.,g))+.74*on_dish+.118*(ease(1946.,1958.,g)-ease(1963.,1973.,g))
         self.damp.default_value=.064*(ease(1885.,1901.,g)-ease(1952.,1966.,g))
 
 
@@ -311,6 +346,42 @@ def bevel(lens):
     return bright
 
 
+class RimShade:
+    """ガラスの外周と指腹の距離に応じ、指の付け根に落ちる細い接触影を付ける。"""
+    def __init__(self,hand):
+        from bench.glass import RADIUS,RIM,BEVEL
+        m=hand.data.materials[0]
+        pos=s.node(m,'NewGeometry').outputs['Position']
+        local=s.channel(m,'VectorTransform',pos,vector_type='POINT',
+                        convert_from='WORLD',convert_to='OBJECT')
+        delta=s.node(m,'VectorMath',operation='SUBTRACT')
+        s.feed(m,delta,0,local)
+        self.centre=delta.inputs[1]
+        line=s.node(m,'VectorMath',operation='DOT_PRODUCT')
+        s.feed(m,line,0,delta.outputs[0])
+        self.axis=line.inputs[1]
+        front=line.outputs[1]
+        q=s.channel(m,'VectorMath',delta.outputs[0],delta.outputs[0],port=1,operation='DOT_PRODUCT')
+        def f(op,*args):
+            return s.mathnode(m,op,*args)
+        flat=f('SQRT',f('MAXIMUM',.0,f('SUBTRACT',q,f('MULTIPLY',front,front))))
+        rim=f('ABSOLUTE',f('SUBTRACT',flat,RADIUS-.28*BEVEL))
+        gap=f('MAXIMUM',.0,f('SUBTRACT',f('ABSOLUTE',front),.5*RIM))
+        d=f('SQRT',f('ADD',f('MULTIPLY',gap,gap),f('MULTIPLY',rim,rim)))
+        tint=s.ramp(m,f('MULTIPLY',d,138.),[(.0,(.326,.233,.174)),(.16,(.49,.371,.333)),
+                  (.39,(.736,.648,.606)),(.83,(.976,.962,.944)),(1.,(1.,1.,1.))])
+        bs=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+        skin=bs.inputs['Base Color'].links[0].from_socket
+        s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',skin,tint))
+
+    def pose(self,g,flex):
+        q=flex.rotation_quaternion.inverted()
+        self.centre.default_value=q@(-flex.location)
+        self.axis.default_value=q@Vector((.0,1.,.0))
+        for socket in (self.centre,self.axis):
+            s.key(socket,g,'default_value')
+
+
 class Eyes:
     """蝋燭と撮影機の中間に法線の向いた角膜だけに反射を返す。"""
     def __init__(self,player):
@@ -342,7 +413,7 @@ class Eyes:
         knob=s.node(m,'Value').outputs[0]
         bs=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
         color=bs.inputs['Base Color'].links[0].from_socket
-        s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',color,(1.381,1.339,1.288)))
+        s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',color,(1.612,1.574,1.521)))
         s.feed(m,bs,'Emission Color',(1.,.594,.206,1.))
         s.feed(m,bs,'Emission Strength',s.mathnode(m,'MULTIPLY',glint,knob))
         return knob
@@ -351,5 +422,5 @@ class Eyes:
         glow=candle.light.data.energy/.239
         blink=self.player.notes(g)['blink']
         for side,socket in self.slots.items():
-            dial=1.761 if side=='R' else .792
+            dial=1.74 if side=='R' else 1.054
             socket.default_value=dial*glow*(1.-blink[side])*(ease(1753.,1778.,g)-ease(1852.,1875.,g))

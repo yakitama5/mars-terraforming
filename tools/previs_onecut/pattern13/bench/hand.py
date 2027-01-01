@@ -171,8 +171,14 @@ def nail(field, root, mat, name, finger, dorsal):
     offset = .154+.049*np.cos(3.86*u)-.41*t**15-.372*u**12+.051*(1.-t)**16
     surface = points+normal*(mid+offset.ravel()[:,None])
     # 四辺のごく薄い巻き込み。
-    coords = surface.reshape(33,25,3).transpose((1,0,2))*UNIT
+    # 列が指に沿い行が幅方向。列×行は内向きなので行を反転して、
+    # 爪床の法線を外へ、厚みを皮膚側へ向ける。
+    coords = surface.reshape(33,25,3).transpose((1,0,2))[::-1]*UNIT
     n = s.grid(name + " • nail",coords,mat,parent=root)
+    n.data.update()
+    middle=n.data.polygons[12*32+16]
+    if np.dot(np.asarray(middle.normal),normal)<=0.:
+        raise ValueError(f"{name} の爪床の向き")
     skin = n.modifiers.new('Free edge','SOLIDIFY')
     skin.thickness = .00036
     skin.offset = -1.

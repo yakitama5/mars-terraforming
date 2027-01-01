@@ -63,6 +63,8 @@ def build_action(sc,draft,picks,scholar=None):
     weather(right)
     detail.fingers(hand,PINCH)
     keratin(hand)
+    from bench.highlights import RimShade
+    shadow=RimShade(hand)
     detail.fingers(right,RUB)
     bpy.context.view_layer.update()
     cam = sc.camera
@@ -76,6 +78,7 @@ def build_action(sc,draft,picks,scholar=None):
         mount.location, mount.rotation_euler = holding(g)
         s.key(mount,g,'location','rotation_euler')
         flex.location,flex.rotation_quaternion = knuckles(g)
+        shadow.pose(g,flex)
         s.key(flex,g,'location','rotation_quaternion')
         cloth.location,cloth.rotation_quaternion = polishing(g)
         animate_pads(cloth,g)

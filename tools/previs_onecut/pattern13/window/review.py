@@ -142,15 +142,21 @@ def backdrop(histogram,g,width=1280):
     return round(missing,4)
 
 
-def moon_clearance(cards):
+def moon_clearance(cards,early=False):
     """入画時の月縁とその外側の円周を調べる。画面外も含む月の方向。"""
-    for g in range(2020,2038):
+    first=2015 if early else 2020
+    # 棚を抜けてから、まず月面、その外側の夜空が順に開く。角度は月中心からの半径。
+    rings=(.055,.064,.074,.083)
+    survey={}
+    for g in range(first,2038):
         card=cards[str(g)]
         check(card.get('sky')==[None]*9,f'窓 G{g} 月への視線')
         arc=card.get('rim_arc',{})
-        for radius in ('0.055','0.064','0.074','0.083'):
-            check(arc.get(radius)=={},f'窓 G{g} 月の周囲 {radius}')
-    return dict(G=[2020,2037],rays=64,radii_rad=[.055,.064,.074,.083])
+        required={2015:1,2016:2,2017:2,2018:3}.get(g,4)
+        for radius in rings[:required]:
+            check(arc.get(str(radius))=={},f'窓 G{g} 月の周囲 {radius}')
+        survey[g]=rings[required-1]
+    return dict(G=[first,2037],rays=64,radii_rad=list(rings),clear_through_rad=survey)
 
 
 def eye_light(plate,eye,g):
@@ -354,12 +360,14 @@ if __name__=='__main__':
     parser.add_argument('survey')
     parser.add_argument('--hold',action='store_true',help='接眼後のG2145までの月の全周と背景、南壁の抜けを検査')
     parser.add_argument('--adjust',action='store_true',help='合焦環と接眼筒の追従と停止後の開瞼を照合')
+    parser.add_argument('--entry',action='store_true',help='柱の通過直後、G2015から月と窓枠の間を検査')
     args=parser.parse_args()
+    check(not args.entry or args.adjust,'早い入画は --adjust と併用')
     root=folder('Window',args.take)
     report=run(root,inside(folder('Window',args.survey),'theatre.json'),2145 if args.hold else 2112)
     if args.adjust:
         cards=load(inside(folder('Window',args.survey),'theatre.json'))
-        report['approach_sky']=moon_clearance(cards)
+        report['approach_sky']=moon_clearance(cards,args.entry)
         report['adjustment']=adjustment(cards)
         report['witness']=witness(cards)
         report['contact']=contact(cards)

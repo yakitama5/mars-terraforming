@@ -37,15 +37,15 @@ class Scratch:
         m.node_tree.nodes.clear()
         clear=s.channel(m,'BsdfTransparent',(.978,.986,.97,1.))
         shine=s.node(m,'Emission')
-        s.feed(m,shine,"Color",(1.,.911,.779,1.))
+        s.feed(m,shine,"Color",(1.,.625,.277,1.))
         self.flare=shine.inputs["Strength"]
         finish=s.channel(m,'AddShader',clear,shine.outputs[0])
         s.feed(m,s.node(m,'OutputMaterial'),'Surface',finish)
         vertices,faces=[],[]
         # 一粒だけの深い線の両側に、研磨材が引いたごく短い筋を残す。
-        for strand,lo,hi,offset,width in ((0,.0,1.,0.,.000206),
-                                         (1,.073,.695,.00245,.000111),
-                                         (2,.241,.942,-.00239,.000069),
+        for strand,lo,hi,offset,width in ((0,.0,1.,0.,.000343),
+                                         (1,.073,.695,.00181,.000097),
+                                         (2,.241,.942,-.00239,.000041),
                                          (3,.392,.527,-.0041,.000057)):
             for j in range(42):
                 u=j/41.
@@ -71,6 +71,6 @@ class Scratch:
         check=ease(1805.,1817.,g)-ease(1833.,1844.,g)
         if check>0.:
             angle=self.source.angle(reflected(g))
-            self.flare.default_value=check*(.541+4.324*math.exp(-((angle/.114)**2)))
+            self.flare.default_value=check*(1.03+7.984*math.exp(-((angle/.117)**2)))
         else:
             self.flare.default_value=.848*(ease(1855.,1859.,g)-ease(1859.,1864.,g))

@@ -23,6 +23,8 @@ def framing(g):
 
 
 def baseline(g):
+    from bench.pursuit import crossing
+    g=crossing(g)
     eye,target,mm,stop,focus=desk_shot(g)
     # 引き際は額、研磨では握り手と布の下に出るガラスの輪郭を残す。
     wide=ease(1769.,1809.,g)-ease(1913.,1958.,g)
@@ -35,6 +37,9 @@ def baseline(g):
     # 早めに引き、縁を横切る加速に沿って首を振る。背景は置いたまま屈折の跳びを狭くする。
     # カメラの注視点をワールド座標で小さく送る。接写中のトリミングは行わない。
     mm*=1.-.224*(ease(1718.,1729.,g)-ease(1729.,1758.,g))
+    # 接写の間に親指と示指の接点を同時に入れる。風防の反射と実像の大きさを比べられる画角。
+    mm*=1.-.376*(ease(1719.,1735.,g)-ease(1746.,1772.,g))
+    target.z+=.00096*(ease(1722.,1738.,g)-ease(1745.,1762.,g))
     target.x+=hermite(g,[(1715,.0,.0),(1726,-.005,.00009),(1728,-.00367,.00145),(1729,-.00179,.00274),
                          (1730,.00187,.00243),(1732,.00404,.00073),(1734,.00454,-.00039),(1746,.0,.0)])
     # 炎の直視像から屈折像へ。長い焦点距離で背景を振らず、手元だけを追う小さな横移動。
@@ -44,8 +49,8 @@ def baseline(g):
     target.x+=track
     focus += .039*sweep+.022*(ease(1727.,1733.,g)-ease(1735.,1744.,g))
     # 大きい方が本人の見ている炎。対物の屈折で生じる虚像の奥行きへピントを送る。
-    target.x-=.061*(ease(1737.,1767.,g)-ease(1777.,1792.,g))
-    target.x-=.0137*(ease(1749.,1763.,g)-ease(1764.,1783.,g))
+    target.x-=.035*(ease(1736.,1762.,g)-ease(1775.,1792.,g))
+    target.x-=.0039*(ease(1748.,1760.,g)-ease(1765.,1781.,g))
     focus+=.066*(ease(1744.,1765.,g)-ease(1775.,1791.,g))
     macro=ease(1730.,1761.,g)-ease(1779.,1806.,g)
     stop *= 1.-.363*macro
@@ -57,11 +62,11 @@ def baseline(g):
         stop+=7.6*(ease(1952.,1973.,g)-ease(1975.,1993.,g))
         mm*=1.-.119*(ease(1932.,1962.,g)-ease(1972.,1994.,g))
     # 検品で細めた目と磨く指が同じ画面に残る高さから、手元へ寄る。
-    work=ease(1918.,1942.,g)-ease(1947.,1968.,g)
+    work=ease(1911.,1940.,g)-ease(1947.,1968.,g)
     if work:
         eye.z+=.271*work
         target=target.lerp(Vector((.008,.056,.897)),.794*work)
-        mm*=1.+.228*work
+        mm*=1.+.302*work
         focus=blend(focus,(Vector((.016,.066,.842))-eye).length,work)
     # 斜め上を通って、皿の模様を透かす玉と対向する指の腹を見せる。
     # 焦点面の中央を軸に回るので、玉の持ち上げを画面から逃さない。
@@ -118,7 +123,7 @@ def reflected(sc,room):
     rim.visible_transmission=False
     room.kicker=rim
     # レンズ越しに見える棚へ窓からの弱い反射を返し、背表紙の明度差を残す。
-    shelf=s.light("Shelves • skylight return",'AREA',(.698,.827,1.),1.16,
+    shelf=s.light("Shelves • skylight return",'AREA',(.789,.856,1.),2.371,
                   (-.578,.971,1.37),(-.395,1.834,1.024),(.639,.421))
     shelf.visible_glossy=False
     shelf.visible_transmission=False

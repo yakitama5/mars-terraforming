@@ -158,6 +158,17 @@ class Observation(unittest.TestCase):
         with self.assertRaises(ValueError):
             window_review.moon_clearance(d)
 
+    def test_sky_at_first_light(self):
+        d={str(g):dict(sky=[None]*9,rim_arc={'0.055':{},'0.064':{},'0.074':{},'0.083':{}})
+           for g in range(2015,2038)}
+        d['2015']['rim_arc']['0.064']={'Pillar':3}
+        self.assertEqual(window_review.moon_clearance(d,True)['clear_through_rad'][2015],.055)
+        for g,r in ((2015,'0.055'),(2016,'0.064'),(2018,'0.074'),(2019,'0.083')):
+            d[str(g)]['rim_arc'][r]={'Hair':1}
+            with self.assertRaises(ValueError):
+                window_review.moon_clearance(d,True)
+            d[str(g)]['rim_arc'][r]={}
+
     def test_focus_contrast(self):
         class Lines:
             def __getitem__(self,pt):
