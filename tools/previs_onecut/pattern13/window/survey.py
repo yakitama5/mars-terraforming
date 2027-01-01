@@ -163,7 +163,7 @@ def sample(sc,actor,card,g):
             hit,loc,normal,idx,obj,matrix=sc.ray_cast(graph,eye,m,distance=8.)
             world.append(obj.name if hit else None)
         here["sky"]=world
-        if 2020<=g<=2037:
+        if 2015<=g<=2037:
             # 月が画面の上端から入る間、頭や窓枠との間に空が見えるか。
             ball={}
             for r in (.055,.064,.074,.083):

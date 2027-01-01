@@ -107,8 +107,13 @@ def brow_tufts(actor,elder,tree):
                 z=height+rng.gauss(0.,.00039)
                 dx=edge+rng.gauss(0.,.00076)
                 dz=direction+rng.gauss(.0,.00123)
-                rise=rng.uniform(.0013,.00364)
-                curl=rng.uniform(.00169,.00344)
+                # 横顔の眉頭は鼻筋にかけて短く伏せる。長い房は目尻へ流す。
+                inner=min(1.,max(.0,(.034-x)/.019))
+                inner=inner*inner*(3.-2.*inner)
+                rise=rng.uniform(.00083,.00228)*(1.-.391*inner)
+                curl=rng.uniform(.0013,.00278)*(1.-.284*inner)
+                dx*=1.-.232*inner
+                dz*=1.-.12*inner
                 pts=[]
                 for t in np.linspace(.0,1.,9):
                     u=sign*(x+t*dx)
@@ -119,7 +124,7 @@ def brow_tufts(actor,elder,tree):
                     pts.append((u,loc.y+.00019*(1.-t)**5-rise*sin(t*2.13),h))
                 if len(pts)==9:
                     k=rng.choices(range(5),weights=(.156,.221,.205,.257,.161))[0]
-                    paths.append((rng.uniform(.000071,.000154),k,pts))
+                    paths.append((rng.uniform(.000059,.000112)*(1.-.21*inner),k,pts))
     extra=fibres('Eyebrow • lifted silver',paths,actor.face.root,mats)
     elder.keys.append(lift(extra))
 

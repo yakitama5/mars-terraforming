@@ -65,8 +65,12 @@ def focuser(glass,gold,ebony):
         if k.startswith(("Eye •","Eye glass","Eye well","Turned line")):
             ob.parent=draw
     # 巻革を押さえる細い真鍮に、手で切った割り線と長い基準線が回り込む。
+    mark=3.073+radians(TURN_DEG*LOCK)
     for j in range(52):
-        t=radial(2.813+j*tau/52)
+        ang=2.813+j*tau/52
+        if abs(ang-mark)<.076:
+            continue
+        t=radial(ang)
         a=.071 if j%4==0 else .0742
         c.rod("Score • draw",t*.02535+Z*a,t*.02535+Z*.0804,
               .000364 if j%4==0 else .000234,ebony,drive,sides=12)
@@ -93,7 +97,11 @@ def focuser(glass,gold,ebony):
     tube.rim("Datum • shoe",draw,ebony,.032,.0108,.0207,.01879)
     tube.rim("Datum • edge",draw,gold,.0324,.00152,.021,.02034)
     bone=s.pigment("Dial • worn ivory",(.907,.794,.635),.037,.39)[0]
-    mark=3.073+radians(TURN_DEG*LOCK)
+    # 右の示指が掛かる送り環にも、同じ子午線に象嵌を一筋入れる。
+    # 真鍮面からの出は0.12 mm。刻みと同じように送り環と一体で動く。
+    tip=radial(mark)
+    c.rod("Score • ivory",tip*.02455+Z*.0708,tip*.02518+Z*.08096,
+          .00097,bone,drive,end=.00034,sides=20)
     point=radial(3.073)
     c.rod("Datum • line",point*.02068+Z*.0354,point*.02068+Z*.0426,
           .00248,bone,draw,end=.000571,sides=16)
@@ -230,6 +238,8 @@ def hinge(yaw,tilt,gold,bronze,ebony):
 
 def finder(tube_root,gold,bronze,ebony):
     finder=s.obj("Finder • sight",parent=tube_root)
+    # 補助筒の眼側は眩しい反射を抑えるため、くすませた真鍮を用いる。
+    satin=c.aging("Finder • satin",.316,.661)
     finder.location=(-.006,.055,.185)
     for z in (.048,.203):
         r=sleeve.radius(z+.185)
@@ -242,8 +252,8 @@ def finder(tube_root,gold,bronze,ebony):
     tube.rim("Sighting tube",finder,bronze,.006,.255,.0107,.0072)
     for z,d,r in ((0.,.012,.0127),(.012,.024,.0117),(.221,.009,.0111),
                   (.232,.044,.0136),(.274,.009,.0145)):
-        tube.rim("Boss • sight",finder,gold,z,d,r,.0069)
-        tube.rim("Return • sight",finder,bronze,z,.0014,r+.00072,.0068)
+        tube.rim("Boss • sight",finder,satin if z<.05 else gold,z,d,r,.0069)
+        tube.rim("Return • sight",finder,satin if z<.05 else bronze,z,.0014,r+.00072,.0068)
     c.rod("Sight • glass",(0.,0.,.005),(0.,0.,.251),.009,ebony,finder,sides=60)
     for z in (.196,.41,.612,.826):
         r=sleeve.radius(z)

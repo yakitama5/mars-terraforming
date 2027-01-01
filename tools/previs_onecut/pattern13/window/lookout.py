@@ -84,7 +84,7 @@ def stage(sc,draft,picks,player=None):
     for g in range(2008,2317):
         scope.pose(g)
         key(cam,g)
-        sc.render.motion_blur_shutter=(shutter(g)*(1.-.864*smooth(2012.,2016.,g)*smooth(2038.,2026.,g))
+        sc.render.motion_blur_shutter=(shutter(g)*(1.-.852*smooth(2010.5,2014.25,g)*smooth(2038.,2026.,g))
             *(1.-.25*smooth(2140.,2149.,g)*smooth(2172.,2163.,g))
             *(1.-.41*smooth(2226.,2233.,g)*smooth(2247.,2237.,g))
             *(1.-.57*smooth(2238.,2246.,g)*smooth(2257.,2250.,g)))

@@ -290,6 +290,18 @@ def adjustment(cards):
                 travel_mm=[travel(g) for g in (take,crest,lock)],blink_right=[before,after])
 
 
+def repeat_survey(a,b,report):
+    """別のプロセスで組んだ250姿勢を全項目で照合する。露光票の丸め差も許容しない。"""
+    check(not a.samefile(b),'窓 同じ計測票')
+    check(sha(a)==report['survey'] and not report['released_pad_rounding_um'],
+          '窓 露光と計測の一致')
+    first,second=load(a),load(b)
+    check(set(first)==set(second)=={str(g) for g in range(2011,2261)},'窓 再計測区間')
+    for g in first:
+        check(first[g]==second[g],f'窓 G{g} 再計測の不一致')
+    return dict(G=[2011,2260],count=len(first),survey=sha(a),repeat=sha(b))
+
+
 def run(root,path,last=2112):
     cards=load(path)
     measured=range(2011,2261)
@@ -361,10 +373,14 @@ if __name__=='__main__':
     parser.add_argument('--hold',action='store_true',help='接眼後のG2145までの月の全周と背景、南壁の抜けを検査')
     parser.add_argument('--adjust',action='store_true',help='合焦環と接眼筒の追従と停止後の開瞼を照合')
     parser.add_argument('--entry',action='store_true',help='柱の通過直後、G2015から月と窓枠の間を検査')
+    parser.add_argument('--repeat',metavar='ROOM',help='別の計測と全250姿勢を照合する')
     args=parser.parse_args()
     check(not args.entry or args.adjust,'早い入画は --adjust と併用')
     root=folder('Window',args.take)
-    report=run(root,inside(folder('Window',args.survey),'theatre.json'),2145 if args.hold else 2112)
+    source=inside(folder('Window',args.survey),'theatre.json')
+    report=run(root,source,2145 if args.hold else 2112)
+    if args.repeat:
+        report['repeat']=repeat_survey(source,inside(folder('Window',args.repeat),'theatre.json'),report)
     if args.adjust:
         cards=load(inside(folder('Window',args.survey),'theatre.json'))
         report['approach_sky']=moon_clearance(cards,args.entry)

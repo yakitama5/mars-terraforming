@@ -19,6 +19,28 @@ from optics.graze import route as graze
 
 
 class ReviewPages(unittest.TestCase):
+    def test_repeat_survey(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a,b=Path(tmp)/'one.json',Path(tmp)/'two.json'
+            stage={str(g):{'mm':.11} for g in range(2011,2261)}
+            save(a,stage)
+            save(b,stage)
+            record=dict(survey=sha(a),released_pad_rounding_um={})
+            check=window_review.repeat_survey
+            self.assertEqual(check(a,b,record)['count'],250)
+            for alt,override in ((a,{}),(b,dict(survey='')),
+                                  (b,dict(released_pad_rounding_um={2235:{'thumb':1.}}))):
+                with self.assertRaises(ValueError):
+                    check(a,alt,{**record,**override})
+            stage['2027']['mm']+=.00001
+            save(b,stage)
+            with self.assertRaisesRegex(ValueError,'G2027'):
+                check(a,b,record)
+            del stage['2027']
+            save(b,stage)
+            with self.assertRaises(ValueError):
+                check(a,b,record)
+
     def test_packet_scope(self):
         from types import SimpleNamespace
         from screen_packet import packet

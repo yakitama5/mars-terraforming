@@ -33,6 +33,27 @@ def clearance(side,xyz):
     return r,profile
 
 
+def order_edges(mesh):
+    """平滑化で各頂点に足し込む隣接点を、Blenderの処理スレッド数によらず同順にする。"""
+    import bmesh
+    bm=bmesh.new()
+    try:
+        bm.from_mesh(mesh)
+        bm.verts.index_update()
+        def label(edge):
+            a,b=(v.index for v in edge.verts)
+            return (a,b) if a<b else (b,a)
+        # BMesh の数値キーに二つの頂点番号を詰めず、整数の順位だけを渡す。
+        for i,edge in enumerate(sorted(bm.edges,key=label)):
+            edge.index=i
+        bm.edges.sort(key=lambda edge:edge.index)
+        bm.edges.index_update()
+        bm.to_mesh(mesh)
+    finally:
+        bm.free()
+    mesh.update()
+
+
 def press(side,mesh):
     """使い込んだ木と革の硬さに合わせて指腹の接触部だけを平らにする。"""
     xyz=np.empty((len(mesh.vertices),3),dtype='f')
@@ -78,8 +99,10 @@ def survey(side,hand,optic=None,parts=None):
     v=vertices(hand)
     if optic is not None:
         # 右手を離す間も、指腹から筒の固定座標への距離を保つ。
-        local=optic.inverted()@hand.matrix_world
-        v=v@np.asarray(local.to_3x3(),dtype='f').T+np.asarray(local.translation,dtype='f')
+        # メートル単位の撮影座標を指先の 0.1 µm 単位へ移す。
+        # 逆行列から距離の丸めまで倍精度を保ち、複数の内積の評価順も固定する。
+        local=np.linalg.solve(np.asarray(optic,dtype='d'),np.asarray(hand.matrix_world,dtype='d'))
+        v=np.einsum('ij,kj->ik',v,local[:3,:3],dtype='d')+local[:3,3]
         v=v[:,(0,2,1)].copy()
         v[:,1]-=CENTER
     r,b=clearance(side,v)
@@ -205,6 +228,7 @@ class Grip:
         self.root.rotation_mode='QUATERNION'
         fingers,palm,nails=(RIGHT,R_PALM,R_NAILS) if side=='R' else (LEFT,L_PALM,L_NAILS)
         self.hand=build_hand(self.root,draft,fingers,palm,nails,skin=shade)
+        order_edges(self.hand.data)
         press(side,self.hand.data)
         self.hand.modifiers[0].iterations=5
         weather(self.hand)
@@ -223,15 +247,15 @@ class Grip:
             # 鏡筒を軸にして掌を上へ巻く。焦点の微調整が終わってから人差し指を戻す。
             roll=-7.4-13.2*(ease(2072.,2094.,g)-ease(2094.,2127.,g))+10.3*ease(2102.,2154.,g)+12.1*f-TURN_DEG*trim(g)-7.9724*ease(2210.,2227.,g)
             roll+=8.6*(ease(2135.,2156.,g)-ease(2158.,2178.,g))
-            roll+=19.6*(ease(2139.,2178.,g)-ease(2208.,2224.,g))
+            roll+=11.3*(ease(2139.,2178.,g)-ease(2208.,2224.,g))
             self.root.rotation_quaternion=pivot.to_quaternion()@Quaternion(Y,radians(roll))
             probe=.13+.73*ease(2079.,2099.,g)-.86*ease(2099.,2122.,g)
             probe+=.212*ease(2136.,2148.,g)-.289*ease(2149.,2159.,g)+.792*ease(2169.,2180.,g)-.658*ease(2180.,2195.,g)+.399*ease(2196.,2204.,g)-.44*ease(2204.,2212.,g)
             loose=.43+.41*ease(2033.,2082.,g)-.812*ease(2101.,2127.,g)+.329*ease(2151.,2178.,g)-.152*ease(2178.,2197.,g)+.265*ease(2197.,2210.,g)
             release=ease(2212.,2225.,g)
             drop=ease(2224.3,2244.,g)
-            slide=ease(2217.25,2237.25,g)
-            clear=ease(2224.,2234.,g)
+            slide=ease(2217.25,2234.9,g)
+            clear=ease(2222.,2231.,g)
             self.root.location+=self.root.rotation_quaternion@Vector((.119*slide+.014*clear,-.041*slide-.006*clear,-.121*drop))
             fan=ease(2227.,2251.,g)
             self.root.rotation_quaternion=self.root.rotation_quaternion@Quaternion(Y,-.24*fan)

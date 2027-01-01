@@ -127,7 +127,9 @@ def close(g):
         hold=ease(2178.,2201.,g)
         return (prev.lerp(eye,hold),(to-prev).to_track_quat('-Z','Y').slerp(q,hold),
                 blend(lens,f,hold),blend(focus,radius+.021,hold),blend(b,stop,hold))
+    # 驚いた目と接眼に少し間を取り、前を横切る頬が急に大きくならないようにする。
     magnification=1.+.413*(ease(2223.,2240.,g)-ease(2239.,2266.,g))
+    magnification-=.150*(ease(2222.,2236.,g)-ease(2236.5,2254.,g))
     f*=magnification
     if g>=2246:
         local,rot,mm,plane,b=barrel.movement(g)
@@ -142,9 +144,26 @@ def close(g):
     return eye,q,f,blend(focus,radius,ease(2231.,2243.,g)),stop
 
 
+def entry(g,base):
+    """手前の灯からその向こうの横顔へ。小さく引きながら、月を先に空ける。"""
+    if not 2011<g<2036:
+        return base
+    eye,at,lens,stop,plane=base
+    # 立ち上がりの山を窓の直前から柱の出口へ送る。
+    look=ease(2011.,2019.,g)-ease(2019.,2027.,g)
+    wider=ease(2011.,2021.,g)-ease(2023.,2036.,g)
+    lift=.051*look+.003*(ease(2019.,2026.,g)-ease(2026.,2034.,g))
+    # この露光のカメラから見た高さを変える。絵柄を画面上でずらさない。
+    ray=at-eye
+    pitch=.073*look-.081*(ease(2018.,2025.,g)-ease(2025.,2036.,g))
+    quat=Quaternion(Vector((ray.y,-ray.x,0.)).normalized(),pitch)
+    eye.z+=lift
+    return eye,eye+quat@ray,lens-9.07*wider,stop,plane
+
+
 def key(cam,g):
     if g<2178:
-        eye,focus,mm,stop,plane=establishing(g)
+        eye,focus,mm,stop,plane=entry(g,establishing(g))
         q=(focus-eye).to_track_quat('-Z','Y')
     else:
         eye,q,mm,plane,stop=close(g)
@@ -152,7 +171,9 @@ def key(cam,g):
         # 調節環を回す人差し指の反対側に親指の付け根が覗くよう、横顔へ少し回り込む。
         ring=aim(g)[0]
         y=ring.to_quaternion()@Vector((0.,1.,0.))
-        pan=ease(2161.,2197.,g)-ease(2205.,2232.,g)
+        # 送りに入る前に親指側へ。指に合わせて回り込まず、送り戻しが読める所で待つ。
+        pan=ease(2161.,2181.,g)-ease(2205.,2232.,g)
+        pan+=.093*(ease(2168.,2179.,g)-ease(2179.,2196.,g))
         turn=Quaternion(y,radians(-16.7*pan))
         eye=ring.translation+turn@(eye-ring.translation)
         q=(turn@q@Vector((0.,0.,-1.))).to_track_quat('-Z','Y')
