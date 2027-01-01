@@ -68,6 +68,7 @@ class TurnSettingsPopover extends StatelessWidget {
     required this.preferences,
     required this.onRestart,
     required this.onClose,
+    this.onOpenScenarioSelector,
     this.blurred = true,
   });
   final TurnHudPreferencesController preferences;
@@ -75,6 +76,9 @@ class TurnSettingsPopover extends StatelessWidget {
   /// Asks for confirmation before replacing the world; null while saving.
   final VoidCallback? onRestart;
   final VoidCallback onClose;
+
+  /// Leaves for the choice of scenarios; null where there is none.
+  final VoidCallback? onOpenScenarioSelector;
 
   /// See [HudPanelFrame.blurred].
   final bool blurred;
@@ -89,6 +93,20 @@ class TurnSettingsPopover extends StatelessWidget {
     scrollKey: const Key('turn-panel-settings'),
     blurred: blurred,
     children: [
+      if (onOpenScenarioSelector case final open?) ...[
+        OutlinedButton.icon(
+          key: const Key('turn-open-scenario-selector'),
+          onPressed: () {
+            onClose();
+            open();
+          },
+          icon: const HudSilentSemantics(
+            child: Icon(Icons.swap_horiz_rounded, size: 18),
+          ),
+          label: const Text('シナリオ選択へ'),
+        ),
+        const SizedBox(height: 12),
+      ],
       ..._choice('メニューの大きさ', [
         for (final size in TurnHudSize.values)
           (

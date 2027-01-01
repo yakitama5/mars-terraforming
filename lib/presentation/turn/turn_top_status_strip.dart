@@ -5,6 +5,8 @@ import '../../domain/turn/turn_resolver.dart';
 import 'turn_format.dart';
 import 'turn_hud_slots.dart';
 import 'turn_hud_theme.dart';
+import 'turn_iconic_widgets.dart';
+import 'turn_panels.dart';
 
 /// Turn, goal, residents, stocks and power as icons with one figure each. Any
 /// of them opens the details; names and changes are read aloud all the same.
@@ -212,7 +214,7 @@ class _StatusChip extends StatelessWidget {
 
 /// Everything the folded strip leaves out: names, changes, needs and how long
 /// a shrinking stock lasts.
-class TurnStatusDetailPanel extends StatelessWidget {
+class TurnStatusDetailPanel extends StatefulWidget {
   const TurnStatusDetailPanel({
     super.key,
     required this.state,
@@ -229,97 +231,153 @@ class TurnStatusDetailPanel extends StatelessWidget {
   final bool blurred;
 
   @override
+  State<TurnStatusDetailPanel> createState() => _TurnStatusDetailPanelState();
+}
+
+class _TurnStatusDetailPanelState extends State<TurnStatusDetailPanel> {
+  static const _infoId = 'status-detail';
+  bool _expanded = false;
+
+  @override
+  void didUpdateWidget(covariant TurnStatusDetailPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.state.turn != widget.state.turn ||
+        oldWidget.state.worldId != widget.state.worldId) {
+      _expanded = false;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final state = widget.state, ledger = widget.ledger;
     final scenario = state.scenario;
     final turns = scenario.lastTurn - scenario.firstTurn + 1;
     final left = scenario.endedTurn - state.turn;
     final met = state.goalFirstMetTurn;
     final stocks = state.city.stocks;
-    HudFact stock(IconData icon, String label, int amount, int balance) =>
-        HudFact(
-          icon,
-          label,
-          [
-            '備蓄 ${formatTenths(amount)}',
-            '収支 ${formatBalance(balance)}',
-            ?formatTurnsLeft(amount, balance),
-          ].join('、'),
-          color: balance < 0 ? hudCoral : null,
-        );
+    final outlook = TurnResolver.outlook(state.city);
+    final gaps = TurnResolver.goalGaps(
+      scenario: scenario,
+      residents: state.city.residents,
+      outlook: outlook,
+    );
+    final time = state.isEnded
+        ? '全$turnsターン終了'
+        : '${state.turn}ターン目、残り$leftターン';
+    final supplies = [
+      (TurnResourceKind.water, stocks.water, ledger.waterBalance),
+      (TurnResourceKind.food, stocks.food, ledger.foodBalance),
+      (TurnResourceKind.equipment, stocks.equipment, ledger.equipmentBalance),
+    ];
+    String residents() =>
+        '住民 ${formatPeople(state.city.residents)}'
+        '（定員 ${formatPeople(ledger.capacity)}）';
+    String workers() =>
+        '働き手 必要 ${formatPeople(ledger.workersRequired)}、'
+        '手の空いた住民 ${formatPeople(ledger.idleResidents)}'
+        '${ledger.workerShortage > 0 ? '、不足' : ''}';
+    String supply(TurnResourceKind kind, int amount, int balance) => [
+      '${turnResourceName(kind)} 備蓄 ${formatTenths(amount)}',
+      '収支 ${formatBalance(balance)}',
+      ?formatTurnsLeft(amount, balance),
+    ].join('、');
+    String power() => [
+      '電力 発電 ${formatTenths(ledger.powerGenerated)}',
+      '必要 ${formatTenths(ledger.powerDemand)}',
+      '収支 ${formatBalance(ledger.powerBalance)}',
+      if (ledger.powerBalance < 0) '不足',
+    ].join('、');
     return HudPanelFrame(
       icon: Icons.schedule_outlined,
-      title: state.isEnded ? '全$turnsターン終了' : '${state.turn}ターン目（残り$leftターン）',
+      title: state.isEnded ? '全${turns}T 終了' : 'T${state.turn} 残${left}T',
       closeLabel: 'ステータス詳細を閉じる',
       closeKey: const Key('turn-status-detail-close'),
-      onClose: onClose,
+      onClose: widget.onClose,
       scrollKey: const Key('turn-status-detail-scroll'),
-      blurred: blurred,
+      blurred: widget.blurred,
       children: [
-        HudCard(
-          selected: met != null,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                '試作目標：${met == null ? '未達' : '$metターン目に達成 ✓'}',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: met == null ? hudTitanium : hudEmerald,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                goalText,
-                style: const TextStyle(fontSize: 12, color: hudSteelMuted),
-              ),
-            ],
+        TurnInfoRow(
+          toggle: TurnInfoToggleButton(
+            id: _infoId,
+            subject: '${state.turn}ターン目のステータス',
+            expanded: _expanded,
+            onToggle: () => setState(() => _expanded = !_expanded),
+          ),
+          child: TurnGoalGaugeChip(
+            residents: state.city.residents,
+            scenario: scenario,
+            outlook: outlook,
+            goalFirstMetTurn: met,
           ),
         ),
         const SizedBox(height: 6),
-        HudFact(
-          Icons.people_outline,
-          '住民',
-          '${formatPeople(state.city.residents)}'
-              '（定員 ${formatPeople(ledger.capacity)}）',
+        TurnResourceChipWrap(
+          children: [
+            TurnResourceChip(
+              kind: TurnResourceKind.residents,
+              value:
+                  '${formatTenths(state.city.residents)}/'
+                  '${formatTenths(ledger.capacity)}万',
+              semanticLabel: residents(),
+            ),
+            TurnResourceChip(
+              kind: TurnResourceKind.workers,
+              value: '必${formatTenths(ledger.workersRequired)}万',
+              subValue: ledger.workerShortage > 0
+                  ? '不足'
+                  : '余${formatTenths(ledger.idleResidents)}万',
+              tone: ledger.workerShortage > 0
+                  ? HudMetricTone.warning
+                  : HudMetricTone.neutral,
+              semanticLabel: workers(),
+            ),
+            for (final (kind, amount, balance) in supplies)
+              TurnResourceChip(
+                kind: kind,
+                value: formatTenths(amount),
+                subValue: [
+                  formatBalance(balance),
+                  ?formatTurnsLeftShort(amount, balance),
+                ].join(' '),
+                tone: balance < 0
+                    ? HudMetricTone.warning
+                    : HudMetricTone.neutral,
+                semanticLabel: supply(kind, amount, balance),
+              ),
+            TurnResourceChip(
+              kind: TurnResourceKind.power,
+              value: formatTenths(ledger.powerGenerated),
+              subValue: formatBalance(ledger.powerBalance),
+              tone: ledger.powerBalance < 0
+                  ? HudMetricTone.warning
+                  : HudMetricTone.neutral,
+              semanticLabel: power(),
+            ),
+            for (final shortage in ledger.shortages)
+              TurnResourceChip.shortage(shortage),
+          ],
         ),
-        HudFact(
-          Icons.engineering_outlined,
-          '働き手',
-          '必要 ${formatPeople(ledger.workersRequired)}、'
-              '手の空いた住民 ${formatPeople(ledger.idleResidents)}',
-          color: ledger.workerShortage > 0 ? hudCoral : null,
+        TurnExpandableDetail(
+          id: _infoId,
+          expanded: _expanded,
+          lines: [
+            time,
+            '試作目標：$goalText（${met == null ? '未達' : '$metターン目に達成'}）',
+            for (final gap in gaps) '・${goalGapText(gap)}',
+            residents(),
+            workers(),
+            for (final (kind, amount, balance) in supplies)
+              supply(kind, amount, balance),
+            power(),
+            for (final shortage in ledger.shortages)
+              '${shortageText(shortage)}。',
+          ],
         ),
-        stock(
-          Icons.water_drop_outlined,
-          '水',
-          stocks.water,
-          ledger.waterBalance,
-        ),
-        stock(Icons.eco_outlined, '食料', stocks.food, ledger.foodBalance),
-        stock(
-          Icons.precision_manufacturing_outlined,
-          '機材',
-          stocks.equipment,
-          ledger.equipmentBalance,
-        ),
-        HudFact(
-          Icons.bolt_outlined,
-          '電力',
-          [
-            '発電 ${formatTenths(ledger.powerGenerated)}',
-            '必要 ${formatTenths(ledger.powerDemand)}',
-            '収支 ${formatBalance(ledger.powerBalance)}',
-            if (ledger.powerBalance < 0) '不足',
-          ].join('、'),
-          color: ledger.powerBalance < 0 ? hudCoral : null,
-        ),
-        for (final shortage in ledger.shortages)
-          HudOutcome(shortageText(shortage), tone: HudMetricTone.warning),
         const SizedBox(height: 10),
         OutlinedButton(
           key: const Key('turn-status-open-balance'),
-          onPressed: onOpenBalance,
-          child: const Text('収支と目標の詳細を開く'),
+          onPressed: widget.onOpenBalance,
+          child: const Text('収支パネル', semanticsLabel: '収支と目標の詳細を開く'),
         ),
       ],
     );
