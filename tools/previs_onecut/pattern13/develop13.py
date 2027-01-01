@@ -118,6 +118,15 @@ def lunar(take,g,rgba,info):
         # 明るい縁に反射したわずかな光だけを暗部の階調に戻す。
         soft=fade(15.,58.,green)*fade(100.,57.,green)
         level+=soft*(14.2+np.clip(green-blur(green,4.1*s),-7.,7.)*.841)
+        # 内壁の暗い階段に残る間接光を広い階調で出す。空と直射部には入れない。
+        # 隆起をまたぐときは明るい縁からのにじみを除き、微小な石の粒を強調しない。
+        steps=smooth(2319.,2329.,g)*smooth(2346.,2338.,g)
+        if steps:
+            shelf=fade(11.,53.,green)*fade(130.,64.,green)
+            support=fade(105.,58.,green)
+            base=blur(np.minimum(green,72.)*support,13.6*s)/np.maximum(.05,blur(support,13.6*s))
+            rise=blur(np.minimum(green,70.),1.36*s)-base
+            level+=steps*shelf*(9.9+np.clip(rise,-10.8,11.4)*.826)
         rgb+=low*(level[...,None]+fade(20.,94.,green)[...,None]*mat([-2.,0.,2.]))
     # 接眼ガラスの中の地球照と青い金属の反射をほんの僅かに残す。
     sky=mat([14.6,10.3,8.7])*smooth(2313.,2297.,g)+mat([2.5,1.4,1.1])

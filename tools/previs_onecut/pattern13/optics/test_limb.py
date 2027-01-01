@@ -12,6 +12,27 @@ class Maria(unittest.TestCase):
         with np.errstate(all='raise'):
             return follow(self.image,self.projection,np.asarray(points))
 
+    def test_night_limb(self):
+        from optics.night import compare,regions
+        field=np.full((144,256),27,'f')
+        night=np.repeat(field.astype('u1')[:,:,None],3,axis=2)
+        zones=regions(field.shape,(128.,72.,64.))
+        self.assertFalse(zones['shade'][72,128])
+        self.assertTrue(zones['shade'][72,88])
+        self.assertTrue(zones['limb'][72,64])
+        self.assertFalse(zones['limb'][72,192])
+        # 明るい側の地形は夜側の評価に入らない。
+        night[48:96,147:217,:]=0
+        ok=compare(night,field,zones)
+        for area in ok.values():
+            self.assertEqual(area['below'],0)
+        # 左端の影が雲を消すと、円板側と月縁の双方で負になる。
+        night[48:96,49:102,:]=15
+        bad=compare(night,field,zones)
+        for area in bad.values():
+            self.assertGreater(area['below'],1000)
+            self.assertAlmostEqual(area['minimum'],-12.,places=4)
+
     def test_rim_projection(self):
         from optics.review import framing,R
         pose=np.eye(4)
