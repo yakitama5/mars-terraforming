@@ -124,6 +124,14 @@ def interior(root):
        (.946,(.0212,.0241,.02832)),(1.,(.0146,.0151,.0169))])
     s.feed(wall,lining,'Emission Color',s.vec(wall,'MULTIPLY',halves,patina))
     s.feed(wall,lining,'Emission Strength',2.98)
+    # 接眼レンズを通る瞬間だけ見える内壁。円周の工具目に両側の光がかかる。
+    well=next(ob for ob in root.children if ob.name=="Eye well")
+    well.data.materials[0]=wall
+    for h in (.0157,.02465,.0291):
+        c.lathe("Thread • return",[(h-.00041,.01294),(h-.00027,.01279),
+                (h-.00014,.01264),(h+.000127,.01263),(h+.00042,.01294)],
+                iron,root,224)
+    tube.rim("Rubbed return",root,iron,.0239,.000214,.01291,.01276)
     # 手前の真鍮の留めと奥の遮光板の内側で、縁の明暗を交互に拾う。
     for j,(z,r,bore) in enumerate(STOPS):
         a=STOPS[j-1][0] if j else .031

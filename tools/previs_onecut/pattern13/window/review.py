@@ -8,13 +8,66 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from schedule import folder, check, inside, load, once, sha
 
 
-def verify(g,card,room):
+def moon_margin(card):
+    """壁に遮られない月が、上映枠からもはみ出さないか別に確かめる。単位は720pの画素。"""
+    shot=card['exposure']
+    check(shot['type']=='PERSP' and shot['shift']==[0.,0.],'窓の撮影機')
+    axis=card['moon']
+    length=math.hypot(*axis)
+    check(length>0.,'月への方向')
+    x,y,z=axis=tuple(v/length for v in axis)
+    d=math.hypot(x,y)
+    right=(y/d,-x/d,0.) if d else (1.,0.,0.)
+    rx,ry,_=right
+    up=(-z*ry,z*rx,x*ry-y*rx)
+    ex=shot['matrix']
+    f=1280.*shot['focal']/shot['sensor']
+    def project(direction):
+        a,b,c=(sum(ex[j][i]*direction[j] for j in range(3)) for i in range(3))
+        check(c<0.,'月を背にした撮影機')
+        return 640.-a*f/c,360.+b*f/c
+    check(math.dist(project(axis),card['moon_pixel'][:2])<.02,'月の投影中心')
+    margin=360.
+    for n in range(64):
+        t=n*math.tau/64
+        point=[v+math.tan(.055)*(math.cos(t)*a+math.sin(t)*b)
+               for v,a,b in zip(axis,right,up)]
+        u,v=project(point)
+        margin=min(margin,u,v,1280.-u,720.-v)
+    return round(margin,3)
+
+
+def pad_rounding(sample,survey):
+    """手を離した後の指別の距離のみ、出力の最終桁で1 µmの丸め差を認める。"""
+    grip=sample['grip']['drawtube']
+    target=survey['grip']['drawtube']
+    if grip['min_mm']<=1. or target['min_mm']<=1.:
+        return None
+    measured,reference=grip['pad_mm'],target['pad_mm']
+    if measured.keys()!=reference.keys():
+        return None
+    fixed={**grip,'pad_mm':reference}
+    if {**sample,'grip':{**sample['grip'],'drawtube':fixed}}!=survey:
+        return None
+    delta={k:round(1000.*(measured[k]-v),6) for k,v in reference.items() if measured[k]!=v}
+    if any(abs(x)>1. for x in delta.values()):
+        return None
+    return delta
+
+
+def verify(g,card,room,last=2112,rounding=None):
     # 同じビルドで計測した本メッシュの値を使う。照度や現像結果の合否は含めない。
     for field in ('objective','pupil','player','sample','axis','barrel','moon_pixel'):
+        if field=='sample' and g>=2232 and card[field]!=room[field] and rounding is not None:
+            delta=pad_rounding(card[field],room[field])
+            if delta:
+                rounding[g]=delta
+                continue
         check(card[field]==room[field],f'窓 G{g} 立体計測と露光の差 {field}')
-    if 2038<=g<=2112:
+    if 2038<=g<=last:
         for field in ('sky','behind_objective'):
             check(room[field]==[None]*9,f'窓 G{g} 月と対物の背景 {field}')
+        check(room['player']['look_error_deg']<.05,f'窓 G{g} 視線が目標に届かない')
     if g>=2110:
         path=room['optical_path']
         check(card['optical_path']==path and path['rays']==17 and not path['obstructions'],
@@ -39,15 +92,51 @@ def offset(room):
     return math.hypot(*room['player']['pupil_mm'][:2])
 
 
-def run(root,path):
+def advance(radii):
+    """接眼環の投影半径の伸びと、その1コマごとの変化を調べる。"""
+    steps={g:100.*(radii[g]/radii[g-1]-1.) for g in range(2242,2260)}
+    change=max((abs(steps[g]-steps[g-1]),g) for g in range(2243,2260))
+    check(min(steps.values())>3. and max(steps.values())<16.,'接眼部へ入る速度')
+    check(change[0]<2.5,f'接眼部へ入る速度の段差 G{change[1]}')
+    return dict(percent=steps,max_delta_points=change)
+
+
+def backdrop(histogram,g):
+    """窓のない南壁が背後に来る区間。透明面の合計を面積換算で測る。"""
+    check(len(histogram)==256 and sum(histogram)==720*1280,f'窓 G{g} 原画のアルファ')
+    missing=sum((255-i)*n for i,n in enumerate(histogram))/255.
+    check(missing<1.,f'窓 G{g} 壁の抜け {missing:.2f}px')
+    return round(missing,4)
+
+
+def run(root,path,last=2112):
     cards=load(path)
     measured=range(2011,2261)
     records={}
+    margins={}
+    wall={}
+    radii={}
+    rounding={}
     for g in measured:
         source=inside(root,f'camera/{g}.json')
         item=load(source)
         check(item['G']==item['F']==g,g)
-        verify(g,item['camera'],cards[str(g)])
+        verify(g,item['camera'],cards[str(g)],last,rounding)
+        if 2038<=g<=last:
+            margins[g]=moon_margin(item['camera'])
+            check(margins[g]>0.,f'窓 G{g} 月の見切れ')
+        if last>2112 and 2154<=g<=2237:
+            from PIL import Image
+            raw=inside(root,f'raw/{g}.png')
+            check(sha(raw)==item['raw'],f'窓 G{g} 露光原画')
+            with Image.open(raw) as im:
+                check(im.mode=='RGBA' and im.size==(1280,720),f'窓 G{g} 不透明度がない原画')
+                wall[g]=backdrop(im.getchannel('A').histogram(),g)
+        if last>2112 and 2241<=g<=2259:
+            c=item['camera']
+            check(c['collar']==cards[str(g)]['collar'],f'窓 G{g} 接眼環の外縁')
+            radii[g]=math.dist(c['pupil'][:2],c['collar'][:2])
+            check(radii[g]>0.,f'窓 G{g} 接眼環の投影')
         records[str(g)]=sha(source)
     def limits(fn,span=measured):
         points=[(fn(cards[str(g)]),g) for g in span]
@@ -56,7 +145,11 @@ def run(root,path):
                ('tube_mm','camera_mm','R_cuff_mm','L_cuff_mm')}
     grip={k:limits(lambda d:d['sample']['grip'][k]['min_mm']) for k in ('drawtube','lever')}
     return dict(take=sha(root/'take.json'),survey=sha(path),receipts=records,
-                sky=dict(G=[2038,2112],rays=9),optic=dict(G=[2110,2260],rays=17),
+                sky=dict(G=[2038,last],rays=9,edge_points=64,
+                         margin_px=min((v,g) for g,v in margins.items())),optic=dict(G=[2110,2260],rays=17),
+                released_pad_rounding_um=rounding,
+                approach=advance(radii) if radii else None,
+                wall=dict(G=[2154,2237],max_px=max((v,g) for g,v in wall.items())) if wall else None,
                 clearance_mm=clearance,grip_mm=grip,
                 pupil_mm=limits(offset,range(2135,2209)),
                 pupil_samples=limits(lambda d:d['visible_eye']['pupil'],range(2217,2240)),
@@ -68,8 +161,9 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('take')
     parser.add_argument('survey')
+    parser.add_argument('--hold',action='store_true',help='接眼後のG2145までの月の全周と背景、南壁の抜けを検査')
     args=parser.parse_args()
     root=folder('Window',args.take)
-    report=run(root,inside(folder('Window',args.survey),'theatre.json'))
+    report=run(root,inside(folder('Window',args.survey),'theatre.json'),2145 if args.hold else 2112)
     once(inside(root,'optical_check.json'),report)
     print(len(report['receipts']),report['pupil_mm'],report['release_mm'])

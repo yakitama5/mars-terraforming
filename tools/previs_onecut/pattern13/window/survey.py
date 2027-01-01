@@ -51,10 +51,10 @@ def sample(sc,actor,card,g):
     probes={'record':(1.384,-.155,1.222),'page':(1.246,-.408,.923),
             'tip':(1.228,-.551,.894)}
     here=card(sc,g)
-    if 2180<=g<=2244:
+    if 2035<=g<=2099 or 2180<=g<=2244:
         here['visible_eye']=visible_iris(sc,actor)
     for role,pt in probes.items():here[role]=s.follow(sc,pt)
-    if g<2125:
+    if g<=2156:
         # 満月中心と輪郭上の8点が、本物の窓を通る範囲。
         d=lookout.DIRECTION
         side=d.cross(Vector((0,0,1))).normalized()

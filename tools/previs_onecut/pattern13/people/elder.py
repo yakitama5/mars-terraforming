@@ -118,10 +118,38 @@ def fibres(name,paths,root,pigments):
     return s.obj(name,me,parent=root)
 
 
+def silver_coverage(actor):
+    """8Kの原型の毛際から植毛の密度を作る。撮影する画像とUVはそのまま。"""
+    if hasattr(actor,'temple_coverage'):
+        return actor.temple_coverage
+    mesh=actor.body.data
+    source,=[n.image for n in mesh.materials[0].node_tree.nodes
+             if n.type=='TEX_IMAGE' and n.image and list(n.image.size)==[8192,8192]]
+    # 一時的に縮小した色で、毛と色ムラのある皮膚の境目を滑らかにする。
+    proxy=source.copy()
+    try:
+        size=1024
+        proxy.scale(size,size)
+        pixels=np.empty((size,size,4),'f')
+        proxy.pixels.foreach_get(pixels.ravel())
+    finally:
+        bpy.data.images.remove(proxy)
+    uv=np.empty((len(mesh.loops),2),'f')
+    mesh.uv_layers.active.uv.foreach_get("vector",uv.ravel())
+    i,j=np.floor((uv%1.)*size).astype(int).T
+    rgb=pixels[j,i,:3]
+    start=np.empty(len(mesh.polygons),'i')
+    mesh.polygons.foreach_get("loop_start",start)
+    r,g,b=np.add.reduceat(rgb,start,axis=0).T
+    actor.temple_coverage=smooth_vec(.228,.121,(r-b)/np.maximum(.001,r+b))
+    return actor.temple_coverage
+
+
 def locks(actor,tree,rng,materials):
     # ガイドは8Kの原型に沿わせる。耳と鼻、唇の範囲は別に切る。
     paths=[]
-    def item(point,elt,sign):
+    grey=silver_coverage(actor)
+    def item(point,elt,sign,coverage):
         x,y,z=point
         if elt=='temple':
             d=Vector((0.,1.,-.34+.16*sin(203.*z+26.*y)))
@@ -138,6 +166,12 @@ def locks(actor,tree,rng,materials):
         else:
             d=Vector((-.16+rng.gauss(0.,.16),1.,.691 if y<-.023 else -.14))
             length=rng.uniform(.017,.038)
+        scalp=elt in ('head','temple')
+        if scalp:
+            # 髪と肌が混ざる場所は毛足を短くし、根元から耳の後ろへ流す。
+            length*=.23+.704*coverage
+            if elt=='temple':
+                d.z+=.274*smooth(1.593,1.661,z)
         d.normalize()
         angle=rng.uniform(-pi,pi)
         start=Vector(point)
@@ -147,7 +181,8 @@ def locks(actor,tree,rng,materials):
         for k in range(7):
             t=k/6.
             p=start+length*t*d
-            h,n,_,distance=tree.find_nearest(p)
+            h,n,fi,distance=tree.find_nearest(p)
+            if scalp and (fi is None or grey[fi]<.049):return
             if h is None or distance>.024:return
             if elt=="head" and h.y<-.1 and h.z<1.676:return
             if (h-start).length>length*1.51:return
@@ -155,10 +190,17 @@ def locks(actor,tree,rng,materials):
             noise=.000238*sin(t*8.4+angle)
             lift=alt*sin(pi*t)+noise+t*reach-.000383*(1.-t)**6
             if elt=='beard' and h.z<1.441:lift+=t*.0034
+            if scalp:
+                lift*=.39+.582*coverage
+                if tuft and (h-Vector(tuft[-1])).length>.0021+length*.25:return
             tuft.append(tuple(h+lift*n))
         shade=rng.choices(range(5),weights=[.162,.253,.258,.234,.093])[0]
         if elt in ('temple','head') and shade==4 and rng.random()<.46:shade=2
-        paths.append((rng.uniform(.000064,.000133),shade,tuft))
+        width=rng.uniform(.000064,.000133)
+        if scalp:
+            width*=.35+.563*coverage
+            if coverage<.6:shade=min(2,shade)
+        paths.append((width,shade,tuft))
 
     data=actor.body.data.vertices
     v=np.empty((len(data),3),'f')
@@ -167,8 +209,8 @@ def locks(actor,tree,rng,materials):
     ax=np.abs(x)
     selection=[
         ('temple',(ax>.065)&(y>-.079)&(y<.077)&
-            (z>1.57+.031*(y<.004)+.013*(y<-.053))&(z<1.677),2800),
-        ('head',(y>-.103)&(z>=1.677),1609),
+            (z>1.57+.031*(y<.004)+.013*(y<-.053))&(z<1.677),4317),
+        ('head',(y>-.103)&(z>=1.677),2156),
         ('beard',(y<-.072)&(ax<.077)&(z>1.427)&(z<1.493),2892),
         ('beard',(ax>.059)&(y>-.114)&(y<-.036)&(z>1.493)&(z<1.538+.041*(y>-.068)),1333),
         ('moustache',(ax<.039)&(y<-.124)&(z>1.504)&(z<1.518),667)]
@@ -178,8 +220,9 @@ def locks(actor,tree,rng,materials):
         for index in rng.choices(candidates,k=count):
             origin=Vector(v[index])
             jitter=Vector((rng.gauss(0.,.0023),rng.gauss(0.,.0022),rng.gauss(0.,.0024)))
-            root=tree.find_nearest(origin+jitter)[0]
-            item(root,part,-1. if root.x<0. else 1.)
+            root,_,face,_=tree.find_nearest(origin+jitter)
+            coverage=float(grey[face]) if part in ('head','temple') else 1.
+            if coverage>.067:item(root,part,-1. if root.x<0. else 1.,coverage)
     return fibres("Hair • silver",paths,actor.face.root,materials)
 
 

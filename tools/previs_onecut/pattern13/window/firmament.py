@@ -18,9 +18,9 @@ def objective_glow(g,camera,width):
     x,y=pixels(width)
     radial=((x-u)**2+(y-v)**2)/(r*r)
     # ピントが接眼レンズから離れていくとき、月像の錯乱円が小さくなり細部が立つ。
-    coc=.55-.194*smooth(2257.,2279.,g)
+    coc=.485-.102*smooth(2257.,2279.,g)
     luminosity=.763*np.exp(-radial/coc**2)+.237*np.exp(-radial/.682)
-    return (weight*luminosity)[...,None]*mat([83.,72.,58.])
+    return (weight*luminosity)[...,None]*mat([132.,119.,106.])
 
 
 def frame(g,rgba,camera):
@@ -48,6 +48,8 @@ def frame(g,rgba,camera):
               moon=moon.tolist(),ship_x=706.)
     stars=points(view,w)
     bg+=(stars*fade(.0,.142,zenith)*2.19)[...,None]*mat([1.,.93,.89])
+    # 筒に合焦すると窓の月は背景に退く。ガラスの内側の像と明るさを競わせない。
+    bearing=smooth(2232.,2249.,g)
     radius=sin(.055)
     # 広角で端に寄った月の半径を、実際の光軸から接平面へ戻す。
     along=np.clip(-basis[1,2],.48,1.)
@@ -64,12 +66,12 @@ def frame(g,rgba,camera):
         low=np.maximum(.0,bank)*fade(.0,.62,forward)*(.18+.471*side)
         bg+=((.287*cirrus+.53*sun+dust+.43*low+.724*scatter*low)*opening)[...,None]*mat([30.,25.,19.])
     air=np.exp(-k*.453)+.424*np.exp(-np.square((k-1.02)/.41))
-    bg+=air[...,None]*mat([53.,46.,37.])
+    bg+=air[...,None]*mat([53.,46.,37.])*(1.-.52*bearing)
     if k.min()<1.06:
         sample=project(lunar_surface(),(a,b),(61.5,5.75,63.75+ROLL,.31875,.982))
         disk=np.clip(201.+1.083*(sample.astype("f")-149.),122.,253.)-12.*k**6
         moonlight=disk[...,None]*mat([1.014,1.007,.982])
-        bg=mix(bg,moonlight,fade(1.023,.976,k)[...,None])
+        bg=mix(bg,moonlight*(1.-.228*bearing),fade(1.023,.976,k)[...,None])
     coc=mm*mm*w/(exposed["sensor"]*exposed["stop"]*max(50.,1000.*exposed["focus"]-mm))
     bg=blur(bg,min(10.,max(.71*w/1280.,coc*.221)))
     if 2226<=g<=2265:

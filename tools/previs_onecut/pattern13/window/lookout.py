@@ -27,12 +27,19 @@ def illumination(scene,point):
     folio.light_linking.receiver_collection=flag
     s.light("Lamp • warm fill","AREA",(1.,.848,.652),10.81,
             (3.021,-1.205,2.031),point,(.641,.851))
-    s.light("Casement • hair","AREA",(.496,.718,1.),19.2,
+    s.light("Casement • hair","AREA",(.66,.804,1.),16.2,
             (2.234,1.452,2.413),point,(.98,1.08))
 
 
 def stage(sc,draft,picks,player=None):
     room=build_room(draft)
+    # 接眼の横を通るときに映る、妻壁の奥の短い返し。空が左端に覗くのを防ぐ。
+    import craft as c
+    plaster=next(o.data.materials[0] for o in room.root.children if o.name.startswith('Gable'))
+    c.box("South • return",(-1.441,-3.066,1.64),(2.74,.244,3.34),plaster,room.root,.007)
+    # 窓の両側の石積みを広げ、横顔から月への見通しを取る。
+    room.arch.location+=Vector((-.101,.101,.0))
+    room.arch.scale.x=1.653
     table_light=desk.build(room)
     for lamp in room.root.children:
         for tag,multiplier in (('Cold sky • arch',.506),('Moon • lintel',.521)):
@@ -47,7 +54,7 @@ def stage(sc,draft,picks,player=None):
             timber.location.y=(back+fore)*.5
     scope=Mount(sc,room.root)
     illumination(sc,SHIFT+Vector((1.745,-.173,1.458)))
-    s.light("Moon • cheekbone","AREA",(.597,.781,1.),2.713,
+    s.light("Moon • cheekbone","AREA",(.629,.801,1.),4.154,
             (2.819,.637,1.931),SHIFT+Vector((1.817,-.119,1.46)),(.279,.54))
     # 白い壁からの二次入射は残し、巨大な矩形の映り込みは小さな縁光に分ける。
     for lamp in sc.objects:

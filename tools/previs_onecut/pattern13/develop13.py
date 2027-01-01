@@ -105,7 +105,7 @@ def lunar(take,g,rgba,info):
     return rgb*a+(1.-a)*sky
 
 
-def glass(g,rgba,field,info):
+def glass(g,rgba,field,info,disk):
     """レンズ縁での分散は対物面の投影位置と半径に追従させる。"""
     h,w=rgba.shape[:2]
     s=w/1280.
@@ -117,9 +117,26 @@ def glass(g,rgba,field,info):
     alpha=rgba[:,:,3:]/255.
     # 中に見える対物ガラスだけに、同時刻の月のもう一つの露光を通す。
     focus=smooth(DISSOLVE,2285.,g)
-    f=blur(field,s*((1.-focus)*7.15+.575*smooth(2306.,2298.,g)))
+    if 2275<g<2310:
+        # 窓越しに見ていた星野。筒の実軸を中心に月の視半径から角倍率を求める。
+        from sea.sky import points
+        rot=mat(info['exposure']['matrix'])[:3,:3]
+        view=dict(rotation=rot,focal=disk[2]/np.tan(.055),center=(disk[0]/1280.,disk[1]/720.))
+        signal=points(dict(view=view),w)
+        gain=3.74*smooth(2275.,2290.,g)*smooth(2310.,2306.,g)
+        field=field+(signal*gain*fade(54.,26.,field[:,:,1]))[...,None]*mat([1.,.966,.931])
+    spread=blur(field,s*((1.-focus)*6.27+.415*smooth(2306.,2298.,g)))
+    # 対物ガラス越しの像。通り抜ける直前には倍率が戻り、縁だけが先に伸びる。
+    stage=smooth(2281.,2301.,g)*smooth(2311.,2305.,g)
+    f=spread
+    if stage and d>0.:
+        radial=((x-u)**2+(y-v)**2)/(radius*radius)
+        curve=.164-.074*np.minimum(radial,1.)
+        j=u+(x-u)*(1.+stage*curve)
+        k=v+(y-v)*(1.+stage*curve)
+        f=cv.remap(spread,mat(j*s-.5),mat(k*s-.5),cv.INTER_CUBIC,borderMode=cv.BORDER_REPLICATE)
     vig=np.hypot(x-u,y-v)/radius
-    amount=fade(1.21,.915,vig)*smooth(2266.,2281.,g)
+    amount=fade(1.21,.915,vig)*smooth(2266.,2278.,g)
     back=f*amount[...,None]+objective_glow(g,info,w)*(1.-amount[...,None])
     image=rgba[:,:,:3]*alpha+back*(1.-alpha)
     if t>0. and d>0.:
@@ -188,6 +205,15 @@ def glass(g,rgba,field,info):
         image+=(t*surface)[...,None]*mat([41.1,30.1,24.7])
         image+=(t*edge)[...,None]*mat([14.1,22.5,32.6])
         fall=fade(54.,271.,radius)*t*optical
+        # 月の縁を過ぎる一瞬だけ、ガラス内の屈折光が波長ごとに分かれる。
+        skim=smooth(2303.,2308.,g)*smooth(2310.8,2309.,g)
+        if skim:
+            limb=np.hypot(x-disk[0],y-disk[1])/max(1.,disk[2])
+            arc=np.exp(-np.square((limb-.882-.068*slide)/.104))
+            hue=fade(.024,.814,dot)*fade(1.072,.931,vig)
+            fall+=.987*skim*arc
+            foot=np.exp(-np.square((limb-1.01+.052*slide)/.036))
+            image+=((foot+.31*arc)*skim*hue)[...,None]*mat([19.8,14.2,8.3])
         for i,k in ((0,.837),(2,-.79)):
             j=x+fall*k*xn
             l=y+fall*k*yn
@@ -294,7 +320,7 @@ def develop(dest,g,takes):
         if g<=OBJECTIVE:
             scope,lens=source('window')
             check(scope.shape==moon.shape,'対物と月面カメラの画寸')
-            image=glass(g,scope,image,lens)
+            image=glass(g,scope,image,lens,info['disk'])
     final=finish(g,image)
     path=dest/f'plates/{g:04}.png'
     ticket=dest/f'camera/{g:04}.json'

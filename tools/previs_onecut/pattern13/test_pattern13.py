@@ -180,14 +180,18 @@ class Observation(unittest.TestCase):
     def test_window(self):
         sample=dict(tube_mm=4.,camera_mm=100.,R_cuff_mm=15.,L_cuff_mm=23.,
                     grip=dict(drawtube=dict(min_mm=1.),lever=dict(min_mm=-.2)))
-        player=dict(LeftHand=dict(scale=1.),RightHand=dict(scale=1.),pupil_mm=[0.,0.,-22.])
+        player=dict(LeftHand=dict(scale=1.),RightHand=dict(scale=1.),pupil_mm=[0.,0.,-22.],look_error_deg=.001)
         card=dict(objective=[],pupil=[],player=player,sample=sample,axis=[],barrel={},
                   moon_pixel=[],optical_path=dict(rays=17,obstructions=[]))
         probes=dict(sky=[None]*9,behind_objective=[None]*9,
                     visible_eye=dict(globe=151,iris=76,pupil=21))
         for g in (2050,2198,2222):
             window_review.verify(g,card,{**card,**probes})
+        window_review.verify(2135,card,{**card,**probes},2135)
+        with self.assertRaises(ValueError):
+            window_review.verify(2135,card,{**card,**probes,'sky':['beam']+[None]*8},2135)
         for g,key,bad in [
+            (2050,'player',dict(player,look_error_deg=.171)),
             (2050,'sky',[None]*8+['frame']),
             (2050,'behind_objective',[None]*8),
             (2198,'optical_path',dict(rays=17,obstructions=['housing'])),
@@ -199,6 +203,37 @@ class Observation(unittest.TestCase):
                 window_review.verify(g,wrong,{**probes,**wrong})
         with self.assertRaises(ValueError):
             window_review.verify(2198,card,dict(card,axis=[1.]))
+
+
+    def test_pad_rounding(self):
+        def sample(v,minimum=45.,shadow=1):
+            return dict(grip=dict(drawtube=dict(pad_mm=dict(index=v),min_mm=minimum)),shadow=shadow)
+        compare=window_review.pad_rounding
+        self.assertEqual(compare(sample(80.134),sample(80.135)),{'index':-1.})
+        self.assertIsNone(compare(sample(80.134),sample(80.136)))
+        self.assertIsNone(compare(sample(80.134),sample(80.135,shadow=2)))
+        self.assertIsNone(compare(sample(.134,.1),sample(.135,.1)))
+
+    def test_approach(self):
+        radii={g:121.*1.078**(g-2241) for g in range(2241,2260)}
+        self.assertAlmostEqual(window_review.advance(radii)['percent'][2248],7.8)
+        for growth in (1.005,1.041):
+            with self.assertRaises(ValueError):
+                window_review.advance({**radii,2248:radii[2247]*growth})
+
+    def test_moon_margin_and_wall(self):
+        shot=dict(type='PERSP',shift=[0.,0.],focal=36.,sensor=36.,matrix=[[1,0,0],[0,1,0],[0,0,1]])
+        card=dict(exposure=shot,moon=[0,.001,-1],moon_pixel=[640.,358.72])
+        self.assertGreater(window_review.moon_margin(card),285.)
+        self.assertLess(window_review.moon_margin(dict(card,moon=[0,.25,-1],moon_pixel=[640.,40.])),0.)
+        with self.assertRaises(ValueError):
+            window_review.moon_margin(dict(card,moon_pixel=[641.,359.]))
+        alpha=[0]*256
+        alpha[255],alpha[248]=1280*720-1,1
+        self.assertLess(window_review.backdrop(alpha,2204),.03)
+        alpha[255],alpha[254]=1280*720-721,720
+        with self.assertRaises(ValueError):
+            window_review.backdrop(alpha,2204)
 
 
 class Ledger(unittest.TestCase):
