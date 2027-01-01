@@ -65,6 +65,12 @@ bash retake_v6/py.sh pattern13/concert.py NewScreen NewPrint NewSound --run
 bash retake_v6/py.sh pattern13/window/review.py WindowTake RoomCheck
 ```
 
+[手元と効果音の同期](sync13.py)も同じ制作機で調べる。次の例の順に、音、海上の本撮影と `audit.json`、工房の `contacts.json`、窓の `theatre.json`、検品記録名を渡す。音の配置と波形を原音から再現する。指針、研磨皿、下受けは最初の接触と効果音のピークが1コマ以内かを測る。布と指の擦れは、こすっている間と金具から離れていく間で判定する。画を見ながら聴くときは、風や海の奥から聞き取れるか、月に寄って空気の音が消えるかを確かめる。
+
+```sh
+bash retake_v6/py.sh pattern13/sync13.py FoleyTake ShipTake ContactCheck RoomCheck CheckTake
+```
+
 ## 人物と撮影セットの確認
 
 新しい人物は [Tripoで8Kを生成](../../../docs/opening-previs/render-inputs.md#パターン13の人物)。撮影では、色8192×8192・法線と粗さと金属度4096×4096の4枚を持つ原本の形状へ変形ウェイトを移す。軽量版の外観を取り込まない。顔の表情、角膜、接触する左右の手、袖口と細毛はBlenderで作り込む。

@@ -38,6 +38,21 @@ def contact(n,g,material):
     def static(n,lo,hi):
         return tone(surface(rng,n)[:,None],lo,hi)[:,0]
 
+    if material=='index':
+        # G1537〜1546に盤の外周をなぞり、最後に左の人差し指が針へ当たる。
+        # watch.py の滑りと同じ三次曲線で刻みを通る。指を置いた真鍮はすぐに止まる。
+        phase=np.clip(t*30./9.,0.,1.)
+        distance=.119*phase*phase*(3.-2.*phase)
+        speed=phase*(1.-phase)*4.
+        scores=distance/np.deg2rad(1.)
+        residue=np.abs(scores-np.round(scores))
+        rub=static(n,691,2883)+.168*static(n,3368,6934)
+        grain=speed**.83*(.42+.58*np.exp(-np.square(residue/.172)))
+        click=excitation(rng,n,[(.295,.304,.0121),(.316,.095,.0074)])
+        mechanical=tone(click[:,None],824,5136)[:,0]
+        support=static(n,159,1183)*np.exp(-np.square((t-.303)/.016))
+        return reflection(.147*rub*grain+1.87*mechanical+.374*support,.217,.482)
+
     if material=='wick':
         # 風で油面が揺れるときの小さな音。破裂音を個別に散らし、薪の火ほど大きくしない。
         wind=static(n,.73,3.46)
