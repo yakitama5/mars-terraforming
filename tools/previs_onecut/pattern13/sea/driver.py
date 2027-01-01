@@ -81,11 +81,11 @@ def tighten(root, sail):
         jj = (v[grid[:,0]]>=top)&(v[grid[:,0]]<=bottom)
         index = grid[jj][:,ii]
         band = right-left>2. or bottom-top>2.
-        cloth = rigging.canvas(close=not band,tone=1.17,transmission=-.061)
+        cloth = rigging.canvas(close=not band,tone=1.17 if band else .884,transmission=-.061)
         out = next(node for node in cloth.node_tree.nodes if node.type=='OUTPUT_MATERIAL')
         old = out.inputs[0].links[0].from_socket
         trace = s.channel(cloth,'BsdfTransparent',(.95,.98,1.,1.))
-        s.feed(cloth,out,0,s.channel(cloth,'MixShader',.47 if band else .245,old,trace))
+        s.feed(cloth,out,0,s.channel(cloth,'MixShader',.47 if band else .341,old,trace))
         displacement = np.zeros((*index.shape,3),'f')
         displacement[...,1] = -.008
         if not band:

@@ -6,6 +6,7 @@ import numpy as np
 
 from bench.hand import build_hand, skin_material
 import brass
+from sea import pointer
 import craft as c
 import stage as s
 
@@ -15,11 +16,13 @@ RING = brass.SUSPENSION*SCALE
 INNER = .01355
 WIRE = .00241
 R_WRIST = (-44.,-79.,-95.)
-L_WRIST = (106.,-135.,44.)
+L_WRIST = (93.,-146.,36.)
+# 裏面の読取指針は表の照準定規と同じ心棒に直角に固定。単位は原器のm。
+POINTER = Vector((.0,.1426,-.01573))
 
 # 吊り環の上端に右人差し指の末節を掛け、親指の側腹で横振れを抑える。
 HOOK = {
-    'index': ((.26,-1.,19.4,7.51),(.0,5.45,1.5,7.65),(-9.6,7.5,-21.6,8.56),(-32.,-8.,-41.,10.91)),
+    'index': ((.26,-1.,19.4,7.51),(.0,5.92,.6,7.65),(-9.6,7.5,-21.6,8.56),(-32.,-8.,-41.,10.91)),
     'middle': ((-42.,-17.,-1.,7.8),(-41.,-2.,7.,8.07),(-45.,7.,-15.,9.53),(-47.,-24.,-43.,10.49)),
     'ring': ((-59.,-28.,-5.,7.19),(-56.,-15.,3.,7.35),(-61.,-9.,-16.,8.42),(-61.,-30.,-44.,9.95)),
     'little': ((-71.,-44.,-13.,6.66),(-69.,-33.,-6.,6.65),(-74.,-28.,-22.,7.34),(-75.,-42.,-45.,8.58)),
@@ -40,23 +43,23 @@ TOP_NAILS = {'index': (.0,1.,.34), 'middle':(.0,.32,1.),'ring': (.07,.55,1.),
 
 # 左手の指腹で下端を挟む。親指だけを観察者から見える面へ出す。
 CRADLE = {
-    'index': ((-1.3,-80.21,-12.24,7.96), (6.2,-102.3,-11.45,8.05), (27.,-114.,-8.,8.8), (60.,-113.,2.,10.4)),
+    'index': ((-1.3,-89.91,-11.79,7.96),(9.6,-111.05,-14.14,8.05),(23.4,-122.7,-14.04,8.8),(60.,-113.,2.,10.4)),
     'middle': ((19.8,-82.6,-12.55,8.23), (29.,-101.,-11.92,8.24), (46.,-118.,-19.,9.64), (78.,-117.,-6.,10.83)),
     'ring': ((42.,-77.,-11.98,7.65), (51.,-94.,-13.,7.76), (66.,-108.,-26.,8.67), (88.,-110.,-11.,10.21)),
     'little': ((58.,-66.,-11.19,6.46), (69.,-79.,-12.,6.59), (79.,-89.,-22.,7.17), (100.,-97.,-6.,9.31)),
     'thumb': ((31.,-83.8,13.79,9.58),(49.,-94.,17.,10.32),(69.,-112.,26.,11.36),(93.,-122.,36.,15.72)),
 }
 LOW_PALM = (
-    ((60.,-113.,2.,10.4),(75.,-131.,17.,13.),(88.,-147.,38.,16.)),
-    ((78.,-117.,-6.,10.83),(88.,-130.,14.,15.),(102.,-140.,42.,17.)),
-    ((88.,-110.,-11.,10.21),(101.,-121.,12.,14.),(115.,-135.,38.,15.)),
-    ((100.,-97.,-6.,9.31),(116.,-104.,13.,13.5),(128.,-118.,37.,14.)),
+    ((60.,-113.,2.,10.4),(68.,-136.,14.,13.),(75.,-158.,30.,16.)),
+    ((78.,-117.,-6.,10.83),(82.,-136.,10.,15.),(89.,-151.,34.,17.)),
+    ((88.,-110.,-11.,10.21),(95.,-126.,8.,14.),(102.,-146.,30.,15.)),
+    ((100.,-97.,-6.,9.31),(109.,-109.,9.,13.5),(115.,-129.,29.,14.)),
     ((69.,-112.,26.,11.36),(80.,-116.,35.,15.65),(93.,-122.,36.,15.7)),
-    ((74.,-126.,17.,13.),(89.,-126.,31.,15.)),
-    ((86.,-147.,39.,16.),(104.,-135.,43.,22.),(126.,-118.,39.,16.5)),
-    ((105.,-135.,44.,23.),(110.,-137.,46.,25.4)),
+    ((67.,-132.,13.,13.),(83.,-132.,27.,15.)),
+    ((73.,-158.,31.,16.),(91.,-146.,35.,22.),(113.,-129.,31.,16.5)),
+    ((92.,-146.,36.,23.),(97.,-148.,38.,25.4)),
 )
-LOW_NAILS = {'index':(-.4,.0,-1.), 'middle': (-.42,.0,-1.), 'ring':(-.19,.21,-1.),
+LOW_NAILS = {'index':(-.17,.0,-1.), 'middle': (-.42,.0,-1.), 'ring':(-.19,.21,-1.),
              'little':(-.23,.11,-1.), 'thumb':(-.09,.04,1.)}
 
 
@@ -105,6 +108,22 @@ def instrument(root):
         if obj.name.startswith(("Leather loop","Suspension ring")):
             bpy.data.objects.remove(obj,do_unlink=True)
     alloy = bpy.data.materials.get("Burnished brass")
+    # 星を覗く側の照準板には黒染めを施す。板を支える桟まで同じ暗色にし、
+    # 盤の裏へ回ったときも板の端にだけ船尾灯の光を拾わないようにする。
+    oxide,bs,point=s.pigment("Pinnule • blackened bronze",(.066,.047,.026),.411,.558)
+    s.bump(oxide,bs,s.noise(oxide,point,1471.,2.3,.59,.26),.000028,.227)
+    for item in alidade.children:
+        if item.name.startswith(("Pinnule • open sight","Vane foot")):
+            item.data.materials[0]=oxide
+    # 照準板の左右を支えるリブ。長孔の縁から外へ1.8 mm離し、孔を塞がない。
+    wide = Vector((0.,brass.SLOT_RISE.z,-brass.SLOT_RISE.y))
+    for side in (-1.,1.):
+        for x in (brass.NEAR,brass.FAR):
+            edge = brass.SLOT_ORIGIN + Vector((x,0.,0.)) + wide*(side*.00736)
+            heel = Vector((x-math.copysign(.0092,x),side*.00628,.01502))
+            apex = edge+brass.SLOT_RISE*.032
+            c.rod("Pinnule • brace",heel,apex,.00171,oxide,alidade,.00106,12)
+            c.rod("Pinnule • shoulder",edge+brass.SLOT_RISE*.001,apex,.00151,oxide,alidade,.00126,12)
     profile = [(WIRE*math.sin(a),INNER+WIRE+WIRE*math.cos(a))
                for a in np.linspace(0.,math.tau,27,endpoint=False)]
     loop = c.lathe("Hanging ring",profile,alloy,root,96)
@@ -119,8 +138,7 @@ def instrument(root):
         faces.append((j,k,k+n,j+n))
     c.mesh("Counterpoise",vertices,faces,bpy.data.materials["Cast brass"],root,.00053)
     ink = bpy.data.materials["Niello"]
-    # 目盛りの肩と同じ面に刻む。数字は天頂から水平へ10度刻み。
-    # 吊って見る正面の二孔と同じ軸で、裏面の指針が同じ高度を示す。
+    # 表裏とも吊軸を零とする。5度と10度の主線を長く、1度の刻みを浅く彫る。
     # 傾けて読み戻すときにも、環の向きと吊り手は持ち替えない。
     rear = s.obj("Altitude • reverse",parent=wheel)
     rear.rotation_euler.y = math.pi
@@ -137,49 +155,22 @@ def instrument(root):
         brass.circle(rear,ink,r,.00669,.000115)
     index = s.obj("Reverse index",parent=alidade)
     index.rotation_euler.x = math.pi
+    index.rotation_euler.z = -.5*math.pi
     for child in list(alidade.children):
         if child.name.startswith(("Alidade","Rule border","Rule scale","Scribed axis","Collar","Domed pin")):
             other = child.copy()
             bpy.context.collection.objects.link(other)
             other.parent = index
-    # 裏面には細い研磨面を残す。照準板と同じ回転軸の上で先端を目盛りまで延ばす。
-    # 読む側は −X の先。小口も作り、光が横から入るときの反射を受ける。
-    for sign in (1.,-1.):
-        outline = [(.022,-.00105),(.123,-.00105),(.123,-.00561),(.1434,0.),
-                   (.123,.00561),(.123,.00105),(.022,.00105)]
-        n = len(outline)
-        v = [(sign*x,sign*y,z) for z in (.01502,.01573) for x,y in outline]
-        faces = [tuple(range(n))[::-1],tuple(range(n,2*n))]
-        for j in range(n):
-            k = (j+1)%n
-            faces.append((j,k,k+n,j+n))
-        c.mesh("Reverse • burnished arrow",v,faces,alloy,index,.00013)
-        c.thread("Reverse • sight line",[(sign*.024,0.,.01574),(sign*.1398,0.,.01574)],
-                 .000318,ink,index,2)
-    for i in range(36):
-        theta = i*math.pi/18.
-        text = bpy.data.curves.new("Altitude • graduation","FONT")
-        text.body = str(abs(i%18-9)*10)
-        text.align_x = 'CENTER'
-        text.align_y = 'CENTER'
-        text.size = .0037
-        text.materials.append(ink)
-        digit = s.obj("Altitude • figure",text,root)
-        digit.location = (.0882*math.sin(theta),.0882*math.cos(theta),.00443)
-        digit.rotation_euler.z = -theta
-        other = digit.copy()
-        bpy.context.collection.objects.link(other)
-        other.parent = rear
-        other.location = digit.location/SCALE
-        other.scale = (1./SCALE,)*3
-    return alidade,loop
+    pointer.calibrate(wheel,rear,ink)
+    obverse=pointer.install(alidade,index,mat,ink)
+    return alidade,loop,obverse,index
 
 
 class Grip:
     def __init__(self,parent,draft):
         self.root = s.obj("Navigator • observation",parent=parent)
         self.root.rotation_mode='QUATERNION'
-        self.rule,self.loop = instrument(self.root)
+        self.rule,self.loop,self.front_index,self.back_index = instrument(self.root)
         self.upper = s.obj("Navigator • right grip",parent=self.root)
         self.upper.location.y = RING
         self.lower = s.obj("Navigator • left grip",parent=self.root)

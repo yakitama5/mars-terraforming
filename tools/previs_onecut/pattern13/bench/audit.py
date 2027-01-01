@@ -14,7 +14,7 @@ sys.path[:0] = [str(HERE.parent),str(HERE.parent.parent/'retake_v9')]
 
 import stage as s
 from clock9 import check,frames,OUT,save,sha
-from bench.action import holding,polishing,knuckles
+from bench.action import holding,polishing,knuckles,TUBE_BASE,TUBE_AXIS,TUBE_MOUTH
 from bench.candle import CANDLE,DESK_Z,LIGHT
 from bench.contacts import vertices,approach,grip,clearance,cover
 from bench.instruments import DISH
@@ -39,14 +39,20 @@ def nearest(a, b):
 
 
 def tube(v):
-    base=np.array((.704,-.117,DESK_Z+.028247),dtype='f')
-    axis=np.array((-.948,-.317,.022715),dtype='f')
-    axis/=np.linalg.norm(axis)
+    base=np.array(TUBE_BASE,dtype='f')
+    axis=np.array(TUBE_AXIS,dtype='f')
     diff=v-base
     axial=diff@axis
     radial=np.sqrt(np.maximum(.0,np.sum(diff*diff,axis=1)-axial**2))
     # 鏡筒を最も太い口金半径の外接円筒で測る。
     return nearest(np.maximum.reduce((radial-.0415,-axial-.003,axial-.6055)),v)
+
+
+def retainer(v):
+    """光学図の手前に外してある押さえ環との余裕。"""
+    d=v-np.array((.056,-.326,DESK_Z),dtype='f')
+    envelope=np.maximum(np.hypot(d[:,0],d[:,1])-.0417,d[:,2]-.0122)
+    return nearest(envelope,v)
 
 
 def roll(v):
@@ -93,6 +99,85 @@ class Separation:
         return dict(mm=round(best*1000,3),left_mm=nearest_point)
 
 
+def guard(v):
+    """正面の磨き板、縁、頭飾りと、台から立つ金具を覆う外接形状。"""
+    from bench.reflection import CENTRE,BASIS
+    from bench.candle import CANDLE
+    p=v-np.array(CENTRE,dtype='f')
+    local=p@np.array(BASIS,dtype='f')
+    shield=np.abs(local-np.array([.0,.0015,.001]))-np.array([.0215,.004,.041])
+    cap=np.array(BASIS,dtype='f')@np.array([.0,.002,-.031])
+    z=p[:,2]
+    stem=np.maximum.reduce([np.abs(p[:,0]-cap[0]-.0021)-.0066,np.abs(p[:,1]-cap[1])-.0034,
+                            z-cap[2]-.0031,-.135-z])
+    base=v-np.array(CANDLE,dtype='f')
+    rail=np.maximum.reduce([np.abs(base[:,0]-.036)-.026,np.abs(base[:,1])-.012,
+                            np.abs(base[:,2]-.199)-.005])
+    return nearest(np.minimum.reduce([shield.max(axis=1),stem,rail]),v)
+
+
+def cheek(head,disc,glove,spacing):
+    """眼・髭の表面とガラス・左手の距離。衣の袖口を除くため頭部ウェイトを選ぶ。"""
+    p=points(head,disc.inverted())
+    gap=np.maximum(np.abs(p[:,1])-.0071,np.hypot(p[:,0],p[:,2])-.0392)
+    return dict(glass=nearest(gap,head),hand=spacing(points(head,glove.inverted())))
+
+
+def patch(v,base):
+    """指腹が研削縁の0.1mm以内を覆う範囲。頂点のばらつきと前後の幅も残す。"""
+    rho=np.hypot(v[:,0],v[:,2])
+    distance=np.hypot(rho-(RADIUS-BEVEL),np.maximum(.0,np.abs(v[:,1])-.5*RIM))-BEVEL
+    result={}
+    for name,sign in (('index',1.),('thumb',-1.)):
+        region=v[(distance<=.0001)&(rho>RADIUS-BEVEL)&(sign*base[:,2]>.031)]
+        if len(region)<2:
+            result[name]=dict(count=len(region),length_mm=.0,depth_mm=.0)
+            continue
+        angle=np.unwrap(np.arctan2(region[:,0],region[:,2]))
+        result[name]=dict(count=len(region),length_mm=round(float(np.ptp(angle)*RADIUS*1e3),4),
+                          depth_mm=round(float(np.ptp(region[:,1])*1e3),4))
+    return result
+
+
+def pupil_margin(g,skin,glove,spacing,cuffs,body,eye):
+    """右眼の位置から撮影機へ一本の光線を飛ばして指の遮蔽を判定。
+    投影余裕は640幅での最寄りの頂点まで。体幹は眉・鼻を除くため手前65mmで打切り。
+    """
+    from bench.look import framing
+    cam,target,mm,_,_=framing(g)
+    start=glove.inverted()@cam
+    direction=glove.inverted()@Vector(eye)-start
+    hit,*_=spacing.left.ray_cast(start,direction.normalized(),direction.length)
+    back=np.array((cam-target).normalized())
+    x=np.cross([.0,.0,1.],back)
+    x/=np.linalg.norm(x)
+    rot=np.column_stack([x,np.cross(back,x),-back]).astype('f')
+    centre=(np.array(eye)-np.array(cam))@rot
+    px=640.*mm/36.
+    pupil=centre[:2]*(px/centre[2])
+    def gap(v,leeway=.0):
+        q=(v-np.array(cam,dtype='f'))@rot
+        q=q[(q[:,2]>.0)&(q[:,2]<centre[2]-leeway)]
+        if len(q)==0:
+            return None
+        delta=q[:,:2]*(px/q[:,2,None])-pupil
+        return round(float(np.sqrt(np.min(np.sum(delta*delta,axis=1)))),3)
+    return dict(visible=hit is None,finger_px=gap(points(skin,glove)),
+                cuff_px=gap(cuffs),sleeve_px=gap(body,.065),
+                pupil_px=[round(float(320+pupil[0]),2),round(float(180-pupil[1]),2)])
+
+
+def stock(disc):
+    """ガラス中心から口金中心までの軸方向距離、偏芯、法線間の角。"""
+    delta=disc.translation-TUBE_MOUTH
+    forward=TUBE_AXIS.dot(delta)
+    side=(delta-TUBE_AXIS*forward).length
+    axis=disc.to_3x3()@Vector((.0,-1.,.0))
+    normal=max(.0,min(1.,abs(axis.dot(TUBE_AXIS))))
+    return dict(forward_mm=round(1000.*forward,3),lateral_mm=round(1000.*side,3),
+                angle_deg=round(float(np.degrees(np.arccos(normal))),3))
+
+
 def run(args):
     folder=OUT/"Pattern13"/"Bench"/args.take
     folder.mkdir(parents=True,exist_ok=True)
@@ -112,6 +197,9 @@ def run(args):
     rig.cuffs.fit(skin,wiping)
     bpy.context.view_layer.update()
     disc_points=points(vertices(glass),glass.matrix_local)
+    portrait=[v.index for v in rig.actor.body.data.vertices
+              if any(rig.actor.body.vertex_groups[w.group].name.endswith("Head") and
+                     w.weight>.41 for w in v.groups)]
     rows={}
     for g in frames(args.picks,1711,2010):
         disc=transform(*holding(g))
@@ -124,7 +212,7 @@ def run(args):
         bpy.context.view_layer.update()
         state=rig.actor.stats
         left,right=vertices(skin),vertices(wiping)
-        spacing=Separation(skin) if g>=1880 else None
+        spacing=Separation(skin) if g>=1780 else None
         body=points(vertices(rig.actor.body),rig.actor.body.matrix_world)
         cuffs=np.vstack([points(vertices(o),o.matrix_world)
                          for root in rig.cuffs.cuffs.values() for o in root.children
@@ -141,13 +229,27 @@ def run(args):
         near=None
         if g>=1950:
             near=dict(lens=tube(points(disc_points,disc)),skin=tube(points(left,glove)),
-                      robe=tube(body),cuff=tube(cuffs))
+                      robe=tube(body),cuff=tube(cuffs),offer=stock(disc),
+                      retainer_lens=retainer(points(disc_points,disc)),retainer_skin=retainer(points(left,glove)))
         profile=rig.cards[g]
-        rows[g]=dict(posture=state,tube=near,robe=fit,cuffs=robe(cuffs),eyes=profile['eyes'],
+        shade=None
+        facial=None
+        if g<=1876:
+            shade=dict(lens=guard(points(disc_points,disc)),skin=guard(points(left,glove)),
+                       robe=guard(body),cuff=guard(cuffs))
+        if 1780<=g<=1877 and portrait:
+            facial=cheek(body[portrait],disc,glove,spacing)
+            if 1794<=g<=1865:
+                facial['line']=pupil_margin(g,left,glove,spacing,cuffs,body,profile['points']['eye.R'])
+        skin_in_lens=points(left,flex)
+        forearm=Vector(profile['points']['elbow.L'])-Vector(profile['points']['wrist.L'])
+        palm=glove.to_3x3()@Vector((.058,.029,-.043))
+        bend=round(float(np.degrees(forearm.angle(palm))),3)
+        rows[g]=dict(posture=state,palm_angle_deg=bend,tube=near,shield=shade,face=facial,robe=fit,cuffs=robe(cuffs),eyes=profile['eyes'],
                      blink=profile['blink'],pupils={side:profile['points']['eye.'+side] for side in 'RL'},
                      lens=[list(row) for row in disc],source=list(LIGHT),
                      surface=dict(curve=CURVE,polished=RADIUS-BEVEL,edge=RIM+2.*BEVEL,ior=IOR),
-                     grip=grip(points(left,flex),left),stick=approach(left,glove),
+                     grip=grip(skin_in_lens,left),patch=patch(skin_in_lens,left),stick=approach(left,glove),
                      crown=approach(disc_points,disc),bed=clearance(disc_points,disc),
                      holding=clearance(left,glove),polishing=clearance(right,linen),
                      pad_mm=cover(right,linen,disc),rag=clearance(pads,linen),
@@ -157,7 +259,7 @@ def run(args):
             print(g,rows[g]['robe'],rows[g]['hands'],flush=True)
     code={base:sha(HERE/base) for base in ['hand.py','contacts.py','action.py','polish.py','player.py','audit.py',
                           'cuff.py','fitting.py','glass.py','linen.py','instruments.py','candle.py','detail.py',
-                          'tracking.py','lantern.py','../people/actor.py','../people/elder.py']}
+                          'tracking.py','lantern.py','look.py','scratches.py','pursuit.py','reflection.py','../people/actor.py','../people/elder.py']}
     save(path,dict(draft=draft,code=code,rows=rows))
     print("DONE",len(rows),path)
 

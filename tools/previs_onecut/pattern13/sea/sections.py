@@ -1,5 +1,4 @@
 """甲板に載せる金具のための、カラックの原寸断面。"""
-import bpy
 from mathutils import Vector
 import nau
 import ship

@@ -8,6 +8,11 @@ from bench.lantern import hermite
 
 
 def framing(g):
+    from bench.pursuit import camera
+    return camera(g,baseline)
+
+
+def baseline(g):
     eye,target,mm,stop,focus=desk_shot(g)
     # 引き際は額、研磨では握り手と布の下に出るガラスの輪郭を残す。
     wide=ease(1769.,1809.,g)-ease(1913.,1958.,g)
@@ -26,6 +31,13 @@ def framing(g):
         target.z+=.047*(ease(1969.,1982.,g)-ease(1993.,2000.,g))
         stop+=4.8*(ease(1952.,1973.,g)-ease(1975.,1993.,g))
         mm*=1.-.119*(ease(1932.,1962.,g)-ease(1972.,1994.,g))
+    # 検品で細めた目と磨く指が同じ画面に残る高さから、手元へ寄る。
+    work=ease(1918.,1942.,g)-ease(1947.,1968.,g)
+    if work:
+        eye.z+=.061*work
+        target.z+=(.061+.051*(target.y-eye.y)/(-.24-eye.y))*work
+        mm*=1.-.087*work
+        focus+=.017*work
     return eye,target,mm,stop,focus
 
 
@@ -35,7 +47,7 @@ def reflected(sc,room):
         if part.name.startswith("High arched"):
             mat=part.data.materials[0]
             lamp=next(n for n in mat.node_tree.nodes if n.type=='EMISSION')
-            lamp.inputs['Strength'].default_value=1.097
+            lamp.inputs['Strength'].default_value=.372
     for o in sc.objects:
         if o.type == "LIGHT" and o.data.type=="AREA":
             o.visible_transmission = False
@@ -43,16 +55,16 @@ def reflected(sc,room):
                 o.visible_glossy = False
             if o.name.startswith('Floor return'):
                 o.data.color=(.814,.846,1.)
-                o.data.energy=3.92
+                o.data.energy=3.27
             if o.name.startswith(('Shelf • wick','Top light')):
-                o.data.energy*=.651
-    rim=s.light("Arch • reflected top",'AREA',(.547,.718,1.),7.61,
+                o.data.energy*=.286
+    rim=s.light("Arch • reflected top",'AREA',(.529,.743,1.),8.91,
                 (.463,.756,1.783),(.06,.31,1.197),(.382,.53))
     rim.visible_glossy=False
     rim.visible_transmission=False
     room.kicker=rim
     # レンズ越しに見える棚へ窓からの弱い反射を返し、背表紙の明度差を残す。
-    shelf=s.light("Shelves • skylight return",'AREA',(.741,.839,1.),2.91,
+    shelf=s.light("Shelves • skylight return",'AREA',(.698,.827,1.),1.16,
                   (-.578,.971,1.37),(-.395,1.834,1.024),(.639,.421))
     shelf.visible_glossy=False
     shelf.visible_transmission=False
@@ -76,15 +88,16 @@ def bench_arc(g,eye,target,focus):
     p=eye+(target-eye)*((-.24-eye.y)/(target.y-eye.y))
     influence=ease(1928.,1951.,g)
     eye.x=shift(lambda t:desk_shot(t)[0].x,
-                [(1957,-.111,.00056),(1970,-.048,.0107),(1982,.194,.0318)])
-    x=shift(lambda t:aim(t).x,[(1951,.014,.0032),(1970,.093,.0045),(1984,.205,.0112)])
+                [(1957,-.111,.00056),(1970,-.098,.0025),(1981,-.065,.006),
+                 (1987,.020,.028),(1995,.463,.070)])
+    x=shift(lambda t:aim(t).x,[(1951,.014,.0032),(1970,.053,.002),(1984,.101,.0051),
+                               (1990,.144,.012),(1995,.262,.033)])
     z=shift(lambda t:aim(t).z,[(1956,.882,-.0041),(1971,.841,-.00089),
                               (1988,.807,-.0019),(1995,.791,.00038)])
     follow=p.lerp(Vector((x,-.24,z)),influence)
-    mouth=Vector((.131,-.308,.822))
-    depth=(mouth-eye).length
+    from bench.action import holding, TUBE_MOUTH
+    depth=(TUBE_MOUTH-eye).length
     change=ease(1950.,1969.,g)-ease(1979.,1998.,g)
-    from bench.action import holding
     axis=(follow-eye).normalized()
     surface=axis.dot(holding(g)[0]-eye)
     # 手前の口金へ焦点が来る直前、ガラス面に映る窓を残す。

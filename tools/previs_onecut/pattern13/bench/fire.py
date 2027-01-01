@@ -11,7 +11,8 @@ from bench.candle import build_candle, LIGHT, CANDLE
 from bench.glass import build_lens, paraxial_length
 from bench.hand import build_hand
 from bench.catchlight import transom
-from bench.reflection import Exposure
+from bench.reflection import windbreak
+from bench.pursuit import slide
 from bench.contacts import grip, approach, vertices
 from bench.tracking import handglass, pullback
 
@@ -50,7 +51,7 @@ def build(sc, draft, picks):
     ship = set(sc.objects) - before
     if max(picks) > 1710:
         candle = build_candle(bridge=True)
-        exposure = Exposure(candle)
+        windbreak(candle)
         light_workshop()
         transom()
         mount = s.obj("Inspection • optical centre")
@@ -60,7 +61,7 @@ def build(sc, draft, picks):
         skin = vertices(hand)
         fit = grip(skin)
         for g in range(1709, 1856):
-            mount.location, mount.rotation_euler = handglass(g)
+            mount.location, mount.rotation_euler = slide(g,handglass)
             s.key(mount, g, 'location', 'rotation_euler')
     workshop = set(sc.objects) - ship - before
     halo = halation(sc)
@@ -90,7 +91,6 @@ def build(sc, draft, picks):
         if g > 1710:
             halo.default_value = .118 + .261*(1.-smooth(1711.,1719.,g))
             candle.pose(g)
-            exposure.pose(g)
             candle.heat.default_value *= .924 + .076*smooth(1711.,1719.,g)
         else:
             set_flame(g, lamp, halo)

@@ -15,7 +15,7 @@ sys.path[:0] = [str(BASE/"pattern13"),str(BASE/"retake_v9")]
 from clock9 import OUT, check, load, save, sha, timecode
 from codec import FF, SCALE, RGB, TAGS, probe
 from develop import read
-from develop13 import finish
+from develop13 import finish, lantern
 from screen import label, reel
 from sea.sky import develop
 
@@ -31,7 +31,7 @@ def plate(take,g,width):
     card = load(take/f"camera/{g}.json")
     check(card["G"]==g and card["raw"]==sha(path),path.name)
     image = develop(g, read(path).astype("f"), card["camera"])
-    return finish(g,image)
+    return finish(g,lantern(g,image))
 
 
 def assemble(take,first,last,tag,follow=False,saved=False):
@@ -94,7 +94,8 @@ def assemble(take,first,last,tag,follow=False,saved=False):
                 record["print_delta"] = float(cv.absdiff(new,old).mean())
         if g in {1261,1273,1283,1289,1290,1291,1292,1295,1303,1315,1320,1321,1325,1331,1342,1350,1362,1371,1380,
                  1381,1390,1405,1419,1431,1444,1455,1466,1475,1485,1497,1500,1501,1509,1514,1519,1524,1529,1537,1543,1549,1554,1559,1562,
-                 1565,1573,1578,1580,1585,1595,1610,1620,last}:
+                 1565,1573,1578,1580,1585,1595,1610,1620,1621,1632,1648,1659,1665,
+                 1674,1685,1691,1700,1705,last}:
             row = np.hstack([label(old,f"R1 G{g}"),label(new,f"P13 G{g}")])
             images.append(row)
         metrics.append(record)

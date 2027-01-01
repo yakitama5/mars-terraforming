@@ -7,6 +7,7 @@ import cv2 as cv
 import numpy as np
 from proof import HOME,inspect,check,save
 from review import extremes,spans
+from mirror import specular
 
 
 def projection(card,width):
@@ -85,7 +86,11 @@ def flame(im,outline,card):
     gap=None
     if real and candle and min(real['area'],candle['area'])>=7*w/640.:
         gap=candle['left']-(real['left']+real['width'])
-    return dict(direct=real,lens=candle,gap_px=gap)
+    # 最初に現れる実物は白い蝋の肩。炎の中心高に実像が出るまでは倍率を測らない。
+    height_ratio=None
+    if gap and gap>0 and real['top']<=y<real['top']+real['height']:
+        height_ratio=round(candle['height']/real['height'],4)
+    return dict(direct=real,lens=candle,gap_px=gap,height_ratio=height_ratio)
 
 
 def measure(im,card,g):
@@ -99,8 +104,8 @@ def measure(im,card,g):
                 contrast=rim(cv.cvtColor(im,cv.COLOR_BGR2GRAY),c,outline))
     if 1752<=g<=1855:
         result.update(flame(im,outline,card))
-        result['secondary_active']=card.get('second',False)
-        result['reflection_possible']=g>1788
+        known='source' in card and 'surface' in card
+        result['reflection_possible']=specular(card,w) is not None if known else None
     return result
 
 
@@ -122,9 +127,12 @@ def inspect_take(folder):
             count=len(keys), coverage=extremes((g,rows[g]['in_frame']) for g in keys),
             blur_px=extremes((g,rows[g]['blur_px']) for g in keys),
             edge=extremes((g,(rows[g]['contrast'] or {}).get('median')) for g in keys))
+    enlarged=[g for g in readable if (rows[g]['height_ratio'] or 0.)>1.]
+    first=min((g for g,r in rows.items() if r.get('reflection_possible')),default=None)
     return dict(count=len(rows),spans=spans(rows),separated=spans(readable),
-                secondary_active=spans(g for g in readable if rows[g]['secondary_active']),
-                before_reflection=spans(g for g in readable if not rows[g]['reflection_possible']),
+                enlarged=spans(enlarged),ratio=extremes((g,rows[g]['height_ratio']) for g in enlarged),
+                before_reflection=spans(g for g in readable if rows[g]['reflection_possible'] is False
+                                        and (first is None or g<first)),
                 parts=parts,rows=rows)
 
 

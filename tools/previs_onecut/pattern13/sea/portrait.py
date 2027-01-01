@@ -1,0 +1,105 @@
+"""航海士。前腕と一緒に動く袖の折返しと、灯へ向けたときに開く瞼。"""
+from math import cos, sin, tau
+
+import bmesh
+import numpy as np
+import stage as s
+
+
+def border():
+    m,bs,_=s.pigment('Sleeve • wool binding',rough=.788)
+    p=s.node(m,'Attribute',attribute_name='Watch warp').outputs['Vector']
+    lint=s.noise(m,p,978.,3.85,.61,.312)
+    dye=s.ramp(m,lint,[(.13,(.006,.009,.019)),(.51,(.021,.033,.059)),
+                      (.78,(.051,.068,.096))])
+    s.feed(m,bs,'Base Color',dye)
+    s.feed(m,bs,'Specular IOR Level',.164)
+    s.feed(m,bs,'Sheen Weight',.117)
+    s.feed(m,bs,'Sheen Tint',(.118,.164,.25,1.))
+    s.bump(m,bs,lint,.000194,.53)
+    return m
+
+
+def cuffs(actor):
+    """切断面の細い三角形を袖の内へ倒し、上から閉じた二重の縁布で包む。"""
+    mesh=actor.body.data
+    flax=next(i for i,m in enumerate(mesh.materials) if m.name.startswith('Sleeves • flax'))
+    mesh.materials.append(border())
+    wool=len(mesh.materials)-1
+    cloth=bmesh.new()
+    cloth.from_mesh(mesh)
+    weights=cloth.verts.layers.deform.verify()
+    for side in ('Right','Left'):
+        bone=side+'ForeArm'
+        group=actor.body.vertex_groups[bone].index
+        wrist=actor.initial[side+'Hand']
+        up=(wrist-actor.initial[bone]).normalized()
+        left=up.orthogonal().normalized()
+        top=up.cross(left)
+        for vertex in cloth.verts:
+            d=vertex.co-wrist
+            h=d.dot(up)
+            if not -.032<h<.015 or d.length>.103:
+                continue
+            radial=d-up*h
+            fade=max(0.,min(1.,(h+.032)/.027))
+            # 外側から見える凹凸を残し、袖の断面だけを新しい折返しの下へ納める。
+            vertex.co-=up*(.0145*fade)
+            vertex.co-=radial.normalized()*(max(.0,radial.length-.053)*fade)
+        count=96
+        for slot,section in (
+                (wool,[(-22.,50.),(-14.5,56.),(-9.3,60.),(-6.,61.3),(-3.,61.5),
+                       (-2.2,61.1),(-1.4,61.52),(1.7,61.),(3.8,59.4),(4.56,55.),
+                       (3.7,49.9),(-6.,48.7)]),
+                (flax,[(-3.,45.),(1.63,53.7),(4.23,52.),(7.4,48.),(8.3,45.),
+                       (8.9,39.),(11.8,35.),(12.8,32.),(12.6,29.),(9.,26.9),
+                       (2.87,25.7),(-14.1,26.3),(-14.,35.)])):
+            rings=[]
+            for h,r in section:
+                ring=[]
+                for j in range(count):
+                    a=tau*j/count
+                    direction=cos(a)*left+sin(a)*top
+                    warp=.81*cos(3.*a+.324)+.392*sin(7.*a)+.167*cos(11.*a)
+                    z=h+.71*sin(4.*a)+.354*cos(5.*a+.249)+.09*warp
+                    point=wrist+.001*((r+warp)*direction+z*up)
+                    v=cloth.verts.new(point)
+                    v[weights][group]=1.
+                    ring.append(v)
+                rings.append(ring)
+            for a,b in zip(rings,rings[1:]+rings[:1]):
+                for j in range(count):
+                    k=(j+1)%count
+                    face=cloth.faces.new((a[j],a[k],b[k],b[j]))
+                    face.material_index=slot
+                    face.smooth=True
+    cloth.normal_update()
+    cloth.to_mesh(mesh)
+    cloth.free()
+    mesh.update()
+
+
+def light_in_eyes(actor):
+    """横顔で見える眼裂を広げ、目頭・目尻と閉じる形状は元の顔に残す。"""
+    if actor.face is None:
+        return
+    for eye in actor.face.eyes:
+        for kind,(_,wide) in enumerate(eye.keys):
+            coords=np.empty((len(wide.data),3),'f')
+            wide.data.foreach_get('co',coords.ravel())
+            row,column=np.divmod(np.arange(len(coords)),73)
+            u=(column-36.)/36.
+            arch=np.maximum(0.,1.-u*u)**.741
+            if kind==0:
+                upper=row/18.
+                lower=1.-upper
+                advance=.00058+.00041*np.sin(upper*np.pi)
+            else:
+                f=(row if kind==1 else 13-row)/13.
+                edge=np.square(1.-f)*(1.+2.*f)
+                upper=edge if kind==1 else .0
+                lower=edge if kind==2 else .0
+                advance=.00065*edge
+            coords[:,2]+=arch*(.00237*upper-.000578*lower)
+            coords[:,1]-=arch*advance
+            wide.data.foreach_set('co',coords.ravel())

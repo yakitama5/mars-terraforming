@@ -5,10 +5,10 @@ import bpy
 from mathutils import Matrix, Quaternion, Vector
 import brass
 import stage as s
-from clock9 import check, ease, smooth, blend
+from clock9 import check, ease, smooth
 from people.actor import Actor, swing
-from sea import deck
-from sea.hold import Grip, SCALE, DIAMETER, RING, contacts
+from sea import deck, pointer, portrait
+from sea.hold import Grip, SCALE, DIAMETER, RING, POINTER, CRADLE, contacts
 
 X,Y,Z = (Vector(t) for t in ((1.,0.,0.),(0.,1.,0.),(0.,0.,1.)))
 STAR = Vector((.49,-.863,.206)).normalized()
@@ -37,8 +37,9 @@ def attitude(g,ship_q):
     hip = recover@base
     lean = .079+.032*math.sin(.122*phase)+.086*read
     body = Quaternion(Z,torso-.141*scan-.091*read)@Quaternion(X,lean)
+    nod = .109*(smooth(1522.,1533.,g)-smooth(1534.,1543.,g))
     head = (Quaternion(Z,-.117-.125*scan-.016*read-.183*second)
-            @Quaternion(X,.018-lean-.157*scan+.376*read))
+            @Quaternion(X,.018-lean-.157*scan+.628*read+nod))
     # 先に視線が動く。右足を軸にする前に左足へ、左足の踏み替え時に右足へ乗る。
     weight = (.082*math.sin(math.pi*first)-.103*math.sin(math.pi*second)
               +.054*math.sin(math.pi*finish))
@@ -69,15 +70,16 @@ def attitude(g,ship_q):
     facing = Quaternion(Z,math.atan2(star.x,-star.y))@Quaternion(X,-math.asin(star.z))
     head = head.slerp(skull.inverted()@facing,ease(1450.,1476.,g)-ease(1499.,1515.,g))
     # 読み終わりに眼が先に灯を捉える。頭は肩が回った分だけ正面側に残す。
-    chin = Quaternion(Z,math.atan2(beam.x,-beam.y)-.417)@Quaternion(X,-math.asin(beam.z)-.034)
-    head = head.slerp(skull.inverted()@chin,smooth(1557.,1565.,g))
+    turn = math.atan2(beam.x,-beam.y)-.493-.104*smooth(1560.,1565.,g)
+    chin = Quaternion(Z,turn)@Quaternion(X,-math.asin(beam.z)-.034)
+    head = head.slerp(skull.inverted()@chin,smooth(1555.6,1565.,g))
     pose = dict(shift=shift,pelvis=hip,chest=body,head=head,feet=foot,
                 breathe=breathe,
                 blink=sum(math.exp(-((g-f)*.64)**2) for f in (1403.,1442.,1506.,1553.,1619.)))
     full = pose['blink']
     wink = smooth(1468.,1478.,g)-smooth(1495.,1502.,g)
     pose['blink'] = {'L':max(full,.868*wink),'R':max(full,.087*wink)}
-    pose['wonder'] = .17*scan+.561*ease(1550.,1559.,g)
+    pose['wonder'] = .17*scan+.226*read+.752*ease(1550.,1559.,g)
     return pose,up,inv@STAR,measure,scan,read
 
 
@@ -112,25 +114,30 @@ def bearing(g,actor,pose,up,toward,measure,scan,read):
     normal = -(INITIAL.inverted()@Vector((.818,.253,.515))).normalized()
     side = Z.cross(normal).normalized()
     behind = Matrix((side,normal.cross(side),normal)).transposed().to_quaternion()
-    behind = behind@Quaternion(Z,1.249+.047*math.sin(.09*phase))
+    behind = behind@Quaternion(Z,1.249+.047*math.sin(.09*phase)+.119*smooth(1528.,1544.,g))
     q = stow.slerp(aligned,comp).slerp(behind,reading)
     sternum = pose['shift'] + Z*.919 + pose['pelvis']@Vector((.0,.0,.341))
     # 回頭時に両肘を上げたままにし、旋回を終える間に胸元へ降ろす。
     raised = smooth(1497.,1513.,g)-smooth(1519.,1534.,g)
     hand = sternum + chest@Vector((.014-.091*ease(1502.,1531.,g),-.287-.018*read-.046*raised,
-                                   .093+.051*read+.026*scan+.304*raised))
+                                   .093+.051*read+.026*scan+.316*raised))
     hand += Vector((.009*math.sin(phase*.114),.011*math.sin(phase*.167),.012*math.cos(phase*.142)))
     p = hand.lerp(at,measure)
+    # 足の回転より先に測角器を肩の外へ送り、傾いた盤の縁が視界を横切る。
+    side = smooth(1510.,1519.,g)-smooth(1523.,1535.,g)
+    p += (INITIAL.inverted()@Vector((-.014,.073,.011)))*side
+    # 指針が手前へ来るのに合わせて盤を少し上げ、両眼が同じ刻みに届く位置で止める。
+    p += (INITIAL.inverted()@Vector((-.016,.0,.042)))*smooth(1520.,1534.,g)
     q = q@Quaternion(Y,(1.-measure)*.069*math.sin(.123*phase))
     # 握りの軸に対して左の手首が折れ過ぎないよう、両手で傾けながら降ろす。
     carrying = 1.-smooth(1399.,1437.,g)
     turning = smooth(1513.,1525.,g)-smooth(1525.,1535.,g)
     q = q@Quaternion(X,.181*carrying+.398*turning)@Quaternion(Y,.598*carrying+.135*turning)
     lamp = INITIAL.inverted()@(deck.LAMP+Z*.155-ORIGIN)
-    tip = Quaternion(Z,rule)@(Vector((-.14,.0,-.01573))*SCALE)
+    tip = Quaternion(Z,rule)@(POINTER*SCALE)
     reading_point = Vector((.065,.025,.0)).lerp(tip,smooth(1512.,1532.,g))
     gaze = (eye+toward*4.7).lerp(p+q@reading_point,smooth(1498.,1509.,g))
-    gaze = gaze.lerp(lamp,smooth(1554.,1559.,g))
+    gaze = gaze.lerp(lamp,smooth(1554.,1560.,g))
     return p,q,rule,gaze
 
 
@@ -141,6 +148,8 @@ class Watch:
         actor.root.rotation_mode = 'QUATERNION'
         actor.root.rotation_quaternion = INITIAL
         self.grip = Grip(actor.root,draft)
+        portrait.cuffs(actor)
+        portrait.light_in_eyes(actor)
         from sea.wool import Sleeves
         self.sleeves = Sleeves(actor)
         self.states = {}
@@ -160,7 +169,10 @@ class Watch:
         grip.rule.rotation_euler.z = rule
         # 同じ吊り環へ人差し指を通したまま手の甲を横へ開き、裏の目盛りを覗く。
         grip.upper.rotation_euler.z = -1.279*ease(1503.,1530.,g)
-        grip.lower.rotation_euler.z = -.384*smooth(1512.,1528.,g)
+        # 親指と中指の腹を周縁に沿わせ、戻りで人差し指を裏指針の先へ送る。
+        trace = -.058*smooth(1511.,1527.,g)+.101*smooth(1527.,1537.,g)
+        trace -= .119*smooth(1537.,1546.,g)-.044*smooth(1557.,1567.,g)
+        grip.lower.rotation_euler.z = trace
         s.key(grip.upper,g,'rotation_euler')
         s.key(grip.lower,g,'rotation_euler')
         s.key(grip.root,g,'location','rotation_quaternion')
@@ -201,8 +213,15 @@ class Watch:
             if sky[0]:
                 obstacles = dict(object=sky[4].name, hit=list(ship.inverted()@sky[1]))
             check(max(delta)<.2 and not seen[0],f'二孔の実視線 G{g}')
+        tip=self.grip.back_index.matrix_world@pointer.TIP
+        front=self.grip.front_index.matrix_world@pointer.TIP
+        index=self.grip.lower.matrix_world@(Vector(CRADLE['index'][0][:3])*.001)
         return dict(actor=self.actor.record,actor_pose=stats,frame={name:s.follow(sc,ship@pt)
                      for name,pt in pts.items()},deck={name:list(pt) for name,pt in pts.items()},
+                    readout=dict(pointer=s.follow(sc,tip),finger=s.follow(sc,index),
+                                 altitude_deg=math.degrees(HEIGHT),pointer_deck=list(ship.inverted()@tip),
+                                 front_pointer_deck=list(ship.inverted()@front),
+                                 index_deck=list(ship.inverted()@index)),
                     star=list(STAR),sky_obstacle=obstacles,sight_delta_mm=delta,view_block=seen[4].name if seen[0] else None,
                     contact=contacts(self.grip),hole=[list(near),list(far)],diameter=DIAMETER)
 

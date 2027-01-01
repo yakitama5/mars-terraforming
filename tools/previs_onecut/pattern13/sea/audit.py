@@ -15,8 +15,8 @@ sys.path[:0] = [str(HERE.parent),str(HERE.parent.parent/'retake_v9')]
 import stage as s
 import ship
 import brass
-from clock9 import OUT, check, frames, load, save, sha
-from sea import deck, rig, watch, hold
+from clock9 import OUT, check, load, save, sha
+from sea import deck, rig, watch, hold, pointer, portrait, shortwave
 from sea.orbit import ride, orbit
 from sea import helm, stern
 
@@ -105,7 +105,20 @@ class Shape:
         return hit
 
 
-def hand_test(grip,upper,lower):
+def fingertips(upper,lower):
+    masks={}
+    for name,cloud,marks in (("R",upper,hold.HOOK),("L",lower,hold.CRADLE)):
+        # 指の各節は親と共に動く。指腹を構成する頂点番号は全コマで同一。
+        for finger in ('index','thumb'):
+            a,b=marks[finger][:2]
+            u,v=np.array(a[:3])*.001,np.array(b[:3])*.001
+            projection=np.clip((cloud-u)@(v-u)/np.sum((v-u)**2),0.,1.)
+            local=cloud-u-projection[:,None]*(v-u)
+            masks[name,finger]=np.flatnonzero(np.linalg.norm(local,axis=1)<(max(a[3],b[3])+.59)*.001)
+    return masks
+
+
+def hand_test(grip,upper,lower,masks):
     values={}
     for name,cloud,pose in (("R",upper,grip.upper),("L",lower,grip.lower)):
         pts = shift(cloud,pose.matrix_local)
@@ -117,7 +130,40 @@ def hand_test(grip,upper,lower):
         rim = np.hypot(np.maximum(r,0.),np.maximum(d,0.))+np.minimum(np.maximum(r,d),0.)
         values[name] = dict(ring=nearest(ring,pts),rim=nearest(rim,pts),
                             back=nearest(rim[z<0.],pts[z<0.]),front=nearest(rim[z>0.],pts[z>0.]))
+        # 掛かりを指腹で調べる。人差し指と親指を分けて測る。
+        for finger in ('index','thumb'):
+            selection=masks[name,finger]
+            dist=ring if name=='R' else rim
+            values[name][finger]=nearest(dist[selection],pts[selection])
+            if name=='L' and finger=='index':
+                # 裏指針の先細部を両側の斜面と平面で近似。負値は圧縮側。
+                index=pts[selection]
+                axis=grip.rule.rotation_euler.z+.5*math.pi
+                ix,iy,iz=index.T
+                along=ix*math.cos(axis)+iy*math.sin(axis)
+                across=iy*math.cos(axis)-ix*math.sin(axis)
+                flank=(np.abs(across)+(along-.144*hold.SCALE)*(.0087/.019))
+                flank/=math.hypot(1.,.0087/.019)
+                extent=np.minimum(.0087*hold.SCALE,np.maximum(.0,.144*hold.SCALE-along)*(.0087/.019))
+                size=np.stack([along-.144*hold.SCALE, .021*hold.SCALE-along,
+                         np.maximum(flank,np.abs(across)-.0087*hold.SCALE),
+                         np.abs(iz+.01173*hold.SCALE)-.00341*hold.SCALE])
+                plane=np.maximum(size[2],np.abs(across)-extent)
+                dist=np.hypot(np.maximum(.0,plane),np.maximum(.0,size[3]))
+                dist=np.hypot(dist,np.maximum(.0,np.maximum(size[0],size[1])))
+                dist+=np.minimum(.0,np.max(size,axis=0))
+                values[name]['pointer']=nearest(dist,index)
     return values
+
+
+def hand_faces(dial,cloud,tris,pose,cache):
+    """把持の角度ごとに、圧縮に触れる実物の部材名を評価済みの三角形から取る。"""
+    angle=round(pose.rotation_euler.z,7)
+    if angle not in cache:
+        pts=shift(cloud,pose.matrix_local)
+        narrow=(np.abs(pts[:,2])<.041)&(np.linalg.norm(pts[:,:2],axis=1)<.143)
+        cache[angle]=dial.overlap(pts,tris[narrow[tris].any(axis=1)])
+    return cache[angle]
 
 
 def eye_line(sc,deps,g,actor,root,grip):
@@ -136,11 +182,11 @@ def eye_line(sc,deps,g,actor,root,grip):
             points=[grip.aperture(v) for v in (brass.NEAR,brass.FAR)]
         elif 1534<=g<=1554:
             key="read"
-            tip=grip.rule.matrix_world@Vector((-.140,0.,-.01573))
+            tip=grip.back_index.matrix_world@pointer.TIP
             direction=(tip-origin).normalized()
             dist=(tip-origin).length-.002
             points=[tip]
-        elif 1559<=g<=1570:
+        elif 1560<=g<=1570:
             key="light"
             lamp=root.matrix_world@(deck.LAMP+Vector((0.,0.,.155)))
             direction=(lamp-origin).normalized()
@@ -205,6 +251,10 @@ def snapshot(sc,folder,first,last,draft,rehearse):
     bronze = Shape(hard,grip.root.matrix_world.inverted())
     upper = coords(grip.right.evaluated_get(deps).data)
     lower = coords(grip.left.evaluated_get(deps).data)
+    upper_tris = faces(grip.right.evaluated_get(deps).data)
+    lower_tris = faces(grip.left.evaluated_get(deps).data)
+    right_pairs,left_pairs={},{}
+    masks=fingertips(upper,lower)
     topology = faces(sailor.actor.body.evaluated_get(deps).data)
     rows = {}
     prev=None
@@ -225,13 +275,16 @@ def snapshot(sc,folder,first,last,draft,rehearse):
         body = shift(coords(costume.data),root.matrix_world.inverted()@costume.matrix_world)
         row = stance(card,body,bronze,topology,grip,root,initial_stance[g])
         pos = card['deck_local']
-        row.update(hand_test=hand_test(grip,upper,lower),
+        row.update(hand_test=hand_test(grip,upper,lower,masks),
                    scenery=static.distance(pos),segment=static.interval(prev,pos) if prev is not None else None)
+        row['grip_overlap']={
+            'R':hand_faces(bronze,upper,upper_tris,grip.upper,right_pairs),
+            'L':hand_faces(bronze,lower,lower_tris,grip.lower,left_pairs)}
         row['check_mm'] = {name:round(1000.*(Vector(original[name])-q).length,4)
                            for name,q in sailor.states[g][0].items()}
         # 手根から中手の中心に向かうベクトルが前腕となす角。
         row['wrist_angle']={}
-        for side,hand,palm in (('R',grip.upper,(-4.,55.,56.)),('L',grip.lower,(-37.,28.,-51.))):
+        for side,hand,palm in (('R',grip.upper,(-4.,55.,56.)),('L',grip.lower,(-24.,39.,-43.))):
             orientation=(root.matrix_world.inverted()@hand.matrix_world).to_quaternion()
             direction=orientation@Vector(palm)
             positions=sailor.states[g][0]
@@ -245,6 +298,7 @@ def snapshot(sc,folder,first,last,draft,rehearse):
                 cam = sc.camera.matrix_world.translation
                 row['xy']={name:s.follow(sc,root.matrix_world@pt) for name,pt in points.items()}
                 row['lamp']=s.follow(sc,root.matrix_world@(deck.LAMP+Vector((.0,.0,.155))))
+                row['hood']=s.follow(sc,root.matrix_world@(deck.LAMP+Vector((.0,.0,.396))))
         if 1416<=g<1592:
             # 一部が頭や手の陰に入る瞬間も拾う。中心だけでなく目盛りの全周を採る。
             # 終点は盤の手前30mm。真鍮の厚みや指針自体は遮蔽物へ数えない。
@@ -261,6 +315,8 @@ def snapshot(sc,folder,first,last,draft,rehearse):
                   for t in np.arange(24)*(math.tau/24.)]
             row['rim_visible']=hits.count(None)
             row['rim_blocks']={name:hits.count(name) for name in sorted(set(hits)-{None})}
+            if 1531<=g<=1565:
+                row['pointer_block']=first_hit(grip.back_index.matrix_world@pointer.TIP,.0011)
             # 船尾灯前面のほやを除き、カメラから灯への線に人・索が入る間も記録する。
             lamp=root.matrix_world@(deck.LAMP+Vector((0.,0.,.155)))
             row['light_block']=first_hit(lamp,.119)
@@ -294,9 +350,10 @@ def report(rows):
                   lamp_hidden=[g for g,r in rows.items() if 1540<=g<=1591 and r.get('light_block')],
                   reproduction=extreme(lambda r:max(r['check_mm'].values()),True))
     for side in ('R','L'):
+        result[side+'_grip_parts']=sorted({part for r in rows.values() for part in r['grip_overlap'][side]})
         result['sole_'+side] = extreme(lambda r:r['shoes'][side]['distance_mm'])
         result['max_wrist_'+side]=max((r['wrist_angle'][side],g) for g,r in rows.items())
-        for key in ('ring','rim','back','front'):
+        for key in ('ring','rim','back','front','index','thumb'):
             result[side+'_'+key] = extreme(lambda r:r['hand_test'][side][key]['distance_mm'])
         for action in ('sight','read','light'):
             evidence=[(g,r['iris'][side]) for g,r in rows.items() if side in r.get('iris',{})
@@ -306,6 +363,12 @@ def report(rows):
                     largest_mm=max((max(v['offset_mm']),g) for g,v in evidence),
                     largest_deg=max((v['error_deg'],g) for g,v in evidence),
                     blocked=[g for g,v in evidence if v['block']])
+    result['pointer_contact_mm']={str(g):r['hand_test']['L']['pointer']['distance_mm']
+                                  for g,r in rows.items() if 1537<=g<=1558}
+    result['pointer_contact_G']=[g for g,r in rows.items() if any(
+        name.startswith(("Alidade.001","Reverse • altitude arrow","Reverse • sight line","Reverse • niello dot"))
+        for name in r['grip_overlap']['L'])]
+    result['pointer_hidden']={str(g):r['pointer_block'] for g,r in rows.items() if r.get('pointer_block')}
     return result
 
 
@@ -327,7 +390,7 @@ if __name__=='__main__':
     result=snapshot(sc,folder,args.first,args.last,not args.full_mesh,args.rehearse)
     result['rehearse']=args.rehearse
     result['full_mesh']=args.full_mesh
-    result['sources']={str(Path(m.__file__).name):sha(Path(m.__file__)) for m in (deck,rig,watch,hold)}
+    result['sources']={str(Path(m.__file__).name):sha(Path(m.__file__)) for m in (deck,rig,watch,hold,pointer,portrait,shortwave)}
     result['summary']=report(result['rows'])
     result['sha256']=sha(Path(__file__))
     result['exposure']=sha(folder/'take.json')

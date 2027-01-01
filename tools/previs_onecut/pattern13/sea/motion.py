@@ -129,6 +129,7 @@ def measure(folder,proof,begin,end):
             catcher=(p['eye.L']+p['eye.R'])*.5
             row.update(wheel=window(img,p['centre'],max(5,min(180,round(radius)))),
                        normal=normal.tolist(),wheel_centre_px=p['centre'][:2].tolist(),
+                       eye_centre_px=catcher[:2].tolist(),
                        wheel_reserve_px=reserve(p['centre'],w,h)-radius,
                        eye_reserve_px=reserve(catcher,w,h),
                        eye_coc_px=confusion(catcher[2],exposure,w),
@@ -142,11 +143,22 @@ def measure(folder,proof,begin,end):
                        aimed_at_lamp_deg=angle(q['look']-eye,lamp-eye),
                        eye_to_lamp_m=distance(eye,lamp),eye_to_wheel_m=distance(eye,q['centre']),
                        arm_leg_scales={k:v['scale'] for k,v in hand.items() if k!='G'})
+            if 'readout' in act:
+                readout=act['readout']
+                tip=np.asarray(readout['pointer'])*[s,s,1.]
+                row.update(pointer_xy=tip.tolist(),pointer_reserve_px=reserve(tip,w,h),
+                           aimed_at_pointer_deg=angle(q['look']-eye,np.asarray(readout['pointer_deck'])-eye))
+                if 1532<=g<=1561 and reserve(tip,w,h)>0.:
+                    tile=crop(img,tip,[round(96*s),round(84*s)])
+                    detail("pointer",cv.resize(tile,(240,210),interpolation=cv.INTER_CUBIC),5)
             if 1477<=g<=1498:
                 n,f=map(np.array,act['hole'])
                 row.update(sight_delta_mm=act['sight_delta_mm'],sight_error_deg=angle(f-n,act['star']),
                            sight_clear=not act['view_block'] and not act['sky_obstacle'])
             if last_q is not None:
+                for mark in ('wheel','eye'):
+                    if min(row[mark+'_reserve_px'],rows[-1].get(mark+'_reserve_px',-1.))>=0.:
+                        row[mark+'_step_px']=distance(row[mark+'_centre_px'],rows[-1][mark+'_centre_px'])
                 row['human_step_mm']={k:distance(q[k],last_q[k])*1000. for k in (
                     'eye.R','elbow.R','elbow.L','wrist.R','wrist.L','centre','ankle.R','ankle.L')}
                 row['wheel_step_deg']=angle(last_normal,normal)
@@ -194,6 +206,9 @@ def summary(rows):
                 result[key]['fastest']={k:max((r['human_step_mm'][k],r['G']) for r in data if
                                      'human_step_mm' in r) for k in ('eye.R','wrist.R','wrist.L','centre')}
                 result[key]['wheel_step_deg']=peak(data,'wheel_step_deg')
+                for name in ('wheel_step_px','eye_step_px'):
+                    if any(name in r for r in data):
+                        result[key][name]=peak(data,name)
     aligned=[r for r in rows if 'sight_delta_mm' in r]
     if aligned:
         result['alignment']=dict(count=len(aligned),clear=all(r['sight_clear'] for r in aligned),

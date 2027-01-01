@@ -8,17 +8,18 @@ import ocean
 import stage as s
 import tide
 from rigging import deformation
-from sea import escort
+from sea import escort, spume, shortwave
 
 
 def modes():
-    for wave, factor in zip(tide.modes(), (1.61,1.82,1.79,1.76,1.94,1.64,1.9,2.16,1.4)):
+    for wave, factor in zip(tide.modes(), (1.61,1.82,1.79,1.76,1.94,1.64)):
         k,h,w,a,phase = wave
         yield k,h,w,a*factor,phase
 
 
 def level(x,y,t,large=False):
-    return sum(a*np.sin(k*x+h*y+w*t+p) for k,h,w,a,p in modes() if not large or a>.17)
+    primary=sum(a*np.sin(k*x+h*y+w*t+p) for k,h,w,a,p in modes() if not large or a>.17)
+    return primary if large else primary+shortwave.level(x,y,t)
 
 
 def body(t):
@@ -59,7 +60,7 @@ def surface(sc):
     for field in ("Roughness","Coat Roughness"):
         socket=bs.inputs[field].links[0].from_socket
         # 泡は空を拡散させる。水だけの面には短い風波の稜線を残す。
-        s.feed(mat,bs,field,s.mathnode(mat,"MULTIPLY",socket,mad(combined,.109,.851)))
+        s.feed(mat,bs,field,s.mathnode(mat,"MULTIPLY",socket,mad(combined,.109,.913)))
     return mat
 
 
@@ -119,22 +120,13 @@ def mesh(sc,draft,frame):
             delta = np.stack((-k*orbit,-h*orbit,a*np.sin(az)),-1)
             deformation(sea,f"Swell {i:02}",delta,
                         lambda n: math.cos(w*tide.time(n+1)-q*math.pi*.5),sc.frame_end)
-    # 前景の風波に面を与える。外洋の座標と船の航走距離の差で位相が移る。
-    foreground = np.exp(-np.square((x+21.)/10.7)-np.square((y-24.)/8.4))
-    envelope = np.maximum(foreground,lobe*fall)
-    for length,amp,deg,p in ((.461,.0101,-109.,.11),(.332,.00656,-73.,2.46),
-                            (.249,.00425,61.,1.832)):
-        k = math.tau/length
-        u,d = math.cos(math.radians(deg)),math.sin(math.radians(deg))
-        phase = k*(u*x+d*y)+p+.852*np.sin(4.11*x-3.22*y+p)+.59*np.cos(8.2*y+2.6*x-p)
-        w = k*u*tide.SPEED-math.sqrt(9.81*k+.000073*k**3)
-        band = amp*envelope*(1.+.32*np.sin(5.117*x+3.16*y+p))
-        for q in (0,1):
-            theta = phase+q*math.pi*.5
-            shift = .411*band*np.cos(theta)
-            delta = np.stack((-u*shift,-d*shift,band*np.sin(theta)),-1)
-            deformation(sea,"Wind • short crest",delta,
+    # 分散関係を満たす108波を六つの出会い周波数にまとめ、同数の形状キーに収める。
+    for i,(w,*_) in enumerate(shortwave.BANDS):
+        pair = shortwave.components(x,y,i)
+        for q,delta in enumerate(pair):
+            deformation(sea,f"Wind • packet {i}.{q}",delta,
                         lambda n: math.cos(w*tide.time(n+1)-q*math.pi*.5),sc.frame_end)
+        del pair
     # 船首が大きなうねりに刺さる位置で泡の稜線を一段持ち上げる。
     pulse = lobe*(lip+.386*fall)
     delta=np.stack((-.043*pulse,.163*np.sign(y)*pulse,.221*pulse),-1)
@@ -143,13 +135,14 @@ def mesh(sc,draft,frame):
 
 
 def spray():
+    films = spume.sheets(level)
     # 旧版の飛沫の放物線の起点を、今回の大きなうねりの瞬間高さに合わせる。
     update = ocean.spray()
     spray = bpy.data.objects["Spray • drops"]
     spray.scale.y = -1.
     mesh = spray.data
     bs = next(n for n in mesh.materials[0].node_tree.nodes if n.type=='BSDF_PRINCIPLED')
-    bs.inputs['Emission Strength'].default_value = .149
+    bs.inputs['Emission Strength'].default_value = .121
     xyz = np.empty((len(mesh.vertices),3),"f")
     rng = np.random.default_rng(718)
     n = len(xyz)//5
@@ -158,6 +151,7 @@ def spray():
     def frame(f):
         update(f)
         t = tide.time(f)
+        films(t)
         mesh.vertices.foreach_get("co",xyz.ravel())
         dx = xyz.reshape(-1,5,3)
         center = dx.mean(axis=1,keepdims=True)
@@ -167,7 +161,10 @@ def spray():
         # 船首と水面が出会う位相で飛沫が上がり、大きなうねりへ戻る。
         strike = 1.18+.685*math.sin(t*3.27+.48)+.21*math.sin(t*6.41)
         aft = np.exp(-np.square((x+13.)/3.2))
-        dx += (dx-center)*(.524+(size*(1.32*jet+.344*aft))[:,None,None])
+        stretch=(dx-center)*(.511+(size*(.897*jet+.343*aft))[:,None,None])
+        # 水膜の先は小さな滴に分ける。上向きの勢いが残る間に風で横へ伸びる。
+        stretch[:,:,:2]*=(1.-.607*jet)[:,None,None]
+        dx += stretch
         # 水面の盛上がり自体には上向きの加速を足さない。
         pressure,_ = tide.track(x,y)
         rise = np.clip(z-tide.level(x,y,t)-pressure,.0,2.)

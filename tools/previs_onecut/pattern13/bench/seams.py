@@ -13,7 +13,7 @@ from film import OUT
 from develop13 import develop,START
 from rehearsal import expose
 from screen import reel,label
-from clock9 import check,save
+from clock9 import check,load,save
 from review import spans
 
 
@@ -22,6 +22,40 @@ def keyframe(image,g):
     frame=cv.resize(image,(240,135),interpolation=cv.INTER_AREA)
     foot=label(np.zeros((18,240,3),dtype='uint8'),f'G{g}  {w} x {h}')
     return np.vstack((frame,foot))
+
+
+def post_check(folder,first,last):
+    """柱の面取りを除く正面に、露光中央の画面四隅を投影する。"""
+    # room.shell の Foreground post。中心(1, −.67)、幅205 mm、面取り4.3 mm。
+    face=-.67-.205*.5
+    half=.205*.5-.0043
+    rows={}
+    prior=None
+    for g in range(max(first,2006),min(last,2015)+1):
+        card=load(folder/f'camera/{g}.json')
+        unit='bench' if g<=2010 else 'window'
+        cam=card['camera'][unit]['exposure']
+        check(cam['shift']==[0.,0.] and cam['type']=='PERSP','柱の検査は無シフトの透視カメラで実施')
+        transform=np.array(cam['matrix'])
+        eye=transform[:3,3]
+        rays=np.array([[x,y,-1.] for x in (-.5,.5) for y in (-.28125,.28125)])
+        rays[:,:2]*=cam['sensor']/cam['focal']
+        directions=rays@transform[:3,:3].T
+        check(np.all(directions[:,1]>0.) and face>eye[1],'角柱がカメラの前方')
+        corners=eye+directions*((face-eye[1])/directions[:,1])[:,None]
+        margin=min(half-np.max(np.abs(corners[:,0]-1.)),
+                   np.min(corners[:,2])-.0043,2.838-.0043-np.max(corners[:,2]))
+        row=dict(centre_mm=np.round(eye*1.e3,4).tolist(),margin_mm=round(float(margin)*1.e3,4),
+                 focal=cam['focal'],stop=cam['stop'],shutter=cam.get('shutter'),
+                 x_mm=np.round((corners[:,0]-1.)*1.e3,3).tolist())
+        if prior is not None:
+            change=transform[:3,:3].T@prior[:3,:3]
+            angle=np.arccos(np.clip((np.trace(change)-1.)*.5,-1.,1.))
+            row.update(travel_mm=np.round((eye-prior[:3,3])*1.e3,4).tolist(),
+                       rotation_deg=round(float(np.degrees(angle)),4))
+        prior=transform
+        rows[g]=row
+    return rows
 
 
 def readings(folder,first,last):
@@ -58,7 +92,7 @@ def readings(folder,first,last):
         median=float(np.median(ref)) if ref else .0
         cuts[g]=dict(mean_jump=round(rows[g]['mean']-rows[g-1]['mean'],3),
                      delta=rows[g]['delta'],neighbours=round(median,3),
-                     ratio=round(rows[g]['delta']/max(.001,median),4))
+                     ratio=round(rows[g]['delta']/median,4) if median else None)
         bands.append(np.hstack([board.get(k,np.zeros((153,240,3),dtype='uint8')) for k in range(g-3,g+3)]))
     if bands:
         check(cv.imwrite(str(folder/'joins.png'),np.vstack(bands)),'接続一覧')
@@ -66,7 +100,8 @@ def readings(folder,first,last):
                 almost_blank=spans(g for g,d in rows.items() if d['sd']<3.),
                 near_white=spans(g for g,d in rows.items() if d['hot']>.97),
                 cuts=cuts)
-    save(folder/'joins.json',dict(**result,rows=rows))
+    post=post_check(folder,first,last)
+    save(folder/'joins.json',dict(**result,post=post,rows=rows))
     print(result,flush=True)
 
 

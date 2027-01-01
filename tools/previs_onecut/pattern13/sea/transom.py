@@ -4,6 +4,28 @@ import craft as c
 import stage as s
 
 
+def soaked(root,scale):
+    """上端で乾きかけた明るい肋材に、上から流れた水と樹脂の色を残す。"""
+    hull=next(o.instance_collection.objects[0] for o in root.children if o.instance_collection)
+    for m in hull.data.materials:
+        bs=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+        level=next(n.outputs[0] for n in m.node_tree.nodes if n.bl_idname=='ShaderNodeRGBToBW')
+        cast=s.ramp(m,level,[(.075,(1.,)*3),(.137,(.956,.963,.971)),
+                             (.256,(.732,.745,.771)),(.531,(.551,.574,.601))])
+        p=s.node(m,'TexCoord').outputs['Object']
+        drops=s.vec(m,'MULTIPLY',p,(scale*7.4,scale*5.9,scale*.93))
+        streak=s.noise(m,drops,.719,4.4,.67,.492)
+        varnish=s.ramp(m,streak,[(.229,(.631,.709,.75)),(.425,(.851,.927,.931)),
+                                 (.55,(1.,)*3),(.794,(1.056,1.047,1.02))])
+        def source(k):
+            return bs.inputs[k].links[0].from_socket
+        oak=s.vec(m,'MULTIPLY',source('Base Color'),cast)
+        s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',oak,varnish))
+        slick=s.mathnode(m,'MULTIPLY_ADD',streak,-.264,.243)
+        s.feed(m,bs,'Coat Weight',s.mathnode(m,'ADD',source('Coat Weight'),slick))
+        s.feed(m,bs,'Coat Roughness',s.mathnode(m,'MULTIPLY',source('Coat Roughness'),.873))
+
+
 def arch(parent,w,y,wood,bronze,dark):
     path = []
     cap = []

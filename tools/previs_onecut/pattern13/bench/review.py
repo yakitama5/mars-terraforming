@@ -36,7 +36,12 @@ def contact(folder):
            "holding.rim_mm","holding.sand_mm","holding.table_mm","polishing.rim_mm","polishing.table_mm",
            "polishing.sand_mm","hands.mm","robe.desk.mm","robe.dish.mm","robe.wax.mm",
            "robe.floor_mm","robe.roll.mm","rag.rim_mm","rag.table_mm","rag.sand_mm","cuffs.desk.mm","cuffs.dish.mm","cuffs.wax.mm",
-           "tube.lens.mm","tube.skin.mm","tube.robe.mm","tube.cuff.mm")
+           "tube.lens.mm","tube.skin.mm","tube.robe.mm","tube.cuff.mm",
+           "shield.lens.mm","shield.skin.mm","shield.robe.mm","shield.cuff.mm",
+           "face.glass.mm","face.hand.mm",
+           "tube.offer.forward_mm","tube.offer.lateral_mm","tube.offer.angle_deg",
+           "tube.retainer_lens.mm","tube.retainer_skin.mm","palm_angle_deg",
+           "patch.index.length_mm","patch.thumb.length_mm","patch.index.depth_mm","patch.thumb.depth_mm")
 
     def pick(d,name):
         for k in name.split('.'):
@@ -46,6 +51,9 @@ def contact(folder):
         return d
 
     extrema={name:extremes((g,pick(d,name)) for g,d in rows.items()) for name in names}
+    blocked=spans(g for g,d in rows.items() if pick(d,"face.line.visible") is False)
+    for name in ("face.line.finger_px","face.line.cuff_px","face.line.sleeve_px"):
+        extrema[name]=extremes((g,pick(d,name)) for g,d in rows.items() if 1804<=g<=1854)
     extrema['pad_mm']=extremes((g,d["pad_mm"]) for g,d in rows.items() if 1902<=g<=1948)
     extrema['rag_to_glass_mm']=extremes((g,d.get('rag_to_glass_mm')) for g,d in rows.items() if 1902<=g<=1948)
     eyes={side:spans(g for g,d in rows.items() if (d["eyes"][side] or {}).get('through'))
@@ -61,7 +69,7 @@ def contact(folder):
                 return extremes((g,round(float(np.linalg.norm(v)),4)) for g,v in x.items())
             movement[side+'.'+marker]=dict(m_s=peak(speed),m_s2=peak(acceleration))
     return dict(g=spans(rows),count=len(rows),draft=source['draft'],extrema=extrema,movement=movement,
-                through=eyes,both=spans(both),both_count=len(both))
+                through=eyes,both=spans(both),both_count=len(both),index_over_eye=blocked)
 
 
 def cores(im,card):
@@ -126,14 +134,66 @@ def footage(folder):
                 frames=samples,trajectory=steps)
 
 
+def assembly(folder,take):
+    """全動作の原画と同じ軌道で採寸された布の押し込み、研磨の運びと筒口を照合。"""
+    import posixpath
+    survey=load(HOME/take/"contacts.json")
+    record=load(folder/'take.json')
+    for key,digest in survey['code'].items():
+        if key=='audit.py':
+            continue
+        path=posixpath.normpath('pattern13/bench/'+key)
+        check(record['recipe'].get(path)==digest,f'採寸と原画のコードが異なる {path}')
+    stages=range(1902,2001)
+    plate={g:inspect(folder,g)[1]['camera'] for g in stages}
+    contact={g:survey['rows'][str(g)] for g in stages}
+    for g in stages:
+        difference=np.max(np.abs(np.array(plate[g]['lens'])-np.array(contact[g]['lens'])))
+        check(difference<1.e-5,f'ガラスの角度・位置 G{g}')
+    def centre(g,kind):
+        return np.array(plate[g][kind])[:3,3]*1000.
+    rubbing=range(1902,1949)
+    cloth=np.array([centre(g,'cloth') for g in rubbing])
+    lens=np.array([centre(g,'lens') for g in rubbing])
+    x,y=(cloth-lens)[:,:2].T
+    system=np.column_stack([x,y,np.ones_like(x)])
+    u,v,_=np.linalg.lstsq(system,(x*x+y*y)*.5,rcond=None)[0]
+    theta=np.unwrap(np.arctan2(y-v,x-u))
+    stroke=np.linalg.norm(np.diff(cloth,axis=0),axis=1)
+    pressure=[-contact[g]['rag_to_glass_mm'] for g in rubbing]
+    glance=[np.linalg.norm(np.array(plate[g]['performer']['goal'])*1000.-centre(g,'cloth'))
+            for g in range(1906,1943)]
+    def spread(vals):
+        return np.round(np.percentile(vals,[0.,50.,100.]),4).tolist()
+    polish=dict(held_mm=np.round(np.ptp(lens,axis=0),4).tolist(),
+                centre_mm=np.round([u,v],4).tolist(),turns=round(float(abs(theta[-1]-theta[0])/(2.*np.pi)),4),
+                travel_mm=round(float(stroke.sum()),3),speed_mm_s=spread(stroke*30.),
+                gaze_error_mm=spread(glance),pressure_mm=spread(pressure))
+    offering=range(1955,2001)
+    points=np.array([centre(g,'lens') for g in offering])
+    close={g:contact[g]['tube']['lens']['mm'] for g in offering}
+    hand={g:contact[g]['tube']['skin']['mm'] for g in offering}
+    reach=dict(lift_mm=round(float(np.ptp(points[:,2])),3),toward_mm=round(float(points[0,1]-points[-1,1]),3),
+               speed_mm_s=spread(np.linalg.norm(np.diff(points,axis=0),axis=1)*30.),
+               nearest_mm=extremes(close.items()),skin_mm=extremes(hand.items()))
+    reach['mouth']={g:contact[g]['tube']['offer'] for g in [1984,1988,1992,1996,2000]}
+    return dict(survey=take,draft_survey=survey['draft'],draft_shot=record['draft'],polish=polish,reach=reach)
+
+
 def main():
     cli=argparse.ArgumentParser()
     cli.add_argument('take')
     cli.add_argument('--contacts',action='store_true')
+    cli.add_argument('--survey',help='全動作の原画と照合する接触採寸のテイク名')
     args=cli.parse_args()
     check(re.fullmatch(r'[a-zA-Z][a-zA-Z0-9_-]*',args.take),"テイク名")
     folder=HOME/args.take
     report=contact(folder) if args.contacts else footage(folder)
+    if args.survey:
+        check(not args.contacts and re.fullmatch(r'[a-zA-Z][a-zA-Z0-9_-]*',args.survey),'採寸の指定')
+        evidence=assembly(folder,args.survey)
+        report['assembly']=evidence
+        save(folder/'milling.json',evidence)
     save(folder/("audit.json" if args.contacts else "measure.json"),report)
     print(json.dumps({k:v for k,v in report.items() if k not in {"frames","trajectory"}},ensure_ascii=False))
 

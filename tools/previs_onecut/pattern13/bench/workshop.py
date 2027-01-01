@@ -3,15 +3,15 @@ import bpy
 import numpy as np
 from mathutils import Vector
 import stage as s
-from clock9 import smooth, check
+from clock9 import smooth, ease, check
 
 from bench.room import build_room
 from bench.glass import build_lens, paraxial_length, RADIUS, BEVEL, CURVE, RIM, IOR
 from bench.combustion import halation
 from bench.hand import build_hand, PINCH
 from bench.polish import animate_pads, build_rubbing, RUB
-from bench.action import holding, polishing, knuckles
-from bench.reflection import Exposure
+from bench.action import holding, polishing, knuckles, TUBE_BASE, TUBE_AXIS, TUBE_MOUTH
+from bench.reflection import windbreak, diagram
 from bench.contacts import grip, approach, vertices, clearance, cover
 from bench.look import framing, reflected, facial_light
 from bench.complexion import weather
@@ -34,11 +34,11 @@ def build_action(sc,draft,picks,scholar=None):
     reflected(sc,room)
     detail.dioptrics(room)
     detail.abrasive(room)
+    room.barrel.location=TUBE_BASE
     tint_barrel(room.barrel)
     candle = room.candle
-    veil = Exposure(candle)
+    windbreak(candle)
     wax(candle.root)
-    wax(veil.copy.root)
     halo = halation(sc)
     mount = s.obj("Inspection • optical centre",parent=room.root)
     lens = build_lens(mount, draft)
@@ -56,8 +56,6 @@ def build_action(sc,draft,picks,scholar=None):
     detail.fingers(hand,PINCH)
     detail.fingers(right,RUB)
     bpy.context.view_layer.update()
-    skin = vertices(hand)
-    fit = grip(skin)
     cam = sc.camera
     cam.data.dof.use_dof = True
     player = scholar(room,draft) if scholar else None
@@ -79,6 +77,11 @@ def build_action(sc,draft,picks,scholar=None):
         cam.data.dof.focus_distance = focus
         cam.data.dof.aperture_fstop = stop
         s.camera_key(cam,g)
+        # 布を離してからの近接パンでは指の離れと口金の輪郭を残す。
+        cloth_release=ease(1945.,1956.,g)-ease(1962.,1975.,g)
+        sweep=ease(1984.,1991.,g)-ease(1995.,2000.,g)
+        sc.render.motion_blur_shutter=.5-.211*cloth_release-.282*sweep
+        s.key(sc.render,g,'motion_blur_shutter')
         if player:
             player.pose(g)
 
@@ -87,7 +90,6 @@ def build_action(sc,draft,picks,scholar=None):
         facial_light(room,g)
         halo.default_value = .118 + .261*(1.-smooth(1711.,1719.,g))
         candle.heat.default_value *= .924 + .076*smooth(1711.,1719.,g)
-        veil.pose(g)
         shine.pose(g)
         flaw.pose(g)
         if player:
@@ -98,11 +100,9 @@ def build_action(sc,draft,picks,scholar=None):
         handspace = flex.matrix_world
         skin = vertices(hand)
         fingertips = vertices(right)
-        fingers = fit
-        if g > 1864:
-            local = flex.matrix_local
-            v = skin@np.array(local.to_3x3(),dtype='f').T + np.array(local.translation,dtype='f')
-            fingers = grip(v,skin)
+        local = flex.matrix_local
+        v = skin@np.array(local.to_3x3(),dtype='f').T + np.array(local.translation,dtype='f')
+        fingers = grip(v,skin)
         data=dict(stria=flaw.flare.default_value,power=candle.light.data.energy, halation=halo.default_value,
                   plume=s.follow(sc,candle.light.matrix_world.translation),
                   source=list(candle.light.matrix_world.translation),
@@ -111,12 +111,12 @@ def build_action(sc,draft,picks,scholar=None):
                   bowl=s.follow(sc,room.dish.matrix_world.translation),
                   objective=s.follow(sc,room.barrel.matrix_world@Vector((0.,0.,.935))),
                   aperture=s.follow(sc,(.056,-.326,.786)),
+                  barrel=dict(base=list(TUBE_BASE),axis=list(TUBE_AXIS),mouth=list(TUBE_MOUTH)),
                   contact_mm=fingers, clearance=approach(skin,handspace),
                   rest=clearance(skin,handspace), rub=clearance(fingertips,b),
                   hand_to_glass_mm=cover(fingertips,b,a),
                   lens=[list(v) for v in a], cloth=[list(v) for v in b],
-                  focal=paraxial_length(), second=veil.active,
-                  plate_scale=round(veil.copy.root.scale.x,6) if veil.active else None,
+                  focal=paraxial_length(), reflector=diagram(),
                   glare=round(shine.heat.default_value,6),
                   emery=round(shine.edge.default_value,6),
                   moisture=round(shine.damp.default_value,6))

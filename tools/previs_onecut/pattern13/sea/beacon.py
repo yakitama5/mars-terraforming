@@ -59,23 +59,33 @@ def build(root,water):
         high=(.0,side*1.73,-.168)
         c.rod("Beacon • finial",top,high,.123,bronze,housing,.031)
     # 船尾の彫り物と航跡に光を分けて返す。水は変位した水面の法線で反射する。
-    lantern = s.light("Beacon • case",'POINT',GOLD,118.,(-.007,.0,.738),(.0,.0,.0))
+    lantern = s.light("Beacon • case",'POINT',GOLD,97.,(-.007,.0,.738),(.0,.0,.0))
     lantern.parent = housing
     lantern.data.shadow_soft_size = .242
-    lamp = s.light("Beacon • sea",'POINT',GOLD,197.,(-.08,.0,.729),(.0,.0,.0))
+    lamp = s.light("Beacon • sea",'POINT',GOLD,127.,(-.08,.0,.729),(.0,.0,.0))
     lamp.parent = housing
     lamp.data.shadow_soft_size = .536
     lamp.data.diffuse_factor = .0
     lamp.light_linking.receiver_collection = receiver("Beacon • sea reflection",[water])
     # 船尾楼の窓の反射は標識灯の下、舵の後ろから始まる。
-    window = s.light("Beacon • windows",'AREA',(1.,.388,.154),109.,
-                     (-15.711,.63,5.912),(-19.94,5.738,.0),(.632,1.574))
+    window = s.light("Beacon • windows",'AREA',(1.,.388,.154),46.,
+                     (-15.615,.63,5.912),(-17.29,5.738,.0),(.427,1.28))
     window.parent = root
     window.light_linking.receiver_collection = lamp.light_linking.receiver_collection
-    transom = s.light("Beacon • amber on transom",'AREA',(1.,.447,.16),42.,
-                      (-15.69,.981,2.94),(-17.21,4.84,.0),(.414,1.577))
+    transom = s.light("Beacon • amber on transom",'AREA',(1.,.447,.16),21.,
+                      (-15.68,1.18,2.94),(-16.6,4.84,.0),(.387,1.32))
     transom.parent=root
     transom.light_linking.receiver_collection=lamp.light_linking.receiver_collection
+    # 俯角が増して水面の鏡像が画面を出ても、高い波頭と舵の泡には窓からの光が届く。
+    edge=s.light("Beacon • foam",'SPOT',(1.,.358,.114),297.,
+                 (-16.22,1.19,3.891),(-15.42,.24,.412))
+    edge.parent=root
+    edge.data.shadow_soft_size=.384
+    edge.data.spot_size=math.radians(63.)
+    edge.data.spot_blend=.942
+    edge.data.specular_factor=.0
+    edge.visible_glossy=False
+    edge.light_linking.receiver_collection=lamp.light_linking.receiver_collection
     return lantern
 
 

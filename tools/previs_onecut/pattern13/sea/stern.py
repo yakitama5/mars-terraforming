@@ -2,7 +2,6 @@
 import math
 
 from mathutils import Quaternion, Vector
-import stage as s
 from sea.deck import LAMP
 from bench.lantern import lantern_camera
 

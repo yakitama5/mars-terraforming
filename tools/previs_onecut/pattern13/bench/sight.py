@@ -1,4 +1,4 @@
-"""両眼と炎を結ぶ屈折光線の検証。表示用の副露光・反射は経路に含めない。"""
+"""両眼と炎を結ぶ屈折光線の検証。風防の反射は別途 rays.py で検証する。"""
 import argparse
 import json
 import math

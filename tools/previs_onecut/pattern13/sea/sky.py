@@ -155,11 +155,20 @@ def sky(g,info,width):
         disc = np.hypot(east,north)
         source = project(lunar_surface(),(east,north),(61.5,5.75,63.75,.31875,.982))
         silver = np.clip((source.astype("f")-153.)*.86+209.,135.,255.)
-        core = blur(silver,.96*width/1280.)[...,None]*mat([1.03,1.01,.965])
-        occ = 1.-.053*tau-.033*cirrus
-        image = mix(image,core,(occ*fade(1.012,.988,disc)*(cos>0.))[...,None])
+        core = blur(silver,.99*width/1280.)[...,None]*mat([1.03,1.01,.965])
+        # 透けた薄い雲の濃淡を月面にも連続させ、散乱光を遮蔽の手前へ残す。
+        occ = np.exp(-.209*tau-.079*cirrus-.116*guard)
+        mask = occ*fade(1.043,.959,disc)*(cos>0.)
+        mask = blur(mask,1.132*width/1280.)
+        image = mix(image,core,mask[...,None])
     fog = mat([81.,63.,47.]) + np.exp(-np.square(dx/.29))[...,None]*mat([38.,35.,31.])
     image = mix(image,fog,(fade(.146,-.041,dz)*.83)[...,None])
+    # 海霧は水平線に近いほど光路長が伸びる。月の側で少しだけ霧に光が回る。
+    gleam = np.exp(-np.square(dx/.291))*fade(.74,.99,dy)
+    distance = np.maximum(dz+.0038,.0)
+    low = np.exp(-np.power(distance/.0245,1.28))
+    scatter = mat([73.,53.,34.]) + gleam[...,None]*mat([7.7,6.6,5.8])
+    image = mix(image,scatter,(low*.963)[...,None])
     optical = info['exposure']
     f = optical['focal']
     coc = f*f*width/(optical["sensor"]*optical["stop"]*max(40.,1000.*optical["focus"]-f))

@@ -4,7 +4,7 @@ from math import sin, cos
 from mathutils import Quaternion, Vector
 from clock9 import smooth, ease
 from people.actor import Actor,X,Y,Z
-from bench.action import holding, polishing, wrists
+from bench.action import holding, polishing, wrists, TUBE_MOUTH
 from bench.candle import LIGHT
 from bench.instruments import REST
 from bench.glass import RADIUS
@@ -19,9 +19,9 @@ BASE = Vector((.067,.526,.0))
 def squint(g):
     def close(a,b,c):
         return smooth(a,b,g)-smooth(b,c,g)
-    shut=close(1786.,1789.,1794.)+.896*close(1853.,1856.,1861.)+close(1933.,1936.,1941.)
-    strain=.36*(ease(1800.,1814.,g)-ease(1838.,1852.,g))
-    return dict(R=shut+.09*(1.-shut),L=shut+strain*(1.-shut))
+    shut=close(1786.,1789.,1794.)+.897*close(1855.,1858.,1863.)+close(1933.,1936.,1941.)
+    strain=.434*(ease(1800.,1814.,g)-ease(1836.,1851.,g))
+    return dict(R=shut+(.067+.101*(ease(1799.,1812.,g)-ease(1817.,1826.,g)))*(1.-shut),L=shut+strain*(1.-shut))
 
 
 def sightline(eye,point,normal):
@@ -58,7 +58,9 @@ class Scholar:
         spine = .074+.246*a+.281*h+.007*h*s+.077*carry
         pelvis = Quaternion(Z,body_yaw*.27) @ Quaternion(X,.047)
         chest = Quaternion(Z,body_yaw*.73) @ Quaternion(X,spine)
-        tip = .041-.123*a+.412*dip-.154*ease(1944.,1980.,g)
+        # 皿に寄せ過ぎると視線が真下に落ちるため、僅かに腰を戻して顎を起こす。
+        work=ease(1873.,1896.,g)-ease(1944.,1977.,g)
+        tip = .041-.123*a+.412*dip-.154*ease(1944.,1980.,g)-.133*work
         glance = -.293+.269*a+.285*dip+.036*beat+.156*ease(1945.,1971.,g)+.433*carry
         head = Quaternion(Z,glance) @ Quaternion(X,tip) @ Quaternion(Y,.043-.082*dip+.017*beat)
         left,right=wrists(g)
@@ -67,13 +69,16 @@ class Scholar:
         target = lens.lerp(REST,ease(1847.,1876.,g)).lerp(pad,ease(1894.,1906.,g))
         # 反射の端を探して一周し、目が先に皿へ降りる。
         target += Vector((.009*cos(.132*g),.0,.0064*sin(.201*g)))*(1.-dip)
-        target=target.lerp(Vector((.131,-.307,.822)),ease(1942.,1960.,g))
+        target=target.lerp(TUBE_MOUTH,ease(1942.,1960.,g))
         target=target.lerp(lens,ease(1972.,1993.,g))
         score=lens+r.to_matrix()@location()
         target=target.lerp(score,ease(1807.,1815.,g)-ease(1826.,1835.,g))
         eye_target=target-BASE
-        shift=(.014*a+.005*beat, -.013-.059*a-.009*h-.039*carry,.014+.0026*beat)
-        elbow_l=(.364+.153*h,-.28+.106*h,.777+.186*h+.103*a)
+        shift=(.014*a+.005*beat, -.013-.059*a-.009*h-.039*carry+.029*work,.014+.0026*beat)
+        fold=ease(1789.,1811.,g)-ease(1850.,1871.,g)
+        # 炎から引き寄せるとき、肘の下の長衣が研磨皿を越えるまで持ち上げる。
+        over=.133*(ease(1785.,1797.,g)-ease(1798.,1810.,g))
+        elbow_l=(.364+.153*h-.237*fold,-.28+.106*h+.064*fold,.777+.186*h+.103*a-.178*fold+over)
         elbow_r=(-.452-.063*h,-.194+.092*h,.922+.021*h+.096*carry)
         blink=squint(g)
         feet={}
@@ -82,7 +87,7 @@ class Scholar:
             sole=(ankle.x-.027*sign,ankle.y-.522,.00468)
             feet[side]=(sole,Quaternion(),(sign*.177,-.755,.43))
         strain=.21+.519*(ease(1784.,1809.,g)-ease(1821.,1843.,g))+.203*dip
-        wonder=.331*(ease(1814.,1825.,g)-ease(1825.,1844.,g))+.119*(1.-dip)
+        wonder=.498*(ease(1814.,1825.,g)-ease(1827.,1844.,g))+.119*(1.-dip)
         state=actor.pose(g,shift=shift,pelvis=pelvis,chest=chest,head=head,seated=True,feet=feet,
                          right=(right-BASE,None,elbow_r),left=(left-BASE,None,elbow_l),
                          gaze=eye_target,blink=blink,breathe=beat,wonder=wonder)

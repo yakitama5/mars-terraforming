@@ -87,11 +87,11 @@ def sea_light():
         if lamp.name not in ("Glitter","Halo"):
             lamp.visible_glossy = False
         if lamp.name == "Glitter":
-            lamp.data.energy = .075
-            lamp.data.angle = math.radians(1.76)
+            lamp.data.energy = .051
+            lamp.data.angle = math.radians(1.52)
         if lamp.name == "Halo":
-            lamp.data.energy = .047
-            lamp.data.angle = math.radians(8.91)
+            lamp.data.energy = .071
+            lamp.data.angle = math.radians(11.86)
         if lamp.name == "Gunwale • reflected sky":
             lamp.data.energy = 2700.
         energy = lamp.data.energy
@@ -110,7 +110,9 @@ def sea_light():
 def ocean_set(sc,draft):
     previous = set(bpy.data.actions)
     sc.frame_end = 420
+    from sea.transom import soaked
     root, verified, images = ship.vessel()
+    soaked(root,ship.SCALE)
     sc.render.fps, sc.render.fps_base = 30, 1.
     loft = rig.ShortSail(root,sc)
     loft.rig()
@@ -187,7 +189,14 @@ def build(sc, draft, picks):
     internal = set(lamp.root.children_recursive)
     for item in sc.objects:
         if item.type=='LIGHT' and item.data.type=='AREA' and item not in internal:
-            item.visible_transmission = False
+            # 手前の麻帆を通る改訂1の月光は必要。僚船が完全に画角を離れてから
+            # 透過光の寄与を止め、ほやに寄るときに光源の矩形を映さない。
+            if exterior and item.parent==actor:
+                s.key(item,1428,'visible_transmission')
+                item.visible_transmission = False
+                s.key(item,1429,'visible_transmission')
+            else:
+                item.visible_transmission = False
     cam = sc.camera
     cam.data.dof.use_dof = True
     cam.data.clip_end = 3000.
@@ -243,6 +252,7 @@ def build(sc, draft, picks):
                      deck_local=list(root.matrix_world.inverted()@eye),
                      lamp_local=list(lamp.root.matrix_world.inverted()@eye),
                      plume=s.follow(sc,lamp.light.matrix_world.translation),
+                     hood=mark(deck.LAMP+Z*.396),bail=mark(deck.LAMP+Z*.457),
                      power=lamp.light.data.energy,
                      beacon=s.follow(sc,beacon.matrix_world.translation))
         if exterior:

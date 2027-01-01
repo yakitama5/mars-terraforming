@@ -71,8 +71,8 @@ def pinch(skin):
     gap=np.hypot(x,z)-RADIUS
     mask=(abs(x-.004)<.009)&(abs(y)<.0049)&(gap<.00337)&(abs(z)>.031)
     x,y,z=v[mask].T
-    falloff=np.exp(-((x-.004)/.0053)**4-((y+.00027)/.00261)**6)
-    pressure=np.minimum(.00091,np.maximum(.0,gap[mask]+.000073))
+    falloff=np.exp(-((x-.004)/.00647)**4-((y+.00027)/.00328)**6)
+    pressure=np.minimum(.00121,np.maximum(.0,gap[mask]+.000161))
     v[mask,2]-=np.sign(z)*pressure*falloff
     skin.data.vertices.foreach_set("co",v.ravel())
     skin.data.update()

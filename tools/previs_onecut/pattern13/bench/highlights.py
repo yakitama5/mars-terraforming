@@ -1,5 +1,7 @@
 """手磨き面の小さな光源反射を安定させる。反射方向、気流、距離は全て3D空間で扱う。"""
+import bpy
 from mathutils import Vector
+import craft as c
 
 import stage as s
 from clock9 import ease
@@ -7,11 +9,60 @@ from bench.candle import CANDLE, HEIGHT, LIGHT
 from bench.catchlight import transom
 
 
+class Updraft:
+    """炎の上で立ちのぼる微粒子。芯の揺れを引き継いで渦を上へ流す。"""
+    def __init__(self,candle):
+        m=bpy.data.materials.new("Beeswax • convection")
+        m.use_nodes=True
+        m.cycles.emission_sampling='NONE'
+        m.cycles.volume_step_rate=.61
+        m.node_tree.nodes.clear()
+        def f(op,*args):
+            return s.mathnode(m,op,*args)
+        def ramp(src,points):
+            return s.ramp(m,src,[(u,(v,)*3) for u,v in points])
+        p=s.node(m,'TexCoord').outputs['Generated']
+        h=s.channel(m,'SeparateXYZ',p,port=2)
+        self.drift=s.node(m,'CombineXYZ')
+        flow=s.vec(m,'ADD',p,self.drift.outputs[0])
+        n=s.node(m,'TexNoise')
+        s.feed(m,n,'Vector',s.vec(m,'MULTIPLY',flow,(1.,1.,1.39)))
+        for key,value in [('Scale',2.11),('Detail',2.36),('Roughness',.483),('Distortion',.328)]:
+            s.feed(m,n,key,value)
+        warp=s.vec(m,'SUBTRACT',n.outputs[1],(.5,.5,.5))
+        warp=s.vec(m,'MULTIPLY',warp,f('MULTIPLY_ADD',h,.95,.27))
+        self.origin=s.node(m,'CombineXYZ')
+        xy=s.vec(m,'SUBTRACT',p,self.origin.outputs[0])
+        xy=s.vec(m,'MULTIPLY',s.vec(m,'ADD',xy,warp),(1.,1.16,.0))
+        radius=s.channel(m,'VectorMath',xy,operation='LENGTH',port=1)
+        radial=f('DIVIDE',radius,f('MULTIPLY_ADD',h,.166,.061))
+        density=ramp(radial,[(.0,1.),(.341,.759),(.687,.297),(.874,.073),(1.,.0)])
+        density=f('MULTIPLY',density,ramp(h,[(.0,.0),(.091,.673),(.207,.86),(.444,.613),(.88,.067),(1.,.0)]))
+        density=f('MULTIPLY',density,ramp(n.outputs[0],[(.231,.174),(.594,.971),(.829,.44)]))
+        # 薄い煙の一回散乱を近似し、下部は灯、上部は明かり取りの色へつなぐ。
+        color=s.ramp(m,h,[(.0,(1.,.761,.491)),(.416,(.769,.816,.933)),(.962,(.501,.644,.967))])
+        self.intensity=s.node(m,'Value').outputs[0]
+        scatter=s.channel(m,'Emission',color,f('MULTIPLY',density,self.intensity))
+        loss=s.channel(m,'VolumeAbsorption',(.489,.452,.39,1.),f('MULTIPLY',density,.881))
+        s.feed(m,s.node(m,'OutputMaterial'),'Volume',s.channel(m,'AddShader',scatter,loss))
+        wisp=c.box("Wax • rising eddies",(.0,.0,HEIGHT+.083),(.046,.046,.094),m,candle.root,.0)
+        wisp.visible_shadow=False
+        self.pose(1711,candle)
+
+    def pose(self,g,candle):
+        self.drift.inputs[2].default_value=-.0291*(g-1761.)
+        lean=candle.base.rotation_euler
+        self.origin.inputs[0].default_value=.5+lean.y
+        self.origin.inputs[1].default_value=.5-lean.x
+        self.intensity.default_value=.972*candle.light.data.energy/.239
+
+
 class Spark:
     """数pxになる炎について、鏡面反射した光線と芯上の発光域との距離を解析的にも解く。"""
     def __init__(self,lens,candle):
         self.candle=candle
         self.edge=bevel(lens)
+        self.plume=Updraft(candle)
         m=lens.data.materials[0]
         geom=s.node(m,"NewGeometry").outputs
         # 閉じたレンズ。光線の反射は球面の実法線、裏面では拡散補助を発生させない。
@@ -92,20 +143,23 @@ class Spark:
             if part.name.startswith("High arched"):
                 m2=part.data.materials[0]
                 bulb=next(n for n in m2.node_tree.nodes if n.type=='EMISSION')
-                bulb.inputs['Strength'].default_value=.881
+                bulb.inputs['Strength'].default_value=.267
             elif part.name.startswith("Window • bar") and abs(part.location.x)>.12:
                 part.hide_render=True
         self.pose(1711)
 
     def pose(self,g):
         flame=self.candle
+        self.plume.pose(g,flame)
         self.rise.default_value=flame.base.scale.z
         r=flame.base.rotation_euler
         self.tilt.inputs[0].default_value=r.y
         self.tilt.inputs[1].default_value=-r.x
         visible=ease(1788.,1798.,g)-ease(1857.,1872.,g)
-        self.heat.default_value=1.973*visible*flame.light.data.energy/.239
-        self.edge.default_value=.122+.477*visible+.641*(ease(1948.,1972.,g)-ease(1992.,2001.,g))
+        self.heat.default_value=.714*visible*flame.light.data.energy/.239
+        descending=ease(1852.,1864.,g)-ease(1873.,1890.,g)
+        offering=ease(1948.,1972.,g)-ease(1992.,2001.,g)
+        self.edge.default_value=.122+.477*visible+.335*descending+.641*offering
         self.damp.default_value=.152*(ease(1885.,1901.,g)-ease(1958.,1979.,g))
 
 
@@ -172,5 +226,5 @@ class Eyes:
         glow=candle.light.data.energy/.239
         blink=self.player.notes(g)['blink']
         for side,socket in self.slots.items():
-            dial=1.514 if side=='R' else .417
+            dial=2.617 if side=='R' else 1.017
             socket.default_value=dial*glow*(1.-blink[side])*(ease(1753.,1778.,g)-ease(1852.,1875.,g))
