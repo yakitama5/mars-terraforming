@@ -17,7 +17,7 @@ T=Matrix.Translation
 Q=Quaternion
 TURN=Q(Z,pi-AZIMUTH)
 VIEW=Q(Z,-AZIMUTH)
-AIR=.0289
+AIR=.0262
 
 
 def effort(g):
@@ -102,6 +102,9 @@ class Observation:
         self.scope=scope
         detail.crease_robe(a)
         self.cuffs=Sleeves(a)
+        # 先の閉じた小襞の上に折り返す。袖口の山が口金の手前で細く立たないようにする。
+        self.cuffs.cuffs['L'].scale=(1.126,1.126,1.013)
+        self.cuffs.cuffs['R'].scale=(1.031,1.031,1.045)
         self.elder=Elder(a)
         self.glints=detail.Glints(a)
         self.inhale=raking.silver(a,self.elder,draft)

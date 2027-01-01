@@ -16,6 +16,16 @@ HEIGHT = math.asin(STAR.z)
 ORIGIN = Vector((-5.89,-1.127,deck.floor(-5.89)))
 INITIAL = Quaternion(Z,.967)
 TURN = -2.978
+SIGHT_SIDE = 'L'
+
+
+def shoulder(g):
+    """体重が移る前に顔を向け、胸を等角速で横切らせてから肩で受け止める。"""
+    a,b=7.,9.
+    t=max(.0,min(44.,g-1496.))
+    if t<a:return .5*t*t/a/36.
+    if t>44.-b:return 1.-.5*(44.-t)**2/b/36.
+    return (t-.5*a)/36.
 
 
 def attitude(g,ship_q):
@@ -28,7 +38,7 @@ def attitude(g,ship_q):
     second = ease(1518.,1541.,g)
     finish = ease(1538.,1555.,g)
     yaw = TURN*(.46*first+.54*second)
-    torso = TURN*(.54*ease(1498.,1523.,g)+.46*ease(1513.,1540.,g)) - yaw
+    torso = TURN*shoulder(g) - yaw
     base = Quaternion(Z,yaw)
     inv = (ship_q@INITIAL).inverted()
     up = inv@Z
@@ -63,14 +73,14 @@ def attitude(g,ship_q):
     # 目が先に燃焼点を捉え、読み終わった顎を上げてからカメラが横を通る。
     lamp = INITIAL.inverted()@(deck.LAMP+Z*.155-ORIGIN)
     beam = (lamp-shift-base@Vector((.0,-.131,1.62))).normalized()
-    # 照準を止める間、眼球を回す中心と右眼の表面を共に二孔の軸へ置く。
+    # 照準を止める間、眼球を回す中心と左眼の表面を共に二孔の軸へ置く。
     breathe = math.cos(.051*phase)
     skull = hip@body@Quaternion(X,breathe*.007)
     star = inv@STAR
     facing = Quaternion(Z,math.atan2(star.x,-star.y))@Quaternion(X,-math.asin(star.z))
     head = head.slerp(skull.inverted()@facing,ease(1450.,1476.,g)-ease(1499.,1515.,g))
     # 読み終わりに眼が先に灯を捉える。頭は肩が回った分だけ正面側に残す。
-    turn = math.atan2(beam.x,-beam.y)-.493-.104*smooth(1560.,1565.,g)
+    turn = math.atan2(beam.x,-beam.y)-.416-.105*smooth(1560.,1565.,g)
     chin = Quaternion(Z,turn)@Quaternion(X,-math.asin(beam.z)-.034)
     head = head.slerp(skull.inverted()@chin,smooth(1555.6,1565.,g))
     pose = dict(shift=shift,pelvis=hip,chest=body,head=head,feet=foot,
@@ -78,12 +88,12 @@ def attitude(g,ship_q):
                 blink=sum(math.exp(-((g-f)*.64)**2) for f in (1403.,1442.,1506.,1553.,1619.)))
     full = pose['blink']
     wink = smooth(1468.,1478.,g)-smooth(1495.,1502.,g)
-    pose['blink'] = {'L':max(full,.868*wink),'R':max(full,.087*wink)}
-    pose['wonder'] = .17*scan+.226*read+.752*ease(1550.,1559.,g)
+    pose['blink'] = {'L':max(full,.045*wink),'R':max(full,.854*wink)}
+    pose['wonder'] = .245*scan+.233*read+.76*ease(1551.,1559.,g)
     return pose,up,inv@STAR,measure,scan,read
 
 
-def right_eye(actor,pose):
+def sighting_eye(actor,pose):
     """手のIKの解を求める前に頭の角度から右目を求める。"""
     r = actor.initial
     neck = Matrix.Translation(pose['shift'])@swing(r['Hips'],pose['pelvis'])
@@ -91,7 +101,7 @@ def right_eye(actor,pose):
     for name,angle in (('Spine',.24),('Spine1',.43),('Spine2',.33),('Neck',.46),('Head',.54)):
         q = chest if name.startswith('Spine') else pose['head']
         neck = neck@swing(r[name],Quaternion().slerp(q,angle))
-    return neck@actor.sides['R']
+    return neck@actor.sides[SIGHT_SIDE]
 
 
 def bearing(g,actor,pose,up,toward,measure,scan,read):
@@ -102,7 +112,7 @@ def bearing(g,actor,pose,up,toward,measure,scan,read):
     aligned = Matrix((horizontal,up,horizontal.cross(up))).transposed().to_quaternion()
     rule = math.pi-HEIGHT
     offset = Quaternion(Z,rule)@(brass.HOLE*SCALE)
-    eye = right_eye(actor,pose)
+    eye = sighting_eye(actor,pose)
     at = eye+toward*(.243+.007*math.sin(.092*phase))-aligned@offset
     # まず低い位置で星の方角へ向け、船の揺れに遅れて眼の高さまで引き上げる。
     comp = ease(1389.,1453.,g)-ease(1499.,1522.,g)
@@ -110,11 +120,11 @@ def bearing(g,actor,pose,up,toward,measure,scan,read):
     stow = stow@Quaternion(Z,.037*math.sin(.197*phase))
     # 回頭の終わりに裏の指針を上に向ける。背面が器具の鉛直から
     # 読み手の方へ傾き、奥の船尾灯が縁まで届く。
-    reading = ease(1513.,1533.,g)
+    reading = smooth(1509.,1535.,g)
     normal = -(INITIAL.inverted()@Vector((.818,.253,.515))).normalized()
     side = Z.cross(normal).normalized()
     behind = Matrix((side,normal.cross(side),normal)).transposed().to_quaternion()
-    behind = behind@Quaternion(Z,1.249+.047*math.sin(.09*phase)+.119*smooth(1528.,1544.,g))
+    behind = behind@Quaternion(Z,1.249+.047*math.sin(.09*phase)+.084*smooth(1528.,1544.,g)-.18*smooth(1554.,1567.,g))
     q = stow.slerp(aligned,comp).slerp(behind,reading)
     sternum = pose['shift'] + Z*.919 + pose['pelvis']@Vector((.0,.0,.341))
     # 回頭時に両肘を上げたままにし、旋回を終える間に胸元へ降ろす。
@@ -150,6 +160,7 @@ class Watch:
         self.grip = Grip(actor.root,draft)
         portrait.cuffs(actor)
         portrait.light_in_eyes(actor)
+        self.flash=portrait.reflected_light(actor)
         from sea.wool import Sleeves
         self.sleeves = Sleeves(actor)
         self.states = {}
@@ -185,6 +196,7 @@ class Watch:
             return p+q@wrist,None,pole
         stats = actor.pose(g,right=arm('R'),left=arm('L'),gaze=gaze,**pose)
         self.sleeves.flex(actor,g)
+        self.flash(g,pose['blink'])
         grip.cuffs(actor,g)
         pt = lambda x: ORIGIN + INITIAL@x
         pts = {label:pt(actor.landmark(label)) for label in (
@@ -192,7 +204,7 @@ class Watch:
             'shoulder.R','shoulder.L','ankle.R','ankle.L','head','pelvis')}
         pts.update(centre=pt(p),ring=pt(p+q@(Y*RING)),look=pt(gaze),
                    rim=pt(p+q@(X*(DIAMETER*.5))))
-        err = (actor.landmark('eye.R')-right_eye(actor,pose)).length
+        err = (actor.landmark('eye.'+SIGHT_SIDE)-sighting_eye(actor,pose)).length
         check(err<.00005,"首の追従")
         self.states[g] = pts,stats
         return pts
@@ -200,7 +212,7 @@ class Watch:
     def card(self,sc,g):
         pts,stats = self.states[g]
         ship = self.root.matrix_world
-        eye = ship@pts["eye.R"]
+        eye = ship@pts["eye."+SIGHT_SIDE]
         near,far = (self.grip.aperture(d) for d in (brass.NEAR,brass.FAR))
         delta = [(x-eye).cross(STAR).length*1000. for x in (near,far)]
         ray = (far-near).normalized()
@@ -222,7 +234,7 @@ class Watch:
                                  altitude_deg=math.degrees(HEIGHT),pointer_deck=list(ship.inverted()@tip),
                                  front_pointer_deck=list(ship.inverted()@front),
                                  index_deck=list(ship.inverted()@index)),
-                    star=list(STAR),sky_obstacle=obstacles,sight_delta_mm=delta,view_block=seen[4].name if seen[0] else None,
+                    star=list(STAR),sighting_eye=SIGHT_SIDE,sky_obstacle=obstacles,sight_delta_mm=delta,view_block=seen[4].name if seen[0] else None,
                     contact=contacts(self.grip),hole=[list(near),list(far)],diameter=DIAMETER)
 
 
@@ -241,7 +253,7 @@ def build(sc,draft,picks):
         root.location,root.rotation_euler = ride(g)
         s.key(root,g,'location','rotation_euler')
         pts = subject.pose(g)
-        target = (pts['eye.R']+pts['centre'])*.5
+        target = (pts['eye.'+SIGHT_SIDE]+pts['centre'])*.5
         pos = ORIGIN+Vector((1.17,.47,1.61))
         key_camera(sc.camera,root,(pos,target,44.,(pos-target).length,5.6,.41))
         s.camera_key(sc.camera,g)

@@ -1,5 +1,7 @@
 # Dear Mars の共通方針
 
+- 2027-01-01 の監督指示。OPの新しい人物は Tripo のテクスチャ生成時に8Kを指定し、撮影でもその8K原本を使う。[今回の2人の生成・照合方法](opening-previs/render-inputs.md#パターン13の人物)を参照。試写の解像度は引き続き720p。
+
 [資料トップ](README.md) ／ [過去のセッション](archive/README.md)
 
 - ゲームは横画面・オフラインを基本に iOS を先行。仮値と採用仕様を区別する。[ゲームの判断](game/decisions.md)

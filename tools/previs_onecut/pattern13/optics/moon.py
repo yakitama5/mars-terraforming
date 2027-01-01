@@ -35,7 +35,8 @@ def build(sc, draft, picks):
         # 大気のない地表。斜めに動く前景の階段状の丘を流しすぎないようにする。
         sc.render.motion_blur_shutter=(.111-.042*smooth(2305.,2314.,g)
                                        -.046*smooth(2317.,2326.,g)*smooth(2345.,2337.,g)
-                                       -.021*smooth(2352.,2367.,g))
+                                       -.021*smooth(2352.,2367.,g)
+                                       -.062*smooth(2288.,2302.,g)*smooth(2316.,2308.,g))
         s.key(sc,g,"render.motion_blur_shutter")
         cam.rotation_quaternion=Quaternion((1.,0.,0.),pt['pitch'])@Quaternion((0.,0.,1.),pt['roll'])
         cam.location = pt["location"]
@@ -46,9 +47,9 @@ def build(sc, draft, picks):
         a,b = radians(pt['sun']),radians(14.+8.*smooth(2303.,2328.,g)*smooth(2354.,2338.,g))
         s.place(sun,(5000.*cos(a)*cos(b),5000.*cos(a)*sin(b),5000.*sin(a)),(0,0,0))
         sun.data.energy=pt["power"]
-        earth.data.energy=.241*smooth(2302.,2320.,g)*smooth(2358.,2340.,g)
+        earth.data.energy=.398*smooth(2302.,2320.,g)*smooth(2358.,2340.,g)
         fill=smooth(2306.,2319.,g)*smooth(2359.,2343.,g)
-        glow.default_value=.0046+.0192*smooth(2337.,2365.,g)+.0065*fill
+        glow.default_value=.0046+.0192*smooth(2337.,2365.,g)+.0105*fill
         opal.default_value=.18+.82*smooth(2349.,2364.,g)
         s.key(opal,g,'default_value')
         s.key(sun,g,'rotation_quaternion')
@@ -91,7 +92,7 @@ def ground_detail(m):
     # 影の中を一律に持ち上げず、段丘の内側ほど地表の照り返しを弱める。
     ao=s.node(m,'AmbientOcclusion',samples=3,only_local=True)
     s.feed(m,ao,'Distance',4.98)
-    shade=s.mathnode(m,'MULTIPLY_ADD',ao.outputs['AO'],.77,.23)
+    shade=s.mathnode(m,'MULTIPLY_ADD',ao.outputs['AO'],.622,.378)
     lift=s.mathnode(m,'MULTIPLY_ADD',field,s.mathnode(m,'SUBTRACT',shade,1.),1.)
     s.feed(m,bs,"Emission Color",s.vec(m,"MULTIPLY",color,lift))
     # 頂部の細かい割れ目は既存法線の上でのみ向きを変える。

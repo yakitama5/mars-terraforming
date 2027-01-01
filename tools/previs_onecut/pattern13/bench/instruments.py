@@ -135,9 +135,9 @@ def pumice():
     dust = s.ramp(m,t,[(.29,(.161,.102,.061)),(.429,(.342,.233,.143)),
                         (.55,(.572,.469,.337)),(.72,(.838,.793,.591))])
     s.feed(m,bs,'Base Color',dust)
-    s.feed(m,bs,"Coat Weight",.137)
+    s.feed(m,bs,"Coat Weight",.246)
     s.feed(m,bs,"Coat Roughness",.317)
-    s.bump(m,bs,t,.00032,.471)
+    s.bump(m,bs,t,.000136,.362)
     return m
 
 

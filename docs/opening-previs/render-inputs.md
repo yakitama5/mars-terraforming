@@ -80,6 +80,8 @@ python3 Dear_Mars_v9_recovery/restore.py \
 | 航海士 | `navigator_8k.fbx` | 15,590,076 | `navigator_8k_rigged.fbx` | 3,951,548 |
 | 天文学者 | `astronomer_8k.fbx` | 16,080,444 | `astronomer_8k_rigged.fbx` | 3,967,868 |
 
+監督指定の人物の8Kは Tripo のテクスチャ生成時から指定する。両者とも四面を入力し、HD v3.5 の形状に Texture 3.5 の `texture_quality=extreme` を適用。PBRを生成して `texture_size=8192` の埋め込みFBXを書き出した。2027-01-01に照合した生成工程4件ずつはすべて成功。軽量版は骨と頂点ウェイトの転送に使い、形状とテクスチャは造形用から取る。保存した撮影セットは [再読込検査](../../tools/previs_onecut/pattern13/inspect_set.py)で描画に使う各画像を造形用FBXの内部データと照合する。
+
 造形用は航海士249,800三角形、天文学者245,414三角形。各モデルに色8192²、法線・金属度・粗さ各4096²を内蔵。各65本の骨を持つリグで動きを付け、撮影用の顔や手、衣装は Blender で仕上げる。OP 用の素材で、ゲーム配布用の検証は含まない。
 
 ### 改訂1の革張り望遠鏡

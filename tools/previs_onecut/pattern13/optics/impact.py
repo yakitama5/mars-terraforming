@@ -19,6 +19,7 @@ def erode(obj):
     verts=obj.data.vertices
     points=np.empty((len(verts),3),'f')
     verts.foreach_get('co',points.ravel())
+    before=points[:,2].copy()
     pitted(points)
     # 改訂1で日の出を受けた中央峰は斜面の根を保ち、極端に高い頂部だけを丸める。
     crown=np.flatnonzero((np.abs(points[:,0])<29.)&(np.abs(points[:,1])<29.))
@@ -61,12 +62,15 @@ def erode(obj):
     slopes=np.zeros_like(x)
     sheet=ridges(x,y,2.9)
     shear=ridges(x*.63+.77*y,y*.63-.77*x,3.33)
-    for cx,cy,r,age,phase in BASINS:
+    for n,(cx,cy,r,age,phase) in enumerate(BASINS):
         u,v=(x-cx)/r,(y-cy)/r
         bearing=np.arctan2(v,u)+phase
         radial=np.hypot(u,v)
         split=np.sin(5.*bearing+.9)+.46*np.cos(9.*bearing+phase)
         shore=1.+.015*split+.0157*np.sin(3.*bearing)+.0061*broken+.0053*shear
+        # 折れた内壁と溶岩の流入で輪郭と段差の年代を分ける。
+        warp=(.015,.038,.024,.031,.026,.046)[n]
+        shore+=warp*(np.cos(2.*bearing+.542)+.536*np.sin(7.*bearing+.375*split))
         d=radial*shore
         fan=np.cos(bearing*21.+phase-radial*1.4+1.3*broken)+.47*np.sin(43.*bearing-radial*3.+broken)
         flutes=fan+.26*np.cos(108.*bearing+3.4*broken)
@@ -79,6 +83,25 @@ def erode(obj):
         upper=t-.007*broken+.0084*sheet+.28*slump
         pit=-.054*(1.-fade(.46,.994,t))-.035*(1.-fade(.585,.684,below))
         pit-=.044*(1.-fade(.743,.814,mid))+.033*(1.-fade(.886,.951,upper))
+        # 主孔は片側が崩落。古い孔の内側は砕屑物に埋まり、隅にだけ露岩を残す。
+        fault=np.sin(3.*bearing+.658*sheet)+.56*np.sin(8.*bearing+.349*shear)
+        slide=fade(-.218,1.19,fault+.43*split)
+        talus=fade(-.22,1.57,.63*split+.885*sheet+.34*broken)
+        groove=.047*slide+.021*talus
+        small=t+groove+.026*split-.0093*sheet
+        if n==0:
+            rel=.18+.682*slide+.071*talus
+            loose=-.114*fade(1.,.521,small)-.05*fade(.91,.805,mid+groove)
+        elif n==1:
+            rel=.667+.309*slide
+            loose=-.081*fade(1.018,.642,t+.016*shear)-.035*fade(.91,.82,small)
+            loose+=.014*talus*fade(.896,.477,d)
+        else:
+            rel=.97 if n in (2,3,5) else .64+.337*slide
+            loose=-.169*np.maximum(0.,1.-np.square(t+.011*split))**1.43
+            if n==4:
+                loose=.66*loose-.059*fade(.869,.591,small)
+        pit+=rel*(loose-pit)
         wall=fade(.4,.73,d)*fade(1.073,.938,d)
         slopes=np.maximum(slopes,wall)
         # 上縁の一部から内壁へ落ちた土砂。流れ始めの窪みと末端の舌状堆積。
@@ -88,7 +111,9 @@ def erode(obj):
                     -.0137*np.exp(-np.square((d-.973)/.114)))
         trough=np.sin(bearing*53.+.683*broken+1.2*sheet+.16*shingle)
         striae=.46*flutes+.276*trough+.21*np.sin(113.*bearing+1.6*broken+.74*shear)
-        pit+=.00317*striae*wall
+        pit+=.0041*striae*wall+.0126*wall*(talus-.5)
+        pit+=.00576*fade(.723,.836,small)*wall*(.336+.84*slide)
+        pit-=.0174*slide*np.exp(-np.square((t-1.02)/.18))
         crown=np.exp(-np.square((t-.995)/.074))
         apron=np.exp(-np.square((t-1.015)/.319))*fade(.89,1.,t)
         rim=.0287*crown+.0246*apron
@@ -97,6 +122,13 @@ def erode(obj):
         peak+=.68*np.exp(-((u-.054)**2/.036+(v+.089)**2/.016))
         peak*=.069+.0098*broken+.0019*shingle
         peak-=.014*fade(-.24,.74,shear)*np.exp(-np.square((v+.07+.42*u)/.037)-np.square(u/.24))
+        # 盆地ごとに反跳峰を変える。手前だけ鋭い複峰と、そこから伸びる岩稜。
+        if n==0:
+            peak*=1.216
+            peak+=.049*np.exp(-np.square((v+.049+.314*u+.018*broken)/.043)-np.square((u-.124)/.21))
+            peak+=.032*np.exp(-np.square((v+.223+.5*u)/.069)-np.square((u+.206)/.053))
+        else:
+            peak*=.19 if n==1 else .398 if n==4 else .04
         w=fade(.3,.92,d)
         grit=(.00512*shingle+.0192*broken+.00193*gravel)*(.273+.84*w)
         grit+=.0118*(np.abs(sheet+.341*shear)-.51)*w
@@ -104,6 +136,11 @@ def erode(obj):
         grit+=flake*fade(.71,.9,d)*fade(1.59,1.03,d)
         scars=np.maximum(scars,fade(.94,1.,d)*fade(2.,1.19,d))
         fracture=.002*flutes*np.exp(-np.square((d-1.17)/.68))*fade(1.1,1.4,d)
+        skirt=fade(.94,1.08,d)*fade(1.72,1.16,d)
+        shards=fade(1.016,2.13,fan+.811*shear+.219*shingle)*fade(-.178,.97,sheet)
+        stone=np.maximum(.0,broken+.17*shingle-.63)
+        rim+=skirt*(.0023*shards+.0053*stone)
+        rim*=1.+.28*slide-.431*talus
         depth=(r**.892)*age*(pit+rim+peak+fracture)+grit
         worn=rock*(.287+.36*w)+depth+.071*(.33+w)*background
         rock+=fade(1.92,1.,d)*(worn-rock)
@@ -140,5 +177,39 @@ def erode(obj):
     pocks(.684,.15+.218*scars+.096*rays,.479)
     extent=fade(34.,61.,x)*fade(174.,152.,x)*fade(-102.,-78.,y)*fade(43.,14.,y)
     points[idx,2]+=extent*(rock-background)
-    verts.foreach_set('co',points.ravel())
+    retreat(obj,points[:,2]-before)
+
+
+def retreat(obj,height):
+    """距離に応じた起伏。既存の標高を基底にして近景の変位だけを立体で反映。"""
+    import bpy
+    attr=obj.data.attributes.new("Highland detail (km)",'FLOAT','POINT')
+    attr.data.foreach_set('value',np.ascontiguousarray(height))
+    graph=bpy.data.node_groups.new("Approach • highland detail","GeometryNodeTree")
+    for direction in ('INPUT','OUTPUT'):
+        graph.interface.new_socket(name='Geometry',in_out=direction,socket_type='NodeSocketGeometry')
+    data=graph.nodes.new('GeometryNodeInputNamedAttribute')
+    data.data_type='FLOAT'
+    data.inputs['Name'].default_value=attr.name
+    scale=graph.nodes.new('ShaderNodeMath')
+    scale.operation='MULTIPLY'
+    axis=graph.nodes.new('ShaderNodeCombineXYZ')
+    move=graph.nodes.new('GeometryNodeSetPosition')
+    source=graph.nodes.new('NodeGroupInput')
+    out=graph.nodes.new('NodeGroupOutput')
+    for node,xy in zip((data,scale,axis,source,move,out),
+                       ((-630,-205),(-425,-211),(-186,-164),(-186,106),(89,76),(340,75))):
+        node.location=xy
+    connect=graph.links.new
+    connect(source.outputs[0],move.inputs['Geometry'])
+    connect(data.outputs['Attribute'],scale.inputs[0])
+    connect(scale.outputs[0],axis.inputs['Z'])
+    connect(axis.outputs[0],move.inputs['Offset'])
+    connect(move.outputs['Geometry'],out.inputs[0])
+    obj.modifiers.new("Optical resolution",'NODES').node_group=graph
+    # 近景の彫りを引きと共に基底に戻す。昼夜境界線・クレーター位置・視差は同じ。
+    strength=scale.inputs[1]
+    for g in range(2346,2373):
+        strength.default_value=float(fade(2369.,2349.,g))
+        strength.keyframe_insert(data_path='default_value',frame=g)
     obj.data.update()

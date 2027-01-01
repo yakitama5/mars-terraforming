@@ -103,3 +103,38 @@ def light_in_eyes(actor):
             coords[:,2]+=arch*(.00237*upper-.000578*lower)
             coords[:,1]-=arch*advance
             wide.data.foreach_set('co',coords.ravel())
+
+
+def reflected_light(actor):
+    """星を見上げるときは青い点、灯へ戻ったときだけ角膜に炎が反射する。"""
+    from clock9 import smooth
+    lamps=[]
+    if actor.face is not None:
+        objs=[o for o in actor.face.root.children if o.name.startswith('Sclera')]
+        for eye in actor.face.eyes:
+            ob=min(objs,key=lambda o:abs(o.data.vertices[36].co.x-eye.center.x))
+            mat=ob.data.materials[0]
+            bs=next(x for x in mat.node_tree.nodes if x.type=='BSDF_PRINCIPLED')
+            pos=s.node(mat,'TexCoord',object=eye.pupil).outputs['Object']
+            pigment=bs.inputs['Base Color'].links[0].from_socket
+            margin=s.channel(mat,'Attribute',attribute_name='margin',port=2)
+            def point(x,z,w,h):
+                q=s.vec(mat,'MULTIPLY',s.vec(mat,'SUBTRACT',pos,(x,0.,z)),(1./w,0.,1./h))
+                rr=s.channel(mat,'VectorMath',q,q,operation='DOT_PRODUCT',port=1)
+                return s.mathnode(mat,'EXPONENT',s.mathnode(mat,'MULTIPLY',rr,-1.))
+            a=point(.00141,.00098,.00128,.00138)
+            b=point(.00153,.000727,.00204,.00221)
+            glint=s.mathnode(mat,'MULTIPLY_ADD',a,2.68,s.mathnode(mat,'MULTIPLY',b,.31))
+            tint=s.node(mat,'RGB')
+            rgb=s.vec(mat,'MULTIPLY',tint.outputs[0],s.mathnode(mat,'MULTIPLY',glint,margin))
+            glow=s.vec(mat,'ADD',rgb,s.vec(mat,'MULTIPLY',pigment,(.626,)*3))
+            s.feed(mat,bs,'Emission Color',glow)
+            lamps.append((eye.side,bs.inputs['Emission Strength'],tint.outputs[0]))
+    def key(g,blink):
+        t=smooth(1552.,1562.,g)
+        for side,energy,tint in lamps:
+            tint.default_value=(.62+.38*t,.851-.23*t,1.-.694*t,1.)
+            energy.default_value=(.47+.65*t)*smooth(.56,.06,blink[side])
+            s.key(energy,g,'default_value')
+            s.key(tint,g,'default_value')
+    return key

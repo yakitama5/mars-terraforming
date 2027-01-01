@@ -165,18 +165,18 @@ class Grip:
         if self.side=='R':
             self.root.location=optic@Vector((0.,0.,CENTER))
             f=ease(2106.,2145.,g)-.31*ease(2146.,2167.,g)
-            self.root.rotation_quaternion=pivot.to_quaternion()@Quaternion(Y,radians(-19.4+27.4*f))
+            self.root.rotation_quaternion=pivot.to_quaternion()@Quaternion(Y,radians(-19.4+13.2*f))
             probe=.13+.73*ease(2079.,2099.,g)-.86*ease(2099.,2122.,g)
             probe+=.289*ease(2136.,2148.,g)-.289*ease(2149.,2159.,g)+.194*ease(2186.,2211.,g)
             loose=.43+.41*ease(2033.,2082.,g)-.812*ease(2101.,2127.,g)+.176*ease(2151.,2184.,g)
-            release=ease(2222.,2236.,g)
-            drop=ease(2236.,2266.,g)
-            slide=ease(2229.,2257.,g)
-            self.root.location+=self.root.rotation_quaternion@Vector((.088*slide,-.047*slide,-.103*drop))
-            fan=ease(2243.,2268.,g)
+            release=ease(2218.,2232.,g)
+            drop=ease(2231.,2258.,g)
+            slide=ease(2224.,2249.,g)
+            self.root.location+=self.root.rotation_quaternion@Vector((.097*slide,-.052*slide,-.124*drop))
+            fan=ease(2236.,2259.,g)
             self.root.rotation_quaternion=self.root.rotation_quaternion@Quaternion(Y,-.24*fan)
-            values=[probe*(1.-release),loose*(1.-release),ease(2219.,2231.,g)*(1.-.78*fan),
-                    ease(2220.,2233.,g)*(1.-.82*fan),ease(2224.,2238.,g)*(1.-.866*fan)]
+            values=[probe*(1.-release),loose*(1.-release),ease(2215.,2227.,g)*(1.-.78*fan),
+                    ease(2216.,2229.,g)*(1.-.82*fan),ease(2220.,2234.,g)*(1.-.866*fan)]
             for keys in self.keys:
                 for key,value in zip(keys,values):
                     key.value=value

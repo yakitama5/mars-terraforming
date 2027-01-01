@@ -21,7 +21,7 @@ def gunmetal():
     pitted=s.noise(m,p,412.,5.,.59,.184)
     smut=s.noise(m,p,91.,4.,.63,.216)
     ring=s.channel(m,"VectorMath",s.vec(m,"MULTIPLY",p,(1.,1.,0.)),operation="LENGTH",port=1)
-    cut=s.mathnode(m,"SINE",s.mathnode(m,"MULTIPLY_ADD",ring,21190.,pitted))
+    cut=s.mathnode(m,"SINE",s.mathnode(m,"MULTIPLY_ADD",ring,17310.,pitted))
     worn=s.mathnode(m,"MULTIPLY_ADD",smut,.612,s.mathnode(m,"MULTIPLY",pitted,.39))
     iron=s.ramp(m,worn,[(.16,(.027,.021,.016)),(.38,(.059,.053,.041)),
                         (.49,(.112,.104,.083)),(.63,(.179,.161,.142)),(.81,(.265,.244,.211))])
@@ -34,9 +34,9 @@ def gunmetal():
     t=s.mathnode(m,'MULTIPLY_ADD',worn,.092,s.mathnode(m,'MULTIPLY',t,.93))
     bounced=s.ramp(m,t,[(.0,(.285,.231,.158)),(.14,(.124,.1,.083)),(.42,(.036,.032,.023)),
                         (.72,(.097,.1,.108)),(.94,(.365,.416,.49)),(1.,(.33,.35,.37))])
-    fleck=s.mathnode(m,'MULTIPLY_ADD',cut,.141,.95)
+    fleck=s.mathnode(m,'MULTIPLY_ADD',cut,.249,.97)
     s.feed(m,bs,'Emission Color',s.vec(m,'MULTIPLY',s.vec(m,'MULTIPLY',iron,bounced),fleck))
-    s.feed(m,bs,'Emission Strength',1.36)
+    s.feed(m,bs,'Emission Strength',1.737)
     s.bump(m,bs,s.mathnode(m,"MULTIPLY_ADD",cut,.108,pitted),.000034,.41)
     return m
 
@@ -92,18 +92,28 @@ def interior(root):
     caps,cap_shader,cap_p=s.pigment("Rivets • old brass",(.416,.266,.128),.812,.32)
     s.feed(caps,cap_shader,'Emission Color',(.048,.029,.014,1.))
     s.feed(caps,cap_shader,'Emission Strength',.37)
+    # 半径方向の継手は輪と別の削り方。円周状の溝を留め金の上まで延ばさない。
+    joint,jbs,jp=s.pigment("Clip • rubbed iron",(.216,.204,.192),.892,.272)
+    scratch=s.noise(joint,s.vec(joint,'MULTIPLY',jp,(.257,1.61,.768)),5497.,3.1,.58,.088)
+    s.bump(joint,jbs,scratch,.000013,.411)
+    s.feed(joint,jbs,"Roughness",s.mathnode(joint,'MULTIPLY_ADD',scratch,.418,.073))
+    s.feed(joint,jbs,'Emission Color',(.037,.036,.031,1.))
+    s.feed(joint,jbs,'Emission Strength',.833)
+    scrape=s.noise(caps,cap_p,4229.,3.1,.58,.093)
+    s.feed(caps,cap_shader,'Roughness',s.mathnode(caps,'MULTIPLY_ADD',scrape,.437,.086))
+    s.bump(caps,cap_shader,scrape,.0000145,.471)
     wall,lining,p=s.pigment('Worn lining',(.023,.019,.017),.384,.563)
     face=s.vec(wall,'NORMALIZE',s.vec(wall,'MULTIPLY',p,(1.,1.,0.)))
     angle=s.channel(wall,'VectorMath',face,(-.711,.704,0.),operation='DOT_PRODUCT',port=1)
     patina=s.noise(wall,p,322.,4.,.647,.528)
     ring=s.channel(wall,'SeparateXYZ',p,port=2)
     tool=s.mathnode(wall,'SINE',s.mathnode(wall,'MULTIPLY_ADD',ring,3867.,patina))
-    patina=s.mathnode(wall,'MULTIPLY_ADD',tool,.094,patina)
+    patina=s.mathnode(wall,'MULTIPLY_ADD',tool,.132,patina)
     halves=s.ramp(wall,s.mathnode(wall,'MULTIPLY_ADD',angle,.5,.5),[
        (.0,(.0091,.00576,.0024)),(.31,(.00247,.00198,.00182)),(.66,(.0042,.0041,.0043)),
        (.946,(.0212,.0241,.02832)),(1.,(.0146,.0151,.0169))])
     s.feed(wall,lining,'Emission Color',s.vec(wall,'MULTIPLY',halves,patina))
-    s.feed(wall,lining,'Emission Strength',2.55)
+    s.feed(wall,lining,'Emission Strength',2.98)
     # 手前の真鍮の留めと奥の遮光板の内側で、縁の明暗を交互に拾う。
     for j,(z,r,bore) in enumerate(STOPS):
         a=STOPS[j-1][0] if j else .031
@@ -133,7 +143,7 @@ def interior(root):
                 a=pi*.5*k+(.062*j if j<8 else .009+j*.163*tau/12.+pi/12.)
                 t=(bore+r)*.5
                 c.box("Joint",(t*cos(a),t*sin(a),z-.000096),
-                      (r-bore-.00066,.00252,.00033),iron,root,.000062,roll=a)
+                      (r-bore-.00066,.00252,.00033),joint,root,.000087,roll=a)
                 if j>=8:
                     c.box('Joint • slot',(t*cos(a),t*sin(a),z-.000268),
                           (r-bore-.00089,.00027,.000056),dark,root,.000014,roll=a)
@@ -221,13 +231,16 @@ def movement(g):
     q=Matrix((side,side.cross(forward),-forward)).transposed().to_quaternion()
     focus=max(.025,blend(.004-z,min(.187,max(.023,(EXIT-z)*.692)),ease(2261.,2285.,g)))
     depth=smooth(2285.,2297.,g)
-    focus=blend(focus,max(.024,min(.226,EXIT-.047-z)),depth)
-    stop=blend(8.5,521.,ease(2258.,2290.,g))+depth*367.
+    focus=blend(focus,max(.023,min(.181,(EXIT-.045-z)*.714)),depth)
+    stop=blend(8.5,521.,ease(2258.,2290.,g))+depth*705.
     return eye,q,f,focus,stop
 
 
 def shutter(g):
-    return .5-.294*smooth(2242.,2263.,g)-.061*smooth(2276.,2287.,g)*smooth(2307.,2302.,g)
+    # 瞳から接眼を回る瞬間を短く切り、鏡筒の中ほどの絞りと留めねじを追う。
+    cheek=smooth(2213.,2223.,g)*smooth(2254.,2236.,g)
+    flight=smooth(2276.,2289.,g)*smooth(2309.,2303.,g)
+    return .5-.294*smooth(2242.,2263.,g)-.216*cheek-.157*flight
 
 
 def expose(sc,frame,transform=None):

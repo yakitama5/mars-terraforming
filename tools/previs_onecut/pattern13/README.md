@@ -45,3 +45,15 @@ bash retake_v6/py.sh pattern13/concert.py NewScreen NewPrint NewSound --run
 - 4行目は全編の音声を新調する場合のみ。原音の位置、摩擦の計算、パンと音量は [sound13.py](sound13.py) と [acoustics.py](acoustics.py) から辿る。
 - 最後の2行は全章の照合と書き出し。V8と改訂1の原画、第3章の現像済み1,080枚、全編の音声を直接読む。`Show` に音付き本編、無音本編、章付き軽量版と上映表を作る。パターン13内だけをさらに修正する場合は両行に `--replace assets/v9_retake_assets/Pattern13/Print/GlassTest/index.json` を加える。範囲外の修正は従来どおり `current/reshoot.py` で撮り、同じ2行に `--other assets/current/テイク名_order.json` を加える。複数の上映表を渡す場合、同じGを二度修正する指定は拒否する。
 - 監督の通し確認前は720pを維持する。承認後の画寸変更は全4,504枚の同一画寸の登録が必要。
+
+
+## 人物と撮影セットの確認
+
+新しい人物は [Tripoで8Kを生成](../../../docs/opening-previs/render-inputs.md#パターン13の人物)。撮影では、色8192×8192・法線と粗さと金属度4096×4096の4枚を持つ原本の形状へ変形ウェイトを移す。軽量版の外観を取り込まない。顔の表情、角膜、接触する左右の手、袖口と細毛はBlenderで作り込む。
+
+下記の名前を実際の担当名とテイク名に置き換える。保存時と別のプロセスで読み込む。外部画像・ライブラリ、リグと表示形状、実際のシェーダー出力につながる埋め込み画像を原本と照合する。眼の検査は1コマごとに撮影位置からまぶたと肌の重なりを測り、おおよその投影面積を出す。目が見えない原因を探す補助手段で、前景の遮りや最終的な表情は動画で判断する。
+
+```sh
+python3 -B retake_v6/serial.py /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -noaudio --factory-startup --disable-autoexec --python-exit-code 1 -P pattern13/inspect_set.py -- ReopenA Sea/SeaTake Bench/BenchTake Window/WindowTake Camera/MoonTake
+python3 -B retake_v6/serial.py /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -noaudio --factory-startup --disable-autoexec --python-exit-code 1 -P pattern13/eyeplate.py -- EyesA Sea/SeaTake 1487,1548,1565
+```

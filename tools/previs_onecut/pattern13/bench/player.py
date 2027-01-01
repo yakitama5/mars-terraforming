@@ -77,17 +77,18 @@ class Scholar:
         shift=(.014*a+.005*beat, -.013-.059*a-.009*h-.039*carry+.029*work,.014+.0026*beat)
         fold=ease(1789.,1811.,g)-ease(1850.,1871.,g)
         # 炎から引き寄せるとき、肘の下の長衣が研磨皿を越えるまで持ち上げる。
-        over=.133*(ease(1785.,1797.,g)-ease(1798.,1810.,g))
+        over=.151*(ease(1785.,1797.,g)-ease(1799.,1810.,g))
+        over+=.043*(ease(1850.,1864.,g)-ease(1868.,1880.,g))
         elbow_l=(.364+.153*h-.237*fold,-.28+.106*h+.064*fold,.777+.186*h+.103*a-.178*fold+over)
         elbow_r=(-.452-.063*h,-.194+.092*h,.922+.021*h+.096*carry)
         blink=squint(g)
         feet={}
         for side,name,sign in (("L","Left",1.),("R","Right",-1.)):
             ankle=actor.initial[name+"Foot"]
-            sole=(ankle.x-.027*sign,ankle.y-.522,.00468)
+            sole=(ankle.x-.027*sign,ankle.y-.522,.00524)
             feet[side]=(sole,Quaternion(),(sign*.177,-.755,.43))
-        strain=.21+.519*(ease(1784.,1809.,g)-ease(1821.,1843.,g))+.203*dip
-        wonder=.498*(ease(1814.,1825.,g)-ease(1827.,1844.,g))+.119*(1.-dip)
+        strain=.143+.408*(ease(1784.,1809.,g)-ease(1821.,1843.,g))+.203*dip
+        wonder=.667*(ease(1814.,1825.,g)-ease(1827.,1844.,g))+.119*(1.-dip)
         state=actor.pose(g,shift=shift,pelvis=pelvis,chest=chest,head=head,seated=True,feet=feet,
                          right=(right-BASE,None,elbow_r),left=(left-BASE,None,elbow_l),
                          gaze=eye_target,blink=blink,breathe=beat,wonder=wonder)

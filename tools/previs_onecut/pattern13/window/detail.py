@@ -31,6 +31,13 @@ def crease_robe(actor):
         shift=.00439*edge*t*(np.sin(3.*a+phase)+.437*np.sin(5.*a))
         pos+=(pull/np.maximum(r,.001))[:,None]*(d-z[:,None]*np.asarray(shaft,'f'))
         pos+=shift[:,None]*np.asarray(shaft,'f')
+        # 仕立ての断端をプリーツの内側へ折り、吸い付いた三角片が指へ出ないようにする。
+        rim=smooth_vec(-.039,-.008,z)*smooth_vec(.045,.004,z)
+        rim*=smooth_vec(.123,.086,r)*smooth_vec(.022,.037,r)
+        radial=d-z[:,None]*np.asarray(shaft,'f')
+        radial/=np.maximum(r,.001)[:,None]
+        pos-=(rim*np.maximum(.0,r+pull-.048))[:,None]*radial
+        pos+=(.0096*rim)[:,None]*np.asarray(shaft,'f')
     body.vertices.foreach_set("co",pos.ravel())
     body.update()
 

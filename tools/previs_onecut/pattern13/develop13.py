@@ -38,15 +38,15 @@ def lunar(take,g,rgba,info):
         # 逆光のガラスで明部を薄く拡散させつつ、月の海と高地を分離する。
         contrast=smooth(2270.,2294.,g)*smooth(2317.,2310.,g)
         shaded=fade(43.,123.,rgb[:,:,1])*fade(202.,117.,rgb[:,:,1])
-        rgb-=mat([10.2,11.1,12.6])*(contrast*shaded)[...,None]
+        rgb-=mat([16.3,17.2,18.5])*(contrast*shaded)[...,None]
     contrast=smooth(2310.,2325.,g)*smooth(2350.,2337.,g)
     if contrast:
         # 晴れた内壁の凹凸を残し、影の中の標本ノイズを輪郭強調から外す。
         shadow=fade(85.,32.,blur(rgb[:,:,1],1.34*s))
         rgb=mix(rgb,blur(rgb,.695*s),(.817*contrast*shadow)[...,None])
-        rgb+=(rgb-blur(rgb,1.24*s))*(.233*contrast*(1.-shadow))[...,None]
-        rgb+=(rgb-blur(rgb,7.23*s))*(.161*contrast)
-        rgb*=mat([1.-.042*contrast,1.-.011*contrast,1.+.032*contrast])
+        rgb+=(rgb-blur(rgb,1.24*s))*(.181*contrast*(1.-shadow))[...,None]
+        rgb+=(rgb-blur(rgb,7.23*s))*(.134*contrast)
+        rgb*=mat([1.-.016*contrast,1.-.008*contrast,1.+.011*contrast])
     # 接眼ガラスの中の地球照と青い金属の反射をほんの僅かに残す。
     sky=mat([14.6,10.3,8.7])*smooth(2313.,2297.,g)+mat([2.5,1.4,1.1])
     return rgb*a+(1.-a)*sky
@@ -64,7 +64,7 @@ def glass(g,rgba,field,info):
     alpha=rgba[:,:,3:]/255.
     # 中に見える対物ガラスだけに、同時刻の月のもう一つの露光を通す。
     focus=smooth(DISSOLVE,2285.,g)
-    f=blur(field,s*((1.-focus)*7.15+.627*smooth(2309.,2301.,g)))
+    f=blur(field,s*((1.-focus)*7.15+.575*smooth(2306.,2298.,g)))
     vig=np.hypot(x-u,y-v)/radius
     amount=fade(1.21,.915,vig)*smooth(2266.,2281.,g)
     back=f*amount[...,None]
@@ -74,22 +74,25 @@ def glass(g,rgba,field,info):
         xn,yn=(x-u)/radius,(y-v)/radius
         # ガラスの両側の冷色と燭光の反射。対物の円弧の内側でだけ溶かす。
         bend=(xn-yn)*.70710678
-        strip=fade(.59,.93,abs(bend))*np.exp(-np.square((vig-.865)/.081))
+        strip=fade(.59,.93,abs(bend))*np.exp(-np.square((vig-.906)/.028))
         line=fade(.905,.985,abs(bend))*np.exp(-np.square((vig-.965)/.015))
-        image+=((strip*34.7+line*55.9)*t)[...,None]*mat([1.31,1.06,.863])
+        image+=((strip*26.3+line*69.7)*t)[...,None]*mat([1.31,1.06,.863])
         # 研磨したガラスに映る窓枠の像。縁に近い側の小さな青い弧と、その内側の鈍い反射。
         dot=(.812*xn-.584*yn)
-        gleam=np.exp(-np.square((vig-.771)/.133))*fade(.45,.779,dot)*fade(.941,.83,vig)
-        tint=np.exp(-np.square((vig-.892)/.031))*fade(.683,.884,dot)
-        edge_light=(gleam*.65+tint)*t*smooth(2290.,2299.,g)
-        image+=edge_light[...,None]*mat([42.7,25.4,15.7])
+        gleam=np.exp(-np.square((vig-.895)/.032))*fade(.45,.779,dot)*fade(.954,.904,vig)
+        tint=np.exp(-np.square((vig-.932)/.014))*fade(.683,.884,dot)
+        edge_light=(gleam*.461+.63*tint)*t*smooth(2290.,2299.,g)
+        image+=edge_light[...,None]*mat([43.2,31.6,21.7])
         # 斜めに楕円へ延びた燭光の二重の映り込み。鏡面の中央を覆い隠さない。
         slant=.805*xn+.593*yn
         across=.593*xn-.805*yn
         edge=np.hypot(slant*.847+.36,across*.812-.086)
-        sheen=np.exp(-np.square((edge-.923)/.037))*fade(.37,-.362,across)*fade(.49,.77,vig)
-        sheen+=.44*np.exp(-np.square((edge-.896)/.017))*fade(.05,-.536,across)
-        image+=(sheen*fade(1.025,.948,vig)*t*fade(2281.,2300.,g))[...,None]*mat([46.,42.,37.])
+        sheen=np.exp(-np.square((edge-.923)/.014))*fade(.37,-.362,across)*fade(.49,.77,vig)
+        sheen+=.26*np.exp(-np.square((edge-.896)/.009))*fade(.05,-.536,across)
+        image+=(sheen*fade(1.025,.948,vig)*t*fade(2281.,2300.,g))[...,None]*mat([40.,37.,33.])
+        # 研磨面と裏面の間隔が透ける二重の縁。主面より弱い琥珀色を残す。
+        ghost=np.exp(-np.square((vig-.842)/.0119))*fade(.52,.825,-dot-.145*xn)
+        image+=(t*ghost)[...,None]*mat([11.,19.,26.])
         fall=fade(54.,271.,radius)*t*optical
         for i,k in ((0,.74),(2,-.65)):
             j=x+fall*k*xn
@@ -144,7 +147,7 @@ def finish(g,image):
     image+=grain[...,None]*(.65 if w<1280 else 1.)
     if g>=2352:
         # 改訂1の引きに向けて、月の高地の最小解像幅を同じ輪郭の勾配に戻す。
-        image=mix(image,blur(image,.449*s),smooth(2352.,2367.,g))
+        image=mix(image,blur(image,.465*s),smooth(2352.,2367.,g))
     return np.clip(np.rint(image),0.,255.).astype('uint8')
 
 

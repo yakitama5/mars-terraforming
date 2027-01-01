@@ -143,7 +143,7 @@ class Spark:
             if part.name.startswith("High arched"):
                 m2=part.data.materials[0]
                 bulb=next(n for n in m2.node_tree.nodes if n.type=='EMISSION')
-                bulb.inputs['Strength'].default_value=.267
+                bulb.inputs['Strength'].default_value=.179
             elif part.name.startswith("Window • bar") and abs(part.location.x)>.12:
                 part.hide_render=True
         self.pose(1711)
@@ -156,10 +156,10 @@ class Spark:
         self.tilt.inputs[0].default_value=r.y
         self.tilt.inputs[1].default_value=-r.x
         visible=ease(1788.,1798.,g)-ease(1857.,1872.,g)
-        self.heat.default_value=.714*visible*flame.light.data.energy/.239
+        self.heat.default_value=1.074*visible*flame.light.data.energy/.239
         descending=ease(1852.,1864.,g)-ease(1873.,1890.,g)
         offering=ease(1948.,1972.,g)-ease(1992.,2001.,g)
-        self.edge.default_value=.122+.477*visible+.335*descending+.641*offering
+        self.edge.default_value=.096+.402*visible+.283*descending+.176*offering
         self.damp.default_value=.152*(ease(1885.,1901.,g)-ease(1958.,1979.,g))
 
 

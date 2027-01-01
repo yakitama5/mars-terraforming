@@ -87,18 +87,18 @@ def silvering(actor,tree,mats,draft):
     coords=np.empty((len(data),3),'f')
     data.foreach_get('co',coords.ravel())
     x,y,z=coords.T
-    allowed=(z>1.569)&(y>.031)&(z<1.718)
+    allowed=(z>1.569)&(y>.018)&(z<1.732)
     candidates=np.flatnonzero(allowed)
     if not len(candidates):
         return
     rng=Random(6791)
     paths=[]
-    for i in rng.choices(candidates,k=2573 if draft else 8932):
+    for i in rng.choices(candidates,k=3379 if draft else 13362):
         seed=Vector(coords[i]) + Vector((rng.gauss(0.,.0024),rng.gauss(0.,.0024),rng.gauss(0.,.003)))
         start=tree.find_nearest(seed)[0]
         x,y,z=start
         down=Vector((-.091+sin(z*189.+x*57.)*.182+rng.gauss(0.,.084),
-                .41 if z>1.679 else .076,-.98))
+                1.13 if z>1.684 else .127,-.98))
         length=rng.uniform(.013,.048)
         arc=rng.uniform(.0006,.0032)
         shade=rng.choices(range(5),weights=(.164,.27,.253,.242,.071))[0]
@@ -124,6 +124,19 @@ def cloth(actor):
     bs=m.node_tree.nodes.get('Principled BSDF')
     p=s.channel(m,'Attribute',attribute_name='skin_local',port=1)
     z=s.channel(m,'SeparateXYZ',p,port=2)
+    y=s.channel(m,'SeparateXYZ',p,port=1)
+    # 髪の隙間から見える頭皮を前額と分け、頭頂から襟に向かって地毛を残す。
+    bounds=s.ramp(m,s.mathnode(m,'MULTIPLY_ADD',z,8.,-12.32),
+                  [(.14,(0.,)*3),(.683,(1.,)*3)])
+    scrim=s.ramp(m,s.mathnode(m,'MULTIPLY_ADD',y,6.,.42),
+                  [(.329,(0.,)*3),(.837,(1.,)*3)])
+    area=s.vec(m,'MULTIPLY',bounds,scrim)
+    before=bs.inputs["Base Color"].links[0].from_socket
+    curls=s.noise(m,s.vec(m,'MULTIPLY',p,(1.,.92,.26)),413.,4.15,.617,.476)
+    dye=s.ramp(m,curls,[(.114,(.029,.027,.024)),(.59,(.103,.098,.093)),
+                        (.83,(.21,.199,.174))])
+    under=s.vec(m,'MULTIPLY',s.vec(m,'SUBTRACT',dye,before),area)
+    s.feed(m,bs,"Base Color",s.vec(m,'ADD',before,s.vec(m,'MULTIPLY',under,(.73,)*3)))
     top=s.ramp(m,s.mathnode(m,'MULTIPLY_ADD',z,3.,-3.32),
                [(.0,(1.,)*3),(.662,(.927,)*3),(1.,(.0,)*3)])
     grain=s.noise(m,p,1291.,3.3,.694,.328)

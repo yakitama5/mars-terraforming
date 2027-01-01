@@ -91,7 +91,7 @@ def rake(sc,action,room):
     for label,rgb,power,point,aim,size,angle in [
         ('Lintel • down',(.59,.738,1.),3.29,(2.416,.766,2.102),(2.075,.015,1.396),(.473,.318),64.),
         ('Wax • shoulder',(1.,.676,.402),.74,(1.495,-.242,1.224),(2.097,-.137,1.349),(.211,.106),83.),
-        ('Moon • beard',(.704,.831,1.),.529,(2.505,.156,1.671),(2.119,-.094,1.405),(.105,.29),71.)]:
+        ('Moon • beard',(.902,.886,.889),.431,(2.505,.156,1.671),(2.119,-.094,1.405),(.105,.29),71.)]:
         lamp=s.light(label,'AREA',rgb,power,point,aim,size)
         lamp.data.spread=radians(angle)
         lamp.light_linking.receiver_collection=people
@@ -128,7 +128,7 @@ def silver(a,elder,draft):
     for i,m in enumerate(mats):
         shader=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
         grey=(.043,.124,.246,.393,.579)[i]
-        s.feed(m,shader,'Base Color',(grey*1.062,grey,grey*.967,1.))
+        s.feed(m,shader,'Base Color',(grey*1.107,grey,grey*.892,1.))
         s.feed(m,shader,'Sheen Weight',.416)
         s.feed(m,shader,'Specular IOR Level',.314)
     hair=[original]

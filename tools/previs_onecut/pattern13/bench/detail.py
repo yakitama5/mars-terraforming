@@ -201,13 +201,13 @@ def abrasive(room):
         # 一度強く掻いた円弧の両脇に寄った粒を、鎌状の筋として残す。
         for ox,oy,r0 in ((.013,.011,.072),(.013,.011,.078),(-.024,.013,.095)):
             d=sqrt((x-ox)**2+(y-oy)**2)-r0
-            h+=t*.00081*(.86*exp(-((d+.00251)/.0017)**2)-exp(-(d/.00137)**2))
+            h+=t*.00065*(.86*exp(-((d+.00251)/.0017)**2)-exp(-(d/.00137)**2))
         return h
     for p in mesh.data.vertices:
         x,y=p.co.xy
-        p.co.z=height(x,y)+rng.uniform(-.000162,.000154)
+        p.co.z=height(x,y)+rng.uniform(-.000073,.000066)
     mesh.data.update()
-    colors=[(.61,.453,.252),(.48,.339,.173),(.174,.107,.058),(.871,.736,.507)]
+    colors=[(.61,.453,.252),(.48,.339,.173),(.174,.107,.058),(.631,.496,.346)]
     mats=[s.pigment("Tripoli • grit",color,rough=.502)[0] for color in colors]
     v,f,mix=[],[],[]
     for i in range(4527):
@@ -215,7 +215,7 @@ def abrasive(room):
         radius=sqrt(rng.uniform(.048**2,.093**2))
         x,y=radius*cos(a),radius*sin(a)
         z=height(x,y)-.000075
-        scale=.00016+.00097*rng.random()**2.27
+        scale=.000061+.000397*rng.random()**2.68
         if abs(x)<.017:
             scale*=.63
         k=len(v)

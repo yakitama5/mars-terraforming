@@ -184,7 +184,7 @@ def run(args):
     path=folder/"contacts.json"
     check(not path.exists(),"別の検証名を指定")
     draft=not args.full_mesh
-    sc=s.reset(320,2)
+    sc=s.reset(320,2,cpu=True)  # 露光しない立体計測。GPUは撮影に残す。
     class Survey:
         root=s.obj("Contact sheet")
     rig=Scholar(Survey,draft)

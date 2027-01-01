@@ -12,7 +12,7 @@ from sea import escort, spume, shortwave
 
 
 def modes():
-    for wave, factor in zip(tide.modes(), (1.61,1.82,1.79,1.76,1.94,1.64)):
+    for wave, factor in zip(tide.modes(), (1.37,1.57,1.65,1.62,1.87,1.62)):
         k,h,w,a,phase = wave
         yield k,h,w,a*factor,phase
 
@@ -41,7 +41,7 @@ def surface(sc):
     # 飛沫が砕けるのは頂上の数十cm。緩い谷には泡を残さない。
     advected = next(n for n in mat.node_tree.nodes if n.type=="VECT_MATH" and n.operation=='ADD')
     plume = s.noise(mat,s.vec(mat,"MULTIPLY",advected.outputs[0],(.46,1.05,1.41)),1.86,4.4,.61,.64)
-    cap = mad(z,1.29,mad(plume,1.51,-1.64))
+    cap = mad(z,1.36,mad(plume,1.74,-1.722))
     cap = s.mathnode(mat,"MAXIMUM",0.,cap)
     combined = s.mathnode(mat,"MINIMUM",1.,mad(foam.outputs["Fac"],1.46,cap))
     for dst in links:

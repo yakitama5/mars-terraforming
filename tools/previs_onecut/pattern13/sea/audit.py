@@ -174,7 +174,7 @@ def eye_line(sc,deps,g,actor,root,grip):
         origin=ball.translation
         seen=ball.to_quaternion()@Vector((0.,1.,0.))
         if 1477<=g<=1498:
-            if eye.side!='R':
+            if eye.side!=watch.SIGHT_SIDE:
                 continue
             direction=watch.STAR
             dist=64.
@@ -322,7 +322,7 @@ def snapshot(sc,folder,first,last,draft,rehearse):
             row['light_block']=first_hit(lamp,.119)
         if 1477<=g<=1498:
             # 天体方向の視線を、両孔の外側の船体と索具に対して再検査。
-            eye = sailor.states[g][0]['eye.R']
+            eye = sailor.states[g][0]['eye.'+watch.SIGHT_SIDE]
             sky = root.matrix_world.to_quaternion().inverted()@watch.STAR
             row['sight'] = static.interval(eye,eye+sky*64.)
         if 1477<=g<=1570:
@@ -386,7 +386,7 @@ if __name__=='__main__':
     output=folder/(args.tag+'.json')
     check(output.resolve().is_relative_to(home) and not output.exists(),"船上の検証先")
     check(1288<=args.first<=args.last<1592,"人物の撮影票")
-    sc=s.reset(320,2)
+    sc=s.reset(320,2,cpu=True)  # 露光しない立体計測。GPUは撮影に残す。
     result=snapshot(sc,folder,args.first,args.last,not args.full_mesh,args.rehearse)
     result['rehearse']=args.rehearse
     result['full_mesh']=args.full_mesh
