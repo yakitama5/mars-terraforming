@@ -15,6 +15,7 @@ SCALE = DIAMETER/(2.*brass.RADIUS)
 RING = brass.SUSPENSION*SCALE
 INNER = .01355
 WIRE = .00241
+FOREARM={'R':(4.,-55.,-56.),'L':(24.,-39.,43.)}
 R_WRIST = (-44.,-79.,-95.)
 L_WRIST = (93.,-146.,36.)
 # 裏面の読取指針は表の照準定規と同じ心棒に直角に固定。単位は原器のm。
@@ -22,11 +23,11 @@ POINTER = Vector((.0,.1426,-.01573))
 
 # 吊り環の上端に右人差し指の末節を掛け、親指の側腹で横振れを抑える。
 HOOK = {
-    'index': ((.18,3.79,18.8,7.63),(.0,5.88,.6,7.65),(-9.6,7.5,-21.6,8.56),(-32.,-8.,-41.,10.91)),
+    'index': ((3.818,-3.321,15.7502,7.63),(1.0465,5.8123,.1124,7.65),(-9.6,7.5,-21.6,8.56),(-32.,-8.,-41.,10.91)),
     'middle': ((-42.,-17.,-1.,7.8),(-41.,-2.,7.,8.07),(-45.,7.,-15.,9.53),(-47.,-24.,-43.,10.49)),
     'ring': ((-59.,-28.,-5.,7.19),(-56.,-15.,3.,7.35),(-61.,-9.,-16.,8.42),(-61.,-30.,-44.,9.95)),
     'little': ((-71.,-44.,-13.,6.66),(-69.,-33.,-6.,6.65),(-74.,-28.,-22.,7.34),(-75.,-42.,-45.,8.58)),
-    'thumb': ((-22.2,3.,14.,9.65),(-31.2,12.,-5.,10.2),(-19.,-8.,-31.,11.44),(-21.,-35.,-58.,15.7)),
+    'thumb': ((-18.3036,12.4164,14.278,9.65),(-31.0832,11.6377,-4.6713,10.2),(-19.,-8.,-31.,11.44),(-21.,-35.,-58.,15.7)),
 }
 TOP_PALM = (
     ((-32.,-8.,-41.,11.5),(-37.,-40.,-66.,17.),(-38.,-63.,-91.,17.)),
@@ -38,7 +39,7 @@ TOP_PALM = (
     ((-27.,-62.,-87.,17.),(-43.,-81.,-94.,22.),(-66.,-92.,-89.,17.)),
     ((-43.,-80.,-94.,23.),(-44.,-84.,-101.,25.4)),
 )
-TOP_NAILS = {'index': (.0,1.,.34), 'middle':(.0,.32,1.),'ring': (.07,.55,1.),
+TOP_NAILS = {'index': (-.179,1.,.564), 'middle':(.0,.32,1.),'ring': (.07,.55,1.),
              'little':(-.07,.31,1.),'thumb':(1.,.54,.18)}
 
 # 左手の指腹で下端を挟む。親指だけを観察者から見える面へ出す。
@@ -191,6 +192,41 @@ def instrument(root):
     return alidade,loop,obverse,index
 
 
+class Carpus:
+    """掌の曲面を袖の中まで引き、肘の向きに合わせて手根を曲げる。"""
+    def __init__(self,skin,pivot,axis):
+        from bench.linen import bend_keys
+        self.axis=Vector(axis).normalized()
+        v=np.empty((len(skin.data.vertices),3),'f')
+        skin.data.vertices.foreach_get('co',v.ravel())
+        d=v-np.asarray(pivot,'f')*.001
+        up=np.asarray(self.axis,'f')
+        h=d@up
+        # 手根の掌側から、袖の中に隠れる位置までを丸く曲げる。新しい
+        # 境界を作らないので、吊環を伏せたときにも皮膚の境目が出ない。
+        def arc(a,b):
+            u=np.clip((h-a)/(b-a),0.,1.)
+            return u*u*(3.-2.*u)
+        spread=d-h[:,None]*up
+        # 中手の幅を手根へ向けて滑らかに絞る。亜麻の内側で
+        # 半径を急に切ると同じ位置に複数の面が重なるので約2割の勾配を残す。
+        radius=np.maximum(1.e-6,np.linalg.norm(spread,axis=1))
+        pinch=.0041*np.logaddexp(.0,(radius-.023)/.005)
+        skin_shift=spread*(arc(-.022,.002)*pinch/radius)[:,None]
+        d-=skin_shift
+        sleeve=(.047*arc(.0,.026))[:,None]*up
+        sleeve+=(.026*arc(.005,.027))[:,None]*(spread-skin_shift)
+        rest=v-skin_shift+sleeve
+        skin.data.vertices.foreach_set('co',rest.ravel())
+        skin.data.update()
+        movable=d*arc(-.022,.026)[:,None]+sleeve
+        self.keys=bend_keys(skin,rest,movable,1.)
+
+    def pose(self,g,direction):
+        from bench.linen import activate
+        activate(self.keys,g,self.axis.rotation_difference(direction.normalized()))
+
+
 class Grip:
     def __init__(self,parent,draft):
         self.root = s.obj("Navigator • observation",parent=parent)
@@ -206,24 +242,23 @@ class Grip:
         flax=s.vec(skin,'MULTIPLY',old,(.751,.733,.694))
         s.feed(skin,bs,'Base Color',s.vec(skin,'ADD',flax,(.081,.037,.019)))
         self.right = build_hand(self.upper,draft,HOOK,TOP_PALM,TOP_NAILS,skin)
-        self.left = build_hand(self.lower,draft,CRADLE,LOW_PALM,LOW_NAILS,skin)
+        self.left = build_hand(self.lower,draft,CRADLE,LOW_PALM,LOW_NAILS,skin.copy())
 
-        # 橈骨側を袖口の内側へ。指先とは別に、前腕の軸に追従させる。
-        self.links = {}
-        for side in ("R","L"):
-            self.links[side] = c.lathe("Cuff • wrist "+side,
-                [(-.007,.004),(-.004,.023),(.003,.0265),(.018,.0273),
-                 (.031,.02848),(.044,.02919),(.059,.0298),(.071,.027),(.08,.0001)],skin,parent,32,False)
+        self.bends={
+            'R':Carpus(self.right,R_WRIST,FOREARM['R']),
+            'L':Carpus(self.left,L_WRIST,FOREARM['L']),
+        }
+        # 甲を曲げたときも日焼け、節の皺、爪の白い自由縁を同じ場所に置く。
+        from bench.detail import fingers
+        fingers(self.right,HOOK)
+        fingers(self.left,CRADLE)
 
     def cuffs(self,actor,g):
-        for side,link in self.links.items():
-            p = actor.landmark('wrist.'+side)
-            q = actor.landmark('elbow.'+side)
-            before = link.rotation_quaternion.copy()
-            c.align(link,p,q)
-            if link.rotation_quaternion.dot(before)<0.:
-                link.rotation_quaternion.negate()
-            s.key(link,g,'location','rotation_quaternion')
+        for side,hand in (('R',self.upper),('L',self.lower)):
+            wrist=actor.landmark('wrist.'+side)
+            forearm=actor.landmark('elbow.'+side)-wrist
+            orientation=self.root.rotation_quaternion@hand.rotation_euler.to_quaternion()
+            self.bends[side].pose(g,orientation.inverted()@forearm)
 
     def wrist(self,side):
         return (Vector(R_WRIST)*.001 + Vector((0.,RING,0.)) if side=="R"
@@ -258,8 +293,6 @@ def build(sc,draft,picks):
     """二面と斜め、吊環と下端を測るための手元用スタジオ。"""
     grip = Grip(None,draft)
     grip.rule.rotation_euler.z = math.radians(162.)
-    for cuff in grip.links.values():
-        cuff.hide_render = True
     s.world((.27,.363,.449),.66)
     s.light("Key","AREA",(.917,.94,1.),5.6,(.24,.41,.37),(0.,0.,0.),(.16,.46))
     s.light("Sea","AREA",(.518,.702,1.),2.5,(-.33,-.16,.35),(0.,0.,0.),(.28,.47))

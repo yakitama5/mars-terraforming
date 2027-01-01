@@ -156,14 +156,11 @@ def hand_test(grip,upper,lower,masks):
     return values
 
 
-def hand_faces(dial,cloud,tris,pose,cache):
-    """把持の角度ごとに、圧縮に触れる実物の部材名を評価済みの三角形から取る。"""
-    angle=round(pose.rotation_euler.z,7)
-    if angle not in cache:
-        pts=shift(cloud,pose.matrix_local)
-        narrow=(np.abs(pts[:,2])<.041)&(np.linalg.norm(pts[:,:2],axis=1)<.143)
-        cache[angle]=dial.overlap(pts,tris[narrow[tris].any(axis=1)])
-    return cache[angle]
+def hand_faces(dial,cloud,tris,pose):
+    """袖まで曲げた掌と圧縮に触れる実物の部材名を、評価済みの三角形から取る。"""
+    pts=shift(cloud,pose.matrix_local)
+    narrow=(np.abs(pts[:,2])<.041)&(np.linalg.norm(pts[:,:2],axis=1)<.143)
+    return dial.overlap(pts,tris[narrow[tris].any(axis=1)])
 
 
 class CuffContact:
@@ -186,23 +183,24 @@ class CuffContact:
             p,q,r=cloud[indices.T]
             sign=np.sign(np.sum(np.cross(p,q)*r))
             check(abs(sign)==1.,'掌の向き')
-            tree=BVHTree.FromPolygons(cloud,indices,all_triangles=True)
-            self.palms[side]=tree,float(sign)
+            self.palms[side]=indices,float(sign)
 
-    def margins(self,body,root,grip,landmarks):
+    def margins(self,body,root,grip,landmarks,upper,lower):
         sleeves=body[self.ids]
         result={}
         for side,hand in (('R',grip.right),('L',grip.left)):
             wrist=np.asarray(landmarks['wrist.'+side])
             points=sleeves[np.linalg.norm(sleeves-wrist,axis=1)<.117]
             check(len(points)==152*16,'左右の袖の分離')
-            tree,sign=self.palms[side]
+            tri,sign=self.palms[side]
+            cloud=upper if side=='R' else lower
+            tree=BVHTree.FromPolygons(cloud,tri,all_triangles=True)
             space=hand.matrix_world.inverted()@root.matrix_world
             def distance(co):
                 v=Vector(co)
                 q,n,_,length=tree.find_nearest(v)
                 return length if sign*(v-q).dot(n)>=0. else -length
-            # 手首から先の手の甲と掌で判定。服の内側を延びる腕の継ぎ目は含めない。
+            # 手の甲から袖の中まで連続した表面。手首が曲がるたびに張り直す。
             mm=min(distance(v) for v in shift(points,space))*1000.
             result[side]=round(mm,3)
         return result
@@ -295,7 +293,6 @@ def snapshot(sc,folder,first,last,draft,rehearse):
     lower = coords(grip.left.evaluated_get(deps).data)
     upper_tris = faces(grip.right.evaluated_get(deps).data)
     lower_tris = faces(grip.left.evaluated_get(deps).data)
-    right_pairs,left_pairs={},{}
     masks=fingertips(upper,lower)
     costume=sailor.actor.body.evaluated_get(deps)
     topology = faces(costume.data)
@@ -318,13 +315,15 @@ def snapshot(sc,folder,first,last,draft,rehearse):
         costume = sailor.actor.body.evaluated_get(deps)
         body = shift(coords(costume.data),root.matrix_world.inverted()@costume.matrix_world)
         row = stance(card,body,bronze,topology,grip,root,initial_stance[g])
-        row['hem_mm']=hem.margins(body,root,grip,sailor.states[g][0])
+        upper=coords(grip.right.evaluated_get(deps).data)
+        lower=coords(grip.left.evaluated_get(deps).data)
+        row['hem_mm']=hem.margins(body,root,grip,sailor.states[g][0],upper,lower)
         pos = card['deck_local']
         row.update(hand_test=hand_test(grip,upper,lower,masks),
                    scenery=static.distance(pos),segment=static.interval(prev,pos) if prev is not None else None)
         row['grip_overlap']={
-            'R':hand_faces(bronze,upper,upper_tris,grip.upper,right_pairs),
-            'L':hand_faces(bronze,lower,lower_tris,grip.lower,left_pairs)}
+            'R':hand_faces(bronze,upper,upper_tris,grip.upper),
+            'L':hand_faces(bronze,lower,lower_tris,grip.lower)}
         row['check_mm'] = {name:round(1000.*(Vector(original[name])-q).length,4)
                            for name,q in sailor.states[g][0].items()}
         # 手根から中手の中心に向かうベクトルが前腕となす角。

@@ -341,7 +341,7 @@ def run(args):
             print(g,rows[g]['robe'],rows[g]['hands'],flush=True)
     code={base:sha(HERE/base) for base in ['hand.py','lens_grip.py','support.py','contacts.py','action.py','saddle.py','aperture.py','polish.py','player.py','audit.py',
                           'cuff.py','fitting.py','glass.py','linen.py','instruments.py','candle.py','detail.py',
-                          'tracking.py','lantern.py','look.py','scratches.py','pursuit.py','reflection.py','../people/actor.py','../people/elder.py']}
+                          'tracking.py','lantern.py','look.py','scratches.py','pursuit.py','reflection.py','../people/actor.py','../people/binding.py','../people/elder.py']}
     save(path,dict(draft=draft,code=code,rows=rows,cell=cell))
     print("DONE",len(rows),path)
 

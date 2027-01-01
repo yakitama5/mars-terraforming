@@ -31,6 +31,23 @@ def maps(slot):
     return sorted(found,key=lambda im:im.name)
 
 
+def clothing(body):
+    """撮影用に手先を切り替えた後に、指が衣装を持ち上げていないか。"""
+    names={g.index:g.name for g in body.vertex_groups}
+    hands={k for k,n in names.items() if n.startswith(('RightHand','LeftHand'))}
+    legs={k for k,n in names.items() if n=='Hips' or n.endswith(('Leg','Foot','ToeBase','ToeEnd'))}
+    tips={k for k in hands if not names[k].endswith('Hand')}
+    touched=0
+    for v in body.data.vertices:
+        joints={w.group for w in v.groups if w.weight>0.}
+        check(not joints&tips,f'{body.name} 指先が袖を引く {v.index}')
+        if joints&legs:
+            touched+=1
+            check(not joints&hands,f'{body.name} 手に裾が連動 {v.index}')
+    check(touched>0 and body['skirt_points']>0,'裾のリグ')
+    return dict(leg_points=touched,skirt_points=body['skirt_points'],sleeve_points=body['sleeve_points'])
+
+
 def person(sc,key,tag):
     from people.source import DIGEST
     body=sc.objects[tag]
@@ -52,7 +69,7 @@ def person(sc,key,tag):
     check(sorted(t['size'] for t in textures)==[[4096,4096]]*3+[[8192,8192]],textures)
     check(any('basecolor' in t['file'].lower() and t['size']==[8192,8192] for t in textures),'8Kの色')
     return dict(person=key,fbx=DIGEST[key],vertices=len(body.data.vertices),bones=len(rig.data.bones),
-                material=body.data.materials[0].name,textures=textures)
+                material=body.data.materials[0].name,textures=textures,clothing=clothing(body))
 
 
 def nail_beds(skin):
@@ -103,11 +120,35 @@ def nails(sc,group):
     return rows
 
 
+def wrist_faces(hand,mesh,shape,g):
+    """航海士の手甲から袖まで。隣接する三角形を除き、皮膚が折り返して貫かないこと。"""
+    import numpy as np
+    from mathutils.bvhtree import BVHTree
+    from sea.hold import R_WRIST,L_WRIST,FOREARM
+    side='R' if hand.parent.name.startswith('Navigator • right grip') else 'L'
+    pivot=np.array(R_WRIST if side=='R' else L_WRIST)*.001
+    axis=np.array(FOREARM[side])
+    attr=hand.data.shape_keys.key_blocks[0].data
+    rest=np.empty((len(attr),3),'f')
+    attr.foreach_get('co',rest.ravel())
+    near=(rest-pivot)@axis>-.028*np.linalg.norm(axis)
+    tri=np.empty((len(mesh.loop_triangles),3),dtype='i')
+    mesh.loop_triangles.foreach_get('vertices',tri.ravel())
+    ids=tri[near[tri].any(axis=1)]
+    check(len(ids)>10000,f'手首の検査範囲 {side}')
+    tree=BVHTree.FromPolygons(shape,ids,all_triangles=True)
+    for a,b in tree.overlap(tree):
+        if a<b and not set(ids[a])&set(ids[b]):
+            raise ValueError(f'手首の自己交差 G{g} {side} {a} {b}')
+    return len(ids)
+
+
 def palms(sc,group):
     """節を曲げる間に肌の点と色素がずれないかを再読込した掌で測る。"""
     import numpy as np
     from bench.contacts import vertices
-    frames=(1792,1923,1985) if group=='Bench' else (2178,2226,2239)
+    frames={'Sea':(1422,1425,1489,1546,1561,1565),'Bench':(1792,1923,1985),
+            'Window':(2178,2226,2239)}[group]
     graph=bpy.context.evaluated_depsgraph_get()
     hands=[o for o in sc.objects if o.type=='MESH' and o.name.startswith('Hand • fingertips to cuff')]
     check(len(hands)==2,'手の数')
@@ -118,6 +159,7 @@ def palms(sc,group):
         check(any(n.type=='ATTRIBUTE' and n.attribute_name=='palm_local' for n in nodes) and
               not any(n.type=='TEX_COORD' and n.outputs['Object'].is_linked for n in nodes),'指の模様の参照元')
         base=rest=None
+        wrists={}
         shift=0.
         for g in frames:
             sc.frame_set(g)
@@ -127,12 +169,14 @@ def palms(sc,group):
             co=np.empty((len(mesh.vertices),3),'f')
             attr.data.foreach_get('vector',co.ravel())
             shape=vertices(hand)
+            if group=='Sea':
+                wrists[g]=wrist_faces(hand,mesh,shape,g)
             if base is None:
                 base,rest=co,shape
                 check(np.all(np.ptp(co,axis=0)>.01),'指の模様が一点に集中')
             check(np.array_equal(base,co),f'皮膚から模様のずれ G{g}')
             shift=max(shift,float(np.linalg.norm(shape-rest,axis=1).max()))
-        rows[hand.name]=dict(points=len(base),shift_mm=round(shift*1000,4),
+        rows[hand.name]=dict(points=len(base),wrist_faces=wrists,shift_mm=round(shift*1000,4),
                              pigment_sha256=hashlib.sha256(base.tobytes()).hexdigest())
     check(max(r['shift_mm'] for r in rows.values())>1.,'曲げた指がない')
     return dict(frames=frames,hands=rows)
@@ -239,8 +283,8 @@ def inspect(take):
         rows.update(person(sc,'astronomer','Scholar'))
         from people.roots import inspect as roots
         rows['roots']=roots(sc,group)
-        rows['palms']=palms(sc,group)
     if group in ('Sea','Bench','Window'):
+        rows['palms']=palms(sc,group)
         rows['nails']=nails(sc,group)
     if group=='Bench':
         from bench.aperture import inspect as inspect_opening

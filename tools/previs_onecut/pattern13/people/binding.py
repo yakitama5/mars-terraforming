@@ -128,6 +128,40 @@ def bind(person,height,root,trim):
 
 
 
+def skirt(actor,bm,weights,trim):
+    """手元を別に作る衣装。もとの指が腿やローブの裾を引かないようにする。"""
+    labels={g.index:g.name for g in actor.vertex_groups}
+    lower={k for k,n in labels.items() if n=='Hips' or n.endswith(('Leg','Foot','ToeBase','ToeEnd'))}
+    sides=tuple(SIDE[side]+'Hand' for side in trim)
+    digit={k:actor.vertex_groups[n.split('Hand')[0]+'ForeArm'].index
+           for k,n in labels.items() if n.startswith(sides) and n not in sides}
+    hands={k for k,n in labels.items() if n.startswith(sides)}
+    hem_count=cuff_count=0
+    for vertex in bm.verts:
+        value=vertex[weights]
+        active=set(value.keys())
+        if not active&hands:
+            continue
+        if any(value[k]>0. for k in active&lower):
+            # 衣装の左右と脚の曲がりは、8Kの頂点に補間した比率を保つ。
+            total=sum(w for k,w in value.items() if k not in hands)
+            check(total>.5,'脚を主とする裾のウェイト')
+            for k in active&hands:
+                del value[k]
+            for k in active-hands:
+                value[k]/=total
+            hem_count+=1
+        elif active&digit.keys():
+            # 旧モデルの指と距離の近かった袖。残った小さな影響を同じ側の前腕へ。
+            for k in sorted(active&digit.keys()):
+                joint=digit[k]
+                value[joint]=value.get(joint,0.)+value[k]
+                del value[k]
+            cuff_count+=1
+    actor['skirt_points']=hem_count
+    actor['sleeve_points']=cuff_count
+
+
 def hem(actor,rest,trim,person):
     """袖底を折り返してシャツの口へつなぐ。親指側の皮膚を二重に残さない。"""
     if not trim:return
@@ -188,6 +222,7 @@ def hem(actor,rest,trim,person):
                 face=bm.faces.new((row[i],other[i],other[i+1],row[i+1]))
                 face.smooth=True
                 face.material_index=len(m.materials)-1
+    skirt(actor,bm,weights,trim)
     bm.to_mesh(m)
     bm.free()
     m.update()

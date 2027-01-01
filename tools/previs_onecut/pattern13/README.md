@@ -98,9 +98,13 @@ python3 -B retake_v6/serial.py /Applications/Blender.app/Contents/MacOS/Blender 
 python3 -B retake_v6/serial.py /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -noaudio --factory-startup --disable-autoexec --python-exit-code 1 -P pattern13/eyeplate.py -- EyesA Sea/SeaTake 1487,1548,1565
 ```
 
+[衣装の変形](people/binding.py)では別仕立ての手指を使う二人に限り、裾に混じった手のウェイトを取り、腰と脚にかかる元の比率を保つ。袖に残った指のウェイトは同じ側の前腕へ戻す。[保存セット検査](inspect_set.py)で全頂点の割り当てを調べ、手の骨が裾と一緒に動く場合を検出する。爪は皮膚からの符号付き距離を表裏とも測り、掌の色素が同じ頂点を追うかも比較する。
+
 [天文学者の毛際](people/elder.py)は、肌の赤みと白髪の色を使って額の毛の太さと長さを加減する。毛を植えるときだけ8Kの色から小さい見本を作り、その場で破棄する。撮影用の材質には8K原本を使う。接眼の内部では、[手前の筒](optics/barrel.py)にも旋削跡を置き、[現像](develop13.py)で対物の縁に小さい色のずれを残す。窓と対物の内側の星は同じ[星野](sea/sky.py)を撮影機の向きと画角に応じて投影する。
 
 ## 地平線と引きの検査
+
+[満月の輪郭](optics/disc.py)は `bash retake_v6/py.sh pattern13/optics/disc.py NewPrint` で調べる。G2285〜2306の2露光と上映原画を照合し、対物の内側を256方向に測って、月の直径が画面高の4割以上で全体が見える時間と拡大速度を記録する。テストは `bash retake_v6/py.sh pattern13/optics/test_disc.py`。
 
 [対物と月縁の確認](optics/limb.py)は `bash retake_v6/py.sh pattern13/optics/limb.py NewPrint` で行う。G2307は月の上端と下端が露光原画の外へ出始める。屈折による縮小はその前に終え、上下端に月を含む原画では適用しない。G2307〜2309の上下26行を調べ、細部が縦に引き伸ばされていないか照合する。G2315の暗部を半径1,737 kmの球に投影し、G2321までの位置、画面内の点数と明度も残す。岩の高さと局所の影はこの近似に含めず、実際の映像と併せて評価する。
 
