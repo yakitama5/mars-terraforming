@@ -174,6 +174,17 @@ def sky(g,info,width):
     halo = np.exp(-np.square(r*.29))*.47+np.exp(-np.square(r*.72))*.42
     through = (1.-.81*guard)*np.exp(-.52*tau-.31*cirrus)
     image += (halo*(.36+.64*through))[...,None]*mat([112.,107.,94.])
+    # 月の周りは同じ5層を旧撮影と同じ方向から見る。下層の雲堤へは空間的につなぐ。
+    if np.min(r)<7.9 and g<1450:
+        from sea.tradewind import scatter as earlier
+        coast,cover=earlier(g,info,axis,up,width,projection,radius)
+        nearby=fade(7.9,2.83,r)*fade(.049,.202,dz)*smooth(1450.,1412.,g)
+        coast+=(.156*halo)[...,None]*mat([112.,107.,94.])
+        coast+=((starlight+guide)*fade(.029,.215,dz))[...,None]*mat([1.,.969,.933])
+        image=mix(image,coast,nearby[...,None])
+    else:
+        nearby=.0
+        cover=.0
     if np.min(r)<1.05:
         # 直線を保つ広角レンズの周辺では光軸と月を含む方向に余分な倍率が乗る。
         # 天球上の月面接平面でこの成分だけを戻す。月心と雲、散乱光の角距離は維持。
@@ -188,10 +199,11 @@ def sky(g,info,width):
         north = (vertical+v*correction)/math.sin(radius)
         disc = np.hypot(east,north)
         source = project(lunar_surface(),(east,north),(61.5,5.75,63.75,.31875,.982))
-        silver = np.clip((source.astype("f")-153.)*.86+209.,135.,255.)
-        core = blur(silver,.99*width/1280.)[...,None]*mat([1.03,1.01,.965])
+        silver = np.clip((source.astype("f")-153.)*1.741+135.,41.,251.)
+        core = blur(silver,.53*width/1280.)[...,None]*mat([1.085,1.006,.947])
         # 透けた薄い雲の濃淡を月面にも連続させ、散乱光を遮蔽の手前へ残す。
         occ = np.exp(-.209*tau-.079*cirrus-.116*guard)
+        occ=mix(occ,1.-.216*cover,nearby)
         mask = occ*fade(1.043,.959,disc)*(cos>0.)
         mask = blur(mask,1.132*width/1280.)
         image = mix(image,core,mask[...,None])
@@ -220,12 +232,18 @@ def develop(g,rgba,info):
         grey = result[:,:,1:2]
         lifted = (1.-.71*fade(28.,151.,grey))*fade(0.,24.,grey)
         result += smooth(1311.,1295.,g)*lifted*mat([6.17,5.34,4.83])
+    if 1295<g<1443:
+        from sea.deck_light import expose
+        expose(g,info,result)
     if np.min(mask)<1.:
         # 遮蔽物の細い縁。白飛びした星芯を面積比以上に通さない。
         behind = sky(g,info,w)
         limit = smooth(1362.,1376.,g)*smooth(1418.,1403.,g)
         behind -= limit*np.maximum(0.,behind-255.)
         result = mix(behind,result,mask)
+    if 1334<g<1409:
+        from sea.froth import scatter
+        result=scatter(g,info,result)
     return result
 
 

@@ -1,0 +1,72 @@
+"""原画を変更せず、透過光と細かな泡の現像の性質を検査する。"""
+import unittest
+from unittest.mock import patch
+import numpy as np
+
+from afterlight import highlight
+from sea import deck_light, froth
+import tide
+
+
+class Exposure(unittest.TestCase):
+    def test_dark_cloth_is_not_light(self):
+        with self.assertRaises(ValueError):
+            highlight(1306,np.zeros((720,1280,3),'uint8'))
+
+    def test_crease_not_inverted(self):
+        camera=dict(beacon=(1660.,360.,56.),view=dict(rotation=np.eye(3).ravel(),focal=690.),moon=(.0,.31,-1.))
+        # ひだを等間隔の明度に置いて、照りの補正で暗部と明部が入れ替わらないか。
+        # 同じ画素へ異なる濃度を入れ、周囲の勾配と分ける。
+        for g in (1295,1300,1304,1311,1314,1318,1322):
+            previous=-1.
+            for level in range(0,192,3):
+                image=np.full((36,64,3),level,'f')
+                deck_light.expose(g,camera,image)
+                self.assertTrue(np.all(image>=previous),g)
+                if level==0 or g in (1295,1322):
+                    self.assertTrue((image==level).all())
+                previous=image
+
+    def test_shower_at_different_times(self):
+        emission,origin,speed,area=froth.shower()
+        self.assertTrue((area>0.).all())
+        self.assertTrue((speed[:,0]<0.).all() and (speed[:,1]>0.).all())
+        self.assertTrue((speed[:,2]>0.).all())
+        # 各粒の上昇途中から時刻だけ進めて二階差分を取る。
+        delta=1./30.
+        with patch.object(froth,'wave',return_value=-1.):
+            t=-.8
+            samples=[]
+            for now in (t-delta,t,t+delta):
+                live=(emission<now)&(now<emission+2.*speed[:,2]/9.81)
+                points=np.full_like(origin,np.nan)
+                points[live]=froth.spray(now)[0]
+                samples.append(points)
+            acc=(samples[2]-2.*samples[1]+samples[0])/delta**2
+            seen=acc[np.isfinite(acc[:,2])]
+            self.assertGreater(len(seen),1000)
+            self.assertLess(np.max(np.abs(seen-[0.,0.,-9.81])),1.e-8)
+
+    def test_spray_subframes_and_size(self):
+        frame=1352
+        eye=np.array([-33.,30.,6.])
+        gaze=np.array([9.,3.69,1.32])-eye
+        gaze/=np.linalg.norm(gaze)
+        side=np.cross(gaze,[0.,0.,1.])
+        side/=np.linalg.norm(side)
+        rotation=np.column_stack((side,np.cross(side,gaze),-gaze))
+        card=dict(ship_x=tide.time(frame-1290)*tide.SPEED,shutter=.37,
+                  view=dict(rotation=rotation.ravel(),eye=eye,focal=730.,center=(.5,.5)))
+        small=froth.plate(frame,card,320)
+        large=froth.plate(frame,card,640)
+        self.assertEqual(large.shape,(360,640))
+        self.assertTrue(np.isfinite(large).all() and np.all((0.<=large)&(large<=1.)))
+        self.assertGreater(small.sum(),1.)
+        self.assertGreater(large.sum(),2.*small.sum())
+        self.assertTrue(np.array_equal(small,froth.plate(frame,card,320)))
+        with self.assertRaises(ValueError):
+            froth.plate(frame+1,card,320)
+
+
+if __name__=='__main__':
+    unittest.main()
