@@ -23,11 +23,11 @@ AIR=.0262
 def effort(g):
     """最初は金具を確かめてから空を見る。片眼を閉じるのは覗き込む直前。"""
     near=ease(2067.,2135.,g)
-    recoil=ease(2208.,2244.,g)
+    recoil=.388*ease(2208.,2223.,g)+.612*ease(2223.,2246.,g)
     align=near*(1.-recoil)
     lift=ease(2057.,2095.,g)
     breath=sin(.0583*(g-2113.))*(1.-align)
-    focus=smooth(2146.,2171.,g)-.154*smooth(2191.,2208.,g)+.154*smooth(2211.,2222.,g)
+    focus=.757*smooth(2146.,2171.,g)-.186*smooth(2191.,2207.,g)+.429*smooth(2208.,2219.,g)
     return near,recoil,align,lift,breath,focus
 
 
@@ -35,18 +35,27 @@ def performance(g,optic):
     near,away,align,lift,breath,focus=effort(g)
     az,el=angles(g)
     axis=optic.to_3x3()@Z
-    # 手と天体を交互に見て、鏡筒の延長線上へ入る。視点を離す時も筒を見続ける。
-    aim_late=ease(2099.,2129.,g)
-    look=optic@Vector((0.,0.,.213))
+    # 手と天体を交互に見て、鏡筒の延長線上へ入る。離れる時は金具へ視線を戻す。
+    aim_late=ease(2107.,2125.,g)
+    look=optic@Vector((-.018,.002,.023))
     sky=optic.translation+lookout.DIRECTION*74.
-    gaze=look.lerp(sky,ease(2043.,2051.,g)*(1.-ease(2075.,2097.,g)))
-    gaze=gaze.lerp(optic.translation+axis*8.,aim_late)
-    gaze=gaze.lerp(optic.translation+axis*.29,ease(2227.,2243.,g))
     lower=.033*(1.-lift)+.019*near
     first=SHIFT+Vector((1.628,-.041,1.552-lower+.0038*breath))
     first+=VIEW@Vector((-.013*lift,.019*lift,.006*lift))
     eye=first.lerp(optic.translation-AIR*axis,near)
     eye+=VIEW@Vector((-.083*away,-.081*away,.022*away))
+    # 目を寄せながら首を正面へ向け切るまで、眉尻と真鍮の間に少し余裕を残す。
+    eye-=axis*.0047*smooth(2107.,2119.,g)*smooth(2135.,2124.,g)
+    # 金具と天体は距離が大きく違う。注視する向きと、二眼の輻輳距離を別々に移す。
+    def look_at(a,b,t):
+        x,y=a-eye,b-eye
+        v=x.normalized().lerp(y.normalized(),t).normalized()
+        return eye+v/((1.-t)/x.length+t/y.length)
+    gaze=look_at(look,sky,ease(2041.,2055.,g)*(1.-ease(2077.,2091.,g)))
+    gaze=look_at(gaze,optic.translation+axis*8.,aim_late)
+    # 息をのんで少し離れ、指先より先へ視線を残してから接眼の縁を見直す。
+    gaze=look_at(gaze,optic.translation+axis*.68,ease(2212.,2226.,g))
+    gaze=look_at(gaze,optic.translation+axis*.073,ease(2226.,2239.,g))
     # 膝と腰にも荷重を分担させ、頭だけを窓側へ突き出さない。
     dip=.133+.299*near-.181*away+.0081*breath
     pivot=ease(2072.,2122.,g)
@@ -54,13 +63,16 @@ def performance(g,optic):
     chest=Q(Z,-turn)@Q(X,dip)@Q(Y,.015+.042*align)
     rise=ease(2045.,2062.,g)
     up=radians(-10.9+30.06*rise-15.38*near+2.33*focus+3.94*ease(2211.,2231.,g)-1.72*ease(2232.,2244.,g))
-    neck=Q(Z,AZIMUTH-az-1.392*(1.-ease(2079.,2126.,g))-.076*away-.034*align)@Q(X,-up)@Q(Y,.119*align)
+    inspect=1.314-.862*ease(2037.,2058.,g)+.88*ease(2077.,2096.,g)
+    inspect*=1.-ease(2101.,2133.,g)
+    up-=radians(16.46*ease(2078.,2096.,g)*(1.-ease(2104.,2122.,g)))
+    neck=Q(Z,AZIMUTH-az-inspect-.391*away-.034*align)@Q(X,-up)@Q(Y,.119*align)
     # 接眼へ向けた角膜中心を合わせる。素体の正面視の目印と眼球の回転中心は別。
     eye-=.0133*(TURN@neck@Y+axis)*align
     head=chest.inverted()@neck
     def bat(t):
         return smooth(t-2.8,t,g)*smooth(t+4.6,t+.9,g)
-    both=max(bat(2044),bat(2102),.131*bat(2212))
+    both=max(bat(2044),bat(2102),.082*bat(2210))
     blink={'R':max(both,(.014+.597*ease(2106.,2137.,g)*(1.-focus))*(1.-away)),
            'L':max(both,ease(2107.,2136.,g)*(1.-ease(2210.,2223.,g)))}
     wonder=min(1.,focus*(1.-.26*ease(2232.,2245.,g))+.929*rise*(1.-near))
@@ -142,7 +154,11 @@ class Observation:
                  for k in ['eye.R','eye.L','elbow.R','elbow.L','wrist.R','wrist.L','head','chest']}
         vec=optic.inverted()@Vector(markers['eye.R'])
         globe=Vector(markers['eye.R'])+.0133*(self.transform.to_3x3()@a.frame['Head'].to_3x3()@Y)
-        pupil=globe+.0133*(gaze-globe).normalized()
+        actual=self.transform.to_3x3()@a.frame['Head'].to_3x3()
+        ir=next(i for i in a.face.eyes if i.side=='R')
+        ray=actual@(ir.pupil.rotation_quaternion@Y)
+        stats['look_error_deg']=round(ray.angle(gaze-globe)*180./pi,5)
+        pupil=globe+.0133*ray
         line=optic.inverted()@pupil
         stats.update(pupil_mm=[round(x*1000.,4) for x in line],world=markers,eye_mm=[round(x*1000.,4) for x in vec],shift=list(shift),
                      blink=blink,wonder=wonder,focus=list(gaze))

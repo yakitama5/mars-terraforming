@@ -63,7 +63,9 @@ class Scholar:
         s = sin((g-1902.)*.311)
         carry = ease(1953.,1987.,g)
         body_yaw = -.241-.36*a+.191*h-.517*carry
-        spine = .074+.246*a+.281*h+.007*h*s+.077*carry
+        # 手前を通すときは肩甲骨ごと前へ送る。腕を突っ張らず、肘に遊びを残す。
+        forward=ease(1710.,1721.,g)-ease(1727.,1746.,g)
+        spine = .074+.246*a+.281*h+.007*h*s+.077*carry+.026*forward
         pelvis = Quaternion(Z,body_yaw*.27) @ Quaternion(X,.047)
         chest = Quaternion(Z,body_yaw*.73) @ Quaternion(X,spine)
         # 皿に寄せ過ぎると視線が真下に落ちるため、僅かに腰を戻して顎を起こす。
@@ -82,7 +84,7 @@ class Scholar:
         score=lens+r.to_matrix()@location()
         target=target.lerp(score,ease(1807.,1815.,g)-ease(1826.,1835.,g))
         eye_target=target-BASE
-        shift=(.014*a+.005*beat, -.013-.059*a-.009*h-.039*carry+.029*work,.014+.0026*beat)
+        shift=(.014*a+.005*beat, -.013-.059*a-.009*h-.039*carry+.029*work-.007*forward,.014+.0026*beat)
         fold=ease(1789.,1811.,g)-ease(1850.,1871.,g)
         # 炎から引き寄せるとき、肘の下の長衣が研磨皿を越えるまで持ち上げる。
         over=.151*(ease(1785.,1797.,g)-ease(1799.,1810.,g))

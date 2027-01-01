@@ -130,6 +130,20 @@ class Optics:
             return None
         return pixel
 
+    def side_image(self,pixel):
+        """レンズの外で小さく見える磨き板の像を、反射面を一度だけ通して検査する。"""
+        x,y=(pixel-self.screen)/self.scale
+        beam=unit(self.camera@np.array((x,-y,-1.)))
+        spot=self.fold(self.eye,beam)
+        if not spot:
+            return None
+        p,d,uv=spot
+        if (self.source-p)@d<=0.:
+            return None
+        return dict(guard_mm=np.round(uv*1000.,3).tolist(),
+                    margin_mm=round(float(np.min(self.rim-abs(uv))*1000.),4),
+                    miss_mm=round(float(np.linalg.norm(np.cross(self.source-p,d))*1.e3),4))
+
     def measure(self,pixel):
         ray=self.cross(pixel)
         if not ray or ray[2]:
@@ -164,6 +178,22 @@ def reading(folder,g):
     src=model.project(source)
     direct=cv.pointPolygonTest(border,tuple(src),True)
     out=dict(source=np.round(src,2).tolist(),clearance_px=round(-float(direct),2))
+    point=model.project(model.mirror+model.reflect(source-model.mirror))
+    side=model.side_image(point)
+    if (side and 0.<point[0]<w and 0.<point[1]<h and
+            cv.pointPolygonTest(border,tuple(point),True)<0.):
+        row=dict(px=np.round(point,3).tolist(),ray=side)
+        small=((r>168)&(m>95)&(b>29)&(r>1.125*b)).astype(np.uint8)
+        n,_,boxes,spots=cv.connectedComponentsWithStats(small*(1-mask))
+        options=[(float(np.linalg.norm(p+.5-point)),i) for i,p in enumerate(spots[1:],1)
+                 if boxes[i,4]>=7*w/640.]
+        if options:
+            delta,i=min(options)
+            if delta<.032*w:
+                px=spots[i]+.5
+                row.update(distance=round(delta,3),area=int(boxes[i,4]),
+                           spot=np.round(px,2).tolist(),observed=model.side_image(px))
+        out['side']=row
     above=source+np.array([0.,0.,.001])
     for mirror,key in ((False,'through'),(True,'folded')):
         point=model.predict(source,mirror)
@@ -189,7 +219,14 @@ def test(folder):
     folded=[g for g,r in rows.items() if 'folded' in r]
     pairs=[g for g in folded if rows[g]['clearance_px']>0.]
     measured={g:(rows[g]['folded'].get('observed') or {}).get('folded_mm') for g in pairs}
-    return dict(g=spans(rows),through=spans(through),folded=spans(folded),both=spans(pairs),
+    duo=[g for g in through if 'side' in rows[g]]
+    trace={g:(rows[g]['through'].get('observed') or {}).get('direct_mm') for g in through}
+    off={g:(rows[g]['side'].get('observed') or {}).get('miss_mm') for g in duo}
+    seen=[g for g in duo if off[g] is not None and off[g]<6. and trace[g] is not None and trace[g]<6.]
+    return dict(g=spans(rows),through=spans(through),side_and_through=spans(duo),
+                seen_both=spans(seen),direct_mm=extremes(trace.items()),side_mm=extremes(off.items()),
+                direct_scale=extremes((g,rows[g]['through'].get('scale')) for g in seen),
+                folded=spans(folded),both=spans(pairs),
                 within_flame=spans(g for g,v in measured.items() if v is not None and v<6.),
                 offsets_mm=extremes(measured.items()),
                 enlarged=extremes((g,rows[g]['folded'].get('scale')) for g in pairs),rows=rows)

@@ -21,7 +21,7 @@ def pitted(points):
     for begin in range(0,len(points),262144):
         xyz=points[begin:begin+262144]
         radius=np.hypot(xyz[:,0]-83.,xyz[:,1]+38.)
-        region=np.flatnonzero((radius>38.)&(radius<622.))
+        region=np.flatnonzero((radius>49.)&(radius<622.))
         if not len(region):
             continue
         x,y,z=xyz[region].T
@@ -35,7 +35,8 @@ def pitted(points):
         for k,(gap,age,portion,c,s,table) in enumerate(cells):
             # 粗い輪に対して小さすぎる起伏は描かず、格子の外周で連続的に落とす。
             limit=(622.,594.,576.,430.,306.,181.)[k]
-            sel=np.flatnonzero((r<limit)&(r>(53. if k<3 else 38.)))
+            # 内側の加重は49 kmから始まる。大きな輪も必ず加重ゼロの側から刻む。
+            sel=np.flatnonzero(r<limit)
             if not len(sel):
                 continue
             px,py=x[sel],y[sel]
@@ -48,8 +49,8 @@ def pitted(points):
             idx=sel[active]
             pick=seed[active].T
             width=.084+.236*pick[1]**1.43
-            u=(ta[active]-(.5+(pick[2]-.5)*(.95-2.38*width)))/width
-            v=(tb[active]-(.5+(pick[3]-.5)*(.95-2.38*width)))/width
+            u=(ta[active]-(.5+(pick[2]-.5)*(.93-2.49*width)))/width
+            v=(tb[active]-(.5+(pick[3]-.5)*(.93-2.49*width)))/width
             hit=np.flatnonzero(u*u+v*v<3.68)
             idx=idx[hit]
             if not len(idx):

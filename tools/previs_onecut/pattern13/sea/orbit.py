@@ -99,6 +99,12 @@ def sea_light():
         s.key(lamp.data,1294,'energy')
         lamp.data.energy = energy
         s.key(lamp.data,1328,'energy')
+        if lamp.data.type == 'SUN':
+            # 船尾の覆いの下へ入る。外光の円盤が球面を通って炎のそばで
+            # 四つに分裂するため、上からの直射を落とし空の回り込みを残す。
+            s.key(lamp.data,1589,'energy')
+            lamp.data.energy = 0.
+            s.key(lamp.data,1622,'energy')
     bg = bpy.context.scene.world.node_tree.nodes.get("Background")
     for frame, color, intensity in [(1294,(.153,.235,.377),.132),(1328,(.188,.345,.571),.248)]:
         bg.inputs[0].default_value = (*color,1.)

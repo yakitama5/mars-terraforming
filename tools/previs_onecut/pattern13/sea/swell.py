@@ -105,10 +105,10 @@ def mesh(sc,draft,frame):
     fall = np.exp(-np.square((ridge-.513)/.812))
     line = np.exp(-np.square((ridge-.977+.19*np.sin(3.21*x))/.243))
     chop = .063*np.sin(6.66*x+2.75*v)+.058*np.sin(4.01*x-5.72*v)
-    height += lobe*((.477+chop)*lip+(.327+chop)*fall+.119*line)
-    foam += lobe*(.65*fall+.601*line+.428*lip)
+    height += lobe*((.572+chop)*lip+(.379+chop)*fall+.143*line)
+    foam += lobe*(.773*fall+.692*line+.52*lip)
     broken = np.exp(-np.square((ridge-1.37+.237*np.sin(1.9*x))/1.04))
-    foam += .486*lobe*broken*(1.+.53*np.sin(6.62*x-2.87*v))
+    foam += .573*lobe*broken*(1.+.53*np.sin(6.62*x-2.87*v))
     shape = np.stack((x,y,height),-1)
     sea = s.grid("Swell • ship frame",shape,surface(sc))
     attr = sea.data.attributes.new("Foam",'FLOAT','POINT')
@@ -162,7 +162,7 @@ def spray():
         # 船首と水面が出会う位相で飛沫が上がり、大きなうねりへ戻る。
         strike = 1.18+.685*math.sin(t*3.27+.48)+.21*math.sin(t*6.41)
         aft = np.exp(-np.square((x+13.)/3.2))
-        stretch=(dx-center)*(.511+(size*(.897*jet+.343*aft))[:,None,None])
+        stretch=(dx-center)*(.511+(size*(1.042*jet+.343*aft))[:,None,None])
         # 水膜の先は小さな滴に分ける。上向きの勢いが残る間に風で横へ伸びる。
         stretch[:,:,:2]*=(1.-.607*jet)[:,None,None]
         dx += stretch
@@ -173,7 +173,7 @@ def spray():
         fan = (jet*(.38+.854*strike)+.51*aft)*rise
         dx[:,:,0] += ((-.66+.651*dx_seed)*fan)[:,None]
         dx[:,:,1] += (np.sign(y)*(.85+.43*dy_seed)*fan)[:,None]
-        dz += (.636+.35*dz_seed)*jet*strike*rise+.224*jet+.197*aft*rise
+        dz += (.707+.376*dz_seed)*jet*strike*rise+.224*jet+.197*aft*rise
         xyz[:,2] += np.repeat(dz,5)
         mesh.vertices.foreach_set("co",xyz.ravel())
         mesh.update()

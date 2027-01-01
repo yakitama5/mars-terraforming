@@ -38,7 +38,9 @@ def build(sc, draft, picks):
                                        -.021*smooth(2352.,2367.,g)
                                        -.062*smooth(2288.,2302.,g)*smooth(2316.,2308.,g))
         s.key(sc,g,"render.motion_blur_shutter")
-        cam.rotation_quaternion=Quaternion((1.,0.,0.),pt['pitch'])@Quaternion((0.,0.,1.),pt['roll'])
+        cam.rotation_quaternion=(Quaternion((0.,0.,1.),pt['yaw'])@
+                                 Quaternion((1.,0.,0.),pt['pitch'])@
+                                 Quaternion((0.,0.,1.),pt['roll']))
         cam.location = pt["location"]
         cam.data.lens = pt["focal"]
         cam.data.shift_x,cam.data.shift_y = pt["shift"]
@@ -80,7 +82,7 @@ def ground_detail(m):
     p=s.node(m,"TexCoord").outputs["Object"]
     span=s.vec(m,"SUBTRACT",p,(98.,-46.,1734.))
     length=s.channel(m,"VectorMath",span,operation="LENGTH",port=1)
-    field=s.ramp(m,s.mathnode(m,'MULTIPLY',length,.005),[(.19,(1.,)*3),(.52,(.67,)*3),(.92,(0.,)*3)])
+    field=s.ramp(m,s.mathnode(m,'MULTIPLY',length,.005),[(.32,(1.,)*3),(.58,(.71,)*3),(.95,(0.,)*3)])
     dust=s.noise(m,p,8.14,4.,.59,.377)
     blocks=s.noise(m,p,2.864,6.,.638,.419)
     rocks=s.mathnode(m,"MULTIPLY_ADD",dust,.269,s.mathnode(m,"MULTIPLY",blocks,.731))
@@ -99,8 +101,8 @@ def ground_detail(m):
     original=bs.inputs['Normal'].links[0].from_socket
     bump=s.node(m,'Bump')
     s.feed(m,bump,'Normal',original)
-    s.feed(m,bump,'Strength',s.mathnode(m,'MULTIPLY',field,.411))
-    s.feed(m,bump,'Distance',.0128)
+    s.feed(m,bump,'Strength',s.mathnode(m,'MULTIPLY',field,.463))
+    s.feed(m,bump,'Distance',.0137)
     s.feed(m,bump,'Height',rocks)
     s.feed(m,bs,'Normal',bump.outputs[0])
     return soft.inputs[0]

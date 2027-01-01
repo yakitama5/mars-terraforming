@@ -7,8 +7,38 @@ from people.elder import smooth_vec
 from clock9 import smooth
 
 
+def hood(actor):
+    """両腕を上げても、背に下がる頭巾が左右に裂けないよう襟から吊る。"""
+    obj=actor.body
+    groups=obj.vertex_groups
+    limbs={groups[side+bone].index for side in ('Left','Right') for bone in ('Shoulder','Arm')}
+    spine=groups['Spine2']
+    band=groups.new(name='Hood • back folds')
+    for vertex in obj.data.vertices:
+        x,y,z=vertex.co
+        if y<.084 or z<1.11 or z>1.51 or abs(x)>.225:
+            continue
+        region=smooth(.084,.159,y)*smooth(.225,.084,abs(x))*smooth(1.11,1.209,z)*smooth(1.51,1.417,z)
+        if region<.001:
+            continue
+        move=0.
+        for member in vertex.groups:
+            if member.group in limbs:
+                part=member.weight*.864*region
+                member.weight-=part
+                move+=part
+        if move>0.:
+            spine.add([vertex.index],move,'ADD')
+        band.add([vertex.index],region,'REPLACE')
+    crease=obj.modifiers.new('Hood • shoulder tuck','SMOOTH')
+    crease.vertex_group=band.name
+    crease.factor=.571
+    crease.iterations=4
+
+
 def crease_robe(actor):
     """骨に追従する羊毛の袖。折り返しの分量と肘へ向かう寄せじわを変える。"""
+    hood(actor)
     body=actor.body.data
     pos=np.empty((len(body.vertices),3),'f')
     body.vertices.foreach_get("co",pos.ravel())
@@ -50,11 +80,11 @@ def open_lids(eye):
             v,u=divmod(i,73)
             t=max(0.,1.-((u-36.)/36.)**2)
             if k==0:
-                dz=(-.000873+.003941*v/18.)
+                dz=(-.000873+.004603*v/18.)
                 vertex.co.y-=.00163*t
             else:
                 q=v if k==1 else 13-v
-                dz=(.003068 if k==1 else -.000873)*exp(-.033*q*q)
+                dz=(.003730 if k==1 else -.000873)*exp(-.033*q*q)
                 vertex.co.y-=.001832*t*exp(-.058*q*q)
             vertex.co.z+=dz*t**.752
 

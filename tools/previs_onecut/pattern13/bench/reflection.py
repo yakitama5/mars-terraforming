@@ -7,11 +7,12 @@ import stage as s
 from bench.candle import CANDLE,LIGHT
 
 # 燭芯と、平面反射だけでできる虚像の位置差から面の向きと位置を決める。
-SHIFT=Vector((.056,.053,-.006))
+# 左の小像だけを鏡で返し、右で拡大を続ける炎は同じ芯から直接ガラスへ送る。
+SHIFT=Vector((-.0625,.059,.0016))
 NORMAL=SHIFT.normalized()
 TANGENT=NORMAL.cross(Vector((0.,0.,1.))).normalized()
 UP=TANGENT.cross(NORMAL)
-CENTRE=LIGHT+.5*SHIFT+.0320*TANGENT+.00386*UP
+CENTRE=LIGHT+.5*SHIFT-.0329*TANGENT+.0021*UP
 BASIS=Matrix((TANGENT,NORMAL,UP)).transposed()
 HALF_WIDTH=.01875
 HALF_HEIGHT=.0334
@@ -28,7 +29,7 @@ def windbreak(candle):
     root.rotation_mode='QUATERNION'
     root.rotation_quaternion=BASIS.to_quaternion()
     brass=c.aging("Draught guard • beaten brass",.569,.319)
-    tin,bs,p=s.pigment("Draught guard • burnished tin",(.397,.372,.296),metal=.966,rough=.022)
+    tin,bs,p=s.pigment("Draught guard • burnished tin",(.516,.472,.381),metal=.966,rough=.022)
     polish=s.noise(tin,p,271.,3.,.56,.16)
     s.feed(tin,bs,'Roughness',s.mathnode(tin,'MULTIPLY_ADD',polish,.023,.008))
     s.bump(tin,bs,polish,.000025,.086)
@@ -66,7 +67,7 @@ def windbreak(candle):
     # 風防の柄は燭台の口金から出し、ほぞを火の反対側へ傾ける。
     top=CENTRE-CANDLE+BASIS@Vector((.0,.002,-.031))
     foot=Vector((top.x,top.y,.199))
-    start=Vector((.0137,-.001,.199))
+    start=Vector((-.0137,-.001,.199))
     handle=[start,foot]
     # 根元は燭台の口金と一体。柄に珠縁を挽く。
     mount=start.lerp(foot,.217)
@@ -76,7 +77,7 @@ def windbreak(candle):
               .00321,brass,candle.root,.00314)
     for j in range(1,15):
         a=j*pi/28.
-        handle.append(foot+Vector((.005*sin(a),.0,.005*(1.-cos(a)))))
+        handle.append(foot+Vector((-.005*sin(a),.0,.005*(1.-cos(a)))))
     handle.append(top)
     c.thread("Guard • handle",handle,.00211,brass,candle.root,3)
     c.rod("Guard • collet",top-Vector((.0,.0,.011)),top,.0031,brass,candle.root)

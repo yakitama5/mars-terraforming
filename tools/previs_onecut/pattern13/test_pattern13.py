@@ -116,6 +116,16 @@ class Clock(unittest.TestCase):
         self.assertLess(abs(sun[top-1]-sun[top+1]),.01)
         self.assertEqual(sun[-1],old(359)[3])
         self.assertEqual(top+2266,2332)
+        # 進入・離脱は同じ高さでも向きを変える。極点では低い姿勢のまま火口を横切る。
+        self.assertGreater(positions[top]['pitch'],math.radians(66.))
+        self.assertTrue(0.<positions[top]['yaw']<positions[top+12]['yaw'])
+        self.assertEqual((positions[0]['yaw'],positions[-1]['yaw']),(0.,0.))
+        for p in positions:
+            d=p['distance']
+            a,b=p['pitch'],p['yaw']
+            sight=(-math.sin(a)*math.sin(b),math.sin(a)*math.cos(b),-math.cos(a))
+            hit=tuple(x+d*u for x,u in zip(p['location'],sight))
+            self.assertLess(math.dist(p['center'],hit),1.e-8)
         self.assertTrue(all(a<b for a,b in zip(r[:top],r[1:])))
         self.assertTrue(all(a>b for a,b in zip(r[top:],r[top+1:])))
         x,y,r=positions[-1]['disk']

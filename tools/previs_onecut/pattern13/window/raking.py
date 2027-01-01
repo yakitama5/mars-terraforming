@@ -128,13 +128,23 @@ def rake(sc,action,room):
     for x in sorted(selected,key=lambda ob:ob.name):
         people.objects.link(x)
     for label,rgb,power,point,aim,size,angle in [
-        ('Lintel • down',(.59,.738,1.),3.29,(2.416,.766,2.102),(2.075,.015,1.396),(.473,.318),64.),
+        ('Lintel • down',(.472,.692,1.),5.93,(2.416,.766,2.102),(2.075,.015,1.396),(.473,.318),64.),
         ('Wax • shoulder',(1.,.676,.402),.74,(1.495,-.242,1.224),(2.097,-.137,1.349),(.211,.106),83.),
-        ('Moon • beard',(.902,.886,.889),.431,(2.505,.156,1.671),(2.119,-.094,1.405),(.105,.29),71.)]:
+        ('Moon • beard',(.536,.747,1.),.592,(2.505,.156,1.671),(2.119,-.094,1.405),(.105,.29),71.)]:
         lamp=s.light(label,'AREA',rgb,power,point,aim,size)
         lamp.data.spread=radians(angle)
         lamp.light_linking.receiver_collection=people
         lamp.visible_glossy=False
+    # 光軸の先が画面を外れてからも、同じ窓の青白い縁を頬と筒に残す。
+    silver=bpy.data.collections.new("Cassette • drawtube")
+    for ob in [action.scope.glass,*action.scope.glass.children_recursive]:
+        if ob.type in ('MESH','EMPTY','CURVE'):
+            silver.objects.link(ob)
+    lamp=s.light('Moon • objective rim','AREA',(.467,.669,1.),5.8,
+                 (2.13,.842,1.989),(2.267,.106,1.526),(.129,1.226))
+    lamp.light_linking.receiver_collection=silver
+    lamp.data.spread=radians(93.)
+    lamp.visible_transmission=False
     lamp=s.light('Casement • lateral','AREA',(.582,.731,1.),2.39,
                  (2.935,.769,1.863),(2.114,.949,1.384),(.163,.715))
     lamp.data.spread=radians(79.)

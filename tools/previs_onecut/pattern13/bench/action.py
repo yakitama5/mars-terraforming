@@ -69,13 +69,13 @@ def holding(g):
     ready=seated+rise*.044
     p=path(g,[(1955,REST,zero),
               (1966,(.032,.014,.909),(.0021,-.0125,.0058)),
-              (1973,(.056,-.146,.926),(.0041,-.022,-.0043)),
-              (1980,ready,rise*-.0099),
-              (1985,seated+rise*.0062,rise*-.00397),(1988,seated,zero)])
+              (1972,(.056,-.146,.926),(.0041,-.022,-.0043)),
+              (1978,ready,rise*-.0101),
+              (1982,seated+rise*.0062,rise*-.00489),(1985,seated,zero)])
     # 明かり取りを横切るとき、光を拾うまで指先で面を返す。
-    q=q.lerp(Vector((asin(-TUBE_AXIS.z),.0,atan2(TUBE_AXIS.x,-TUBE_AXIS.y))),ease(1957.,1979.,g))
-    q.z+=.233*(ease(1961.,1968.,g)-ease(1968.,1979.,g))
-    q.x-=.291*(ease(1959.,1969.,g)-ease(1969.,1979.,g))
+    q=q.lerp(Vector((asin(-TUBE_AXIS.z),.0,atan2(TUBE_AXIS.x,-TUBE_AXIS.y))),ease(1957.,1977.,g))
+    q.z+=.233*(ease(1961.,1968.,g)-ease(1968.,1977.,g))
+    q.x-=.291*(ease(1959.,1969.,g)-ease(1969.,1977.,g))
     return p, Euler(q)
 
 
@@ -113,7 +113,7 @@ def knuckles(g):
     q = Quaternion((0.,0.,1.),-.211*checking+.274*ease(1864.,1887.,g)-.38*ease(1959.,1977.,g))
     lift = Quaternion((0.,1.,0.),1.562*checking-2.206*ease(1948.,1980.,g))
     # 指の圧を抜き、側面を擦らないように縁の接線方向へ掌を引き上げる。
-    departure=Vector((.052,-.0014,.0))*ease(1990.,2005.,g)
+    departure=Vector((.052,-.0014,.0))*ease(1987.,1999.,g)
     return lift@(pivot+departure-q@pivot), lift@q
 
 

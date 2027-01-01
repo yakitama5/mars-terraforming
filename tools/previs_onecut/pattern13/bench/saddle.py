@@ -2,6 +2,7 @@
 from math import cos, sin, radians
 from mathutils import Vector
 import numpy as np
+import bpy
 
 import stage as s
 import craft as c
@@ -9,7 +10,7 @@ from bench.glass import RADIUS
 
 # 鏡筒の軸先の小さな仮組み用治具。金具の切れ目を手前に残して側面からガラス厚を見せる。
 EXTENSION=.032
-ARCS=((-105.,-73.),(-46.,-22.))
+ARCS=((-103.,-62.),(-43.,-16.))
 # 管口を基準にした出寸法と半径。単位m。後ろの溝、革の内張り、手前のかえし。
 BODY=((-.004,.03986),(-.004,.04133),(-.0028,.04166),(.0007,.04166),
       (.0012,.04132),(.018,.04121),(.02381,.04128),(.0241,.04163),
@@ -26,7 +27,15 @@ def install(room,mouth,axis):
     root.location=mouth
     root.rotation_mode='QUATERNION'
     root.rotation_quaternion=axis.to_track_quat('Z','Y')
-    brass=c.aging("Dovetail • worn bronze",.931,.245)
+    brass=c.aging("Dovetail • worn bronze",1.042,.32)
+    plates=bpy.data.collections.new("Cell • lower seats")
+    # 前縁の二つの加工面を起こす。薄暗い机に溶け込ませず、曲がった断面と境を見せる。
+    centre=mouth+.027*axis
+    for name,source,color,power,size in [
+            ('Window • seat',(-.454,-.318,.057),(.691,.827,1.),1.787,(.134,.486)),
+            ('Wax • contact',(.032,-.312,.096),(1.,.705,.343),.755,(.296,.059))]:
+        lamp=s.light(name,'AREA',color,power,centre+Vector(source),centre,size)
+        lamp.light_linking.receiver_collection=plates
     liner,bs,p=s.pigment("Slot • thin felt",(.081,.031,.018),rough=.795)
     s.bump(liner,bs,s.noise(liner,p,2403.,2.7,.54,.547),.00011,.573)
     def sector(title,surface,start,end,mat):
@@ -45,6 +54,7 @@ def install(room,mouth,axis):
                     faces.append((a-n,b-n,b,a))
         faces.append(tuple(range(steps*n,steps*n+n)))
         ob=c.mesh(title,vertices,faces,mat,root,smooth=False)
+        plates.objects.link(ob)
         bevel=ob.modifiers.new("Soft edge",'BEVEL')
         bevel.width=.000107
         bevel.segments=3

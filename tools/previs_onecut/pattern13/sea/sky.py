@@ -9,6 +9,7 @@ from clock9 import INPUT, OUT, smooth
 from develop import blur, fade, mat, mix, pixels, read
 from register import project
 import weather
+from sea.latitude import REFERENCE
 
 
 @cache
@@ -57,7 +58,7 @@ def star_map():
     z = rng.random(len(angle))
     r = np.sqrt(1.-z*z)
     stars = np.stack((r*np.cos(angle),r*np.sin(angle),z),axis=1)
-    stars[0] = np.array([.49,-.863,.206])/np.linalg.norm([.49,-.863,.206])
+    stars[0] = REFERENCE
     flux = np.exp(-rng.random(len(angle))*4.11)*261.
     # 観測星は球面上でサブピクセルの明部とその周りの散乱光を別に積分する。
     flux[0] = .0
@@ -101,10 +102,10 @@ def channel(g,info,width,dx,dy,dz):
     # 雲間は天球に対して横へ流れ、星の光は帆・桁・索の露光よりも奥に留まる。
     along=u-.00167*(g-1363.)
     mark=v+.008*np.sin(43.*along+.24)+.004*np.sin(88.*along+.017*(g-1331))
-    opening=np.exp(-np.square(along/.074)-np.square(mark/.037))*(towards>.95)
-    sigma=math.hypot(.443,.89*width/1280.)/(info['view']['focal']*width/1280.)
+    opening=np.exp(-np.square(along/.084)-np.square(mark/.045))*(towards>.95)
+    sigma=math.hypot(.446,1.037*width/1280.)/(info['view']['focal']*width/1280.)
     r=(u*u+v*v)/(sigma*sigma)
-    light=(514.*np.exp(-.5*r)+81.*np.exp(-.07*r)+19.*np.exp(-.008*r))*(towards>.95)
+    light=(528.*np.exp(-.5*r)+104.*np.exp(-.058*r)+25.*np.exp(-.007*r))*(towards>.95)
     return 1.-.969*opening,light
 
 

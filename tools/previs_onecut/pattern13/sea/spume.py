@@ -40,7 +40,7 @@ def cascade(level,t,sign,layer):
     nose=np.exp(-np.square((start-10.82)/1.471))
     packet=(.63*np.sin(11.41*start+phase)+.37*np.cos(26.4*start-.41*phase)
             +.18*np.sin(57.21*start+2.1+phase))
-    span=(.469+.102*packet)*(.58+.42*nose)+layer*.062
+    span=(.49+.111*packet)*(.58+.42*nose)+layer*.062
     flight=age*span
     fired=t-flight
     pulse=np.sin(fired*3.27+.48)
@@ -48,18 +48,18 @@ def cascade(level,t,sign,layer):
     # 飛んでいる水が後から波の上昇で加速しないよう、発射時の海面高を参照する。
     water=level(start,sign*y0,fired)
     impact=np.clip(1.-np.square((start-9.95)/1.99),0.,1.)
-    start_z=water+crest+(.289+.186*pulse)*np.sqrt(impact)
+    start_z=water+crest+(.331+.206*pulse)*np.sqrt(impact)
     # 推進方向の速度を失う水と、外へ巻き上がる水の速度を分ける。
     flutter=.57*np.sin(6.497*fired+2.23*start+phase)+.43*np.cos(13.7*fired+5.1*start)
     rear=.647+(.782+.419*layer)*(11.92-start)/3.94+.287*flutter
-    lateral=2.21+.794*force+.31*packet+.447*layer+.112*flutter
-    up=2.63+.54*nose+force*.973+.25*layer+.751*packet+.494*flutter
+    lateral=2.365+.82*force+.31*packet+.447*layer+.112*flutter
+    up=2.81+.606*nose+force*1.15+.25*layer+.751*packet+.494*flutter
     up*=.68+.32*np.sqrt(impact)
     x=start-rear*flight+.083*age*np.sin(phase*1.27+start*8.13-7.31*fired)
     y=sign*(y0+lateral*flight+.087*age*np.sin(12.73*start+3.63*fired+phase))
     z=start_z+flight*(up-4.905*flight)-.21
     # 足元の泡膜、弾ける筋、風に飛ばされる霧の順に光の透ける量を増す。
-    density=(.822,.583,.251)[layer]*np.sqrt(impact)
+    density=(.862,.618,.273)[layer]*np.sqrt(impact)
     density=density*(1.-age**(1.66 if not rain else 1.12))
     density=density*(.842+.118*flutter+.289*packet)*(.729+.379*force)
     flow=np.stack((start+fired*.243,phase+fired*.528,y*.22+z*.238),axis=-1)

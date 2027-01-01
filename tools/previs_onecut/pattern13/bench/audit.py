@@ -131,10 +131,10 @@ def guard(v):
     shield=np.abs(local-np.array([.0,.0015,.001]))-np.array([.0215,.004,.041])
     cap=np.array(BASIS,dtype='f')@np.array([.0,.002,-.031])
     z=p[:,2]
-    stem=np.maximum.reduce([np.abs(p[:,0]-cap[0]-.0021)-.0066,np.abs(p[:,1]-cap[1])-.0034,
+    stem=np.maximum.reduce([np.abs(p[:,0]-cap[0]+.0021)-.0066,np.abs(p[:,1]-cap[1])-.0034,
                             z-cap[2]-.0031,-.135-z])
     base=v-np.array(CANDLE,dtype='f')
-    rail=np.maximum.reduce([np.abs(base[:,0]-.036)-.026,np.abs(base[:,1])-.012,
+    rail=np.maximum.reduce([np.abs(base[:,0]+.038)-.029,np.abs(base[:,1])-.014,
                             np.abs(base[:,2]-.199)-.005])
     return nearest(np.minimum.reduce([shield.max(axis=1),stem,rail]),v)
 

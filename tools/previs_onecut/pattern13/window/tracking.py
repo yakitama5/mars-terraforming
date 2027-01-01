@@ -56,10 +56,10 @@ def close(g):
     a=ease_camera(g,[
         (2178,.845,110.,.022,.069,58.5,9.12),
         (2196,.621,107.4,.049,.049,60.3,10.3),
-        (2211,.547,96.6,.038,.043,60.7,11.03),
-        (2223,.473,73.1,.027,.051,52.1,14.81),
-        (2233,.406,46.8,.012,.039,45.19,14.9),
-        (2241,.289,19.6,.008,.011,46.9,9.37),
+        (2211,.547,106.6,.038,.043,60.7,11.03),
+        (2223,.467,99.6,.028,.048,52.1,15.31),
+        (2233,.371,72.8,.013,.041,43.8,15.54),
+        (2241,.279,28.3,.008,.011,46.9,10.37),
         (2247,.196,7.18,.0065,.0,53.6,8.5)])
     radius,az,up,offset,f,stop=a
     az=radians(az)
@@ -76,7 +76,12 @@ def close(g):
         arrive=ease(2246.,2254.,g)
         return (eye.lerp(ring@local,arrive),q.slerp(ring.to_quaternion()@rot,arrive),
                 blend(f,mm,arrive),blend(radius,plane,arrive),blend(stop,b,arrive))
-    return eye,q,f,radius+.021*(1.-ease(2201.,2211.,g))-.026*(ease(2211.,2221.,g)-ease(2224.,2238.,g)),stop
+    # 驚いた右眼の奥行きを実際の演技から引く。接眼側へ送る間もピントを逆走させない。
+    from window.observation import performance
+    cornea=performance(g,ring)[0]
+    plane=(q@Vector((0.,0.,-1.))).dot(cornea-eye)
+    focus=blend(radius+.021*(1.-ease(2201.,2211.,g)),plane,ease(2201.,2211.,g))
+    return eye,q,f,blend(focus,radius,ease(2227.,2238.,g)),stop
 
 
 def key(cam,g):

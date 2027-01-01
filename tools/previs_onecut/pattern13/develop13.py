@@ -39,6 +39,10 @@ def lunar(take,g,rgba,info):
         contrast=smooth(2270.,2294.,g)*smooth(2317.,2310.,g)
         shaded=fade(43.,123.,rgb[:,:,1])*fade(202.,117.,rgb[:,:,1])
         rgb-=mat([24.9,25.6,26.2])*(contrast*shaded)[...,None]
+        # 海の底は黒く、日を受ける高地には白い輝き。乗算だけで白飛びさせない。
+        reveal=smooth(2279.,2298.,g)*smooth(2317.,2309.,g)
+        gain=fade(34.,161.,rgb[:,:,1])*fade(248.,197.,rgb[:,:,1])
+        rgb+=mat([23.1,23.9,24.8])*(gain*reveal)[...,None]
     contrast=smooth(2310.,2325.,g)*smooth(2350.,2337.,g)
     if contrast:
         # 晴れた内壁の凹凸を残し、影の中の標本ノイズを輪郭強調から外す。
@@ -60,7 +64,7 @@ def glass(g,rgba,field,info):
     x,y=pixels(w)
     edge=info['objective_edge'][0]
     radius=max(1.,abs(edge[1]-v)*.91)
-    t=smooth(2266.,2283.,g)*smooth(2309.,2304.,g)
+    t=smooth(2266.,2283.,g)*smooth(2310.,2307.,g)
     alpha=rgba[:,:,3:]/255.
     # 中に見える対物ガラスだけに、同時刻の月のもう一つの露光を通す。
     focus=smooth(DISSOLVE,2285.,g)
@@ -71,7 +75,7 @@ def glass(g,rgba,field,info):
     image=rgba[:,:,:3]*alpha+back*(1.-alpha)
     if t>0. and d>0.:
         # 反射が明るい月の縁に重なる直前に、入射角と被写体の明るさで弱める。
-        t=t*(.21+.79*fade(118.,24.,blur(f[:,:,1],11.*s)))
+        t=t*(.036+.964*fade(100.,12.,blur(f[:,:,1],8.*s)))
         optical=fade(.486,.89,vig)*fade(1.35,1.12,vig)
         xn,yn=(x-u)/radius,(y-v)/radius
         # ガラスの両側の冷色と燭光の反射。対物の円弧の内側でだけ溶かす。
@@ -85,20 +89,18 @@ def glass(g,rgba,field,info):
         tint=np.exp(-np.square((vig-.932)/.0079))*fade(.683,.884,dot)
         edge_light=(gleam*.461+.63*tint)*t*smooth(2290.,2299.,g)
         image+=edge_light[...,None]*mat([43.2,31.6,21.7])
-        # 斜めに楕円へ延びた燭光の二重の映り込み。鏡面の中央を覆い隠さない。
-        slant=.805*xn+.593*yn
-        across=.593*xn-.805*yn
-        edge=np.hypot(slant*.847+.36,across*.812-.086)
-        sheen=np.exp(-np.square((edge-.923)/.014))*fade(.37,-.362,across)*fade(.49,.77,vig)
-        sheen+=.26*np.exp(-np.square((edge-.896)/.009))*fade(.05,-.536,across)
-        image+=(sheen*fade(1.025,.948,vig)*t*fade(2281.,2300.,g))[...,None]*mat([40.,37.,33.])
-        # 研磨面と裏面の間隔が透ける二重の縁。主面より弱い琥珀色を残す。
-        ghost=np.exp(-np.square((vig-.842)/.0119))*fade(.52,.825,-dot-.145*xn)
-        image+=(t*ghost)[...,None]*mat([11.,19.,26.])
+        # 接近する対物レンズの小口。月を横切らず、筒の内壁をなぞって外へ抜ける。
+        slide=smooth(2301.,2309.,g)
+        ghost=np.exp(-np.square((vig-.942)/.018))*fade(.47,.85,-dot-.081*xn)
+        image+=(t*ghost)[...,None]*mat([9.,15.,19.])
+        glancing=fade(.576,.873,np.abs(xn))*(.75-.25*yn)
+        caustic=np.exp(-np.square((vig-.973+.053*slide)/.012))*glancing
+        glimmer=np.exp(-np.square((vig-.951+.053*slide)/.049))*glancing
+        image+=((caustic+.28*glimmer)*t*slide)[...,None]*mat([46.,38.,34.])
         # すりガラスの小口。裏面に映る細い弧は、近づくほど主面から離れていく。
         spread=np.clip(.0067/max(d,.025),.009,.111)
-        surface=np.exp(-np.square((vig-.903+.29*spread)/.0049))*fade(.441,.87,abs(dot))
-        edge=np.exp(-np.square((vig-.875+.55*spread)/.010))*fade(.438,.81,-dot)
+        surface=np.exp(-np.square((vig-.926+.14*spread)/.0049))*fade(.441,.87,abs(dot))
+        edge=np.exp(-np.square((vig-.906+.18*spread)/.010))*fade(.438,.81,-dot)
         image+=(t*surface)[...,None]*mat([41.1,30.1,24.7])
         image+=(t*edge)[...,None]*mat([14.1,22.5,32.6])
         fall=fade(54.,271.,radius)*t*optical

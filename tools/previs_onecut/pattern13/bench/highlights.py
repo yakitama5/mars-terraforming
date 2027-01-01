@@ -205,15 +205,15 @@ class Eyes:
 
     def catchlight(self,m,eye):
         geom=s.node(m,'NewGeometry').outputs
-        centre=s.channel(m,'VectorTransform',tuple(eye.origin+Vector((.0,.0,.00119))),
+        centre=s.channel(m,'VectorTransform',tuple(eye.origin+Vector((.00147,.0,.00193))),
                          vector_type='POINT',convert_from='OBJECT',convert_to='WORLD')
         point=geom['Position']
         normal=s.vec(m,'NORMALIZE',s.vec(m,'SUBTRACT',point,centre))
         source=s.vec(m,'NORMALIZE',s.vec(m,'SUBTRACT',tuple(LIGHT),point))
         midway=s.vec(m,'NORMALIZE',s.vec(m,'ADD',source,geom['Incoming']))
         angle=s.channel(m,'VectorMath',normal,midway,operation='DISTANCE',port=1)
-        glint=s.ramp(m,angle,[(.0,(1.,)*3),(.061,(.874,)*3),(.097,(.247,)*3),
-                              (.134,(.027,)*3),(.193,(.0,)*3)])
+        glint=s.ramp(m,angle,[(.0,(1.,)*3),(.026,(.863,)*3),(.046,(.173,)*3),
+                              (.071,(.033,)*3),(.133,(.0,)*3)])
         knob=s.node(m,'Value').outputs[0]
         bs=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
         color=bs.inputs['Base Color'].links[0].from_socket
@@ -226,5 +226,5 @@ class Eyes:
         glow=candle.light.data.energy/.239
         blink=self.player.notes(g)['blink']
         for side,socket in self.slots.items():
-            dial=2.617 if side=='R' else 1.017
+            dial=1.83 if side=='R' else .918
             socket.default_value=dial*glow*(1.-blink[side])*(ease(1753.,1778.,g)-ease(1852.,1875.,g))

@@ -126,6 +126,7 @@ class Wrist:
         skin.data.update()
         self.keys=_bend_keys(skin,v,d,weight)
         self.release=[]
+        self.curve=[]
         if pivot==LEFT_WRIST:
             # 皿から持ち上げた対物を下受けへ収めてから、二つの末節を別々に緩める。
             for ob in (skin,*[o for o in skin.parent.children if o.type=='MESH' and o!=skin]):
@@ -135,6 +136,19 @@ class Wrist:
                     ob.shape_key_add(name="Rest")
                 p=_coordinates(ob.data)
                 x,y,z=p.T
+                # 指先が裏面で黒い丸に拡大されないよう、検品の間だけ第3指を
+                # つけ根から外へ起こす。親指と人差し指の接点、爪と爪床の関係を保つ。
+                knuckle=.073
+                weight=_ease(.008,.0133,y)*_ease(.011,.019,z)*_ease(.077,.052,x)
+                angle=.409*weight
+                dx,dz=x-knuckle,z-.0098
+                open_=p.copy()
+                open_[:,0]=knuckle+dx*np.cos(angle)+dz*np.sin(angle)
+                open_[:,1]+=.0043*weight
+                open_[:,2]=.0098+dz*np.cos(angle)-dx*np.sin(angle)
+                key=ob.shape_key_add(name="Check • middle finger",from_mix=False)
+                key.data.foreach_set('co',open_.ravel())
+                self.curve.append(key)
                 for mark,side,size in [('Forefinger',1.,.0046),('Thumb',-1.,.0051)]:
                     coef=_ease(.065,.003,x)*_ease(.019,.039,z*side)*_ease(.024,.011,y)
                     key=ob.shape_key_add(name="Loosen "+mark,from_mix=False)
@@ -148,8 +162,11 @@ class Wrist:
         tilt=self.axis.rotation_difference(direction)
         _activate(self.keys,g,Quaternion().slerp(tilt,.91))
         from clock9 import ease
+        for key in self.curve:
+            key.value=ease(1778.,1806.,g)-ease(1851.,1882.,g)
+            s.key(key,g,'value')
         for key,side in self.release:
-            key.value=ease(1988.,1994.+side,g)
+            key.value=ease(1985.,1990.+side,g)
             s.key(key,g,'value')
 
 

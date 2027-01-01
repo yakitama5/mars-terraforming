@@ -67,7 +67,12 @@ def pad(root,mat):
         ripple=.5+.5*np.cos(7.11*u+2.13*np.sin(3.1*u+1.7*v)+v*4.151+phase)
         z=.00031+.001027*k+.000181*k*edge+.00493*corner
         z+=edge*(.000757+.00186*ripple+.000586*np.cos(6.*v-7.*u+phase))
-        z+=freed*(.0029+.00081*np.sin(10.1*u+phase))
+        z+=freed*(.0021+.00185*np.sin(10.1*u+phase))
+        # 弱く巻いた前縁。端どうしを平行に揃えず一層ずつ浮かす。
+        wing=np.maximum(.0,(-v-.24)/.76)**1.71
+        x+=.00271*wing*np.sin(4.6*u+1.9*phase)
+        y+=wing*(.00118*k-.00417+.00124*np.sin(9.4*u-2.53*phase))
+        z+=wing*((.00183+.00034*k)*np.sin(8.1*u+.314*k)+.00305)
         # 一角を二指の間に立ち上げ、作業中も、持ち上げた際にも摘まみ続ける。
         # 原点より下の二層は親指側、上の二層は人差し指側を通る。
         normal=-.8*x+.6*y
@@ -98,7 +103,8 @@ def pad(root,mat):
         edge*=fall
         corner*=fall
         block('Drape',.0014*corner,-.001*flap,-(x*x+y*y)/.389-.00013*k*edge)
-        block('Tug',.00214*flap+.00083*corner,.000947*u*edge,.000594*edge*np.sin(3.4*u+2.8*v))
+        block('Tug',.00426*flap+.00083*corner,.00167*u*edge+.00087*wing,
+              .000621*edge*np.sin(3.4*u+2.8*v)+.00218*wing*np.sin(5.*u+1.6*v))
         block('Loose',.00184*flap,-.00128*corner,-.00787*flap*(.84-.29*u)-.00358*edge)
 
 

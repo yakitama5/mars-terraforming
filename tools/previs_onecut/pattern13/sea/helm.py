@@ -32,6 +32,9 @@ def camera(g,actor,ship,orbit):
     # 踏み替える間に手前の肩から少しだけ高く抜け、帽子の上から盤の下端を見通す。
     edge = smooth(1506.5,1518.,g)-smooth(1518.,1536.,g)
     eye += Vector((-.176,.0,-.037))*edge
+    # 踏み替える間は先に顔の前を横切り、読み終わるまで盤寄りの構図を保つ。
+    crossing=ease(1497.,1511.,g)-ease(1511.,1526.,g)
+    eye+=Vector((.055,-.069,-.103))*crossing
     # 炎に顔を向ける一拍だけ頬の前へ回り、眼と灯を同じ画面内に残す。
     catch=ease(1537.,1565.,g)-ease(1570.,1595.,g)
     eye+=Vector((-.327,.173,.015))*catch
@@ -41,6 +44,8 @@ def camera(g,actor,ship,orbit):
         (1597,mm,.0)])
     # 船の揺れに追従する上半身の微動を、手持ちに見えない幅で受け止める。
     lens*=1.-.301*catch
+    reading=ease(1531.,1546.,g)-ease(1555.,1566.,g)
+    lens*=1.+.284*reading
     pts,_ = actor.states[g]
     def smoothed(label):
         weights = [math.exp(-.5*(j/4.6)**2) for j in range(-12,13)]
@@ -64,6 +69,8 @@ def camera(g,actor,ship,orbit):
         both.z=-.233-.112*smooth(1548.,1566.,g)
         back=both.lerp(Vector((-.698,-.716,-.354)),smooth(1565.,1577.,g))
         bearing=bearing.lerp(back.normalized(),smooth(1540.,1557.,g)).normalized()
+    dial=(centre-eye).normalized()
+    bearing=bearing.lerp(dial,.609*reading).normalized()
     direction = bearing.lerp(lamp,lit).normalized()
     # 顔と盤の間に入る船尾灯の笠を残す。目が上がってからは頭上にも空間を取る。
     lift = .038*(smooth(1522.,1533.,g)-smooth(1534.,1545.,g))

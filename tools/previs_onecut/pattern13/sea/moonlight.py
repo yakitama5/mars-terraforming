@@ -28,8 +28,8 @@ def bounce(root,watch):
         bs.inputs['Coat Roughness'].default_value=.12
         bs.inputs['Specular IOR Level'].default_value=.183
     for name,xyz,color,power,span in [
-            ("Moonlight • eye",(-4.81,-2.04,5.29),(.662,.789,1.),16.,(.587,.184)),
-            ("Lantern • eye",(-7.992,-.622,4.868),(1.,.617,.247),9.6,(.114,.168)),
+            ("Moonlight • eye",(-4.81,-2.04,5.29),(.662,.789,1.),18.7,(.587,.184)),
+            ("Lantern • eye",(-7.992,-.622,4.868),(1.,.617,.247),9.6,(.117,.173)),
             ("Lantern • return",(-6.37,-.058,4.943),(1.,.547,.286),1.31,(.367,.135))]:
         glint=s.light(name,"AREA",color,power,xyz,(-5.938,-.94,4.849),span)
         glint.parent=root
@@ -48,7 +48,7 @@ def bounce(root,watch):
         (wet,"Planks • sea",379.,(-7.58,-2.99,5.74),(1.36,3.448),(.547,.748,1.)),
         (wet,"Planks • rivulets",417.,(-8.328,.548,5.612),(2.852,.799),(.615,.784,1.))]:
         at = (-5.94,-1.214,4.83) if group!=wet else (-6.21,-.428,3.67)
-        power *= .158 if group==dial else .054 if group==wet else .705
+        power *= .242 if group==dial else .078 if group==wet else .737
         lamp = s.light(name,"AREA",color,power,pos,at,span)
         lamp.parent = root
         lamp.light_linking.receiver_collection = group
@@ -58,9 +58,9 @@ def bounce(root,watch):
     for group,name,power,pos,span,col in [
         (coat,"Lantern • skin",46.,(-7.94,-.694,4.871),(.46,.64),(1.,.441,.179)),
         (coat,"Lantern • rail bounce",5.53,(-6.59,.14,4.916),(.57,.78),(1.,.517,.276)),
-        (dial,"Lantern • brass",5.247,(-5.81,.413,5.09),(.294,.917),(1.,.577,.209)),
-        (dial,"Lantern • brass on turn",3.114,(-6.81,-.847,4.93),(.42,.393),(1.,.454,.12)),
-        (wet,"Lantern • planks",44.,(-7.903,-.64,4.907),(.18,.34),(1.,.492,.184))]:
+        (dial,"Lantern • brass",7.63,(-5.81,.413,5.09),(.294,.917),(1.,.577,.209)),
+        (dial,"Lantern • brass on turn",4.176,(-6.81,-.847,4.93),(.42,.393),(1.,.454,.12)),
+        (wet,"Lantern • planks",64.,(-7.903,-.64,4.907),(.18,.34),(1.,.492,.184))]:
         at=(-5.977,-1.14,4.799) if group!=wet else (-6.04,-.411,3.49)
         lamp=s.light(name,"AREA",col,power,pos,at,span)
         lamp.parent=root

@@ -11,8 +11,10 @@ from sea import deck, pointer, portrait
 from sea.hold import Grip, SCALE, DIAMETER, RING, POINTER, CRADLE, contacts
 
 X,Y,Z = (Vector(t) for t in ((1.,0.,0.),(0.,1.,0.),(0.,0.,1.)))
-STAR = Vector((.49,-.863,.206)).normalized()
-HEIGHT = math.asin(STAR.z)
+from sea.latitude import REFERENCE, ELEVATION
+
+STAR = Vector(REFERENCE)
+HEIGHT = ELEVATION
 ORIGIN = Vector((-5.89,-1.127,deck.floor(-5.89)))
 INITIAL = Quaternion(Z,.967)
 TURN = -2.978
@@ -89,7 +91,7 @@ def attitude(g,ship_q):
     full = pose['blink']
     wink = smooth(1468.,1478.,g)-smooth(1495.,1502.,g)
     pose['blink'] = {'L':max(full,.045*wink),'R':max(full,.854*wink)}
-    pose['wonder'] = .245*scan+.233*read+.76*ease(1551.,1559.,g)
+    pose['wonder'] = .292*scan+.233*read+.76*ease(1551.,1559.,g)
     return pose,up,inv@STAR,measure,scan,read
 
 
@@ -146,7 +148,11 @@ def bearing(g,actor,pose,up,toward,measure,scan,read):
     lamp = INITIAL.inverted()@(deck.LAMP+Z*.155-ORIGIN)
     tip = Quaternion(Z,rule)@(POINTER*SCALE)
     reading_point = Vector((.065,.025,.0)).lerp(tip,smooth(1512.,1532.,g))
-    gaze = (eye+toward*4.7).lerp(p+q@reading_point,smooth(1498.,1509.,g))
+    # 目と角度尺の間で一度確かめてから、頭より先に星へ視線を送る。
+    toward_star=eye+toward*4.7
+    handward=eye+(p+q@reading_point-eye).normalized()*4.7
+    gaze=toward_star.lerp(handward,.46*(1.-smooth(1441.,1448.,g)))
+    gaze=gaze.lerp(p+q@reading_point,smooth(1498.,1509.,g))
     gaze = gaze.lerp(lamp,smooth(1554.,1560.,g))
     return p,q,rule,gaze
 
@@ -183,7 +189,7 @@ class Watch:
         # 親指と中指の腹を周縁に沿わせ、戻りで人差し指を裏指針の先へ送る。
         trace = -.058*smooth(1511.,1527.,g)+.101*smooth(1527.,1537.,g)
         trace -= .119*smooth(1537.,1546.,g)-.044*smooth(1557.,1567.,g)
-        grip.lower.rotation_euler.z = trace
+        grip.lower.rotation_euler.z = trace + (.20467-HEIGHT)
         s.key(grip.upper,g,'rotation_euler')
         s.key(grip.lower,g,'rotation_euler')
         s.key(grip.root,g,'location','rotation_quaternion')

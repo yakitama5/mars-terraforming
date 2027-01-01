@@ -23,8 +23,11 @@ def baseline(g):
     mm *= 1.-.143*wide
     mm *= 1.-.176*(ease(1719.,1731.,g)-ease(1732.,1749.,g))
     focus += .039*sweep+.022*(ease(1727.,1733.,g)-ease(1735.,1744.,g))
+    # 大きい方が本人の見ている炎。対物の屈折で生じる虚像の奥行きへピントを送る。
+    target.x-=.061*(ease(1737.,1767.,g)-ease(1777.,1792.,g))
+    focus+=.066*(ease(1744.,1765.,g)-ease(1775.,1791.,g))
     macro=ease(1730.,1761.,g)-ease(1779.,1806.,g)
-    stop *= 1.-.594*macro
+    stop *= 1.-.363*macro
     aperture=ease(1778.,1812.,g)-ease(1902.,1926.,g)
     stop *= 1.-.316*aperture
     if 1928<g<2000:

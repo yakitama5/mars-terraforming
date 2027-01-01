@@ -34,7 +34,29 @@ def tighten(root, sail):
     wind = np.sin(math.pi*v/v.max())*np.sin(math.pi*(u-u.min())/np.ptp(u))
     pull = np.zeros_like(base)
     pull[:,1] = strain*(-.67*base[:,1] - .59*wind - .063*np.sin(1.73*u+.92*v))
-    pull[:,0] = strain*(-.21*v+.013*v*v)
+    # 同じ帆幅で縫い詰めた所を風上に寄せ、地の布のたわみを一反ずつ変える。
+    # 改訂1と共有する接続点では元の法線と明るさを保つ。
+    bolt=np.rint(u/.486)
+    seam=u-.486*bolt+.0021*np.sin(5.79*v+bolt)
+    ridge=np.exp(-np.square(seam/.032))
+    slack=.5-.5*np.cos(seam*(2.*math.pi/.486))
+    gust=1.+.293*np.sin(v*2.8+1.12*bolt)+.173*np.sin(v*6.8+.92*bolt)
+    pull[:,1]+=strain*(.0121*ridge*gust-.0178*slack*(.58+.43*wind)*gust-.151*wind)
+    pull[:,0] = strain*(-.21*v+.013*v*v-.0036*np.sin(2.*np.pi*seam/.486)*gust)
+    # 斜光で黒線になる折り返しの透過を、遠ざかるほど少しだけ戻す。
+    cloth=data.materials[0]
+    found=0
+    for node in cloth.node_tree.nodes:
+        if node.type!='MATH' or node.operation!='MULTIPLY':
+            continue
+        for socket in list(node.inputs)[:2]:
+            if not socket.is_linked and abs(socket.default_value+.341)<1.e-5:
+                for g,k in ((1296,-.341),(1317,-.187),(1334,-.146)):
+                    socket.default_value=k
+                    socket.keyframe_insert(data_path='default_value',frame=g)
+                found+=1
+    if found!=1:
+        raise ValueError("継ぎ目の透過率を照合できません")
     pull[:,2] = strain*(.75*wind+.026*np.sin(u*4.+v))
     sail.shape_key_add(name="Sheets hauled tight",from_mix=False)
     blocks = data.shape_keys.key_blocks

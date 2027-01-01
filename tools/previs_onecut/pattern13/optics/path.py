@@ -34,7 +34,9 @@ def route(g, old):
     r = exp(blend(log(r),log(radius),retreat))
     lift = smooth(2312.,2328.,g)
     leave = smooth(2335.,2356.,g)
-    tilt = radians(64.5*lift*(1.-leave))
+    tilt = radians((64.5+4.16*smooth(2320.,2330.,g)*smooth(2344.,2334.,g))*lift*(1.-leave))
+    # 日向の壁に沿って横切り、往路とは別の方位から引く。退場時は北を戻す。
+    yaw = radians(15.9*smooth(2321.,2345.,g)*smooth(2367.,2346.,g))
     # 飛行中の注視点はクレーターの上。姿勢を戻してから月心まで送り直す。
     travel = smooth(2313.,2356.,g)
     away = ease(2345.,2365.,g)
@@ -51,7 +53,7 @@ def route(g, old):
         (2326,log(28.),-.007),(2336,log(28.),.007),(2355,log(83.),.106),
         (2365,log(4200.),.264),(2372,log(9450.),.0))))
     d = 1280.*R/r*focal/36.
-    loc = (aim_x,aim_y-d*sin(tilt),aim_z+d*cos(tilt))
+    loc = (aim_x+d*sin(tilt)*sin(yaw),aim_y-d*sin(tilt)*cos(yaw),aim_z+d*cos(tilt))
     # 地球からの満月を保ち、縁が画面外へ出た後に月の夕暮れへ時を送る。
     # 満月の縁の陰を徐々に深くし、既存の引きの斜光まで露出を合わせる。
     light = curve(g, ((2256,81.,0.),(2296,76.,-.32),(2301,73.14,-.91),
@@ -60,7 +62,7 @@ def route(g, old):
     if g >= 2338:
         blend_out = smooth(2338.,2365.,g)
         light, energy = blend(light,angle,blend_out),blend(energy,power,blend_out)
-    return dict(location=loc,pitch=tilt,roll=radians(ROLL*(1.-lift)-5.5*lift*(1.-leave)),focal=focal,
+    return dict(location=loc,pitch=tilt,yaw=yaw,roll=radians(ROLL*(1.-lift)-5.5*lift*(1.-leave)),focal=focal,
                 shift=((640.-cx)/1280.,(cy-360.)/1280.), disk=(cx,cy,r), sun=light,
                 power=energy, center=(aim_x,aim_y,aim_z), distance=d)
 

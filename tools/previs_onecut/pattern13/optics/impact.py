@@ -197,11 +197,13 @@ def erode(obj):
         rock[active]+=relief[active]*band*(1.-.71*slopes[active])
     pocks(2.94,.214+.151*scars,.728)
     pocks(1.32,.127+.143*scars,.533)
-    pocks(.684,.15+.218*scars+.096*rays,.479)
+    pocks(.684,.18+.218*scars+.096*rays,.497)
+    pocks(.513,.148+.111*scars,.429)
     # 成層した斜面・外縁の砕けた岩塊。各セルで回転と縦横比を変えた角礫を置き、
     # 照明の向きに応じた短い接地影を本当の起伏で作る。格子より小さい粒は法線で表す。
     def blocks(size,seed,scale):
-        use=np.flatnonzero((slopes+.672*scars+.251*rays)>.143)
+        apron=fade(.122,.53,broken+.14*shingle)
+        use=np.flatnonzero((slopes+.672*scars+.251*rays+.32*apron)>.143)
         if not len(use):
             return
         u=(.876*x[use]+.482*y[use]+.043*broken[use])/size+seed
@@ -218,7 +220,7 @@ def erode(obj):
         chip=fade(1.12,.62,rho+.176*gravel[use])*fade(1.33,.47,dx*.7+dy*.71)
         slab=.52+np.minimum(.4,.266*dx-.169*dy+.131*gravel[use])
         mass=fade(.143,.51,w-c+.181)*(.29+.711*f)*scale*size
-        weight=.031+.087*slopes[use]+.043*scars[use]
+        weight=.037+.087*slopes[use]+.043*scars[use]+.019*apron[use]
         rock[use]+=chip*slab*weight*mass*(.65+.593*m)
     blocks(.944,5087,.976)
     blocks(.488,2767,.818)

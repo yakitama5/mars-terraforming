@@ -8,7 +8,7 @@ def seams(grid,base,insert,key):
     sel = np.r_[grid[0,:],grid[1:,-1],grid[-1,-2::-1],grid[-2:0:-1,0],grid[0,0]]
     bias = rigging.hemp(.915,True)
     light = rigging.hemp(2.24)
-    tar = rigging.hemp(.28)
+    tar = rigging.hemp(.47)
     pts = base[sel]
     # 同じ頂点まで戻った最後の針穴で閉じる。裏の縫い代に沈む部分も立体。
     t = np.diff(pts,axis=0)
@@ -24,17 +24,17 @@ def seams(grid,base,insert,key):
     normal = np.array((.0,-1.,.0))
     inward = np.cross(tangent,normal)
     inward /= np.maximum(.00001,np.linalg.norm(inward,axis=-1,keepdims=True))
-    fold = .00086*np.cos(phase*119.)+.00067*np.sin(phase*184.)
+    fold = .00086*np.cos(phase*113.7)+.00067*np.sin(phase*184.)
     theta = np.linspace(.0,2.*np.pi,8)[None,:]
     def roll(label,size,inset,height,material):
         path = navel+(inward.T*inset).T
         path[:,1] -= height+fold
         ring = inward[:,None,:]*(size*np.sin(theta))[...,None]+normal[None,None,:]*(size*np.cos(theta))[...,None]
         insert(label,q,ring+path[:,None,:],material)
-    roll("Mending • hem",.0063,.003,.0094,bias)
-    roll("Mending • doubled cloth",.004,.014,.0118,tar)
+    roll("Mending • hem",.0054,.003,.0094,bias)
+    roll("Mending • doubled cloth",.0036,.014,.0118,tar)
     cadence = phase*2.*np.pi/.054+.14*np.sin(phase*51.)
-    roll("Mending • saddle stitch",.0041,.0135+.0143*np.sin(cadence),.0157+.0065*np.cos(cadence),light)
+    roll("Mending • saddle stitch",.0031,.0135+.0127*np.sin(cadence),.0157+.0065*np.cos(cadence),light)
     roll("Mending • binding",.0032,-.0073+.0047*np.cos(cadence),.009+.0038*np.sin(cadence),bias)
     # 食い込んだ針目の脇で一本ずつほつれる麻。
     for spot in rng.choice(len(phase)-10,15,replace=False):
