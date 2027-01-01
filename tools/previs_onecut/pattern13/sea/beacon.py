@@ -66,23 +66,23 @@ def build(root,water):
     lantern = s.light("Beacon • case",'POINT',GOLD,43.2,BURNER,(.0,.0,.0))
     lantern.parent = housing
     lantern.data.shadow_soft_size = .148
-    lamp = s.light("Beacon • sea",'POINT',GOLD,62.4,(-.08,.0,.729),(.0,.0,.0))
+    lamp = s.light("Beacon • sea",'POINT',GOLD,31.62,(-.08,.0,.729),(.0,.0,.0))
     lamp.parent = housing
     lamp.data.shadow_soft_size = .246
     lamp.data.diffuse_factor = .0
     lamp.light_linking.receiver_collection = receiver("Beacon • sea reflection",[water])
     # 船尾楼の窓の反射は標識灯の下、舵の後ろから始まる。
-    window = s.light("Beacon • windows",'AREA',(1.,.388,.154),29.,
+    window = s.light("Beacon • windows",'AREA',(1.,.436,.213),13.4,
                      (-15.615,.63,5.912),(-17.29,5.738,.0),(.427,1.28))
     window.parent = root
     window.light_linking.receiver_collection = lamp.light_linking.receiver_collection
-    transom = s.light("Beacon • amber on transom",'AREA',(1.,.447,.16),21.,
+    transom = s.light("Beacon • amber on transom",'AREA',(1.,.461,.192),12.7,
                       (-15.68,1.18,2.94),(-16.6,4.84,.0),(.387,1.32))
     transom.parent=root
     transom.light_linking.receiver_collection=lamp.light_linking.receiver_collection
     # 俯角が増して水面の鏡像が画面を出ても、高い波頭と舵の泡には窓からの光が届く。
-    edge=s.light("Beacon • foam",'SPOT',(1.,.358,.114),207.,
-                 (-16.22,1.19,3.891),(-15.42,.24,.412))
+    edge=s.light("Beacon • foam",'SPOT',(1.,.358,.158),174.,
+                 (-16.22,1.19,3.891),(-16.33,1.59,.412))
     edge.parent=root
     edge.data.shadow_soft_size=.384
     edge.data.spot_size=math.radians(63.)
@@ -90,6 +90,16 @@ def build(root,water):
     edge.data.specular_factor=.0
     edge.visible_glossy=False
     edge.light_linking.receiver_collection=lamp.light_linking.receiver_collection
+    # 船尾の低い窓から泡と舵の後流だけに当たる光。鏡像が画角から抜けた後も
+    # 洗われた峰が短く色づく。波の向きや画面上の位置で光を移動させない。
+    wash=s.light("Cabin • return on swell","SPOT",(1.,.472,.214),192.,
+                 (-15.71,1.52,3.436),(-16.672,3.18,.272))
+    wash.parent=root
+    wash.data.shadow_soft_size=.419
+    wash.data.spot_size=math.radians(84.)
+    wash.data.spot_blend=.943
+    wash.data.specular_factor=.036
+    wash.light_linking.receiver_collection=lamp.light_linking.receiver_collection
     return lantern
 
 

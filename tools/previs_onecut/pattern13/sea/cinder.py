@@ -27,7 +27,7 @@ def cells(root,receivers):
         z=.085+.181*u
         r=.069+.034*sin(u*pi)-.001094+rng.uniform(-.000126,.000126)
         radius=.000124+.000574*rng.random()**2.37
-        radius*=.68 if abs(a)<.179 else 1.
+        radius*=.286 if abs(a)<.195 else .93
         radial=Vector((sin(a),-cos(a),.0))
         across=Vector((cos(a),sin(a),.0))
         vertical=Vector((.0,.0,1.))
@@ -136,11 +136,11 @@ def guards(lamp):
     """鉄帯の内縁に巻く半丸の折り返しと、裏から留めた鋲の頭。"""
     from math import pi, sin, cos
     import craft as c
-    m,bs,p=s.pigment("Iron • polished edges",metal=.937,rough=.238)
+    m,bs,p=s.pigment("Iron • polished edges",metal=.836,rough=.244)
     cast=s.noise(m,p,392.,3.,.5,.32)
     s.feed(m,bs,'Base Color',s.ramp(m,cast,[(.24,(.196,.152,.093)),
-            (.44,(.586,.537,.472)),(.59,(.739,.68,.618)),(.772,(.645,.532,.329))]))
-    s.bump(m,bs,cast,.000031,.319)
+            (.44,(.432,.296,.193)),(.59,(.649,.504,.359)),(.772,(.821,.702,.539))]))
+    s.bump(m,bs,cast,.000057,.416)
     line=bpy.data.collections.new("Spar • bright edge")
     for ob in lamp.root.children:
         if ob.name.startswith('Curved guard'):
@@ -170,13 +170,13 @@ def guards(lamp):
             line.objects.link(head)
     glints=[]
     for side in (-1.,1.):
-        bar=s.light("Guard • reflected flame",'AREA',(1.,.681,.342),.2,
-                (side*.073,.007,.156),(side*.04,.093,.159),(.008,.083))
+        bar=s.light("Guard • reflected flame",'AREA',(1.,.462,.156),.2,
+                (side*.073,.007,.156),(side*.04,.093,.159),(.0107,.091))
         bar.parent=lamp.root
         bar.light_linking.receiver_collection=line
         bar.visible_transmission=False
         bar.visible_diffuse=False
-        glints.append((bar,.178))
+        glints.append((bar,.0438))
     return glints
 
 
@@ -195,7 +195,7 @@ def sheet(lamp):
             rough=sh.inputs['Roughness'].links[0].from_socket
             path=s.node(mat,'LightPath').outputs['Ray Depth']
             inner=s.mathnode(mat,'GREATER_THAN',path,1.5)
-            haze=s.mathnode(mat,'MULTIPLY_ADD',inner,.093,.024)
+            haze=s.mathnode(mat,'MULTIPLY_ADD',inner,.114,.0197)
             s.feed(mat,sh,'Roughness',s.mathnode(mat,'MAXIMUM',rough,haze))
             layer=sh.inputs['Base Color'].links[0].from_socket
             s.feed(mat,sh,'Base Color',s.vec(mat,'MULTIPLY',layer,layer))
@@ -209,24 +209,44 @@ def sheet(lamp):
             (1.,(.268,-.187,.142),.0097,.115,.0063),
             (1.,(.308,-.171,.204),.0192,.183,.0091),
             # 炎の手前を、真鍮の留め具からの細い返りがガラスの接線に沿って流れる。
-            (-1.,(-.128,-.265,.164),.0038,.098,.00322),
-            (-1.,(-.157,-.286,.159),.0082,.057,.00114),
-            (1.,(.106,-.253,.156),.0026,.061,.00231),
-            (1.,(.161,-.294,.147),.0059,.08,.00148),
-            (-1.,(-.084,-.332,.196),.00381,.071,.00257),
-            (1.,(.076,-.34,.197),.0051,.084,.0037),
+            (-1.,(-.152,-.265,.176),.0166,.131,.0041),
+            (-1.,(-.171,-.286,.159),.0071,.107,.0022),
+            (1.,(.122,-.253,.154),.01218,.093,.00289),
+            (1.,(.149,-.294,.147),.0273,.145,.0037),
+            (-1.,(-.139,-.332,.196),.0051,.063,.00157),
+            (1.,(.112,-.34,.187),.0071,.041,.00117),
             # 中心軸の近くを通る時、硝子の球面で下側にある油壺の反射が上へ回り込む。
-            (-1.,(-.081,-.212,.119),.0029,.077,.00214),
-            (1.,(.077,-.226,.118),.00443,.061,.00318)):
-        name="Streak • brass return "+str(len(facets))
-        lamp_glow=s.light(name,'AREA',(1.,.621,.225),energy,source,
-                          (.029*side,-.095,.162),(width*2.83,high*.963))
-        lamp_glow.data.shape='ELLIPSE'
-        lamp_glow.parent=lamp.root
-        lamp_glow.light_linking.receiver_collection=receivers
-        lamp_glow.visible_transmission=False
-        lamp_glow.visible_diffuse=False
-        facets.append((lamp_glow,energy))
+            (-1.,(-.102,-.212,.119),.0069,.134,.00214),
+            (1.,(.086,-.226,.118),.01643,.077,.00308),
+            # 接写の被写界に残る、芯に向いた留め具の反射。外縁より低い位置へ写す。
+            (-1.,(-.086,-.287,.161),.0084,.073,.00364),
+            (-1.,(-.093,-.293,.142),.0189,.094,.00276),
+            (1.,(.073,-.253,.117),.0112,.069,.00495),
+            (1.,(.082,-.25,.144),.0042,.047,.00194)):
+        # 磨いた留め具の軟らかな返りと芯の細い照り。火屋を透過する光はぼかさない。
+        for w,h,power in ((2.5,1.97,.581),(1.2,1.48,.455),(.434,1.215,.268)):
+            name="Streak • brass return "+str(len(facets))
+            lamp_glow=s.light(name,'AREA',(1.,.444,.157),energy,source,
+                              (.029*side,-.095,.162),(width*w,high*h))
+            lamp_glow.data.shape='ELLIPSE'
+            lamp_glow.parent=lamp.root
+            lamp_glow.light_linking.receiver_collection=receivers
+            lamp_glow.visible_transmission=False
+            lamp_glow.visible_diffuse=False
+            facets.append((lamp_glow,(2.947 if abs(source[0])<.174 else 2.611)*energy*power))
+    # 手前の鉄帯に向きの違う二本の細い返り。縁まで均一に照らさない。
+    receiver=bpy.data.collections.new("Breast • silvered catches")
+    for ob in lamp.root.children:
+        if ob.name.startswith(('Curved guard','Guard • turned edge')):
+            receiver.objects.link(ob)
+    for dx,weight in ((-.128,.0067),(.118,.0037)):
+        streak=s.light("Receiver • long glint",'AREA',(1.,.695,.357),.01,
+                       (dx,-.211,.142),(dx*.366,-.1,.146),(.012,.129))
+        streak.parent=lamp.root
+        streak.light_linking.receiver_collection=receiver
+        streak.visible_transmission=False
+        streak.visible_diffuse=False
+        facets.append((streak,weight))
     m=lamp.gas.data.materials[0]
     flicker=lamp.heat.node
     mass=flicker.inputs[0].links[0].from_socket
@@ -251,23 +271,36 @@ def sheet(lamp):
                   (.621,(1.063,.837,.704)),(.684,(1.,.949,.835)),(.857,(1.06,.703,.526))])
     height=s.channel(m,'SeparateXYZ',s.node(m,'TexCoord').outputs['Generated'],port=2)
     layer=s.ramp(m,height,[(u,(v,)*3)for u,v in
-                          ((0.,0.),(.124,.0),(.212,.544),(.329,1.),(.772,1.),(.963,.548))])
+                          ((0.,0.),(.124,.0),(.212,.367),(.329,1.),(.772,1.),(.963,.548))])
     press=s.node(m,'Value').outputs[0]
     alpha=s.mathnode(m,'MULTIPLY',layer,press)
     energy=s.mathnode(m,'MULTIPLY_ADD',alpha,s.mathnode(m,'SUBTRACT',density,1.),1.)
     # 平芯の上端には薄い気化層を残す。上昇流の明暗を保ちつつ芯の輝度を維持する。
     root=s.ramp(m,height,[(u,(v,)*3)for u,v in
-                       ((.0,.0),(.037,.928),(.131,.611),(.218,.098),(.709,.049),(.843,.0))])
+                       ((.0,.0),(.034,.88),(.12,.738),(.218,.152),(.709,.049),(.843,.0))])
     base=s.mathnode(m,'MULTIPLY_ADD',press,root,1.)
     xy=s.vec(m,'SUBTRACT',s.node(m,'TexCoord').outputs['Generated'],(.5,.5,.0))
     xy=s.vec(m,'MULTIPLY',xy,(1.,1.,.0))
     radius=s.channel(m,'VectorMath',xy,operation='LENGTH',port=1)
     # 平芯の縁を包んで立ち上がる薄い青色の気化層。芯の幅は約26 mm。
     mouth=s.ramp(m,radius,[(u,(v,)*3)for u,v in
-                        ((.0,.172),(.066,.197),(.093,.339),(.127,.328),(.153,.104),(.176,.0))])
+                        ((.0,.018),(.059,.024),(.083,.058),(.117,.152),(.14,.046),(.161,.0))])
     ground=s.ramp(m,height,[(u,(v,)*3)for u,v in
-                        ((.0,.0),(.052,.0),(.086,.694),(.114,1.),(.149,.902),(.181,.481),(.234,.0))])
+                        ((.0,.0),(.051,.0),(.086,.352),(.114,.74),(.149,.993),(.195,.621),(.259,.0))])
     hem=s.mathnode(m,'MULTIPLY',mouth,s.mathnode(m,'MULTIPLY',ground,press))
+    # 編み芯の外周で気化する油。炎の横幅を広げた分を戻し、11 mmの周縁に沿わせる。
+    annulus=s.vec(m,'MULTIPLY',xy,(1.381,1.,.0))
+    wick=s.channel(m,'VectorMath',annulus,operation='LENGTH',port=1)
+    ripple=s.mathnode(m,'MULTIPLY_ADD',field,.068,-.0326)
+    circumference=s.mathnode(m,'ADD',wick,ripple)
+    vapour=s.ramp(m,circumference,[(u,(v,)*3)for u,v in
+                    ((.023,.0),(.077,.078),(.106,.26),(.133,1.39),(.156,.641),(.175,.0))])
+    hot=s.ramp(m,height,[(u,(v,)*3)for u,v in
+               ((.052,.0),(.094,.37),(.136,1.04),(.172,.826),(.24,.479),(.314,.0))])
+    rim=s.mathnode(m,'MULTIPLY',vapour,s.mathnode(m,'MULTIPLY',hot,press))
+    plume_root=s.ramp(m,field,[(u,(v,)*3)for u,v in
+                       ((.15,.08),(.387,.759),(.48,1.652),(.545,.227),(.615,.216),(.7,1.489),(.84,.279))])
+    hem=s.mathnode(m,'MULTIPLY_ADD',rim,plume_root,hem)
     # 炎から離れる端で気体が冷え、横風に広がった流れの末端から消える。
     fray=s.mathnode(m,'MULTIPLY_ADD',field,.083,radius)
     tail=s.ramp(m,fray,[(u,(v,)*3)for u,v in
@@ -293,24 +326,44 @@ def sheet(lamp):
                       ((.241,.041),(.389,.19),(.473,1.392),(.516,1.811),
                        (.559,.378),(.604,.101),(.648,1.716),(.72,1.419))])
     wall=s.mathnode(m,'MULTIPLY_ADD',inside,s.mathnode(m,'SUBTRACT',tongues,1.),1.)
-    core=s.mathnode(m,'MULTIPLY',core,wall)
+    # 油の蒸発面は芯の内側に収める。上がった蒸気だけが外側へ回り込む。
+    spread=s.ramp(m,height,[(u,(v,)*3)for u,v in
+                            ((.0,.047),(.089,.059),(.142,.069),(.232,.112),(.355,.189),(.51,.436))])
+    margin=s.mathnode(m,'SUBTRACT',radius,spread)
+    taper=s.ramp(m,margin,[(.0,(.0,)*3),(.009,(.646,)*3),(.029,(1.,)*3)])
+    gather=s.mathnode(m,'MULTIPLY_ADD',taper,s.mathnode(m,'MULTIPLY',press,-1.594),1.)
+    core=s.mathnode(m,'MULTIPLY',core,s.mathnode(m,'MULTIPLY',wall,gather))
     s.feed(m,flicker,0,s.mathnode(m,'MULTIPLY_ADD',s.mathnode(m,'MULTIPLY',loft,duct),core,hem))
     shift=s.vec(m,'MULTIPLY',s.vec(m,'SUBTRACT',tint,(1.,1.,1.)),alpha)
     ember=s.vec(m,'MULTIPLY',(2.46,-1.897,.163),s.mathnode(m,'MULTIPLY',edge,press))
     copper=s.vec(m,'ADD',hue,ember)
     # 根元では赤熱した綿が気化層に透ける。その上は炎の青へ連続してつなぐ。
-    foot=s.ramp(m,height,[(.042,(.127,.014,.0)),(.094,(.094,.017,.0)),(.14,(.017,.013,.031)),(.174,(.0,)*3)])
+    foot=s.ramp(m,height,[(.042,(.041,.014,.319)),(.111,(.011,.025,.159)),(.143,(.019,.006,.083)),(.167,(.0,)*3)])
     low=s.channel(m,'SeparateXYZ',foot,port=0)
     copper=s.vec(m,'ADD',copper,s.vec(m,'MULTIPLY',foot,press))
     mask=s.mathnode(m,'MULTIPLY',low,press)
-    copper=s.vec(m,'MULTIPLY',copper,s.vec(m,'ADD',(1.,1.,1.),s.vec(m,'MULTIPLY',(.0,.0,-1.47),mask)))
+    copper=s.vec(m,'MULTIPLY',copper,s.vec(m,'ADD',(1.,1.,1.),s.vec(m,'MULTIPLY',(.0,.0,-1.919),mask)))
+    # 気化する綿の周縁だけに濃い青を残し、油蒸気が立ち上がる筋に赤熱を重ねる。
+    ignite=s.ramp(m,height,[(.083,(.038,.012,.0)),(.134,(.436,.089,.0)),
+                            (.169,(.788,.196,.003)),(.214,(.176,.002,.0)),(.267,(.0,)*3)])
+    rimlight=s.mathnode(m,'MULTIPLY',s.mathnode(m,'MULTIPLY',vapour,plume_root),press)
+    copper=s.vec(m,'ADD',copper,s.vec(m,'MULTIPLY',ignite,rimlight))
     s.feed(m,gas,0,s.vec(m,'MULTIPLY',copper,s.vec(m,'ADD',(1.,1.,1.),shift)))
 
     def expose(g):
         # 転換の途中で油膜の発光を消し、工房側と同じ気流に戻す。
         press.default_value=(.532+.083*smooth(1635.,1656.,g)*smooth(1694.,1683.,g))*smooth(1598.,1631.,g)*smooth(1703.,1690.,g)
-        lamp.bounce.data.energy*=1.+2.81*smooth(1602.,1638.,g)*smooth(1695.,1679.,g)
-        inside.default_value=.751*smooth(1673.,1688.,g)*smooth(1705.,1695.,g)
+        # 編んだ芯の毛羽の間から気化する。芯を離れる前に元の高さへ戻す。
+        insert=smooth(1616.,1651.,g)*smooth(1697.,1682.,g)
+        lamp.base.location.z-=.00547*insert
+        lamp.light.location.z-=.00547*insert
+        # 平たい灯芯の左右に滲み出た燃料が燃える。灯心の上の幅を増やす。
+        lamp.base.scale.x*=1.+(.314+.073*smooth(1627.,1645.,g)*smooth(1679.,1661.,g))*insert
+        lamp.base.scale.z*=1.+.144*insert
+        lamp.bounce.data.energy*=1.+1.29*smooth(1602.,1638.,g)*smooth(1695.,1679.,g)
+        lamp.bounce.data.energy*=1.-.747*insert
+        lamp.heat.default_value*=1.-(.265+.194*smooth(1669.,1682.,g))*insert
+        inside.default_value=(.196+.746*smooth(1640.,1672.,g))*smooth(1610.,1641.,g)*smooth(1705.,1695.,g)
         wind.inputs[2].default_value=-.0176*(g-1652.)
         for light,energy in facets:
             light.data.energy=3.23*energy*lamp.light.data.energy/2.73*smooth(1561.,1628.,g)*smooth(1698.,1681.,g)

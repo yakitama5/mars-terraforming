@@ -35,6 +35,9 @@ def attitude(g,ship_q):
     phase = g-1462.
     scan = smooth(1382.,1442.,g)-smooth(1499.,1522.,g)
     measure = ease(1414.,1477.,g)-ease(1498.,1521.,g)
+    # 舷側へ寄る前に右足で波を受け、左足を踏みしめてから盤を上げる。
+    brace=smooth(1406.,1424.,g)*smooth(1438.,1426.,g)
+    transfer=smooth(1425.,1441.,g)*smooth(1464.,1443.,g)
     read = smooth(1515.,1534.,g)-smooth(1564.,1579.,g)
     first = ease(1500.,1522.,g)
     second = ease(1518.,1541.,g)
@@ -47,16 +50,18 @@ def attitude(g,ship_q):
     steady = Z.rotation_difference(up)
     recover = Quaternion().slerp(steady,.58)
     hip = recover@base
-    lean = .079+.032*math.sin(.122*phase)+.086*read
+    lean = .079+.067*brace-.041*transfer+.032*math.sin(.122*phase)+.086*read
     body = Quaternion(Z,torso-.141*scan-.091*read)@Quaternion(X,lean)
+    body=body@Quaternion(Y,-.052*brace+.043*transfer)
     nod = .109*(smooth(1522.,1533.,g)-smooth(1534.,1543.,g))
     head = (Quaternion(Z,-.117-.125*scan-.016*read-.183*second)
             @Quaternion(X,.018-lean-.157*scan+.628*read+nod))
+    head=head@Quaternion(X,.182*brace+.067*transfer)
     # 盤の裏を読むときは首も手元に振る。眼だけが瞼の端に寄って白目にならないようにする。
     study=smooth(1524.,1541.,g)*smooth(1566.,1553.,g)
     head=head@Quaternion(Z,.123*study)@Quaternion(X,.173*study)
     # 先に視線が動く。右足を軸にする前に左足へ、左足の踏み替え時に右足へ乗る。
-    weight = (.082*math.sin(math.pi*first)-.103*math.sin(math.pi*second)
+    weight = (-.065*brace+.073*transfer+.082*math.sin(math.pi*first)-.103*math.sin(math.pi*second)
               +.054*math.sin(math.pi*finish))
     slip = Vector((.028*math.sin(.083*phase),-.034-.032*scan,-.086-.013*math.cos(.073*phase)))
     slip += Vector((weight,-.018*math.cos(.22*phase),-.043*(abs(weight)*10.)))
@@ -69,7 +74,7 @@ def attitude(g,ship_q):
         theta = TURN*(.602*first+.398*finish) if side=='R' else TURN*second
         roll = math.sin(math.pi*move) + (math.sin(math.pi*finish) if side=='R' else 0.)
         step = Quaternion(Z,theta)
-        shoe = step@Vector((.197*sgn,.044-.066*sgn,0.))
+        shoe = step@Vector((.215*sgn,.044-.066*sgn,0.))
         shoe += Vector((.096*(finish if side=='R' else second),.038*move,0.))
         shoe.z = -.149*(INITIAL@shoe).x+.087*roll
         turn = slope@step@Quaternion(Z,.105*sgn)@Quaternion(X,.149*roll)
@@ -130,7 +135,8 @@ def bearing(g,actor,pose,up,toward,measure,scan,read):
     normal = -(INITIAL.inverted()@Vector((.818,.253,.515))).normalized()
     side = Z.cross(normal).normalized()
     behind = Matrix((side,normal.cross(side),normal)).transposed().to_quaternion()
-    behind = behind@Quaternion(Z,1.249+.047*math.sin(.09*phase)+.084*smooth(1528.,1544.,g)-.18*smooth(1554.,1567.,g))
+    behind = behind@Quaternion(Z,1.249+.047*math.sin(.09*phase)+.084*smooth(1528.,1544.,g)-.18*smooth(1554.,1567.,g)
+                               +.164*(smooth(1534.,1545.,g)-smooth(1555.,1569.,g)))
     q = stow.slerp(aligned,comp).slerp(behind,reading)
     # 目盛りを読んだら、手の中で盤を引き起こして胸に戻す。
     return_angle=.244*(smooth(1547.,1564.,g)-smooth(1572.,1593.,g))
@@ -141,7 +147,11 @@ def bearing(g,actor,pose,up,toward,measure,scan,read):
     hand = sternum + chest@Vector((.014-.091*ease(1502.,1531.,g),-.287-.018*read-.046*raised,
                                    .093+.051*read+.026*scan+.316*raised))
     hand += Vector((.009*math.sin(phase*.114),.011*math.sin(phase*.167),.012*math.cos(phase*.142)))
-    p = hand.lerp(at,measure)
+    # 盤を一度みぞおちの下で受ける。構えをほどくときと同じ握りを保つ。
+    cradle=smooth(1384.,1412.,g)*smooth(1444.,1426.,g)
+    hand+=chest@Vector((-.023,-.019,-.104))*cradle
+    reach=measure+.197*smooth(1429.,1445.,g)*smooth(1469.,1445.,g)
+    p = hand.lerp(at,reach)
     # 足の回転より先に測角器を肩の外へ送り、傾いた盤の縁が視界を横切る。
     side = smooth(1510.,1519.,g)-smooth(1523.,1535.,g)
     p += (INITIAL.inverted()@Vector((-.014,.073,.011)))*side
@@ -151,9 +161,9 @@ def bearing(g,actor,pose,up,toward,measure,scan,read):
     p += (INITIAL.inverted()@Vector((.016,-.035,.01)))*lower
     q = q@Quaternion(Y,(1.-measure)*.069*math.sin(.123*phase))
     # 握りの軸に対して左の手首が折れ過ぎないよう、両手で傾けながら降ろす。
-    carrying = 1.-smooth(1399.,1437.,g)
+    carrying = 1.-smooth(1414.,1442.,g)
     turning = smooth(1513.,1525.,g)-smooth(1525.,1535.,g)
-    q = q@Quaternion(X,.181*carrying+.398*turning)@Quaternion(Y,.598*carrying+.135*turning)
+    q = q@Quaternion(X,(.181+(-0.085)*cradle)*carrying+.398*turning)@Quaternion(Y,(.598+(0.206)*cradle)*carrying+.135*turning)
     lamp = INITIAL.inverted()@(deck.LAMP+Z*.155-ORIGIN)
     tip = Quaternion(Z,rule)@(POINTER*SCALE)
     reading_point = Vector((.065,.025,.0)).lerp(tip,smooth(1512.,1532.,g))
@@ -200,8 +210,10 @@ class Watch:
         # 同じ吊り環へ人差し指を通したまま手の甲を横へ開き、裏の目盛りを覗く。
         grip.upper.rotation_euler.z = -.528*ease(1503.,1530.,g)-.358*ease(1545.,1556.,g)
         # 親指と中指の腹を周縁に沿わせ、戻りで人差し指を裏指針の先へ送る。
-        trace = -.058*smooth(1511.,1527.,g)+.101*smooth(1527.,1537.,g)
-        trace -= .119*smooth(1537.,1546.,g)-.044*smooth(1557.,1567.,g)
+        trace = -.058*smooth(1511.,1527.,g)+.226*smooth(1523.,1536.,g)
+        trace -= .244*smooth(1536.,1546.,g)-.044*smooth(1557.,1567.,g)
+        # 胸元では左手を盤の下の縁に沿って回し、手の甲と前腕をそろえる。
+        trace+=(0.224)*(smooth(1371.,1405.,g)-smooth(1426.,1446.,g))
         grip.lower.rotation_euler.z = trace + (.20467-HEIGHT)
         s.key(grip.upper,g,'rotation_euler')
         s.key(grip.lower,g,'rotation_euler')
@@ -213,12 +225,17 @@ class Watch:
             drop = (.105+.148*smooth(1566.,1552.,g))*show
             outside = Vector((.61*sign-.099*show,-.17+.017*show,.031))
             pole = pose['shift'] + Z*(.94-drop) + pose['pelvis']@pose['chest']@outside
+            # 先に肘が開き、後を追って吊り環が上がる。
+            lead=smooth(1421.,1431.,g)*smooth(1449.,1433.,g)
+            pole+=pose['pelvis']@Vector((sign*.132,.012,.141 if side=='R' else .076))*lead
+            if side=='L':
+                pole+=pose['pelvis']@Vector((-0.06,-0.12,-0.14))*(smooth(1384.,1412.,g)*smooth(1444.,1426.,g))
             wrist = grip.wrist(side)
             hand = grip.upper if side=='R' else grip.lower
             wrist = hand.location + hand.rotation_euler.to_quaternion()@(wrist-hand.location)
             return p+q@wrist,None,pole
         stats = actor.pose(g,right=arm('R'),left=arm('L'),gaze=gaze,**pose)
-        self.sleeves.flex(actor,g)
+        self.sleeves.flex(actor,g,grip)
         self.flash(g,pose['blink'])
         grip.cuffs(actor,g)
         pt = lambda x: ORIGIN + INITIAL@x

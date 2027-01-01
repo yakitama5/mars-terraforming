@@ -20,15 +20,32 @@ def border():
     return m
 
 
+def cambric():
+    """折り込んだ亜麻。谷と、手首に接する内側に繊維同士の遮蔽を残す。"""
+    m,bs,_=s.pigment('Sleeves • gathered linen',rough=.84)
+    p=s.node(m,'Attribute',attribute_name='Navigator local').outputs['Vector']
+    gather=s.node(m,'Attribute',attribute_name='Hem depth').outputs['Fac']
+    nap=s.noise(m,p,1318.,3.,.59,.264)
+    mottling=s.noise(m,p,239.,3.,.54,.477)
+    flax=s.ramp(m,mottling,[(.19,(.062,.04,.019)),(.53,(.18,.127,.078)),
+                             (.792,(.328,.282,.208))])
+    s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',flax,gather))
+    s.feed(m,bs,'Specular IOR Level',.124)
+    s.bump(m,bs,nap,.000211,.571)
+    return m
+
+
 def cuffs(actor):
     """切断面の細い三角形を袖の内へ倒し、上から閉じた二重の縁布で包む。"""
     mesh=actor.body.data
-    flax=next(i for i,m in enumerate(mesh.materials) if m.name.startswith('Sleeves • flax'))
+    mesh.materials.append(cambric())
+    flax=len(mesh.materials)-1
     mesh.materials.append(border())
     wool=len(mesh.materials)-1
     cloth=bmesh.new()
     cloth.from_mesh(mesh)
     weights=cloth.verts.layers.deform.verify()
+    depth=cloth.verts.layers.float.new('Hem depth')
     for side in ('Right','Left'):
         bone=side+'ForeArm'
         group=actor.body.vertex_groups[bone].index
@@ -46,14 +63,17 @@ def cuffs(actor):
             # 外側から見える凹凸を残し、袖の断面だけを新しい折返しの下へ納める。
             vertex.co-=up*(.0145*fade)
             vertex.co-=radial.normalized()*(max(.0,radial.length-.053)*fade)
-        count=96
+        count=152
+        offset=1.767 if side=='Left' else .0
         for slot,section in (
                 (wool,[(-22.,50.),(-14.5,56.),(-9.3,60.),(-6.,61.3),(-3.,61.5),
                        (-2.2,61.1),(-1.4,61.52),(1.7,61.),(3.8,59.4),(4.56,55.),
                        (3.7,49.9),(-6.,48.7)]),
-                (flax,[(-3.,45.),(1.63,53.7),(4.23,52.),(7.4,48.),(8.3,45.),
-                       (8.9,39.),(11.8,35.),(12.8,32.),(12.6,29.),(9.,26.9),
-                       (2.87,25.7),(-14.1,26.3),(-14.,35.)])):
+                (flax,[(-4.,45.),(.27,51.4),(1.13,51.8),(3.2,49.4),(4.7,47.5),
+                       (4.8,46.2),(4.,44.9),(3.1,43.4),(4.3,42.1),
+                       (9.6,41.2),(13.7,39.7),(14.9,38.6),(13.8,37.7),
+                       (14.3,37.4),(16.2,37.),(17.1,35.6),(16.8,33.),
+                       (15.3,31.6),(12.,30.8),(4.,28.),(-7.1,26.8),(-12.,35.)])):
             rings=[]
             for h,r in section:
                 ring=[]
@@ -62,9 +82,21 @@ def cuffs(actor):
                     direction=cos(a)*left+sin(a)*top
                     warp=.81*cos(3.*a+.324)+.392*sin(7.*a)+.167*cos(11.*a)
                     z=h+.71*sin(4.*a)+.354*cos(5.*a+.249)+.09*warp
+                    fold=1.
+                    if slot==flax:
+                        # 平織りのシャツを外套に収めた寄せと、切り替えの縫い代。
+                        u=a+offset
+                        k=13.*u+.77*sin(3.*u)+.76*sin(5.*u)-.043*h
+                        pleat=sin(k)+.412*cos(2.*k+.524)
+                        p=max(.0,min(1.,(r-27.)/5.,(51.5-r)/6.,(h+1.)/6.))
+                        z+=p*(1.772*sin(3.*u+.97)+.677*cos(7.*u)+.793*pleat)
+                        warp+=p*(.81*sin(5.*u)+1.36*pleat)
+                        fold=max(.138,min(1.,(r-28.)/6.2,(51.1-r)/5.5,(h+.5)/7.))
+                        fold*=1.+.223*p*pleat
                     point=wrist+.001*((r+warp)*direction+z*up)
                     v=cloth.verts.new(point)
                     v[weights][group]=1.
+                    v[depth]=fold
                     ring.append(v)
                 rings.append(ring)
             for a,b in zip(rings,rings[1:]+rings[:1]):

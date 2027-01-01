@@ -65,6 +65,7 @@ class Sleeves:
         cloth*=np.maximum(gate(-y,.119,.067),gate(np.abs(x),.086,.142))
         slim=np.zeros_like(co)
         creases={}
+        self.wrist={}
         for side,name in [('R','Right'),('L','Left')]:
             a,b,c=[np.array(at[name+label]) for label in ('Arm','ForeArm','Hand')]
             delta=co-b
@@ -94,6 +95,17 @@ class Sleeves:
                 ridges+=(.68+.39*np.cos(angle+j*.741))*h*(rise-.68*tuck)
             slim+=((-.855*taper+.27*ridges)*mask)[:,None]*normal
             creases[side]=(.73*ridges*mask)[:,None]*normal
+            # 外套と中のシャツを手首手前で重ねる。屈曲側だけ縫い代を引く。
+            axis=unit(c-b)
+            along=(co-c)@axis
+            offset=co-c-along[:,None]*axis
+            reach=gate(along,-.132,-.021)*gate(np.linalg.norm(offset,axis=1),.11,.085)
+            reach*=gate(along,.054,.025)
+            u=unit(np.cross(axis,(0.,0.,1.)))
+            v=np.cross(axis,u)
+            slim-=reach[:,None]*axis*(.045 if side=='R' else .037)
+            # 伸縮の小さな織物。手甲が袖口を押す分、反対側が少し下がる。
+            self.wrist[side]=name,[(d,-.51*(reach*(offset@d))[:,None]*axis) for d in (u,v)]
         # 既存の頂点を保ち、前腕を曲げたときの布の寄りだけを追加する。
         fitted=co+slim
         mesh.vertices.foreach_set('co',fitted.ravel())
@@ -104,9 +116,24 @@ class Sleeves:
             key=obj.shape_key_add(name='Elbow • '+side,from_mix=False)
             key.data.foreach_set('co',(fitted+delta).ravel())
             self.keys[side]=key
+        for side,(name,shape) in self.wrist.items():
+            for i,(d,delta) in enumerate(shape):
+                key=obj.shape_key_add(name='Linen • '+side+str(i),from_mix=False)
+                key.slider_min=-1.
+                key.data.foreach_set('co',(fitted+delta).astype('f').ravel())
+                shape[i]=(d,key)
         melton(obj,co,cloth)
 
-    def flex(self,actor,g):
+    def flex(self,actor,g,grip):
+        from mathutils import Vector
+        for side,(name,shape) in self.wrist.items():
+            hand=grip.upper if side=='R' else grip.lower
+            palm=Vector((-4.,55.,56.) if side=='R' else (-24.,39.,-43.))
+            relative=actor.frame[name+'ForeArm'].to_quaternion().inverted()@grip.root.rotation_quaternion
+            bend=relative@hand.rotation_euler.to_quaternion()@palm.normalized()
+            for axis,k in shape:
+                k.value=float(np.dot(axis,bend))
+                s.key(k,g,'value')
         for side,shape in self.keys.items():
             a,b,c=[actor.landmark(name+'.'+side) for name in ('shoulder','elbow','wrist')]
             cos=(b-a).normalized().dot((c-b).normalized())

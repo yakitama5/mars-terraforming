@@ -200,6 +200,11 @@ class Grip:
         self.upper.location.y = RING
         self.lower = s.obj("Navigator • left grip",parent=self.root)
         skin = skin_material()
+        # 年長の研磨工との肌の差。船乗りは日焼けした地色で、甲の斑を弱める。
+        bs=next(n for n in skin.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+        old=bs.inputs['Base Color'].links[0].from_socket
+        flax=s.vec(skin,'MULTIPLY',old,(.751,.733,.694))
+        s.feed(skin,bs,'Base Color',s.vec(skin,'ADD',flax,(.081,.037,.019)))
         self.right = build_hand(self.upper,draft,HOOK,TOP_PALM,TOP_NAILS,skin)
         self.left = build_hand(self.lower,draft,CRADLE,LOW_PALM,LOW_NAILS,skin)
 
@@ -208,7 +213,7 @@ class Grip:
         for side in ("R","L"):
             self.links[side] = c.lathe("Cuff • wrist "+side,
                 [(-.007,.004),(-.004,.023),(.003,.0265),(.018,.0273),
-                 (.033,.02892),(.039,.024),(.04,.0001)],skin,parent,32,False)
+                 (.031,.02848),(.044,.02919),(.059,.0298),(.071,.027),(.08,.0001)],skin,parent,32,False)
 
     def cuffs(self,actor,g):
         for side,link in self.links.items():

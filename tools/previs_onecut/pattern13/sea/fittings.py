@@ -98,6 +98,58 @@ def cask(root,x,y,size,wood,iron):
         c.lathe("Barrel • band",[(z,r-.006),(z,r+.007),(z+.036,r+.007),(z+.036,r-.009)],iron,barrel,32)
 
 
+def waist(root,wood,rail,black,iron):
+    """主檣の基部から前甲板へ続く船床。船体の反りに合わせ、中央の開口は残す。"""
+    heights=(2.845,2.813,2.783,2.756,2.732,2.704,2.679,2.662,
+             2.648,2.634,2.619,2.605,2.594,2.586,2.583,2.583)
+
+    def level(x,y):
+        u=(x+3.5)*2.
+        i=max(0,min(len(heights)-2,math.floor(u)))
+        return heights[i]+(u-i)*(heights[i+1]-heights[i])+.03-.00239*y*y
+    for j in range(-16,17):
+        y=j*.211
+        cut=.34+.543*math.sin(3.76*j)
+        spans=((-3.629,-2.413),(.242,3.779)) if abs(j)<5 else ((-3.629,cut),(cut,3.779))
+        for a,b in spans:
+            centre=(a+b)*.5
+            n=math.ceil((b-a)*3.)+1
+            edges=[]
+            faces=[(0,3,2,1)]
+            for i,x in enumerate(np.linspace(a+.004,b-.004,n)):
+                for h,z in ((-.101,-.055),(.101,-.055),(.101,.0),(-.101,.0)):
+                    edges.append((x-centre,h,z+level(x,y+h)))
+                if i:
+                    for k in range(4):
+                        base=(i-1)*4
+                        l=base+(k+1)%4
+                        faces.append((base+k,l,l+4,base+k+4))
+            faces.append(tuple(range(len(edges)-4,len(edges))))
+            plank=c.mesh("Waist • elm strake",edges,faces,wood,root,.0034)
+            plank.location=(centre,y,0.)
+            for x in (a+.048,b-.048):
+                h=level(x,y)
+                c.rod("Waist • trenail",(x,y,h-.014),(x,y,h+.0013),.015,black,root,sides=9)
+    # 主檣根元の楔締めと、横木を組んで落下を防ぐ明かり取り。
+    c.box("Partners • elm",(-2.18,0.,2.834),(.914,1.629,.116),rail,root,.019)
+    collar=c.lathe("Partners • mast collar",[(0.,.305),(0.,.433),(.027,.463),
+                 (.066,.443),(.143,.381),(.155,.321)],black,root,52)
+    collar.location=(-2.188,0.,2.89)
+    for j in range(9):
+        t=j*TAU/9.
+        x,y=-2.188+.374*math.cos(t),.374*math.sin(t)
+        c.rod("Partners • dog",(x,y,2.961),(x,y,3.017),.0214,iron,root,sides=8)
+    grate=s.obj("Waist • grating",parent=root)
+    grate.location=(-.828,0.,2.767)
+    grate.rotation_euler.y=.041
+    for side in (-1.,1.):
+        c.box("Grate • rim",(.859*side,0.,.013),(.103,1.681,.103),rail,grate,.01)
+        c.box("Grate • rim",(0.,.792*side,.013),(1.717,.097,.103),wood,grate,.01)
+    for j in range(-6,7):
+        c.box("Grate • batten",(j*.124,0.,.004),(.041,1.516,.053),rail,grate,.004)
+        c.box("Grate • rib",(0.,j*.115,-.031),(1.644,.036,.046),wood,grate,.004)
+
+
 def deckline(root,wood,iron,line):
     for side in (-1.,1.):
         x = -8.053
@@ -178,6 +230,7 @@ def build(root,wood,rail,post,iron):
         hawser(root,side,twine)
     deckline(root,wood,iron,line)
     hatch(root,wood,rail,iron)
+    waist(root,wood,rail,black,iron)
     # 取替えた板の小口と一段下の船床を、内側と同じかんぬきで渡す。
     c.box("Quarterdeck • sill",(-3.687,0.,2.928),(.211,6.118,.199),black,root,.008)
     c.box("Quarterdeck • tread",(-3.479,0.,2.925),(.292,3.63,.079),rail,root,.01)

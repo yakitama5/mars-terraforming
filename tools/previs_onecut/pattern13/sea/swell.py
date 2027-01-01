@@ -108,7 +108,11 @@ def mesh(sc,draft,frame):
     overlap = np.clip((x+15.1)*.718,0.,1.)*np.clip((12.2-x)*.383,0.,1.)
     shade = np.exp(-np.maximum(off,0.)*.733)*overlap
     # 水を切る細い筋は外板の輪郭からのみ剥がれる。
-    foam += .426*overlap*np.exp(-np.square((off-.188)/.463))
+    # 厚い水膜が船首からちぎれた後も、濡れた船腹の下に細い泡を流す。
+    eddy=np.sin(4.27*x+6.21*v)+.583*np.sin(9.14*x-7.65*v)
+    footprint=off-.344-.182*eddy
+    foam+=.673*overlap*np.exp(-np.square(footprint/.547))*(.941+.257*eddy)
+    height+=.137*overlap*np.exp(-np.square(footprint/.437))
     ridge = off-.415-.073*stem-.112*np.sin(x*3.61)
     lobe = np.exp(-np.square((x-9.08)/3.88))*np.clip(12.03-x,0.,1.)
     lip = np.exp(-np.square(ridge/.48))
@@ -162,45 +166,19 @@ def mesh(sc,draft,frame):
 
 
 def spray():
-    films = spume.sheets(level)
-    # 旧版の飛沫の放物線の起点を、今回の大きなうねりの瞬間高さに合わせる。
-    update = ocean.spray()
-    spray = bpy.data.objects["Spray • drops"]
-    spray.scale.y = -1.
-    mesh = spray.data
-    bs = next(n for n in mesh.materials[0].node_tree.nodes if n.type=='BSDF_PRINCIPLED')
-    bs.inputs['Emission Strength'].default_value = .086
-    xyz = np.empty((len(mesh.vertices),3),"f")
-    rng = np.random.default_rng(718)
-    n = len(xyz)//5
-    size = .21+.766*rng.random(n)**1.83
-    dx_seed,dy_seed,dz_seed = rng.normal(size=(3,n)).clip(-2.12,2.12)
+    from sea.spindrift import Drops
+    films=spume.sheets(level)
+    # 既存のマテリアルと一滴5頂点の接続を共有。位置は同じ発射時刻の波面で再計算する。
+    ocean.spray()
+    mesh=bpy.data.objects["Spray • drops"].data
+    bs=next(n for n in mesh.materials[0].node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+    bs.inputs['Emission Strength'].default_value=.068
+    drops=Drops(len(mesh.vertices)//5)
+
     def frame(f):
-        update(f)
-        t = tide.time(f)
+        t=tide.time(f)
         films(t)
-        mesh.vertices.foreach_get("co",xyz.ravel())
-        dx = xyz.reshape(-1,5,3)
-        center = dx.mean(axis=1,keepdims=True)
-        x,y,z = center[:,0,:].T
-        dz = level(x,-y,t) - tide.level(x,y,t)
-        jet = np.exp(-np.square((x-9.31)/3.93))
-        # 船首と水面が出会う位相で飛沫が上がり、大きなうねりへ戻る。
-        strike = 1.18+.685*math.sin(t*3.27+.48)+.21*math.sin(t*6.41)
-        aft = np.exp(-np.square((x+13.)/3.2))
-        stretch=(dx-center)*(.612+(size*(.784*jet+.314*aft+.29))[:,None,None])
-        # 水膜の先は小さな滴に分ける。上向きの勢いが残る間に風で横へ伸びる。
-        stretch[:,:,:2]*=(1.-.306*jet)[:,None,None]
-        dx[:] = center+stretch
-        # 水面の盛上がり自体には上向きの加速を足さない。
-        pressure,_ = tide.track(x,y)
-        rise = np.clip(z-tide.level(x,y,t)-pressure,.0,2.)
-        # 舷側へ当たった水塊を外へ押し広げ、飛沫の先端を風下へ倒す。
-        fan = (jet*(.38+.854*strike)+.51*aft)*rise
-        dx[:,:,0] += ((-.962+.731*dx_seed)*fan)[:,None]
-        dx[:,:,1] += (np.sign(y)*(.644+.413*dy_seed)*fan)[:,None]
-        dz += (.469+.341*dz_seed)*jet*strike*rise+.156*jet+.197*aft*rise
-        xyz[:,2] += np.repeat(dz,5)
-        mesh.vertices.foreach_set("co",xyz.ravel())
+        xyz=drops.vertices(level,t)
+        mesh.vertices.foreach_set("co",np.ascontiguousarray(xyz,'f').ravel())
         mesh.update()
     return frame

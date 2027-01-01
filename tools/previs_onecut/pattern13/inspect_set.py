@@ -53,6 +53,79 @@ def person(sc,key,tag):
                 material=body.data.materials[0].name,textures=textures)
 
 
+def shrouds(sc,home):
+    """実セットの支索五本を上映面に投影する。横桟の上下で索の芯が重なる瞬間を検出する。"""
+    import math
+    from mathutils import Vector
+    from bpy_extras.object_utils import world_to_camera_view
+    strands=sorted((o for o in sc.objects if o.name.startswith('Chainwales • core')),
+                   key=lambda obj:obj.name)
+    check(len(strands)==5,'舷側の支索が五本ない')
+    frames={}
+    for g in range(1313,1327):
+        sc.frame_set(g)
+        camera=sc.camera
+        v=load(inside(home,f'camera/{g}.json'))['camera']['view']
+        check(math.dist(v['eye'],camera.matrix_world.translation)<.0001,f'船の進路 G{g}')
+        rows=[[] for y in range(0,720,8)]
+        for obj in strands:
+            pts=obj.data.splines[0].points
+            a,b=[world_to_camera_view(sc,camera,obj.matrix_world@Vector(p.co[:3])) for p in pts]
+            check(min(a.z,b.z)>0 and a.y<b.y,f'索の手前・奥 G{g}')
+            for i,line in enumerate(rows):
+                h=1.-i*8/720.
+                t=(h-a.y)/(b.y-a.y)
+                x=1280.*(a.x+(b.x-a.x)*t)
+                if 0.<=t<=1. and 0.<=x<1280.:
+                    r=v['focal']*obj.data.bevel_depth*((1.-t)/a.z+t/b.z)
+                    line.append((x,r))
+        gaps=[abs(b-a)-r-s for line in rows for (a,r),(b,s) in zip(line,line[1:])]
+        frames[g]=dict(visible=max(map(len,rows)),min_px=min(gaps) if gaps else None)
+    check(all(frames[g]['visible']==5 for g in range(1316,1327)),'支索の画角')
+    check(min(row['min_px'] for row in frames.values() if row['min_px'] is not None)>0,
+          '五本の索の芯が重なる')
+    return frames
+
+
+def droplets(sc):
+    """保存メッシュから復元性を確かめ、飛行途中で波の上下動を拾う軌跡を検出する。"""
+    import numpy as np
+    from sea.spindrift import Drops
+    from sea.swell import level
+    import tide
+    obj=sc.objects['Spray • drops']
+    mesh=obj.data
+    check(len(mesh.vertices)==102000 and max(abs(x-1.) for x in obj.scale)<1.e-6,'飛沫の原型')
+    drops=Drops(len(mesh.vertices)//5)
+    vertices=np.empty((len(mesh.vertices),3),'f')
+    mesh.vertices.foreach_get('co',vertices.ravel())
+    test=drops.vertices(level,tide.time(sc.frame_current-1290)).reshape(-1,3)
+    gap=float(np.max(abs(test-vertices)))
+    check(gap<.00001,'保存した水滴と発射位置の差')
+    worst=0.
+    closest=1.e9
+    count=0
+    h=1./30.
+    prev=None
+    for g in range(1320,1408):
+        t=tide.time(g-1290)
+        p,v,r,_=drops.at(level,t)
+        check(np.all(np.isfinite(p)) and np.all(np.isfinite(v)) and
+              np.all((0<=r)&(r<.05)),f'水滴の形 G{g}')
+        closest=min(closest,float(np.min(abs(p[:,1])-tide.half_beam(p[:,0])-r)))
+        if prev:
+            start,velocity=prev
+            # 同じ粒の再使用を飛翔中の動きに数えない。発射周期の境目では粒径をゼロにする。
+            same=(((t-h)/drops.period+drops.phase)//1==(t/drops.period+drops.phase)//1)
+            expected=start+velocity*h-(0.,0.,.5*9.81*h*h)
+            count+=int(same.sum())
+            worst=max(worst,float(np.max(abs(p[same]-expected[same]))))
+        prev=p,v
+    check(closest>.01 and worst<.000001 and count>1000000,'船幅と弾道の検査')
+    return dict(first=1320,last=1407,drops=len(p),pairs=count,
+                set_error_m=gap,hull_margin_m=closest,flight_error_m=worst)
+
+
 def inspect(take):
     group,key=take.split('/')
     home=folder(group,key)
@@ -71,6 +144,8 @@ def inspect(take):
               images=sorted(i.name for i in bpy.data.images if i.packed_file))
     if group=='Sea':
         rows.update(person(sc,'navigator','Sailor'))
+        rows['drops']=droplets(sc)
+        rows['shrouds']=shrouds(sc,home)
     if group in ('Bench','Window'):
         rows.update(person(sc,'astronomer','Scholar'))
     print('VERIFIED',take,rows.get('person',''),rows.get('vertices',0),len(rows['images']),flush=True)

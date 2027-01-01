@@ -189,24 +189,24 @@ def glass(g,rgba,field,info,disk,coverage):
         frame=1.-.577*np.exp(-np.square((cross-.061)/.039))
         flare=opening*frame*(window+.564*bar)
         corona=fade(.63,.92,dot)*np.exp(-np.square((raked+.021)/.124))
-        strength=smooth(2287.,2298.,g)*smooth(2310.,2308.25,g)
-        image+=((flare+.153*corona)*strength*t)[...,None]*mat([68.,62.,55.])
+        strength=smooth(2278.,2297.,g)*smooth(2310.,2308.25,g)
+        image+=((flare+.218*corona)*strength*t)[...,None]*mat([68.,62.,55.])
         # レンズの表裏で明暗が逆転する窓の映り込み。ガラスの傾きで台形に縮み、
         # 手前側の面が奥の面よりわずかに速く画面を横切る。
         tangent=.584*xn+.812*yn
         film=fade(.725,.904,vig)*fade(.998,.946,vig)
         for face,pan,edge_gain in ((1.,.084,.941),(-1.,.071,.758)):
             a=face*tangent+pan-.084*slide
-            b=vig-.83-.087*a+.049*slide+.31*a*a
-            room=fade(.267,.237,abs(a))*fade(.592,.71,dot*face)
-            pane=fade(-.138,-.112,b)*fade(.093,.076,b)
-            rail=1.-.656*fade(.018,.008,abs(b+.024))
-            mullion=1.-.544*fade(.023,.004,abs(a-.014-.128*b))
+            b=vig-.849-.09*a+.051*slide+.481*a*a
+            room=fade(.291,.211,abs(a))*fade(.592,.71,dot*face)
+            pane=fade(-.117,-.042,b)*fade(.097,.053,b)
+            rail=1.-.271*fade(.031,.006,abs(b+.018))
+            mullion=1.-.429*fade(.043,.007,abs(a-.023-.36*b))
             reflected=room*pane*rail*mullion
             bevel=room*fade(.027,.008,abs(b-.079))*fade(.0,.15,a)
-            level=(.724+.276*film)*(reflected+1.616*bevel)
+            level=(.52+.48*film)*(1.113*reflected+1.41*bevel)
             level*=fade(.995,.942,vig)
-            image+=(level*edge_gain*film_light*strength)[...,None]*mat([44.,38.,34.])
+            image+=(level*edge_gain*film_light*strength)[...,None]*mat([48.,42.,35.])
         glancing=fade(.576,.873,np.abs(xn))*(.75-.25*yn)
         caustic=np.exp(-np.square((vig-.973+.053*slide)/.012))*glancing
         glimmer=np.exp(-np.square((vig-.951+.053*slide)/.049))*glancing
@@ -292,6 +292,17 @@ def lantern(g,image):
     dark=fade(1.,81.,v)*fade(195.,95.,v)
     tempered=printed*(1.-dark[...,None]*mat([.302,.352,.304]))
     tempered+=contrast[...,None]*mat([.651,.604,.317])
+    # 炎に近い真鍮では濡れた縁だけが先に白くなる。熱源の広がりから
+    # 外れた二次反射は約半段落とし、外の桟より芯へ目を向ける。
+    belt=smooth(1633.,1655.,g)*smooth(1704.,1684.,g)
+    if belt:
+        steel=fade(.23,.034,far)*fade(63.,139.,r)*fade(33.,88.,v)
+        tempered*=1.-(belt*steel)[...,None]*mat([.138,.222,.253])
+        # 上昇する黄色い炎と青い根元が重なる半透明の層に暖かい散乱光を返す。
+        # 編み芯の暗い綿や、気化層の青い端を持ち上げない。
+        foot=fade(.053,.276,far)*fade(158.,233.,r)*fade(103.,164.,v)
+        foot*=fade(216.,168.,v)*fade(91.,38.,v-b)*fade(106.,41.,r-v)
+        tempered+=(belt*foot)[...,None]*mat([-14.7,22.8,39.6])
     return mix(printed,tempered,strength)
 
 

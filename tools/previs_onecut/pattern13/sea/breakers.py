@@ -21,13 +21,18 @@ def packet(level,x,t,dt,side,layer,scatter=0.):
     impact=band*edge
     y=tide.half_beam(x)+.677+.089*(11.43-x)+.126*layer+.186*broken+.147*scatter
     pressure=tide.track(x,y)[0]+.589*np.exp(-np.square((x-8.7)/4.1))
+    # 全体が沈む瞬間に、同じ量の白い粒を中空へ放出し続けない。
+    # 船首に当たった波の高さで初速と放出量を決め、飛び出した後は固定する。
+    crest=level(10.,2.45,fired)
+    take=np.clip((crest+.126)*1.816,.0,1.)
+    wash=take*take*(3.-2.*take)
     z=level(x,side*y,fired)+pressure-.369
-    v=1.37+1.826*impact+1.069*broken+.463*layer+.695*scatter
+    v=1.21+1.587*impact+.984*broken+.392*layer+.559*scatter+.604*wash
     # 水は舷側へ向かって後退しつつ、滑らかな流れから霧に変わる。速度はm/s。
-    a=x-dt*(tide.SPEED+.301+.62*swell+.701*broken+.79*scatter)
-    b=y+dt*(1.146+.427*layer+.723*broken+.641*scatter+.358*swell)
+    a=x-dt*(tide.SPEED+.684+.664*swell+.848*broken+.956*scatter)
+    b=y+dt*(1.492+.517*layer+.779*broken+.847*scatter+.512*swell)
     h=z+dt*(v-4.905*dt)
-    return a,b*side,h,impact,broken
+    return a,b*side,h,impact*(.497+.62*wash),broken
 
 
 def water(level):
@@ -47,7 +52,7 @@ def water(level):
         sheets.append((mesh.data,span*age))
     foam,bs,_=s.pigment('Embedded air',(.719,.839,.871),.0,.471)
     s.feed(foam,bs,'Emission Color',(.48,.636,.802,1.))
-    s.feed(foam,bs,'Emission Strength',.305)
+    s.feed(foam,bs,'Emission Strength',.206)
     rng=np.random.default_rng(7618)
     count=19820
     verts=np.array([[1.,0.,0.],[-.5,.867,0.],[-.5,-.867,0.],[0.,0.,1.51],[0.,0.,-1.19]],'f')
@@ -64,7 +69,8 @@ def water(level):
     rate=rng.uniform(.86,1.27,count)
     phase=rng.random(count)
     root=rng.uniform(3.11,10.614,count)
-    spread=rng.normal(size=count).clip(-2.34,2.34)
+    spread=rng.normal(size=count).clip(-1.94,1.94)
+    sides=np.where(rng.random(count)<.823,1.,-1.)
     scale=.0047+.023*rng.random(count)**2.21
 
     def set_mesh(obj,p):
@@ -80,8 +86,11 @@ def water(level):
             part.attributes['Spume'].data.foreach_set("value",np.ascontiguousarray(values,'f').ravel())
             set_mesh(part,np.stack((a,b,h),axis=-1))
         life=(phase+rate*t)%1.
-        a,b,h,drive,grain=packet(level,root,t,life/rate,1.,1.63,spread)
+        a,b,h,drive,grain=packet(level,root,t,life/rate,sides,1.63,spread)
         mid=np.stack((a,b,h),axis=-1)
-        size=scale*np.minimum(1.,np.minimum(life,1.-life)*6.56)*np.clip(.291+.824*drive,0.,1.)
+        # 水膜が割れた筋へまとめる。粒が舷側に並ぶときも隙間から暗い水を残す。
+        wind=.263*np.sin(3.58*root+7.1*(t-life/rate))+.181*grain
+        scale_here=scale*np.clip(.829+wind,.31,1.17)
+        size=scale_here*np.minimum(1.,np.minimum(life,1.-life)*6.56)*np.clip(.157+.77*drive,0.,1.)
         set_mesh(mesh,mid[:,None,:]+verts[None,:,:]*size[:,None,None])
     return simulate

@@ -47,7 +47,9 @@ def spindrift(frame,level):
     mesh = obj.data
     xyz = np.empty((len(mesh.vertices),3),'f')
     bs = next(n for n in mesh.materials[0].node_tree.nodes if n.type=='BSDF_PRINCIPLED')
-    bs.inputs['Emission Strength'].default_value = .064
+    bs.inputs['Emission Strength'].default_value = .172
+    s.feed(mesh.materials[0],bs,"Base Color",(.428,.598,.721,1.))
+    s.feed(mesh.materials[0],bs,"Emission Color",(.403,.61,.852,1.))
     def setup(f):
         update(f)
         mesh.vertices.foreach_get("co",xyz.ravel())
@@ -58,7 +60,7 @@ def spindrift(frame,level):
         y = y0+K*(v*cx+u*cy)
         up = level(x,y,t)-K*tide.level(u,v,t)
         expand = xyz.reshape(-1,5,3)
-        expand += .34*(expand-expand.mean(1,keepdims=True))
+        expand += .018*(expand-expand.mean(1,keepdims=True))
         u,v,z = xyz.copy().T
         xyz[:,0] = x0+K*(u*cx-v*cy)
         xyz[:,1] = y0+K*(v*cx+u*cy)
@@ -88,11 +90,10 @@ def deck(parent,source):
                 for t in np.linspace(0.,math.tau,37,endpoint=False)]
         c.thread("Companion • turns",path,.026,line,block,2,True)
     # 檣を支える五本の索は舷側の鎖板と支え棒で受ける。
-    for j in range(5):
-        foot = Vector((2.13+.145*j,-2.82+.314*j,-10.76))
-        c.rod("Companion • chainplate",foot-Vector((.951,.0,.0)),foot,.081,dark,parent)
-        c.rod("Companion • chainplate brace",foot-Vector((.912,.0,.441)),foot,.052,dark,parent)
-        c.rod("Companion • block",foot,foot+Vector((-.017,.0,.154)),.089,wood,parent,.074)
+    from sea.rig import lanyards
+    previous=set(parent.children)
+    lanyards(parent,wood,dark,line)
+    plates=set(parent.children)-previous
     for k in range(-12,13):
         board = c.box("Companion • quarterdeck",(-5.87,k*.215,3.166),
                       (6.873,.211,.103),wood,block,.007)
@@ -120,6 +121,8 @@ def deck(parent,source):
     for ob in block.children_recursive:
         parts.objects.link(ob)
     parts.objects.link(duplicate)
+    for part in plates:
+        parts.objects.link(part)
     key = s.light("Companion • sea return","AREA",(.514,.749,1.),629.,
                   (6.,-1.88,-4.78),(.74,.71,-10.848),(4.9,8.7))
     key.parent = parent

@@ -18,7 +18,7 @@ import brass
 from clock9 import OUT, check, load, save, sha
 from sea import beacon, deck, rig, watch, hold, pointer, portrait, shortwave
 from sea.orbit import ride, orbit
-from sea import helm, stern
+from sea import helm, stern, wool
 
 
 def coords(mesh):
@@ -166,6 +166,48 @@ def hand_faces(dial,cloud,tris,pose,cache):
     return cache[angle]
 
 
+class CuffContact:
+    """手根を包む亜麻の表に掌が出ないことを、左右の手の面で測る。"""
+    def __init__(self,costume,upper,lower,upper_tris,lower_tris):
+        mesh=costume.data
+        depth=np.empty(len(mesh.vertices),dtype='f')
+        mesh.attributes['Hem depth'].data.foreach_get('value',depth)
+        # 裏に縫い込んだ継ぎ目と濃紺の外套を除く。亜麻の折り返しは片側152×16点。
+        slot=next(i for i,m in enumerate(mesh.materials) if m.name.startswith('Sleeves • gathered'))
+        tri=faces(mesh)
+        parts=np.empty(len(tri),dtype='i')
+        mesh.loop_triangles.foreach_get('material_index',parts)
+        points=np.unique(tri[parts==slot])
+        self.ids=points[depth[points]>.158]
+        check(len(self.ids)==2*152*16,'袖口の外側の標本数')
+        self.palms={}
+        for side,cloud,indices in (('R',upper,upper_tris),('L',lower,lower_tris)):
+            # メッシュの符号付き体積で外向きの法線を識別する。
+            p,q,r=cloud[indices.T]
+            sign=np.sign(np.sum(np.cross(p,q)*r))
+            check(abs(sign)==1.,'掌の向き')
+            tree=BVHTree.FromPolygons(cloud,indices,all_triangles=True)
+            self.palms[side]=tree,float(sign)
+
+    def margins(self,body,root,grip,landmarks):
+        sleeves=body[self.ids]
+        result={}
+        for side,hand in (('R',grip.right),('L',grip.left)):
+            wrist=np.asarray(landmarks['wrist.'+side])
+            points=sleeves[np.linalg.norm(sleeves-wrist,axis=1)<.117]
+            check(len(points)==152*16,'左右の袖の分離')
+            tree,sign=self.palms[side]
+            space=hand.matrix_world.inverted()@root.matrix_world
+            def distance(co):
+                v=Vector(co)
+                q,n,_,length=tree.find_nearest(v)
+                return length if sign*(v-q).dot(n)>=0. else -length
+            # 手首から先の手の甲と掌で判定。服の内側を延びる腕の継ぎ目は含めない。
+            mm=min(distance(v) for v in shift(points,space))*1000.
+            result[side]=round(mm,3)
+        return result
+
+
 def eye_line(sc,deps,g,actor,root,grip):
     # 顔リグの表面ランドマークからではなく、虹彩を回す眼球の中心からも測る。
     data={}
@@ -255,7 +297,9 @@ def snapshot(sc,folder,first,last,draft,rehearse):
     lower_tris = faces(grip.left.evaluated_get(deps).data)
     right_pairs,left_pairs={},{}
     masks=fingertips(upper,lower)
-    topology = faces(sailor.actor.body.evaluated_get(deps).data)
+    costume=sailor.actor.body.evaluated_get(deps)
+    topology = faces(costume.data)
+    hem=CuffContact(costume,upper,lower,upper_tris,lower_tris)
     rows = {}
     prev=None
     for g in range(first,last+1):
@@ -274,6 +318,7 @@ def snapshot(sc,folder,first,last,draft,rehearse):
         costume = sailor.actor.body.evaluated_get(deps)
         body = shift(coords(costume.data),root.matrix_world.inverted()@costume.matrix_world)
         row = stance(card,body,bronze,topology,grip,root,initial_stance[g])
+        row['hem_mm']=hem.margins(body,root,grip,sailor.states[g][0])
         pos = card['deck_local']
         row.update(hand_test=hand_test(grip,upper,lower,masks),
                    scenery=static.distance(pos),segment=static.interval(prev,pos) if prev is not None else None)
@@ -308,6 +353,17 @@ def snapshot(sc,folder,first,last,draft,rehearse):
                 if heading.length<=extra:
                     return None
                 hit=sc.ray_cast(deps,cam,heading.normalized(),distance=heading.length-extra)
+                if hit[0] and hit[4].name=='Sailor' and 1514<=g<=1565:
+                    # 帽子越しに盤を失う場合と、支える袖や指先で縁を押さえる場合を分ける。
+                    obj=hit[4].evaluated_get(deps)
+                    face=obj.data.polygons[hit[3]]
+                    weights={}
+                    for vid in face.vertices:
+                        for link in obj.data.vertices[vid].groups:
+                            key=obj.vertex_groups[link.group].name
+                            weights[key]=weights.get(key,0.)+link.weight
+                    if weights:
+                        return max(weights,key=weights.get)
                 return hit[4].name if hit[0] else None
             wheel=grip.root.matrix_world
             row['occlusion']=first_hit(wheel.translation)
@@ -360,6 +416,7 @@ def report(rows):
                   lamp_hidden=[g for g,r in rows.items() if 1540<=g<=1591 and r.get('light_block')],
                   reproduction=extreme(lambda r:max(r['check_mm'].values()),True))
     for side in ('R','L'):
+        result[side+'_hem_mm']=extreme(lambda r:r['hem_mm'][side])
         result[side+'_grip_parts']=sorted({part for r in rows.values() for part in r['grip_overlap'][side]})
         result['sole_'+side] = extreme(lambda r:r['shoes'][side]['distance_mm'])
         result['max_wrist_'+side]=max((r['wrist_angle'][side],g) for g,r in rows.items())
@@ -373,6 +430,10 @@ def report(rows):
                     largest_mm=max((max(v['offset_mm']),g) for g,v in evidence),
                     largest_deg=max((v['error_deg'],g) for g,v in evidence),
                     blocked=[g for g,v in evidence if v['block']])
+    result['head_over_rim']={
+        str(g):sum(n for part,n in r['rim_blocks'].items()
+                   if part in ('Sailor','Head','Neck','HeadTop_End'))
+        for g,r in rows.items() if 1514<=g<=1565 and 'rim_blocks' in r}
     result['pointer_contact_mm']={str(g):r['hand_test']['L']['pointer']['distance_mm']
                                   for g,r in rows.items() if 1537<=g<=1558}
     result['pointer_contact_G']=[g for g,r in rows.items() if any(
@@ -400,9 +461,22 @@ if __name__=='__main__':
     result=snapshot(sc,folder,args.first,args.last,not args.full_mesh,args.rehearse)
     result['rehearse']=args.rehearse
     result['full_mesh']=args.full_mesh
-    result['sources']={str(Path(m.__file__).name):sha(Path(m.__file__)) for m in (beacon,deck,rig,watch,hold,pointer,portrait,shortwave)}
+    result['sources']={str(Path(m.__file__).name):sha(Path(m.__file__)) for m in (beacon,deck,rig,watch,hold,pointer,portrait,shortwave,helm,stern,wool)}
     result['summary']=report(result['rows'])
     result['sha256']=sha(Path(__file__))
     result['exposure']=sha(folder/'take.json')
+    stats=result['summary']
+    print(stats)
+    if args.full_mesh and not args.rehearse and args.first<=1477 and args.last>=1570:
+        check(stats['reproduction']['mm']<.01,'保存した人物と検査時の関節座標')
+        for side in ('L','R'):
+            check(min(r['hem_mm'][side] for r in result['rows'].values())>0.,'袖口と掌 '+side)
+        check(len(stats['head_over_rim'])==52 and not any(stats['head_over_rim'].values()),
+              '盤を返す途中で頭が縁に被る')
+        for name in ('L_sight','L_read','R_read','L_light','R_light'):
+            glance=stats['iris_'+name]
+            check(not glance['blocked'] and glance['largest_deg'][0]<.01,'目線と対象 '+name)
+        check(not stats['pointer_hidden'] and not stats['lamp_hidden'],'指針か灯を遮る物')
+        check(stats['pointer_contact_G'] and stats['pointer_contact_G'][0]==1546,
+              '指針を指先で押さえる時刻')
     save(output,result)
-    print(result['summary'])

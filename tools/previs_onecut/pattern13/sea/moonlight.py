@@ -19,6 +19,18 @@ def bounce(root,watch):
                                   *watch.grip.lower.children_recursive])
     wet = receiver("Wake • timber",[k for k in root.children if k.name.startswith(
              ("Quarterdeck","Stern stair","Lantern rail","Baluster","Mooring","Hatch","Pinrail"))])
+    # 暗部は階段や支柱を追える明るさに留める。左手を返すときに空が指先に映る。
+    aft=receiver("Wake • aftercastle",[k for k in root.children_recursive if k.name.startswith(
+            ("Screen •","Spar","Nau • shell","Stern stair","Quarterdeck","Mooring • seize"))])
+    hand=receiver("Watch • nearer hand",watch.grip.lower.children_recursive)
+    for group,name,color,power,pos,target,span in (
+            (aft,"Moonlight • aft",(.594,.767,1.),34.5,(-8.96,-2.317,6.426),(-10.323,-.26,4.936),(1.09,2.432)),
+            (aft,"Lantern • aft",(1.,.527,.284),5.98,(-8.328,-.632,4.867),(-10.187,-.337,4.751),(.37,.53)),
+            (hand,"Moonlight • scale",(.814,.91,1.),6.1,(-6.744,-1.391,5.393),(-5.876,-.948,4.799),(.81,1.33))):
+        fill=s.light(name,'AREA',color,power,pos,target,span)
+        fill.parent=root
+        fill.light_linking.receiver_collection=group
+        fill.visible_transmission=False
     # 眼球は肌から独立した曲面。角膜の薄い水膜に波と船尾灯が返る。
     eyes = [obj for obj in watch.actor.face.root.children if obj.name.startswith("Sclera")]
     cornea = receiver("Watch • cornea",eyes)

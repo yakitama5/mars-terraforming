@@ -9,12 +9,14 @@ from bench.lantern import lantern_camera
 
 def lamp_view(g):
     at,aim,mm,stop = lantern_camera(g)
-    stop *= 1.+3.21*smooth(1620.,1663.,g)*smooth(1709.,1691.,g)
+    stop *= 1.+5.73*smooth(1620.,1663.,g)*smooth(1709.,1691.,g)
     q = Quaternion((0.,0.,1.),math.pi*.5)
     eye = LAMP + q @ Vector(at)
     target = LAMP + q @ Vector(aim)
     # 赤熱する芯を下辺に残してから、炎の熱い中央へ抜ける。
     fall=.00587*smooth(1651.,1679.,g)*smooth(1701.,1681.,g)
+    # 炎の肩が画面に入るまで、下端に油壺の金属の縁を残す。
+    fall+=.00528*smooth(1635.,1662.,g)*smooth(1691.,1669.,g)
     eye.z-=fall
     target.z-=fall
     return eye,target,mm,(eye-target).length,stop,.5
@@ -51,6 +53,7 @@ def flame(sc,lamp,close):
     def setup(g):
         if close:
             set_flame(g,lamp,glow)
+            glow.default_value*=1.-.714*smooth(1615.,1644.,g)*smooth(1693.,1674.,g)
             volume(g)
         else:
             lamp.pose(g)

@@ -79,28 +79,31 @@ def breaking(sc):
     p=s.node(m,'TexCoord').outputs["Object"]
     x=s.channel(m,'SeparateXYZ',p)
     bow=s.ramp(m,mad(x,.03125,.518),[(.12,(.429,)*3),(.629,(.553,)*3),(.881,(1.,)*3)])
-    rush=s.noise(m,s.vec(m,"MULTIPLY",wind,(1.31,2.29,1.1)),3.33,4.12,.637,.571)
-    texture=s.noise(m,s.vec(m,"MULTIPLY",wind,(1.91,.61,.7)),11.19,3.44,.547,.273)
-    sheet=cut(mad(rush,3.4,mad(texture,2.96,-2.93)))
+    rush=s.noise(m,s.vec(m,"MULTIPLY",wind,(.86,1.933,1.47)),2.79,4.12,.637,.664)
+    texture=s.noise(m,s.vec(m,"MULTIPLY",wind,(1.57,.71,.89)),9.37,3.44,.547,.347)
+    # 二つの波列の交点に風の斑を通して、月の道を均一な横縞にしない。
+    gust=s.noise(m,s.vec(m,"MULTIPLY",wind,(.99,.57,1.)),.863,3.97,.673,.457)
+    patch=cut(mad(gust,3.82,-1.381))
+    sheet=cut(mad(rush,3.1,mad(texture,2.79,mad(patch,.839,-3.05))))
     spray=mul(shot,mul(sheet,mul(bow,cut(mad(foam,1.27,-.225)))))
     ambient=bs.inputs['Emission Color'].links[0].from_socket
     foamlight=s.vec(m,"MULTIPLY",(.072,.102,.128),spray)
     s.feed(m,bs,'Emission Color',s.vec(m,'ADD',ambient,foamlight))
     for key in ("Roughness","Coat Roughness"):
         prev=bs.inputs[key].links[0].from_socket
-        s.feed(m,bs,key,mad(shot,mad(sheet,.021,.009),prev))
+        s.feed(m,bs,key,mad(shot,mad(sheet,.029,mad(patch,.041,-.012)),prev))
     bump=s.node(m,'Bump')
     s.feed(m,bump,'Normal',bs.inputs['Normal'].links[0].from_socket)
-    s.feed(m,bump,'Distance',.0196)
+    s.feed(m,bump,'Distance',.0241)
     s.feed(m,bump,'Strength',mul(shot,.668))
-    s.feed(m,bump,'Height',mad(texture,.528,mul(rush,.462)))
+    s.feed(m,bump,'Height',mad(texture,.373,mad(rush,.527,mul(gust,2.16))))
     for key in ('Normal','Coat Normal'):
         s.feed(m,bs,key,bump.outputs[0])
     for label,energy in [('Bow • splash curtain',.293),('Spray • drops',.13)]:
         bs=next(n for n in sc.objects[label].data.materials[0].node_tree.nodes if n.type=='BSDF_PRINCIPLED')
         strength=bs.inputs['Emission Strength']
         old=strength.default_value
-        for g,k in ((1291,old),(1322,old),(1343,energy),(1376,energy),(1417,old)):
+        for g,k in ((1291,old),(1322,old),(1343,energy),(1376,energy),(1394,.604*energy),(1417,old)):
             strength.default_value=k
             s.key(strength,g,'default_value')
 
@@ -118,8 +121,10 @@ def rim(sc):
         lamp.light_linking.receiver_collection=bpy.data.collections[receiver]
         lamp.visible_glossy=name.endswith('index') or name.endswith('hat')
         lamp.visible_transmission=False
-        for g,k in ((1291,0.),(1356,.184),(1391,.574),(1406,1.),(1416,.781),(1436,0.)):
-            lamp.data.energy=power*k
+        for g,k in ((1291,0.),(1356,.184),(1391,.574),(1398,.842),(1406,1.),(1416,.781),(1436,0.)):
+            # 遠い甲板の襟と肩に、背後の桟を横切れるだけの光を残す。
+            drive=1.+.704*ease(1366.,1397.,g)*ease(1416.,1402.,g) if name.endswith(("hat","cloth")) else 1.
+            lamp.data.energy=power*k*drive
             s.key(lamp.data,g,'energy')
 
     # 人を引き立てるのは船尾の油灯、濡れた前甲板を横から照らすのは空。
