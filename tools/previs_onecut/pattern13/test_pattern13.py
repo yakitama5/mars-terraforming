@@ -169,8 +169,11 @@ class Observation(unittest.TestCase):
         picks=range(2266,2371)
         track={g:graze(g,old) for g in picks}
         for g in picks:
-            if g<=2310 or g>=2353:
+            if g<=2296 or g>=2353:
                 self.assertEqual(track[g],route(g,old))
+            elif g<=2317:
+                for item in ('location','center','disk','shift','focal','pitch','yaw','roll'):
+                    self.assertEqual(track[g][item],route(g,old)[item])
             c=track[g]
             # 斜めにかすめている間も中心への光軸と撮影距離、投影倍率は同じ点から決める。
             d=c['distance']
@@ -187,7 +190,13 @@ class Observation(unittest.TestCase):
         self.assertLess(min(height),27.)
         self.assertEqual(picks[height.index(min(height))],2332)
         self.assertLess(track[2319]['sun'],route(2319,old)['sun'])
-        for field,step in (('sun',6.7),('pitch',math.radians(7.5))):
+        # 画面内に収まるうちは満月を保ち、接近中は単位高の岩が水平面に落とす
+        # 影の伸びで光の動きを評価する。低い光ほど角度の変化以上に影が伸びる。
+        incoming=[math.radians(track[g]['sun']) for g in range(2296,2327)]
+        self.assertGreaterEqual(min(.5+.5*math.sin(a) for a in incoming[:12]),.978)
+        shadows=[1./math.tan(a) for a in incoming]
+        self.assertTrue(all(0.<=b-a<.314 for a,b in zip(shadows,shadows[1:])))
+        for field,step in (('sun',6.5),('pitch',math.radians(7.5))):
             row=[track[g][field] for g in picks]
             self.assertLess(max(abs(a-b) for a,b in zip(row,row[1:])),step)
         for g in range(2266,2370):
