@@ -18,7 +18,10 @@ def build(sc, draft, picks):
     sun,earth = (sc.objects[k] for k in ("Dawn","Earthshine"))
     # 環壁の向かいの高地から戻る光。広い角度の斜光で段差を拾い、窪地の暗さは残す。
     scatter=s.light("Regolith • terrace return","SUN",(.979,.97,.954),0.,
-                    (-3760.,-1751.,2074.),(0.,0.,0.),23.5)
+                    (-3311.,-1933.,685.),(0.,0.,0.),12.5)
+    # 太陽は変えず、日向からの照り返しを影の縁まで広く回す。
+    bounce=s.light("Scarp • illuminated slope","SUN",(.985,.975,.948),0.,
+                   (3790.,1440.,1697.),(0.,0.,0.),12.4)
     for thing in (cam,cam.data,sun,sun.data,earth.data):
         thing.animation_data_clear()
     cam.data.type = 'PERSP'
@@ -58,10 +61,13 @@ def build(sc, draft, picks):
         earth.data.energy=.557*smooth(2300.,2317.,g)*smooth(2358.,2340.,g)
         fill=smooth(2306.,2319.,g)*smooth(2359.,2343.,g)
         return_light=smooth(2317.,2327.,g)*smooth(2351.,2340.,g)
-        earth.data.energy-=.219*return_light
-        scatter.data.energy=.52*return_light
+        earth.data.energy-=.536*return_light
+        scatter.data.energy=.631*return_light
+        bounce.data.energy=.715*return_light
+        sun.data.energy-=.463*return_light
+        s.key(bounce.data,g,'energy')
         s.key(scatter.data,g,'energy')
-        glow.default_value=.0046+.0192*smooth(2337.,2365.,g)+.00487*fill
+        glow.default_value=.0046+.0192*smooth(2337.,2365.,g)+.00487*fill-.00845*return_light
         opal.default_value=.18+.82*smooth(2349.,2364.,g)
         plain.default_value=smooth(2304.,2315.,g)*smooth(2364.,2352.,g)
         s.key(plain,g,'default_value')
@@ -114,11 +120,11 @@ def ground_detail(m):
     color=s.vec(m,'MULTIPLY',color,s.vec(m,'ADD',effect,(1.,)*3))
     # 影の中を一律に持ち上げず、段丘の内側ほど地表の照り返しを弱める。
     ao=s.node(m,'AmbientOcclusion',samples=3,only_local=True)
-    s.feed(m,ao,'Distance',4.98)
+    s.feed(m,ao,'Distance',6.92)
     # 俯瞰でも環壁の根元の密度を残す。直射のある場所では照り返しの違いだけが残る。
     # 引きは原板に戻すため、彫りを足した範囲以外の反射率はそのまま。
     direct=s.mathnode(m,"MULTIPLY",field,s.mathnode(m,'SUBTRACT',ao.outputs['AO'],1.))
-    occlusion=s.mathnode(m,'MULTIPLY_ADD',direct,.612,1.)
+    occlusion=s.mathnode(m,'MULTIPLY_ADD',direct,.781,1.)
     s.feed(m,bs,"Base Color",s.vec(m,'MULTIPLY',color,occlusion))
     shade=s.mathnode(m,'MULTIPLY_ADD',ao.outputs['AO'],.622,.378)
     lift=s.mathnode(m,'MULTIPLY_ADD',field,s.mathnode(m,'SUBTRACT',shade,1.),1.)

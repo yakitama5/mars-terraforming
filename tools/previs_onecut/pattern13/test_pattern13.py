@@ -198,10 +198,15 @@ class Observation(unittest.TestCase):
         self.assertLess(track[2319]['sun'],route(2319,old)['sun'])
         # 画面内に収まるうちは満月を保ち、接近中は単位高の岩が水平面に落とす
         # 影の伸びで光の動きを評価する。低い光ほど角度の変化以上に影が伸びる。
-        incoming=[math.radians(track[g]['sun']) for g in range(2296,2327)]
+        incoming=[math.radians(track[g]['sun']) for g in range(2296,2333)]
         self.assertGreaterEqual(min(.5+.5*math.sin(a) for a in incoming[:12]),.978)
         shadows=[1./math.tan(a) for a in incoming]
         self.assertTrue(all(0.<=b-a<.314 for a,b in zip(shadows,shadows[1:])))
+        # 現在の低い光でも、最接近の一瞬だけ段丘が黒く消えない。
+        # 引きは高度を戻す間に影をゆっくり短くする。
+        self.assertTrue(4.8<shadows[-1]<5.1)
+        retreat=[1./math.tan(math.radians(track[g]['sun'])) for g in range(2332,2354)]
+        self.assertTrue(all(0.<=a-b<.09 for a,b in zip(retreat,retreat[1:])))
         for field,step in (('sun',6.5),('pitch',math.radians(7.5))):
             row=[track[g][field] for g in picks]
             self.assertLess(max(abs(a-b) for a,b in zip(row,row[1:])),step)
