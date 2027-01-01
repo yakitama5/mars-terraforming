@@ -11,10 +11,10 @@ from clock9 import ease
 # 親指が近位の下面、示指と中指の腹が接眼筒上面をなぞる。革の巻き終わりを少し越える。
 CENTER=.132
 RIGHT={
-    "index":((-20.4,-38.6,22.26,7.68),(-7.2,-40.8,33.04,8.09),(16.46,-37.42,37.32,9.34),(39.8,-28.,8.26,10.1)),
-    "middle":((-26.8,-17.8,15.86,8.28),(-15.3,-16.6,30.11,8.45),(11.61,-13.7,35.45,9.26),(39.8,-9.,7.2,10.4)),
-    "ring":((-19.61,3.31,23.74,7.76),(-4.6,5.91,32.73,8.03),(22.46,8.33,29.87,8.84),(39.,10.8,8.8,9.93)),
-    "little":((9.64,24.89,30.22,6.4),(22.71,28.22,27.89,6.81),(34.76,29.43,18.56,7.54),(38.4,27.8,4.68,8.61)),
+    "index":((-20.4,-38.6,22.26,7.68),(-8.9,-41.7,32.79,8.29),(14.41,-38.58,37.13,9.63),(39.8,-28.1,7.52,10.1)),
+    "middle":((-26.8,-17.8,15.86,8.28),(-16.73,-17.71,29.44,8.62),(10.41,-13.43,37.47,9.57),(39.8,-9.,7.72,10.4)),
+    "ring":((-19.61,3.31,23.74,7.76),(-3.13,6.82,32.87,8.17),(23.17,10.01,29.26,9.16),(39.,10.8,7.6,9.93)),
+    "little":((10.73,25.82,28.75,6.73),(24.8,29.72,25.04,6.92),(34.92,30.11,15.62,7.65),(38.4,27.8,4.51,8.61)),
     "thumb":((-16.09,-40.16,-30.18,9.34),(6.72,-42.8,-34.27,10.46),(31.,-50.,-35.,11.17),(50.,-40.,-42.,16.4))
 }
 R_PALM=(
@@ -89,7 +89,29 @@ def press(side,mesh):
     mesh.update()
 
 
-def survey(side,hand,optic=None):
+def pads(side,hand):
+    """指腹を基準形から同定し、変形後に接触した部分の頂点番号を追う。"""
+    data=hand.data
+    coords=np.empty((len(data.vertices),3),'f')
+    anchor=data.shape_keys.key_blocks[0].data if data.shape_keys else data.vertices
+    anchor.foreach_get("co",coords.ravel())
+    coords*=1000.
+    fingers=RIGHT if side=='R' else LEFT
+    result={}
+    for label,chain in fingers.items():
+        a,b=np.asarray(chain[:2],dtype='f')
+        direction=b[:3]-a[:3]
+        length=direction@direction
+        foot=coords-a[:3]
+        axial=np.sum(foot*direction,axis=1)/length
+        amount=np.clip(axial,.0,1.)
+        radius=a[3]+(b[3]-a[3])*amount
+        gap=foot-amount[:,None]*direction
+        result[label]=np.flatnonzero((np.sum(gap*gap,axis=1)<(radius+1.461)**2)&(axial<.974))
+    return result
+
+
+def survey(side,hand,optic=None,parts=None):
     v=vertices(hand)
     if optic is not None:
         # 右手を離す間も、指腹から筒の固定座標への距離を保つ。
@@ -99,7 +121,10 @@ def survey(side,hand,optic=None):
         v[:,1]-=CENTER
     r,b=clearance(side,v)
     h=1000.*(r-b)
-    return dict(min_mm=round(float(h.min()),4),under_1mm=int((h<1.).sum()),sample=len(h))
+    result=dict(min_mm=round(float(h.min()),4),under_1mm=int((h<1.).sum()),sample=len(h))
+    if parts:
+        result['pad_mm']={key:round(float(h[k].min()),3) for key,k in parts.items()}
+    return result
 
 
 def tendons(hand):
@@ -177,6 +202,10 @@ def touch_mesh(mesh):
         ('Lift thumb',smooth_vec(.001,-.019,z)*smooth_vec(-.094,-.058,z)*smooth_vec(.046,.021,x),-.235,.039,-.033),
         ('Lift last',gate*along,.361,.043,.009),
         ('Lift first',gate*(1.-along),.364,.042,.009)]:
+        if tag=='Lift last':
+            w=w*(.852+.317*smooth_vec(.011,.026,y))
+        if tag=='Lift first':
+            w=w*(.939+.163*smooth_vec(-.023,-.039,y))
         a=q*w
         xx,zz=x,z
         if q>0.:
@@ -211,19 +240,22 @@ class Grip:
         if side=='R':
             tendons(self.hand)
             self.keys=[touch_mesh(m) for m in self.root.children if m.type=='MESH']
+        self.parts=pads(side,self.hand)
         self.wrist=R_WRIST if side=='R' else L_WRIST
 
     def pose(self,g,pivot,optic):
         if self.side=='R':
             self.root.location=optic@Vector((0.,0.,CENTER))
             f=ease(2106.,2145.,g)-.548*ease(2146.,2167.,g)
-            self.root.rotation_quaternion=pivot.to_quaternion()@Quaternion(Y,radians(-7.4+14.2*f-11.2*ease(2200.,2227.,g)))
+            # 鏡筒を軸にして掌を上へ巻く。焦点の微調整が終わってから人差し指を戻す。
+            roll=-7.4+10.3*ease(2102.,2154.,g)+12.1*f-20.9*ease(2200.,2227.,g)
+            self.root.rotation_quaternion=pivot.to_quaternion()@Quaternion(Y,radians(roll))
             probe=.13+.73*ease(2079.,2099.,g)-.86*ease(2099.,2122.,g)
             probe+=.212*ease(2136.,2148.,g)-.289*ease(2149.,2159.,g)+.373*ease(2166.,2191.,g)-.303*ease(2193.,2208.,g)
             loose=.43+.41*ease(2033.,2082.,g)-.812*ease(2101.,2127.,g)+.087*ease(2151.,2184.,g)
             release=ease(2214.,2228.,g)
             drop=ease(2227.,2247.,g)
-            slide=ease(2221.,2240.,g)
+            slide=ease(2220.65,2239.23,g)
             self.root.location+=self.root.rotation_quaternion@Vector((.119*slide,-.041*slide,-.121*drop))
             fan=ease(2232.,2255.,g)
             self.root.rotation_quaternion=self.root.rotation_quaternion@Quaternion(Y,-.24*fan)
@@ -235,6 +267,8 @@ class Grip:
                     s.key(key,g,'value')
         else:
             self.root.location=pivot@HANDLE
-            self.root.rotation_quaternion=pivot.to_quaternion()
+            # 棒の高さは一定。手を置く間に体を寄せ、握りを少しずつ送りながら手首を伸ばす。
+            roll=radians(-74.+25.2*ease(2081.,2137.,g)-5.61*ease(2220.,2246.,g))
+            self.root.rotation_quaternion=pivot.to_quaternion()@Quaternion((0.,0.,1.),roll)
         s.key(self.root,g,"location","rotation_quaternion")
         return self.root.location+self.root.rotation_quaternion@self.wrist

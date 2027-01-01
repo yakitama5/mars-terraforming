@@ -109,10 +109,58 @@ def soften_ear(actor):
         s.feed(m,bs,name,mix.outputs[0])
 
 
+def complexion(actor):
+    """月光に向けた横顔。色地図と毛穴に、変形前の顔を基準とする細かな艶むらを重ねる。"""
+    m=actor.body.data.materials[0]
+    bs=m.node_tree.nodes.get('Principled BSDF')
+    def old(name):
+        return bs.inputs[name].links[0].from_socket
+    def mad(x,a,b):
+        return s.mathnode(m,'MULTIPLY_ADD',x,a,b)
+    def mul(x,y):
+        return s.mathnode(m,'MULTIPLY',x,y)
+    def mask(x):
+        return s.mathnode(m,'MINIMUM',1.,s.mathnode(m,'MAXIMUM',.0,x))
+    def scale(source,tint,t):
+        gain=s.vec(m,'ADD',(1.,)*3,s.vec(m,'MULTIPLY',t,s.vec(m,'SUBTRACT',tint,(1.,)*3)))
+        return s.vec(m,'MULTIPLY',source,gain)
+    p=s.channel(m,'Attribute',attribute_name='skin_local',port=1)
+    x,y,z=[s.channel(m,'SeparateXYZ',p,port=k) for k in range(3)]
+    a=s.mathnode(m,'ABSOLUTE',x)
+    front=mul(mask(mad(y,-29.,-1.254)),mask(mad(a,-75.,6.11)))
+    area=mul(front,mul(mask(mad(z,63.,-96.46)),mask(mad(z,-59.,98.176))))
+    cells=s.noise(m,p,729.,2.9,.624,.221)
+    pores=s.ramp(m,cells,[(.213,(.27,)*3),(.371,(.52,)*3),(.426,(.849,)*3),
+                      (.498,(1.,)*3),(.612,(1.092,)*3),(.824,(.961,)*3)])
+    marks=s.noise(m,s.vec(m,'MULTIPLY',p,(.71,1.,1.19)),214.,3.66,.607,.224)
+    tone=s.ramp(m,marks,[(.277,(.562,.373,.269)),(.393,(.973,.816,.753)),
+              (.493,(1.043,.986,.922)),(.576,(1.067,1.027,.968)),(.728,(.867,.789,.682))])
+    tint=s.vec(m,'MULTIPLY',tone,pores)
+    base=scale(old("Base Color"),tint,mul(area,.415))
+    # 下唇の縁は髭の銀色を受けず、内側に向かって暗くなる。
+    t=mask(mad(a,34.483,.0))
+    vertical=mad(mul(t,t),.0057,mad(z,1.,-1.5052))
+    lip=mul(mul(mask(mad(a,-112.,3.906)),mask(mad(y,-91.,-10.426))),
+            mul(mask(mad(vertical,511.,3.81)),mask(mad(vertical,-789.,.127))))
+    color=s.ramp(m,marks,[(.26,(.154,.042,.026)),(.51,(.204,.067,.052)),(.731,(.252,.093,.081))])
+    base=s.channel(m,'MixRGB',mul(lip,.612),base,color)
+    s.feed(m,bs,'Base Color',base)
+    grain=mad(cells,.462,mad(marks,.761,-.648))
+    rough=mad(mul(area,grain),.439,old('Roughness'))
+    s.feed(m,bs,'Roughness',s.mathnode(m,'MINIMUM',.936,s.mathnode(m,'MAXIMUM',.318,rough)))
+    bump=s.node(m,'Bump')
+    s.feed(m,bump,'Normal',old('Normal'))
+    s.feed(m,bump,'Distance',.000323)
+    s.feed(m,bump,'Height',mad(pores,.77,mul(marks,.38)))
+    s.feed(m,bump,'Strength',mul(area,.317))
+    s.feed(m,bs,'Normal',bump.outputs[0])
+
+
 class Glints:
     """角膜に写る小さな窓の光と眉下の返り。瞬きで受光面が隠れる。"""
     def __init__(self,actor):
         soften_ear(actor)
+        complexion(actor)
         self.lines=[]
         objs=[o for o in actor.face.root.children if o.name.startswith('Sclera')]
         for eye in actor.face.eyes:

@@ -100,9 +100,9 @@ def hand_light(action):
             mat,cuff,72,False)
         cap.scale.y=.916
         if side=='L':
-            cap.location.z=.0052
-            cap.scale.x=1.071
-            cap.scale.y=.987
+            cap.location.z=.021
+            cap.scale.x=.915
+            cap.scale.y=.823
         else:
             cap.location.z=.016
             cap.scale.x=.916
@@ -111,10 +111,14 @@ def hand_light(action):
     for ob in [*action.left.root.children_recursive,*action.cuffs.cuffs['L'].children_recursive]:
         if ob.type=='MESH':
             hand.objects.link(ob)
-    light=s.light("Sill • linen","AREA",(.847,.901,1.),.838,
+    light=s.light("Sill • linen","AREA",(.796,.881,1.),1.141,
                   (2.037,-.476,1.619),(2.42,.129,1.329),(.37,.522))
     light.light_linking.receiver_collection=hand
     light.visible_glossy=False
+    rim=s.light("Window • edge of far hand","AREA",(.682,.807,1.),.67,
+                (2.167,.236,1.555),(2.051,-.135,1.251),(.118,.451))
+    rim.light_linking.receiver_collection=hand
+    rim.visible_glossy=False
 
 
 def rake(sc,action,room):
@@ -222,6 +226,12 @@ def silver(a,elder,draft):
         p[:,1]+=w*curl
         p[:,0]+=w*(.00037*np.cos(631.*z+318.*x+y*193.)+.00057*np.sin(226.*z+302.*y))
         p[:,2]+=w*.000236*np.sin(x*639.-y*370.+z*115.)
+        # 下唇をまたぐ口髭は唇が開くときに一緒に引かれてしまう。
+        # 口を閉じた形のうちに、口角ごとに毛先を上唇の内側へ返す。
+        line=1.5052-.0057*np.square(np.minimum(1.,np.abs(x)/.029))
+        inside=smooth_vec(.038,.022,np.abs(x))*smooth_vec(-.101,-.126,y)
+        trim=inside*smooth_vec(.0043,.0001,z-line)*smooth_vec(-.0145,-.0081,z-line)
+        p[:,1]+=.0148*trim
         v.foreach_set('co',p.ravel())
         mesh.data.update()
     return [jaw(mesh) for mesh in [a.body,*hair]]

@@ -157,7 +157,7 @@ class Spark:
             if part.name.startswith("High arched"):
                 mat=part.data.materials[0]
                 bulb=next(n for n in mat.node_tree.nodes if n.type=='EMISSION')
-                bulb.inputs['Strength'].default_value=1.743
+                bulb.inputs['Strength'].default_value=.914
             elif part.name.startswith("Window • honeyed wood"):
                 part.hide_render=True
         self.pose(1711)
@@ -171,10 +171,10 @@ class Spark:
         self.tilt.inputs[1].default_value=-r.x
         visible=ease(1788.,1798.,g)-ease(1857.,1872.,g)
         reflection=ease(1951.,1962.,g)-ease(1981.,1992.,g)
-        self.heat.default_value=(.611*visible+.456*reflection)*flame.light.data.energy/.239
+        self.heat.default_value=(.271*visible+.227*reflection)*flame.light.data.energy/.239
         descending=ease(1852.,1864.,g)-ease(1873.,1890.,g)
         offering=ease(1948.,1972.,g)-ease(1992.,2001.,g)
-        self.edge.default_value=.096+.402*visible+.283*descending+.174*offering
+        self.edge.default_value=.096+.213*visible+.278*descending+.079*offering
         self.damp.default_value=.048*(ease(1885.,1901.,g)-ease(1952.,1966.,g))
 
 
@@ -241,5 +241,5 @@ class Eyes:
         glow=candle.light.data.energy/.239
         blink=self.player.notes(g)['blink']
         for side,socket in self.slots.items():
-            dial=1.83 if side=='R' else .918
+            dial=1.273 if side=='R' else .784
             socket.default_value=dial*glow*(1.-blink[side])*(ease(1753.,1778.,g)-ease(1852.,1875.,g))

@@ -79,9 +79,11 @@ swiftc -O -parse-as-library pattern13/theatre.swift -o "$proof/player"
 "$proof/player" "$MOVIE" 1 "$proof/show" --window
 bash retake_v6/py.sh pattern13/projection.py "$MOVIE" "$proof/show" 1 4504 "$proof/projection.json"
 bash retake_v6/py.sh pattern13/verify_screen.py "$MOVIE" 1 "$proof/seek.json"
+bash retake_v6/py.sh pattern13/movement.py "$MOVIE" 1 "$proof/movement.json"
 ```
 
 - [試写機](theatre.swift) は等速表示中にAVPlayerから受け取った表示時刻と、音量調整前の再生音を記録する。スピーカーも使うときのみ `--room` を付ける。標準では出音を止め、聞き取りには採取した `tap.f32` を左・右の順、48 kHz、32 bit浮動小数点で使う。マイクや他アプリの音は取り込まない。
 - [試写の照合](projection.py) は時刻の抜けと重複、再生速度、左右別の再生音を検査する。音の相関は1秒ごとに計算し、最後の端数も含める。無音の区間は差の大きさで調べる。プレーヤーからの受け取りを記録するもので、物理ディスプレイ上の全更新や音響機器の特性までは測れない。
+- [動きの検査](movement.py) は、連続する2コマの移動と、前後の両方から予測しにくい1コマの明滅を計測する。512×288で往復追跡し、対応のよい範囲で明暗の差を計算。位置と速度は1280×720の画素に換算する。最も大きな変化と前後6コマに比べて飛び出した変化を選び、該当の上映Gへ戻って原因を確かめる。重なりや速い接近では追跡を失うため、数値だけで採否を決めない。検査前に人工の移動画を使い、速度、重複、明滅とその位置を検証する。
 - [独立レビュー用の読取](movie_review.py) は指定した1本のみに限定する。Claude Codeへ渡すMCPの `screen` は本編の上映G、枚数、間隔で復号した画と音量の推移を表示する。上が左、下が右。発行したページの識別子は同じ実行環境で `bash retake_v6/py.sh pattern13/movie_review.py "$MOVIE" 1 --verify 1540 20 1` のように再検査できる。レビュー担当が実際に音を聞いたとは扱わない。
 - [表示検査の試験](verify_screen.py) は欠落・時間ずれ・左右入れ替え・音の変化を検出できることを確認し、頭出しによる抽出結果を先頭からの順次復号と全画素で照合する。一連の検査とは別に、等速での間、動線、感情のつながりと効果音を評価してから監督に回す。

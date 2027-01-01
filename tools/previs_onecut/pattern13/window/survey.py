@@ -6,6 +6,8 @@ import numpy as np
 from bench.contacts import vertices
 from window.observation import Observation, points
 from window import lookout
+from window.mount import aim
+from optics.barrel import EXIT
 from clock9 import frames, save
 import stage as s
 
@@ -29,6 +31,16 @@ def sample(sc,actor,card,g):
             hit,loc,normal,idx,obj,matrix=sc.ray_cast(graph,eye,m,distance=8.)
             world.append(obj.name if hit else None)
         here["sky"]=world
+        # 望遠鏡から月へ通る軸と、カメラから筒先の背景に見えるものを分ける。
+        ring=aim(g)[0]
+        sky=[]
+        for j in range(-1,8):
+            r=.0 if j<0 else .047
+            pt=ring@Vector((r*cos(j*pi/4.),r*sin(j*pi/4.),EXIT))
+            normal=(pt-eye).normalized()
+            hit,_,_,_,ob,_=sc.ray_cast(graph,pt+.119*normal,normal,distance=8.)
+            sky.append(ob.name if hit else None)
+        here['behind_objective']=sky
         body=actor.body
         p=points(body.matrix_world,vertices(body))
         # 体・服から記録台の外縁と炎まで。机の脚も含めて箱で保守的に検査。

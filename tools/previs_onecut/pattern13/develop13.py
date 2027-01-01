@@ -24,6 +24,27 @@ def get_frame(take,g):
     return img.astype("f"),card
 
 
+def phases(rgb,info,width):
+    """光源の反対側が少し沈む月。カメラから月球への光線ごとに月縁の入射角を解く。"""
+    from optics.path import R
+    x,y=pixels(width)
+    cam=info['exposure']
+    position=mat(info['location'])
+    matrix=mat(cam['matrix'])
+    a,b,c=-position@matrix[:3,:3]
+    f=1280.*cam['focal']/cam['sensor']
+    u=(x-640.+1280.*cam['shift'][0])/f
+    v=(360.-y+1280.*cam['shift'][1])/f
+    # 遠く小さい像でも桁落ちを避けるため、光線との外積から半径方向の距離を出す。
+    d2=((b+c*v)**2+(a+c*u)**2+(a*v-b*u)**2)/((1.+u*u+v*v)*R*R)
+    normal=np.sqrt(np.maximum(0.,1.-d2))
+    shoulder=fade(.912,.183,normal)
+    grazing=fade(.34,.038,normal)
+    # 薄く見える地層に沿った接線方向の明滅は、解像力の範囲で光学的に落とす。
+    soft=mix(rgb,blur(rgb,1.32*width/1280.),(.673*grazing)[...,None])
+    return soft*(1.-.192*shoulder-.084*grazing)[...,None]
+
+
 def lunar(take,g,rgba,info):
     h,w=rgba.shape[:2]
     s=w/1280.
@@ -40,19 +61,26 @@ def lunar(take,g,rgba,info):
         # 逆光のガラスで明部を薄く拡散させつつ、月の海と高地を分離する。
         contrast=smooth(2270.,2294.,g)*smooth(2317.,2310.,g)
         shaded=fade(43.,123.,rgb[:,:,1])*fade(202.,117.,rgb[:,:,1])
-        rgb-=mat([24.9,25.6,26.2])*(contrast*shaded)[...,None]
+        rgb-=mat([13.9,14.6,15.2])*(contrast*shaded)[...,None]
         # 海の底は黒く、日を受ける高地には白い輝き。乗算だけで白飛びさせない。
         reveal=smooth(2279.,2298.,g)*smooth(2317.,2309.,g)
         gain=fade(34.,161.,rgb[:,:,1])*fade(248.,197.,rgb[:,:,1])
-        rgb+=mat([16.9,17.4,18.1])*(gain*reveal)[...,None]
+        rgb+=mat([9.6,11.4,12.7])*(gain*reveal)[...,None]
+        # 中間調をわずかに開き、月の海に囲まれた明るい高地を見せる。
+        high=fade(138.,213.,rgb[:,:,1])*fade(249.,222.,rgb[:,:,1])
+        rgb+=((rgb-blur(rgb,5.6*s))*.338+high[...,None]*mat([6.3,7.2,8.1]))*reveal
+        ground=smooth(2308.,2312.,g)*smooth(2317.,2313.,g)
+        rgb+=((rgb-blur(rgb,14.*s))*.31-high[...,None]*mat([15.,15.,17.]))*ground
+        if reveal:
+            rgb=mix(rgb,phases(rgb,info,w),reveal)
     # 主焦点がガラスから月の地層へ移る間、遠景だけが白く眠らないよう中間調を焼き込む。
     relief=smooth(2308.,2315.,g)*smooth(2325.,2318.,g)
     if relief:
         level=blur(rgb[:,:,1],17.6*s)
-        gain=(.145*fade(80.,172.,level)*fade(242.,202.,level)*relief)
+        gain=(.176*fade(80.,172.,level)*fade(242.,202.,level)*relief)
         rgb-=gain[...,None]*mat([97.,95.,92.])
-        rgb+=(rgb-blur(rgb,5.4*s))*(.213*relief)
-        rgb+=(rgb-blur(rgb,18.2*s))*(.147*relief)
+        rgb+=(rgb-blur(rgb,5.4*s))*(.317*relief)
+        rgb+=(rgb-blur(rgb,18.2*s))*(.254*relief)
     contrast=smooth(2310.,2325.,g)*smooth(2350.,2337.,g)
     if contrast:
         # 晴れた内壁の凹凸を残し、影の中の標本ノイズを輪郭強調から外す。
@@ -74,7 +102,7 @@ def glass(g,rgba,field,info):
     x,y=pixels(w)
     edge=info['objective_edge'][0]
     radius=max(1.,abs(edge[1]-v)*.91)
-    t=smooth(2266.,2283.,g)*smooth(2310.,2307.,g)
+    t=smooth(2266.,2283.,g)*smooth(2310.61,2308.92,g)
     alpha=rgba[:,:,3:]/255.
     # 中に見える対物ガラスだけに、同時刻の月のもう一つの露光を通す。
     focus=smooth(DISSOLVE,2285.,g)
@@ -85,7 +113,10 @@ def glass(g,rgba,field,info):
     image=rgba[:,:,:3]*alpha+back*(1.-alpha)
     if t>0. and d>0.:
         # 反射が明るい月の縁に重なる直前に、入射角と被写体の明るさで弱める。
-        t=t*(.036+.964*fade(100.,12.,blur(f[:,:,1],8.*s)))
+        # ガラス面の虚像は月面にも重なる。映り込みの下にある地表の明暗は透過させる。
+        brightness=blur(f[:,:,1],9.8*s)
+        film_light=t*(.324+.676*fade(214.,17.,brightness))
+        t=t*(.071+.929*fade(137.,12.,brightness))
         optical=fade(.486,.89,vig)*fade(1.35,1.12,vig)
         xn,yn=(x-u)/radius,(y-v)/radius
         # ガラスの両側の冷色と燭光の反射。対物の円弧の内側でだけ溶かす。
@@ -108,6 +139,33 @@ def glass(g,rgba,field,info):
         trace=np.exp(-np.square((vig-.897+.022*slide)/.0065))
         color=np.exp(-np.square((vig-.924-.008*slide)/.018))
         image+=((trace+.32*color)*t*clear)[...,None]*mat([34.,27.,19.])
+        # 窓格子を通った二筋。凸面の周囲に沿って像が滑り、明るい側の二面目が内側に離れる。
+        cross=(.584*xn+.812*yn)-.118+.103*slide
+        raked=vig-.894-.038*cross+.013*slide
+        window=np.exp(-np.square(raked/.050))
+        bar=np.exp(-np.square((raked-.022)/.012))
+        opening=fade(.786,.922,dot)*fade(.34,.092,abs(cross))
+        frame=1.-.577*np.exp(-np.square((cross-.061)/.039))
+        flare=opening*frame*(window+.564*bar)
+        corona=fade(.63,.92,dot)*np.exp(-np.square((raked+.021)/.124))
+        strength=smooth(2287.,2298.,g)*smooth(2310.,2308.25,g)
+        image+=((flare+.153*corona)*strength*t)[...,None]*mat([68.,62.,55.])
+        # レンズの表裏で明暗が逆転する窓の映り込み。ガラスの傾きで台形に縮み、
+        # 手前側の面が奥の面よりわずかに速く画面を横切る。
+        tangent=.584*xn+.812*yn
+        film=fade(.725,.904,vig)*fade(.998,.946,vig)
+        for face,pan,edge_gain in ((1.,.084,.941),(-1.,.071,.758)):
+            a=face*tangent+pan-.084*slide
+            b=vig-.83-.087*a+.049*slide+.31*a*a
+            room=fade(.267,.237,abs(a))*fade(.592,.71,dot*face)
+            pane=fade(-.138,-.112,b)*fade(.093,.076,b)
+            rail=1.-.656*fade(.018,.008,abs(b+.024))
+            mullion=1.-.544*fade(.023,.004,abs(a-.014-.128*b))
+            reflected=room*pane*rail*mullion
+            bevel=room*fade(.027,.008,abs(b-.079))*fade(.0,.15,a)
+            level=(.724+.276*film)*(reflected+1.616*bevel)
+            level*=fade(.995,.942,vig)
+            image+=(level*edge_gain*film_light*strength)[...,None]*mat([44.,38.,34.])
         glancing=fade(.576,.873,np.abs(xn))*(.75-.25*yn)
         caustic=np.exp(-np.square((vig-.973+.053*slide)/.012))*glancing
         glimmer=np.exp(-np.square((vig-.951+.053*slide)/.049))*glancing

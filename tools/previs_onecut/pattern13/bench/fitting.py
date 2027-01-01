@@ -74,6 +74,12 @@ def pinch(skin):
     falloff=np.exp(-((x-.004)/.00647)**4-((y+.00027)/.00328)**6)
     pressure=np.minimum(.00121,np.maximum(.0,gap[mask]+.000161))
     v[mask,2]-=np.sign(z)*pressure*falloff
+    # 炎の逆光が指節を一周する溝に見えないよう、指の側面ほど折り目を弱める。
+    fold=skin.data.attributes['Fold'].data
+    weights=np.empty(len(fold),dtype='f')
+    fold.foreach_get("value",weights)
+    weights*=.346+.382*np.exp(-np.square(v[:,1]/.0032))
+    fold.foreach_set("value",weights)
     skin.data.vertices.foreach_set("co",v.ravel())
     skin.data.update()
 

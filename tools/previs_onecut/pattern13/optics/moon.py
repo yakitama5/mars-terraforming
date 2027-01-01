@@ -28,7 +28,7 @@ def build(sc, draft, picks):
     sc.cycles.adaptive_min_samples = max(8,sc.cycles.samples//2)
     material = sc.objects["Terminator • eastern ridge"].data.materials[0]
     material.node_tree.animation_data_clear()
-    opal=ground_detail(material)
+    opal,plain=ground_detail(material)
     glow = material.node_tree.nodes.get("Principled BSDF").inputs['Emission Strength']
     for g in range(FIRST-2,LAST+4):
         pt = route(g,summit.view)
@@ -36,7 +36,9 @@ def build(sc, draft, picks):
         sc.render.motion_blur_shutter=(.111-.058*smooth(2305.,2314.,g)+.016*smooth(2319.,2324.,g)
                                        -.052*smooth(2317.,2326.,g)*smooth(2345.,2337.,g)
                                        -.021*smooth(2352.,2367.,g)
-                                       -.062*smooth(2288.,2302.,g)*smooth(2316.,2308.,g))
+                                       -.062*smooth(2288.,2302.,g)*smooth(2316.,2308.,g)
+                                       # レンズを越えて加速する月面の周辺。焦点の合う中心は静かに保つ。
+                                       +.072*smooth(2302.,2308.,g)*smooth(2316.,2309.,g))
         s.key(sc,g,"render.motion_blur_shutter")
         cam.rotation_quaternion=(Quaternion((0.,0.,1.),pt['yaw'])@
                                  Quaternion((1.,0.,0.),pt['pitch'])@
@@ -49,10 +51,12 @@ def build(sc, draft, picks):
         a,b = radians(pt['sun']),radians(14.+8.*smooth(2310.,2328.,g)*smooth(2354.,2338.,g))
         s.place(sun,(5000.*cos(a)*cos(b),5000.*cos(a)*sin(b),5000.*sin(a)),(0,0,0))
         sun.data.energy=pt["power"]
-        earth.data.energy=.245*smooth(2302.,2320.,g)*smooth(2358.,2340.,g)
+        earth.data.energy=.461*smooth(2302.,2320.,g)*smooth(2358.,2340.,g)
         fill=smooth(2306.,2319.,g)*smooth(2359.,2343.,g)
         glow.default_value=.0046+.0192*smooth(2337.,2365.,g)-.00067*fill
         opal.default_value=.18+.82*smooth(2349.,2364.,g)
+        plain.default_value=smooth(2307.,2317.,g)*smooth(2364.,2352.,g)
+        s.key(plain,g,'default_value')
         s.key(opal,g,'default_value')
         s.key(sun,g,'rotation_quaternion')
         s.key(sun.data,g,'energy')
@@ -90,6 +94,16 @@ def ground_detail(m):
                            (.609,(1.151,)*3),(.712,(1.286,)*3)])
     refl=s.vec(m,'ADD',s.vec(m,'MULTIPLY',field,s.vec(m,'SUBTRACT',tone,(1.,)*3)),(1.,)*3)
     color=s.vec(m,"MULTIPLY",old,refl)
+    # 引きで中央高地から低い海へ移る範囲。視差の付く数 km の基盤岩を格子に固定する。
+    shelf=s.ramp(m,s.mathnode(m,'MULTIPLY',length,.001),[
+        (.098,(0.,)*3),(.195,(.749,)*3),(.528,(1.,)*3),(.941,(0.,)*3)])
+    scree=s.noise(m,p,.319,4.,.621,.264)
+    shoals=s.ramp(m,scree,[(.217,(.771,)*3),(.395,(.891,)*3),(.497,(.996,)*3),
+                            (.614,(1.131,)*3),(.831,(1.221,)*3)])
+    highland=s.node(m,'Value').outputs[0]
+    outer=s.mathnode(m,"MULTIPLY",highland,shelf)
+    effect=s.vec(m,'MULTIPLY',outer,s.vec(m,'SUBTRACT',shoals,(1.,)*3))
+    color=s.vec(m,'MULTIPLY',color,s.vec(m,'ADD',effect,(1.,)*3))
     # 影の中を一律に持ち上げず、段丘の内側ほど地表の照り返しを弱める。
     ao=s.node(m,'AmbientOcclusion',samples=3,only_local=True)
     s.feed(m,ao,'Distance',4.98)
@@ -109,4 +123,4 @@ def ground_detail(m):
     s.feed(m,bump,'Distance',.0128)
     s.feed(m,bump,'Height',rocks)
     s.feed(m,bs,'Normal',bump.outputs[0])
-    return soft.inputs[0]
+    return soft.inputs[0],highland

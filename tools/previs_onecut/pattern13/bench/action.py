@@ -43,7 +43,7 @@ def inspection(g):
     camera = framing(g)[0]
     normal = ((camera-p).normalized() + (LIGHT-p).normalized()).normalized()
     axis = Vector((0.,-1.,.0)).rotation_difference(normal)
-    tilt = Euler((.109*turn, -.054+.119*cos(.091*t), .096*sin(.113*t-.511)))
+    tilt = Euler((.076*turn, -.045+.099*cos(.091*t), .068*sin(.113*t-.511)))
     target = axis @ tilt.to_quaternion()
     return p,r.to_quaternion().slerp(target,face).to_euler()
 
@@ -110,10 +110,10 @@ def knuckles(g):
     pivot = Vector((.00396,-.00013,0.))
     # 握りを下へ回して右の瞳を見通し、つまんだ二点を軸に掌を手前へ寄せる。
     checking=ease(1779.,1806.,g)-ease(1857.,1878.,g)
-    q = Quaternion((0.,0.,1.),-.211*checking+.274*ease(1864.,1887.,g)-.38*ease(1959.,1977.,g))
+    q = Quaternion((0.,0.,1.),-.382*checking+.274*ease(1864.,1887.,g)-.38*ease(1959.,1977.,g))
     # 目の高さでは前腕に近い向きで受け、皿へ下ろす前に指先を瞳の脇へ返す。
     lower=.274*(ease(1844.,1856.,g)-ease(1859.,1869.,g))
-    lift = Quaternion((0.,1.,0.),1.138*checking+lower-2.206*ease(1948.,1980.,g))
+    lift = Quaternion((0.,1.,0.),1.211*checking+lower-2.206*ease(1948.,1980.,g))
     # 指の圧を抜き、側面を擦らないように縁の接線方向へ掌を引き上げる。
     departure=Vector((.052,-.0014,.0))*ease(1987.,1999.,g)
     return lift@(pivot+departure-q@pivot), lift@q

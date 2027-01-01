@@ -142,7 +142,15 @@ def cloth(actor):
     warp=s.noise(m,s.vec(m,'MULTIPLY',p,(1.,.87,.173)),827.,3.3,.694,.328)
     weft=s.noise(m,s.vec(m,'MULTIPLY',p,(.183,.241,1.)),721.,2.9,.727,.25)
     grain=s.mathnode(m,'MULTIPLY_ADD',warp,.57,s.mathnode(m,'MULTIPLY',weft,.49))
-    s.feed(m,bs,'Sheen Weight',s.mathnode(m,'MULTIPLY',top,.146))
+    # 少し離れたときも肩の返りに残る粗い綾。下から立ち上がる毛羽をほつれの筋で分ける。
+    drape=s.vec(m,'MULTIPLY',p,(.72,.91,.264))
+    slubs=s.noise(m,drape,92.,3.64,.593,.412)
+    twill=s.noise(m,s.vec(m,'MULTIPLY',p,(.391,.346,1.2)),238.,2.8,.574,.396)
+    pile=s.mathnode(m,'MULTIPLY_ADD',slubs,.817,s.mathnode(m,'MULTIPLY_ADD',twill,.639,-.729))
+    cloth=bs.inputs["Base Color"].links[0].from_socket
+    wax=s.mathnode(m,'MULTIPLY_ADD',top,pile,1.)
+    s.feed(m,bs,"Base Color",s.vec(m,'MULTIPLY',cloth,wax))
+    s.feed(m,bs,'Sheen Weight',s.mathnode(m,'MULTIPLY',top,.219))
     s.feed(m,bs,'Sheen Roughness',.707)
     for key,value in [('Roughness',.884),('Specular IOR Level',.084),
                       ('Metallic',.006)]:
@@ -154,8 +162,8 @@ def cloth(actor):
     nap=s.node(m,'Bump')
     s.feed(m,nap,'Normal',matte)
     s.feed(m,nap,'Strength',s.mathnode(m,'MULTIPLY',top,.448))
-    s.feed(m,nap,'Distance',.000671)
-    s.feed(m,nap,'Height',grain)
+    s.feed(m,nap,'Distance',.00113)
+    s.feed(m,nap,'Height',s.mathnode(m,'MULTIPLY_ADD',grain,.701,pile))
     s.feed(m,bs,'Normal',nap.outputs[0])
 
 

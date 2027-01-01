@@ -73,7 +73,8 @@ def stage(sc,draft,picks,player=None):
     for g in range(2008,2317):
         scope.pose(g)
         key(cam,g)
-        sc.render.motion_blur_shutter=shutter(g)*(1.-.73*smooth(2012.,2016.,g)*smooth(2029.,2021.,g))
+        sc.render.motion_blur_shutter=(shutter(g)*(1.-.73*smooth(2012.,2016.,g)*smooth(2029.,2021.,g))
+            *(1.-.41*smooth(2226.,2233.,g)*smooth(2247.,2237.,g)))
         s.key(sc,g,"render.motion_blur_shutter")
         if action:cards[g]=action.pose(g)
 

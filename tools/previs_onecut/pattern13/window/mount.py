@@ -10,7 +10,7 @@ from optics import barrel
 from clock9 import smooth,ease
 from optics.path import curve
 
-SHIFT=Vector((.35,.042,.0))
+SHIFT=Vector((.527,.042,.0))
 PIVOT=Vector((2.023,.275,1.507))+SHIFT
 X,Y,Z=Vector((1.,0.,0.)),Vector((0.,1.,0.)),Vector((0.,0.,1.))
 AZIMUTH=radians(23.8)

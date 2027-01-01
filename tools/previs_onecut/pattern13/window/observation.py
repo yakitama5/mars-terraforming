@@ -51,7 +51,7 @@ def performance(g,optic):
         x,y=a-eye,b-eye
         v=x.normalized().lerp(y.normalized(),t).normalized()
         return eye+v/((1.-t)/x.length+t/y.length)
-    gaze=look_at(look,sky,ease(2041.,2055.,g)*(1.-ease(2070.,2086.,g)))
+    gaze=look_at(look,sky,ease(2041.,2055.,g)*(1.-ease(2063.,2079.,g)))
     gaze=look_at(gaze,optic.translation+axis*8.,aim_late)
     # 息をのんで少し離れ、指先より先へ視線を残してから接眼の縁を見直す。
     gaze=look_at(gaze,optic.translation+axis*.68,ease(2212.,2226.,g))
@@ -63,9 +63,9 @@ def performance(g,optic):
     chest=Q(Z,-turn)@Q(X,dip)@Q(Y,.015+.042*align)
     rise=ease(2045.,2062.,g)
     up=radians(-10.9+30.06*rise-15.38*near+2.33*focus+3.94*ease(2211.,2231.,g)-1.72*ease(2232.,2244.,g))
-    inspect=1.314-.862*ease(2037.,2058.,g)+.817*ease(2069.,2094.,g)
+    inspect=1.314-.862*ease(2037.,2058.,g)+.919*ease(2061.,2086.,g)
     inspect*=1.-ease(2101.,2133.,g)
-    up-=radians(16.46*ease(2070.,2094.,g)*(1.-ease(2104.,2122.,g)))
+    up-=radians(16.46*ease(2064.,2087.,g)*(1.-ease(2104.,2122.,g)))
     neck=Q(Z,AZIMUTH-az-inspect-.514*away-.034*align)@Q(X,-up)@Q(Y,.119*align)
     # 接眼へ向けた角膜中心を合わせる。素体の正面視の目印と眼球の回転中心は別。
     eye-=.0133*(TURN@neck@Y+axis)*align
@@ -116,7 +116,7 @@ class Observation:
         detail.crease_robe(a)
         self.cuffs=Sleeves(a)
         # 先の閉じた小襞の上に折り返す。袖口の山が口金の手前で細く立たないようにする。
-        self.cuffs.cuffs['L'].scale=(1.086,1.086,.966)
+        self.cuffs.cuffs['L'].scale=(1.012,1.012,.987)
         self.cuffs.cuffs['R'].scale=(1.031,1.031,1.045)
         self.elder=Elder(a)
         self.glints=detail.Glints(a)
@@ -142,8 +142,18 @@ class Observation:
         wr=self.inv@self.right.pose(g,pivot,optic)
         wl=self.inv@self.left.pose(g,pivot,optic)
         stats=a.pose(g,shift=shift,chest=chest,head=head,
-            right=(wr,None,(-.418,-.273,.923)),left=(wl,None,(.522,-.335,1.03)),
+            right=(wr,None,(-.418,-.273,.923)),left=(wl,None,(.862,-.29,1.235)),
             gaze=self.inv@gaze,blink=blink,wonder=wonder)
+        if g>2230:
+            # 接眼部から離れた後は、既に求めた手首を動かさず前腕の向きへ戻す。
+            hand=self.right.root
+            pivot=self.transform@a.landmark('wrist.R')
+            arm=pivot-self.transform@a.landmark('elbow.R')
+            across=hand.rotation_quaternion@(Vector((.043,-.008,-.017))-self.right.wrist)
+            turn=Q().slerp(across.rotation_difference(arm),.718*ease(2230.,2245.,g))
+            hand.rotation_quaternion=turn@hand.rotation_quaternion
+            hand.location=pivot-hand.rotation_quaternion@self.right.wrist
+            s.key(hand,g,'location','rotation_quaternion')
         self.cuffs.pose(g)
         self.glints.key(g,blink,wonder)
         # 瞼の動きに眉が三コマ遅れ、手の力が抜けるころ息を吸う。
@@ -171,13 +181,20 @@ class Observation:
         return stats
 
     def measure(self,sc,g):
-        if not self.contact:self.contact=grip_survey('L',self.left.hand)
+        if not self.contact:self.contact=grip_survey('L',self.left.hand,parts=self.left.parts)
         optic=self.scope.glass.matrix_world
-        contact=dict(drawtube=grip_survey('R',self.right.hand,optic),lever=self.contact)
+        contact=dict(drawtube=grip_survey('R',self.right.hand,optic,self.right.parts),lever=self.contact)
         d=camera_distance(sc,self.actor.body,optic)
         for side,cuff in self.cuffs.cuffs.items():
             obj=next(o for o in cuff.children if o.name.startswith('Sleeve • pleated inset'))
             d[side+'_cuff_mm']=camera_distance(sc,obj,optic)['tube_mm']
+        d['wrist_deg']={}
+        for side,grip,across in [('L',self.left,(-.032,-.016,.004)),('R',self.right,(.043,-.008,-.017))]:
+            cuff=self.cuffs.cuffs[side].matrix_world
+            joint=cuff.translation
+            forearm=-(cuff.to_quaternion()@Z)
+            palm=grip.hand.matrix_world@Vector(across)-joint
+            d['wrist_deg'][side]=round(180./pi*forearm.angle(palm),3)
         d.update(grip=contact,eye_piece=s.follow(sc,optic.translation),
                  right=s.follow(sc,self.right.root.matrix_world.translation),
                  left=s.follow(sc,self.left.root.matrix_world.translation))
