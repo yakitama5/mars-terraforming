@@ -54,7 +54,18 @@ def expose(g,info,result):
         amount=smooth(1295.,1304.,g)*smooth(1322.,1312.,g)
         amount+=.164*math.exp(-.5*((g-1304.5)/1.89)**2)
         amount+=.572*math.exp(-.5*((g-1314.)/.577)**2)
-        weight=amount*reach*fade(12.,53.,grey)*np.clip((182.-grey)/124.,.0,1.)
+        # 経糸と縫い代に回る散乱光を、同じ帆の局所的な透過量から求める。
+        # 索が光路を横切る前に消し、継ぎ目の暗さと凹凸を残す。
+        s=w/1280.
+        diff=cv.GaussianBlur(grey,(0,0),35.2*s)
+        cover=smooth(1294.,1298.,g)*smooth(1317.,1313.,g)
+        halo=cover*fade(26.,97.,diff)*np.maximum(0.,diff-grey)
+        halo+=cover*np.maximum(.0,cv.GaussianBlur(grey,(0,0),81.*s)-grey)*.236
+        # 先に縫い代を満たし、その明るさから残る露光量を決めて濃淡の逆転を防ぐ。
+        result+=halo[...,None]*mat([.601,.592,.57])
+        lit=result[:,:,1]
+        pass_light=.46*diff+.54*lit
+        weight=amount*reach*fade(10.,49.,pass_light)*np.clip((182.-lit)/124.,.0,1.)
         result+=weight[...,None]*mat([54.,59.,61.])
     if 1321<g<1431:
         # 乳白の窓から漏れる油灯の色。縁の格子・枠・白帆にはかけない。

@@ -45,6 +45,21 @@ class Exposure(unittest.TestCase):
                     self.assertTrue((image==level).all())
                 previous=image
 
+    def test_fold_transmission(self):
+        camera=dict(view=dict(rotation=np.eye(3).ravel(),focal=690.),moon=(.0,.24,-1.))
+        for g in (1295,1298,1304,1312,1314,1317):
+            steps=[]
+            for level in range(0,150,3):
+                cloth=np.full((72,128,3),132.,'f')
+                cloth[:,63:66,:]=level
+                deck_light.expose(g,camera,cloth)
+                steps.append(cloth[:,64].copy())
+            self.assertGreaterEqual(np.diff(steps,axis=0).min(),-.0001,g)
+            if g==1295:
+                self.assertEqual(steps[0].max(),0.)
+            if g in (1298,1304,1312):
+                self.assertGreater(steps[0].max(),12.)
+
     def test_shower_at_different_times(self):
         emission,origin,speed,area=froth.shower()
         self.assertTrue((area>0.).all())
