@@ -57,6 +57,9 @@ def lunar(take,g,rgba,info):
     if v:
         rgb=mix(rgb,observe(take,g,rgba,info),v)
     rgb=rgb*mat([1.+.018*(1.-v),1.-.004*(1.-v),1.-.037*(1.-v)])
+    # 接眼部からは淡く青い月を眺め、地形がほどける時点で月面の灰色へ戻す。
+    dawn=smooth(2298.,2315.,g)*smooth(2325.,2316.,g)
+    rgb*=mat([1.-.0147*dawn,1.,1.+.0156*dawn])
     if g<2317:
         # 逆光のガラスで明部を薄く拡散させつつ、月の海と高地を分離する。
         contrast=smooth(2270.,2294.,g)*smooth(2317.,2310.,g)

@@ -52,9 +52,9 @@ def build(sc, draft, picks):
         a,b = radians(pt['sun']),radians(14.+8.*smooth(2310.,2328.,g)*smooth(2354.,2338.,g))
         s.place(sun,(5000.*cos(a)*cos(b),5000.*cos(a)*sin(b),5000.*sin(a)),(0,0,0))
         sun.data.energy=pt["power"]
-        earth.data.energy=.338*smooth(2302.,2320.,g)*smooth(2358.,2340.,g)
+        earth.data.energy=.526*smooth(2302.,2320.,g)*smooth(2358.,2340.,g)
         fill=smooth(2306.,2319.,g)*smooth(2359.,2343.,g)
-        glow.default_value=.0046+.0192*smooth(2337.,2365.,g)-.00067*fill
+        glow.default_value=.0046+.0192*smooth(2337.,2365.,g)+.00487*fill
         opal.default_value=.18+.82*smooth(2349.,2364.,g)
         plain.default_value=smooth(2307.,2317.,g)*smooth(2364.,2352.,g)
         s.key(plain,g,'default_value')
@@ -120,7 +120,7 @@ def ground_detail(m):
     original=bs.inputs['Normal'].links[0].from_socket
     bump=s.node(m,'Bump')
     s.feed(m,bump,'Normal',original)
-    s.feed(m,bump,'Strength',s.mathnode(m,'MULTIPLY',field,.369))
+    s.feed(m,bump,'Strength',s.mathnode(m,'MULTIPLY',field,.269))
     s.feed(m,bump,'Distance',.0128)
     s.feed(m,bump,'Height',rocks)
     s.feed(m,bs,'Normal',bump.outputs[0])

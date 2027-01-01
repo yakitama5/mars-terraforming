@@ -4,9 +4,9 @@ from math import cos, sin, pi
 from optics.path import R
 from optics.plateau import pitted
 
-BASINS = ((90.,-54.,14.1,.956,2.58), (131.,-16.,21.4,.671,-.6),
+BASINS = ((90.,-54.,14.1,.919,2.58), (131.,-16.,21.4,.671,-.6),
           (67.,-38.,5.3,.91,.23), (71.,-71.,3.6,.69,4.4),
-          (118.7,-72.6,9.45,.628,-1.24), (81.,4.,9.1,.72,.22))
+          (120.1,-77.1,11.62,.839,-1.24), (81.,4.,9.1,.72,.22))
 
 
 def fade(a,b,v):
@@ -149,13 +149,13 @@ def erode(obj):
             rel=.97 if n in (2,3,5) else .64+.337*slide
             loose=-.169*np.maximum(0.,1.-np.square(t+.011*split))**1.43
             if n==4:
-                rel=.351+.498*slide
+                rel=.302+.442*slide
                 loose=.719*loose-.043*fade(.914,.478,d+.118*groove+.006*sheet)
         pit+=rel*(loose-pit)
         # 極座標の崩落量を中心まで持ち込むと、同じ頂点に方位ごとの高さが集まる。
         # いずれの孔も床では直交座標で標高を決め、方位成分を内壁の裾で消す。
         low=(-.164,-.122,-.169,-.169,-.168,-.169)[n]
-        spread=(.39,.463,.17,.14,.26,.18)[n]
+        spread=(.39,.463,.17,.14,.381,.18)[n]
         floor=low+.00142*sheet+.00089*shear+.00117*broken
         floor+=.00287*u-.00093*v+.0134*radial**2
         pit=floor+fade(spread-.129,spread+.132,radial)*(pit-floor)
@@ -185,10 +185,18 @@ def erode(obj):
         pit-=.0028*fade(.131,.832,shingle+.21*gravel)*wall*thrown
         pit+=.00576*fade(.723,.836,small)*wall*(.336+.84*slide)
         pit-=.0174*slide*np.exp(-np.square((t-1.02)/.18))
+        if n==4:
+            # 手前の環壁を二段にする。途中で切れた側では流れ落ちた岩塊が段を埋める。
+            intact=wall*fade(-.293,.81,.481*shear+.81*sheet+.236*flutes+.257*split+.311-.34*fork)
+            lip=t+.021*split-.043*slide+.027*sheet+.011*broken+.009*shear
+            terrace=fade(.66,.687,lip)*fade(.805,.738,lip)
+            crest=fade(.828,.861,upper)*fade(.981,.89,upper)
+            pit+=intact*(.0264*terrace+.0238*crest-.0089*fade(.896,.48,d))
+            pit+=.00894*intact*(.23*shingle+.57*thrown)*fade(.674,.952,lip)
         crown=np.exp(-np.square((t-.995)/.074))
         apron=np.exp(-np.square((t-1.015)/.319))*fade(.89,1.,t)
         rim=.0287*crown+.0246*apron
-        rim*=1.122 if n==4 else 1.0
+        rim*=1.219 if n==4 else 1.0
         rim*=1.+.247*np.cos(4.*bearing)+.138*broken+.0298*flutes+.0243*wings+.142*sheet
         peak=np.exp(-((u+.133)**2/.023+(v-.01)**2/.057))
         peak+=.68*np.exp(-((u-.054)**2/.036+(v+.089)**2/.016))
@@ -198,7 +206,7 @@ def erode(obj):
         if n==0:
             peak=central(u,v,broken,shingle,sheet,wings)
         else:
-            peak*=.716 if n==1 else .441 if n==4 else .013
+            peak*=.716 if n==1 else .253 if n==4 else .013
             if n==1:
                 # 東奥の古い孔は中央が埋もれ、峰が起こした弧と崩れた西の一角が残る。
                 crest=np.hypot(u+.057,v-.023)
@@ -207,7 +215,12 @@ def erode(obj):
                 peak+=.087*np.exp(-np.square((u-.134+.31*v)/.116)-np.square((v-.048)/.151))
                 peak+=.0071*sheet*fade(.36,.18,radial)
             elif n==4:
-                peak+=.312*central(.879*u+.624*v+.031,-.624*u+.879*v-.06,broken,shingle,sheet,wings)
+                # 手前の衝突孔。片側の峰と、床を横切る半ば埋もれた露頭。
+                peak+=.745*central(.766*u+.591*v+.031,-.541*u+.827*v-.049,.693*broken,.522*shingle,sheet,wings)
+                step=fade(.648,.437,radial)
+                offset=v+.17+.324*u+.173*u*u+.019*broken
+                peak+=step*(.057*np.exp(-np.square(offset/.079))*
+                            fade(.44,-.16,u)+.00103*shingle+.00214*broken)
         w=fade(.3,.92,d)
         grit=(.00512*shingle+.0192*broken+.00193*gravel)*(.273+.84*w)
         grit+=.0118*(np.abs(sheet+.341*shear)-.51)*w
@@ -225,6 +238,10 @@ def erode(obj):
         depth=(r**.892)*age*(pit+rim+peak+fracture)+grit
         bed=fade(.14,.72,radial)
         worn=rock*(.067+.22*bed+.36*w)+depth+.071*(.33+w)*background
+        if n==4:
+            # 新しい露頭を残し、岩屑で埋まった緩斜面は峰と石棚の間だけ平らにする。
+            melt=fade(1.073,.677,d)*(.79-.276*fade(-.1,.52,sheet))
+            worn=melt*(depth-.51*grit+.036*background)+(1.-melt)*worn
         rock+=fade(1.92,1.,d)*(worn-rock)
 
     # 沿面の礫を間欠的に飛ばす。大きな窪みの底にも小さく新しい孔を置く。
@@ -268,6 +285,10 @@ def erode(obj):
     pocks(1.93,.471*west,.857)
     pocks(6.97,np.minimum(.61,.052+.512*apron),.804)
     pocks(2.04,np.minimum(.48,.07+.387*apron),.811)
+    # 低い太陽を受ける手前の床には、斜めに落ちた小天体の古い痕が残る。
+    bank=fade(9.12,4.62,np.hypot(x-120.1,y+77.1))
+    pocks(2.46,.061*bank,.628)
+    pocks(.938,.071*bank,.521)
     # 成層した斜面・外縁の砕けた岩塊。各セルで回転と縦横比を変えた角礫を置き、
     # 照明の向きに応じた短い接地影を本当の起伏で作る。格子より小さい粒は法線で表す。
     def blocks(size,seed,scale):
