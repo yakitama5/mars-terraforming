@@ -122,7 +122,7 @@ def grip_faces(skin,g):
 
 def nails(sc,group):
     frames={'Sea':(1489,1546),'Bench':(1754,1792,1816,1836,1913,1936,1985,1991),
-            'Window':(2011,2088,2099,2125,2127,2178,2196,2208,2212,2215,2218,2221,2226,2233,2243,2250)}
+            'Window':range(2011,2261)}
     hands=[o for o in sc.objects if o.type=='MESH' and o.name.startswith('Hand • fingertips to cuff')]
     check(len(hands)==2,'両手の検査')
     rows={}

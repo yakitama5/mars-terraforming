@@ -17,10 +17,13 @@ def objective_glow(g,camera,width):
     r=max(1.,abs(camera['objective_edge'][0][1]-v))
     x,y=pixels(width)
     radial=((x-u)**2+(y-v)**2)/(r*r)
-    # ピントが接眼レンズから離れていくとき、月像の錯乱円が小さくなり細部が立つ。
-    coc=.485-.102*smooth(2257.,2279.,g)
-    luminosity=.763*np.exp(-radial/coc**2)+.237*np.exp(-radial/.682)
-    return (weight*luminosity)[...,None]*mat([132.,119.,106.])
+    # 接眼の軸が重なると、ガラスの反射より先に月像の明るい芯を拾う。
+    # 瞳は少し遠のいて見える。芯の細いまま消えないよう対物側の露光に渡す。
+    center=smooth(2254.,2268.,g)
+    coc=.298+.145*center
+    luminosity=.824*np.exp(-radial/coc**2)+.176*np.exp(-radial/.682)
+    gain=1.+.031*center+.149*smooth(2266.,2276.,g)
+    return (gain*weight*luminosity)[...,None]*mat([178.,164.,151.])
 
 
 def wick_image(bg,rgba,exposed):

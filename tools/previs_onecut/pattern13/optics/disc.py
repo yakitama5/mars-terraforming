@@ -8,7 +8,7 @@ import cv2 as cv
 import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from schedule import OUT, inside, folder, name, load, check, sha, once
+from schedule import DISSOLVE, OUT, inside, folder, name, load, check, sha, once
 
 
 def rim(image,center,opening):
@@ -41,11 +41,13 @@ def rim(image,center,opening):
                 margin=round(min(x,y,w-x,h-y)-shell,2),inside=round(shell/opening,5))
 
 
-def plate(root,g):
+def screen(root,g):
     ticket=load(inside(root,f'camera/{g}.json'))
     path=inside(root,f'plates/{g}.png')
     check(ticket['G']==g and ticket['sha256']==sha(path),f'満月の上映原画 G{g}')
-    for key in ('moon','window'):
+    keys=('moon','window') if g>=DISSOLVE else ('window',)
+    check(set(ticket['sources'])==set(keys),f'鏡筒の露光 G{g}')
+    for key in keys:
         source=ticket['sources'][key]
         roll=inside(OUT,source['take'])
         card=inside(roll,f'camera/{g}.json')
@@ -57,7 +59,39 @@ def plate(root,g):
     inner=.91*abs(aperture['objective_edge'][0][1]-y)
     image=cv.imread(str(path),cv.IMREAD_GRAYSCALE)
     check(image is not None and image.shape==(720,1280) and d>0. and inner>=30.,f'対物の投影 G{g}')
-    return rim(image,(x,y),inner)
+    return image,(x,y),inner
+
+
+def plate(root,g):
+    return rim(*screen(root,g))
+
+
+def glint(image,center,opening):
+    """対物面の中央とその周りを、木枠や真鍮の反射を除いて測る。"""
+    x,y=center
+    v,u=np.ogrid[:image.shape[0],:image.shape[1]]
+    rr=((u+.5-x)**2+(v+.5-y)**2)/opening**2
+    core=image[rr<.13**2]
+    rim=image[(.76**2<rr)&(rr<.92**2)]
+    check(len(core)>=36 and len(rim)>len(core),'接眼から対物を見通せない')
+    return dict(core=round(float(core.mean()),3),surround=round(float(rim.mean()),3))
+
+
+def entrance(data):
+    # カメラが光軸についた直後から、白い点が月の像に変わるまでを切れ目なく照合。
+    check(set(data)==set(range(2256,2281)),'接眼から月への露光区間')
+    fall=0.
+    high=0.
+    for g,row in sorted(data.items()):
+        core=row['core']
+        # G2256は対物の中心がまだ画面中心から投影半径以上離れている。
+        # 光軸に入る2コマは映り込み越し、G2258以降は芯を直接見せる。
+        low=105. if g<2258 else 128.
+        check(low<core<218. and core-row['surround']>43.,f'接眼から拾う月光 G{g}')
+        high=max(core,high)
+        fall=max(fall,high-core)
+        check(fall<13.,f'接眼から対物の間で月光が弱くなった G{g}')
+    return dict(max_fall=round(fall,3),samples=data)
 
 def sustain(rows):
     """露光の再利用、途中での逆行、反射で切れた輪郭を除く。画寸は上映時の720p。"""
@@ -89,7 +123,11 @@ def run(root):
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('printing',type=name)
-    root=folder('Print',cli.parse_args().printing)
+    cli.add_argument('--entry',action='store_true',help='接眼から筒の奥の月光までを含める')
+    args=cli.parse_args()
+    root=folder('Print',args.printing)
     result=run(root)
+    if args.entry:
+        result['entry']=entrance({g:glint(*screen(root,g)) for g in range(2256,2281)})
     once(inside(root,'disc.json'),result)
     print(result['first'],result['last'],result['frames'],result['log_step'])

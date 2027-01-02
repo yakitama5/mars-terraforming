@@ -60,7 +60,7 @@ def lunar(take,g,rgba,info):
         rgb=mix(rgb,observe(take,g,rgba,info),v)
     rgb=rgb*mat([1.+.018*(1.-v),1.-.004*(1.-v),1.-.037*(1.-v)])
     # 接眼部からは淡く青い月を眺め、地形がほどける時点で月面の灰色へ戻す。
-    dawn=smooth(2298.,2315.,g)*smooth(2325.,2316.,g)
+    dawn=smooth(2298.,2310.,g)*smooth(2321.,2310.,g)
     rgb*=mat([1.-.0147*dawn,1.,1.+.0156*dawn])
     if g<2317:
         # 逆光のガラスで明部を薄く拡散させつつ、月の海と高地を分離する。
@@ -91,7 +91,7 @@ def lunar(take,g,rgba,info):
         if reveal:
             rgb=mix(rgb,phases(rgb,info,w),reveal)
     # 主焦点がガラスから月の地層へ移る間、遠景だけが白く眠らないよう中間調を焼き込む。
-    relief=smooth(2308.,2314.,g)*smooth(2325.,2318.,g)
+    relief=smooth(2307.,2314.,g)*smooth(2323.,2314.,g)
     if relief:
         level=blur(rgb[:,:,1],17.6*s)
         gain=(.176*fade(80.,172.,level)*fade(242.,202.,level)*relief)
@@ -112,7 +112,7 @@ def lunar(take,g,rgba,info):
         # 岩肌を見せる局所の濃度と、月光の色温度を別々に戻す。
         # 影の立つ時間に色を一気に切り替えると、無彩色に近い面で色差の段階が目につく。
         tint=smooth(2352.,2336.,g) if t!=g else leaving
-        tint*=smooth(2310.,2325.,g)
+        tint*=smooth(2313.,2327.,g)
         rgb*=mat([1.-.016*tint,1.-.008*tint,1.+.011*tint])
     # 日の低い地形をかすめる間だけ中間調を落とす。底の黒と照り返しを切り捨てない。
     low=smooth(2314.,2327.,g)*(smooth(2353.,2342.,g) if t==g else smooth(2352.,2347.,g))
@@ -136,6 +136,14 @@ def lunar(take,g,rgba,info):
             level+=steps*shelf*(9.9+np.clip(rise,-10.8,11.4)*.826)
         balance=smooth(2314.,2327.,g)*smooth(2352.,2336.,g) if t!=g else low
         rgb+=low*level[...,None]+balance*fade(20.,94.,green)[...,None]*mat([-2.,0.,2.])
+    # 太陽が傾き、クレーターの内壁に落ちる影が急に深くなる。
+    # 高地のハイライトを残しつつ、地球照のある暗部を数コマかけて落ち着かせる。
+    direct=smooth(2311.,2319.,g)*smooth(2326.,2319.,g)
+    if direct:
+        grade=rgb[:,:,1]
+        bounce=fade(122.,46.,grade)*fade(0.,23.,grade)
+        light=fade(107.,171.,grade)*fade(244.,199.,grade)
+        rgb+=((23.6*bounce+5.07*light)*direct)[...,None]*mat([1.017,1.,.962])
     # 接眼ガラスの中の地球照と青い金属の反射をほんの僅かに残す。
     sky=mat([14.6,10.3,8.7])*smooth(2313.,2297.,g)+mat([2.5,1.4,1.1])
     return rgb*a+(1.-a)*sky

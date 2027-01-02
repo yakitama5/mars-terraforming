@@ -129,6 +129,10 @@ class Wrist:
             # 対物や接眼筒を挟む親指は斜めに折れ、爪の付け根と手根が
             # 腕軸上で重なる。袖の圧と曲げを手根からの実距離でも切る。
             palm=_ease(.092,.054,np.linalg.norm(d,axis=1))
+            if grip:
+                # 指側だけに距離の減衰を掛ける。袖の内側で手根から離れるほど
+                # 回転が弱くなると、屈曲時に前腕の皮膚が逆に折れ返る。
+                palm+=(1.-palm)*_ease(.0,.025,axial)
             squeeze*=palm
             weight*=palm
         d-=radial*(.077*weight + squeeze*np.maximum(.0,.947-.027/r))[:,None]

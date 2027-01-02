@@ -1,10 +1,28 @@
 """対物に見える満月を、実際の明暗で測れるか。"""
 import unittest
 
-from disc import np, rim, sustain
+from disc import np, rim, sustain, entrance, glint
 
 
 class FullDisc(unittest.TestCase):
+    def test_axis_target(self):
+        y,x=np.indices((185,315))
+        r=np.hypot(x+.5-177.,y+.5-89.)
+        image=np.where(r<8.,148,41)
+        # 軸の外にある金具のハイライトを数えない。
+        image[64:78,122:139]=253
+        point=glint(image,(177.,89.),33.)
+        self.assertEqual(point,dict(core=148.,surround=41.))
+        rows={g:point for g in range(2256,2281)}
+        self.assertEqual(entrance(rows)['max_fall'],0.)
+        for value in [dict(core=93.,surround=12.),dict(core=146.,surround=115.),
+                      dict(core=134.,surround=41.)]:
+            with self.assertRaisesRegex(ValueError,'G2268'):
+                entrance({**rows,2268:value})
+        del rows[2258]
+        with self.assertRaisesRegex(ValueError,'区間'):
+            entrance(rows)
+
     def world(self):
         y,x=np.indices((720,1280))
         r=np.hypot(x+.5-640.,y+.5-360.)
