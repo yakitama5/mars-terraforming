@@ -13,7 +13,7 @@ from people.origin import receipts
 
 REPO=ROOT.parents[1]
 OLD=ROOT/'assets/current/publish'
-REPLACE={'screening','quality','engine','model_ledger'}
+REPLACE={'screening','quality','engine','model_ledger','pattern_13'}
 BUNDLE='Dear_Mars_'
 ROLES=('navigator','astronomer')
 
@@ -101,6 +101,12 @@ def inherited():
     removed={}
     for group in book['bundles']:
         if group['key'] in REPLACE:
+            if group['key']=='pattern_13':
+                # 監督原稿と画像の差し替えを説明書の更新に紛れ込ませない。
+                for item in group['entries']:
+                    p=inside(REPO,item['file'])
+                    if p.name!='README.md':
+                        check(sha(p)==item['sha256'],'監督原稿と参照画像 '+item['file'])
             removed[group['key']]=[inside(REPO,item['file']) for item in group['entries']]
     check(removed.keys()==REPLACE,'差し替える書庫')
     shared=[g for g in book['bundles'] if g['key'] not in REPLACE]
@@ -116,7 +122,13 @@ def programs(removed):
     engine.update(p for p in here.rglob('*') if p.suffix in ('.py','.md','.swift','.cpp','.js','.sh'))
     engine-=edit
     docs={p for p in removed['quality'] if p.is_relative_to(REPO/'docs')}
+    # 改訂1の対照表は制作指示待ちのまま保管する。改訂2側は現在の対照表と照合する。
+    board=removed['pattern_13']
+    from index13 import storyboard
+    entries=[dict(file=rel(p),sha256=sha(p)) for p in board]
+    storyboard([dict(key='r2_pattern_13',group=5,entries=entries)])
     return dict(r2_editor=(2,sorted(edit)),r2_engine=(3,sorted(engine)),
+                r2_pattern_13=(5,board),
                 r2_ledger=(3,removed['model_ledger']),r2_notes=(5,sorted(docs)))
 
 

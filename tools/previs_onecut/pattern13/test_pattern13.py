@@ -101,13 +101,36 @@ class Clock(unittest.TestCase):
         self.assertEqual(sample(2371),79*48000)
         self.assertEqual(N*SPF,7206400)
 
+    def test_production_board(self):
+        root=schedule.ROOT.parents[1]
+        folder=root/proposal.FOLDER
+        files=[folder/'README.md',folder/'issue_71_comment.md']
+        files+=sorted(folder.glob('*/*.jpg'))
+        items=[dict(file=f.relative_to(root).as_posix(),sha256=sha(f)) for f in files]
+        self.assertEqual(len(items),23)
+        bundle=dict(key='r2_pattern_13',group=5,entries=items)
+        original=dict(bundle,key='pattern_13')
+        board=index13.storyboard([bundle])
+        self.assertEqual(len(board['cuts']),12)
+        self.assertEqual(len(board['assets']),9)
+        self.assertEqual(bundle['key'],'r2_pattern_13')
+        for bad in ([],[original],[original,bundle],[bundle,bundle],
+                    [dict(bundle,group=4)],[dict(bundle,entries=items[:-1])]):
+            with self.assertRaises(ValueError):
+                index13.storyboard(bad)
+        for n in (0,1,2,22):
+            bad=deepcopy(bundle)
+            bad['entries'][n]['sha256']='0'*64
+            with self.assertRaises(ValueError):
+                index13.storyboard([bad])
+
     def test_revised_index(self):
         board=proposal.read(schedule.ROOT.parents[1],schedule.BASELINE,include_images=False)
         text=current_link.template(board)
-        for old in ('G2000〜2010','次の改稿','仮割り','現行のA案','G1231〜2550 は絵コンテ再検討中'):
+        for old in ('G2000〜2010','次の改稿','Dear_Mars_pattern_13.zip','仮割り','現行のA案','G1231〜2550 は絵コンテ再検討中'):
             self.assertNotIn(old,text)
         self.assertEqual(text.count('<!-- DATA -->'),1)
-        for token in ('改訂2','G2266〜2313','index13.py','produce.py','current/reshoot.py',
+        for token in ('改訂2','Dear_Mars_r2_pattern_13.zip','G2266〜2313','index13.py','produce.py','current/reshoot.py',
                       '指針と左の人差し指','風防の反射と拡大像','下受けに置く音',
                       '[1836, "ガラスを透かす左眼"]','[2214, "送り環から離れる示指"]',
                       '合焦と右眼の変化','人物の生成記録','_rigged.fbx'):

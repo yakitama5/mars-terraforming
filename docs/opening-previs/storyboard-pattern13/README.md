@@ -41,4 +41,4 @@
 - 工房の4点は[凸レンズ](assets/prop_03_convex_glass_lens.jpg)、[研磨道具](assets/prop_04_lens_grinding_tools.jpg)、[燭台](assets/prop_05_brass_candlestick.jpg)、[三脚付き望遠鏡](assets/prop_06_galilean_telescope_tripod.jpg)。既存の革張り鏡筒を使う場合も、三脚・鏡筒内・接眼部を別に検討する。
 - 環境1点は[工房とアーチ窓](assets/env_01_renaissance_workshop.jpg)。作業台から窓までの移動経路と、暖色・寒色の分かれ方を参照する。
 
-個人用の「05 検品と手順」では `Dear_Mars_pattern_13.zip` に原稿と画像を収録。`timeline.html` の「パターン13」から現行の同じ時刻を開ける。原画の差し替えや撮影を行うときは、現行の撮影票と新コンテの番号を区別して記録する。
+個人用の「05 検品と手順」では原稿と画像にこの対照表を添える。改訂2は `Dear_Mars_r2_pattern_13.zip`、受領時の改訂1は `Dear_Mars_pattern_13.zip` を使う。`timeline.html` の「パターン13」から現行の同じ時刻を開ける。原画の差し替えや撮影を行うときは、現行の撮影票と新コンテの番号を区別して記録する。

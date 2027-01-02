@@ -147,6 +147,18 @@ def frame(row,board,sets,verified):
                 sample=sample(g),sha256=row['sha256'])
 
 
+def storyboard(bundles=None,include_images=True):
+    """改訂2の説明と監督原稿、21画像の同じ組を索引に使う。"""
+    board=None
+    if bundles is not None:
+        check(all(b['key']!='pattern_13' for b in bundles),'改訂1の比較用資料が混在')
+        found=[b for b in bundles if b['key']=='r2_pattern_13']
+        check(len(found)==1,'改訂2の絵コンテ書庫が一つ必要')
+        # 改訂1の対照表を読む検査器の引数名だけを合わせる。検査する原稿、SHAと点数は維持。
+        board=[dict(found[0],key='pattern_13')]
+    return proposal.read(ROOT.parents[1],BASELINE,board,include_images=include_images)
+
+
 def edition(show,only=None,verify=False,inventory=None,movies=False):
     home=folder('Show',show)
     info=load(inside(home,'edit.json'))
@@ -155,7 +167,7 @@ def edition(show,only=None,verify=False,inventory=None,movies=False):
     book=load(inventory) if inventory else None
     if book:
         check(book['film']==info['movie'],'書庫の版')
-    board=proposal.read(ROOT.parents[1],BASELINE,book['bundles'] if book else None,include_images=only is None)
+    board=storyboard(book['bundles'] if book else None,include_images=only is None)
     check(tuple(q['first'] for q in board['cuts'])==START,'原稿と撮影範囲')
     records=original.edition(load(TABLE),only,verify)['frames'] if only is None or not FIRST<=only<NEXT else [{}]
     sets={}
