@@ -45,18 +45,21 @@ def template(board):
     labels=[[1230,'満月と帆の境'],[1231,'帆の前半']]
     labels+=[[c['first'],c['n']+'　'+c['title']] for c in board['cuts']]
     labels+=[[1488,'星を捉える二孔'],[1546,'指針と左の人差し指'],[1710,'船尾灯から工房へ'],
-             [1729,'レンズの縁'],[1764,'風防の反射と拡大像'],[1836,'ガラスを透かす右眼'],
+             [1729,'レンズの縁'],[1764,'風防の反射と拡大像'],[1819,'レンズの擦り傷'],[1836,'ガラスを透かす左眼'],
              [1896,'研磨皿に着く瞬間'],[1985,'下受けに置く音'],[2010,'柱をくぐる'],
-             [2216,'接眼筒から離れる指'],[2266,'接眼の奥の月'],[2313,'対物を抜ける'],
-             [2371,'改訂1の引き']]
+             [2196,'調節環を戻し始める'],[2208,'合焦と右眼の変化'],[2214,'送り環から離れる示指'],[2266,'接眼の奥の月'],[2313,'対物を抜ける'],
+             [2332,'月面に最接近'],[2371,'改訂1の引き']]
     check(tuple(q['first'] for q in board['cuts'])==START,'絵コンテ番号と上映G')
     prefix=json.dumps(sorted(labels),ensure_ascii=False).replace('<',r'\u003c')
     replace('const marks=[[1230','[2551,','const marks='+prefix[:-1]+',')
     replace('  if(!r.v8)notes.push','  if(g>=3582',"""  if(!r.v8)notes.push("第3章の通し確認用。監督承認は別に記録します。");
   if(g>=1291&&g<=2370)notes.push("パターン13の撮影番号は上映Gと同じです。");
-  if(g>=1537&&g<=1555)notes.push("左手で刻みをなぞり、G1545〜1546で指針を押さえます。");
+  if(g>=1291&&g<=2313)notes.push("人物はTripoで8Kの色を生成。_8k.fbxの形状と画像に、_rigged.fbxから骨と重みを移植。下の「別撮りの原板・生成記録・照合値」で生成工程を確認できます。");
+  if(g>=1537&&g<=1555)notes.push("左手で刻みをなぞり、G1546で指針を押さえます。");
   if(g>=1758&&g<=1770)notes.push("蝋燭は1本。左は風防の反射像、右は凸レンズを通る拡大像です。");
+  if(g>=1794&&g<=1856)notes.push("左眼でガラスの擦り傷を調べます。レンズを持つのも左手です。");
   if(g>=1978&&g<=2010)notes.push("G1985に仮組みの下受けへ。押さえ環の固定を柱の陰で省きます。");
+  if(g>=2135&&g<=2220)notes.push("右眼を接眼部に合わせます。G2196で調節環を戻し始め、G2208で指標が揃い、G2214で示指が離れます。");
   if(g>=2266&&g<=2313)notes.push("鏡筒と月面の両方を撮影。下の追加の層にも原撮があります。");
   if(g>=2371&&g<=2550)notes.push("月面からの引きは改訂1の原画を使用。");
 """)
@@ -69,6 +72,9 @@ def template(board):
     if(event.pan)add(el,"small","定位　"+event.pan.join(" → "));
     for(const cue of event.duck||[])add(el,"small",cue.label+"　G"+cue.start+"〜"+(cue.stop-1)+"　"+cue.db+" dB");
 """)
+    change('別撮りの原板・追加の層と照合値','別撮りの原板・生成記録・照合値')
+    change('["追加原本",r.extra]', '["追加原本",r.extra?.filter(p=>!p.includes("/Tripo/"))],'
+           '["人物の生成記録",r.extra?.filter(p=>p.includes("/Tripo/"))]')
     change('const tokens={','const tokens={"航海士":"navigator","天文学者":"astronomer",')
     return src
 

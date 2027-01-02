@@ -1,5 +1,6 @@
 """本人用原本なしで、上映番号、接続、露光の再開と改訂1の保護を検査。"""
 import math
+from copy import deepcopy
 from pathlib import Path
 import tempfile
 import unittest
@@ -16,6 +17,7 @@ import excerpt
 from clock9 import N, SPF, sample, sha, load, save
 from optics.path import transit, route, EXIT, R
 from optics.graze import route as graze
+from people.origin import STEPS, verify as generation
 
 
 class ReviewPages(unittest.TestCase):
@@ -86,7 +88,9 @@ class Clock(unittest.TestCase):
             self.assertNotIn(old,text)
         self.assertEqual(text.count('<!-- DATA -->'),1)
         for token in ('改訂2','G2266〜2313','index13.py','produce.py','current/reshoot.py',
-                      '指針と左の人差し指','風防の反射と拡大像','下受けに置く音'):
+                      '指針と左の人差し指','風防の反射と拡大像','下受けに置く音',
+                      '[1836, "ガラスを透かす左眼"]','[2214, "送り環から離れる示指"]',
+                      '合焦と右眼の変化','人物の生成記録','_rigged.fbx'):
             self.assertIn(token,text)
         for g in [1290,*schedule.START,2266,2313,2370,2371,4504]:
             item=dict(frames=[dict(G=g)],audio=[],video='example',pcm='example',
@@ -105,6 +109,34 @@ class Clock(unittest.TestCase):
             self.assertTrue(all(f.startswith('assets/tripo_blender/') for f in files))
             self.assertEqual(lunar,any(f.endswith('/selenography.npy') for f in inputs))
             self.assertEqual(g>=2352,any(f.endswith('/sky_sources.py') for f in inputs))
+            role='navigator' if g<=1710 else 'astronomer'
+            steps={Path(path).stem for path in inputs if '/Tripo/'+role+'/' in path}
+            self.assertEqual(steps,set(STEPS) if g<=2313 else set())
+
+    def test_figure_branches(self):
+        jobs={}
+        for step,(kind,parent) in STEPS.items():
+            task=dict(status='success',task_type=kind,task_id='work-'+step,
+                      model_family='hd',model_ids=[step])
+            jobs[step]=dict(task=task,config=dict(source_model_id=parent))
+        jobs['01_geometry']['config'].update(texture=False)
+        jobs['02_texture']['config'].update(texture_quality='extreme')
+        for step in ('04_export','08_rig_export'):
+            jobs[step]['config'].update(format='fbx',texture_packaging='embedded')
+        jobs['04_export']['config'].update(texture_size=8192)
+        generation(jobs)
+        for step,field,k,v in [('02_texture','config','texture_quality','standard'),
+                               ('02_texture','config','source_model_id','other'),
+                               ('03_pbr','task','status','failed'),
+                               ('04_export','config','texture_size',4096),
+                               ('04_export','config','source_model_id','07_rig'),
+                               ('06_remesh','config','source_model_id','03_pbr'),
+                               ('07_rig','task','task_id','work-01_geometry'),
+                               ('08_rig_export','config','source_model_id','03_pbr')]:
+            with self.subTest(step=step,key=k),self.assertRaises(ValueError):
+                variant=deepcopy(jobs)
+                variant[step][field][k]=v
+                generation(variant)
 
     def test_exposure(self):
         selection=schedule.picks('all')

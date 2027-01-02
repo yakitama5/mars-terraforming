@@ -9,6 +9,7 @@ import zipfile
 from schedule import ROOT, OUT, BASELINE, UNITS, FIRST, NEXT, folder, name, inside, once, baseline, check, sha, load
 sys.path.insert(0,str(ROOT/'current'))
 import kit
+from people.origin import receipts
 
 REPO=ROOT.parents[1]
 OLD=ROOT/'assets/current/publish'
@@ -75,15 +76,8 @@ def figures():
             file=here/'inputs'/(view+'.png')
             check(rel(file)==ref['path'],file)
             yield file,ref['sha256']
-        for step in ('01_geometry','02_texture','03_pbr','04_export','06_remesh','07_rig','08_rig_export'):
+        for step,record in receipts(here).items():
             receipt=here/(step+'.json')
-            record=load(receipt)
-            check(record['task']['status']=='success',receipt)
-            config=record['config']
-            if step=='02_texture':
-                check(config['texture_quality']=='extreme',role)
-            if step=='04_export':
-                check(config['texture_size']==8192,role)
             if step in ('04_export','08_rig_export'):
                 ref=record['file']
                 rig='_rigged' if step=='08_rig_export' else ''

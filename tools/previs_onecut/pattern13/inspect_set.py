@@ -50,6 +50,7 @@ def clothing(body):
 
 def person(sc,key,tag):
     from people.source import DIGEST
+    from people.origin import audit
     body=sc.objects[tag]
     rig=sc.objects["Body • "+key]
     mods=[m for m in body.modifiers if m.type=='ARMATURE' and m.show_render and m.object==rig]
@@ -58,6 +59,7 @@ def person(sc,key,tag):
     check(not sc.render.use_simplify or sc.cycles.texture_limit_render=='OFF','テクスチャの縮小')
     src=ROOT/'assets/tripo_blender'/f'voyage_p13_{key}_8k.fbx'
     check(sha(src)==DIGEST[key],'8K FBX')
+    generation=audit(OUT/'Tripo'/key,src,src.with_stem(src.stem+'_rigged'))
     original=src.read_bytes()
     textures=[]
     for im in maps(body.data.materials[0]):
@@ -68,7 +70,7 @@ def person(sc,key,tag):
         textures.append(dict(file=im.name,size=[w,h],sha256=hashlib.sha256(data).hexdigest()))
     check(sorted(t['size'] for t in textures)==[[4096,4096]]*3+[[8192,8192]],textures)
     check(any('basecolor' in t['file'].lower() and t['size']==[8192,8192] for t in textures),'8Kの色')
-    return dict(person=key,fbx=DIGEST[key],vertices=len(body.data.vertices),bones=len(rig.data.bones),
+    return dict(person=key,fbx=DIGEST[key],generation=generation,vertices=len(body.data.vertices),bones=len(rig.data.bones),
                 material=body.data.materials[0].name,textures=textures,clothing=clothing(body))
 
 

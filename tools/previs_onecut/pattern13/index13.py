@@ -14,6 +14,7 @@ import timeline as original
 from current_link import html, short
 import proposal
 import sky_sources
+from people.origin import STEPS
 import sound_map
 
 
@@ -71,6 +72,7 @@ def positions(sound,verify=False):
 def scene_files(units,g):
     models=[]
     inputs=[]
+    design=[]
     for unit in units:
         if unit.key=='sea':
             models+=['voyage_carrack_hull_8k.fbx']
@@ -82,10 +84,13 @@ def scene_files(units,g):
         if unit.key in ('sea','bench','window'):
             person='navigator' if unit.key=='sea' else 'astronomer'
             models+=[f'voyage_p13_{person}_8k{suffix}.fbx' for suffix in ('','_rigged')]
+            design+=['pattern13/people/source.py','pattern13/people/binding.py','pattern13/people/origin.py']
+            design+=[rel(OUT/'Tripo'/'inputs.json')]
+            design+=[rel(OUT/'Tripo'/person/(step+'.json')) for step in STEPS]
         if unit.key=='moon':
             inputs+=['lunar.png','moon.json','selenography.npy','ldem_64_uint.tif',
                      'lroc_color_16bit_srgb_16k.tif']
-    paths=['assets/v9_retake_assets/sourceR1/'+key for key in inputs]
+    paths=['assets/v9_retake_assets/sourceR1/'+key for key in inputs]+design
     if sky_sources.needs_air([g]):
         paths+=['current/sky_sources.py',*sky_sources.AIR_CODE]
         paths+=['assets/'+p for p in sky_sources.AIR_FILES]
@@ -124,13 +129,13 @@ def frame(row,board,sets,verified):
             exposures.append(dict(label='鏡筒の向こうの月面',files=[rel(raw),rel(card),rel(setup)]))
     models,extra=scene_files(units,g)
     primary=units[0].scene.replace('.','/')
-    post=['pattern13/develop13.py']
-    if primary.startswith('sea/'):
-        post+=['pattern13/sea/sky.py']
+    post=['pattern13/develop13.py','retake_v9/develop.py']
     if primary.startswith('window/'):
-        post+=['pattern13/window/firmament.py','pattern13/sea/sky.py']
-    if any(u.key=='moon' for u in units):
-        post+=['retake_v9/develop.py']
+        post+=['pattern13/window/firmament.py']
+    if primary.startswith(('sea/','window/')):
+        post+=['pattern13/sea/sky.py','pattern13/sea/latitude.py','pattern13/optics/path.py',
+               'retake_v9/register.py','retake_v9/weather.py','retake_v9/cloudbanks.cpp',
+               'retake_v7/skies/troposphere.cpp']
     return dict(G=g,time=timecode(g),scene=3,chapter_F=g-CHAPTERS[2]+1,
                 take='パターン13　'+ref['n']+'　'+ref['title'],take_F=g,source_F=local,
                 raw=original_file,raw_sha256=original_key,set=worksets[0],worksets=worksets,
