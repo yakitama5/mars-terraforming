@@ -416,6 +416,29 @@ class Observation(unittest.TestCase):
         self.assertLess(max(map(abs,velocity(velocity(pitch)))),2.2)
         self.assertLess(track[2323]['pitch']-track[2322]['pitch'],math.radians(2.5))
 
+    def test_foreground_rim(self):
+        # 月の基準球上の南縁。手前をかすめて画面下に一度送り、上昇中に戻す。
+        def old(n):
+            return 538.,354.,570.-(n-359)*15.,15.,4.1
+        x,y=120.1,-77.1-11.62
+        z=math.sqrt(R*R-x*x-y*y)
+        def along(c):
+            def rot(a,b,r):
+                return (a*math.cos(r)-b*math.sin(r),a*math.sin(r)+b*math.cos(r))
+            a,b,d=(s-t for s,t in zip((x,y,z),c['location']))
+            a,b=rot(a,b,-c['yaw'])
+            b,d=rot(b,d,-c['pitch'])
+            a,b=rot(a,b,-c['roll'])
+            self.assertLess(d,0.)
+            return 360.+1280.*(c['shift'][1]+c['focal']/36.*b/d)
+        screen={g:along(graze(g,old)) for g in range(2328,2353)}
+        outside=[g for g,y in screen.items() if y>=720.]
+        self.assertGreaterEqual(len(outside),8)
+        self.assertEqual(outside,list(range(outside[0],outside[-1]+1)))
+        self.assertLess(screen[2332],720.)
+        self.assertGreater(max(screen.values()),800.)
+        self.assertLess(screen[2348],720.)
+
     def assert_grasp(self,hand,wrist,bases,lengths):
         joints=[]
         for i,name in enumerate(('index','middle','ring','little','thumb')):

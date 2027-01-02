@@ -99,13 +99,25 @@ def survey(printing,picks):
     # 手前から奥まで三つとも縁が画面内に残る区間と、近景と遠景の相対移動を測る。
     trio=[g for g in broad if g in visible and all(
         p['on_screen_samples']==240 for p in rows[g]['rims'].values())]
+    # 奥の二つが残る間に手前の底と奥壁を見せ、前縁だけが画面下を抜ける。
+    passing=[]
+    for g in broad:
+        rims=rows[g]['rims']
+        (x0,y0),(x1,y1)=rims['foreground']['bounds_px']
+        if (g in visible and 0.<x0<x1<1280. and 0.<y0<720.<y1
+                and all(rims[k]['on_screen_samples']==240 for k in ('far','terrace'))):
+            passing.append(g)
     def separation(g):
         rims=rows[g]['rims']
         return np.mean(rims['foreground']['bounds_px'],axis=0)-np.mean(rims['far']['bounds_px'],axis=0)
     parallax=None
     if len(trio)>1 and trio==list(range(trio[0],trio[-1]+1)):
         parallax=(separation(trio[-1])-separation(trio[0])).round(2).tolist()
+    travel=None
+    if len(broad)>1:
+        travel=(separation(broad[-1])-separation(broad[0])).round(2).tolist()
     summary=dict(nearest=near,foreground_500=broad,altitude_km=rows[near]['altitude_km'],
+                 lower_edge=passing,broad_relative_px=travel,
                  three_rims_500=trio,relative_travel_px=parallax,
                  horizon=visible,max_r_minus_b=max(p['max_r_minus_b'] for p in rows.values()))
     return dict(summary=summary,frames={str(k):v for k,v in rows.items()})
@@ -126,5 +138,8 @@ if __name__=='__main__':
         frames=evidence['summary']['horizon']
         check(frames and frames==list(range(frames[0],frames[-1]+1)),'地平線が途中で切れる')
         check(evidence['summary']['nearest'] in frames,'最接近の地平線')
+        lower=evidence['summary']['lower_edge']
+        check(len(lower)>=8 and lower==list(range(lower[0],lower[-1]+1)),
+              '奥の二つの環壁を残し、手前を画面下へ抜ける動き')
     once(root/('horizon_samples.json' if a.samples else 'horizon.json'),evidence)
     print(evidence['summary'])
