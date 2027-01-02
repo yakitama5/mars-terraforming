@@ -131,7 +131,7 @@ def rake(sc,action,room):
     hand_light(action)
     # 奧の書架を引き、輪郭に月の色と窓際の燭光を返す。金具には斜光を入れない。
     for lamp in sc.objects:
-        for tag,k in [('Window side • lamplight',.39),('Folio • amber return',.653),
+        for tag,k in [('Window side • lamplight',.126),('Folio • amber return',.653),
                       ('Lamp • warm fill',.769),('Moon • lintel',.59),('Casement • hair',.873),('Catchlight • high casement',.382),
                       ('Moon • temple',.729)]:
             if lamp.name.startswith(tag):
@@ -180,6 +180,24 @@ def rake(sc,action,room):
                  (2.935,.769,1.863),(2.114,.949,1.384),(.163,.715))
     lamp.data.spread=radians(79.)
     lamp.visible_glossy=False
+
+    # 石の窓台と青い空からの返り。目の奥を持ち上げ、接眼筒には細い縁を置く。
+    from clock9 import ease
+    for label,link,rgb,power,point,aim,size,angle in [
+        ('Lunette • return',moon,(.48,.727,1.),.0171,(2.604,-.28,1.457),
+         (2.362,-.067,1.469),(.064,.039),23.),
+        ('Lunette • cheek of brass',silver,(.72,.817,1.),.094,(2.54,-.333,1.372),
+         (2.393,-.048,1.479),(.027,.102),36.),
+        ('Lunette • lip',silver,(.38,.698,1.),.31,(2.257,.139,1.628),
+         (2.39,-.043,1.474),(.047,.271),59.)]:
+        lamp=s.light(label,'AREA',rgb,power,point,aim,size)
+        lamp.light_linking.receiver_collection=link
+        lamp.data.spread=radians(angle)
+        lamp.visible_transmission=False
+        lamp.visible_glossy=link==silver
+        for g in range(2056,2173):
+            lamp.data.energy=power*(ease(2058.,2107.,g)-ease(2153.,2171.,g))
+            s.key(lamp.data,g,'energy')
 
 
 def jaw(mesh):

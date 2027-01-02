@@ -159,6 +159,43 @@ def moon_clearance(cards,early=False):
     return dict(G=[first,2037],rays=64,radii_rad=list(rings),clear_through_rad=survey)
 
 
+def rack(card):
+    """遊動する目と接眼環、背後の棚で幾何光学上のぼけの直径を上映画素に換算。"""
+    e=card['exposure']
+    f,plane=e['focal'],e['focus']
+    check(f>0. and 1000.*plane>f and e['sensor']>0. and e['stop']>0.,'窓の合焦距離と絞り')
+    infinity=1280.*f*f/(e['sensor']*e['stop']*(1000.*plane-f))
+    m=e['matrix']
+    def distance(point):
+        return sum(m[j][2]*(m[j][3]-point[j]) for j in range(3))
+    depths=dict(eye=distance(card['player']['world']['eye.R']),lip=card['pupil'][2],
+                shelf=distance((1.632,1.8,1.72)))
+    check(min(depths.values())>0.,'窓のピント送りの対象が画面の後ろ')
+    return {name:round(infinity*abs(1.-plane/z),4) for name,z in depths.items()}
+
+
+def focus_rack(rows):
+    check(set(rows)==set(range(2107,2146)),'窓 ピント送りの露光が揃わない')
+    for g,r in rows.items():
+        check(0.<=r['eye']<1. and 0.<=r['lip']<1. and r['shelf']>=6.,
+              f'窓 G{g} 目元と接眼環を棚から分ける被写界深度')
+    return dict(G=[2107,2145],eye_max=max((r['eye'],g) for g,r in rows.items()),
+                lip_max=max((r['lip'],g) for g,r in rows.items()),
+                shelf_min=min((r['shelf'],g) for g,r in rows.items()))
+
+
+def leave_moon(field):
+    """月から横顔への移動。月の中心が右端へ近づくまでの画素速度と、その前後差。"""
+    check(set(field)==set(range(2137,2149)),'窓 月を送り出す露光')
+    step={g:math.dist(field[g-1],field[g]) for g in range(2138,2149)}
+    change=max((abs(step[g]-step[g-1]),g) for g in range(2139,2149))
+    check(change[0]<20.,f'窓 G{change[1]} 月が急に流れる')
+    check(all(field[g][0]>field[g-1][0] for g in range(2141,2149)),'窓 月の逆行')
+    check(field[2146][0]<1280. and field[2148][0]>1280.,'窓 月が右端を通る時刻')
+    return dict(step_px={g:round(x,4) for g,x in step.items()},
+                change_px=[round(change[0],4),change[1]])
+
+
 def shelf_light(plate,shot,g):
     """目線の後方にあたる書架の同じ点へ投影。手前を顔や接眼部が通れば測光値に含まれる。"""
     check(plate.size==(1280,720) and shot['type']=='PERSP' and shot['shift']==[0.,0.],
@@ -334,6 +371,8 @@ def run(root,path,last=2112):
     contrast={}
     eyes={}
     shelf={}
+    circles={}
+    setting={}
     for g in measured:
         source=inside(root,f'camera/{g}.json')
         item=load(source)
@@ -342,6 +381,10 @@ def run(root,path,last=2112):
         if 2038<=g<=last:
             margins[g]=moon_margin(item['camera'])
             check(margins[g]>0.,f'窓 G{g} 月の見切れ')
+        if last>2112 and 2137<=g<=2148:
+            setting[g]=item['camera']['moon_pixel'][:2]
+        if last>2112 and 2107<=g<=2145:
+            circles[g]=rack(item['camera'])
         if last>2112 and 2079<=g<=2103:
             from PIL import Image
             raw=inside(root,f'raw/{g}.png')
@@ -382,6 +425,8 @@ def run(root,path,last=2112):
                 sky=dict(G=[2038,last],rays=9,edge_points=64,
                          margin_px=min((v,g) for g,v in margins.items())),optic=dict(G=[2110,2260],rays=17),
                 released_pad_rounding_um=rounding,
+                rack_px=focus_rack(circles) if circles else None,
+                departure=leave_moon(setting) if setting else None,
                 approach=advance(radii) if radii else None,
                 wall=dict(G=[2154,2237],full=[2157,2236],window_edge=opening,max_px=max((v,g) for g,v in wall.items())) if wall else None,
                 clearance_mm=clearance,grip_mm=grip,ivory=contrast,visible_eye_light=eyes,shelf_light=shelf,

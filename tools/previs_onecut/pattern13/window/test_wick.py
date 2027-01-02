@@ -12,6 +12,38 @@ from window.wick import measure
 
 
 class Shelf(unittest.TestCase):
+    def test_focus(self):
+        from window.review import rack, focus_rack
+        shot=dict(matrix=[[1.,0.,0.,0.],[0.,1.,0.,0.],[0.,0.,1.,4.72]],
+                  sensor=36.,focal=18.,stop=1.2,focus=.75)
+        data=dict(player=dict(world={'eye.R':[0.,0.,3.97]}),pupil=[300.,360.,.76],exposure=shot)
+        values=rack(data)
+        self.assertEqual(values['eye'],.0)
+        self.assertAlmostEqual(values['lip'],.17256,places=4)
+        self.assertAlmostEqual(values['shelf'],9.83607,places=4)
+        rows=dict.fromkeys(range(2107,2146),values)
+        self.assertEqual(focus_rack(rows)['shelf_min'][1],2107)
+        for field,value in [('eye',1.),('lip',1.),('shelf',5.99)]:
+            trial={**rows,2124:{**values,field:value}}
+            with self.assertRaisesRegex(ValueError,'G2124'):
+                focus_rack(trial)
+        del rows[2111]
+        with self.assertRaisesRegex(ValueError,'揃わない'):
+            focus_rack(rows)
+        for field,value in [('focus',.018),('stop',0.)]:
+            with self.assertRaisesRegex(ValueError,'合焦距離'):
+                rack({**data,'exposure':{**shot,field:value}})
+
+    def test_moon_speed(self):
+        from window.review import leave_moon
+        field={g:(1080.+2.25*(g-2137)**2,160.) for g in range(2137,2149)}
+        self.assertEqual(leave_moon(field)['change_px'][0],4.5)
+        self.assertRaises(ValueError,leave_moon,{**field,2144:field[2143]})
+        self.assertRaises(ValueError,leave_moon,{**field,2148:(1471.,146.)})
+        self.assertRaises(ValueError,leave_moon,{g:(x-203.,y) for g,(x,y) in field.items()})
+        del field[2137]
+        self.assertRaises(ValueError,leave_moon,field)
+
     def test_highlight_by_face(self):
         from PIL import Image
         from window.review import shelf_light
