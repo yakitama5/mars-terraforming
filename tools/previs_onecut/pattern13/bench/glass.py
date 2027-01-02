@@ -38,7 +38,7 @@ def _crystal(ground=False):
     polish = s.noise(m, p, 411., 3., .456, .17)
     pits = s.noise(m, p, 1842., 3., .63, .009)
     if ground:
-        rough = s.mathnode(m, 'MULTIPLY_ADD', polish, .141, .028)
+        rough = s.mathnode(m, 'MULTIPLY_ADD', polish, .073, .023)
     else:
         rough = s.ramp(m, polish, [(.31,(.006,)*3),(.64,(.009,)*3),
                                   (.732,(.016,)*3),(.779,(.137,)*3),(.86,(.29,)*3)])
@@ -59,7 +59,7 @@ def _crystal(ground=False):
             output=s.channel(m,'AddShader',output,tint.outputs[0])
     if ground:
         frost=s.channel(m,'BsdfDiffuse',(.412,.581,.511,1.),.57)
-        roughness=s.mathnode(m,'MULTIPLY_ADD',pits,.129,.043)
+        roughness=s.mathnode(m,'MULTIPLY_ADD',pits,.052,.018)
         output=s.channel(m,'MixShader',roughness,output,frost)
     s.feed(m, out, 'Surface', output)
     absorb = s.channel(m, 'VolumeAbsorption', (.491,.784,.672,1.), 4.47)

@@ -8,7 +8,7 @@ import craft as c
 import stage as s
 from bench.instruments import armillary,caliper
 from bench.masonry import through
-from bench.study import bottle,scroll
+from bench.study import bottle
 from people.elder import fibres,silver_coverage
 
 
@@ -28,10 +28,6 @@ def records(room):
     armillary(room,(1.146,1.834,2.123),1.091)
     for k,x in enumerate((.744,.846)):
         bottle(room,(x,1.81,2.123),.037-.005*k,.164+.058*k,k)
-    scroll(shelf,room.paper,(1.631,1.803,1.672),.317,.047,.057)
-    scroll(shelf,room.paper,(1.663,1.801,1.766),.209,.036,-.043)
-    c.box("Quire • rough oak",(1.632,1.77,1.668),(.396,.169,.007),
-          room.timbers[1],shelf,.0012)
     power=s.light("Armillary • return","AREA",(1.,.679,.38),1.37,
                   (1.601,1.368,2.465),(1.167,1.791,2.275),(.264,.311))
     power.visible_glossy=False

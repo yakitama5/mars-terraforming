@@ -162,5 +162,15 @@ def dress(room):
     volume(room)
     pen(room)
     spyglass(room,(-.324,1.788,1.234),.228)
-    spyglass(room,(1.631,1.796,1.664),-.287)
+    # 月から視線を戻す横顔の後ろ。書架のこの場所には巻紙や光る金具を置かない。
+    # 折り畳んだ図面を収めた革貼りの箱と、同じ革で包んだ低い蓋。
+    case=s.obj("Portfolio • covered drawings",parent=room.root)
+    case.location=(1.694,1.798,1.664)
+    case.rotation_euler.z=-.073
+    leather=room.bindings[0]
+    c.box("Portfolio • coffer",(.0,.0,.034),(.301,.186,.068),leather,case,.0036)
+    c.box("Portfolio • slip lid",(.0,.0,.078),(.307,.192,.02),leather,case,.0027)
+    for sign in (-1,1):
+        c.box("Portfolio • strap",(sign*.098,-.0953,.045),(.012,.0045,.079),
+              room.bindings[6],case,.0014)
     components(room)
