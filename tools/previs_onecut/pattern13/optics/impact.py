@@ -50,6 +50,92 @@ def central(u,v,broken,shingle,sheet,wings):
     return result
 
 
+def south_wall(x,y,rock,fresh,ridges):
+    """手前をかすめる南壁。幅と方向の違う滑落面を作り、縁を稜線で結ぶ。単位km。"""
+    cx,cy,r,_,_=BASINS[4]
+    dx,dy=x-cx,y-cy
+    k=np.flatnonzero((dy<-.33*r)&(dy>-1.73*r)&(np.abs(dx)<1.33*r))
+    if not len(k):
+        return
+    u,v=dx[k],dy[k]
+    # 距離は環壁の外が正。南から東までを弧に沿って測る。
+    t=np.hypot(u,v)-r
+    a=r*np.arctan2(u,-v)
+    mask=fade(-2.3,-.86,t)*fade(4.68,1.12,t)*fade(15.9,4.52,np.abs(a))*fade(-.34,-.69,v/r)
+    macro=ridges(u,v,2.76)
+    cut=ridges(u+.8*v,v-.8*u,.77)
+    gravel=ridges(u,v,.145)
+    seam=ridges(u,v,.355)
+    # 見下ろす手前の肩と反対側は違う傾斜。風化した段差で高さの違う岩盤が露出する。
+    trace=a+.096*cut+.057*seam+.016*gravel
+    lip=t+.148*np.sin(.806*a+.33)+.147*macro+.053*cut+.031*seam
+    bank=lip+.49*fade(1.83,2.52,trace)-.35*fade(-4.6,-4.,trace)-.157*trace
+    basin=fade(2.16,.22,np.abs(trace-.515+.269*macro))
+    crown=.82+.116*macro+.083*np.sin(.928*trace+.47*cut)-.224*basin
+    foot=np.maximum(.0,lip-.06)
+    body=crown*np.exp(-foot*(.412+.076*macro))
+    body+=.136*fade(.46,-.27,bank+.181*cut)
+    body+=.216*fade(1.61,.72,bank-.194*cut)
+    body-=.142*fade(2.48,.146,lip)
+    body-=.679*np.maximum(0.,-lip-.28)
+    body-=.159*fade(-.27,-.62,lip+.19*macro)
+    # 何本かの斜めの谷が岩棚を断つ。主溝側の崩落は長く、反対側の割れ目から順に礫を埋める。
+    facets=np.zeros_like(t)
+    chalk=np.zeros_like(t)
+    for centre,angle,width,length,height in (
+            (-9.1,-.24,.93,4.8,.163),(-6.88,.213,1.17,3.27,.217),(-4.9,-.411,.683,5.6,.212),
+            (-2.12,.261,1.55,4.68,.265),(.538,-.127,.619,3.17,.103),(2.36,-.216,.871,1.71,.187),
+            (4.28,.23,1.651,5.17,.234),(7.13,-.346,.846,2.21,.166),(8.75,.216,1.334,4.93,.271)):
+        q=(trace-centre-angle*lip+.22*macro+.11*cut+.06*seam)/width
+        run=(lip+.04*cut)/length
+        taper=fade(-.273,.061,run)*fade(1.,.54,run)
+        ledge=fade(-1.29,-.18,q)*fade(.437,.127,q)
+        slope=fade(-.12,.56,q)*fade(1.41,.711,q)
+        scree=fade(.097,.33,run)*fade(1.35,.75,run)
+        facets+=.86*height*((ledge-.53*slope)*taper+.42*scree*fade(1.61,.683,np.abs(q)))
+        chalk+=.138*ledge*taper
+    # 表土の隙間から出る割れた層。縦の線は下方でほどけ、横の岩目は途中で切れる。
+    s=ridges(.746*trace-.216*lip,.513*lip,.424)
+    blade=np.abs(ridges(trace-.26*lip,.33*lip,.827)+.21*s)
+    vein=np.abs(ridges(.35*trace,lip-.137*trace,.472)+.43*cut)
+    scarp=body+facets+.061*fade(1.021,.11,blade)-.037*fade(.47,.092,vein)*fade(1.,-.26,macro+s)
+    scarp+=.036*cut+.022*s+.018*seam+.009*gravel+.007*ridges(x[k],y[k],.071)
+    # 岩盤塊の境界に断続的に砕けた細石を残す。
+    chip=fade(.41,.057,vein)*fade(.71,.131,blade)*fade(.219,.694,gravel+.414*cut)
+    slip=fade(-.21,.416,cut-.52*macro+.312*seam)
+    scarp+=chip*(.026+.012*seam)-.007*fade(.014,.237,np.abs(seam+.557*s))
+    # 崩落面の粗い堆積と、小尾根の下に残る岩峰。下り斜面ほど角が落ちる。
+    flank=fade(-.41,.47,t)*fade(4.5,.86,t)
+    joint=ridges(u-.42*v,.88*v+.11*u,.296)
+    dust=ridges(u+.14*v,v-.41*u,.095)
+    debris=fade(.346,.796,dust+.57*gravel+.29*cut)
+    scarp+=flank*(.019*joint*slip+.013*debris-.016*fade(.179,.525,seam-.735*cut))
+    scarp+=flank*fade(.02,.54,joint+.37*cut)*(.010*dust+.014*gravel)
+    # 岩棚は斜面の傾きに沿って割れ、下流では砂礫に埋まる。長さ・割れ方を揃えない。
+    for x0,y0,run,span,cap,cant,slope in (
+            (-6.13,1.4,1.72,1.41,.171,-.32,-.067),
+            (-4.58,3.77,2.47,1.2,.226,-.27,.084),
+            (-3.84,.67,.72,.894,.144,.247,-.082),
+            (-2.58,1.9,2.29,1.18,.163,.54,-.164),
+            (-1.38,2.23,1.36,.47,.122,.28,-.126),
+            (1.74,.36,1.22,1.28,.221,-.52,.097),
+            (3.44,1.65,1.93,.88,.193,-.29,.054),
+            (4.23,2.92,1.63,1.14,.311,-.39,-.077),
+            (6.62,1.52,2.35,1.96,.227,.476,.054)):
+        d=(lip-y0-.028*gravel)/run
+        q=(trace-x0-cant*run*d+.077*joint)/span
+        ledge=np.minimum(1.-np.abs(q-.185*d),np.minimum(1.02-d,.91+d-.24*q))
+        ledge=np.minimum(ledge,1.13-.83*d-.5*q)
+        face=fade(-.062,.151,ledge+.046*seam)
+        scarp+=face*(.713*cap*(1.-.421*d)+slope*q-.043*cut-.016*seam-.012*joint*slip)
+    # 南縁だけが高くならないようにする。滑落した層を残し、外側は既存の
+    # 段丘の標高と張り出しに連続させる。上昇しても同じ稜線を使う。
+    scarp-=.126*fade(-1.46,.23,t)+.063*fade(.243,1.31,t)
+    mask*=.928-.244*fade(.52,2.36,t)
+    rock[k]+=mask*(scarp-rock[k])
+    fresh[k]+=mask*(chalk+.059*fade(1.66,.21,blade)-fresh[k])
+
+
 def erode(obj):
     """縁の内側の段丘、斜面を下る細い筋、中心の跳ね返った峰と二次衝突。単位km。"""
     verts=obj.data.vertices
@@ -552,6 +638,7 @@ def erode(obj):
     blocks(1.56,4891,.983)
     blocks(.944,5087,.723)
     blocks(.488,2767,.484)
+    south_wall(x,y,rock,fresh,ridges)
     extent=fade(11.,36.,x)*fade(196.,173.,x)*fade(-131.,-104.,y)*fade(43.,14.,y)
     points[idx,2]+=extent*(rock-background)
     regolith=obj.data.attributes.new("Highland outcrop",'FLOAT','POINT')

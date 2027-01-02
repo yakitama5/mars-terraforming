@@ -8,10 +8,19 @@ import unittest
 import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'retake_v9'))
-from occultation import shadow, bounds
+from occultation import shadow, bounds, gaps
 
 
 class Skyline(unittest.TestCase):
+    def test_surface_clearance(self):
+        # カメラ直下をまたぐ面は頂点が遠くても検出する。二つ目は四角形。
+        points=np.array([[-3.,-2.,0.],[3.,-2.,0.],[0.,4.,0.],
+                         [4.,0.,1.],[6.,0.,1.],[6.,1.,1.],[4.,1.,1.]])
+        boxes=np.array([[[-1.,0.,2.],[1.,1.,3.]],[[4.,0.,1.],[5.,0.,3.]],
+                        [[5.,3.,2.],[6.,4.,3.]],[[16.,0.,2.],[17.,0.,2.]]])
+        np.testing.assert_allclose(gaps(points,[0,3],boxes,8.),[2.,0.,math.sqrt(5.),8.])
+        np.testing.assert_allclose(gaps(points,[0,3],boxes[3:],8.),[8.])
+
     def test_tangent(self):
         # 半径3、中心から5の距離。接点は z=9/5、原点から見た極との角は acos(3/5)。
         self.assertAlmostEqual(shadow(np.array([[0.,0.,5.]]),(0.,0.,3.),3.,3.),math.sqrt(7.2))

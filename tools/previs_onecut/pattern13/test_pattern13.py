@@ -454,8 +454,12 @@ class Observation(unittest.TestCase):
             self.assertAlmostEqual(c['disk'][0],640.-1280.*x)
             self.assertAlmostEqual(c['disk'][1],360.+1280.*y)
         height=[math.hypot(*track[g]['location'])-R for g in picks]
-        self.assertGreater(min(height),5.)
-        self.assertLess(min(height),6.5)
+        # 南縁が中央丘を一度隠す低空案。実際の面との間隔は保存セットで別途測る。
+        self.assertAlmostEqual(min(height),2.36,places=3)
+        self.assertTrue(all(height[g-picks.start]>height[g+1-picks.start]
+                            for g in range(2326,2332)))
+        self.assertTrue(all(height[g-picks.start]<height[g+1-picks.start]
+                            for g in range(2332,2349)))
         self.assertEqual(picks[height.index(min(height))],2332)
         self.assertLess(track[2319]['sun'],route(2319,old)['sun'])
         # 画面内に収まるうちは満月を保ち、接近中は単位高の岩が水平面に落とす
@@ -497,16 +501,59 @@ class Observation(unittest.TestCase):
         from optics.basins import check_flight
         guide=dict(nearest=2332,horizon=list(range(2322,2338)),
                    three_rims_500=list(range(2326,2335)),
-                   floor_visible=list(range(2335,2346)),centre_passage=[])
+                   floor_visible=list(range(2335,2346)),centre_passage=[],
+                   wall_pass=list(range(2332,2337)),northward=list(range(2341,2349)),
+                   exit_log_step=(.203,2348))
         check_flight(guide)
         for change in [dict(horizon=list(range(2322,2335))),
                        dict(horizon=list(range(2322,2347))),
                        dict(three_rims_500=list(range(2328,2335))),
                        dict(centre_passage=[2341]),
+                       dict(wall_pass=[2332,2333,2334,2335]),
+                       dict(wall_pass=[2332,2333,2334,2336,2337]),
+                       dict(northward=list(range(2341,2348))),
+                       dict(exit_log_step=None),dict(exit_log_step=(.24,2347)),
                        dict(floor_visible=list(range(2336,2346))),
                        dict(floor_visible=list(range(2335,2343)))]:
             with self.assertRaises(ValueError):
                 check_flight(dict(guide,**change))
+
+    def test_pass_south_wall(self):
+        def old(n):
+            return 538.,354.,570.-(n-359)*15.,15.,4.1
+        # 最接近を過ぎてからの南縁を数える。再び下から入る同じ縁は除く。
+        # 検査用の月面資料なしでも、三次元の設計円をカメラへ投影できる。
+        from optics.basins import FOREGROUND
+        x,y,r,_,_=FOREGROUND
+        ring=[]
+        for i in range(240):
+            a=math.tau*i/240.
+            u,v=x+r*math.cos(a),y+r*math.sin(a)
+            ring.append((u,v,math.sqrt(R*R-u*u-v*v)))
+        def project(c):
+            def rot(a,b,t):
+                return (a*math.cos(t)-b*math.sin(t),a*math.sin(t)+b*math.cos(t))
+            def pixels(point):
+                a,b,d=(s-t for s,t in zip(point,c['location']))
+                a,b=rot(a,b,-c['yaw'])
+                b,d=rot(b,d,-c['pitch'])
+                a,b=rot(a,b,-c['roll'])
+                self.assertLess(d,0.)
+                f=1280.*c['focal']/36.
+                return -f*a/d,360.+1280.*c['shift'][1]+f*b/d
+            points=[pixels(v) for v in ring]
+            span=[u for u,_ in points]
+            return points[180][1],max(span)-min(span)
+        screen={g:project(graze(g,old)) for g in range(2332,2351)}
+        end=max(screen,key=lambda g:screen[g][0])
+        wall=[g for g,(v,_) in screen.items() if g<=end and 440.<=v<=870.]
+        self.assertGreaterEqual(len(wall),5)
+        self.assertEqual(wall,list(range(wall[0],wall[-1]+1)))
+        self.assertTrue(all(graze(g,old)['location'][1]>graze(g-1,old)['location'][1]
+                            for g in range(2341,2349)))
+        size={g:w for g,(_,w) in screen.items()}
+        self.assertLess(max(math.log(size[g-1]/v) for g,v in size.items()
+                            if g>end and v>=360.),.24)
 
     def test_foreground_rim(self):
         # 月の基準球上の南縁。手前をかすめて画面下に一度送り、上昇中に戻す。

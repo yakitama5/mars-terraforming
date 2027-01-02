@@ -133,7 +133,19 @@ def survey(printing,picks):
                 crossing.append(g)
             if 0.<x0<x<x1<1280. and 0.<u<1280. and 0.<v<y<560.:
                 low.append(g)
-    summary=dict(floor_visible=low,centre_passage=crossing,nearest=near,foreground_500=broad,altitude_km=rows[near]['altitude_km'],
+    # 外壁の通過にかける時間と上昇の速度を分けて測る。遠ざかる際に下から
+    # 戻る南縁を数え直さないよう、最接近から南縁の投影が最大になるまでに限る。
+    wall={g:p['rims']['foreground']['south_px'][1] for g,p in rows.items()}
+    crest=max((g for g in rows if g>=near),key=wall.get)
+    approach=[g for g,v in wall.items() if near<=g<=crest and 440.<=v<=870.]
+    # 視野の拡縮は同じ火口の横幅の対数差。画角の変化と移動を含んだ画面上の量。
+    extent={g:p['rims']['foreground']['size_px'][0] for g,p in rows.items()}
+    withdraw=[(math.log(extent[g-1]/w),g) for g,w in extent.items()
+              if g-1 in extent and g>crest and w>=360.]
+    north=[g for g in rows if 2341<=g<=2348 and g-1 in rows and
+           rows[g]['position'][1]>rows[g-1]['position'][1]]
+    summary=dict(wall_pass=approach,northward=north,exit_log_step=max(withdraw,default=None),
+                 floor_visible=low,centre_passage=crossing,nearest=near,foreground_500=broad,altitude_km=rows[near]['altitude_km'],
                  lower_edge=passing,broad_relative_px=travel,
                  three_rims_500=trio,relative_travel_px=parallax,
                  horizon=visible,max_r_minus_b=max(p['max_r_minus_b'] for p in rows.values()))

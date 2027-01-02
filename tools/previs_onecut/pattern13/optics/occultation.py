@@ -7,7 +7,25 @@ import numpy as np
 from clock9 import check
 
 
-def shell(mesh):
+def gaps(positions,starts,boxes,limit):
+    """各面を頂点の外接箱に入れて、カメラの補間区間ごとの離隔を下から押さえる。"""
+    bottom=np.minimum.reduceat(positions,starts,axis=0)
+    top=np.maximum.reduceat(positions,starts,axis=0)
+    # 区間のどれからも limit 以上離れる場合は再計算しない。
+    lo=boxes[:,0].min(axis=0)-limit
+    hi=boxes[:,1].max(axis=0)+limit
+    near=np.all((bottom<=hi)&(top>=lo),axis=1)
+    result=np.full(len(boxes),limit,dtype='d')
+    if near.any():
+        lower=bottom[near]
+        upper=top[near]
+        for i,(first,last) in enumerate(boxes):
+            sep=np.maximum(0.,np.maximum(lower-last,first-upper))
+            result[i]=min(limit,sqrt(float(np.einsum('ij,ij->i',sep,sep).min())))
+    return result
+
+
+def shell(mesh,boxes):
     """面の全域を挟む同心球と、外縁の最も高い点を求める。"""
     co=np.empty((len(mesh.vertices),3),'f')
     mesh.vertices.foreach_get('co',co.ravel())
@@ -17,12 +35,15 @@ def shell(mesh):
     loops=np.empty(len(mesh.loops),'i')
     mesh.loops.foreach_get('vertex_index',loops)
     lo,hi=1.e10,0.
+    clearance=np.full(len(boxes),8.,dtype='d')
     # 各面の最初の頂点の径方向へ面の全頂点を射影。
     # 三角形内部の全点でもこの射影は最小値以上、長さは最大値以下になる。
     for i in range(0,len(start)-1,65536):
         group=start[i:i+65537]
         pos=co[loops[group[0]:group[-1]]].astype('d')
-        pole=pos[group[:-1]-group[0]]
+        offsets=group[:-1]-group[0]
+        clearance=np.minimum(clearance,gaps(pos,offsets,boxes,8.))
+        pole=pos[offsets]
         pole/=np.linalg.norm(pole,axis=1)[:,None]
         dots=np.einsum('ij,ij->i',pos,np.repeat(pole,np.diff(group),axis=0))
         lo=min(lo,float(dots.min()))
@@ -38,7 +59,7 @@ def shell(mesh):
     edges=np.empty((len(mesh.edges),2),'i')
     mesh.edges.foreach_get('vertices',edges.ravel())
     rim=co[edges[boundary]]
-    return dict(inside=lo,outside=hi,vertices=len(co),faces=len(mesh.polygons),
+    return dict(inside=lo,outside=hi,clearanceKm=clearance.tolist(),vertices=len(co),faces=len(mesh.polygons),
                 edges=len(edges),boundary=len(boundary),rimZ=float(rim[:,:,2].max()))
 
 
@@ -127,5 +148,14 @@ def sight(sc):
     check(modifier.show_viewport and modifier.show_render and
           bounds(level,first-1,last+1)==(1.,1.),'見通し計測中の起伏')
     graph=bpy.context.evaluated_depsgraph_get()
-    report=shell(obj.evaluated_get(graph).data)
+    # 最接近前後は高地の起伏が固定されている。露光の間を含めて全ての面との
+    # 離隔を測る。近クリップ距離に対して5割の余裕を取る。
+    begin,end=2327,2345
+    check(bounds(level,begin,end)==(1.,1.),'接近中に起伏が変わった')
+    curves_xyz=sorted(curves(sc.camera,'location'),key=lambda c:c.array_index)
+    boxes=np.array([[bounds(c,g,g+1) for c in curves_xyz] for g in range(begin,end)]).transpose(0,2,1)
+    report=shell(obj.evaluated_get(graph).data,boxes)
+    margin=min(report['clearanceKm'])
+    report.update(clearanceFirst=begin,clearanceMinKm=margin)
+    check(margin>max(1.5,1.5*sc.camera.data.clip_start),f'低空飛行と岩肌の離隔 {margin:.3f} km')
     return glimpse(sc,report,center,radius,OCCULT)

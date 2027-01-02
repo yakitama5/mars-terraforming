@@ -22,3 +22,9 @@ def check_flight(summary):
     check(not summary['centre_passage'],'手前の火口の中央丘が消えた')
     check(continuous(low) and len(low)>=9 and low[0]==trio[-1]+1,'手前の環壁から底と対岸へ')
     check(low[0]<=frames[-1]<low[-1],'火口へ俯いた後に地平線が戻った')
+    near=summary['wall_pass']
+    check(continuous(near) and len(near)>=5 and low[0] in near,
+          '前進中に南縁を追える時間')
+    check(summary['northward']==list(range(2341,2349)),'上昇の最初に画面奥から後退した')
+    check(summary['exit_log_step'] and summary['exit_log_step'][0]<.24,
+          '上昇時の環壁の縮みが急')
