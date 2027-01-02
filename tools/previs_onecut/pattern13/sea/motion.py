@@ -146,6 +146,8 @@ def measure(folder,proof,begin,end):
             if 'readout' in act:
                 readout=act['readout']
                 tip=np.asarray(readout['pointer'])*[s,s,1.]
+                if 1546<=g<=1557 and 'front_pointer_deck' in readout:
+                    row['toward_mark_deg']=bearing_at_mark(readout,q,deck)
                 # 指先の中心と指針の先は異なる。画面で近づく量と、器具上での回転を分ける。
                 if 1530<=g<=1555:
                     finger=np.asarray(readout['finger'][:2])*s
@@ -190,6 +192,34 @@ def peak(rows,key,low=False):
     fn=min if low else max
     found=fn([r for r in rows if key in r],key=lambda p:p[key])
     return dict(G=found['G'],value=found[key])
+
+
+def bearing_at_mark(readout,points,deck):
+    """裏指針の先から、撮影機と左右の眼に向かう光線が盤の法線となす角度。"""
+    mark=np.asarray(readout['pointer_deck'])
+    # 表裏の針は盤上の同じ角度と半径にある。二点を結べば、刻みの面の外向きを特定できる。
+    normal=mark-np.asarray(readout['front_pointer_deck'])
+    check(np.linalg.norm(normal)>.005,'表裏の針先を区別できない')
+    return {name:angle(p-mark,normal)
+            for name,p in [('camera',deck),('L',points['eye.L']),('R',points['eye.R'])]}
+
+
+def reading_hold(rows):
+    """接触から12コマ。針の位置と盤の大きさが動いた分を、撮影時の画寸に依らず測る。"""
+    start=rows[1546]
+    ref=start['radius_px']
+    check(ref>0.,'読取時の盤が画面上で点になった')
+    order=range(1546,1558)
+    def test(g):
+        r=rows[g]
+        move=distance(r['pointer_xy'][:2],start['pointer_xy'][:2])/ref
+        scale=r['radius_px']/ref
+        return float(move),float(scale)
+    samples={g:test(g) for g in order}
+    tilts={name:[rows[g]['toward_mark_deg'][name] for g in order] for name in ('camera','L','R')}
+    return dict(G=[order.start,order.stop-1],peak_shift_radii=max((m,g) for g,(m,_) in samples.items()),
+                scale_range=[min(r for _,r in samples.values()),max(r for _,r in samples.values())],
+                tilt_deg={k:[min(v),max(v)] for k,v in tilts.items()})
 
 
 def approach(dial):
@@ -242,6 +272,9 @@ def summary(rows):
     dial={r['G']:r for r in rows if 'index_angle_deg' in r}
     if set(range(1531,1555))<=dial.keys():
         result['index_approach']=approach(dial)
+    settle={r['G']:r for r in rows if 'toward_mark_deg' in r}
+    if set(range(1546,1558))<=settle.keys():
+        result['reading_hold']=reading_hold(settle)
     aligned=[r for r in rows if 'sight_delta_mm' in r]
     if aligned:
         result['alignment']=dict(count=len(aligned),clear=all(r['sight_clear'] for r in aligned),

@@ -11,6 +11,25 @@ from window.firmament import wick_image
 from window.wick import measure
 
 
+class Shelf(unittest.TestCase):
+    def test_highlight_by_face(self):
+        from PIL import Image
+        from window.review import shelf_light
+        shot=dict(type='PERSP',shift=[.0,.0],matrix=[
+            [1.,0.,0.,1.632],[0.,1.,0.,1.8],[0.,0.,1.,2.72]],sensor=36.,focal=36.)
+        im=Image.new("RGB",(1280,720),(22,22,22))
+        im.paste((201,201,201),(609,355,671,366))
+        data=shelf_light(im,shot,2084)
+        self.assertEqual(data['centre'],[640,360])
+        self.assertEqual(data['above_128'],682)
+        self.assertEqual(data['p95'],201)
+        shot['matrix'][0][3]+=.125
+        self.assertEqual(shelf_light(im,shot,2085)['p95'],22)
+        shot['matrix'][2][3]=1.
+        with self.assertRaisesRegex(ValueError,'背後'):
+            shelf_light(im,shot,2086)
+
+
 class Beeswax(unittest.TestCase):
     def test_unassociated_emission(self):
         # 燭火中央でRGBだけが白に飽和する点は周囲の炎でならす。

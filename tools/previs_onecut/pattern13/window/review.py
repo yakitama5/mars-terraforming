@@ -159,6 +159,24 @@ def moon_clearance(cards,early=False):
     return dict(G=[first,2037],rays=64,radii_rad=list(rings),clear_through_rad=survey)
 
 
+def shelf_light(plate,shot,g):
+    """目線の後方にあたる書架の同じ点へ投影。手前を顔や接眼部が通れば測光値に含まれる。"""
+    check(plate.size==(1280,720) and shot['type']=='PERSP' and shot['shift']==[0.,0.],
+          f'窓 G{g} 書架の撮影機')
+    e=shot['matrix']
+    ray=[p-e[j][3] for j,p in enumerate((1.632,1.8,1.72))]
+    a,b,c=(sum(e[j][i]*ray[j] for j in range(3)) for i in range(3))
+    check(c<0.,f'窓 G{g} 書架が撮影機の背後')
+    f=1280.*shot['focal']/shot['sensor']
+    x,y=round(640.-a*f/c),round(360.+b*f/c)
+    check(31<=x<1249 and 5<=y<715,f'窓 G{g} 書架の採光位置')
+    # 62×11画素。皮膚や下に通る板の反射とは画で見分ける。
+    light=plate.crop((x-31,y-5,x+31,y+6)).convert('L')
+    values=sorted(light.tobytes())
+    return dict(centre=[x,y],mean=round(sum(values)/len(values),2),
+                p95=values[int(.95*(len(values)-1))],above_128=sum(v>128 for v in values))
+
+
 def eye_light(plate,eye,g):
     """見えている瞳の代表点を中心に直径13画素の明暗を記録。周囲の瞼や白目も含む。"""
     if not eye or not eye.get('centre'):
@@ -315,6 +333,7 @@ def run(root,path,last=2112):
     rounding={}
     contrast={}
     eyes={}
+    shelf={}
     for g in measured:
         source=inside(root,f'camera/{g}.json')
         item=load(source)
@@ -323,6 +342,12 @@ def run(root,path,last=2112):
         if 2038<=g<=last:
             margins[g]=moon_margin(item['camera'])
             check(margins[g]>0.,f'窓 G{g} 月の見切れ')
+        if last>2112 and 2079<=g<=2103:
+            from PIL import Image
+            raw=inside(root,f'raw/{g}.png')
+            check(sha(raw)==item['raw'],f'窓 G{g} 書架の露光原画')
+            with Image.open(raw) as im:
+                shelf[g]=shelf_light(im,item['camera']['exposure'],g)
         if last>2112 and 2154<=g<=2237:
             from PIL import Image
             raw=inside(root,f'raw/{g}.png')
@@ -359,7 +384,7 @@ def run(root,path,last=2112):
                 released_pad_rounding_um=rounding,
                 approach=advance(radii) if radii else None,
                 wall=dict(G=[2154,2237],full=[2157,2236],window_edge=opening,max_px=max((v,g) for g,v in wall.items())) if wall else None,
-                clearance_mm=clearance,grip_mm=grip,ivory=contrast,visible_eye_light=eyes,
+                clearance_mm=clearance,grip_mm=grip,ivory=contrast,visible_eye_light=eyes,shelf_light=shelf,
                 pupil_mm=limits(offset,range(2135,2209)),
                 pupil_samples=limits(lambda d:d['visible_eye']['pupil'],range(2217,2240)),
                 release_mm=limits(lambda d:d['sample']['grip']['drawtube']['min_mm'],

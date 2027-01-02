@@ -9,6 +9,24 @@ import tide
 
 
 class Reading(unittest.TestCase):
+    def test_hold_angle_and_distance(self):
+        from sea.motion import bearing_at_mark, reading_hold
+        data=dict(pointer_deck=[0,0,1.],front_pointer_deck=[0,0,.98])
+        eyes={'eye.L':np.array([.2,0,1.2]),'eye.R':np.array([.2,0,1.])}
+        facing=bearing_at_mark(data,eyes,np.array([0,0,1.6]))
+        for k,v in zip(('camera','L','R'),(0.,45.,90.)):
+            self.assertAlmostEqual(facing[k],v)
+        with self.assertRaisesRegex(ValueError,'表裏'):
+            bearing_at_mark(dict(data,front_pointer_deck=[0,0,1.]),eyes,np.ones(3))
+        for size in (.5,1.):
+            rows={g:dict(pointer_xy=[size*400,size*(200+2*(g-1546)),.5],
+                         radius_px=size*(200.-(g-1546)),toward_mark_deg=facing)
+                  for g in range(1546,1558)}
+            r=reading_hold(rows)
+            self.assertEqual(r['peak_shift_radii'],(.11,1557))
+            self.assertEqual(r['scale_range'],[.945,1.])
+            self.assertEqual(r['tilt_deg']['R'],[90.,90.])
+
     def test_finger_moves_to_rule(self):
         from sea.motion import approach
         def trace(hand,plate):
