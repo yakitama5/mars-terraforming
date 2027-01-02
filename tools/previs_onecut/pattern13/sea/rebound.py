@@ -143,20 +143,30 @@ def reading(sc):
     s.feed(elm,varnish,'Coat Normal',water.outputs[0])
     sc.objects["Lantern • planks"].data.energy*=.461
     # 姿勢を変えて空へ盤面を向けるときの返しと、手の甲の露出を分ける。
-    curve=[(1291,0.),(1513,0.),(1528,.37),(1540,1.),(1554,1.),(1567,.0)]
+    curve=[(1291,0.),(1513,0.),(1528,.37),(1540,1.),(1563,1.),(1576,.0)]
     for name,exposure in [
             ("Moonlight • key",.662),("Moonlight • far sleeve",.81),
             ("Moonlight • sea",.474),("Moonlight • rim",.614),
             ("Lantern • rail bounce",.567),("Lantern • skin",.843),
-            ("Brass • reflected horizon",1.672),("Brass • sky",1.244),
-            ("Brass • crest",1.651),("Lantern • brass on turn",1.928)]:
+            ("Brass • reflected horizon",1.088),("Brass • sky",.91),
+            ("Brass • crest",1.064),("Lantern • brass on turn",1.928)]:
         light=sc.objects[name].data
         power=light.energy
         for g,k in curve:
             light.energy=power*(1.+k*(exposure-1.))
             s.key(light,g,'energy')
     root=sc.objects['Moonlight • rim'].parent
+    # 左手の示指の腹に、低い舷側から返る光。盤の反対端と前景の拳には当てない。
+    scale=s.light("Index • canvas rebound","AREA",(.99,.817,.605),0.,
+                  (-5.956,-.864,4.628),(-6.147,-.938,4.666),(.148,.128))
+    scale.parent=root
+    scale.light_linking.receiver_collection=bpy.data.collections["Watch • nearer hand"]
+    scale.visible_transmission=False
+    for g,k in [(1291,0.),(1520,0.),(1533,.75),(1542,1.),(1562,1.),(1572,0.)]:
+        scale.data.energy=2.26*k
+        s.key(scale.data,g,'energy')
     for name,power,source,span,tone in [
+            ("Brass • graticule",1.66,(-5.951,-1.038,4.789),(.266,.194),(.987,.878,.709)),
             ("Brass • deck",17.,(-5.67,-2.12,5.079),(.583,1.28),(1.,.687,.376)),
             ("Brass • thin cloud",12.8,(-5.78,-1.344,5.486),(.986,.356),(.773,.892,1.))]:
         ray=s.light(name,"AREA",tone,power,source,(-6.16,-.823,4.68),span)

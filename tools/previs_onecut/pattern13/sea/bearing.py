@@ -146,7 +146,7 @@ def record(take,tag,selection):
     check(output.resolve().is_relative_to(OUT/'Sea') and not output.exists(),"測角器の検証先")
     stamp=load(take/'take.json')
     rows={}
-    for g in range(1477,1571):
+    for g in range(1477,1580):
         photo=take/f'camera/{g}.json'
         if selection and not photo.exists():
             continue

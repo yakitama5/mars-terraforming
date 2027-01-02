@@ -121,7 +121,7 @@ def grip_faces(skin,g):
 
 
 def nails(sc,group):
-    frames={'Sea':(1489,1546),'Bench':(1754,1792,1816,1836,1913,1936,1985,1991),
+    frames={'Sea':(1489,1531,1535,1539,1542,1546,1571),'Bench':(1754,1792,1816,1836,1913,1936,1985,1991),
             'Window':range(2011,2261)}
     hands=[o for o in sc.objects if o.type=='MESH' and o.name.startswith('Hand • fingertips to cuff')]
     check(len(hands)==2,'両手の検査')
@@ -140,14 +140,20 @@ def nails(sc,group):
     return rows
 
 
-def knuckle_check(sc):
+def knuckle_check(sc,group='Bench'):
     """対物をかざす、手を寝かせる、磨く、離す。実際の関節と指の股の変形を検査。"""
     import numpy as np
     from bench.contacts import vertices
     from mathutils.bvhtree import BVHTree
+    maritime=group=='Sea'
+    label='Read scale 1' if maritime else 'Check • middle finger'
     skin,=[o for o in sc.objects if o.name.startswith('Hand • fingertips to cuff')
-           and o.data.shape_keys and 'Check • middle finger' in o.data.shape_keys.key_blocks]
-    sc.frame_set(1754)
+           and o.data.shape_keys and label in o.data.shape_keys.key_blocks]
+    sequence=(1754,1792,1816,1836,1864,1884,1889,1894,1902,1928,1948,1954,1960,1990)
+    if maritime:
+        # 目盛りを読みに行く時と戻る時。示指の三節が順に開く間も指の股を含める。
+        sequence=(1523,*range(1526,1547),*range(1566,1584))
+    sc.frame_set(sequence[0])
     rest=vertices(skin)
     mesh=skin.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
     edges=np.empty((len(mesh.edges),2),'i')
@@ -155,7 +161,7 @@ def knuckle_check(sc):
     tri=np.empty((len(mesh.loop_triangles),3),'i')
     mesh.loop_triangles.foreach_get('vertices',tri.ravel())
     # 手根より先の四指。中指の第2関節と、その裏で示指へ近づく部分を含む。
-    patch=rest[:,2]>.014
+    patch=rest[:,2]<.0 if maritime else rest[:,2]>.014
     i,j=edges[patch[edges].all(axis=1)].T
     ids=tri[patch[tri].any(axis=1)]
     check(len(ids)>45000 and len(i)>45000,'指節の検査範囲')
@@ -164,7 +170,7 @@ def knuckle_check(sc):
     original=length(rest)
     check(np.min(original)>.000001,'指節の退化した辺')
     rows={}
-    for g in (1754,1792,1816,1836,1864,1884,1889,1894,1902,1928,1948,1954,1960,1990):
+    for g in sequence:
         sc.frame_set(g)
         shape=vertices(skin)
         ratio=length(shape)/original
@@ -205,7 +211,7 @@ def palms(sc,group):
     """節を曲げる間に肌の点と色素がずれないかを再読込した掌で測る。"""
     import numpy as np
     from bench.contacts import vertices
-    frames={'Sea':(1422,1425,1489,1546,1561,1565),'Bench':(1792,1923,1985),
+    frames={'Sea':(1422,1425,1489,1546,1570,1574),'Bench':(1792,1923,1985),
             'Window':(2178,2226,2239)}[group]
     graph=bpy.context.evaluated_depsgraph_get()
     hands=[o for o in sc.objects if o.type=='MESH' and o.name.startswith('Hand • fingertips to cuff')]
@@ -336,6 +342,7 @@ def inspect(take):
     if group=='Sea':
         rows.update(person(sc,'navigator','Sailor'))
         rows['drops']=droplets(sc)
+        rows['reading']=knuckle_check(sc,group)
         rows['shrouds']=shrouds(sc,home)
     if group in ('Bench','Window'):
         rows.update(person(sc,'astronomer','Scholar'))

@@ -21,17 +21,17 @@ class Reading(unittest.TestCase):
         for size in (.5,1.):
             rows={g:dict(pointer_xy=[size*400,size*(200+2*(g-1546)),.5],
                          radius_px=size*(200.-(g-1546)),toward_mark_deg=facing)
-                  for g in range(1546,1558)}
+                  for g in range(1546,1568)}
             r=reading_hold(rows)
-            self.assertEqual(r['peak_shift_radii'],(.11,1557))
-            self.assertEqual(r['scale_range'],[.945,1.])
+            self.assertEqual(r['peak_shift_radii'],(.21,1567))
+            self.assertEqual(r['scale_range'],[.895,1.])
             self.assertEqual(r['tilt_deg']['R'],[90.,90.])
 
     def test_finger_moves_to_rule(self):
         from sea.motion import approach
         def trace(hand,plate):
             rows={}
-            for g in range(1531,1555):
+            for g in range(1531,1564):
                 t=min(1.,max(.0,(g-1535)/11.))
                 gap=106.-(hand+plate)*t
                 rows[g]=dict(index_angle_deg=27.-(1535-g if g<1535 else t*23.),
@@ -43,7 +43,7 @@ class Reading(unittest.TestCase):
         reversed_hand=trace(-15.,103.)
         follow=trace(96.,-8.)
         for data in (actual,fixed,reversed_hand,follow):
-            self.assertEqual(data['G'],[1535,1546,1554])
+            self.assertEqual(data['G'],[1535,1546,1563])
             self.assertAlmostEqual(data['travel_px'],88.)
             self.assertAlmostEqual(data['travel_deg'],23.)
         self.assertTrue(actual['finger_leads'])

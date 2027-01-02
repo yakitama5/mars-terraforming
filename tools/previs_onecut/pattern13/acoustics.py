@@ -78,7 +78,7 @@ def slide(g):
         return 1.-x*x*(3.-2.*x)
     # 左手の基準角と、握りの中心軸から末節までの偏角。寸法はmm。
     stop=.20467-ELEVATION-.058+.226-.244+np.arctan2(-1.3,89.91)
-    return np.rad2deg(stop+.244*remaining(1536.,1546.)+.266*remaining(1534.,1545.)
+    return np.rad2deg(stop+.244*remaining(1536.,1546.)+.352*remaining(1534.,1545.)
                       -.226*remaining(1523.,1536.))
 
 

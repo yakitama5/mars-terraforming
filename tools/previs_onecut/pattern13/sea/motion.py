@@ -146,10 +146,10 @@ def measure(folder,proof,begin,end):
             if 'readout' in act:
                 readout=act['readout']
                 tip=np.asarray(readout['pointer'])*[s,s,1.]
-                if 1546<=g<=1557 and 'front_pointer_deck' in readout:
+                if 1546<=g<=1567 and 'front_pointer_deck' in readout:
                     row['toward_mark_deg']=bearing_at_mark(readout,q,deck)
                 # 指先の中心と指針の先は異なる。画面で近づく量と、器具上での回転を分ける。
-                if 1530<=g<=1555:
+                if 1530<=g<=1564:
                     finger=np.asarray(readout['finger'][:2])*s
                     row['index_xy']=finger.tolist()
                     row['index_gap_px']=distance(tip[:2],finger)
@@ -157,7 +157,7 @@ def measure(folder,proof,begin,end):
                                                  np.asarray(readout['index_deck'])-q['centre'])
                 row.update(pointer_xy=tip.tolist(),pointer_reserve_px=reserve(tip,w,h),
                            aimed_at_pointer_deg=angle(q['look']-eye,np.asarray(readout['pointer_deck'])-eye))
-                if 1532<=g<=1561 and reserve(tip,w,h)>0.:
+                if 1532<=g<=1570 and reserve(tip,w,h)>0.:
                     tile=crop(img,tip,[round(96*s),round(84*s)])
                     detail("pointer",cv.resize(tile,(240,210),interpolation=cv.INTER_CUBIC),5)
             if 1477<=g<=1498:
@@ -171,11 +171,11 @@ def measure(folder,proof,begin,end):
                 row['human_step_mm']={k:distance(q[k],last_q[k])*1000. for k in (
                     'eye.R','elbow.R','elbow.L','wrist.R','wrist.L','centre','ankle.R','ankle.L')}
                 row['wheel_step_deg']=angle(last_normal,normal)
-            if 1475<=g<=1498 or 1543<=g<=1566:
+            if 1475<=g<=1498 or 1543<=g<=1575:
                 tile=crop(img,p['centre'],[round(194*s),round(161*s)])
                 detail("reading" if g>1500 else "sighting",cv.resize(
                     tile,(320,266),interpolation=cv.INTER_CUBIC),4)
-            if 1547<=g<=1564:
+            if 1547<=g<=1573:
                 eye_pos=(p['eye.L']+p['eye.R'])*.5
                 tile=crop(img,eye_pos,[round(136*s),round(131*s)])
                 detail("reaction",cv.resize(tile,(276,266),interpolation=cv.INTER_CUBIC),6)
@@ -205,11 +205,11 @@ def bearing_at_mark(readout,points,deck):
 
 
 def reading_hold(rows):
-    """接触から12コマ。針の位置と盤の大きさが動いた分を、撮影時の画寸に依らず測る。"""
+    """接触から22コマ。針の位置と盤の大きさが動いた分を、撮影時の画寸に依らず測る。"""
     start=rows[1546]
     ref=start['radius_px']
     check(ref>0.,'読取時の盤が画面上で点になった')
-    order=range(1546,1558)
+    order=range(1546,1568)
     def test(g):
         r=rows[g]
         move=distance(r['pointer_xy'][:2],start['pointer_xy'][:2])/ref
@@ -236,13 +236,13 @@ def approach(dial):
     finger=float(delta('index_xy').dot(towards))
     rule=-float(delta('pointer_xy').dot(towards))
     return dict(
-        G=[far,1546,1554],
+        G=[far,1546,1563],
         travel_deg=round(start['index_angle_deg']-at['index_angle_deg'],4),
         travel_px=round(start['index_gap_px']-at['index_gap_px'],3),
         finger_px=round(finger,3),pointer_px=round(rule,3),
         finger_leads=finger>abs(rule),
         drift_deg=round(max(abs(dial[g]['index_angle_deg']-at['index_angle_deg'])
-                            for g in range(1546,1555)),4))
+                            for g in range(1546,1564)),4))
 
 
 def summary(rows):
@@ -270,17 +270,17 @@ def summary(rows):
                     if any(name in r for r in data):
                         result[key][name]=peak(data,name)
     dial={r['G']:r for r in rows if 'index_angle_deg' in r}
-    if set(range(1531,1555))<=dial.keys():
+    if set(range(1531,1564))<=dial.keys():
         result['index_approach']=approach(dial)
     settle={r['G']:r for r in rows if 'toward_mark_deg' in r}
-    if set(range(1546,1558))<=settle.keys():
+    if set(range(1546,1568))<=settle.keys():
         result['reading_hold']=reading_hold(settle)
     aligned=[r for r in rows if 'sight_delta_mm' in r]
     if aligned:
         result['alignment']=dict(count=len(aligned),clear=all(r['sight_clear'] for r in aligned),
                                  peak_mm=max(max(r['sight_delta_mm']) for r in aligned),
                                  peak_angle_deg=peak(aligned,'sight_error_deg'))
-    for first,last,label in ((1477,1498,"sighting"),(1534,1554,"reading"),(1555,1566,"turn")):
+    for first,last,label in ((1477,1498,"sighting"),(1534,1563,"reading"),(1564,1575,"turn")):
         span=[r for r in rows if first<=r['G']<=last and 'wheel_face' in r]
         if span:
             result[label]=dict(first=span[0]['G'],last=span[-1]['G'],

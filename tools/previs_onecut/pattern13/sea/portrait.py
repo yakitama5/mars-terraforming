@@ -183,9 +183,9 @@ def forehead(actor):
     knit=shape('Brow • bearing',-.0019*inner*skin,-.00071*upper,-.00193*upper)
     reach=shape('Brow • star',.00057*inner*skin,-.00086*upper,.00364*upper)
     def animate(g):
-        knit.value=.86*(ease(1451.,1466.,g)-ease(1470.,1479.,g))+.74*(ease(1499.,1506.,g)-ease(1548.,1557.,g))
+        knit.value=.86*(ease(1451.,1466.,g)-ease(1470.,1479.,g))+.74*(ease(1499.,1506.,g)-ease(1557.,1566.,g))
         reach.value=.24*(ease(1434.,1449.,g)-ease(1452.,1463.,g))+.95*(ease(1472.,1483.,g)-ease(1494.,1503.,g))
-        reach.value+=.52*(ease(1554.,1564.,g)-ease(1572.,1585.,g))
+        reach.value+=.52*(ease(1563.,1573.,g)-ease(1581.,1590.,g))
         s.key(knit,g,'value')
         s.key(reach,g,'value')
     return animate
@@ -244,7 +244,7 @@ def reflected_light(actor):
             s.feed(mat,bs,'Emission Color',glow)
             lamps.append((eye.side,bs.inputs['Emission Strength'],tint.outputs[0]))
     def key(g,blink):
-        t=smooth(1552.,1562.,g)
+        t=smooth(1561.,1571.,g)
         for side,energy,tint in lamps:
             tint.default_value=(.62+.38*t,.851-.23*t,1.-.694*t,1.)
             energy.default_value=(1.012+.651*t)*smooth(.56,.06,blink[side])

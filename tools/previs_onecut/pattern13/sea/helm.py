@@ -11,11 +11,16 @@ UP = Vector((0.,0.,1.))
 
 def camera(g,actor,ship,orbit):
     """船の動きには手前の檣を過ぎてから同期。レンズと焦点距離は接線を共有。"""
+    from sea.reach import clock
+    stamp=g
+    g=clock(g)
     final,target,mm,fl,stop,shutter = lamp_view(1597)
     def key(f,p,v):
         return f,Vector(p),Vector(v)
     # 目線が角度尺に移るまで上昇をわずかに待つ。背を越す間を長めに取り、盤の裏を正面から読む前に元の軌道へ戻す。
     f = moment(g)-2.42*(ease(1474.,1497.,g)-ease(1497.,1526.,g))
+    # 肩の外側を先に通って、指を動かす前に盤の正面へ向く。
+    f+=2.18*(ease(1506.,1523.,g)-ease(1523.,1540.,g))
     eye = track(f,[
         key(1415,(.686,7.184,6.93),(-.047,-.527,-.119)),
         key(1419,(.42,5.26,6.41),(-.22,-.41,-.13)),
@@ -29,10 +34,10 @@ def camera(g,actor,ship,orbit):
         key(1509,(-5.429,-.839,5.684),(-.052,.017,.046)),
         key(1516,(-5.702,-.697,5.86),(-.023,.022,-.007)),
         key(1524,(-5.676,-.508,5.393),(.018,.0,-.084)),
-        key(1533,(-5.582,-.603,4.922),(.001,-.002,-.007)),
-        key(1544,(-5.649,-.568,4.918),(-.01,.009,-.003)),
-        key(1551,(-5.764,-.41,4.887),(-.019,.033,.003)),
-        key(1561,(-5.873,-.114,5.003),(-.002,.021,.018)),
+        key(1533,(-5.582,-.587,4.922),(.001,.003,-.007)),
+        key(1544,(-5.654,-.532,4.913),(-.004,.003,-.001)),
+        key(1554,(-5.684,-.498,4.898),(-.006,.008,.001)),
+        key(1565,(-5.868,-.113,4.986),(-.003,.022,.014)),
         key(1571,(-5.86,-.003,5.015),(-.017,.001,-.006)),
         key(1584,(-6.207,-.411,4.938),(-.081,-.023,-.004)),
         key(1597,final,(-.015,0.,-.015*.035/.68))])
@@ -40,7 +45,7 @@ def camera(g,actor,ship,orbit):
     front=ease(1436.,1483.,g)-ease(1500.,1524.,g)
     eye+=Vector((-.022,-.2915,-.07425))*front
     eye.z-=.044*(ease(1472.,1499.,g)-ease(1501.,1517.,g))
-    catch=ease(1542.,1565.,g)-ease(1570.,1595.,g)
+    catch=ease(1551.,1568.,g)-ease(1570.,1595.,g)
     over=ease(1551.,1564.,g)-ease(1577.,1591.,g)
     arc=ease(1521.,1537.,g)-smooth(1548.,1572.,g)
     cheek=ease(1517.,1534.,g)-ease(1554.,1568.,g)
@@ -51,14 +56,14 @@ def camera(g,actor,ship,orbit):
         (1597,mm,.0)])
     # 船の揺れに追従する上半身の微動を、手持ちに見えない幅で受け止める。
     lens*=1.-.307*catch-.095*over
-    reading=ease(1525.,1536.,g)-ease(1552.,1566.,g)
+    reading=ease(1525.,1536.,g)-ease(1556.,1569.,g)
     lens*=1.+(.588+.069*(1.-ease(1536.,1548.,g)))*reading-(.204+.039*aside)*cheek
     # 目が灯をとらえた直後に一度画角を緩め、どちらも枠に掛からないところから前へ出る。
     lens*=1.-.103*(ease(1567.,1579.,g)-ease(1579.,1595.,g))
-    pts,_ = actor.states[g]
+    pts,_ = actor.states[stamp]
     def smoothed(label):
         weights = [math.exp(-.5*(j/4.6)**2) for j in range(-12,13)]
-        return sum((actor.states[g+j][0][label]*w for j,w in zip(range(-12,13),weights)), Vector())/sum(weights)
+        return sum((actor.states[stamp+j][0][label]*w for j,w in zip(range(-12,13),weights)), Vector())/sum(weights)
     pupil = smoothed("eye.L")*.64 + smoothed("eye.R")*.36
     centre = smoothed("centre")
     entering = smooth(1419.,1465.,f)
@@ -94,7 +99,7 @@ def camera(g,actor,ship,orbit):
     lift += .018*(smooth(1528.,1538.,g)-smooth(1580.,1591.,g))
     lift += .034*(smooth(1555.,1566.,g)-smooth(1579.,1593.,g))
     # 目盛りを読む間は回り込みより刻みを優先。
-    listen=ease(1519.,1535.8,g)-ease(1546.,1557.2,g)
+    listen=ease(1519.,1535.8,g)-ease(1555.,1567.2,g)
     lift+=.013*listen
     direction = (direction+UP*lift).normalized()
     if listen:
@@ -106,12 +111,12 @@ def camera(g,actor,ship,orbit):
         high=across.cross(axis)
         fixed=36.*ray.length*(.148+.04*ease(1519.,1536.,g))/.096
         lens=blend(lens,fixed,.95*listen)
-        mark=axis-(across*(98.+25.*ease(1530.,1552.,g))-high*(34.+9.*ease(1531.,1547.,g)))*(36./1280./lens)
+        mark=axis-(across*(98.+42.*ease(1530.,1545.,g))-high*(34.+9.*ease(1531.,1547.,g)))*(36./1280./lens)
         direction=direction.lerp(mark.normalized(),.96*listen).normalized()
     gaze = eye+direction
     plane = pts['eye.L'].lerp(pts['centre'],.412+.51*to_scale)
     focus = (plane-eye).dot(direction)
-    focus = blend(focus,(pts['eye.R']-eye).dot(direction),.958*smooth(1553.,1562.,g))
+    focus = blend(focus,(pts['eye.R']-eye).dot(direction),.958*smooth(1556.,1565.,g))
     focus = blend(focus,(target-eye).length,ease(1577.,1591.,g))
     stop = 7.1-1.53*entering+3.89*shift-3.86*lit
     stop+=3.8*(smooth(1450.,1474.,g)-smooth(1499.,1511.,g)) + 8.84*reading

@@ -7,7 +7,7 @@ import brass
 import stage as s
 from clock9 import check, ease, smooth
 from people.actor import Actor, swing
-from sea import deck, pointer, portrait
+from sea import deck, pointer, portrait, reach as reading
 from sea.hold import Grip, SCALE, DIAMETER, RING, POINTER, CRADLE, contacts
 
 X,Y,Z = (Vector(t) for t in ((1.,0.,0.),(0.,1.,0.),(0.,0.,1.)))
@@ -127,6 +127,11 @@ def sighting_eye(actor,pose):
     return neck@actor.sides[SIGHT_SIDE]
 
 
+def cradle_turn(g):
+    # 手首だけで目盛りへ寄せず、読み手の肘を先に逃がす。
+    return smooth(1521.,1534.,g)-smooth(1534.,1548.,g)
+
+
 def bearing(g,actor,pose,up,toward,measure,scan,read):
     phase = g-1462.
     chest = pose['pelvis']@pose['chest']
@@ -147,12 +152,14 @@ def bearing(g,actor,pose,up,toward,measure,scan,read):
     normal = -(INITIAL.inverted()@Vector((.818,.253,.515))).normalized()
     side = Z.cross(normal).normalized()
     behind = Matrix((side,normal.cross(side),normal)).transposed().to_quaternion()
-    behind = behind@Quaternion(Z,1.249+.047*math.sin(.09*phase)+.084*smooth(1525.,1536.,g)-.18*smooth(1554.,1567.,g)
+    behind = behind@Quaternion(Z,1.249+.047*math.sin(.09*phase)+.084*smooth(1525.,1536.,g)-.18*smooth(1557.,1569.,g)
                                +.164*(smooth(1521.,1535.,g)-smooth(1555.,1569.,g))
                                +.071*(smooth(1525.,1535.,g)-smooth(1535.,1546.,g)))
     q = stow.slerp(aligned,comp).slerp(behind,reading)
     # 目盛りを読んだら、手の中で盤を引き起こして胸に戻す。
-    return_angle=.244*(smooth(1547.,1564.,g)-smooth(1572.,1593.,g))
+    return_angle=.244*(smooth(1554.,1568.,g)-smooth(1572.,1593.,g))
+    # 右の手首をひねり、指針の端を眼の側へ起こしてから指を進める。
+    return_angle-=(.044*ease(1524.,1534.,g)+.142*ease(1534.,1542.,g)-.186*ease(1555.,1570.,g))
     q=Quaternion(Z,return_angle)@q
     sternum = pose['shift'] + Z*.919 + pose['pelvis']@Vector((.0,.0,.341))
     # 回頭時に両肘を上げたままにし、旋回を終える間に胸元へ降ろす。
@@ -170,18 +177,23 @@ def bearing(g,actor,pose,up,toward,measure,scan,read):
     p += (INITIAL.inverted()@Vector((-.014,.073,.011)))*side
     # 指針が手前へ来るのに合わせて盤を少し上げ、両眼が同じ刻みに届く位置で止める。
     p += (INITIAL.inverted()@Vector((-.016,.0,.042)))*smooth(1520.,1534.,g)
-    lower=smooth(1547.,1563.,g)-smooth(1572.,1590.,g)
+    lower=smooth(1554.,1566.,g)-smooth(1572.,1590.,g)
     p += (INITIAL.inverted()@Vector((.016,-.035,.01)))*lower
     q = q@Quaternion(Y,(1.-measure)*.069*math.sin(.123*phase))
     # 握りの軸に対して左の手首が折れ過ぎないよう、両手で傾けながら降ろす。
     carrying = 1.-smooth(1414.,1442.,g)
     turning = smooth(1513.,1525.,g)-smooth(1525.,1535.,g)
     q = q@Quaternion(X,(.181+(-0.085)*cradle)*carrying+.398*turning)@Quaternion(Y,(.598+(0.206)*cradle)*carrying+.135*turning)
+    # 盤を傾けて体へ寄せる。上の輪から両手まで、指針と一体の姿勢を保つ。
+    tuck=cradle_turn(g)
+    p+=q@Vector((-0.012,0,-0.019))*tuck
+    q=q@Quaternion(X,0.099*tuck)@Quaternion(Z,-0.098*tuck)
     lamp = INITIAL.inverted()@(deck.LAMP+Z*.155-ORIGIN)
     tip = Quaternion(Z,rule)@(POINTER*SCALE)
     reading_point = Vector((.065,.025,.0)).lerp(tip,smooth(1512.,1532.,g))
     # 盤が止まる前に指の少し先を目で追い、指が来る前に針先へ目を据える。
     scan_shift=.162*(ease(1519.,1528.,g)-ease(1528.,1534.,g))
+    scan_shift+=.492*(ease(1525.,1534.,g)-ease(1534.,1544.,g))
     reading_point=Quaternion(Z,scan_shift)@reading_point
     # 目と角度尺の間で一度確かめてから、頭より先に星へ視線を送る。
     toward_star=eye+toward*4.7
@@ -225,6 +237,8 @@ class Watch:
 
     def pose(self,g):
         actor,grip = self.actor,self.grip
+        stamp=g
+        g=reading.clock(g)
         args = attitude(g,self.root.rotation_euler.to_quaternion())
         pose,up,toward,measure,scan,read = args
         p,q,rule,gaze = bearing(g,actor,*args)
@@ -235,18 +249,20 @@ class Watch:
         grip.root.rotation_quaternion = q
         grip.rule.rotation_euler.z = rule
         # 同じ吊り環へ人差し指を通したまま手の甲を横へ開き、裏の目盛りを覗く。
-        grip.upper.rotation_euler.z = -.528*ease(1503.,1530.,g)-.358*ease(1545.,1556.,g)
+        grip.upper.rotation_euler.z = -.528*ease(1503.,1530.,g)-.358*ease(1553.,1566.,g)-.512*(ease(1515.,1536.,g)-ease(1553.,1569.,g))
         # 親指と中指の腹を周縁に沿わせ、戻りで人差し指を裏指針の先へ送る。
         trace = -.058*smooth(1511.,1527.,g)+.226*smooth(1523.,1536.,g)
         trace -= .244*smooth(1536.,1546.,g)-.044*smooth(1557.,1567.,g)
         # 盤を裏返しながら針の先の目盛りまで指腹を送ってから、読みの位置へ戻る。
-        trace+=.152*(ease(1521.,1534.,g)-smooth(1534.,1545.,g))
+        trace+=.352*(ease(1521.,1534.,g)-smooth(1534.,1545.,g))
         # 胸元では左手を盤の下の縁に沿って回し、手の甲と前腕をそろえる。
         trace+=(0.224)*(smooth(1371.,1405.,g)-smooth(1426.,1446.,g))
+        # 手首で尺を送り、最後の刻みは人差し指の関節を開く。
+        trace+=reading.ANGLE*reading.reach(stamp)
         grip.lower.rotation_euler.z = trace + (.20467-HEIGHT)
-        s.key(grip.upper,g,'rotation_euler')
-        s.key(grip.lower,g,'rotation_euler')
-        s.key(grip.root,g,'location','rotation_quaternion')
+        s.key(grip.upper,stamp,'rotation_euler')
+        s.key(grip.lower,stamp,'rotation_euler')
+        s.key(grip.root,stamp,'location','rotation_quaternion')
         def arm(side):
             sign = -1. if side=='R' else 1.
             # 持ち替えずに肘を身体の外へ回し、人差し指を掛けている金の輪を見せる。
@@ -262,8 +278,16 @@ class Watch:
             wrist = grip.wrist(side)
             hand = grip.upper if side=='R' else grip.lower
             wrist = hand.location + hand.rotation_euler.to_quaternion()@(wrist-hand.location)
+            # 盤を顔に向けた分だけ肘を送り、前腕から指までの線を整える。
+            amt=ease(1524.,1536.,g)-ease(1554.,1569.,g)
+            palm=Vector((-24.,39.,-43.) if side=='L' else (-4.,55.,56.))
+            line=q@hand.rotation_euler.to_quaternion()@palm.normalized()
+            pole-=line*((0.248 if side=='L' else 0.136)*amt)
+            if side=='L':
+                pole-=line*(0.375*cradle_turn(g))
             return p+q@wrist,None,pole
-        stats = actor.pose(g,right=arm('R'),left=arm('L'),gaze=gaze,**pose)
+        stats = actor.pose(stamp,right=arm('R'),left=arm('L'),gaze=gaze,**pose)
+        g=stamp
         self.sleeves.flex(actor,g,grip)
         self.flash(g,pose['blink'])
         self.brow(g)
@@ -297,7 +321,7 @@ class Watch:
             check(max(delta)<.2 and not seen[0],f'二孔の実視線 G{g}')
         tip=self.grip.back_index.matrix_world@pointer.TIP
         front=self.grip.front_index.matrix_world@pointer.TIP
-        index=self.grip.lower.matrix_world@(Vector(CRADLE['index'][0][:3])*.001)
+        index=self.grip.lower.matrix_world@reading.tip(g,CRADLE['index'])
         return dict(actor=self.actor.record,actor_pose=stats,frame={name:s.follow(sc,ship@pt)
                      for name,pt in pts.items()},deck={name:list(pt) for name,pt in pts.items()},
                     readout=dict(pointer=s.follow(sc,tip),finger=s.follow(sc,index),
