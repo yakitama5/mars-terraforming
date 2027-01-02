@@ -104,9 +104,25 @@ def nail_beds(skin):
     return result
 
 
+def grip_faces(skin,g):
+    """窓の両手。手根の折り曲げが親指へ届く場合もあるので手首から指先まで調べる。"""
+    import numpy as np
+    from bench.contacts import vertices
+    from mathutils.bvhtree import BVHTree
+    shape=vertices(skin)
+    mesh=skin.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+    tri=np.empty((len(mesh.loop_triangles),3),'i')
+    mesh.loop_triangles.foreach_get('vertices',tri.ravel())
+    check(len(tri)>45000,'窓の手の検査範囲')
+    tree=BVHTree.FromPolygons(shape,tri,all_triangles=True)
+    for a,b in tree.overlap(tree):
+        if a<b and not set(tri[a])&set(tri[b]):
+            raise ValueError(f'窓 G{g} {skin.name} 手の自己交差 {a} {b}')
+
+
 def nails(sc,group):
     frames={'Sea':(1489,1546),'Bench':(1754,1792,1816,1836,1913,1936,1985,1991),
-            'Window':(2011,2088,2125,2178,2196,2208,2215,2221,2226,2233,2243)}
+            'Window':(2011,2088,2099,2125,2127,2178,2196,2208,2212,2215,2218,2221,2226,2233,2243,2250)}
     hands=[o for o in sc.objects if o.type=='MESH' and o.name.startswith('Hand • fingertips to cuff')]
     check(len(hands)==2,'両手の検査')
     rows={}
@@ -118,6 +134,8 @@ def nails(sc,group):
             for finger,data in readings.items():
                 check(data['lifted']==0 and .0<data['surface']<.36 and data['high']<.5,
                       f'{group} G{g} {skin.name} {finger} 爪の浮き・向き {data}')
+            if group=='Window':
+                grip_faces(skin,g)
             rows[g][skin.name]=readings
     return rows
 

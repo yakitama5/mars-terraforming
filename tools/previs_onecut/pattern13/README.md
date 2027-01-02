@@ -107,7 +107,7 @@ python3 -B retake_v6/serial.py /Applications/Blender.app/Contents/MacOS/Blender 
 python3 -B retake_v6/serial.py /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -noaudio --factory-startup --disable-autoexec --python-exit-code 1 -P pattern13/eyeplate.py -- EyesA Sea/SeaTake 1487,1548,1565
 ```
 
-[衣装の変形](people/binding.py)では別仕立ての手指を使う二人に限り、裾に混じった手のウェイトを取り、腰と脚にかかる元の比率を保つ。袖に残った指のウェイトは同じ側の前腕へ戻す。[保存セット検査](inspect_set.py)で全頂点の割り当てを調べ、手の骨が裾と一緒に動く場合を検出する。爪は皮膚からの符号付き距離を表裏とも測り、掌の色素が同じ頂点を追うかも比較する。
+[衣装の変形](people/binding.py)では別仕立ての手指を使う二人に限り、裾に混じった手のウェイトを取り、腰と脚にかかる元の比率を保つ。袖に残った指のウェイトは同じ側の前腕へ戻す。[保存セット検査](inspect_set.py)で全頂点の割り当てを調べ、手の骨が裾と一緒に動く場合を検出する。爪は皮膚からの符号付き距離を表裏とも測り、掌の色素が同じ頂点を追うかも比較する。窓で接眼筒を握る母指を[袖の締め付け](bench/linen.py)から外すため、前腕に沿う距離と手根からの直線距離を併用する。合焦中、握りを緩める途中、指を引いた後を含む16姿勢で、両手の指と手首の皮膚に自己交差がないことも確かめる。
 
 [天文学者の毛際](people/elder.py)は、肌の赤みと白髪の色を使って額の毛の太さと長さを加減する。毛を植えるときだけ8Kの色から小さい見本を作り、その場で破棄する。撮影用の材質には8K原本を使う。接眼の内部では、[手前の筒](optics/barrel.py)にも旋削跡を置き、[現像](develop13.py)で対物の縁に小さい色のずれを残す。窓と対物の内側の星は同じ[星野](sea/sky.py)を撮影機の向きと画角に応じて投影する。
 

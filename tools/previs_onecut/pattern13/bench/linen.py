@@ -115,7 +115,7 @@ def activate(keys,g,rotation):
 
 class Wrist:
     """手首の裏側もシャツに合わせ、カフの上から皮膚の端がのぞくのを防ぐ。"""
-    def __init__(self,skin,pivot,axis,*,lens=False):
+    def __init__(self,skin,pivot,axis,*,lens=False,grip=False):
         self.axis=Vector(axis).normalized()
         v=_coordinates(skin.data)
         d=v-np.asarray(pivot,dtype='f')
@@ -125,8 +125,8 @@ class Wrist:
         radial=d-axial[:,None]*np.asarray(self.axis,dtype='f')
         r=np.maximum(.0001,np.linalg.norm(radial,axis=1))
         squeeze=_ease(-.057,-.003,axial)
-        if lens:
-            # 対物を挟む親指は斜めに折れており、爪の付け根と手根が
+        if lens or grip:
+            # 対物や接眼筒を挟む親指は斜めに折れ、爪の付け根と手根が
             # 腕軸上で重なる。袖の圧と曲げを手根からの実距離でも切る。
             palm=_ease(.092,.054,np.linalg.norm(d,axis=1))
             squeeze*=palm

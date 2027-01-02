@@ -58,7 +58,7 @@ def bind(sleeve,hands):
     cloth={}
     for side,root in sleeve.cuffs.items():
         grip=hands[side]
-        wrist=Wrist(grip.hand,grip.wrist,AXIS[side])
+        wrist=Wrist(grip.hand,grip.wrist,AXIS[side],grip=True)
         part=next(o for o in root.children if o.name.startswith('Sleeve • pleated inset'))
         # 組立時に仮の袖と一緒に生成された糸と釦だけを外す。外套は後で付ける。
         for o in list(root.children):
