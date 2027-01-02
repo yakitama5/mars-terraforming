@@ -67,6 +67,59 @@ def expose(g,info,result):
         pass_light=.46*diff+.54*lit
         weight=amount*reach*fade(10.,49.,pass_light)*np.clip((182.-lit)/124.,.0,1.)
         result+=weight[...,None]*mat([54.,59.,61.])
+        # 縫い目で暗くなる細い陰と織り糸を残し、面ごとの散乱の幅だけを合わせる。
+        # 旧画で画外まで上昇した月と重なっていた透過光を、檣の通過に沿って月心へ戻す。
+        if g<1320:
+            green=result[:,:,1]
+            broad=cv.GaussianBlur(green,(0,0),21.*s)
+            lag=389.*smooth(1323.,1294.,g)
+            lag+=26.*smooth(1299.,1307.,g)*smooth(1318.,1312.,g)
+            r2=(u/161.)**2+((y-(360.-f*b+lag))/148.)**2
+            spot=np.exp(-.5*r2)
+            target=51.+101.*spot
+            mix=.736*smooth(1295.,1300.,g)*smooth(1320.,1315.,g)
+            weight=fade(20.,62.,broad)*fade(.014,.19,spot)*mix
+            result+=((target-broad)*weight)[...,None]*mat([.933,1.,1.02])
+    if 1317<g<1336:
+        # 月心はカメラと船体の動きから再投影。黒い索はそのまま通し、帆に届く光だけを扱う。
+        x,y=pixels(w)
+        a,b,c=mat(info['view']['rotation']).reshape(3,3).T@mat(info['moon'])
+        f=info['view']['focal']/-c
+        dx=x-(640.+f*a)
+        dy=y-(360.-f*b)
+        radius=.061*f
+        catch=smooth(1317.,1324.,g)*smooth(1336.,1325.,g)
+        through=fade(49.,104.,result[:,:,1])
+        core=np.exp(-.5*(dx**2+dy**2)/(1.08*radius)**2)
+        haze=np.exp(-.5*(dx**2+dy**2)/(2.86*radius)**2)
+        back=through*catch*(1.+.17*smooth(1321.,1324.,g)*smooth(1328.,1324.,g))
+        # 繊維の明暗が逆転しないように高輝度側の勾配を正に保つ。
+        room=np.clip(249.-result,0.,122.)
+        result+=((core-.112*haze)*back)[...,None]*room*mat([.74,.805,.843])
+    if 1446<g<1524 and info.get('navigator'):
+        # 吊り環を持つ手首に返る真鍮の色。袖から覗く肌の陰が盤の抜き穴と重なる。
+        x,y=pixels(w)
+        a,b,d=info['navigator']['frame']['wrist.R']
+        radius=.059*info['view']['focal']/d
+        field=np.exp(-.5*((x-a)**2+(y-b)**2)/radius**2)
+        field*=smooth(1446.,1470.,g)*smooth(1524.,1506.,g)
+        blue,green,red=cv.split(result)
+        # 手根の陰だけを持ち上げる。麻の縁と青い毛織り、真鍮の刻線を保つ。
+        skin=fade(6.,22.,red-green)*fade(34.,12.,green-blue)*fade(18.,65.,red)
+        skin*=fade(169.,72.,red)*fade(.449,.32,(green-blue)/np.maximum(1.,red-blue))
+        result+=(field*skin)[...,None]*mat([15.,25.,40.])
+    if 1502<g<1533 and info.get('navigator'):
+        # 裏側へ回り込む一瞬に袖の影へ沈む吊環。露光された金の縁に沿って、
+        # 上の空から返る光を持ち上げる。指で隠れた部分には線を引き足さない。
+        x,y=pixels(w)
+        a,b,d=info['navigator']['frame']['ring']
+        radius=.01596*info['view']['focal']/d
+        field=fade(2.05,1.07,np.hypot(x-a,y-b)/radius)
+        phase=smooth(1502.,1510.,g)*smooth(1533.,1517.,g)
+        blue,green,red=cv.split(result)
+        brass=fade(13.,35.,red-blue)*fade(.41,.537,(green-blue)/np.maximum(1.,red-blue))
+        brass*=fade(7.,25.,green)*fade(190.,68.,red)
+        result+=(phase*field*brass)[...,None]*mat([12.,35.,54.])
     if 1321<g<1431:
         # 乳白の窓から漏れる油灯の色。縁の格子・枠・白帆にはかけない。
         x,y=pixels(w)

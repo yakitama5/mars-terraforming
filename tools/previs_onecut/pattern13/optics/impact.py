@@ -136,6 +136,41 @@ def south_wall(x,y,rock,fresh,ridges):
     fresh[k]+=mask*(chalk+.059*fade(1.66,.21,blade)-fresh[k])
 
 
+def ejecta(x,y,rock,fresh,ridges):
+    """南へ飛散した角礫と二次衝突。飛行のいちばん近い範囲だけに刻む。"""
+    take=np.flatnonzero((x>108.)&(x<137.)&(y> -113.)&(y< -88.))
+    if not len(take):
+        return
+    a,b=x[take],y[take]
+    extent=fade(108.,115.4,a)*fade(137.,128.,a)*fade(-113.,-105.,b)*fade(-88.,-94.,b)
+    fine=ridges(a,b,.0443)
+    cut=ridges(.804*a-.595*b,.804*b+.595*a,.161)
+    bank=ridges(.33*a+.944*b,.33*b-.944*a,.584)
+    crags=fade(-.623,.798,bank+.585*cut)
+    delta=(.0037*cut+.00237*fine+.00294*ridges(a,b,.0801))*(.44+.71*crags)
+    # 傾斜した板の上面と二つの破断面を切る。離れた岩を丸い粒の列にしない。
+    rng=np.random.default_rng(7178)
+    for size,angle in [(.413,.329),(.212,1.289),(.118,2.617)]:
+        u=(a*cos(angle)+b*sin(angle))/size+.3
+        v=(b*cos(angle)-a*sin(angle))/size+.78
+        i,j=np.floor(u).astype('i'),np.floor(v).astype('i')
+        p,q,r,s,h,k,t=rng.random((7,256,256),dtype='f')[:,i%256,j%256]
+        dx=u-i-.295-.41*p
+        dy=v-j-.295-.41*q
+        d=(dx+.243*dy)/(.109+.124*s)
+        e=(dy-.295*dx)/(.097+.133*h)
+        lip=np.maximum(np.abs(d),np.maximum(np.abs(e),np.abs(.53*d+.819*e)))
+        island=fade(1.034,.62,lip+.123*fine)
+        face=np.clip(.753+.19*d-.196*e+.084*cut,.26,1.27)
+        block=face*island*fade(.022,.427,.29+.713*crags-r)
+        radius=.12+.113*t
+        z=np.hypot(dx,dy)/radius*(1.+.044*cut)
+        pit=(.125*np.exp(-((z-1.)/.217)**2)-.579*np.maximum(.0,1.-z*z)**1.59)
+        delta+=size*((.038+.103*k)*block+.075*pit*fade(.722,.982,r))
+    rock[take]+=extent*delta
+    fresh[take]+=extent*(.059*fine+.085*crags-.039)
+
+
 def erode(obj):
     """縁の内側の段丘、斜面を下る細い筋、中心の跳ね返った峰と二次衝突。単位km。"""
     verts=obj.data.vertices
@@ -639,6 +674,7 @@ def erode(obj):
     blocks(.944,5087,.723)
     blocks(.488,2767,.484)
     south_wall(x,y,rock,fresh,ridges)
+    ejecta(x,y,rock,fresh,ridges)
     extent=fade(11.,36.,x)*fade(196.,173.,x)*fade(-131.,-104.,y)*fade(43.,14.,y)
     points[idx,2]+=extent*(rock-background)
     regolith=obj.data.attributes.new("Highland outcrop",'FLOAT','POINT')

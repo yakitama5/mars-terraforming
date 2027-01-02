@@ -67,7 +67,10 @@ def construction(summit,sc,draft):
         mesh=detail(*mesh,12.,201.,-133.,44.)
         mesh=detail(*mesh,114.,187.,-46.,22.)
         mesh=detail(*mesh,53.,113.,-109.,-28.)
-        return detail(*mesh,113.,162.,-108.,-46.)
+        mesh=detail(*mesh,113.,162.,-108.,-46.)
+        # 低い視点を通過する高地の南縁。近い地面でだけ三角形の大きさが一段戻るのを防ぐ。
+        mesh=detail(*mesh,108.,137.,-113.,-88.)
+        return detail(*mesh,113.,130.,-111.,-97.)
     try:
         summit.indexed=precise
         return summit.build(sc,False)

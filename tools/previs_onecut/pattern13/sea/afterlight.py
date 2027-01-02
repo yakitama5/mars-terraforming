@@ -26,6 +26,28 @@ def highlight(g,image):
     return dict(G=g,peak=peak,center=center,bgr=tone.tolist())
 
 
+def crossing(rows,cards):
+    """縄梯子の前後で透過光が同じ月に追従し、明るさが急変しないことを照合。"""
+    check([p['G'] for p in rows]==list(range(1319,1332)),'縄梯子の区間')
+    samples=[]
+    for row in rows:
+        g=row['G']
+        card=cards[g]
+        a,b,c=np.array(card['view']['rotation']).reshape(3,3).T@card['moon']
+        check(c<0.,g)
+        f=card['view']['focal']/-c
+        center=np.array([640.+a*f,360.-b*f])
+        radius=.061*f
+        gap=float(np.linalg.norm(center-row['center'])/radius)
+        # 手前で月を隠す索の分だけ重心はずれる。ずれを見かけの月半径で比較する。
+        check(gap<=1.2,f'帆を透過した月の重心 G{g}')
+        samples.append(dict(G=g,moon=center.tolist(),radius=radius,error=gap))
+    peak=[p['peak'] for p in rows]
+    step=int(max(abs(np.diff(peak))))
+    check(step<=12 and min(peak)>=.8*max(peak) and min(peak)>=108,'索の背後で透過光が途切れた')
+    return dict(step=step,spread=[min(peak),max(peak)],projected=samples)
+
+
 def disc(image,x,y,radius):
     y0,x0=np.ogrid[:720,:1280]
     r=np.hypot(y0+.5-y,x0+.5-x)/radius
@@ -68,7 +90,8 @@ def inspect(printing):
         check(image.shape==(720,1280,3),plate)
         return image
     cloth=[highlight(g,read(g)) for g in range(1291,1319)]
-    for g in range(1334,1403):
+    rope=[highlight(g,read(g)) for g in range(1319,1332)]
+    for g in range(1319,1403):
         receipt=load(home/f'camera/{g}.json')
         ref=receipt['sources']['sea']
         path=OUT/ref['take']/f'camera/{g}.json'
@@ -92,7 +115,7 @@ def inspect(printing):
     check(max(abs(np.subtract(reference['bgr'],after['bgr'])))<=12,'月の色')
     return dict(printing=printing,sha256=dict(inputs=frames,reference=sha(before),
                 code={p.name:sha(p) for p in (Path(__file__),HERE/'sky.py',HERE/'deck_light.py',HERE/'froth.py',HERE/'tradewind.py')}),
-                cloth=cloth,moon=dict(G1261=reference,G1349=after),spray=sprays)
+                cloth=cloth,crossing=crossing(rope,cards),rope=rope,moon=dict(G1261=reference,G1349=after),spray=sprays)
 
 
 if __name__=='__main__':

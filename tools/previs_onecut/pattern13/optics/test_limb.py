@@ -12,6 +12,20 @@ class Maria(unittest.TestCase):
         with np.errstate(all='raise'):
             return follow(self.image,self.projection,np.asarray(points))
 
+    def test_descent_speed(self):
+        from optics.review import approach_speed
+        def flight(values):
+            return {g:dict(horizon_px=[0.,y,395.])
+                    for g,y in enumerate(values,2322)}
+        actual=flight((25.,55.,81.,105.,140.,191.,235.,271.,300.,314.,318.))
+        self.assertEqual(approach_speed(actual)['peak_px'],[51.,2327])
+        for values in [(50,61,56,55,73,145,260,312,313,306,303),
+                       (50,71,95,117,122,175,214,259,295,315,317),
+                       (50,71,95,99,94,97,100,105,110,115,120)]:
+            self.assertRaises(ValueError,approach_speed,flight(values))
+        del actual[2328]
+        self.assertRaises(ValueError,approach_speed,actual)
+
     def test_night_limb(self):
         from optics.night import compare,regions
         field=np.full((144,256),27,'f')

@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 import numpy as np
 
-from afterlight import highlight
+from afterlight import crossing, highlight
 from sea import deck_light, froth
 import tide
 
@@ -85,6 +85,45 @@ class Exposure(unittest.TestCase):
         with self.assertRaises(ValueError):
             view()
 
+    def test_rope_crossing(self):
+        cards={g:dict(view=dict(focal=960.,rotation=np.eye(3)),moon=[0.,0.,-1.]) for g in range(1319,1332)}
+        points=[dict(G=g,peak=132,center=[640.,360.]) for g in cards]
+        self.assertEqual(crossing(points,cards)['step'],0)
+        for changed in (dict(peak=110),dict(center=[550.,360.])):
+            with self.assertRaises(ValueError):
+                crossing([*points[:5],dict(points[5],**changed),*points[6:]],cards)
+        with self.assertRaises(ValueError):
+            crossing(points[1:],cards)
+
+    def test_dark_rope(self):
+        camera=dict(beacon=(1660.,360.,56.),view=dict(rotation=np.eye(3).ravel(),focal=690.),moon=(0.,.31,-1.))
+        for level in [0,12,37,49,147,255]:
+            image=np.full((72,128,3),level,'f')
+            deck_light.expose(1324,camera,image)
+            if level<=49 or level==255:
+                self.assertTrue((image==level).all())
+            else:
+                self.assertGreater(image[14,64,1],level+60.)
+                self.assertLess(image.max(),255.)
+
+    def test_ring_glow(self):
+        # 同じ開口に真鍮、指の陰、折り返しの麻地を順に置く。
+        camera=dict(view=dict(focal=1500.),navigator=dict(frame={
+            'ring':(640.,360.,.82),'wrist.R':(310.,260.,.96)}))
+        def glow(g,bgr):
+            image=np.empty((144,256,3),'f')
+            image[:]=bgr
+            deck_light.expose(g,camera,image)
+            return image-bgr
+        brass=glow(1515,[9.,34.,56.])
+        self.assertGreater(brass[72,128,2],40.)
+        self.assertLess(np.max(brass[:50]),.01)
+        self.assertGreater(glow(1498,[35.,46.,83.])[52,62,2],27.)
+        for color in ([111.,84.,61.],[65.,70.,75.],[31.,55.,90.],[0.,0.,0.]):
+            self.assertLess(abs(glow(1515,color)[72,128]).max(),.06)
+        for g in (1445,1533):
+            self.assertEqual(abs(glow(g,[9.,34.,56.])).max(),0.)
+
     def test_dark_cloth_is_not_light(self):
         with self.assertRaises(ValueError):
             highlight(1306,np.zeros((720,1280,3),'uint8'))
@@ -93,13 +132,13 @@ class Exposure(unittest.TestCase):
         camera=dict(beacon=(1660.,360.,56.),view=dict(rotation=np.eye(3).ravel(),focal=690.),moon=(.0,.31,-1.))
         # ひだを等間隔の明度に置いて、照りの補正で暗部と明部が入れ替わらないか。
         # 同じ画素へ異なる濃度を入れ、周囲の勾配と分ける。
-        for g in (1295,1300,1304,1311,1314,1318,1322):
+        for g in (1295,1300,1304,1311,1314,1318,1322,1324,1328,1331):
             previous=-1.
-            for level in range(0,192,3):
+            for level in range(0,256,3):
                 image=np.full((36,64,3),level,'f')
                 deck_light.expose(g,camera,image)
                 self.assertTrue(np.all(image>=previous),g)
-                if level==0 or g in (1295,1322):
+                if level==0 or g==1295:
                     self.assertTrue((image==level).all())
                 previous=image
 

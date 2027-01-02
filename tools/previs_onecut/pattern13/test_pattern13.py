@@ -484,7 +484,7 @@ class Observation(unittest.TestCase):
             self.assertAlmostEqual(c['disk'][1],360.+1280.*y)
         height=[math.hypot(*track[g]['location'])-R for g in picks]
         # 南縁が中央丘を一度隠す低空案。実際の面との間隔は保存セットで別途測る。
-        self.assertAlmostEqual(min(height),2.36,places=3)
+        self.assertAlmostEqual(min(height),2.75,places=3)
         self.assertTrue(all(height[g-picks.start]>height[g+1-picks.start]
                             for g in range(2326,2332)))
         self.assertTrue(all(height[g-picks.start]<height[g+1-picks.start]

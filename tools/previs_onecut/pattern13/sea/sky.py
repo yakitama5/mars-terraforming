@@ -233,7 +233,7 @@ def develop(g,rgba,info):
         grey = result[:,:,1:2]
         lifted = (1.-.71*fade(28.,151.,grey))*fade(0.,24.,grey)
         result += smooth(1311.,1295.,g)*lifted*mat([6.17,5.34,4.83])
-    if 1295<g<1443:
+    if 1295<g<1443 or 1446<g<1533:
         from sea.deck_light import expose
         expose(g,info,result)
     if np.min(mask)<1.:

@@ -87,6 +87,20 @@ def plate(printing,g):
                 max_r_minus_b=int(np.max(bias[mid])),picture=card['sha256'])
 
 
+def approach_speed(rows):
+    """G2322以降、各列の地平線の中央値が画面の上端から降りてくる速さ。"""
+    frames=range(2322,2333)
+    check(all(g in rows for g in frames),'月面 降下の記録が足りない')
+    y={g:rows[g]['horizon_px'][1] for g in frames}
+    dy={g:y[g]-y[g-1] for g in range(2323,2333)}
+    peak=max((d,g) for g,d in dy.items())
+    accel=max((abs(d-dy[g-1]),g) for g,d in dy.items() if g>2323)
+    check(y[2322]<70. and y[2332]>240.,'月面 地平線を追う範囲')
+    check(peak[0]<62. and min(dy.values())> -13.,f'月面 地平線の急降下か逆行 {peak}')
+    check(accel[0]<26.,f'月面 地平線の加速 G{accel[1]}')
+    return dict(step_px=dy,peak_px=list(peak),change_px=list(accel))
+
+
 def survey(printing,picks):
     rows={}
     for g in picks:
@@ -165,5 +179,6 @@ if __name__=='__main__':
     evidence=survey(root,picks)
     if not a.samples:
         check_flight(evidence['summary'])
+        evidence['summary']['arrival']=approach_speed({int(g):r for g,r in evidence['frames'].items()})
     once(root/('horizon_samples.json' if a.samples else 'horizon.json'),evidence)
     print(evidence['summary'])
