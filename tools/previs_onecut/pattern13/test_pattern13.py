@@ -158,6 +158,15 @@ class Clock(unittest.TestCase):
             with self.assertRaises(ValueError):
                 index13.storyboard([bad])
 
+    def test_screening_controls(self):
+        import check_index
+        probe=check_index.script()
+        for token in ('パターン13の12カット','参照9枚','章数','同じ容量の別ファイル','Dear_Mars_r2_camera.zip',
+                      'Dear_Mars_r2_figures.zip','r2_moon.zip','G1546〜1567','二重露光の書庫'):
+            self.assertIn(token,probe)
+        for prior in ('Dear_Mars_shot_b.zip','cut06.blend','cut07.blend'):
+            self.assertNotIn(prior,probe)
+
     def test_revised_index(self):
         board=proposal.read(schedule.ROOT.parents[1],schedule.BASELINE,include_images=False)
         text=current_link.template(board)
@@ -167,7 +176,7 @@ class Clock(unittest.TestCase):
         for token in ('改訂2','Dear_Mars_r2_pattern_13.zip','G2266〜2313','index13.py','produce.py','current/reshoot.py',
                       '指針と左の人差し指','風防の反射と拡大像','下受けに置く音',
                       '[1836, "ガラスを透かす左眼"]','[2214, "送り環から離れる示指"]',
-                      '合焦と右眼の変化','人物の生成記録','_rigged.fbx'):
+                      'G1546〜1567','G1961で砂床','合焦と右眼の変化','人物の生成記録','_rigged.fbx'):
             self.assertIn(token,text)
         for g in [1290,*schedule.START,2266,2313,2370,2371,4504]:
             item=dict(frames=[dict(G=g)],audio=[],video='example',pcm='example',

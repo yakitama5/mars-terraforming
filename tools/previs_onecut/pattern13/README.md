@@ -143,6 +143,21 @@ bash retake_v6/py.sh pattern13/movement.py "$MOVIE" 1 "$proof/movement.json"
 - 同一の本編について複数の検査を行ったときは、上の照合で出力を別名にして末尾に `--also` と残りの検査名を付ける。本編、新01〜12の全体、各カットごとに、提示および回答内で参照された枚数を重複なく集計する。画像の提示がない部分も上映Gで残す。音付き部分試写は別の映像として扱う。
 - [表示検査の試験](verify_screen.py) は欠落・時間ずれ・左右入れ替え・音の変化を検出できることを確認し、頭出しによる抽出結果を先頭からの順次復号と全画素で照合する。一連の検査とは別に、等速での間、動線、感情のつながりと効果音を評価してから監督に回す。
 
+## 編集索引の検査
+
+一式の保管前には `index13.py` で出力した索引、保管後には改訂2の手順にある `timeline.html` を調べる。Macでは[共通の検査](../current/timeline_check.js)のうち試写ごとに変わる撮影先と書庫名を[改訂2用](check_index.py)に替える。[WebKitの検査機](../retake_v6/master/room_native.swift)はネットワークを遮断し、検査用の空の場所だけに読取を許可する。`INDEX` は検査するHTMLのパス。
+
+```sh
+work=$(mktemp -d)
+mkdir "$work/page" "$work/rules"
+cp "$INDEX" "$work/page/index.html"
+python3 -B pattern13/check_index.py > "$work/controls.js"
+swiftc -parse-as-library -module-cache-path "$work/modules" retake_v6/master/room_native.swift -o "$work/list"
+"$work/list" "$work/page" "$work/page" "$work/controls.js" "$work/rules"
+```
+
+全7章、時刻とG、前後の一コマ、21枚の絵と資料、撮影票と再撮影の呼び出し、生成履歴、効果音と修正メモ、二重露光の48組を検査する。書庫の情報を入れた索引では2人の8K人物と新しい原画の保管先も調べる。動画の内容と再生時間は本編の検品で別に照合する。
+
 ## 別テイクの保管
 
 [差分の収録](store13.py)は、撮影したコマから上映表、音、全章の検品記録をたどる。以下の名前は前段の作例に対応する。
