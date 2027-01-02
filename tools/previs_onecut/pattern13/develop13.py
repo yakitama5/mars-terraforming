@@ -53,7 +53,9 @@ def lunar(take,g,rgba,info):
         return observe(take,g,rgba,info)
     # 地平線より上に月面色を延ばさない。終端だけ既存の月面現像と一致させる。
     rgb=rgba[:,:,:3]
-    v=smooth(2340.,2352.,g)
+    # 低空の遅い横移動では内壁への照り返しを保つ。夜空を戻す時計は旧版と同じ。
+    t=info.get("terrain_time",g)
+    v=smooth(2340.,2352.,g) if t==g else smooth(2345.,2352.,g)
     if v:
         rgb=mix(rgb,observe(take,g,rgba,info),v)
     rgb=rgb*mat([1.+.018*(1.-v),1.-.004*(1.-v),1.-.037*(1.-v)])
@@ -99,7 +101,8 @@ def lunar(take,g,rgba,info):
         rgb=mix(rgb,blur(rgb,1.047*s),(.514*fine)[...,None])
         rgb+=(rgb-blur(rgb,5.4*s))*(.219*relief)
         rgb+=(rgb-blur(rgb,18.2*s))*(.254*relief)
-    contrast=smooth(2310.,2325.,g)*smooth(2353.,2341.,g)
+    leaving=smooth(2353.,2341.,g) if t==g else smooth(2352.,2346.,g)
+    contrast=smooth(2310.,2325.,g)*leaving
     if contrast:
         # 晴れた内壁の凹凸を残し、影の中の標本ノイズを輪郭強調から外す。
         shadow=fade(85.,32.,blur(rgb[:,:,1],1.34*s))
@@ -108,7 +111,7 @@ def lunar(take,g,rgba,info):
         rgb+=(rgb-blur(rgb,7.23*s))*(.134*contrast)
         rgb*=mat([1.-.016*contrast,1.-.008*contrast,1.+.011*contrast])
     # 日の低い地形をかすめる間だけ中間調を落とす。底の黒と照り返しを切り捨てない。
-    low=smooth(2314.,2327.,g)*smooth(2353.,2342.,g)
+    low=smooth(2314.,2327.,g)*(smooth(2353.,2342.,g) if t==g else smooth(2352.,2347.,g))
     if low:
         green=rgb[:,:,1]
         depth=fade(0.,67.,green)*fade(171.,108.,green)
@@ -120,7 +123,7 @@ def lunar(take,g,rgba,info):
         level+=soft*(14.2+np.clip(green-blur(green,4.1*s),-7.,7.)*.841)
         # 内壁の暗い階段に残る間接光を広い階調で出す。空と直射部には入れない。
         # 隆起をまたぐときは明るい縁からのにじみを除き、微小な石の粒を強調しない。
-        steps=smooth(2319.,2329.,g)*smooth(2346.,2338.,g)
+        steps=smooth(2319.,2329.,g)*smooth(2346.,2338.,t)
         if steps:
             shelf=fade(11.,53.,green)*fade(130.,64.,green)
             support=fade(105.,58.,green)

@@ -337,13 +337,25 @@ class Observation(unittest.TestCase):
         rows['2203']['sample']['grip']['drawtube']['min_mm']=1.7
         self.assertRaises(ValueError,validate,rows)
 
+    def test_glide(self):
+        from optics.graze import glide
+        # 上昇時にも止め絵を挟まない。速度、地形を大きく見せる区間、出口を調べる。
+        ticks=[glide(2325.+i/20.) for i in range(901)]
+        speed=[(b-a)*20 for a,b in zip(ticks,ticks[1:])]
+        self.assertGreater(min(speed),.24)
+        self.assertLess(max(speed),1.73)
+        self.assertEqual(glide(2331),2331.)
+        self.assertEqual(glide(2368),2368.)
+        self.assertTrue(2337.<glide(2344)<2338.)
+        self.assertEqual([g for g in range(2325,2347) if 2328.<=glide(g)<=2338.],list(range(2328,2345)))
+
     def test_graze(self):
         def old(n):
             return 538.,354.,570.-(n-359)*15.,15.,4.1
         picks=range(2266,2371)
         track={g:graze(g,old) for g in picks}
         for g in picks:
-            if g<=2296 or g>=2353:
+            if g<=2296 or g>=2368:
                 self.assertEqual(track[g],route(g,old))
             elif g<=2313:
                 # 最後の対物ガラスのコマまで光軸を固定する。以後は地平線へ滑らかに倒す。

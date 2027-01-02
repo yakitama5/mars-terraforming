@@ -8,7 +8,7 @@ from clock9 import smooth
 from optics.impact import erode
 from optics.refine import construction
 from optics.path import FIRST, LAST
-from optics.graze import route
+from optics.graze import route,glide
 
 
 def build(sc, draft, picks):
@@ -40,15 +40,17 @@ def build(sc, draft, picks):
     glow = material.node_tree.nodes.get("Principled BSDF").inputs['Emission Strength']
     for g in range(FIRST-2,LAST+4):
         pt = route(g,summit.view)
+        # 光源・露光時間・地形の明度も飛行中の位置に連動させる。キーは上映Gのまま。
+        t=glide(g)
         # 大気のない地表。斜めに動く前景の階段状の丘を流しすぎないようにする。
-        sc.render.motion_blur_shutter=(.111-.058*smooth(2305.,2314.,g)+.016*smooth(2319.,2324.,g)
-                                       -.052*smooth(2317.,2326.,g)*smooth(2345.,2337.,g)
-                                       -.021*smooth(2352.,2367.,g)
-                                       -.062*smooth(2288.,2302.,g)*smooth(2316.,2308.,g)
+        sc.render.motion_blur_shutter=(.111-.058*smooth(2305.,2314.,t)+.016*smooth(2319.,2324.,t)
+                                       -.052*smooth(2317.,2326.,t)*smooth(2345.,2337.,t)
+                                       -.021*smooth(2352.,2367.,t)
+                                       -.062*smooth(2288.,2302.,t)*smooth(2316.,2308.,t)
                                        # レンズを越えて加速する月面の周辺。焦点の合う中心は静かに保つ。
-                                       +.028*smooth(2306.,2309.,g)*smooth(2315.,2309.,g)
+                                       +.028*smooth(2306.,2309.,t)*smooth(2315.,2309.,t)
                                        # 引きで速く流れる周辺の段丘は、露光時間を短くして岩の角を残す。
-                                       -.0365*smooth(2339.,2345.,g)*smooth(2353.,2349.,g))
+                                       -.0365*smooth(2339.,2345.,t)*smooth(2353.,2349.,t))
         s.key(sc,g,"render.motion_blur_shutter")
         cam.rotation_quaternion=(Quaternion((0.,0.,1.),pt['yaw'])@
                                  Quaternion((1.,0.,0.),pt['pitch'])@
@@ -58,24 +60,24 @@ def build(sc, draft, picks):
         cam.data.shift_x,cam.data.shift_y = pt["shift"]
         s.key(cam,g,'location','rotation_quaternion')
         s.key(cam.data,g,'lens','shift_x','shift_y')
-        a,b = radians(pt['sun']),radians(14.+8.*smooth(2310.,2328.,g)*smooth(2354.,2338.,g))
+        a,b = radians(pt['sun']),radians(14.+8.*smooth(2310.,2328.,t)*smooth(2354.,2338.,t))
         s.place(sun,(5000.*cos(a)*cos(b),5000.*cos(a)*sin(b),5000.*sin(a)),(0,0,0))
         sun.data.energy=pt["power"]
         # 引きで夜側の海が入る数コマ後まで地球照を保ち、その後で改訂1の暗部に渡す。
-        earth.data.energy=.557*smooth(2300.,2317.,g)*smooth(2367.,2349.,g)
-        fill=smooth(2306.,2319.,g)*smooth(2366.,2351.,g)
-        return_light=smooth(2317.,2327.,g)*smooth(2351.,2340.,g)
+        earth.data.energy=.557*smooth(2300.,2317.,t)*smooth(2367.,2349.,t)
+        fill=smooth(2306.,2319.,t)*smooth(2366.,2351.,t)
+        return_light=smooth(2317.,2327.,t)*smooth(2351.,2340.,t)
         earth.data.energy-=.483*return_light
         scatter.data.energy=.517*return_light
         bounce.data.energy=.833*return_light
         sun.data.energy-=.463*return_light
         s.key(bounce.data,g,'energy')
         s.key(scatter.data,g,'energy')
-        glow.default_value=.0046+.0192*smooth(2337.,2365.,g)+.00487*fill-.00867*return_light
-        opal.default_value=.18+.82*smooth(2349.,2364.,g)
-        plain.default_value=smooth(2304.,2315.,g)*smooth(2364.,2352.,g)
+        glow.default_value=.0046+.0192*smooth(2337.,2365.,t)+.00487*fill-.00867*return_light
+        opal.default_value=.18+.82*smooth(2349.,2364.,t)
+        plain.default_value=smooth(2304.,2315.,t)*smooth(2364.,2352.,t)
         # 太陽が高く光軸に近づくほど、中央の玄武岩の影も細粒の後方散乱で明るくなる。
-        haze.default_value=.208*smooth(15.3,23.9,pt['sun'])*smooth(2337.,2328.,g)
+        haze.default_value=.208*smooth(15.3,23.9,pt['sun'])*smooth(2337.,2328.,t)
         s.key(haze,g,'default_value')
         s.key(plain,g,'default_value')
         s.key(opal,g,'default_value')
@@ -86,6 +88,7 @@ def build(sc, draft, picks):
 
     def report(sc, g):
         pt = route(g,summit.view)
+        pt["terrain_time"] = glide(g)
         pt["impact"] = s.follow(sc,(90.,-56.,1733.8))
         pt["center_px"] = s.follow(sc,pt["center"])
         return pt

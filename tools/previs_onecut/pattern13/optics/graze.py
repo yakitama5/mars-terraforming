@@ -4,7 +4,14 @@ from clock9 import blend, ease, smooth
 from optics.path import route as orbit, curve
 
 
+def glide(g):
+    """稜線の前で前進を緩める。遠ざかって月全体が戻る間に上映時計へ追いつく。"""
+    # 最大6.14コマ分を横移動に充てる。上昇して視軸を起こす最中は加速を重ねない。
+    return g-6.14*smooth(2331.72,2344.2,g)*smooth(2368.,2355.2,g)
+
+
 def route(g, old):
+    g=glide(g)
     c=orbit(g,old)
     if not 2296<g<2353:
         return c

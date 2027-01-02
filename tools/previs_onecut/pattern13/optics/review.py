@@ -72,7 +72,10 @@ def plate(printing,g):
     mid=(alpha>250)&(np.arange(720)[:,None]>edge[None,:]+4)
     shade=grey[mid]
     bias=image[:,:,2].astype('i')-image[:,:,0]
-    return dict(take=base.name,position=position.tolist(),rims=framing(cam),altitude_km=round(float(origin-R),5),
+    if 'terrain_time' in cam:
+        from optics.graze import glide
+        check(abs(glide(g)-cam['terrain_time'])<1.e-7,f'地形の飛行時刻 G{g}')
+    return dict(take=base.name,terrain_time=cam.get('terrain_time',g),position=position.tolist(),rims=framing(cam),altitude_km=round(float(origin-R),5),
                 toward_deg=round(math.degrees(cam['pitch']),4),sun_deg=round(cam['sun'],4),
                 direction_error=miss,horizon_px=high.tolist(),land=float(np.mean(mask)),
                 shadow_fraction=round(float(np.mean(shade<51)),6),
@@ -86,6 +89,7 @@ def survey(printing,picks):
         item=plate(printing,g)
         previous=rows.get(g-1)
         if previous:
+            check(item['terrain_time']>previous['terrain_time'],f'低空での逆行 G{g}')
             item['travel_km']=round(math.dist(previous['position'],item['position']),5)
         rows[g]=item
     near=min(rows,key=lambda g:rows[g]['altitude_km'])
@@ -113,7 +117,7 @@ if __name__=='__main__':
     parser.add_argument("--samples",action='store_true',help="部分試写で撮ったGだけを計測する")
     a=parser.parse_args()
     root=folder('Print',a.printing)
-    picks=list(range(2314,2348))
+    picks=list(range(2314,2353))
     if a.samples:
         picks=[g for g in picks if inside(root,f'camera/{g}.json').is_file()]
     check(picks,'月面区間の原画がない')
