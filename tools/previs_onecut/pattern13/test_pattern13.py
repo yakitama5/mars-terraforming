@@ -103,6 +103,26 @@ class ReviewPages(unittest.TestCase):
 
 
 class Clock(unittest.TestCase):
+    def test_programme(self):
+        import store13
+        digests=[(Path(file),str(i)*64) for i,file in enumerate(
+            [concert.MASTER,concert.LIGHT,concert.MUTE,excerpt.CLIP])]
+        with tempfile.TemporaryDirectory() as root:
+            place=Path(root).resolve()
+            store13.programme(place,digests)
+            base=place/store13.kit.FOLDERS[0]
+            guide=(base/'V9_R2_guide.txt').read_text()
+            self.assertIn('00:43:00　00:02:00　G1291',guide)
+            self.assertIn('01:19:00　00:38:00　G2371',guide)
+            self.assertIn('01:24:29　00:43:29　G2550',guide)
+            manifest=(base/'V9_R2_SHA256SUMS.txt').read_text().splitlines()
+            self.assertEqual(dict(line.split('  ')[::-1] for line in manifest),
+                             {f.name:h for f,h in digests})
+            store13.programme(place,digests[::-1])
+            for bad in (digests[:-1],digests+[digests[0]],[(digests[0][0],'f'*64)]+digests[1:]):
+                with self.assertRaises(ValueError):
+                    store13.programme(place,bad)
+
     def test_director_schedule(self):
         board=proposal.read(schedule.ROOT.parents[1],schedule.BASELINE,include_images=False)
         self.assertEqual(len(board['cuts']),12)

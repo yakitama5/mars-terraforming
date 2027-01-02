@@ -272,6 +272,36 @@ def text_once(path,content):
         f.write(content)
 
 
+def programme(home,films):
+    """書庫を展開せずに試写する人にも、全編と抜粋の同じコマを案内する。"""
+    from clock9 import CUT, LAST, timecode
+    from concert import MASTER, MUTE, LIGHT
+    from excerpt import CLIP
+    from index13 import storyboard
+    from schedule import START
+    titles={CLIP:'第3章の前後を含む44秒',MASTER:'音付き本編',LIGHT:'7章を頭出しできる軽量版',MUTE:'無音の全編'}
+    expected={p.name:h for p,h in films}
+    check(len(films)==len(expected)==4 and expected.keys()==titles.keys(),'試写の4本')
+    check(all(re.fullmatch('[0-9a-f]{64}',h) for h in expected.values()),'試写の照合値')
+    cuts=storyboard(include_images=False)['cuts']
+    check(tuple(c['first'] for c in cuts)==START and cuts[-1]['last']==NEXT-1,'試写の目印')
+    marks=[(CUT+1,'改訂1の帆に寄る'),*((r['first'],r['n']+'　'+r['title']) for r in cuts),
+           (NEXT,'改訂1の月面の引きへ'),(LAST,'44秒版の最終コマ')]
+    lines=['『Dear Mars』V9 改訂2　試写案内　本人用','',
+           'まず音付きで全編を等速再生してください。監督の通し確認前です。',
+           '1280×720　30 fps　全4,504コマ　2分30秒04コマ','']
+    lines.extend(f'{kind}　{file}' for file,kind in titles.items())
+    lines+=['','全編　　　 44秒版　　 上映G　　絵コンテの目印（分・秒・コマ）']
+    lines.extend(f'{timecode(g)}　{timecode(g-CUT)}　G{g}　{label}' for g,label in marks)
+    lines+=['','12の番号はワンカット内で演出を照合する目印です。',
+            '修正メモには上映Gか、どの試写を使ったかと時刻を添えてください。',
+            '05 検品と手順の改訂2の編集索引で撮影票や音をたどれます。',
+            '映像4本をまとめた書庫は Dear_Mars_r2_screening.zip です。']
+    base=home/kit.FOLDERS[0]
+    text_once(base/'V9_R2_guide.txt',('\n'.join(lines)+'\n').encode())
+    text_once(base/'V9_R2_SHA256SUMS.txt',''.join(f'{expected[k]}  {k}\n' for k in titles).encode())
+
+
 def volume_index(home,plan,shared,catalog,archives,bundles):
     """別PC用の一組の索引。改訂1の書庫を再圧縮したり開き直したりしない。"""
     from index13 import edition
@@ -384,6 +414,7 @@ def main():
     if a.run:
         index=volume_index(home,plan,shared,catalog,archives,bundles)
         check(load(index)['files']==count,'差分と総数')
+        programme(home,groups['r2_screening'][1])
 
 
 if __name__=='__main__':
