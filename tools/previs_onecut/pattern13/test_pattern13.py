@@ -43,6 +43,26 @@ class ReviewPages(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check(a,b,record)
 
+    def test_preview_sizes(self):
+        import movie_review
+        video=dict(codec_type='video',avg_frame_rate='30/1',r_frame_rate='30/1',nb_frames='47')
+        stereo=dict(codec_type='audio',channels=2,sample_rate='48000')
+        with tempfile.TemporaryDirectory() as tmp:
+            movie=Path(tmp).resolve()/'review.mp4'
+            movie.touch()
+            with patch.object(movie_review,'OUT',movie.parent), patch.object(
+                    movie_review,'probe',return_value=dict(streams=[video,stereo])):
+                for width in (640,704,736,928,1280):
+                    video.update(width=width,height=width*9//16)
+                    self.assertEqual(movie_review.Reel(movie,1291,motion_preview=True).width,width)
+                    if width not in (640,1280):
+                        with self.assertRaisesRegex(ValueError,'画寸'):
+                            movie_review.Reel(movie,1291)
+                for pair in ((624,351),(720,405),(1280,719),(1312,738)):
+                    video.update(width=pair[0],height=pair[1])
+                    with self.assertRaisesRegex(ValueError,'画寸'):
+                        movie_review.Reel(movie,1291,motion_preview=True)
+
     def test_packet_scope(self):
         from types import SimpleNamespace
         from screen_packet import packet

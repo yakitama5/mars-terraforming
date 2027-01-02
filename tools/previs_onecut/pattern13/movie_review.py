@@ -8,14 +8,10 @@ from pathlib import Path
 import subprocess
 import sys
 
-import cv2 as cv
-import numpy as np
-
 from film import OUT
 from clock9 import check, sha, SPF, FPS
 from codec import FF, probe
 
-cv.setNumThreads(1)
 
 
 class Reel:
@@ -30,7 +26,7 @@ class Reel:
         self.first=first
         self.last=first+int(video['nb_frames'])-1
         self.width=video['width']
-        # 動きの解析器はどの露光も512×288へ揃える。追加の予行寸法はこの場合だけ。
+        # 動きの解析と縮小連続画の照合は、撮影時の32画素刻みの予行にも対応する。
         sizes=range(640,1281,32) if motion_preview else (640,1280)
         check(video['height']*16==self.width*9 and self.width in sizes,'画寸')
         self.signature=sha(self.movie)
@@ -49,6 +45,7 @@ class Reel:
             annotations=dict(readOnlyHint=True,destructiveHint=False,openWorldHint=False))
 
     def strip(self,g,step,width):
+        import numpy as np
         if self.pcm is None:
             data=subprocess.check_output([*FF,'-i',str(self.movie),'-map','0:a:0','-f','f32le','-'])
             self.pcm=np.frombuffer(data,'<f4').reshape(-1,2)
@@ -68,6 +65,7 @@ class Reel:
         return field.astype('uint8')
 
     def frames(self,g,count,step):
+        import numpy as np
         check(all(type(k) is int for k in (g,count,step)) and 1<=count<=24 and 1<=step<=90,'指定の単位')
         last=g+(count-1)*step
         check(self.first<=g<=last<=self.last,'上映Gの範囲外')
@@ -84,6 +82,9 @@ class Reel:
         return np.frombuffer(data,'uint8').reshape(count,h,w,3),cols
 
     def page(self,g,count,step):
+        import numpy as np
+        import cv2 as cv
+        cv.setNumThreads(1)
         rows,cols=self.frames(g,count,step)
         _,h,w,_=rows.shape
         cell=h+53

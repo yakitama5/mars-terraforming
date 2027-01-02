@@ -77,7 +77,7 @@ if __name__=='__main__':
     a=p.parse_args()
     root=(OUT/'Check').resolve(strict=True)
     check(a.output.suffix=='.json' and a.output.resolve().is_relative_to(root),'検品先')
-    reel=Reel(a.movie,a.first)
+    reel=Reel(a.movie,a.first,motion_preview=True)
     if a.also:
         union=coverage(reel,[a.name,*a.also])
         once(a.output,union)

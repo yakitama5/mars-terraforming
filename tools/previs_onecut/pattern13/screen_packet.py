@@ -46,7 +46,7 @@ def cross(args):
     check(prompt.is_file() and not prompt.is_symlink(),'審査文')
     result=journal.parent/'review.json'
     check(not result.exists() and not journal.exists(),'既存の審査記録')
-    reel=Reel(args.movie,args.origin)
+    reel=Reel(args.movie,args.origin,motion_preview=True)
     message,rows=packet(reel,prompt.read_text(),args.first,args.last,args.step)
     wire=(json.dumps(message,ensure_ascii=False)+'\n').encode()
     # プロジェクトから切り離した空の作業場所。外部ツール、Read、MCPの権限を与えない。
