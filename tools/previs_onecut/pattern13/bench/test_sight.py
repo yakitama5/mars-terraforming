@@ -7,6 +7,41 @@ import numpy as np
 from sight import DEFAULTS, eye_field
 
 
+class Rubbing(unittest.TestCase):
+    def cards(self,r=.019):
+        rows={}
+        for g in range(1902,1949):
+            angle=(g-1902)*math.pi/10.
+            camera=np.eye(4)
+            camera[:3,3]=[.001*(g-1902),.0,1.]
+            cloth=np.eye(4)
+            cloth[:3,3]=[r*math.cos(angle),r*math.sin(angle),.0]
+            rows[g]=dict(lens=np.eye(4),cloth=cloth,exposure=dict(matrix=camera,shift=[0.,0.],
+                         sensor=36.,focal=36.,type='PERSP'))
+        return rows
+
+    def test_flying(self):
+        from review import sweep,confirm
+        plate=self.cards()
+        report=sweep(plate)
+        confirm(report)
+        self.assertEqual(report['turns'],1.1)
+        self.assertAlmostEqual(report['peak_step']['px'],1.28)
+        # 皿と手は連動していてもカメラだけが跳ぶ。方向を変えて布を滑らせる例とは別に扱う。
+        plate[1929]['exposure']['matrix'][1,3]=.028
+        report=sweep(plate)
+        self.assertEqual(report['peak_second_difference']['G'],1929)
+        self.assertRaises(ValueError,confirm,report)
+
+    def test_small_or_stopped(self):
+        from review import sweep,confirm
+        self.assertRaises(ValueError,confirm,sweep(self.cards(.006)))
+        self.assertRaises(ValueError,sweep,self.cards(.0))
+        plates=self.cards()
+        plates[1932]['lens'][2,3]=1.1
+        self.assertRaises(ValueError,sweep,plates)
+
+
 class Field(unittest.TestCase):
     camera=np.array(((1.,0.,0.,0.),(0.,0.,-1.,-.82),(0.,1.,0.,0.),(0.,0.,0.,1.)))
 

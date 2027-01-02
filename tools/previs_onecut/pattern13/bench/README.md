@@ -41,9 +41,9 @@
 `tools/previs_onecut` で共用の直列実行を使う。各テイク名は条件やコードの変更ごとに新しくする。通常の撮影条件や現像は `pattern13` 共通の手順に従う。
 
 ```sh
-python3 -B retake_v6/serial.py /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -noaudio --factory-startup --python-exit-code 1 -P pattern13/film.py -- Bench OpticianA bench.workshop 1711..2010 --width 640 --samples 16 --blend
+python3 -B retake_v6/serial.py /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -noaudio --factory-startup --python-exit-code 1 -P pattern13/film.py -- Bench OpticianA bench.workshop 1711..2010 --width 640 --samples 16 --full-mesh --blend
 bash retake_v6/py.sh pattern13/bench/proof.py OpticianA 1711..2010 --movie
-bash retake_v6/py.sh pattern13/bench/review.py OpticianA
+bash retake_v6/py.sh -B pattern13/bench/test_sight.py
 bash retake_v6/py.sh pattern13/bench/readability.py OpticianA
 bash retake_v6/py.sh pattern13/bench/rays.py OpticianA
 bash retake_v6/py.sh pattern13/bench/mirror.py OpticianA
@@ -51,11 +51,12 @@ bash retake_v6/py.sh pattern13/bench/seams.py TrialA 1620 2025 --sea VoyageA --b
 python3 -B retake_v6/serial.py /Applications/Blender.app/Contents/MacOS/Blender -b -t 6 -noaudio --factory-startup --python-exit-code 1 -P pattern13/bench/audit.py -- GeometryA --full-mesh
 bash retake_v6/py.sh pattern13/bench/review.py GeometryA --contacts
 bash retake_v6/py.sh pattern13/bench/sight.py GeometryA OpticianA
-bash retake_v6/py.sh pattern13/bench/review.py OpticianA --survey GeometryA
+bash retake_v6/py.sh pattern13/bench/review.py OpticianA --survey GeometryA --polish
 ```
 
 - `proof.py` は原画のSHA-256と撮影票を照合して30 fpsの音声なし試写を作り、実時間で全コマ復号する。比較は `--movie` の代わりに `--before` と同じ区間の旧テイク名を指定する。
 - `review.py` は画面内の高輝度部とコマ間の移動を記録する。反射と拡大像の種類や可読性は比較画像と動画で判断する。`--survey` は同一版の採寸票と撮影票を使い、[接触検査](continuity.py)でG1711〜2010の全コマの玉の姿勢、瞳、両手首・肘の位置、指とガラスの距離を照合する。研磨中は布とガラスの接触、仮組みでは着座後に二指が離れることも調べる。研磨の回数と運んだ距離、布の押し込みと口金の位置を `milling.json` に書く。
+- `--polish` は `--survey` と組み合わせる。撮影票の行列、焦点距離とシフトでレンズ中心と押し付ける布の中心を720pへ投影する。G1902〜1948で動きの前後差が8画素以上、またはG1926〜1948でガラスに対する布の移動が1周未満か縦横の振れ幅が31画素未満なら不合格。速度や接触の検査とは別に、指の陰で隠れないかを等速で試写する。以前のテイクで見つかったG1929の中心の跳ねは、隣接コマで38.72画素、動きの前後差で36.21画素。
 - `sight.py` の `camera_to_left` は、撮影機からガラスの両面を経て左眼の中心に達する区間と、中心から4 mm離れた周囲8点にも達する区間を示す。まぶたの開き、指の遮蔽、実際のピントと反射は別に確認する。
 - `readability.trace` は摺り目の中心と両脇の明度差の中央値を実画から求める。まぶたと眉は演技を指定する値なので、表情自体は試写で読む。
 - `readability.py` は `bench.workshop` のレンズ行列を使い、外接円筒の画面内投影率、縁の明暗差、単純な薄レンズモデルによる焦点のずれを計測。内外の暖色の高輝度部が左右に分かれた区間を記録する。`enlarged` は実炎の中心高に暖色部があり、ガラス内の暖色部がより縦長に写った区間。高さの比には縁で欠けた部分の影響も出る。G1727〜1734では炎だけに注目せず、レンズ右端の投影移動量 `edge_steps_720` と撮影機の水平角変化 `yaw_steps_deg` を並べる。キーは移動先のG。レンズの縁が炎の前を横切るとき、背景の本棚の動きにも注意する。

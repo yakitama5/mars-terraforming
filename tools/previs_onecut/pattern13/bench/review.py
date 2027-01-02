@@ -134,6 +134,46 @@ def footage(folder):
                 frames=samples,trajectory=steps)
 
 
+def project(c,object_key):
+    """撮影票の座標を上映の1280×720へ戻す。レンズも布も同じ時刻の同じ露光を使う。"""
+    e=c['exposure']
+    mat=np.asarray(e['matrix'])
+    point=np.asarray(c[object_key])[:3,3]
+    x,y,z=mat[:3,:3].T@(point-mat[:3,3])
+    check(z<-.01 and e['type']=='PERSP' and e['sensor']>0.,'研磨皿の投影')
+    origin=(640.,360.)+np.array((-1280.,1280.))*e['shift']
+    return origin+1280.*e['focal']/e['sensor']*np.array((-x,y))/z
+
+
+def sweep(cards):
+    """皿への寄りの途中で跳んだ中心と、上から追う間の布の円運動を分ける。"""
+    frames=range(1902,1949)
+    lens=np.array([project(cards[g],'lens') for g in frames])
+    cloth=np.array([project(cards[g],'cloth') for g in frames])
+    check(np.isfinite(lens).all() and np.isfinite(cloth).all(),'研磨の投影値')
+    steps=np.diff(lens,axis=0)
+    def worst(values):
+        k=np.linalg.norm(values,axis=1).argmax()
+        return dict(G=int(k)+1903,px=round(float(np.linalg.norm(values[k])),4))
+    # 押さえているレンズの中心から布の圧点まで。並進を取り除き、遠近や回り込みは残す。
+    start=1926
+    trace=(cloth-lens)[start-frames.start:]
+    x,y=trace.T
+    fit=np.column_stack([x,y,np.ones_like(x)])
+    (u,v,_),_,rank,_=np.linalg.lstsq(fit,(x*x+y*y)*.5,rcond=None)
+    check(rank==3,'布の中心が停止または直線運動')
+    angle=np.unwrap(np.arctan2(y-v,x-u))
+    return dict(peak_step=worst(steps),peak_second_difference=worst(np.diff(steps,axis=0)),
+                interval=[start,frames.stop-1],turns=round(float(abs(angle[-1]-angle[0])/(2.*np.pi)),4),
+                range_px=np.ptp(trace,axis=0).round(3).tolist())
+
+
+def confirm(metrics):
+    step=metrics['peak_second_difference']
+    check(step['px']<8.,f"研磨皿の中心が跳んだ G{step['G']}")
+    check(metrics['turns']>=1. and min(metrics['range_px'])>=31.,'寄りで布の一周が見えない')
+
+
 def assembly(folder,take):
     """全動作の原画と同じ軌道で採寸された布の押し込み、研磨の運びと筒口を照合。"""
     import posixpath
@@ -172,6 +212,7 @@ def assembly(folder,take):
                 travel_mm=round(float(stroke.sum()),3),speed_mm_s=spread(stroke*30.),
                 gaze_error_mm=spread(glance),pressure_mm=spread(pressure))
     polish['inspection_peak']=inspection_acceleration(contact)
+    polish['projection']=sweep(plate)
     polish['third_finger_mm']=spread([contact[g]['grip']['other'] for g in rubbing])
     polish['third_finger_contact']=spans([g for g in stages if contact[g]['grip']['other']<=.0])
     polish['hold_to_pad_mm']=extremes((g,contact[g]['pad_to_hold']['mm']) for g in rubbing
@@ -193,13 +234,17 @@ def main():
     cli.add_argument('take')
     cli.add_argument('--contacts',action='store_true')
     cli.add_argument('--survey',help='全動作の原画と照合する接触採寸のテイク名')
+    cli.add_argument('--polish',action='store_true',help='寄りの一周と研磨皿の移動を検査する。--survey と併用')
     args=cli.parse_args()
+    check(not args.polish or args.survey,'研磨の検査には採寸結果が必要')
     check(re.fullmatch(r'[a-zA-Z][a-zA-Z0-9_-]*',args.take),"テイク名")
     folder=HOME/args.take
     report=contact(folder) if args.contacts else footage(folder)
     if args.survey:
         check(not args.contacts and re.fullmatch(r'[a-zA-Z][a-zA-Z0-9_-]*',args.survey),'採寸の指定')
         evidence=assembly(folder,args.survey)
+        if args.polish:
+            confirm(evidence['polish']['projection'])
         report['assembly']=evidence
         save(folder/'milling.json',evidence)
     save(folder/("audit.json" if args.contacts else "measure.json"),report)
