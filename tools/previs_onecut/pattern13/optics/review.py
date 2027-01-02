@@ -10,11 +10,11 @@ import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from schedule import OUT, check, load, sha, inside, name, folder, once, scene_number
 from optics.path import R
+from optics.basins import check_flight, BASINS
 
 
 def framing(cam):
     """三つの環壁の設計円を露光時の画面へ射影する。隆起・影・欠けは含まない。"""
-    from optics.impact import BASINS
     exposure=cam['exposure']
     pose=np.asarray(exposure['matrix'])
     offset=np.asarray(exposure['shift'])*(-1280.,1280.)+(640.,360.)
@@ -33,7 +33,8 @@ def framing(cam):
         # 投影後の外接矩形の中心は、斜めから見た火口の中心と一致しない。
         floor=(np.array([x,y,math.sqrt(R**2-x*x-y*y)])-pose[:3,3])@pose[:3,:3]
         centre=offset+floor[:2]*(-f,f)/floor[2]
-        report[label]=dict(centre_px=centre.round(3).tolist(),size_px=np.ptp(uv,axis=0).round(3).tolist(),
+        report[label]=dict(centre_px=centre.round(3).tolist(),north_px=uv[60].round(3).tolist(),
+                           south_px=uv[180].round(3).tolist(),size_px=np.ptp(uv,axis=0).round(3).tolist(),
                            bounds_px=[uv.min(axis=0).round(3).tolist(),uv.max(axis=0).round(3).tolist()],
                            on_screen_samples=int(visible.sum()))
     return report
@@ -120,8 +121,19 @@ def survey(printing,picks):
     if len(broad)>1:
         travel=(separation(broad[-1])-separation(broad[0])).round(2).tolist()
     # 環壁の手前側だけが下辺に切れた場合と、中心まで画角を抜けた場合を分ける。
-    crossing=[g for g in passing if rows[g]['rims']['foreground']['centre_px'][1]>=720.]
-    summary=dict(centre_passage=crossing,nearest=near,foreground_500=broad,altitude_km=rows[near]['altitude_km'],
+    crossing=[]
+    low=[]
+    for g in broad:
+        rim=rows[g]['rims']['foreground']
+        (x0,_),(x1,_)=rim['bounds_px']
+        x,y=rim['centre_px']
+        u,v=rim['north_px']
+        if rim['south_px'][1]>=720.:
+            if y>=720.:
+                crossing.append(g)
+            if 0.<x0<x<x1<1280. and 0.<u<1280. and 0.<v<y<560.:
+                low.append(g)
+    summary=dict(floor_visible=low,centre_passage=crossing,nearest=near,foreground_500=broad,altitude_km=rows[near]['altitude_km'],
                  lower_edge=passing,broad_relative_px=travel,
                  three_rims_500=trio,relative_travel_px=parallax,
                  horizon=visible,max_r_minus_b=max(p['max_r_minus_b'] for p in rows.values()))
@@ -140,11 +152,6 @@ if __name__=='__main__':
     check(picks,'月面区間の原画がない')
     evidence=survey(root,picks)
     if not a.samples:
-        frames=evidence['summary']['horizon']
-        check(frames and frames==list(range(frames[0],frames[-1]+1)),'地平線が途中で切れる')
-        check(evidence['summary']['nearest'] in frames,'最接近の地平線')
-        lower=evidence['summary']['lower_edge']
-        check(len(lower)>=8 and lower==list(range(lower[0],lower[-1]+1)),
-              '奥の二つの環壁を残し、手前を画面下へ抜ける動き')
+        check_flight(evidence['summary'])
     once(root/('horizon_samples.json' if a.samples else 'horizon.json'),evidence)
     print(evidence['summary'])

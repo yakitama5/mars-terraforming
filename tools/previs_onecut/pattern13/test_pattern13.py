@@ -440,8 +440,8 @@ class Observation(unittest.TestCase):
             self.assertAlmostEqual(c['disk'][0],640.-1280.*x)
             self.assertAlmostEqual(c['disk'][1],360.+1280.*y)
         height=[math.hypot(*track[g]['location'])-R for g in picks]
-        self.assertGreater(min(height),20.)
-        self.assertLess(min(height),27.)
+        self.assertGreater(min(height),5.)
+        self.assertLess(min(height),6.5)
         self.assertEqual(picks[height.index(min(height))],2332)
         self.assertLess(track[2319]['sun'],route(2319,old)['sun'])
         # 画面内に収まるうちは満月を保ち、接近中は単位高の岩が水平面に落とす
@@ -479,6 +479,21 @@ class Observation(unittest.TestCase):
         self.assertLess(max(map(abs,velocity(velocity(pitch)))),2.2)
         self.assertLess(track[2323]['pitch']-track[2322]['pitch'],math.radians(2.5))
 
+    def test_centre_of_crater(self):
+        from optics.basins import check_flight
+        guide=dict(nearest=2332,horizon=list(range(2322,2338)),
+                   three_rims_500=list(range(2326,2335)),
+                   floor_visible=list(range(2335,2346)),centre_passage=[])
+        check_flight(guide)
+        for change in [dict(horizon=list(range(2322,2335))),
+                       dict(horizon=list(range(2322,2347))),
+                       dict(three_rims_500=list(range(2328,2335))),
+                       dict(centre_passage=[2341]),
+                       dict(floor_visible=list(range(2336,2346))),
+                       dict(floor_visible=list(range(2335,2343)))]:
+            with self.assertRaises(ValueError):
+                check_flight(dict(guide,**change))
+
     def test_foreground_rim(self):
         # 月の基準球上の南縁。手前をかすめて画面下に一度送り、上昇中に戻す。
         def old(n):
@@ -501,13 +516,27 @@ class Observation(unittest.TestCase):
         self.assertLess(screen[2332],720.)
         self.assertGreater(max(screen.values()),800.)
         self.assertLess(screen[2348],720.)
-        # 手前の壁を通過する間、火口の中心も前進し続け、下辺から抜ける。
+        # 前縁だけを送る。火口底まで抜けると上昇中に同じ丘が下から戻って見える。
+        # 手前を過ぎるほど奥の壁と火口底の高さの差が拡がり、対岸の斜面まで読める。
         y=-77.1
         z=math.sqrt(R*R-x*x-y*y)
-        centre=[along(graze(g,old)) for g in range(2337,2344)]
-        self.assertTrue(all(25.<b-a<100. for a,b in zip(centre,centre[1:])))
-        self.assertLess(centre[0],650.)
-        self.assertGreater(centre[-1],850.)
+        centre={g:along(graze(g,old)) for g in screen}
+        self.assertTrue(all(265.<v<560. for v in centre.values()))
+        self.assertTrue(all(abs(centre[g]-centre[g-1])<75. for g in range(2330,2353)))
+        y+=11.62
+        z=math.sqrt(R*R-x*x-y*y)
+        relief={g:centre[g]-along(graze(g,old)) for g in outside}
+        self.assertGreater(max(relief.values()),200.)
+        self.assertTrue(all(relief[g]>relief[g-1] for g in range(outside[0]+1,2344)))
+        self.assertTrue(all(relief[g]>190. for g in range(2343,2346)))
+        # 擦過する縁は最低高度の後に手前に拡がり、離れるときまで一続きに下辺を越す。
+        self.assertGreaterEqual(len(outside),9)
+        self.assertGreater(max(screen.values()),1200.)
+        self.assertTrue(all(screen[g+1]>screen[g] for g in range(2332,2341)))
+        # 高度が上がっても水平線へ戻さず、上から見る向きへ一度で移行する。
+        slope=[graze(g,old)['pitch'] for g in range(2335,2359)]
+        self.assertTrue(all(0.<a-b<math.radians(4.6) for a,b in zip(slope[:13],slope[1:14])))
+        self.assertTrue(all(a>b for a,b in zip(slope,slope[1:])))
 
     def assert_grasp(self,hand,wrist,bases,lengths):
         joints=[]

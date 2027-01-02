@@ -1,7 +1,8 @@
 """月面の低空飛行。遠景にある対物の円と既存の引きは元の軌道に固定する。"""
-from math import sin, cos, radians
+from math import sin, cos, radians, exp, log, sqrt
 from clock9 import blend, ease, smooth
-from optics.path import route as orbit, curve
+from optics.path import route as orbit, curve, R
+from optics.basins import FOREGROUND
 
 
 def glide(g):
@@ -68,7 +69,7 @@ def route(g, old):
     x-=3.25*over
     y+=7.345*over
     z+=.335*over
-    # 引き始める間も環壁の中央丘へ向かう。手前の斜面、底、対岸の順で下辺へ送る。
+    # 引き始める間も環壁の中央丘へ向かう。南側の斜面を越え、底と対岸に視線を残す。
     # ここは再生時刻で制御し、起伏の産む速度差を glide の減速で失わないようにする。
     run=ease(2333.9,2345.6,frame)*ease(2354.,2343.5,frame)
     x-=5.62*run
@@ -86,13 +87,81 @@ def route(g, old):
     lens=1.-.093*wide
     lens*=1.+.138*ease(2321.,2328.,g)*ease(2341.6,2335.,g)
     # 前進しながら遠方の二つの孔を左右に残す。離れるときは焦点距離を滑らかに戻す。
+    # 遠い二つと一緒に見えているうちに主孔の段丘へ視線を寄せる。
+    approach_rim=ease(2320.7,2326.4,frame)*ease(2333.2,2326.2,frame)
+    lens*=1.+.176*approach_rim
+    cx-=31.*approach_rim
     lens*=1.-.295*ease(2334.2,2342.5,frame)*ease(2358.,2346.,frame)
+    lens*=1.+.162*ease(2336.,2344.,frame)*ease(2357.,2347.,frame)
     c["focal"]*=lens
     r*=lens
     cx+=46.*ease(2328.,2338.,g)*ease(2351.,2339.,g)
     cy-=18.*wide
     cy-=46.*ease(2325.5,2336.,g)*ease(2346.,2339.,g)
+    location=(x+d*sin(tilt)*sin(yaw),y-d*sin(tilt)*cos(yaw),z+d*cos(tilt))
+    # 低空飛行で近くの壁を越す間も底と対岸を追う。飛行位置と投影中心を
+    # 一緒に動かすと、G2340から中央丘が画面下へ消え、上昇時に戻って見える。
+    # 位置はそのままに俯角を深くして、同じ撮影距離の新しい光軸の先を記録する。
+    follow=ease(2334.24,2344.53,frame)*ease(2358.8,2344.07,frame)
+    if follow:
+        tilt-=radians(23.84)*follow
+        a,b,h=location
+        x,y,z=a-d*sin(tilt)*sin(yaw),b+d*sin(tilt)*cos(yaw),h-d*cos(tilt)
+        cx-=11.*follow
+        cy-=101.*ease(2338.5,2343.6,frame)*ease(2348.2,2342.82,frame)
     c["shift"]=((640.-cx)/1280.,(cy-360.)/1280.)
     c.update(pitch=tilt,yaw=yaw,distance=d,center=(x,y,z),disk=(cx,cy,r/u),
-             location=(x+d*sin(tilt)*sin(yaw),y-d*sin(tilt)*cos(yaw),z+d*cos(tilt)))
+             location=location)
+    return skim(c,frame)
+
+
+def skim(c, frame):
+    """飛行高度と壁を回る位置を別々に決める。横滑りを逃がしながら谷底を目で追う。"""
+    if not 2323.<frame<2359.:
+        return c
+    w=ease(2323.,2329.,frame)*ease(2359.,2350.,frame)
+    def channel(*knots):
+        return curve(frame,knots)
+    # XとYはkm。前進速度に合わせて鉛直方向だけ対数の曲線を使う。
+    a=channel((2323,96.,3.1),(2329,112.9,2.56),(2333,121.,1.04),(2338,122.2,-.014),
+              (2342,124.4,1.44),(2345,132.1,3.62),(2350,161.,8.71),(2355,195.,2.),(2359,136.,-27.))
+    b=channel((2323,-162.3,17.),(2326,-130.4,5.61),(2329,-118.2,3.25),(2334,-104.,2.43),
+              (2338,-94.,2.27),(2342,-87.7,0.),(2345,-91.5,-3.23),(2350,-136.,-16.1),
+              (2355,-278.,-23.7),(2359,-291.,58.))
+    h=exp(channel((2323,log(51.8),-.247),(2327,log(20.92),-.258),(2332,log(5.732),0.),
+                  (2339,log(7.41),.104),(2342,log(10.84),.147),(2346,log(25.73),.226),
+                  (2350,log(72.4),.297),(2354,log(325.),.405),(2359,log(2680.),.442)))
+    angle=channel((2323,64.4,2.18),(2328,72.34,1.8),(2332,81.45,.38),(2334,81.67,-.23),
+                  (2338,76.99,-3.14),(2343,57.47,-2.78),(2346,53.,-.73),
+                  (2350,47.9,-2.24),(2354,32.5,-5.),(2359,6.3,-4.))
+    lens=channel((2323,31.9,.63),(2326,33.78,-.063),(2331,26.15,-1.11),
+                 (2336,20.91,-1.23),(2341,13.98,-.055),(2344,18.31,1.32),
+                 (2349,29.8,3.44),(2354,45.1,3.71),(2359,76.,13.7))
+    # 手前の孔の中心を追う位置。単位は1280×720上の画素。
+    u=channel((2323,924.8,31.5),(2325,962.,.0),(2332,864.,-18.),
+              (2337,712.,-38.74),(2341,626.,-13.9),(2346,521.,-11.9),
+              (2349,505.,.0),(2354,571.,17.),(2359,630.,-1.))
+    v=channel((2323,426.1,3.8),(2327,449.,-4.6),(2332,379.,-1.27),
+              (2337,428.,18.21),(2341,486.,2.77),(2346,447.,-13.),
+              (2350,409.,-3.87),(2354,458.,18.),(2359,440.,-14.))
+    height=sqrt((R+h)**2-a*a-b*b)
+    yaw=c["yaw"]
+    tilt=blend(c["pitch"],radians(angle),w)
+    focal=blend(c["focal"],lens,w)
+    east,north,up=c['location']
+    east,north,up=blend(east,a,w),blend(north,b,w),blend(up,height,w)
+    # 焦点の位置と距離は実際の進行方向から再計算。地形座標 (km) に固定した中央丘に送る。
+    def rot(x,y,r):
+        return x*cos(r)-y*sin(r),x*sin(r)+y*cos(r)
+    px,py=FOREGROUND[:2]
+    x,y=rot(px-east,py-north,-yaw)
+    z=sqrt(R*R-px**2-py**2)-up
+    y,z=rot(y,z,-tilt)
+    x,y=rot(x,y,-c["roll"])
+    cx=blend(c['disk'][0],u+1280.*focal/36.*x/z,w)
+    cy=blend(c['disk'][1],v-1280.*focal/36.*y/z,w)
+    d=c["distance"]
+    c.update(location=(east,north,up),pitch=tilt,focal=focal,
+             center=(east-d*sin(tilt)*sin(yaw),north+d*sin(tilt)*cos(yaw),up-d*cos(tilt)),
+             disk=(cx,cy,1280.*R*focal/(36.*d)),shift=((640.-cx)/1280.,(cy-360.)/1280.))
     return c

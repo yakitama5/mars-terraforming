@@ -109,7 +109,11 @@ def lunar(take,g,rgba,info):
         rgb=mix(rgb,blur(rgb,.695*s),(.709*contrast*shadow)[...,None])
         rgb+=(rgb-blur(rgb,1.24*s))*(.231*contrast*(1.-shadow))[...,None]
         rgb+=(rgb-blur(rgb,7.23*s))*(.134*contrast)
-        rgb*=mat([1.-.016*contrast,1.-.008*contrast,1.+.011*contrast])
+        # 岩肌を見せる局所の濃度と、月光の色温度を別々に戻す。
+        # 影の立つ時間に色を一気に切り替えると、無彩色に近い面で色差の段階が目につく。
+        tint=smooth(2352.,2336.,g) if t!=g else leaving
+        tint*=smooth(2310.,2325.,g)
+        rgb*=mat([1.-.016*tint,1.-.008*tint,1.+.011*tint])
     # 日の低い地形をかすめる間だけ中間調を落とす。底の黒と照り返しを切り捨てない。
     low=smooth(2314.,2327.,g)*(smooth(2353.,2342.,g) if t==g else smooth(2352.,2347.,g))
     if low:
@@ -130,7 +134,8 @@ def lunar(take,g,rgba,info):
             base=blur(np.minimum(green,72.)*support,13.6*s)/np.maximum(.05,blur(support,13.6*s))
             rise=blur(np.minimum(green,70.),1.36*s)-base
             level+=steps*shelf*(9.9+np.clip(rise,-10.8,11.4)*.826)
-        rgb+=low*(level[...,None]+fade(20.,94.,green)[...,None]*mat([-2.,0.,2.]))
+        balance=smooth(2314.,2327.,g)*smooth(2352.,2336.,g) if t!=g else low
+        rgb+=low*level[...,None]+balance*fade(20.,94.,green)[...,None]*mat([-2.,0.,2.])
     # 接眼ガラスの中の地球照と青い金属の反射をほんの僅かに残す。
     sky=mat([14.6,10.3,8.7])*smooth(2313.,2297.,g)+mat([2.5,1.4,1.1])
     return rgb*a+(1.-a)*sky

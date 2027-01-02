@@ -3,10 +3,7 @@ import numpy as np
 from math import cos, sin, pi
 from optics.path import R
 from optics.plateau import pitted
-
-BASINS = ((90.,-54.,14.1,.919,2.58), (131.,-16.,21.4,.671,-.6),
-          (59.8,-40.2,17.77,.887,.23), (62.1,-67.4,5.46,.73,4.4),
-          (120.1,-77.1,11.62,.839,-1.24), (81.,4.,9.1,.72,.22))
+from optics.basins import BASINS
 
 
 def fade(a,b,v):
@@ -252,7 +249,7 @@ def erode(obj):
             elif n==4:
                 # 手前の衝突孔。片側の峰と、床を横切る半ば埋もれた露頭。
                 # 床の平坦な部分を挟んで中央丘の稜線が二つに割れる。
-                peak=.203*peak+.636*central(1.04*u+.793*v+.033,-.74*u+1.124*v-.031,
+                peak=.207*peak+1.127*central(.92*u+.724*v+.033,-.64*u+1.024*v-.031,
                                              .691*broken,.547*shingle,sheet,wings)
                 step=fade(.472,.292,radial)
                 offset=v+.121+.288*u+.127*u*u+.012*broken
@@ -273,8 +270,8 @@ def erode(obj):
         rim*=1.+.28*slide-.431*talus
         rim*=fade(.21,.79,radial)
         if n==4:
-            rim+=.729*fade(.761,.923,d)*fade(1.42,1.136,d)*(
-                (.026*crown+.032*apron)*(.927+.17*split+.048*shear+.075*sheet)-rim)
+            rim+=.713*fade(.761,.923,d)*fade(1.42,1.136,d)*(
+                (.032*crown+.034*apron)*(.927+.17*split+.048*shear+.075*sheet)-rim)
         # 斜光の側で剥がれた岩盤。断層の上は鋭く、手前には崩れた礫がたまる。
         if n in (1,4):
             seam=d+.0057*flutes+.01*sheet+.043*split+.008*broken
@@ -396,6 +393,20 @@ def erode(obj):
             peak+=.0024*np.exp(-np.square((q-1.092)/.641))*shingle
             fracture*=rockfall*.689
             grit*=.32+.48*wall
+        if n==4:
+            # 南側の外壁。中央の鞍部を挟んで二つの肩を作り、外側に崩落土を広げる。
+            # 奥の斜面から続く岩棚をなだらかな背に通し、斜光の側にだけ小さな露頭を残す。
+            south=fade(-.41,-.83,v)*fade(.911,.473,np.abs(u-.118))
+            front=radial-1.027-.014*sheet-.016*shear-.007*broken-.003*shingle
+            spine=fade(.243,.018,np.abs(front))
+            apron=fade(.542,.073,front)*fade(-.183,.02,front)
+            gap=fade(.006,.256,np.abs(u-.075+.006*shingle+.019*shear))
+            strata=fade(-.51,.62,.54*sheet+.384*shear+.72*broken+.218*shingle)
+            crest=.039+.061*gap+.018*strata+.0063*broken+.004*sheet
+            low=fade(.73,.881,radial)*fade(1.421,1.123,radial)
+            rim+=south*low*(.038*spine-.593*rim)
+            rim+=south*((.66*spine+.31*apron)*crest+low*(.0043*broken+.002*wings+.001*gravel))
+            fresh+=spine*south*strata*.261
         depth=(r**.892)*age*(pit+rim+peak+fracture)+grit
         bed=fade(.14,.72,radial)
         worn=rock*(.067+.22*bed+.36*w)+depth+.071*(.33+w)*background
