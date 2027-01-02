@@ -218,6 +218,49 @@ def unique(shared,groups):
     return len(names)
 
 
+def require_sources(shared,groups,required):
+    """撮影・現像で読んだファイルが、再撮影に渡す書庫にも同じ内容で存在するか。"""
+    expected={rel(inside(ROOT,path)):digest for path,digest in required.items()}
+    found={}
+    for bundle in shared:
+        if bundle['group'] in (2,3,4):
+            for row in bundle['entries']:
+                if row['file'] in expected:
+                    found[row['file']]=row['sha256']
+    for group,files in groups.values():
+        if group not in (2,3,4):
+            continue
+        for item in files:
+            path,digest=item if isinstance(item,tuple) else (item,None)
+            key=rel(path)
+            if key in expected:
+                found[key]=digest or sha(path)
+    for path,want in expected.items():
+        check(path in found,'再撮影用の書庫にない '+path)
+        check(want==found[path],'再撮影用の書庫と撮影時の内容が異なる '+path)
+    return len(expected)
+
+
+def source_list(groups):
+    """上映表で参照するモデル、原板と、各撮影票が記録した読み込み済みコードを合わせる。"""
+    from index13 import scene_files
+    from produce import codebook
+    from schedule import scope
+    paths={p for g in range(FIRST,NEXT) for section in scene_files(scope(g),g) for p in section}
+    expected={p:sha(inside(ROOT,p)) for p in sorted(paths)}
+    expected.update(codebook())
+    for unit in UNITS:
+        bundle=groups.get('r2_'+unit.key)
+        if not bundle:
+            continue
+        for path,_ in bundle[1]:
+            if path.name=='take.json':
+                for key,digest in load(path)['recipe'].items():
+                    check(key not in expected or digest==expected[key],'撮影時の版が不一致 '+key)
+                    expected[key]=digest
+    return expected
+
+
 def text_once(path,content):
     """同じ版の再開を許し、異なるファイルを置換しない。"""
     check(path.resolve()==path,path)
@@ -322,11 +365,13 @@ def main():
     groups=programs(removed)
     groups['r2_figures']=(4,list(figures()))
     if a.plan:
+        print('原板・モデルと現像コードの照合',require_sources(shared,groups,source_list(groups)))
         print('継続',len(shared),'新たに登録',list(groups),'ファイル数',unique(shared,groups))
         return
     plan,media=packages(a.release)
     groups.update(media)
     count=unique(shared,groups)
+    print('原板・モデルと撮影・現像コードの照合',require_sources(shared,groups,source_list(groups)),flush=True)
     print('継続',len(shared),'追加',len(groups),'計',count,'ファイル',flush=True)
     archives,bundles=[],[]
     for key,(group,files) in sorted(groups.items()):

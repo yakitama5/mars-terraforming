@@ -101,6 +101,26 @@ class Clock(unittest.TestCase):
         self.assertEqual(sample(2371),79*48000)
         self.assertEqual(N*SPF,7206400)
 
+    def test_reshoot_sources(self):
+        import store13
+        path=schedule.ROOT/'pattern13/film.py'
+        key='pattern13/film.py'
+        digest=sha(path)
+        source=dict(file=store13.rel(path),sha256=digest)
+        book=[dict(key='shared',group=3,entries=[source])]
+        needed={key:digest}
+        self.assertEqual(store13.require_sources(book,{},needed),1)
+        self.assertEqual(store13.require_sources([],{'code':(3,[path])},needed),1)
+        for missing in ([],[dict(group=5,entries=[source])]):
+            with self.assertRaisesRegex(ValueError,'書庫にない'):
+                store13.require_sources(missing,{},needed)
+        with self.assertRaisesRegex(ValueError,'内容が異なる'):
+            store13.require_sources(book,{},{key:'a'*64})
+        with self.assertRaisesRegex(ValueError,'内容が異なる'):
+            store13.require_sources([],{'code':(3,[(path,'0'*64)])},needed)
+        with self.assertRaisesRegex(ValueError,'重複'):
+            store13.unique(book,{'code':(3,[path])})
+
     def test_production_board(self):
         root=schedule.ROOT.parents[1]
         folder=root/proposal.FOLDER
