@@ -32,6 +32,56 @@ def surface(rng,n):
     return src
 
 
+def turn(frame,forward):
+    """window.mount.trim の指が送った角度。ずらした時刻で行き止まりのためを作る。"""
+    span,wait,coast,ramp,angle=(18.,0.,1.8,3.65,35.6) if forward else (12.,1.12,0.,3.1,35.6*(1.-.461))
+    t=frame-wait
+    d=span-wait-coast
+    def step(x):
+        u=np.clip(x/ramp,0.,1.)
+        return ramp*u**3*(1.-.5*u)+np.maximum(0.,x-ramp)
+    shift=(step(t)-step(t-d+ramp))/(d-ramp)
+    u=np.clip(frame/span,0.,1.)
+    return .979*np.clip(shift,0.,1.)+.021*u*u*(3.-2.*u),angle
+
+
+def cloth(g):
+    """bench.action.polishing の布の圧点を再生。研磨皿上の相対位置を m で返す。"""
+    def ease(a,b):
+        u=np.clip((g-a)/(b-a),0.,1.)
+        return u**3*(10.+u*(-15.+6.*u))
+    f=g-1902.
+    a=.311*f+.24*np.sin(.137*f)
+    def smooth(a,b):
+        u=np.clip((g-a)/(b-a),0.,1.)
+        return u*u*(3.-2.*u)
+    a+=7.58*(smooth(1904.,1948.)-smooth(1949.,1990.))
+    drive=ease(1905.,1923.)-ease(1946.,1951.)
+    a-=.097*drive*np.sin(2.*a)
+    r=.0093+.0021*np.sin(.149*f-.371)
+    x=-.0125+r*np.cos(a)-.00461*ease(1905.,1922.)
+    y=.77*r*np.sin(a)+.0069*ease(1907.,1926.)
+    stroke=ease(1901.,1912.)-ease(1947.,1955.)
+    x+=stroke*(.00057+.00182*np.sin(a))
+    y+=stroke*(.00387*np.sin(a)-.00371)
+    reach=ease(1905.,1923.)-ease(1944.,1950.)
+    x+=(-.00745+(.0185+.00081*np.sin(.149*f-.371))*np.cos(a)+.00109*np.sin(a)-x)*reach
+    y+=(.00237+.00948*np.sin(a)-y)*reach
+    return a,x,y
+
+
+def slide(g):
+    """G1534から指針に当たるまでの人差し指の角度。盤の鉛直下方を0度とする。"""
+    from sea.latitude import ELEVATION
+    def remaining(begin,end):
+        x=np.clip((g-begin)/(end-begin),0.,1.)
+        return 1.-x*x*(3.-2.*x)
+    # 左手の基準角と、握りの中心軸から末節までの偏角。寸法はmm。
+    stop=.20467-ELEVATION-.058+.226-.244+np.arctan2(-1.3,89.91)
+    return np.rad2deg(stop+.244*remaining(1536.,1546.)+.152*remaining(1534.,1545.)
+                      -.226*remaining(1523.,1536.))
+
+
 def contact(n,g,material):
     rng=np.random.default_rng(970000+g)
     t=np.arange(n)/RATE
@@ -42,16 +92,17 @@ def contact(n,g,material):
         # window.mount.trim の行きと戻り。止まり際に金具を打ち鳴らさず、
         # 摺動速度に沿う革の低い擦れ、送りねじのかすかな粒と指の制動を重ねる。
         forward=material=='advance'
-        duration=18. if forward else 12.
-        u=np.clip(t*30./duration,0.,1.)
-        speed=(4.*u*(1.-u))**2
+        fraction,angle=turn(t*30.,forward)
+        speed=np.maximum(0.,np.gradient(fraction))
+        speed/=speed.max()
         slow=static(n,16.,81.)
         drag=static(n,112.,657.)
         skin=static(n,722.,2387.)
         fine=static(n,2634.,4893.)
         friction=(.69*drag+.366*skin+.11*fine)*np.clip(1.+.147*slow/rms(slow),.32,1.6)
-        grains=excitation(rng,n,[(rng.uniform(0.,duration/30.),rng.uniform(.1,.32),
-                            rng.uniform(.0012,.0065)) for _ in range(78 if forward else 41)])
+        times=np.interp(rng.random(round(2.73*angle)),fraction,t)
+        grains=excitation(rng,n,[(at,rng.uniform(.1,.32),rng.uniform(.0012,.0065))
+                                 for at in times])
         teeth=tone(grains[:,None],713.,3658.)[:,0]
         film=.444 if forward else .326
         # 緩い革の上で指に引っかかる送りねじ。止める間際に力を抜き、
@@ -66,18 +117,19 @@ def contact(n,g,material):
         return reflection(sliding,film,.604)
 
     if material=='index':
-        # G1537〜1546に盤の外周をなぞり、最後に左の人差し指が針へ当たる。
-        # watch.py の滑りと同じ三次曲線で刻みを通る。指を置いた真鍮はすぐに止まる。
-        phase=np.clip(t*30./9.,0.,1.)
-        distance=.119*phase*phase*(3.-2.*phase)
-        speed=phase*(1.-phase)*4.
-        scores=distance/np.deg2rad(1.)
+        # 盤面の1度刻みを実際に横切る速さで擦れを作り、5度ごとの刻みを少し立てる。
+        scores=slide(g+t*30.)
+        speed=np.abs(np.gradient(scores))
+        speed/=speed.max()
         residue=np.abs(scores-np.round(scores))
         rub=static(n,691,2883)+.168*static(n,3368,6934)
-        grain=speed**.83*(.42+.58*np.exp(-np.square(residue/.172)))
-        click=excitation(rng,n,[(.295,.304,.0121),(.316,.095,.0074)])
+        heavy=np.remainder(np.round(scores),5.)==0.
+        grain=speed**.83*(.42+(.49+.23*heavy)*np.exp(-np.square(residue/.172)))
+        # 左手が裏指針を押さえるG1546で一度だけ響かせる。
+        strike=(1546-g)/30.+.003
+        click=excitation(rng,n,[(strike,.304,.0121),(strike+.021,.095,.0074)])
         mechanical=tone(click[:,None],824,5136)[:,0]
-        support=static(n,159,1183)*np.exp(-np.square((t-.303)/.016))
+        support=static(n,159,1183)*np.exp(-np.square((t-strike-.008)/.016))
         return reflection(.147*rub*grain+1.87*mechanical+.374*support,.217,.482)
 
     if material=='wick':
@@ -138,10 +190,8 @@ def contact(n,g,material):
 
     if material=='slurry':
         # bench.action.polishing と同じ経過時間、振幅、角速度で研磨布を動かす。
-        f=g+t*30.-1902.
-        a=.311*f+.24*np.sin(.137*f)
-        r=.0093+.0021*np.sin(.149*f-.371)
-        x,y=r*np.cos(a),.77*r*np.sin(a)
+        stamp=g+t*30.
+        a,x,y=cloth(stamp)
         v=RATE*np.hypot(np.gradient(x),np.gradient(y))
         slip=v/v.mean()
         pressure=slip**.85*(.866+.136*np.cos(a+.832)+.063*np.cos(a*2.-.24))
@@ -161,6 +211,8 @@ def contact(n,g,material):
         chips=excitation(rng,n,[(rng.uniform(.0,t[-1]),rng.random()**2,
                   rng.uniform(.0024,.0181)) for _ in range(431)])
         stick=tone(chips[:,None],777.,6674.)[:,0]
+        # 布が浮いた後の素早い手の移動で新しい音を起こさず、初期反射だけを残す。
+        p*=ramp((1949.-stamp)/2.4)
         x=p*(bed*(.871+.122*knots)+.622*stick)
         return reflection(x,.76,1.)
 

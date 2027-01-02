@@ -12,7 +12,40 @@ def gate(x,a,b):
     return t*t*(3.-2.*t)
 
 
-def melton(obj,coords,weight):
+def felt(mesh,co):
+    """目深にかぶった船員帽。折り返しを残して細い畝を縮絨し、左の縫い目から頭頂をたるませる。"""
+    x,y,z=co.T
+    h=z+.41*y
+    brim=gate(h,1.605,1.618)
+    edges=np.empty((len(mesh.edges),2),'i')
+    mesh.edges.foreach_get('vertices',edges.ravel())
+    i,j=edges.T
+    a,b=np.r_[i,j],np.r_[j,i]
+    take=np.where(brim>0.)[0]
+    table=np.full(len(x),-1,'i')
+    table[take]=np.arange(len(take))
+    keep=brim[a]>0.
+    u,v=table[a[keep]],b[keep]
+    degree=np.maximum(np.bincount(u,minlength=len(take)),1)
+    # 交互に収縮・膨張して畝の大きさまで平滑化。縁から下、耳、髪は元の頂点を保つ。
+    model=co.astype(float)
+    for rate in (.61,-.512)*8:
+        local=model[v].T
+        avg=np.stack([np.bincount(u,t,minlength=len(take))/degree for t in local],axis=1)
+        model[take]+=rate*brim[take,None]*(avg-model[take])
+    a=np.arctan2(x,-y-.019)
+    crown=gate(h,1.638,1.754)
+    roll=.0034*np.sin(4.*a+.58)*gate(h,1.751,1.689)
+    fold=.0057*np.sin(a*3.+h*21.+np.cos(a+h*19.))
+    ridge=np.exp(-np.square((h-1.694+.009*np.sin(a*2.))/.017))*fold
+    scale=.976*brim[:,None]
+    pad=np.stack(((roll+ridge)*np.sin(a)+.015*crown,
+                  -(roll+ridge)*np.cos(a)+.008*crown,
+                  -.0054*crown+.00086*np.cos(3.*a+1.91)*gate(h,1.738,1.671)),axis=1)
+    return scale*(model-co+pad),brim
+
+
+def melton(obj,coords,weight,brim):
     me=obj.data
     region=me.attributes.new('Watch cloth','FLOAT','POINT')
     region.data.foreach_set('value',weight.astype('f'))
@@ -51,6 +84,18 @@ def melton(obj,coords,weight):
     s.feed(m,comb,'Strength',mad(w,.662,0.))
     s.feed(m,comb,'Normal',grad('Normal'))
     s.feed(m,bs,'Normal',comb.outputs[0])
+
+    # 8Kの染めむらは残し、収縮した表面だけ裏返しの織り目より毛羽を強くする。
+    attr=me.attributes.new('Felt nap','FLOAT','POINT')
+    attr.data.foreach_set('value',brim.astype('f'))
+    cap=s.node(m,'Attribute',attribute_name='Felt nap').outputs['Fac']
+    dye=s.vec(m,'ADD',(1.,1.,1.),s.vec(m,'MULTIPLY',cap,(.39,-.091,-.45)))
+    s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',grad('Base Color'),dye))
+    for node in list(m.node_tree.nodes):
+        if node.type=='NORMAL_MAP':
+            inlet=node.inputs['Strength']
+            previous=inlet.links[0].from_socket if inlet.is_linked else inlet.default_value
+            s.feed(m,node,'Strength',s.mathnode(m,'MULTIPLY',previous,mad(cap,-.836,1.)))
 
 
 class Sleeves:
@@ -107,7 +152,8 @@ class Sleeves:
             # 伸縮の小さな織物。手甲が袖口を押す分、反対側が少し下がる。
             self.wrist[side]=name,[(d,-.51*(reach*(offset@d))[:,None]*axis) for d in (u,v)]
         # 既存の頂点を保ち、前腕を曲げたときの布の寄りだけを追加する。
-        fitted=co+slim
+        crown,brim=felt(mesh,co)
+        fitted=(co+slim+crown).astype("f")
         mesh.vertices.foreach_set('co',fitted.ravel())
         mesh.update()
         obj.shape_key_add(name='Overcoat')
@@ -122,7 +168,7 @@ class Sleeves:
                 key.slider_min=-1.
                 key.data.foreach_set('co',(fitted+delta).astype('f').ravel())
                 shape[i]=(d,key)
-        melton(obj,co,cloth)
+        melton(obj,co,np.maximum(brim,cloth),brim)
 
     def flex(self,actor,g,grip):
         from mathutils import Vector

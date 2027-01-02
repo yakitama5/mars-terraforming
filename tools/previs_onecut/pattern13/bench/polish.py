@@ -52,9 +52,9 @@ def linen():
     flecks=s.vec(m,'MULTIPLY',s.vec(m,'SUBTRACT',ivory,wet),grit)
     # 麻布を折り返した端の細い織り筋は、光沢を抑えて乾いた砥と分ける。
     dye=s.channel(m,'Attribute',attribute_name='selvage',port=2)
-    stripe=s.vec(m,'SUBTRACT',(1.,1.,1.),s.vec(m,'MULTIPLY',(.856,.773,.43),dye))
-    # 濡れた麻の飴色を皿の粉と分ける。押した所だけ織りの間に白い砥が残る。
-    flax=s.vec(m,'MULTIPLY',wet,(.847,.811,.727))
+    stripe=s.vec(m,'SUBTRACT',(1.,1.,1.),s.vec(m,'MULTIPLY',(.864,.795,.623),dye))
+    # 湿った古い藍染と両端の織り筋を皿の粉から分ける。擦れた山には砥が残る。
+    flax=s.vec(m,'MULTIPLY',wet,(.246,.526,.827))
     s.feed(m,bs,'Base Color',s.vec(m,'MULTIPLY',s.vec(m,'ADD',flax,flecks),stripe))
     s.feed(m,bs,'Specular IOR Level',.108)
     s.feed(m,bs,'Sheen Weight',.234)
@@ -128,6 +128,10 @@ def pad(root,mat):
         y-=.0073*ear
         x-=.00453*ear
         z+=ear*(.00578+.00452*np.cos(18.*u+phase))
+        # 対向する押さえ指を避け、厚い四層の右耳を掌側へ折り込む。
+        reach=np.maximum(x-.00836,.0)
+        x-=reach-.00461*(1.-np.exp(-reach/.00461))
+        z+=.00107*(1.-np.exp(-reach/.0064))**2
         rest=np.stack((x,y,z),axis=-1)
         ply=s.grid("Rag • loose hem",rest,mat,parent=root)
         edge_dye=np.clip((np.abs(v)-.63)/.31,.0,1.)*(.743+.179*np.cos(7.*u+1.3*phase))
@@ -138,7 +142,7 @@ def pad(root,mat):
         hem.offset=.0
         layers.append({"Rest":rest})
         at=ply.data.attributes.new("selvage",'FLOAT','POINT')
-        bands=np.maximum(np.exp(-((np.abs(v)-.723)/.079)**2),np.exp(-((np.abs(v)-.863)/.044)**2))
+        bands=np.maximum(np.exp(-((np.abs(v)-.698)/.096)**2),np.exp(-((np.abs(v)-.861)/.05)**2))
         at.data.foreach_set('value',np.ascontiguousarray(bands,dtype='f').ravel())
         ply.shape_key_add(name="Rest")
         def block(name,dx,dy,dz):
@@ -195,6 +199,11 @@ def animate_pads(base,g):
     lift=(ease(1866.,1877.,g)-ease(1883.,1900.,g)+
           ease(1949.,1964.,g)-ease(1973.,1986.,g))
     drag=pressing*(.668*sin(.311*(g-1902.))+.139*cos(.471*g))+.411*lift*sin(.331*g)
+    # 提げた布端は指より遅れ、磨きでは指の進む向きと逆に引かれる。
+    from bench.action import polishing
+    u=polishing(g-.46)[0].x-polishing(g+.46)[0].x
+    transfer=ease(1901.,1912.,g)-ease(1947.,1954.,g)
+    drag+=(.92*max(-1.,min(1.,u/.0076))-drag)*transfer
     for item in base.children:
         if not item.name.startswith("Rag • loose"):
             continue

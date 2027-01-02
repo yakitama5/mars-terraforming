@@ -14,7 +14,7 @@ sys.path[:0] = [str(HERE.parent),str(HERE.parent.parent/'retake_v9')]
 
 import stage as s
 from clock9 import check,frames,OUT,save,sha
-from bench.action import holding,polishing,knuckles,TUBE_BASE,TUBE_AXIS,TUBE_MOUTH
+from bench.action import holding,polishing,knuckles,TUBE_BASE,TUBE_AXIS,TUBE_MOUTH,REST
 from bench.candle import CANDLE,DESK_Z,LIGHT
 from bench.contacts import vertices,approach,grip,clearance,cover
 from bench.instruments import DISH
@@ -181,6 +181,37 @@ def flame_screen(g,tree,glove):
     return dict(hidden=hidden,total=total)
 
 
+def pinch_view(g,glove,tree):
+    """持ち上げる左手が自分の指先を隠していないか。透過や他の物体は試写で確かめる。"""
+    from bench.look import framing
+    cam,at,mm,_,_=framing(g)
+    start=glove.inverted()@cam
+    camera=(at-cam).to_track_quat('-Z','Y').inverted()
+    def samples(name):
+        joint=PINCH[name][0]
+        tip=Vector(joint[:3])*.001
+        radius=joint[3]*.001
+        axes=(tip-start).to_track_quat('-Z','Y')
+        step=.8*radius/6.
+        reached=0
+        count=0
+        for u in range(-6,7):
+            for v in range(-6,7):
+                if u*u+v*v>36:
+                    continue
+                mark=tip+axes@Vector((u*step,v*step,0.))
+                hit,*_=tree.ray_cast(start,(mark-start).normalized())
+                count+=1
+                # 指腹の圧縮と標本円の端を見込む。隣の節までは拾わない。
+                if hit is not None and (hit-tip).length<1.45*radius:
+                    reached+=1
+        x,y,z=camera@(glove@tip-cam)
+        check(z<-.01,f'指先が撮影機の後ろ G{g}')
+        px=-1280.*mm/36./z
+        return dict(rays=count,reached=reached,centre=[round(640.+x*px,3),round(360.-y*px,3)])
+    return {key:samples(key) for key in ('thumb','index')}
+
+
 def pupil_margin(g,skin,glove,spacing,cuffs,body,eye):
     """左眼の位置から撮影機へ一本の光線を飛ばして指の遮蔽を判定。
     投影余裕は640幅での最寄りの頂点まで。体幹は眉・鼻を除くため手前65mmで打切り。
@@ -335,6 +366,8 @@ def run(args):
                      pad_mm=cover(right,linen,disc),rag=clearance(pads,linen),
                      cotton=linen_grasp(right_tree,pads) if 1863<=g<=1987 else None,
                      rag_to_glass_mm=cover(pads,linen,disc),
+                     pinch_view=pinch_view(g,glove,spacing.left) if 1950<=g<=1967 else None,
+                     cloth_mm=[round(v*1000.,6) for v in (linen.translation-REST)[:2]],
                      pad_to_hold=spacing(points(pads,glove.inverted()@linen),stride=1) if 1863<=g<=1987 else None,
                      hands=spacing(points(right,glove.inverted()@linen)) if g>=1880 else None)
         if (g-1710)%30==0:

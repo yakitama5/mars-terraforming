@@ -458,6 +458,13 @@ class Observation(unittest.TestCase):
         self.assertLess(screen[2332],720.)
         self.assertGreater(max(screen.values()),800.)
         self.assertLess(screen[2348],720.)
+        # 手前の壁を通過する間、火口の中心も前進し続け、下辺から抜ける。
+        y=-77.1
+        z=math.sqrt(R*R-x*x-y*y)
+        centre=[along(graze(g,old)) for g in range(2337,2344)]
+        self.assertTrue(all(25.<b-a<100. for a,b in zip(centre,centre[1:])))
+        self.assertLess(centre[0],650.)
+        self.assertGreater(centre[-1],850.)
 
     def assert_grasp(self,hand,wrist,bases,lengths):
         joints=[]

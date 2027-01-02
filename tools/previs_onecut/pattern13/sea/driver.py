@@ -9,7 +9,6 @@ import craft as c
 import rigging
 import stage as s
 from clock9 import ease, smooth
-from sea.darn import seams
 
 
 def xyz(data):
@@ -19,7 +18,7 @@ def xyz(data):
 
 
 def tighten(root, sail):
-    # 旧帆の UV と形状キーの頂点順を維持し、補修布と縁綱が同時に風を受ける。
+    # 旧帆の UV と形状キーの頂点順を維持し、縫い代と縁綱が同時に風を受ける。
     data = sail.data
     n = len(data.loops)
     indices = np.empty(n,"i")
@@ -103,46 +102,23 @@ def tighten(root, sail):
         insert("Leech • reinforced edge",index,ring,line)
     rows = len(np.flatnonzero(u>u.max()-.0002))
     grid = np.arange(len(base)).reshape(rows,-1)
-    for left,right,top,bottom in ((1.44,2.44,2.62,3.59),(3.61,4.12,2.574,3.09),
-                                  (2.61,3.66,4.85,5.31),(4.54,4.69,.04,6.43),
-                                  (-3.46,4.69,6.35,6.44)):
+    # 透過する帆は一枚で張る。帆耳と裾の縫い代でだけ布が二重になる。
+    for left,right,top,bottom in ((4.54,4.69,.04,6.43),(-3.46,4.69,6.35,6.44)):
         ii = (u[grid[0]]>=left)&(u[grid[0]]<=right)
         jj = (v[grid[:,0]]>=top)&(v[grid[:,0]]<=bottom)
         index = grid[jj][:,ii]
-        band = right-left>2. or bottom-top>2.
-        cloth = rigging.canvas(close=not band,tone=1.17 if band else .884,transmission=-.061)
+        cloth = rigging.canvas(close=False,tone=1.17,transmission=-.061)
         out = next(node for node in cloth.node_tree.nodes if node.type=='OUTPUT_MATERIAL')
         old = out.inputs[0].links[0].from_socket
         trace = s.channel(cloth,'BsdfTransparent',(.95,.98,1.,1.))
-        s.feed(cloth,out,0,s.channel(cloth,'MixShader',.47 if band else .341,old,trace))
+        s.feed(cloth,out,0,s.channel(cloth,'MixShader',.47,old,trace))
         displacement = np.zeros((*index.shape,3),'f')
         displacement[...,1] = -.008
-        if not band:
-            # 縫い留めた四辺から中心へ浮き、端には針で引いた山が残る。
-            a,b = (u[index]-left)/(right-left),(v[index]-top)/(bottom-top)
-            t = np.minimum(np.minimum(a,1.-a),np.minimum(b,1.-b))
-            relief = np.sin(math.pi*a)*np.sin(math.pi*b)
-            pleat = 62.*(a+.61*b)+3.5*np.sin(17.*a-7.*b)
-            displacement[...,1] -= relief*(.033+.018*np.sin(21.*a+5.63*b)+.009*np.cos(12.4*b-8.*a))
-            displacement[...,1] -= .012*np.cos(pleat)*np.exp(-t*18.)*np.minimum(t*33.,1.)
-            # 不規則な端を下糸とともに引き、切れた四隅の先だけを斜めに折る。
-            waft=(.018*np.sin(13.*a+4.1*b)+.011*np.cos(9.7*b-6.1*a))
-            displacement[...,0]+=waft*(.48+.52*np.cos(6.283*a))
-            displacement[...,2]+=.019*np.cos(11.2*a+2.63*b)*np.cos(3.14159*b)
-            displacement[...,2]-=.027*np.maximum(.0,1.-4.7*(a+b))
-        patch = insert("Second cloth • darning",index,None,cloth,displacement)
+        patch = insert("Second cloth • selvage",index,None,cloth,displacement)
         rolled = patch.modifiers.new("Turned edge","SOLIDIFY")
-        rolled.thickness = .0052
+        rolled.thickness = .0039
         rolled.offset = .0
         rigging.bind_uv(patch,v[index]+.15*u[index]+1.219,u[index]-.176*v[index]+.142)
-        if not band:
-            stitched=base.copy()
-            stitched[index,0]+=displacement[...,0]
-            stitched[index,2]+=displacement[...,2]
-            def follow(name,sel,mesh,material):
-                shifted=mesh+(stitched[sel]-base[sel])[:,None,:]
-                insert(name,sel,shifted,material)
-            seams(index,stitched,follow,int(100.*left))
     # 裾綱の端は風で動く帆耳の評価位置へ毎コマ取り付ける。
     tip_index = int(grid[-1,-1])
     from sea.escort import pin
@@ -193,8 +169,8 @@ def transmitted(root,sail):
     light.data.spot_blend = .92
     edge = bpy.data.collections.new("Reef knots • rim")
     for obj in bpy.context.scene.objects:
-        if obj.type in ('CURVE','MESH') and obj.name.startswith(("Mending","Leech • reinforced",
-                                 "Second cloth","Chainwales","Ratlines","Clew •")):
+        if obj.type in ('CURVE','MESH') and obj.name.startswith(("Leech • reinforced",
+                                 "Chainwales","Ratlines","Clew •")):
             edge.objects.link(obj)
     reflected=s.light("Canvas • sea return","AREA",(.684,.802,1.),248.,(4.96,-2.3,-4.01),
                       (2.04,.0,-5.33),(.93,5.814))

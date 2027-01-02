@@ -106,8 +106,8 @@ def close(g):
         (2196,.621,126.9,.054,.049,58.8,10.3),
         (2211,.547,123.8,.036,.043,59.3,11.03),
         (2223,.467,98.5,.029,.05,51.4,15.31),
-        (2233,.371,69.6,.014,.041,43.8,15.54),
-        (2241,.279,28.3,.008,.011,46.9,10.37),
+        (2233,.371,72.3,.014,.041,43.8,15.54),
+        (2241,.279,30.2,.008,.011,46.9,10.37),
         # 接眼部への前進をここで止めず、光軸上の軌道に重なるまで続ける。
         (2247,.201,8.51,.0065,.0,52.85,8.5),
         (2254,.121,4.4,.002,.0,47.5,8.5)])
@@ -120,7 +120,7 @@ def close(g):
     # 目を一杯まで残し、口金が画面高の半分に達してから軸を中心へ運ぶ。
     follow=ease(2223.,2239.,g)-ease(2237.5,2253.,g)
     stop*=1.+1.53*follow
-    target=ring@Vector((offset*.635+.0363*follow,.014*opening+.009*follow,-offset+.037*opening))
+    target=ring@Vector((offset*.635+.0363*follow-.0368*(ease(2230.,2242.,g)-ease(2242.,2251.,g)),.014*opening+.009*follow,-offset+.037*opening))
     q=(target-eye).to_track_quat('-Z','Y')
     if g<2201:
         prev,to,lens,b,focus=establishing(g)
@@ -162,6 +162,9 @@ def entry(g,base):
 
 
 def key(cam,g):
+    # 送り環へ手を掛けたら寄りを緩める。調節する指と固定された目印を一緒に見せる。
+    stamp=g
+    g+=10.*smooth(2150.,2177.,g)-17.2*smooth(2178.,2208.,g)+7.2*smooth(2208.,2229.,g)
     if g<2178:
         eye,focus,mm,stop,plane=entry(g,establishing(g))
         q=(focus-eye).to_track_quat('-Z','Y')
@@ -177,10 +180,17 @@ def key(cam,g):
         turn=Quaternion(y,radians(-16.7*pan))
         eye=ring.translation+turn@(eye-ring.translation)
         q=(turn@q@Vector((0.,0.,-1.))).to_track_quat('-Z','Y')
+    # 親指に対して人差し指の節が巻き込むまでを少し斜めから追う。
+    if 2168<stamp<2225:
+        rise=ease(2168.,2189.,stamp)-ease(2193.,2223.,stamp)
+        target=eye+q@Vector((0.,0.,-plane))
+        dolly=Quaternion(Vector((0.,0.,1.)),radians(-9.58*rise))@Quaternion(q@Vector((1.,0.,0.)),radians(17.5*rise))
+        eye=target+dolly@(eye-target)
+        q=(target-eye).to_track_quat('-Z','Y')
     if cam.rotation_quaternion.dot(q)<0.:q.negate()
     cam.location=eye
     cam.rotation_quaternion=q
     cam.data.lens=mm
     cam.data.dof.focus_distance=plane
     cam.data.dof.aperture_fstop=stop
-    s.camera_key(cam,g)
+    s.camera_key(cam,stamp)

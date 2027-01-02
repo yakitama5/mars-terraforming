@@ -7,6 +7,7 @@ import numpy as np
 
 from schedule import folder, inside, once, sha, load, check
 from clock9 import sample
+from acoustics import turn,cloth,slide
 from sound13 import Voyage, raw, SPLICE, EXTENT, R1, FIRST, NEXT
 
 
@@ -57,8 +58,29 @@ def compare(events,sea,bench,room):
         ('cell',find(1978,1995,lambda g:row(bench,g)['tube']['bearing_glass']<=.001))]
     for material,hits in strikes:
         result[material]=align(material,hits[:1])
+    # 盤面は回っていても、指の位置は目盛りの角度で比較できる。
+    touch=result['index']['first']
+    start=event('index')['G']
+    check((start,touch)==(1534,1546) and result['index']['gap']==0,'指針の擦れと接触の時刻')
+    run=np.arange(start,touch+1)
+    seen=np.array([row(sea,g)['slide_deg'] for g in run])
+    error=float(np.max(np.abs(seen-slide(run))))
+    check(error<.002,'目盛りをなぞる指と音の角度')
+    result['index'].update(start=start,trace_deg=round(error,6),samples=len(run))
     # 擦る音は手が動いている時間の中で聴く。指離れは指が最後の金具を通り越すまで。
-    result['slurry']=align('slurry',find(1896,1955,lambda g:row(bench,g)['rag_to_glass_mm']<=0.))
+    # 布全体が外周の外にあると、レンズへの垂線を下ろせない。
+    contact=find(1896,1955,lambda g:(gap:=row(bench,g)['rag_to_glass_mm']) is not None and gap<=0.)
+    cue=event('slurry')
+    check(contact==list(range(contact[0],contact[-1]+1)) and 0<=cue['G']-contact[0]<=1
+          and 0<=cue['G']+cue['frames']-contact[-1]<=4,'研磨の始点・離れ・途中の浮き')
+    result['slurry']=align('slurry',contact)
+    # 着地と離脱の合間、皿に荷重がかかっている全周で音の圧点と実際の布を照合。
+    stamps=np.arange(1902,1949)
+    _,x,y=cloth(stamps)
+    positions=np.array([row(bench,g)['cloth_mm'] for g in stamps])
+    error=np.linalg.norm(np.stack([x,y],1)*1000.-positions,axis=1).max()
+    check(error<.001,'研磨音と布の軌跡のずれ')
+    result['slurry'].update(trace_mm=round(float(error),6),samples=len(stamps))
     def separating(g):
         grip=row(room,g)['sample']['grip']['drawtube']
         return 0.<grip['min_mm']<5. and max(grip['pad_mm'].values())>3.
@@ -72,7 +94,13 @@ def compare(events,sea,bench,room):
         check(at['G']==a and at['frames']>=b-a,f"{material} 合焦音の始点・長さ")
         near=[a+i for i,speed in enumerate(v) if speed>=.76*v.max()]
         result[material]=align(material,near)
-        result[material].update(start=a,stop=b,travel_mm=round(float(x[-1]-x[0]),4))
+        # 微動を止めた間も含めて撮影時の実測値と同じ角度で擦れを作ったか。
+        fraction,angle=turn(np.arange(b-a+1),direction>0.)
+        drive=np.array([row(room,g)['sample']['drive_deg'] for g in range(a,b+1)])
+        delta=np.abs(drive-drive[0]+direction*angle*fraction).max()
+        check(delta<.0002,f"{material} 音と送り環の角度")
+        result[material].update(start=a,stop=b,travel_mm=round(float(x[-1]-x[0]),4),
+                                trace_deg=round(float(delta),6))
     # 近似断面の離隔だけでは、息を吸った後の鈍い音にも合格し得る。
     # 盛り上がった実物の送り環で指腹が離れる瞬間を取り直す。
     released={}
@@ -99,9 +127,9 @@ def compare(events,sea,bench,room):
 def challenges(events,sea,bench,room,good):
     """書き出した原本はそのまま、複製した検査値でずれの取りこぼしを調べる。"""
     caught={}
-    def reject(key,audio=events,stage=room):
+    def reject(key,audio=events,stage=room,table=bench,deck=sea):
         try:
-            compare(audio,sea,bench,stage)
+            compare(audio,deck,table,stage)
         except ValueError as error:
             caught[key]=str(error)
         else:
@@ -121,6 +149,13 @@ def challenges(events,sea,bench,room,good):
         reverse=room.copy()
         reverse[str(g)]=wrong
         reject(key+'_reverse',stage=reverse)
+        reverse[str(g)]=dict(earlier,sample=dict(earlier['sample'],drive_deg=room[str(g+1)]['sample']['drive_deg']))
+        reject(key+'_angle',stage=reverse)
+    for name,change in [('slurry_break',dict(rag_to_glass_mm=None)),
+                        ('slurry_trace',dict(cloth_mm=bench['1926']['cloth_mm']))]:
+        table=bench.copy()
+        table['1925']=dict(bench['1925'],**change)
+        reject(name,table=table)
     for name,field,jump in [('lift_index','peak_G',3),('lift_thumb','G',-2)]:
         late=deepcopy(events)
         next(r for r in late if r['source']=='lift')[field]+=jump
@@ -131,7 +166,13 @@ def challenges(events,sea,bench,room,good):
     dropped=room[str(g)]
     stage[str(g)]=dict(dropped,pressure=dict(dropped['pressure'],index=room['2208']['pressure']['index']))
     reject('lift_return',stage=stage)
-    check(len(caught)==14,"同期の異常試験数")
+    late=deepcopy(events)
+    next(row for row in late if row['source']=='index')['G']+=1
+    reject('index_start',late)
+    wrong=sea.copy()
+    wrong['1540']=dict(sea['1540'],slide_deg=sea['1541']['slide_deg'])
+    reject('index_angle',deck=wrong)
+    check(len(caught)==20,"同期の異常試験数")
     return caught
 
 

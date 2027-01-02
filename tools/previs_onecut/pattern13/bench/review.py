@@ -1,6 +1,7 @@
 """撮影票・輪郭・接触採寸を短い区間ごとに集計。原画の目視と一緒に使う。"""
 import argparse
 import json
+import math
 import re
 
 import cv2 as cv
@@ -174,6 +175,53 @@ def confirm(metrics):
     check(metrics['turns']>=1. and min(metrics['range_px'])>=31.,'寄りで布の一周が見えない')
 
 
+def handling(contact):
+    """布の往復、皿からの離れ、下受けへの減速を、カメラの動きから分けて計測する。"""
+    # レンズ中心の手前で細かく往復するだけなら、カメラで拡大しても数えない。
+    # 片側15 mm以上、反対側5 mm以上まで移し、元の側へ戻って一往復。
+    out=[]
+    for g in range(1922,1949):
+        x=contact[g]['cloth_mm'][0]
+        check(math.isfinite(x),f'工房 G{g} 布の横位置')
+        if (x<=-15. if len(out)%2==0 else x>=5.):
+            out.append(g)
+    # 砂床の表面からの最短距離。湾曲した面なので光学中心の座標とは異なる。
+    lift=[contact[g]['bed']['sand_mm'] for g in range(1955,1963)]
+    # 筒の軸からの距離。最後の4コマは受けの中で減速する。
+    seat=[contact[g]['tube']['offer']['lateral_mm'] for g in range(1981,1987)]
+    return dict(crossing=out,passes=(len(out)-1)//2 if out else 0,
+                lift_G1955_mm=lift,seat_G1981_mm=seat)
+
+
+def load_check(data):
+    check(data['passes']>=2,'工房 研磨の圧点がレンズ中央を二往復しない')
+    lift=data['lift_G1955_mm']
+    check(-.5<=lift[0]<=0.<lift[1] and all(a<b for a,b in zip(lift,lift[1:]))
+          and lift[3]<2. and lift[-1]>5.,'工房 レンズが皿から跳ねるか砂床に戻った')
+    seat=data['seat_G1981_mm']
+    travel=[a-b for a,b in zip(seat,seat[1:])]
+    check(all(a>b>0. for a,b in zip(travel[:3],travel[1:4])) and
+          all(0.<=d<.01 for d in seat[-2:]),'工房 受けの上で減速せずに着座したか再び動いた')
+
+
+def tips(contact):
+    """G1955の持ち上がり前から縁が起きるまでの両端をたどる。"""
+    first,last=1950,1967
+    for g in range(first,last+1):
+        check(contact[g].get('pinch_view'),f'持ち上げる指の採寸がない G{g}')
+    rows={g:contact[g]['pinch_view'] for g in range(first,last+1)}
+    report={}
+    for name in ('thumb','index'):
+        for g,item in rows.items():
+            r=item[name]
+            x,y=r['centre']
+            check(0.<x<1280. and 0.<y<720. and r['rays']==113
+                  and 0<r['reached']<=r['rays'],f'レンズを持つ指の遮蔽 G{g} {name}')
+            check(-.5<=contact[g]['grip'][name]<=0.,f'レンズの持ち上げ G{g} {name}')
+        report[name]=min((r[name]['reached'],g) for g,r in rows.items())
+    return dict(G=[first,last],samples=113,minimum=report)
+
+
 def assembly(folder,take):
     """全動作の原画と同じ軌道で採寸された布の押し込み、研磨の運びと筒口を照合。"""
     import posixpath
@@ -224,6 +272,9 @@ def assembly(folder,take):
     reach=dict(lift_mm=round(float(np.ptp(points[:,2])),3),toward_mm=round(float(points[0,1]-points[-1,1]),3),
                speed_mm_s=spread(np.linalg.norm(np.diff(points,axis=0),axis=1)*30.),
                nearest_mm=extremes(close.items()),skin_mm=extremes(hand.items()))
+    if any('pinch_view' in contact[g] for g in range(1950,1968)):
+        reach['pinch_view']=tips(contact)
+        reach['handling']=handling(contact)
     reach['cell']=survey['cell']
     reach['mouth']={g:contact[g]['tube']['offer'] for g in [1984,1988,1992,1996,2000]}
     return dict(survey=take,checked=len(stages),draft_survey=survey['draft'],draft_shot=record['draft'],polish=polish,reach=reach)
@@ -234,7 +285,7 @@ def main():
     cli.add_argument('take')
     cli.add_argument('--contacts',action='store_true')
     cli.add_argument('--survey',help='全動作の原画と照合する接触採寸のテイク名')
-    cli.add_argument('--polish',action='store_true',help='寄りの一周と研磨皿の移動を検査する。--survey と併用')
+    cli.add_argument('--polish',action='store_true',help='寄りの一周、布の二往復、持ち上げと着座を検査する。--survey と併用')
     args=cli.parse_args()
     check(not args.polish or args.survey,'研磨の検査には採寸結果が必要')
     check(re.fullmatch(r'[a-zA-Z][a-zA-Z0-9_-]*',args.take),"テイク名")
@@ -245,6 +296,8 @@ def main():
         evidence=assembly(folder,args.survey)
         if args.polish:
             confirm(evidence['polish']['projection'])
+            check('pinch_view' in evidence['reach'],'レンズを持ち上げる指の採寸が必要')
+            load_check(evidence['reach']['handling'])
         report['assembly']=evidence
         save(folder/'milling.json',evidence)
     save(folder/("audit.json" if args.contacts else "measure.json"),report)

@@ -102,24 +102,32 @@ def barrel(room):
     bpy.context.scene.render.fps,bpy.context.scene.render.fps_base = before
     # ガラスと接眼部はまだ入らない。黒染めの内壁と押さえの環だけが見える。
     brass = c.aging("Eyepiece • polished brass",.891,.292)
+    # 目に触れる側だけ艶を抑え、斜光を受けるときの二筋の白飛びを防ぐ。
+    satin = c.aging("Eyepiece • brushed brass",1.017,.394)
     inner = hide("Baffled tube • soot",(.0061,.0048,.0031))
     c.lathe("Hollow draw tube",[(.043,.0161),(.043,.0205),(.821,.0264),(.869,.0264),
                               (.875,.0247),(.875,.0192),(.495,.0188)],inner,root)
     for t in (.794,.728,.661,.604,.546):
         brass_ring(root,"Draw tube • stop",t,.0217,.004,inner,.0041)
-    for z,w,extra in ((.084,.067,.00491),(.125,.003,.003),(.139,.003,.002),
+    for z,w,extra in ((.125,.003,.003),(.139,.003,.002),
                       (.438,.005,.00075),(.465,.032,.00161),(.493,.005,.0013),
                       (.513,.009,.001),(.771,.005,.001),(.785,.005,.001),
                       (.833,.071,.00496)):
         r = sleeve.radius(z)
-        brass_ring(root,"Embossed brass ring",z,r+extra,w,brass,extra+.00163)
+        brass_ring(root,"Embossed brass ring",z,r+extra,w,satin if z<.14 else brass,extra+.00163)
     brass_ring(root,"Seat • shoulder",.867,.03993,.029,brass,.0107)
     brass_ring(root,"Seat • open",.905,.04075,.061,brass,.00147)
     for k in range(9):
         brass_ring(root,"Inside thread",.899+.00387*k,.03951,.00172,brass,.00037)
-    brass_ring(root,"Eyepiece • lip",.026,.0226,.061,brass,.0052)
-    for z in (.008,.015,.047,.053,.802,.855,.86,.892,.923):
-        r = .0231 if z<.067 else (.0392 if z<.879 else .04134)
+    # 接眼筒を受ける口金は一つの絞り筒。首を切り落とさず、先の面から
+    # z=.05134で卓に触れる座金へ同じ勾配でつなぐ。軸寸法は短縮前の値。
+    collar=[(-.0045,.0174),(-.0045,.02627),(-.0041,.02701),(-.0033,.02753),
+            (-.0014,.02796),(.041,.028716),(.049,.028833),
+            (.05134,.029002),(.115,.029002),(.1166,.028811),
+            (.1175,.02816),(.1175,.02261),(.05,.02261),(.049,.0174)]
+    c.lathe("Eyepiece • lip",collar,satin,root,112)
+    for z in (.802,.855,.86,.892,.923):
+        r = .0392 if z<.879 else .04134
         brass_ring(root,"Turned fillet",z,r,.0034,brass,.00134)
     for angle in (.56,2.52,4.714):
         a = Vector((cos(angle),sin(angle),0.))

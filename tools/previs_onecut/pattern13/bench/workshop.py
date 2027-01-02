@@ -91,10 +91,10 @@ def build_action(sc,draft,picks,scholar=None):
         s.camera_key(cam,g)
         # 布を離してからの近接パンでは指の離れと口金の輪郭を残す。
         cloth_release=ease(1945.,1956.,g)-ease(1978.,1986.,g)
-        sweep=ease(1978.,1986.,g)-ease(1996.,2001.,g)
+        sweep=ease(1978.,1986.,g)-ease(1999.,2008.,g)
         sc.render.motion_blur_shutter=.5-.393*cloth_release-.331*sweep
         sc.render.motion_blur_shutter-=.263*(ease(1777.,1786.,g)-ease(1791.,1801.,g))
-        sc.render.motion_blur_shutter-=.242*(ease(1910.,1925.,g)-ease(1934.,1945.,g))
+        sc.render.motion_blur_shutter-=.267*(ease(1907.,1919.,g)-ease(1936.,1947.,g))
         sc.render.motion_blur_shutter-=.204*(ease(1726.,1730.,g)-ease(1731.,1736.,g))
         # 像の倒立とガラスが頬を離れる瞬間の二重像を短くする。
         sc.render.motion_blur_shutter-=.098*(ease(1787.,1791.,g)-ease(1793.,1797.,g))

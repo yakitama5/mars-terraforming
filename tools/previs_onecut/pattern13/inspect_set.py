@@ -105,7 +105,7 @@ def nail_beds(skin):
 
 
 def nails(sc,group):
-    frames={'Sea':(1489,1546),'Bench':(1754,1792,1913,1936,1985,1991),
+    frames={'Sea':(1489,1546),'Bench':(1754,1792,1816,1836,1913,1936,1985,1991),
             'Window':(2011,2088,2125,2178,2196,2208,2215,2221,2226,2233,2243)}
     hands=[o for o in sc.objects if o.type=='MESH' and o.name.startswith('Hand • fingertips to cuff')]
     check(len(hands)==2,'両手の検査')
@@ -120,6 +120,44 @@ def nails(sc,group):
                       f'{group} G{g} {skin.name} {finger} 爪の浮き・向き {data}')
             rows[g][skin.name]=readings
     return rows
+
+
+def knuckle_check(sc):
+    """対物をかざす、手を寝かせる、磨く、離す。実際の関節と指の股の変形を検査。"""
+    import numpy as np
+    from bench.contacts import vertices
+    from mathutils.bvhtree import BVHTree
+    skin,=[o for o in sc.objects if o.name.startswith('Hand • fingertips to cuff')
+           and o.data.shape_keys and 'Check • middle finger' in o.data.shape_keys.key_blocks]
+    sc.frame_set(1754)
+    rest=vertices(skin)
+    mesh=skin.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+    edges=np.empty((len(mesh.edges),2),'i')
+    mesh.edges.foreach_get('vertices',edges.ravel())
+    tri=np.empty((len(mesh.loop_triangles),3),'i')
+    mesh.loop_triangles.foreach_get('vertices',tri.ravel())
+    # 手根より先の四指。中指の第2関節と、その裏で示指へ近づく部分を含む。
+    patch=rest[:,2]>.014
+    i,j=edges[patch[edges].all(axis=1)].T
+    ids=tri[patch[tri].any(axis=1)]
+    check(len(ids)>45000 and len(i)>45000,'指節の検査範囲')
+    def length(q):
+        return np.linalg.norm(q[i]-q[j],axis=1)
+    original=length(rest)
+    check(np.min(original)>.000001,'指節の退化した辺')
+    rows={}
+    for g in (1754,1792,1816,1836,1864,1884,1889,1894,1902,1928,1948,1954,1960,1990):
+        sc.frame_set(g)
+        shape=vertices(skin)
+        ratio=length(shape)/original
+        check(.48<ratio.min() and ratio.max()<1.58,
+              f'G{g} 指の変形 {ratio.min():.3f}〜{ratio.max():.3f}')
+        tree=BVHTree.FromPolygons(shape,ids,all_triangles=True)
+        for a,b in tree.overlap(tree):
+            if a<b and not set(ids[a])&set(ids[b]):
+                raise ValueError(f'G{g} 指の自己交差 {a} {b}')
+        rows[g]=[round(float(k),5) for k in (ratio.min(),ratio.max())]
+    return dict(edges=len(i),triangles=len(ids),strain=rows)
 
 
 def wrist_faces(hand,mesh,shape,g):
@@ -289,6 +327,7 @@ def inspect(take):
         rows['palms']=palms(sc,group)
         rows['nails']=nails(sc,group)
     if group=='Bench':
+        rows['knuckles']=knuckle_check(sc)
         from bench.aperture import inspect as inspect_opening
         rows['cell']=inspect_opening(sc.objects['Objective • trial cell'])
         from bench.continuity import verify_cell

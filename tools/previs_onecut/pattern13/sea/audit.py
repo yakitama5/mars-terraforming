@@ -206,6 +206,33 @@ class CuffContact:
         return result
 
 
+def sighting_face(sc,deps,actor,cam):
+    """照準から盤へ戻す左眼。肌と瞼の奥に隠れず、レンズから見える虹彩を調べる。"""
+    eye=next(e for e in actor.face.eyes if e.side==watch.SIGHT_SIDE)
+    surface=min((o for o in actor.face.root.children if o.name.startswith('Sclera')),
+                key=lambda o:abs(o.data.vertices[36].co.x-eye.center.x))
+    item=surface.evaluated_get(deps)
+    ball=eye.pupil.matrix_world
+    inv=ball.inverted()
+    axis=ball.to_quaternion()@Vector((0.,1.,0.))
+    visible=iris=pupil=0
+    for j in range(1,19,2):
+        for i in range(3,72,3):
+            pt=item.matrix_world@item.data.vertices[73*j+i].co
+            ray=pt-cam
+            hit=sc.ray_cast(deps,cam,ray.normalized(),distance=ray.length+.0004)
+            if not hit[0] or hit[4].name!=surface.name or (hit[1]-pt).length>.0001:
+                continue
+            visible+=1
+            q=inv@pt
+            # people.expression.cornea の虹彩の縁と黒目の内側の半径。面積率ではない。
+            radius=math.hypot(q.x,q.z)/.0086
+            iris+=int(radius<=.625)
+            pupil+=int(radius<=.339)
+    return dict(total=207,visible=visible,iris=iris,pupil=pupil,
+                elevation=round(math.degrees(math.atan2(axis.z,math.hypot(axis.x,axis.y))),4))
+
+
 def eye_line(sc,deps,g,actor,root,grip):
     # 顔リグの表面ランドマークからではなく、虹彩を回す眼球の中心からも測る。
     data={}
@@ -387,6 +414,8 @@ def snapshot(sc,folder,first,last,draft,rehearse):
                         return max(weights,key=weights.get)
                 return hit[4].name if hit[0] else None
             wheel=grip.root.matrix_world
+            if 1454<=g<=1507:
+                row['sighting_face']=sighting_face(sc,deps,sailor.actor,cam)
             if 1497<=g<=1569:
                 # 虹彩の向きに加え、カメラが帽子を越えて眼裂を捉えているか確かめる。
                 # 変形した眼の中央の並びで各5本。瞳孔の露出量や受光量とは異なる。
@@ -421,6 +450,13 @@ def snapshot(sc,folder,first,last,draft,rehearse):
             row['rim_visible']=hits.count(None)
             row['rim_blocks']={name:hits.count(name) for name in sorted(set(hits)-{None})}
             if 1531<=g<=1565:
+                # 手と盤が同時に回る。左人差し指の末節を実際の盤へ投影し、下向きからの角度を測る。
+                joint=Vector(hold.CRADLE['index'][0][:3])*.001
+                mark=wheel.inverted()@(grip.lower.matrix_world@joint)
+                if rehearse:
+                    row['xy']['pointer']=s.follow(sc,grip.back_index.matrix_world@pointer.TIP)
+                    row['xy']['index']=s.follow(sc,grip.lower.matrix_world@joint)
+                row['slide_deg']=round(math.degrees(math.atan2(mark.x,-mark.y)),6)
                 row['pointer_block']=first_hit(grip.back_index.matrix_world@pointer.TIP,.0011)
             # 船尾灯前面のほやを除き、カメラから灯への線に人・索が入る間も記録する。
             lamp=root.matrix_world@(deck.LAMP+Vector((0.,0.,.155)))
@@ -482,6 +518,12 @@ def report(rows):
     result['pointer_contact_G']=[g for g,r in rows.items() if any(
         name.startswith(("Alidade.001","Reverse • altitude arrow","Reverse • sight line","Reverse • niello dot"))
         for name in r['grip_overlap']['L'])]
+    if all(g in rows for g in range(1477,1504)):
+        face={g:rows[g]['sighting_face'] for g in range(1477,1504)}
+        result['eye_return']=dict(
+            sight_min_pupil=min((face[g]['pupil'],g) for g in range(1477,1499)),
+            descent_min_pupil=min((face[g]['pupil'],g) for g in range(1499,1504)),
+            elevation=[face[g]['elevation'] for g in range(1498,1504)])
     moment=[(g,r) for g,r in rows.items() if 1534<=g<=1554]
     if moment:
         hold=[g for g,r in rows.items() if 1520<=g<=1559 and r['dial_px']>=150.
@@ -528,6 +570,12 @@ if __name__=='__main__':
         for name in ('L_sight','L_read','R_read','L_light','R_light'):
             glance=stats['iris_'+name]
             check(not glance['blocked'] and glance['largest_deg'][0]<.01,'目線と対象 '+name)
+        returning=stats['eye_return']
+        check(returning['sight_min_pupil'][0]>=8 and returning['descent_min_pupil'][0]>=3,
+              '天体から手元へ戻す瞳が肌や眉に隠れた')
+        elevation=returning['elevation']
+        check(elevation[0]>18. and elevation[-1]<1. and
+              all(0.<a-b<6. for a,b in zip(elevation,elevation[1:])),'手元へ目を戻す順序')
         check(not stats['pointer_hidden'] and not stats['lamp_hidden'],'指針か灯を遮る物')
         check(set(range(1539,1555))<=set(stats['reading_view']['through']),
               '指先を置く時に目元が隠れる')

@@ -8,6 +8,32 @@ from sea import deck_light, froth
 import tide
 
 
+class Reading(unittest.TestCase):
+    def test_finger_moves_to_rule(self):
+        from sea.motion import approach
+        def trace(hand,plate):
+            rows={}
+            for g in range(1531,1555):
+                t=min(1.,max(.0,(g-1535)/11.))
+                gap=106.-(hand+plate)*t
+                rows[g]=dict(index_angle_deg=27.-(1535-g if g<1535 else t*23.),
+                             index_xy=(537.,352.+hand*t),pointer_xy=(537.,458.-plate*t,.37),
+                             index_gap_px=gap)
+            return approach(rows)
+        actual=trace(81.,7.)
+        fixed=trace(.0,88.)
+        reversed_hand=trace(-15.,103.)
+        follow=trace(96.,-8.)
+        for data in (actual,fixed,reversed_hand,follow):
+            self.assertEqual(data['G'],[1535,1546,1554])
+            self.assertAlmostEqual(data['travel_px'],88.)
+            self.assertAlmostEqual(data['travel_deg'],23.)
+        self.assertTrue(actual['finger_leads'])
+        self.assertTrue(follow['finger_leads'])
+        self.assertFalse(fixed['finger_leads'])
+        self.assertFalse(reversed_hand['finger_leads'])
+
+
 class Exposure(unittest.TestCase):
     def test_star_framing(self):
         from sea.bearing import star_view

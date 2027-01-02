@@ -76,6 +76,10 @@ def inspection(g):
     p.z+=.00142*(ease(1786.,1791.,g)-ease(1791.5,1794.4,g))
     p.z+=.0096*(ease(1828.,1845.,g)-ease(1846.,1858.,g))
     p.x+=.00327*(ease(1832.,1846.,g)-ease(1849.,1855.,g))
+    # 点を見付けて握り直し、レンズを指ごと手前へ引いて傾ける。
+    turn_over=ease(1808.,1823.,g)-ease(1825.,1843.,g)
+    confirm=ease(1820.,1833.,g)-ease(1834.,1849.,g)
+    p+=Vector((-.0066,.0088,.0024))*turn_over+Vector((.0019,-.017,-.0048))*confirm
     # 炎が観察者側の面に映り込む手首の角度。この近くで前後に転がす。
     # 目から炎へ引く線は光軸とは異なるため、別途 player.sightline で確かめる。
     from bench.look import framing
@@ -89,7 +93,13 @@ def inspection(g):
     sweep=ease(1786.,1791.,g)-ease(1794.,1802.,g)
     tilt.x-=.098*sweep
     tilt.z+=.122*sweep
-    target = axis @ tilt.to_quaternion()
+    # 螺旋を追う手首を少し傾ける。摺り目はガラスと一緒に回り、窓の反射だけが横切る。
+    tilt.y+=.255*turn_over-.137*confirm
+    tilt.z-=.072*turn_over-.086*confirm
+    tilt.x+=.053*turn_over-.021*confirm
+    # 反射を外して目を開く間はレンズの光軸を変えず、下側の親指を少し送り返す。
+    centre=ease(1820.,1836.,g)-ease(1836.,1849.,g)
+    target = axis @ tilt.to_quaternion() @ Quaternion((.0,1.,.0),.148*centre)
     return p,r.to_quaternion().slerp(target,face).to_euler()
 
 
@@ -122,17 +132,17 @@ def holding(g):
     rise=TUBE_AXIS.to_track_quat('Z','Y')@Vector((0.,1.,0.))
     ready=seated+rise*.044
     p=path(g,[(1955,REST,zero),
-              (1960,(.017,.063,.8268),(.00118,-.00215,.00371)),
+              (1960,(.0158,.065,.8213),(.00097,-.00171,.00245)),
               (1967,(.034,.003,.906),(.0026,-.0149,.0063)),
               (1972,(.056,-.146,.926),(.0041,-.022,-.0043)),
               (1978,ready,rise*-.0101),
-              (1982,seated+rise*.0062,rise*-.00489),(1985,seated,zero)])
+              (1982,seated+rise*.00481,rise*-.00272),(1985,seated,zero)])
     # 明かり取りを横切るとき、光を拾うまで指先で面を返す。
     q=q.lerp(Vector((asin(-TUBE_AXIS.z),.0,atan2(TUBE_AXIS.x,-TUBE_AXIS.y))),ease(1957.,1977.,g))
     q.z+=.233*(ease(1961.,1968.,g)-ease(1968.,1977.,g))
     # 片縁を起こし、爪がガラスを支える一拍を挟んでから筒口に正対させる。
-    q.y+=.091*(ease(1955.,1961.,g)-ease(1961.,1973.,g))
-    q.x-=.063*(ease(1955.,1960.,g)-ease(1960.,1968.,g))
+    q.y+=.076*(ease(1956.,1962.,g)-ease(1961.,1973.,g))
+    q.x-=.045*(ease(1956.,1961.,g)-ease(1960.,1968.,g))
     q.x-=.288*(ease(1958.,1967.,g)-ease(1967.,1977.,g))
     return p, Euler(q)
 
@@ -143,12 +153,22 @@ def polishing(g):
     t = g-1902.
     radius = .0093+.0021*sin(.149*t-.371)
     angle = .311*t + .24*sin(.137*t)
+    # 指が皿を押さえてから弧を刻み、離れるときに速度をゆるめる。
+    # 光軸の近くへ押し戻して二往復。左右端で圧がかかるので進みを抑える。
+    angle+=7.58*(smooth(1904.,1948.,g)-smooth(1949.,1990.,g))
+    drive=ease(1905.,1923.,g)-ease(1946.,1951.,g)
+    angle-=.097*drive*sin(2.*angle)
     x = -.0125+radius*cos(angle)-.00461*ease(1905.,1922.,g)
     y = .77*radius*sin(angle)+.0069*ease(1907.,1926.,g)
     # 体重を移すごとに、ガラスの中央を横切って外周に抜ける。
     stroke=ease(1901.,1912.,g)-ease(1947.,1955.,g)
     x+=stroke*(.00057+.00182*sin(angle))
     y+=stroke*(.00387*sin(angle)-.00371)
+    # 面の端で押しを確かめたあと手首を少し返し、最後の一周で中心を越える。
+    # 圧点をX方向に37 mm、Y方向に19 mm送る。布の右耳は押さえ指の手前で返す。
+    reach=ease(1905.,1923.,g)-ease(1944.,1950.,g)
+    x+=(-.00745+(.0185+.00081*sin(.149*t-.371))*cos(angle)+.00109*sin(angle)-x)*reach
+    y+=(.00237+.00948*sin(angle)-y)*reach
     p = REST + Vector((x,y,half_sag(hypot(x,y))))
     f = ease(1887.,1902.,g)
     centre = path(g,[(1866,rest,(0.,0.,0.)),
@@ -158,7 +178,8 @@ def polishing(g):
     centre = centre.lerp(p,f)
     normal = Vector((x/CURVE,y/CURVE,1.)).normalized()
     q = Vector((.0,.0,1.)).rotation_difference(normal)
-    grip = Quaternion((0.,0.,1.),.056*sin(.238*t)+.028*cos(.151*t))
+    sweep=-.09+.081*sin(angle-.31)-.036*cos(angle)
+    grip = Quaternion((0.,0.,1.),.056*sin(.238*t)+.028*cos(.151*t)+reach*sweep)
     idle = Quaternion((0.,0.,1.),-.112+.009*sin(.126*t))
     carry = idle @ Quaternion((1.,0.,0.),-.113*sin(pi*smooth(1865.,1902.,g)))
     release=ease(1948.,1967.,g)
@@ -177,7 +198,7 @@ def knuckles(g):
     q=Quaternion((0.,0.,1.),.407*(ease(1951.,1959.,g)-ease(1962.,1972.,g)))@q
     # 目の高さでは前腕に近い向きで受け、皿へ下ろす前に指先を瞳の脇へ返す。
     lower=.274*(ease(1844.,1856.,g)-ease(1859.,1869.,g))
-    lift = Quaternion((0.,1.,0.),-.109*checking+.485*(ease(1764.,1783.,g)-ease(1784.,1799.,g))+lower-2.206*ease(1946.,1971.,g))
+    lift = Quaternion((0.,1.,0.),-.109*checking+.485*(ease(1764.,1783.,g)-ease(1784.,1799.,g))+lower-2.206*ease(1949.,1971.,g))
     # 指の圧を抜き、側面を擦らないように縁の接線方向へ掌を引き上げる。
     departure=Vector((.052,-.0014,.0))*ease(1988.,1999.,g)
     return lift@(pivot+departure-q@pivot), lift@q

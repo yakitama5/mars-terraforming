@@ -146,6 +146,13 @@ def measure(folder,proof,begin,end):
             if 'readout' in act:
                 readout=act['readout']
                 tip=np.asarray(readout['pointer'])*[s,s,1.]
+                # 指先の中心と指針の先は異なる。画面で近づく量と、器具上での回転を分ける。
+                if 1530<=g<=1555:
+                    finger=np.asarray(readout['finger'][:2])*s
+                    row['index_xy']=finger.tolist()
+                    row['index_gap_px']=distance(tip[:2],finger)
+                    row['index_angle_deg']=angle(np.asarray(readout['pointer_deck'])-q['centre'],
+                                                 np.asarray(readout['index_deck'])-q['centre'])
                 row.update(pointer_xy=tip.tolist(),pointer_reserve_px=reserve(tip,w,h),
                            aimed_at_pointer_deg=angle(q['look']-eye,np.asarray(readout['pointer_deck'])-eye))
                 if 1532<=g<=1561 and reserve(tip,w,h)>0.:
@@ -185,6 +192,29 @@ def peak(rows,key,low=False):
     return dict(G=found['G'],value=found[key])
 
 
+def approach(dial):
+    """手と盤のどちらが画面上の間隔を縮めたのか、出発時の指から針への軸で分ける。"""
+    far=max(range(1531,1546),key=lambda g:dial[g]['index_angle_deg'])
+    start,at=dial[far],dial[1546]
+    def xy(row,key):
+        return np.array(row[key][:2])
+    gap=xy(start,'pointer_xy')-xy(start,'index_xy')
+    check(np.linalg.norm(gap)>1.e-6,'指針と指先を区別できない')
+    towards=unit(gap)
+    def delta(key):
+        return xy(at,key)-xy(start,key)
+    finger=float(delta('index_xy').dot(towards))
+    rule=-float(delta('pointer_xy').dot(towards))
+    return dict(
+        G=[far,1546,1554],
+        travel_deg=round(start['index_angle_deg']-at['index_angle_deg'],4),
+        travel_px=round(start['index_gap_px']-at['index_gap_px'],3),
+        finger_px=round(finger,3),pointer_px=round(rule,3),
+        finger_leads=finger>abs(rule),
+        drift_deg=round(max(abs(dial[g]['index_angle_deg']-at['index_angle_deg'])
+                            for g in range(1546,1555)),4))
+
+
 def summary(rows):
     result={}
     for a,b in ((1291,1380),(1381,1500),(1501,1620),(1621,1710)):
@@ -209,6 +239,9 @@ def summary(rows):
                 for name in ('wheel_step_px','eye_step_px'):
                     if any(name in r for r in data):
                         result[key][name]=peak(data,name)
+    dial={r['G']:r for r in rows if 'index_angle_deg' in r}
+    if set(range(1531,1555))<=dial.keys():
+        result['index_approach']=approach(dial)
     aligned=[r for r in rows if 'sight_delta_mm' in r]
     if aligned:
         result['alignment']=dict(count=len(aligned),clear=all(r['sight_clear'] for r in aligned),

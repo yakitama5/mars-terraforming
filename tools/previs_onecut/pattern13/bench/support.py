@@ -49,8 +49,12 @@ def weights(xyz):
     own=distance(xyz,[PINCH['middle']])
     other=distance(xyz,[v for k,v in PINCH.items() if k!='middle']+list(PALM))
     # 股の根元を掌になじませ、隣の指には追従させない。
-    fade=weight(((BASE[3]-xyz)@unit(BONES[-1])-5.)/11.)
-    mask=weight((other-own)/3.77)*fade
+    # 指の付け根の変形は広い範囲に分け、指先で人差し指と隣り合う部分では
+    # 境界を両指の空隙より狭くする。爪は末節と同じ角度で回す。
+    fade=weight(((BASE[3]-xyz)@unit(BONES[-1])-7.3)/16.65)
+    radius=np.linalg.norm(xyz-BASE[3],axis=1)
+    width=2.46+5.04*weight((26.-radius)/8.)
+    mask=weight((other-own)/width)*fade
     a=weight(((xyz-BASE[1])@unit(unit(BONES[0])+unit(BONES[1])))/8.48)
     b=weight(((xyz-BASE[2])@unit(unit(BONES[1])+unit(BONES[2])))/9.62)
     return np.column_stack(((1.-a)*(1.-b),a*(1.-b),b))*mask[:,None]

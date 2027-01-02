@@ -19,8 +19,8 @@ BASE=Matrix(((-1.,0.,0.),(0.,0.,1.),(0.,1.,0.))).to_quaternion()
 T=Matrix.Translation
 OFFSET=.392
 HEIGHT=.085
-TURN_DEG=28.8
-LOCK=.532
+TURN_DEG=35.6
+LOCK=.461
 
 
 def radial(angle):
@@ -38,7 +38,17 @@ def angles(g):
 
 def trim(g):
     """行き過ぎてわずかに戻す。真鍮の送りと右手の角度を共有する。"""
-    return ease(2178.,2196.,g)-(1.-LOCK)*ease(2196.,2208.,g)
+    # 行き過ぎたところで2コマほど指をため、すぐに反対へ送る。
+    # 革を押したまま止めるので、ための間にもわずかなねじれは続く。
+    def twist(start,end,wait,coast,ramp):
+        t=g-start-wait
+        d=end-start-wait-coast
+        def step(x):
+            u=min(1.,max(.0,x/ramp))
+            return ramp*u**3*(1.-.5*u)+max(.0,x-ramp)
+        shift=(step(t)-step(t-d+ramp))/(d-ramp)
+        return .979*min(1.,max(.0,shift))+.021*smooth(start,end,g)
+    return twist(2178.,2196.,0.,1.8,3.65)-(1.-LOCK)*twist(2196.,2208.,1.12,0.,3.1)
 
 
 def stroke(g):
@@ -101,7 +111,7 @@ def focuser(glass,gold,ebony):
     # 真鍮面からの出は0.12 mm。刻みと同じように送り環と一体で動く。
     tip=radial(mark)
     c.rod("Score • ivory",tip*.02455+Z*.0708,tip*.02518+Z*.08096,
-          .00097,bone,drive,end=.00034,sides=20)
+          .001258,bone,drive,end=.000545,sides=20)
     point=radial(3.073)
     c.rod("Datum • line",point*.02068+Z*.0354,point*.02068+Z*.0426,
           .00248,bone,draw,end=.000571,sides=16)
@@ -122,7 +132,7 @@ def focuser(glass,gold,ebony):
     # 非回転の象嵌を受ける一番長い目盛り。行き過ぎた線を合わせ直す。
     ray=radial(mark)
     c.rod("Dial • witness",ray*.02174+Z*.04564,ray*.02173+Z*.05448,
-          .000786,bone,drive,end=.001457,sides=16)
+          .001045,bone,drive,end=.001764,sides=16)
     c.rod("Dial • split",ray*.02245+Z*.0564,ray*.02245+Z*.05996,
           .000417,bone,drive,sides=12)
     # 指腹の荷重を受ける送り環のビード。接眼側の細い刻みに近い側だけ太くする。

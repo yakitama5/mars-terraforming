@@ -25,40 +25,11 @@ def diffuse(sc):
         s.key(glint.data,g,"energy","size_y")
 
 
-def darning(sc):
-    """帆の裏の縫い代。縁を動かさず、縫った四辺の内側に弛みを残す。"""
+def ratlines(sc):
+    """逆光を横切る縄梯子。帆の縫い目より太くする。"""
     for ob in sc.objects:
         if ob.name.startswith('Ratlines') and ob.type=='CURVE':
             ob.data.bevel_depth=.01762
-        if not ob.name.startswith("Second cloth • darning"):
-            continue
-        data=ob.data
-        count=len(data.vertices)
-        columns=data.polygons[0].vertices[3]
-        rows=count//columns
-        if min(rows,columns)<10 or max(rows,columns)>min(rows,columns)*4:continue
-        v,u=np.mgrid[0.:1.:complex(0,rows),0.:1.:complex(0,columns)]
-        sel=np.minimum(np.minimum(u,1.-u),np.minimum(v,1.-v))
-        bound=np.minimum(1.,sel*24.)
-        warp=np.cos(43.5*u-1.832*np.sin(v*8.422)+3.78*v)
-        weft=np.cos(36.*v-5.858*u+1.742*np.sin(u*11.9))
-        # 補修した布の裏に入る光は、糸の引いた方向と織り目で分ける。
-        fold=.0119*(1.+.591*warp+.623*weft)*np.exp(-sel*6.)+.0052*np.sin(16.974*u+5.821*v)
-        fold+=.0111*np.sin(np.pi*u)*np.sin(np.pi*v)*(.784+np.sin(u*14.+np.sin(v*8.)))
-        inset=(bound*fold).ravel().astype('f')
-        for key in data.shape_keys.key_blocks:
-            p=np.empty((count,3),'f')
-            key.data.foreach_get('co',p.ravel())
-            p[:,1]-=inset
-            key.data.foreach_set('co',p.ravel())
-        data.vertices.foreach_get('co',p.ravel())
-        p[:,1]-=inset
-        data.vertices.foreach_set('co',p.ravel())
-        data.update()
-        mat=data.materials[0]
-        out=next(n for n in mat.node_tree.nodes if n.type=='OUTPUT_MATERIAL')
-        shade=out.inputs[0].links[0].from_node
-        shade.inputs[0].default_value=.606
 
 
 def breaking(sc):
@@ -207,9 +178,94 @@ def sighting(cam,g):
     cam.data.dof.aperture_fstop*=1.+.273*magnify
 
 
+def canvas_light(sc):
+    """近い帆面に落ちる散乱と、桁をかわした後の透過の照準を合わせる。"""
+    import math
+    from sea.orbit import MOON
+    bloom=sc.objects["Moon • cloth bloom"]
+    through=sc.objects["Moon • through the driver"]
+    cloth=sc.objects["Course • raised canvas"]
+    cam=sc.camera
+    keys=[]
+    for g in range(1293,1323):
+        sc.frame_set(g)
+        deps=bpy.context.evaluated_depsgraph_get()
+        surface=cloth.evaluated_get(deps)
+        matrix=cam.matrix_world.copy()
+        f=1280.*cam.data.lens/cam.data.sensor_width
+        ray=matrix.to_quaternion().inverted()@MOON
+        x=-f*ray.x/ray.z+108.*(1.-ease(1296.,1317.,g))
+        z=360.-(171.-88.*ease(1297.,1316.,g))
+        d=matrix.to_3x3()@Vector((x,z,-f)).normalized()
+        world=surface.matrix_world
+        inv=world.inverted()
+        ok,p,_,_=surface.ray_cast(inv@matrix.translation,inv.to_3x3()@d)
+        if not ok:
+            raise RuntimeError(f'帆に月光が届かない G{g}')
+        hit=world@p
+        blend=ease(1294.,1301.,g)-ease(1313.,1322.,g)
+        for obj in (through,bloom):
+            if obj==bloom and g>1311:continue
+            reach=1.9 if obj==through else 1.69
+            # 段階的に広がる光の角径。経糸の凸凹で照射幅まで飛ばないようにする。
+            r=(hit-matrix.translation).length/f
+            width=min(.576,(296.-28.*ease(1296.,1310.,g))*r)
+            size=2.*math.atan2(width,reach)
+            energy=obj.data.energy
+            if obj==through:
+                energy*=1.-.142*blend
+            parent=obj.parent.matrix_world.inverted() if obj.parent else None
+            point=hit+reach*d
+            pos=parent@point if parent else point
+            aim=parent@hit if parent else hit
+            turn=(aim-pos).to_track_quat('-Z','Y')
+            q=obj.rotation_quaternion.copy()
+            if turn.dot(q)<0.:turn.negate()
+            keys.append((obj,g,obj.location.lerp(pos,blend),q.slerp(turn,blend),
+                         obj.data.spot_size+(size-obj.data.spot_size)*blend,energy))
+    for obj,g,position,rotation,width,energy in keys:
+        obj.location=position
+        obj.rotation_quaternion=rotation
+        obj.data.spot_size=width
+        obj.data.energy=energy
+        s.key(obj,g,'location','rotation_quaternion')
+        s.key(obj.data,g,'spot_size','energy')
+
+
+def light_in_linen(sc):
+    """檣を通る直射と繊維内で回った光。受光側は帆布だけに限定する。"""
+    source=sc.objects["Moon • through the driver"]
+    diffuse=source.copy()
+    diffuse.name="Moon • linen scatter"
+    diffuse.data=source.data.copy()
+    diffuse.data.animation_data_clear()
+    diffuse.data.use_shadow=False
+    diffuse.data.shadow_soft_size=.182
+    diffuse.data.energy=.0
+    sc.collection.objects.link(diffuse)
+    diffuse.light_linking.receiver_collection=source.light_linking.receiver_collection
+    positions=[]
+    for g in range(1302,1326):
+        sc.frame_set(g)
+        # 直接届く光は G1313〜1314 に檣の後ろへ入る。
+        # 織り糸で散った分だけは同じ光束の中心と角度で隣からも届く。
+        share=.935*(ease(1302.,1311.,g)-ease(1315.,1325.,g))
+        lamp=source.data
+        positions.append((g,lamp.energy,share,lamp.spot_size,tuple(lamp.color)))
+    for g,total,share,size,color in positions:
+        source.data.energy=total*(1.-share)
+        diffuse.data.energy=total*share
+        diffuse.data.color=color
+        diffuse.data.spot_size=size
+        s.key(source.data,g,"energy")
+        s.key(diffuse.data,g,"energy","color","spot_size")
+
+
 def finish(sc):
     diffuse(sc)
-    darning(sc)
+    canvas_light(sc)
+    light_in_linen(sc)
+    ratlines(sc)
     breaking(sc)
     rim(sc)
     reading(sc)

@@ -21,7 +21,7 @@ def squint(g):
         return smooth(a,b,g)-smooth(b,c,g)
     shut=close(1772.,1775.,1779.)+.897*close(1863.,1866.,1870.)+close(1933.,1936.,1941.)
     # 光の筋を追う側は開けておく。手前を調べ、次に遠くへ合わせて眉を上げる。
-    strain=.736*(ease(1792.,1803.,g)-.66*ease(1825.,1833.,g)-.34*ease(1849.,1856.,g))
+    strain=.736*(ease(1792.,1803.,g)-.794*ease(1824.,1832.,g)-.206*ease(1849.,1856.,g))
     narrow=.078*(ease(1802.,1818.,g)-ease(1821.,1828.,g))+.051*close(1820.,1823.,1827.)
     return dict(L=shut+(.021+narrow)*(1.-shut),R=shut+strain*(1.-shut))
 
@@ -195,9 +195,9 @@ class Scholar:
         target=target.lerp(TUBE_MOUTH,ease(1942.,1960.,g))
         target=target.lerp(lens,ease(1972.,1993.,g))
         score=lens+r.to_matrix()@location()
-        target=target.lerp(score,ease(1807.,1815.,g)-ease(1826.,1835.,g))
+        target=target.lerp(score,ease(1807.,1815.,g)-ease(1829.,1837.,g))
         # 瑕を確かめた目は、手前の面からその向こうの炎の方へ先に移す。
-        target=target.lerp(LIGHT,ease(1822.,1831.,g)-ease(1846.,1855.,g))
+        target=target.lerp(LIGHT,ease(1827.,1835.,g)-ease(1846.,1855.,g))
         eye_target=target-BASE
         shift=(.014*a+.005*beat, -.013-.059*a-.009*h-.039*carry+.029*work-.007*forward,.014+.0026*beat)
         fold=ease(1789.,1811.,g)-ease(1850.,1871.,g)
@@ -215,7 +215,8 @@ class Scholar:
             sole=(ankle.x-.027*sign,ankle.y-.522,.00524)
             feet[side]=(sole,Quaternion(),(sign*.177,-.755,.43))
         strain=.143+.517*(ease(1786.,1813.,g)-ease(1819.,1829.,g))+.203*dip
-        wonder=.836*(ease(1823.,1833.,g)-ease(1839.,1854.,g))+.158*(1.-dip)+.443*work
+        wonder=.836*(ease(1826.,1835.,g)-ease(1839.,1854.,g))+.158*(1.-dip)+.443*work
+        wonder+=.57*(ease(1817.,1823.,g)-ease(1823.,1831.,g))
         # 検品では覗き込む側だけ先に開く。傷を追う眉の動きとは分ける。
         lift=.473*(ease(1785.,1796.,g)-ease(1824.,1833.,g))
         state=actor.pose(g,shift=shift,pelvis=pelvis,chest=chest,head=head,seated=True,feet=feet,

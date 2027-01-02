@@ -146,6 +146,51 @@ def salt_air(actor):
     s.feed(m,bs,'Normal',bump.outputs[0])
 
 
+def sockets(actor):
+    """新しい角膜の裏に当たる顔の起伏を眼窩に納める。上下の瞼の縫合線は動かさない。"""
+    from sea.wool import gate
+    p=actor.body.data
+    co=np.empty((len(p.vertices),3),'f')
+    p.vertices.foreach_get('co',co.ravel())
+    x,y,z=co.T
+    height=(z-1.615)/.0081
+    radius=np.hypot((np.abs(x)-.0318)/.0151,height)
+    mask=gate(radius,1.167,.572)*gate(y,-.086,-.104)
+    y+=.00382*mask
+    p.vertices.foreach_set('co',co.ravel())
+    p.update()
+
+
+def forehead(actor):
+    """航海帽の縁と瞼を残し、照準を探す眉間と星を捉えた眉の峰を別々に動かす。"""
+    from clock9 import ease
+    from sea.wool import gate
+    obj=actor.body
+    data=obj.data
+    base=np.empty((len(data.vertices),3),'f')
+    data.vertices.foreach_get('co',base.ravel())
+    x,y,z=base.T
+    a=np.abs(x)
+    skin=gate(-y,.057,.101)*gate(a,.077,.047)
+    skin*=gate(z,1.6225,1.632)*gate(z,1.665,1.646)*gate(z+.41*y,1.606,1.595)
+    inner=np.exp(-np.square((a-.021)/.024))
+    upper=skin*np.exp(-np.square((a-.032)/.033))
+    def shape(label,dx,dy,dz):
+        key=obj.shape_key_add(name=label,from_mix=False)
+        p=base+np.stack((np.sign(x)*dx,dy,dz),axis=1)
+        key.data.foreach_set('co',p.astype('f').ravel())
+        return key
+    knit=shape('Brow • bearing',-.0019*inner*skin,-.00071*upper,-.00193*upper)
+    reach=shape('Brow • star',.00057*inner*skin,-.00086*upper,.00364*upper)
+    def animate(g):
+        knit.value=.86*(ease(1451.,1466.,g)-ease(1470.,1479.,g))+.74*(ease(1499.,1506.,g)-ease(1548.,1557.,g))
+        reach.value=.24*(ease(1434.,1449.,g)-ease(1452.,1463.,g))+.95*(ease(1472.,1483.,g)-ease(1494.,1503.,g))
+        reach.value+=.52*(ease(1554.,1564.,g)-ease(1572.,1585.,g))
+        s.key(knit,g,'value')
+        s.key(reach,g,'value')
+    return animate
+
+
 def light_in_eyes(actor):
     """横顔で見える眼裂を広げ、目頭・目尻と閉じる形状は元の顔に残す。"""
     if actor.face is None:

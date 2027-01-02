@@ -30,7 +30,10 @@ def framing(cam):
         check(np.all(local[:,2]<0.),'設計円の一部がカメラの後ろ')
         uv=offset+local[:,:2]*(-f,f)/local[:,2:]
         visible=np.all((uv>=0.)&(uv<(1280.,720.)),axis=1)
-        report[label]=dict(size_px=np.ptp(uv,axis=0).round(3).tolist(),
+        # 投影後の外接矩形の中心は、斜めから見た火口の中心と一致しない。
+        floor=(np.array([x,y,math.sqrt(R**2-x*x-y*y)])-pose[:3,3])@pose[:3,:3]
+        centre=offset+floor[:2]*(-f,f)/floor[2]
+        report[label]=dict(centre_px=centre.round(3).tolist(),size_px=np.ptp(uv,axis=0).round(3).tolist(),
                            bounds_px=[uv.min(axis=0).round(3).tolist(),uv.max(axis=0).round(3).tolist()],
                            on_screen_samples=int(visible.sum()))
     return report
@@ -116,7 +119,9 @@ def survey(printing,picks):
     travel=None
     if len(broad)>1:
         travel=(separation(broad[-1])-separation(broad[0])).round(2).tolist()
-    summary=dict(nearest=near,foreground_500=broad,altitude_km=rows[near]['altitude_km'],
+    # 環壁の手前側だけが下辺に切れた場合と、中心まで画角を抜けた場合を分ける。
+    crossing=[g for g in passing if rows[g]['rims']['foreground']['centre_px'][1]>=720.]
+    summary=dict(centre_passage=crossing,nearest=near,foreground_500=broad,altitude_km=rows[near]['altitude_km'],
                  lower_edge=passing,broad_relative_px=travel,
                  three_rims_500=trio,relative_travel_px=parallax,
                  horizon=visible,max_r_minus_b=max(p['max_r_minus_b'] for p in rows.values()))

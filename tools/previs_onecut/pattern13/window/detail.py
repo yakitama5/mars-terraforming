@@ -193,7 +193,9 @@ class Glints:
             a=point(-.00348,.00242,.000783,.000364)
             b=point(-.00354,.00244,.00176,.000962)
             arc=s.mathnode(m,'MULTIPLY_ADD',a,3.733,s.mathnode(m,'MULTIPLY',b,.286))
-            value=s.mathnode(m,'MULTIPLY',arc,margin)
+            # 接眼側へカメラが回ると、月像と反対側の縁に窓の二次反射が残る。
+            rim=point(.0037,.00061,.00124,.00058)
+            value=s.mathnode(m,'MULTIPLY',s.mathnode(m,'MULTIPLY_ADD',rim,.884,arc),margin)
             reflected=s.vec(m,'MULTIPLY',(.727,.893,1.),value)
             rgb=s.vec(m,'ADD',reflected,s.vec(m,'MULTIPLY',base,(.298,)*3))
             s.feed(m,bs,'Emission Color',rgb)

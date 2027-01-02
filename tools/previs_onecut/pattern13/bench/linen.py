@@ -155,16 +155,19 @@ class Wrist:
                     ob.shape_key_add(name="Rest")
                 p=_coordinates(ob.data)
                 x,y,z=p.T
-                # 指先が裏面で黒い丸に拡大されないよう、検品の間だけ第3指を
-                # つけ根から外へ起こす。親指と人差し指の接点、爪と爪床の関係を保つ。
-                knuckle=.073
-                weight=_ease(.008,.0133,y)*_ease(.011,.019,z)*_ease(.077,.052,x)
-                angle=.409*weight
-                dx,dz=x-knuckle,z-.0098
+                # 検品中だけ中指をMCP関節から起こす。各指が密着していても
+                # 隣の指や爪を引かず、硝子の縁をつまむ示指の先はその場に残す。
+                from bench.support import BASE,weights
+                if ob==skin:
+                    influence=weights(p*1000.).sum(axis=1)
+                else:
+                    influence=float(ob.name.startswith("middle • nail"))
+                knuckle,_,rise=BASE[-1]*.001
+                angle=.114*influence
+                dx,dz=x-knuckle,z-rise
                 open_=p.copy()
                 open_[:,0]=knuckle+dx*np.cos(angle)+dz*np.sin(angle)
-                open_[:,1]+=.0043*weight
-                open_[:,2]=.0098+dz*np.cos(angle)-dx*np.sin(angle)
+                open_[:,2]=rise+dz*np.cos(angle)-dx*np.sin(angle)
                 key=ob.shape_key_add(name="Check • middle finger",from_mix=False)
                 key.data.foreach_set('co',open_.ravel())
                 self.curve.append(key)

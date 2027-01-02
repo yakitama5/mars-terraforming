@@ -215,6 +215,11 @@ class Spark:
             s.feed(mat,dst,'Surface',s.channel(mat,'MixShader',k,before,passage))
 
         # 反対側の明かり取り。ガラス越しに室内が残るよう反射光線にだけ見せる。
+        self.shade=[]
+        def gauze(mat):
+            lamp=next(n for n in mat.node_tree.nodes if n.type=='EMISSION')
+            at=lamp.inputs['Strength']
+            self.shade.append((at,at.default_value))
         panel=transom()
         panel.name="Glazing • western return"
         panel.location=(-.57,-1.41,1.256)
@@ -224,6 +229,7 @@ class Spark:
             if part.name.startswith("High arched"):
                 m2=part.data.materials[0]
                 skylight(m2,2.147)
+                gauze(m2)
             elif part.name.startswith("Window • honeyed wood") or (
                     part.name.startswith("Window • bar") and abs(part.location.x)>.12):
                 part.hide_render=True
@@ -237,6 +243,7 @@ class Spark:
             if part.name.startswith("High arched"):
                 mat=part.data.materials[0]
                 skylight(mat,.203)
+                gauze(mat)
             elif part.name.startswith("Window • honeyed wood"):
                 part.hide_render=True
         # 側窓の開いた鎧戸と横桟。頬を横切るときに白い返りの間から
@@ -244,6 +251,8 @@ class Spark:
         from bench.catchlight import _luminous, _reflection
         cool=_luminous("Slatted window • moon",(.764,.87,1.),2.617)
         dim=_luminous("Slatted window • haze",(.743,.857,1.),1.332)
+        for light in (cool,dim):
+            gauze(light)
         for y,w,mat in ((-.399,.063,dim),(-.307,.049,cool),(-.16,.098,cool),(.036,.061,dim)):
             for z,h in ((1.202,.283),(.927,.207)):
                 _reflection(c.box("Shutter • casement",(-1.104,y,z),(.004,w,h),mat,bevel=0.))
@@ -294,6 +303,11 @@ class Spark:
         self.pose(1711)
 
     def pose(self,g):
+        # 明かり取りを透かしているときは窓格子の縦の反射だけを弱め、
+        # 主役の摺り目と瞳を読む。炎と反対へ傾けるにつれて元の返りへ戻す。
+        shade=ease(1799.,1814.,g)-ease(1829.,1842.,g)
+        for value,power in self.shade:
+            value.default_value=power*(1.-.889*shade)
         flame=self.candle
         self.plume.pose(g,flame)
         self.rise.default_value=flame.base.scale.z
@@ -312,7 +326,7 @@ class Spark:
         self.shadow_edge.default_value=min(1.,on_dish+.803*contact)
         # 炎の傍で磨いた小口に一条の照りを返す。真鍮の受けに載った後は紙の反射に負けないよう残す。
         alongside=ease(1717.,1729.,g)-ease(1771.,1793.,g)
-        self.edge.default_value=.103+.593*alongside+.629*(ease(1778.,1787.,g)-ease(1791.,1799.,g))+.297*visible+.379*descending+.251*(ease(1833.,1846.,g)-ease(1856.,1865.,g))+.418*offering-.318*(ease(1975.,1985.,g)-ease(1993.,1999.,g))+.74*on_dish+.118*(ease(1946.,1958.,g)-ease(1963.,1973.,g))
+        self.edge.default_value=.103+.516*shade+.593*alongside+.629*(ease(1778.,1787.,g)-ease(1791.,1799.,g))+.297*visible+.379*descending+.251*(ease(1833.,1846.,g)-ease(1856.,1865.,g))+.418*offering-.318*(ease(1975.,1985.,g)-ease(1993.,1999.,g))+.74*on_dish+.118*(ease(1946.,1958.,g)-ease(1963.,1973.,g))
         self.damp.default_value=.064*(ease(1885.,1901.,g)-ease(1952.,1966.,g))
 
 

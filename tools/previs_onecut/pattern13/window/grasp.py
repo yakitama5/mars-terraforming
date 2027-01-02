@@ -210,10 +210,10 @@ def touch_mesh(mesh):
         ("Explore",extend("index",(.003,-.005,.0009),-.045)),
         ("Uncurl",extend("ring",(.058,.081,.017),1.)+extend("little",(.089,.117,.032),2.48)),
         ("Lift thumb",extend("thumb",(-.198,-.166,-.129),-4.1)),
-        ("Release little",extend("little",(.269,.36,.142),5.07)),
-        ("Release ring",extend("ring",(.349,.451,.177),3.08)),
-        ("Release index",extend("index",(.379,.478,.259),-4.26)),
-        ("Release middle",extend("middle",(.343,.39,.188),-.48))):
+        ("Release little",extend("little",(.416,.492,.196),8.16)),
+        ("Release ring",extend("ring",(.39,.502,.184),4.43)),
+        ("Release index",extend("index",(.421,.558,.301),-6.91)),
+        ("Release middle",extend("middle",(.281,.376,.142),-.16))):
         key=mesh.shape_key_add(name=tag,from_mix=False)
         key.data.foreach_set("co",((xyz+delta)*.001).ravel())
         result.append(key)
@@ -252,7 +252,9 @@ class Grip:
             probe=.13+.73*ease(2079.,2099.,g)-.86*ease(2099.,2122.,g)
             probe+=.212*ease(2136.,2148.,g)-.289*ease(2149.,2159.,g)+.792*ease(2169.,2180.,g)-.658*ease(2180.,2195.,g)+.399*ease(2196.,2204.,g)-.44*ease(2204.,2212.,g)
             loose=.43+.41*ease(2033.,2082.,g)-.812*ease(2101.,2127.,g)+.329*ease(2151.,2178.,g)-.152*ease(2178.,2197.,g)+.265*ease(2197.,2210.,g)
-            release=ease(2212.,2225.,g)
+            # 止めに入るときだけ小指の力を抜く。薬指、中指と一斉に離さない。
+            loose+=.286*(ease(2185.,2196.,g)-ease(2196.,2206.,g))
+            release=ease(2210.,2224.,g)
             drop=ease(2224.3,2244.,g)
             slide=ease(2217.25,2234.9,g)
             clear=ease(2222.,2231.,g)
@@ -260,8 +262,8 @@ class Grip:
             fan=ease(2227.,2251.,g)
             self.root.rotation_quaternion=self.root.rotation_quaternion@Quaternion(Y,-.24*fan)
             values=[probe*(1.-release),loose*(1.-release),ease(2209.,2221.,g)*(1.-.78*fan),
-                    ease(2209.,2218.,g)*(1.-.82*fan),ease(2211.,2221.,g)*(1.-.78*fan),
-                    ease(2212.87,2222.7,g)*(1.-.924*fan),ease(2214.,2226.,g)*(1.-.822*fan)]
+                    ease(2208.4,2217.5,g)*(1.-.82*fan),ease(2210.,2221.,g)*(1.-.78*fan),
+                    ease(2212.87,2221.17,g)*(1.-.924*fan),ease(2215.,2228.5,g)*(1.-.822*fan)]
             for keys in self.keys:
                 for key,value in zip(keys,values):
                     key.value=value

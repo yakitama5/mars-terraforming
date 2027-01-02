@@ -20,6 +20,58 @@ class Rubbing(unittest.TestCase):
                          sensor=36.,focal=36.,type='PERSP'))
         return rows
 
+    def test_pressure_and_transfer(self):
+        from review import handling, load_check
+        from copy import deepcopy
+        cards={g:dict(cloth_mm=[-5.-13.*math.cos((g-1922)*math.pi/6.),.0])
+               for g in range(1922,1949)}
+        for g,rise in enumerate([-.037,.057,.43,1.19,2.28,3.5,7.19,14.],1955):
+            cards[g]=dict(bed=dict(sand_mm=rise))
+        for g,axis in enumerate([10.54,4.8,2.36,.65,0.,0.],1981):
+            cards[g]=dict(tube=dict(offer=dict(lateral_mm=axis)))
+        stats=handling(cards)
+        self.assertEqual(stats['passes'],2)
+        load_check(stats)
+        for g,bad,why in [(1939,dict(cloth_mm=[-2.,.0]),'研磨'),
+                          (1956,dict(bed=dict(sand_mm=-.1)),'皿'),
+                          (1958,dict(bed=dict(sand_mm=2.2)),'皿'),
+                          (1983,dict(tube=dict(offer=dict(lateral_mm=4.2))),'着座'),
+                          (1986,dict(tube=dict(offer=dict(lateral_mm=.12))),'着座')]:
+            alt=deepcopy(cards)
+            if g==1939:
+                for k in range(1937,1944):
+                    alt[k]=bad
+            else:
+                alt[g]=bad
+            with self.assertRaisesRegex(ValueError,why):
+                load_check(handling(alt))
+
+    def test_fingers_on_lift(self):
+        from review import tips
+        from copy import deepcopy
+        fingers=('index','thumb')
+        rows={g:dict(grip=dict.fromkeys(fingers,-.21),
+                     pinch_view={k:dict(rays=113,reached=72,centre=[540.,303.])
+                                 for k in fingers}) for g in range(1950,1968)}
+        rows[1957]['pinch_view']['thumb']['reached']=7
+        self.assertEqual(tips(rows)['minimum']['thumb'],(7,1957))
+        trial=deepcopy(rows)
+        del trial[1956]['pinch_view']
+        with self.assertRaisesRegex(ValueError,'G1956'):
+            tips(trial)
+        for name in fingers:
+            for delta in (dict(rays=112),dict(reached=0),dict(reached=114),
+                          dict(centre=[1280.,302.]),dict(centre=[540.,-.1])):
+                trial=deepcopy(rows)
+                trial[1959]['pinch_view'][name].update(delta)
+                with self.assertRaisesRegex(ValueError,'G1959'):
+                    tips(trial)
+            for distance in (-.501,.001):
+                trial=deepcopy(rows)
+                trial[1964]['grip'][name]=distance
+                with self.assertRaisesRegex(ValueError,'G1964'):
+                    tips(trial)
+
     def test_flying(self):
         from review import sweep,confirm
         plate=self.cards()

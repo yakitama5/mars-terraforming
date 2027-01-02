@@ -102,12 +102,17 @@ def attitude(g,ship_q):
     head = head.slerp(skull.inverted()@chin,smooth(1554.5,1565.2,g))
     pose = dict(shift=shift,pelvis=hip,chest=body,head=head,feet=foot,
                 breathe=breathe,
-                blink=sum(math.exp(-((g-f)*.64)**2) for f in (1403.,1442.,1506.,1537.,1619.)))
+                blink=sum(math.exp(-((g-f)*.64)**2) for f in (1403.,1442.,1507.6,1537.,1619.)))
     full = pose['blink']
     wink = smooth(1468.,1478.,g)-smooth(1495.,1502.,g)
     pose['blink'] = {'L':max(full,.045*wink),'R':max(full,.854*wink)}
     pose['wonder'] = .57*scan+.433*read+.664*ease(1553.,1561.,g)
-    pose['wonder']=min(1.,pose['wonder'])
+    # 星を探す → 目を細めて孔の先を見る → 星をとらえて目が開く → 手元へ。
+    inspect=ease(1453.,1466.,g)-ease(1470.,1477.,g)
+    hold=ease(1470.,1480.,g)-ease(1498.,1502.,g)
+    down=ease(1498.,1502.,g)-ease(1507.,1516.,g)
+    pose['blink']['L']=max(full,.321*inspect+.049*wink+.079*down)
+    pose['wonder']=max(.0,min(1.,pose['wonder']-.551*inspect+.417*hold-.356*down))
     return pose,up,inv@STAR,measure,scan,read
 
 
@@ -142,8 +147,9 @@ def bearing(g,actor,pose,up,toward,measure,scan,read):
     normal = -(INITIAL.inverted()@Vector((.818,.253,.515))).normalized()
     side = Z.cross(normal).normalized()
     behind = Matrix((side,normal.cross(side),normal)).transposed().to_quaternion()
-    behind = behind@Quaternion(Z,1.249+.047*math.sin(.09*phase)+.084*smooth(1528.,1544.,g)-.18*smooth(1554.,1567.,g)
-                               +.164*(smooth(1534.,1545.,g)-smooth(1555.,1569.,g)))
+    behind = behind@Quaternion(Z,1.249+.047*math.sin(.09*phase)+.084*smooth(1525.,1536.,g)-.18*smooth(1554.,1567.,g)
+                               +.164*(smooth(1521.,1535.,g)-smooth(1555.,1569.,g))
+                               +.071*(smooth(1525.,1535.,g)-smooth(1535.,1546.,g)))
     q = stow.slerp(aligned,comp).slerp(behind,reading)
     # 目盛りを読んだら、手の中で盤を引き起こして胸に戻す。
     return_angle=.244*(smooth(1547.,1564.,g)-smooth(1572.,1593.,g))
@@ -174,11 +180,23 @@ def bearing(g,actor,pose,up,toward,measure,scan,read):
     lamp = INITIAL.inverted()@(deck.LAMP+Z*.155-ORIGIN)
     tip = Quaternion(Z,rule)@(POINTER*SCALE)
     reading_point = Vector((.065,.025,.0)).lerp(tip,smooth(1512.,1532.,g))
+    # 盤が止まる前に指の少し先を目で追い、指が来る前に針先へ目を据える。
+    scan_shift=.162*(ease(1519.,1528.,g)-ease(1528.,1534.,g))
+    reading_point=Quaternion(Z,scan_shift)@reading_point
     # 目と角度尺の間で一度確かめてから、頭より先に星へ視線を送る。
     toward_star=eye+toward*4.7
     handward=eye+(p+q@reading_point-eye).normalized()*4.7
     gaze=toward_star.lerp(handward,.46*(1.-smooth(1441.,1448.,g)))
-    gaze=gaze.lerp(p+q@reading_point,smooth(1498.,1509.,g))
+    # 手を上げたところで一度、星の手前の照準板へ目を落とす。水平に構える前に星へ戻す。
+    settle=ease(1454.,1466.,g)-ease(1471.,1477.,g)
+    gaze=eye+Quaternion(Z,-.041*settle)@Quaternion(X,.089*settle)@(gaze-eye)
+    # 二孔に星を入れてから、下縁を支える指、裏の指針と視線だけを先に戻す。
+    # 距離の違う2点の線形補間では焦点が星に残る。向きと輻輳を別々に送る。
+    check_rim=Vector((-.013,-.072,.005)).lerp(reading_point,ease(1506.,1518.,g))
+    glance=smooth(1498.,1502.6,g)
+    src,dst=gaze-eye,p+q@check_rim-eye
+    gaze=eye+src.normalized().lerp(dst.normalized(),glance).normalized()/(
+        (1.-glance)/src.length+glance/dst.length)
     # 距離の違う目盛りと炎の間で、視線の角度と輻輳を別々に動かす。
     lift=smooth(1554.,1560.,g)
     x,y=gaze-eye,lamp-eye
@@ -195,10 +213,12 @@ class Watch:
         self.grip = Grip(actor.root,draft)
         portrait.cuffs(actor)
         portrait.salt_air(actor)
+        portrait.sockets(actor)
         portrait.light_in_eyes(actor)
         self.flash=portrait.reflected_light(actor)
         from sea.wool import Sleeves
         self.sleeves = Sleeves(actor)
+        self.brow=portrait.forehead(actor)
         self.states = {}
         self.prev = None
         self.root = root
@@ -219,6 +239,8 @@ class Watch:
         # 親指と中指の腹を周縁に沿わせ、戻りで人差し指を裏指針の先へ送る。
         trace = -.058*smooth(1511.,1527.,g)+.226*smooth(1523.,1536.,g)
         trace -= .244*smooth(1536.,1546.,g)-.044*smooth(1557.,1567.,g)
+        # 盤を裏返しながら針の先の目盛りまで指腹を送ってから、読みの位置へ戻る。
+        trace+=.152*(ease(1521.,1534.,g)-smooth(1534.,1545.,g))
         # 胸元では左手を盤の下の縁に沿って回し、手の甲と前腕をそろえる。
         trace+=(0.224)*(smooth(1371.,1405.,g)-smooth(1426.,1446.,g))
         grip.lower.rotation_euler.z = trace + (.20467-HEIGHT)
@@ -244,6 +266,7 @@ class Watch:
         stats = actor.pose(g,right=arm('R'),left=arm('L'),gaze=gaze,**pose)
         self.sleeves.flex(actor,g,grip)
         self.flash(g,pose['blink'])
+        self.brow(g)
         grip.cuffs(actor,g)
         pt = lambda x: ORIGIN + INITIAL@x
         pts = {label:pt(actor.landmark(label)) for label in (

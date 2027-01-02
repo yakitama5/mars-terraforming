@@ -9,7 +9,14 @@ from bench.lantern import hermite
 
 def framing(g):
     from bench.pursuit import camera
+    # 手が皿に到着する前に、カメラは手元へ降りる。最後の一周で布を追い越さない。
+    stamp=g
+    offset=14.5*ease(1862.,1898.,g)-7.09*smooth(1898.,1926.,g)
+    g+=offset*ease(1955.,1927.,g)
+    # 両指へ重さが移る瞬間に回り込みを緩める。移動量はガラスが起きる間に戻す。
+    g-=1.33*(ease(1953.,1961.,stamp)-ease(1961.,1976.,stamp))
     eye,target,mm,stop,focus=camera(g,baseline)
+    mm*=1.+.152*(ease(1904.,1924.,stamp)-ease(1944.,1964.,stamp))
     # 頬と二つの手を蝋燭と同じ高さでいったん受けてから、皿の上へ回る。
     rest=ease(1867.,1898.,g)-ease(1909.,1938.,g)
     if rest:
@@ -19,6 +26,32 @@ def framing(g):
         eye=pivot+turn@(eye-pivot)
         target=pivot+turn@(target-pivot)
         mm*=1.-.074*rest
+    if 1883.<g<1928.:
+        from mathutils import Quaternion
+        # 皿へレンズを沈める瞬間を、縁の裏から浅くすくう。
+        sink=ease(1883.,1911.,g)-ease(1911.,1928.,g)
+        pivot=eye+(target-eye).normalized()*focus
+        dolly=Quaternion((1.,0.,0.),-.149*sink)
+        eye=pivot+dolly@(eye-pivot)
+        target=pivot+dolly@(target-pivot)
+        target=target.lerp(eye+(Vector((.009,.063,.867))-eye).normalized()*(target-eye).length,.548*sink)
+        mm*=1.+.518*sink
+    if 1941.<g<1975.:
+        from mathutils import Quaternion
+        # 握り替える瞬間は親指側から俯瞰を残し、指の奥の輪郭を見せる。
+        turn=ease(1941.,1957.,g)-ease(1957.,1975.,g)
+        arc=Quaternion((.0,.0,1.),-.253*turn)@Quaternion((1.,.0,.0),-.129*turn)
+        pivot=eye+(target-eye).normalized()*focus
+        eye=pivot+arc@(eye-pivot)
+        target=pivot+arc@(target-pivot)
+    if 1941.<stamp<1978.:
+        # 玉の手前に人差し指、向こうに親指を残す。蝋燭は画角の外を通す。
+        from mathutils import Quaternion
+        fold=ease(1941.,1958.,stamp)-ease(1962.,1978.,stamp)
+        sweep=Quaternion((.0,.0,1.),-.027*fold)@Quaternion((1.,.0,.0),.429*fold)
+        pivot=eye+(target-eye).normalized()*focus
+        eye=pivot+sweep@(eye-pivot)
+        target=pivot+sweep@(target-pivot)
     return eye,target,mm,stop,focus
 
 
@@ -57,7 +90,9 @@ def baseline(g):
     aperture=ease(1778.,1812.,g)-ease(1902.,1926.,g)
     stop *= 1.-.316*aperture
     if 1928<g<2000:
+        reach=(target-eye).length
         eye,target,focus=bench_arc(g,eye,target,focus)
+        target=eye+(target-eye).normalized()*reach
         target.z+=.041*(ease(1966.,1979.,g)-ease(1993.,2000.,g))
         stop+=7.6*(ease(1952.,1973.,g)-ease(1975.,1993.,g))
         mm*=1.-.119*(ease(1932.,1962.,g)-ease(1972.,1994.,g))
@@ -65,8 +100,14 @@ def baseline(g):
     work=ease(1911.,1940.,g)-ease(1947.,1968.,g)
     if work:
         eye.z+=.271*work
-        target=target.lerp(Vector((.008,.056,.897)),.794*work)
+        # G1928の前後で注視点の置き方が変わる。方向を同じ距離にそろえてから
+        # 皿へ振る。距離ごと内挿すると、皿の位置が一コマだけ約38画素跳ねる。
+        axis=(Vector((.007,.058,.852))-eye).normalized()
+        target=target.lerp(eye+axis*(target-eye).length,.826*work)
         mm*=1.+.302*work
+        follow=ease(1908.,1938.,g)-ease(1948.,1973.,g)
+        mm*=1.+.538*follow
+        stop+=3.7*follow
         focus=blend(focus,(Vector((.016,.066,.842))-eye).length,work)
     # 斜め上を通って、皿の模様を透かす玉と対向する指の腹を見せる。
     # 焦点面の中央を軸に回るので、玉の持ち上げを画面から逃さない。
@@ -89,6 +130,12 @@ def baseline(g):
             axis=(target-eye).normalized()
             focus=blend(focus,axis.dot(disc-eye)-.006,track)
             stop+=6.46*track
+    # 長い鏡筒を画面の右へたどるうちに、合焦を対物から反対側の受けへ送る。
+    if 1993<g<2008:
+        from bench.action import TUBE_BASE
+        dist=(target-eye).normalized().dot(TUBE_BASE-eye)
+        handoff=ease(1993.,1999.,g)-ease(2002.,2008.,g)
+        focus=blend(focus,dist,.91*handoff)
     return eye,target,mm,stop,focus
 
 
