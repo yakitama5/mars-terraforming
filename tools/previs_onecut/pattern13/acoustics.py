@@ -78,7 +78,7 @@ def slide(g):
         return 1.-x*x*(3.-2.*x)
     # 左手の基準角と、握りの中心軸から末節までの偏角。寸法はmm。
     stop=.20467-ELEVATION-.058+.226-.244+np.arctan2(-1.3,89.91)
-    return np.rad2deg(stop+.244*remaining(1536.,1546.)+.152*remaining(1534.,1545.)
+    return np.rad2deg(stop+.244*remaining(1536.,1546.)+.266*remaining(1534.,1545.)
                       -.226*remaining(1523.,1536.))
 
 
@@ -131,6 +131,24 @@ def contact(n,g,material):
         mechanical=tone(click[:,None],824,5136)[:,0]
         support=static(n,159,1183)*np.exp(-np.square((t-strike-.008)/.016))
         return reflection(.147*rub*grain+1.87*mechanical+.374*support,.217,.482)
+
+    if material=='meniscus':
+        # 湿った砂床からガラスの縁が離れる。片側から空気が薄く入り、
+        # 最後の粒が離れるG1961だけ圧が抜ける。下受けへの着座とは音色を分ける。
+        loose=(1961-g)/30.
+        slow=static(n,38.,111.)
+        fine=static(n,1240.,5510.)
+        shear=static(n,296.,1877.)
+        drag=np.exp(-np.square((t-loose+.097)/.074))
+        d=t-loose
+        body=static(n,138.,496.)*np.exp(-np.square((d-.003)/.010))
+        grit=excitation(rng,n,[(loose+c,w,q) for c,w,q in
+            ((-.117,.212,.015),(-.059,.284,.012),(-.028,.36,.024),(-.014,.196,.011),
+             (.002,.66,.012),(.010,.34,.005),(.027,.18,.004))])
+        grains=tone(grit[:,None],759.,3760.)[:,0]
+        film=(.076*shear+.024*fine)*drag*(1.+.22*slow/rms(slow))
+        air=shear*np.exp(-np.square((d+.013)/.029))
+        return reflection(film+2.38*body+1.12*grains+.134*air,.274,.62)
 
     if material=='wick':
         # 風で油面が揺れるときの小さな音。破裂音を個別に散らし、薪の火ほど大きくしない。

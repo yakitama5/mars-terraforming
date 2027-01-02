@@ -2,16 +2,15 @@
 import argparse
 from copy import deepcopy
 import json
-
-import numpy as np
+import math
 
 from schedule import folder, inside, once, sha, load, check
 from clock9 import sample
-from acoustics import turn,cloth,slide
-from sound13 import Voyage, raw, SPLICE, EXTENT, R1, FIRST, NEXT
 
 
 def replay(root):
+    import numpy as np
+    from sound13 import Voyage, raw, SPLICE, EXTENT, R1, FIRST, NEXT
     session=Voyage()
     session.cue()
     meta=load(inside(root,'cues.json'))
@@ -29,7 +28,22 @@ def replay(root):
     return events
 
 
+def breakaway(bench,cue):
+    """ガラス下端が水を含む砂床の近くで一度止まり、0.5 mmの範囲を抜ける時刻。"""
+    height={g:bench[str(g)]['bed']['sand_mm'] for g in range(1953,1964)}
+    check(all(math.isfinite(v) for v in height.values()),'砂床との距離')
+    separated=[g for g,v in height.items() if v>.5]
+    check(separated and separated==list(range(separated[0],1964)),'離床後に砂床へ戻る')
+    g=separated[0]
+    check(g>1953 and g==cue['peak_G'] and cue['G']==g-7 and height[g]-height[g-1]>2.,
+          '濡れた縁が離れる動きと音の山')
+    return g,height[g-1],height[g]
+
+
 def compare(events,sea,bench,room):
+    import numpy as np
+    from acoustics import turn,cloth,slide
+
     def row(data,g):
         return data[str(g)]
 
@@ -81,6 +95,9 @@ def compare(events,sea,bench,room):
     error=np.linalg.norm(np.stack([x,y],1)*1000.-positions,axis=1).max()
     check(error<.001,'研磨音と布の軌跡のずれ')
     result['slurry'].update(trace_mm=round(float(error),6),samples=len(stamps))
+    air,before,after=breakaway(bench,event('meniscus'))
+    result['meniscus']=align('meniscus',[air])
+    result['meniscus'].update(edge_mm=[before,after])
     def separating(g):
         grip=row(room,g)['sample']['grip']['drawtube']
         return 0.<grip['min_mm']<5. and max(grip['pad_mm'].values())>3.
@@ -172,7 +189,14 @@ def challenges(events,sea,bench,room,good):
     wrong=sea.copy()
     wrong['1540']=dict(sea['1540'],slide_deg=sea['1541']['slide_deg'])
     reject('index_angle',deck=wrong)
-    check(len(caught)==20,"同期の異常試験数")
+    late=deepcopy(events)
+    next(row for row in late if row['source']=='meniscus')['G']+=1
+    reject('meniscus_start',late)
+    touched=bench.copy()
+    edge=good['meniscus']['peak']
+    touched[str(edge+1)]=dict(bench[str(edge+1)],bed=bench[str(edge-1)]['bed'])
+    reject('meniscus_return',table=touched)
+    check(len(caught)==23,"同期の異常試験数")
     return caught
 
 

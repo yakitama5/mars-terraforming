@@ -21,6 +21,20 @@ from people.origin import STEPS, verify as generation
 
 
 class ReviewPages(unittest.TestCase):
+    def test_lifting_from_wet_grit(self):
+        from sync13 import breakaway
+        cue={'peak_G':1961,'G':1954}
+        def shot(gap):
+            return {'bed':{'sand_mm':gap}}
+        rows={str(g):shot(.4 if g<=1960 else 3.1) for g in range(1953,1964)}
+        self.assertEqual(breakaway(rows,cue),(1961,.4,3.1))
+        for g,change in ((1960,.6),(1961,1.4),(1962,.0),(1954,math.nan)):
+            with self.assertRaises(ValueError):
+                breakaway({**rows,str(g):shot(change)},cue)
+        for control in (dict(cue,G=1953),dict(cue,peak_G=1962)):
+            with self.assertRaises(ValueError):
+                breakaway(rows,control)
+
     def test_repeat_survey(self):
         with tempfile.TemporaryDirectory() as tmp:
             a,b=Path(tmp)/'one.json',Path(tmp)/'two.json'
