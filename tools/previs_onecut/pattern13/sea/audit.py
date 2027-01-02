@@ -261,6 +261,28 @@ def stance(receipt,body,dial,indices,grip,root,feet):
         np.linalg.norm(body-units,axis=1),body))
 
 
+def linen_window(sc,deps,actor,mesh,shot):
+    """盤の左下にのぞく白い帯。画面から最初に当たる面を同じ標本位置で数える。"""
+    m=Matrix(shot['matrix'])
+    x0,y0=640.-1280.*shot['shift'][0],360.+1280.*shot['shift'][1]
+    f=1280.*shot['focal']/shot['sensor']
+    rotation=m.to_3x3()
+    seen=dict(linen=0,wool=0,body=0,other=0)
+    material={'Sleeves • gathered linen':'linen','Sleeve • wool binding':'wool'}
+    # G1494〜1500の照準板の下。1280×720の画面に固定し、被写体は追尾しない。
+    for x in range(257,362,8):
+        for y in range(263,404,4):
+            ray=rotation@Vector((x-x0,y0-y,-f))
+            ok,_,_,i,obj,_=sc.ray_cast(deps,m.translation,ray.normalized(),distance=5.)
+            kind='other'
+            if ok and obj==actor.body:
+                check(0<=i<len(mesh.polygons),'袖の評価メッシュの面番号')
+                name=mesh.materials[mesh.polygons[i].material_index].name.split('.')[0]
+                kind=material.get(name,'body')
+            seen[kind]+=1
+    return seen
+
+
 def snapshot(sc,folder,first,last,draft,rehearse):
     root,_,_ = ship.vessel()
     sc.frame_end = 3
@@ -408,6 +430,8 @@ def snapshot(sc,folder,first,last,draft,rehearse):
             eye = sailor.states[g][0]['eye.'+watch.SIGHT_SIDE]
             sky = root.matrix_world.to_quaternion().inverted()@watch.STAR
             row['sight'] = static.interval(eye,eye+sky*64.)
+        if not rehearse and 1494<=g<=1500:
+            row['cuff_view']=linen_window(sc,deps,sailor.actor,costume.data,card['exposure'])
         if 1477<=g<=1570:
             row['iris']=eye_line(sc,deps,g,sailor.actor,root,grip)
         rows[g] = row

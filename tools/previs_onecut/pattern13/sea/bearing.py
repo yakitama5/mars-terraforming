@@ -27,6 +27,21 @@ def angle(a,b):
     return math.degrees(math.atan2(np.linalg.norm(np.cross(a,b)),np.dot(a,b)))
 
 
+def star_view(card):
+    """測る星と撮影機の光軸がなす角。後方の星を前方へ投影しない。"""
+    shot=card['exposure']
+    camera=np.asarray(shot['matrix'])[:3,:3]
+    ray=unit(np.asarray(card['navigator']['star'])@camera)
+    theta=angle(ray,[0.,0.,-1.])
+    point=None
+    if ray[2]<-1.e-8:
+        centre=np.array([640.,360.])+np.array(shot['shift'])*(-1280.,1280.)
+        scale=1280.*shot['focal']/shot['sensor']
+        point=(centre+ray[:2]*np.array([-scale,scale])/ray[2]).tolist()
+    return dict(axis_deg=theta,px=point,
+                in_frame=point is not None and 0<=point[0]<1280 and 0<=point[1]<720)
+
+
 def sight_line(card):
     """横から見た2孔を画面上で延長し、照準側の眼の投影位置と比べる。"""
     eye=card['navigator']
@@ -103,6 +118,8 @@ def compare(rows):
     sighting={g:r for g,r in rows.items() if 1477<=g<=1498}
     if sighting:
         result['n_sightings']=len(sighting)
+        result['axis_deg_min']=min((r['star_view']['axis_deg'],g) for g,r in sighting.items())
+        result['in_frame']=[g for g,r in sighting.items() if r['star_view']['in_frame']]
         result['line_error_max_px']=maximum('line_error_px',sighting)
         result['separation_min_px']=min((v['separation_px'],g) for g,v in sighting.items())
         result['eye_before_min_px']=min((v['eye_before_px'],g) for g,v in sighting.items())
@@ -139,6 +156,7 @@ def record(take,tag,selection):
         rows[g]=measure(receipt['camera'])
         if 1477<=g<=1498:
             rows[g].update(sight_line(receipt['camera']))
+            rows[g]['star_view']=star_view(receipt['camera'])
     summary=compare(rows)
     save(output,dict(summary=summary,rows=rows,selection=selection,stamp=sha(take/'take.json'),
                      code=sha(Path(__file__)),projection=sha(HERE/'glints.py')))

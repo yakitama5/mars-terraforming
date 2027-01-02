@@ -9,6 +9,20 @@ import tide
 
 
 class Exposure(unittest.TestCase):
+    def test_star_framing(self):
+        from sea.bearing import star_view
+        mat=np.eye(4)
+        mat[:3,3]=(67.,-29.,4.)  # 星の投影は撮影機の位置に依存しない。
+        camera=dict(matrix=mat.tolist(),focal=50.,sensor=32.,shift=(.125,.125))
+        def view(star):
+            return star_view(dict(exposure=camera,navigator=dict(star=star)))
+        self.assertEqual(view([.1,0.,-1.])['px'],[680.,520.])
+        self.assertTrue(view([0.,0.,-1.])['in_frame'])
+        self.assertFalse(view([1.,0.,-1.])['in_frame'])
+        self.assertAlmostEqual(view([0.,1.,0.])['axis_deg'],90.)
+        self.assertIsNone(view([0.,1.,0.])['px'])
+        self.assertIsNone(view([0.,0.,1.])['px'])
+
     def test_side_projection(self):
         from sea.bearing import sight_line
         camera=dict(matrix=np.eye(4).tolist(),focal=50.,sensor=32.,shift=(.125,.125))
