@@ -12,6 +12,22 @@ class Maria(unittest.TestCase):
         with np.errstate(all='raise'):
             return follow(self.image,self.projection,np.asarray(points))
 
+    def test_shadow_when_surface_tilts(self):
+        """降下と同時に大きな壁の陰を広げない。キーの間の向きと照度も検査する。"""
+        from optics.graze import route
+        def original(n):
+            return 538.,354.,570.-(n-359)*15.,15.,4.1
+        stamps=np.arange(2316*8,2332*8+1)/8.
+        data=[route(float(g),original) for g in stamps]
+        slope=1./np.tan(np.radians([v['sun'] for v in data]))
+        power=np.array([v['power'] for v in data])
+        self.assertTrue(np.all(np.diff(slope)>=0.))
+        self.assertLess(float(np.max(np.diff(slope)))*8.,.316)
+        level=(stamps>=2318.)&(stamps<=2323.)
+        self.assertLess(np.ptp(slope[level]),.36)
+        self.assertLess(np.ptp(power[level]),.29)
+        self.assertTrue(np.all(np.diff(power)>-.001))
+
     def test_descent_speed(self):
         from optics.review import approach_speed
         def flight(values):
@@ -63,6 +79,28 @@ class Maria(unittest.TestCase):
         pose[2,3]=R-30.
         with self.assertRaises(ValueError):
             sample(36.)
+
+    def test_dark_sea(self):
+        from limb import dark_sea
+        plate=np.full_like(self.image,169)
+        plate[450:570,644:844]=106
+        plate[411,794]=61
+        plate[591:612,661:673]=29
+        pts=dark_sea(plate)
+        self.assertEqual(pts.shape,(1500,2))
+        self.assertTrue(((pts[:,1]>=450)&(pts[:,1]<570)).all())
+        # 中心が欠けた、海が小さすぎる、点だけが暗い、別の影の方が大きい。
+        empty=plate.copy()
+        empty[547,778]=201
+        self.assertRaises(ValueError,dark_sea,empty)
+        spot=np.full_like(plate,171)
+        spot[547,778]=53
+        self.assertRaises(ValueError,dark_sea,spot)
+        empty[547,778]=64
+        empty[450:520,:]=219
+        self.assertRaises(ValueError,dark_sea,empty)
+        empty[584:701,548:737]=68
+        self.assertRaises(ValueError,dark_sea,empty)
 
     def test_clear(self):
         dawn,d=self.track((0.,-1.,-1.),(0.,-2.,-1.),(0.,-3.,-1.))

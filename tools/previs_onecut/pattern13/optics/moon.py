@@ -48,7 +48,7 @@ def build(sc, draft, picks):
                                        -.021*smooth(2352.,2367.,t)
                                        -.062*smooth(2288.,2302.,t)*smooth(2316.,2308.,t)
                                        # レンズを越えて加速する月面の周辺。焦点の合う中心は静かに保つ。
-                                       +.028*smooth(2306.,2309.,t)*smooth(2315.,2309.,t)
+                                       +.016*smooth(2306.,2308.,t)*smooth(2312.,2309.,t)
                                        # 引きで速く流れる周辺の段丘は、露光時間を短くして岩の角を残す。
                                        -.0365*smooth(2339.,2345.,t)*smooth(2353.,2349.,t))
         s.key(sc,g,"render.motion_blur_shutter")
@@ -67,6 +67,9 @@ def build(sc, draft, picks):
         earth.data.energy=.557*smooth(2300.,2317.,t)*smooth(2367.,2349.,t)
         fill=smooth(2306.,2319.,t)*smooth(2366.,2351.,t)
         return_light=smooth(2317.,2327.,t)*smooth(2351.,2340.,t)
+        # 真下を見る間に孔底で短くなる影は、対岸からの反射光でも追えるようにする。
+        terrace=smooth(2309.,2317.,t)*smooth(2327.,2319.,t)
+        earth.data.energy+=.221*terrace
         earth.data.energy-=.483*return_light
         scatter.data.energy=.517*return_light
         bounce.data.energy=.833*return_light
@@ -75,7 +78,7 @@ def build(sc, draft, picks):
         s.key(scatter.data,g,'energy')
         glow.default_value=.0046+.0192*smooth(2337.,2365.,t)+.00487*fill-.00867*return_light
         opal.default_value=.18+.82*smooth(2349.,2364.,t)
-        plain.default_value=smooth(2304.,2315.,t)*smooth(2364.,2352.,t)
+        plain.default_value=smooth(2303.,2313.,t)*smooth(2364.,2352.,t)
         # 太陽が高く光軸に近づくほど、中央の玄武岩の影も細粒の後方散乱で明るくなる。
         haze.default_value=.208*smooth(15.3,23.9,pt['sun'])*smooth(2337.,2328.,t)
         s.key(haze,g,'default_value')
@@ -170,7 +173,7 @@ def ground_detail(m):
     color=s.vec(m,"MULTIPLY",old,refl)
     # 引きで中央高地から低い海へ移る範囲。視差の付く数 km の基盤岩を格子に固定する。
     shelf=s.ramp(m,s.mathnode(m,'MULTIPLY',length,.001),[
-        (.098,(0.,)*3),(.195,(.749,)*3),(.528,(1.,)*3),(.941,(0.,)*3)])
+        (.098,(0.,)*3),(.252,(.722,)*3),(.618,(1.,)*3),(.879,(.68,)*3),(1.,(0.,)*3)])
     scree=s.noise(m,p,.319,4.,.621,.264)
     shoals=s.ramp(m,scree,[(.217,(.771,)*3),(.395,(.891,)*3),(.497,(.996,)*3),
                             (.614,(1.131,)*3),(.831,(1.221,)*3)])
@@ -180,6 +183,14 @@ def ground_detail(m):
     chalk=s.mathnode(m,'MULTIPLY_ADD',fresh,highland,1.)
     plainlight=s.mathnode(m,'MULTIPLY_ADD',highland,-.048,1.)
     color=s.vec(m,'MULTIPLY',color,s.mathnode(m,'MULTIPLY',plainlight,chalk))
+    # 太陽が高い間も、埋まった孔底と新しい縁は反射率が違う。
+    # 実際の変位を使うので、遠景に見えた暗い底と近くの小斜面が同じ場所に残る。
+    rock=s.node(m,"Attribute",attribute_name="Highland detail (km)").outputs["Fac"]
+    delta=s.mathnode(m,'MULTIPLY_ADD',rock,.266,.5)
+    basalt=s.ramp(m,delta,[(.045,(.682,)*3),(.236,(.77,)*3),(.416,(.924,)*3),
+                           (.5,(1.,)*3),(.627,(1.092,)*3),(.911,(1.133,)*3)])
+    contrast=s.channel(m,'MixRGB',highland,(1.,1.,1.,1.),basalt)
+    color=s.vec(m,'MULTIPLY',color,contrast)
     outer=s.mathnode(m,"MULTIPLY",highland,shelf)
     effect=s.vec(m,'MULTIPLY',outer,s.vec(m,'SUBTRACT',shoals,(1.,)*3))
     color=s.vec(m,'MULTIPLY',color,s.vec(m,'ADD',effect,(1.,)*3))

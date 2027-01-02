@@ -21,23 +21,24 @@ def pitted(points):
     for begin in range(0,len(points),262144):
         xyz=points[begin:begin+262144]
         radius=np.hypot(xyz[:,0]-83.,xyz[:,1]+38.)
-        region=np.flatnonzero((radius>49.)&(radius<929.))
+        region=np.flatnonzero((radius>49.)&(radius<1509.))
         if not len(region):
             continue
         x,y,z=xyz[region].T
         r=radius[region]
-        edge=ramp(929.,337.,r)
+        # 遠方にも広い浅い盆地を残す。細かな崩落は頂点間隔が狭い手前だけにする。
+        edge=ramp(1509.,467.,r)
         # 海側には古く侵食された輪を薄く残す。既存の周辺地形の高低差を保存する。
         high=z-np.sqrt(1737.**2-x*x-y*y)
         # 海でも既存の標高差を残し、遠い斜面を一様にしない。広い盆地の明暗は元のまま。
-        rim=ramp(68.,167.,r)*edge
+        rim=ramp(68.,167.,r)*ramp(942.,356.,r)
         xyz[region,2]+=rim*1.283*np.tanh(high/3.114)
         edge*=.781+.219*ramp(-2.183,-.584,high)
         strain=x*.731+y*.373
         ground=np.sin(strain*.73)+.62*np.sin(.865*y-.59*x)
         for k,(gap,age,portion,c,s,table) in enumerate(cells):
             # 粗い輪に対して小さすぎる起伏は描かず、格子の外周で連続的に落とす。
-            limit=(929.,891.,773.,606.,368.,181.)[k]
+            limit=(1509.,1321.,1099.,824.,461.,193.)[k]
             # 内側の加重は49 kmから始まる。大きな輪も必ず加重ゼロの側から刻む。
             sel=np.flatnonzero(r<limit)
             if not len(sel):
@@ -73,12 +74,12 @@ def pitted(points):
             wall=np.exp(-((d-1.+fault)/(.117+.083*h[3]))**2)
             shelf=ramp(.84,.761,d+.022*np.sin(5.*angle)+fault)
             summit=np.exp(-((d-.057)**2)/.029)
-            local=age*(.543+.692*h[1])*(.91+.164*np.sin(4.*angle+6.*h[2])*ramp(.46,.88,d))
+            local=age*(1.-.148*ramp(644.,235.,r[idx]))*(.543+.692*h[1])*(.91+.164*np.sin(4.*angle+6.*h[2])*ramp(.46,.88,d))
             skirt=ramp(.942,.762,d+.021*joint)*ramp(.473,.571,d)
             apron=ramp(.928,1.038,d)*ramp(1.195,1.041,d)
             breach=ramp(-.37,1.143,joint+.239*ground[idx])
             relief=(.043*wall-.243*bowl-.055*shelf+.027*summit*ramp(3.,13.,radius_km))
             relief+=mature*((.018*skirt-.023*wall)*breach+.0086*skirt*np.sin(
                      angle*12.+4.9*d+.23*ground[idx])+.0094*apron*(1.+.61*joint))
-            weight=edge[idx]*ramp(limit,.721*limit,r[idx])*ramp(49.,92.,r[idx])*ramp(1.223,1.099,d)
+            weight=edge[idx]*ramp(limit,.582*limit,r[idx])*ramp(49.,92.,r[idx])*ramp(1.223,1.099,d)
             xyz[region[idx],2]+=local*radius_km**.937*relief*weight

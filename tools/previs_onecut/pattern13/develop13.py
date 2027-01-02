@@ -85,9 +85,10 @@ def lunar(take,g,rgba,info):
         rgb+=mat([12.8,14.4,15.5])*(gain*reveal)[...,None]
         # 中間調をわずかに開き、月の海に囲まれた明るい高地を見せる。
         high=fade(138.,213.,rgb[:,:,1])*fade(249.,222.,rgb[:,:,1])
-        rgb+=((rgb-blur(rgb,5.6*s))*.304+high[...,None]*mat([18.1,19.,19.5]))*reveal
-        ground=smooth(2308.,2312.,g)*smooth(2317.,2313.,g)
-        rgb+=((rgb-blur(rgb,14.*s))*.308-high[...,None]*mat([7.,8.,10.]))*ground
+        # レンズからの離脱。地形の輪郭を二つの倍率で同時に強調せず、斜光が立つ前に余韻を抜く。
+        rgb+=((rgb-blur(rgb,5.6*s))*.144+high[...,None]*mat([18.1,19.,19.5]))*reveal
+        ground=smooth(2308.,2314.,g)*smooth(2317.,2314.,g)
+        rgb+=((rgb-blur(rgb,14.*s))*.167-high[...,None]*mat([7.,8.,10.]))*ground
         if reveal:
             rgb=mix(rgb,phases(rgb,info,w),reveal)
     # 主焦点がガラスから月の地層へ移る間、遠景だけが白く眠らないよう中間調を焼き込む。
@@ -99,10 +100,10 @@ def lunar(take,g,rgba,info):
         # 大きな段丘の遠景だけに現れる一画素の影を、現像レンズの解像幅で平均する。
         fine=fade(153.,93.,rgb[:,:,1])*relief
         rgb=mix(rgb,blur(rgb,1.047*s),(.514*fine)[...,None])
-        rgb+=(rgb-blur(rgb,5.4*s))*(.219*relief)
-        rgb+=(rgb-blur(rgb,18.2*s))*(.254*relief)
+        rgb+=(rgb-blur(rgb,5.4*s))*(.171*relief)
+        rgb+=(rgb-blur(rgb,18.2*s))*(.187*relief)
     leaving=smooth(2353.,2341.,g) if t==g else smooth(2352.,2346.,g)
-    contrast=smooth(2310.,2325.,g)*leaving
+    contrast=smooth(2309.,2323.,g)*leaving
     if contrast:
         # 晴れた内壁の凹凸を残し、影の中の標本ノイズを輪郭強調から外す。
         shadow=fade(85.,32.,blur(rgb[:,:,1],1.34*s))

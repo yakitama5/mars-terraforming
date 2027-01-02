@@ -45,14 +45,25 @@ def strip(image,g):
     return sides
 
 
+def dark_sea(image):
+    """G2315の海の中心を含む最大の連結域。海から離れた衝突孔の陰を含めない。"""
+    y,x=np.mgrid[391:702:4,530:1026:4]
+    value=image[y,x]
+    mask=value<min(118.,np.quantile(value,.24))
+    _,labels,stats,_=cv.connectedComponentsWithStats(mask.astype('uint8'),connectivity=8)
+    # 画素 (778,547) に位置する海の中心。位置や面積が崩れた場合は別の暗部で代用しない。
+    key=labels[39,62]
+    check(key>0,'月の海の中心が明るい')
+    sizes=stats[1:,cv.CC_STAT_AREA]
+    count=sizes[key-1]
+    check(count==sizes.max() and count>=1300 and count>.6*mask.sum(),'月の海を連続した面として見分けられない')
+    return np.column_stack((x[labels==key],y[labels==key]))
+
+
 def patches(image,projection):
     # 地形の実高や影をアルベドそのものと見なさず、半径 R の球上で投影した目安にする。
     origin,rotation,center,focal=projection
-    y,x=np.mgrid[391:702:4,530:1026:4]
-    pts=np.c_[x.ravel(),y.ravel()]
-    value=image[y,x].ravel()
-    pts=pts[value<min(118.,np.quantile(value,.24))]
-    check(len(pts)>300,'月の海の暗部を追えない')
+    pts=dark_sea(image)
     ray=np.c_[(pts-center)/focal,-np.ones(len(pts))]@rotation.T
     q=ray@origin
     r=np.sum(ray*ray,axis=1)
