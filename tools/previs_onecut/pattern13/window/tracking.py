@@ -79,9 +79,9 @@ def arc(g):
         base=(e,t,*a[6:])
     eye,at,lens,stop,plane=turn(g,base)
     # 柱から離れる間に少しせり上がり、頭と月の間へ夜空を残す。
-    rise=.085*(ease(2019.,2025.,g)-ease(2026.,2038.,g))
+    rise=.118*(ease(2019.,2025.,g)-ease(2026.,2038.,g))
     eye.z+=rise
-    at.z+=rise
+    at.z+=rise-.021*(ease(2019.,2026.,g)-ease(2026.,2037.,g))
     return eye,at,lens,stop,plane
 
 

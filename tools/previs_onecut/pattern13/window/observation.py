@@ -69,6 +69,9 @@ def performance(g,optic):
     inspect=1.314-.843*ease(2029.,2045.,g)+.318*ease(2073.,2092.,g)
     inspect*=1.-ease(2093.,2125.,g)
     up-=radians(11.67*ease(2075.,2092.,g)*(1.-ease(2097.,2120.,g)))
+    # 接眼に手を添えた直後は顎を引き切らず、縁を確かめる動作で顔を少し下げる。
+    up+=radians(7.8*(1.-ease(2021.,2033.,g)))
+    up+=radians(2.1*(1.-ease(2031.,2046.,g)))
     neck=Q(Z,AZIMUTH-az-inspect-.637*away+.039*align)@Q(X,-up)@Q(Y,.119*align)
     # 接眼へ向けた角膜中心を合わせる。素体の正面視の目印と眼球の回転中心は別。
     eye-=.0133*(TURN@neck@Y+axis)*align

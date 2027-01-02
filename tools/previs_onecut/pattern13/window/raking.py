@@ -159,6 +159,22 @@ def rake(sc,action,room):
     light.visible_glossy=False
     light.data.spread=radians(56.)
     light.light_linking.receiver_collection=moon
+    # 柱の陰から出ると奥の漆喰に当たった空の反射が鬢へ返る。
+    # 右肩より上へ絞り、窓に向く前から白い毛流れと髭を見せる。
+    from clock9 import ease
+    for label,rgb,power,point,aim,size,angle in [
+            ('Plaster • greying crown',(.334,.619,1.),.182,(1.904,-.442,1.917),
+             (2.081,-.047,1.602),(.274,.117),41.),
+            ('Reveal • grey sideburn',(.472,.685,1.),.041,(2.37,-.335,1.56),
+             (2.161,-.051,1.469),(.134,.182),39.)]:
+        lamp=s.light(label,'AREA',rgb,power,point,aim,size)
+        lamp.data.spread=radians(angle)
+        lamp.light_linking.receiver_collection=moon
+        lamp.visible_transmission=False
+        lamp.visible_glossy=False
+        for g in range(2029,2062):
+            lamp.data.energy=power*(1.-ease(2031.,2059.,g))
+            s.key(lamp.data,g,'energy')
     # 光軸の先が画面を外れてからも、同じ窓の青白い縁を頬と筒に残す。
     silver=bpy.data.collections.new("Cassette • drawtube")
     for ob in [action.scope.glass,*action.scope.glass.children_recursive]:
@@ -182,7 +198,6 @@ def rake(sc,action,room):
     lamp.visible_glossy=False
 
     # 石の窓台と青い空からの返り。目の奥を持ち上げ、接眼筒には細い縁を置く。
-    from clock9 import ease
     for label,link,rgb,power,point,aim,size,angle in [
         ('Lunette • return',moon,(.48,.727,1.),.0171,(2.604,-.28,1.457),
          (2.362,-.067,1.469),(.064,.039),23.),
